@@ -90,7 +90,7 @@ def main():
     # stills: each scene once it has settled (the only images a chat should look at)
     frames = []
     for s in props["scenes"]:
-        settle = s["from"] + max([s["enter"] + 40] + [i + 25 for i in s["items"]])
+        settle = s["from"] + max([s["enter"] + 40, int(s["dur"] * 0.72)] + [i + 25 for i in s["items"]])
         frames.append(min(s["from"] + s["dur"] - props["transition"] - 2, settle))
     sd = out / "stills"
     sd.mkdir(exist_ok=True)
