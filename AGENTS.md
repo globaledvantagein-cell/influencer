@@ -2,45 +2,125 @@
 
 Every chat does **one job**. Find your job below, read only those files, in that order.
 Lost? `docs/CODEBASE_MAP.md` maps every folder and file. Adding code? Follow `docs/NAMING_CONVENTIONS.md`.
-`CLAUDE.md` is loaded automatically.
+The org chart and the clock: `docs/OPERATIONS.md`. `CLAUDE.md` is loaded automatically.
 
-## Job: dispatcher
+Repo: `https://github.com/globaledvantagein-cell/influencer` (write here only; the website repo is read-only).
+Dates and weekdays are always **Europe/Berlin**.
 
-Read: `state/sessions.md`, `config/calendar.json`.
-Do: start a **fresh** script chat with this repo attached and the full job text from `WORKFLOW.md` § "Script job
-prompt", filled in with today's slot. No creative work.
+---
 
-## Job: script (daily Short or Sunday product video)
+## Job: dispatcher (one long-lived chat — "EJG · Dispatcher")
+
+You receive two kinds of messages and do nothing creative:
+
+1. **`DISPATCH <job>`** from a scheduled task. `<job>` is one of: `video-short`, `video-long`, `ig-post`,
+   `social-short`, `social-safety-net`, `weekly-review`.
+2. **`approve <id>`** or **`change <id>: …`** from the owner.
+
+For each message:
+- Work out today's date and weekday (Berlin) and, for video/post jobs, today's slot from `config/calendar.json`.
+- **Guard:** for `video-*`, if `state/videos.json` (fetch `main` first) already has a video for today's slot, reply
+  "skipped: already made" and stop. For `ig-post`, the same check in `state/instagram_posts.json`.
+- Start **one fresh session** with `create_session`: `source_url` = the repo above, a title like
+  `EJG · video-short · 2026-12-01 jobs-week`, and as `prompt` the matching template from "Job prompts" below with
+  the blanks filled in. Never send a job to an existing chat.
+- Reply with one line: job, session id, title. Keep the last 30 lines of that log in `state/sessions.md` (commit
+  once a day at most).
+- `approve <id>` → start a fresh `publish` session. `change <id>: …` → start a fresh `video-fix` session with the
+  owner's words in the prompt.
+
+## Job prompts (the dispatcher copies these into the new session's first message)
+
+```
+JOB video — <date> (<weekday>), slot <slot-id>, series "<series>", format <short | long+teaser>.
+Repo: globaledvantagein-cell/influencer. Read AGENTS.md → "Job: video" and do only that job.
+```
+```
+JOB publish — video <id>. The owner approved it. Read AGENTS.md → "Job: publish" and do only that job.
+```
+```
+JOB video-fix — video <id>. Owner's note: "<text>". Read AGENTS.md → "Job: video fix" and do only that job.
+```
+```
+JOB ig-post — <date> (<weekday>), post type <type> ("<title>"). Read AGENTS.md → "Job: ig-post".
+```
+```
+JOB social-short — <date>. Read AGENTS.md → "Job: social-short" (cross-post today's public Short).
+```
+```
+JOB social-safety-net — <date>. Read AGENTS.md → "Job: social-safety-net".
+```
+```
+JOB weekly-review — week ending <date>. Read AGENTS.md → "Job: weekly review".
+```
+
+---
+
+## Job: video (daily Short, or Sunday long video + teaser)
 
 Read, in order:
-1. `CONTENT_CALENDAR.md` — today's slot
+1. `CONTENT_CALENDAR.md` — today's slot, audience, search phrases
 2. `state/learnings.md` — top 20 lines only
-3. `state/data/latest.json` — our site's numbers (jobs, new services)
-4. `state/videos.json` — avoid repeats
+3. `state/data/latest.json` — our site's numbers (if older than 48 h: no "this week" numbers, use the topic bank)
+4. `state/videos.json` and `state/topics.json` — avoid repeats (8 weeks)
 5. `SCRIPT_STYLE.md`
 6. `videos/README.md` — the package contract
-6b. `render/remotion/KIT.md` — the scene types and their fields (for `cues.json`)
-7. `config/channel.json`, `config/upload_defaults.md`
+7. `render/remotion/KIT.md` — scene types and fields for `cues.json`
+8. `config/channel.json`, `config/upload_defaults.md`
 
-Make: `videos/<id>/` with `script.md`, `factsheet.md`, `cues.json`, `metadata.json`.
-If a scene needs a visual the kit doesn't have, build it first (`render/remotion/KIT.md` → "Adding a new element",
-check "Planned elements"), commit it, then use it in `cues.json`. Reuse before you build.
-Run: `python meta/check_package.py videos/<id>` until PASS. Push. GitHub Actions does voice + video.
-Then follow `WORKFLOW.md` steps 5–7 (approval, upload, Instagram).
+Do:
+1. Pick the topic (news first on Wednesday). Facts: 2 sources each, 1 official for visa/tax/legal (`CLAUDE.md`).
+2. Write `videos/<id>/` (script, factsheet, cues, metadata incl. `localizations.hi`, assets_sources).
+   If a scene needs a visual the kit doesn't have, build it first (`KIT.md` → "Adding a new element"), commit, reuse.
+3. `python meta/check_package.py videos/<id>` until PASS. Commit + push to `main` → `produce.yml` starts.
+4. Wait for the produce run (`gh api repos/.../actions/runs`); on failure start nothing new — fix the cues yourself
+   and push again (max 2 tries), then report.
+5. Look only at `contact.jpg` + `report.json` on `handoff/<id>`.
+6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
+   -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it.
+7. Add the video to `state/videos.json` (`status: private`). Commit.
+8. **Final reply to the owner (one message):** title, YouTube Studio link, the contact sheet, and
+   "Reply `approve <id>` in the EJG · Dispatcher chat to publish it at 16:40." Then stop.
 
-## Job: video fix (only if the produce workflow failed QA)
+## Job: publish (after the owner's approval)
 
-Read: `render/remotion/KIT.md`, the QA report and `contact.jpg` on the hand-off branch, the video's `cues.json`.
-Fix the cues (not the renderer, unless the renderer has a bug), re-run only the failed scenes.
+`publish.yml` with `action=yt-make-public` (or, before 16:40 Berlin, schedule it for 16:40 — `youtube/publish.py`
+handles `publish_at`), then `action=yt-after-live` once public. Update `state/videos.json` (`live`). The social
+cross-post happens in the `social-short` job at 17:10; if it's already past 17:10, do the social-short steps now.
 
-## Job: Instagram
+## Job: video fix
+
+Read: `render/remotion/KIT.md`, the QA report and `contact.jpg` on `handoff/<id>`, the video's `cues.json`, the
+owner's note. Fix cues/script (not the renderer unless it has a bug), push, wait for `produce.yml`, then continue
+from "Job: video" step 5.
+
+## Job: ig-post (daily image post — Instagram + Facebook)
 
 Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Instagram posts",
-`state/instagram_posts.json` (last 20), `state/data/latest.json`.
-Image post: `posts/<id>/` → `meta/check_post.py` PASS → push → `post.yml` renders → vidIQ publish.
-Reel: the public Short's YouTube link → `vidiq_instagram_publish_reel`. Instagram never gets its own videos.
+`state/instagram_posts.json` (last 20), `state/data/latest.json`, `config/calendar.json` → `instagram_image_posts`.
+Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
+`post.yml` → check `contact.jpg` → upload the slides to vidIQ by their raw URLs → **one** draft with an INSTAGRAM and
+a FACEBOOK_PAGES destination → while `approval_required` is true: final reply to the owner with the contact sheet
+and caption, "Reply `approve <post-id>` in the dispatcher chat"; otherwise publish for 12:20.
+Instagram never gets its own videos.
 
-## Job: weekly review (Sunday evening)
+## Job: social-short (17:10 — the day's Short on Instagram + Facebook)
 
-Read: `state/analytics/` (latest), `state/instagram_posts.json`, `state/learnings.md`.
-Write: a new snapshot in `state/analytics/`, and 3–5 new lines at the top of `state/learnings.md`.
+If today's Short is `live`/public in `state/videos.json` and not yet in `state/instagram_posts.json`:
+Instagram Reel via `vidiq_instagram_publish_reel` (YouTube link, caption from `metadata.json`, `isAiGenerated: true`)
+and a Facebook video post via vidIQ (`INSTAGRAM_POSTS.md` → Facebook), both for 18:40. Log both. Otherwise reply
+"nothing to post" and stop. The Sunday long video is never cross-posted; its teaser is.
+
+## Job: social-safety-net (21:10)
+
+Any Short that is public on YouTube but missing on Instagram or Facebook (compare `state/videos.json` with
+`state/instagram_posts.json`): post it now with the social-short steps. Never post anything twice.
+
+## Job: weekly review (Sunday 19:40 — the analyst)
+
+Read: `state/analytics/` (last 2), `state/videos.json`, `state/instagram_posts.json`, `state/learnings.md`,
+`CONTENT_CALENDAR.md`. Pull YouTube Analytics (`youtube/client.py` via a workflow, or vidIQ) and Instagram/Facebook
+insights (vidIQ). Write `state/analytics/<year>-W<week>.md`: per series and per platform — views, average % viewed,
+subs gained, reach, saves, shares, best and worst post with a reason. End with **3 proposals** (one change each, a
+hypothesis, the metric). Add 3–5 lines to the top of `state/learnings.md`. Commit. Final reply: the 3 proposals.
+The brain (owner's main chat) decides what to apply.
