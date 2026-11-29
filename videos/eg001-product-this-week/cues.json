@@ -1,102 +1,102 @@
 {
- "id": "eg001-product-this-week",
- "format": "short",
- "scenes": [
-  {
-   "type": "hook",
-   "on": "3,840 new",
-   "kicker": "This week",
-   "headline": "3,840 new English-speaking jobs in",
-   "flap": "ONE WEEK",
-   "sub": "On englishjobsgermany.com"
-  },
-  {
-   "type": "list",
-   "on": "But where are",
-   "title": "The real questions",
-   "items": [
+  "id": "eg001-product-this-week",
+  "format": "short",
+  "scenes": [
     {
-     "text": "Where are the jobs?",
-     "on": "where are they",
-     "icon": "pin"
+      "type": "hook",
+      "on": "3,840 new",
+      "kicker": "This week",
+      "headline": "3,840 new English-speaking jobs in",
+      "flap": "ONE WEEK",
+      "sub": "On englishjobsgermany.com"
     },
     {
-     "text": "Which ones help you move here?",
-     "on": "which ones actually",
-     "icon": "plane"
+      "type": "list",
+      "on": "But where are",
+      "title": "The real questions",
+      "items": [
+        {
+          "text": "Where are the jobs?",
+          "on": "where are they",
+          "icon": "pin"
+        },
+        {
+          "text": "Which ones help you move here?",
+          "on": "which ones actually",
+          "icon": "plane"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "on": "Here's our week",
+      "value": "7,223",
+      "label": "jobs live on englishjobsgermany.com",
+      "icon": "briefcase"
+    },
+    {
+      "type": "bars",
+      "on": "Berlin added",
+      "title": "New jobs this week",
+      "bars": [
+        {
+          "label": "Berlin",
+          "value": 724,
+          "highlight": true,
+          "on": "Berlin added"
+        },
+        {
+          "label": "Munich",
+          "value": 620,
+          "on": "Munich came"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "on": "349 jobs offer",
+      "title": "Jobs that help you *move*",
+      "items": [
+        {
+          "text": "349 with relocation support",
+          "on": "349 jobs offer",
+          "icon": "house"
+        },
+        {
+          "text": "185 with visa sponsorship",
+          "on": "185 offer visa",
+          "icon": "plane"
+        },
+        {
+          "text": "674 remote",
+          "on": "674 are remote",
+          "icon": "globe"
+        },
+        {
+          "text": "321 entry level",
+          "on": "321 are entry",
+          "icon": "cap"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "on": "Filter all of",
+      "line": "Filter them all for free",
+      "url": "englishjobsgermany.com",
+      "sub": "New jobs every day"
+    },
+    {
+      "type": "quote",
+      "on": "So, visa sponsorship",
+      "text": "Visa sponsorship or relocation?",
+      "by": "Tell us in the comments",
+      "icon": "chat"
     }
-   ]
-  },
-  {
-   "type": "stat",
-   "on": "Here's our week",
-   "value": "7,223",
-   "label": "jobs live on englishjobsgermany.com",
-   "icon": "briefcase"
-  },
-  {
-   "type": "bars",
-   "on": "Berlin added",
-   "title": "New jobs this week",
-   "bars": [
-    {
-     "label": "Berlin",
-     "value": 724,
-     "highlight": true,
-     "on": "Berlin added"
-    },
-    {
-     "label": "Munich",
-     "value": 620,
-     "on": "Munich came"
-    }
-   ]
-  },
-  {
-   "type": "list",
-   "on": "349 jobs offer",
-   "title": "Jobs that help you *move*",
-   "items": [
-    {
-     "text": "349 with relocation support",
-     "on": "349 jobs offer",
-     "icon": "house"
-    },
-    {
-     "text": "185 with visa sponsorship",
-     "on": "185 offer visa",
-     "icon": "plane"
-    },
-    {
-     "text": "674 remote",
-     "on": "674 are remote",
-     "icon": "globe"
-    },
-    {
-     "text": "321 entry level",
-     "on": "321 are entry",
-     "icon": "cap"
-    }
-   ]
-  },
-  {
-   "type": "cta",
-   "on": "Filter all of",
-   "line": "Filter them all for free",
-   "url": "englishjobsgermany.com",
-   "sub": "New jobs every day"
-  },
-  {
-   "type": "quote",
-   "on": "So, visa sponsorship",
-   "text": "Visa sponsorship or relocation?",
-   "by": "Tell us in the comments",
-   "icon": "chat"
+  ],
+  "thumbnail": {
+    "words": "3,840 NEW JOBS",
+    "accent": "In one week",
+    "icon": "briefcase"
   }
- ],
- "thumbnail": {
-  "words": "3,840 NEW JOBS",
-  "accent": "In one week",
-  "icon": "briefcase"
- }
 }

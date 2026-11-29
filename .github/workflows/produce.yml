@@ -114,7 +114,7 @@ jobs:
             cd "$tmp"
             git init -q -b "handoff/$id"
             git add -A
-            git commit -q -m "handoff: $id"
+            git -c user.name="eg-pipeline" -c user.email="actions@users.noreply.github.com" commit -q -m "handoff: $id"
             git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "handoff/$id"
             cd - > /dev/null
             echo "pushed handoff/$id: $(jq -c '{pass, errors}' build/$id/report.json 2>/dev/null)"
