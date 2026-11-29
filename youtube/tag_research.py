@@ -35,7 +35,8 @@ def research(api, phrase, region, days):
     if not ids:
         return []
     v = api.videos().list(part="snippet,statistics", id=",".join(ids)).execute()
-    return [(it["snippet"].get("tags", []), int(it.get("statistics", {}).get("viewCount", 0))) for it in v["items"]]
+    return [(it["snippet"].get("tags", []), int(it.get("statistics", {}).get("viewCount", 0)), it["snippet"]["channelId"])
+            for it in v["items"]]
 
 
 def main():
@@ -43,20 +44,21 @@ def main():
     api = client.yt()
     out, cache = {}, {}
     for slot, phrases in cfg["slots"].items():
-        score, seen = defaultdict(float), defaultdict(int)
+        score, seen = defaultdict(float), defaultdict(set)
         for p in phrases:
             score[p] += 1000  # the real search phrase itself always leads
             for region in cfg["regions"]:
                 key = (p, region)
                 if key not in cache:
                     cache[key] = research(api, p, region, cfg["days"])
-                for tags, views in cache[key]:
+                for tags, views, channel in cache[key]:
                     for t in {norm(x) for x in tags} - {None}:
                         score[t] += math.log10(views + 10)
-                        seen[t] += 1
+                        seen[t].add(channel)
         ranked = sorted(score, key=lambda t: -score[t])
-        out[slot] = [{"tag": t, "score": round(score[t], 1), "videos": seen[t]} for t in ranked
-                     if seen[t] >= 2 or t in phrases][:80]
+        # a tag used by only one channel is usually that creator's name or brand: drop it
+        out[slot] = [{"tag": t, "score": round(score[t], 1), "channels": len(seen[t])} for t in ranked
+                     if len(seen[t]) >= 3 or t in phrases][:80]
     res = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "source": "YouTube Data API: tags of videos ranking for each phrase (regions " + ", ".join(cfg["regions"]) + ")",
            "slots": out}
