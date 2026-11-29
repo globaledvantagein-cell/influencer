@@ -5,6 +5,9 @@ Rules for each job stay in `AGENTS.md`; this file is the org chart and the clock
 
 ## The chats
 
+Three permanent chats: **Mind** (the brain, the owner talks to it), **EJG · Dispatcher** (videos) and
+**EJG · Social** (Instagram + Facebook images and cross-posts). Video and analyst work runs in fresh chats.
+
 ```
                          ┌──────────────────────────────┐
                          │  BRAIN (controller chat)     │  ← the owner talks to this one
@@ -36,7 +39,7 @@ Rules for each job stay in `AGENTS.md`; this file is the org chart and the clock
 | **Brain** | long-lived | the owner | Owns the system: rules, kit, calendar, scheduled tasks. Reads the weekly report, applies approved changes, builds new kit elements when a format needs one. Talks to the owner. | everything, as needed |
 | **Dispatcher** | long-lived | owner/brain once | Receives `DISPATCH:` messages from scheduled tasks and starts a fresh chat with the repo attached and the full job text. Guards against doubles. Nothing creative. | `state/sessions.md`, `config/calendar.json` |
 | **Video** | fresh per video | dispatcher | Topic → 2-source facts → script → package check → push → wait for `produce.yml` → QA → upload **private** → owner approval → public at the slot → comment → state | `AGENTS.md` → "Job: script" |
-| **Instagram** | fresh per post | dispatcher | Image post: slides from the post kit → caption → publish via vidIQ to Instagram **and** the Facebook Page. Short: Instagram Reel + Facebook video. Logs everything. | `AGENTS.md` → "Job: Instagram" |
+| **EJG · Social** (Instagram + Facebook) | **permanent** | owner/brain once; its own timers fire into it | Image post: slides from the post kit → caption → publish via vidIQ to Instagram **and** the Facebook Page. Short: Instagram Reel + Facebook video. Logs everything. | `AGENTS.md` → "Job: Instagram" |
 | **Analyst** | fresh, weekly | dispatcher (Sun 19:40) | Pulls YouTube Analytics + Instagram insights, compares series, hooks, lengths, times; writes `state/analytics/<week>.md` and **3 proposals**, one test each | `AGENTS.md` → "Job: weekly review" |
 
 Why fresh chats: chats forget and get cleared; a fresh chat with the whole job in message 1 never depends on memory,
@@ -78,9 +81,9 @@ Event: a newly onboarded service gets a "New on englishjobsgermany.com" single i
 | 05:10 | daily | `data.yml` DB snapshot (GitHub Actions, no chat) |
 | 07:10 | Sun | Video chat: long video + teaser |
 | 08:40 | Mon–Sat | Video chat: today's Short |
-| 09:40 | daily | Instagram chat: today's image post |
-| 17:10 | daily | Instagram chat: Reel of today's Short (if public) |
-| 21:10 | daily | Instagram chat: safety net — any public Short missing on Instagram |
+| 09:40 | daily | **EJG · Social**: today's image post (Instagram + Facebook) |
+| 17:10 | daily | **EJG · Social**: today's Short as Reel + Facebook video (if public) |
+| 21:10 | daily | **EJG · Social**: safety net — any public Short missing on Instagram/Facebook |
 | 19:40 | Sun | Analyst chat: weekly report + 3 proposals |
 | 20:40 | Sun | Brain: review the report, apply approved changes |
 

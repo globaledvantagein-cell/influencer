@@ -1,13 +1,14 @@
 # Sessions and scheduled tasks
 
-Not set up yet — waiting for the YouTube channel and Instagram account.
+| Chat | Session id | Role |
+|---|---|---|
+| **Mind** | session_01G6gkTWqbtKLgzAWqxCfR8c | The brain: owner's main chat; rules, kit, schedule, weekly decisions |
+| **EJG · Dispatcher** | session_01G6gkTWMeNcWpPkenQtPv2K | Receives video/analyst timers and `approve <video-id>`; starts fresh job chats |
+| **EJG · Social** | session_01G6gkTXLyEacGAFM8J13tYT | Instagram + Facebook: daily image post, Short cross-posts, safety net; owner approves posts here |
 
-When ready:
-- **Dispatcher chat:** one long-running chat. A scheduled task posts the daily job into it at 07:40 Europe/Berlin.
-  It only starts fresh chats (`WORKFLOW.md` § "Script job prompt").
-- **Instagram chat:** started fresh per job by the script chat or by the backup task.
-- **Backup task (daily 21:10):** finds any public Short missing on Instagram and cross-posts it.
-- **Weekly review (Sun 19:40):** fresh chat, `AGENTS.md` → "Job: weekly review".
+Connected accounts (vidIQ): Instagram @globaledvantagein (29331937216433987), Facebook Page "English Jobs Germany"
+(1397216923483239).
 
-- 2026-11-29: Instagram connected through vidIQ — @globaledvantagein, platformAccountId 29331937216433987.
-- 2026-11-29: Facebook Page "English Jobs Germany" connected through vidIQ — platformAccountId 1397216923483239.
+Scheduled tasks: see the production clock in `docs/OPERATIONS.md` (ids added below when created).
+
+## Dispatcher log (last 30)

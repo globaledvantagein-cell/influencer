@@ -13,14 +13,14 @@ Dates and weekdays are always **Europe/Berlin**.
 
 You receive two kinds of messages and do nothing creative:
 
-1. **`DISPATCH <job>`** from a scheduled task. `<job>` is one of: `video-short`, `video-long`, `ig-post`,
-   `social-short`, `social-safety-net`, `weekly-review`.
+1. **`DISPATCH <job>`** from a scheduled task. `<job>` is one of: `video-short`, `video-long`, `weekly-review`.
+   (Instagram/Facebook jobs don't come here: they go straight to the permanent **EJG · Social** chat.)
 2. **`approve <id>`** or **`change <id>: …`** from the owner.
 
 For each message:
 - Work out today's date and weekday (Berlin) and, for video/post jobs, today's slot from `config/calendar.json`.
 - **Guard:** for `video-*`, if `state/videos.json` (fetch `main` first) already has a video for today's slot, reply
-  "skipped: already made" and stop. For `ig-post`, the same check in `state/instagram_posts.json`.
+  "skipped: already made" and stop.
 - Start **one fresh session** with `create_session`: `source_url` = the repo above, a title like
   `EJG · video-short · 2026-12-01 jobs-week`, and as `prompt` the matching template from "Job prompts" below with
   the blanks filled in. Never send a job to an existing chat.
@@ -40,15 +40,6 @@ JOB publish — video <id>. The owner approved it. Read AGENTS.md → "Job: publ
 ```
 ```
 JOB video-fix — video <id>. Owner's note: "<text>". Read AGENTS.md → "Job: video fix" and do only that job.
-```
-```
-JOB ig-post — <date> (<weekday>), post type <type> ("<title>"). Read AGENTS.md → "Job: ig-post".
-```
-```
-JOB social-short — <date>. Read AGENTS.md → "Job: social-short" (cross-post today's public Short).
-```
-```
-JOB social-safety-net — <date>. Read AGENTS.md → "Job: social-safety-net".
 ```
 ```
 JOB weekly-review — week ending <date>. Read AGENTS.md → "Job: weekly review".
@@ -94,14 +85,20 @@ Read: `render/remotion/KIT.md`, the QA report and `contact.jpg` on `handoff/<id>
 owner's note. Fix cues/script (not the renderer unless it has a bug), push, wait for `produce.yml`, then continue
 from "Job: video" step 5.
 
+## EJG · Social (permanent chat) — runs the next three jobs
+
+Scheduled tasks send `DISPATCH ig-post` (09:40), `DISPATCH social-short` (17:10) and `DISPATCH social-safety-net`
+(21:10) straight into this chat; the owner approves posts here with `approve <post-id>`. Always `git pull` first —
+the repo is the memory, not the chat. Guard: never post the same thing twice (`state/instagram_posts.json`).
+
 ## Job: ig-post (daily image post — Instagram + Facebook)
 
 Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Instagram posts",
 `state/instagram_posts.json` (last 20), `state/data/latest.json`, `config/calendar.json` → `instagram_image_posts`.
 Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
 `post.yml` → check `contact.jpg` → upload the slides to vidIQ by their raw URLs → **one** draft with an INSTAGRAM and
-a FACEBOOK_PAGES destination → while `approval_required` is true: final reply to the owner with the contact sheet
-and caption, "Reply `approve <post-id>` in the dispatcher chat"; otherwise publish for 12:20.
+a FACEBOOK_PAGES destination → while `approval_required` is true: reply to the owner with the contact sheet
+and caption, "Reply `approve <post-id>` here"; on approval publish (12:20 if still ahead, else now).
 Instagram never gets its own videos.
 
 ## Job: social-short (17:10 — the day's Short on Instagram + Facebook)
