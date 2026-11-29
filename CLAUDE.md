@@ -3,6 +3,12 @@
 This repo runs the faceless video + Instagram pipeline for **englishjobsgermany.com**.
 Read `AGENTS.md` next: it says which files your job needs. Read nothing else.
 
+## 0. Repos (hard rule)
+
+- **Write code only in this repo (`globaledvantagein-cell/influencer`).**
+- `globaledvantagein-cell/englishjobsgermany` (the website) is **read-only**: read it to learn the database fields,
+  pages and features, never edit, commit, branch or push there.
+
 ## 1. Locked niche (never change without the owner)
 
 Every video and post must fit **one** of these, and nothing else:

@@ -1,33 +1,43 @@
 {
-  "_help": "Fill in after running the 'discover' mode of data.yml (it prints collection and field NAMES only). Only fields listed under 'fields' are ever read.",
-  "database": "CHANGE_ME",
+  "_help": "Filled from the website repo (packages/backend/src/models). Only fields listed under 'fields' are ever read. Never add contact, email, user or applicant fields.",
+  "database": "job-scraper",
   "jobs": {
     "collection": "jobs",
     "created_field": "createdAt",
-    "active_filter": {"status": "active"},
+    "active_filter": {"Status": "active"},
     "fields": {
-      "title": "title",
-      "company": "company",
-      "city": "location",
-      "category": "category",
-      "remote": "remote",
-      "salary_min": "salaryMin",
-      "salary_max": "salaryMax",
-      "salary_currency": "currency",
-      "slug": "slug"
+      "slug": "_id",
+      "title": "JobTitle",
+      "company": "Company",
+      "city": "Location",
+      "category": "Domain",
+      "subcategory": "SubDomain",
+      "remote": "IsRemote",
+      "workplace": "WorkplaceType",
+      "entry_level": "isEntryLevel",
+      "experience": "ExperienceLevel",
+      "salary_min": "SalaryMin",
+      "salary_max": "SalaryMax",
+      "salary_currency": "SalaryCurrency",
+      "salary_interval": "SalaryInterval",
+      "german_required": "GermanRequired",
+      "posted": "PostedDate"
     }
   },
   "services": {
-    "collection": "services",
+    "collection": "serviceListings",
     "created_field": "createdAt",
-    "active_filter": {},
+    "active_filter": {"status": "active"},
     "fields": {
+      "slug": "_id",
       "name": "name",
       "summary": "description",
-      "category": "category",
-      "slug": "slug"
+      "category": "categories",
+      "cities": "cities",
+      "offer": "offer",
+      "perk": "perk.text"
     }
   },
   "job_url_pattern": "https://englishjobsgermany.com/jobs/{slug}",
-  "service_url_pattern": "https://englishjobsgermany.com/services/{slug}"
+  "service_url_pattern": "https://englishjobsgermany.com/services?s={slug}"
 }
