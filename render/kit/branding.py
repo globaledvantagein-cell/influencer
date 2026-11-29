@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from draw import C, fit_text, font, icon, pill, rgb, text_sprite  # noqa: E402
+from draw import C, ROOT, fit_text, font, icon, pill, rgb, text_sprite  # noqa: E402
 
 
 def banner(out):
@@ -22,17 +22,26 @@ def banner(out):
     d.ellipse((-300, -500, 900, 700), fill=rgb(C["bg_alt"]))
     d.ellipse((1900, 700, 3000, 1800), fill=rgb(C["bg_alt"]))
     sx, sy, sw, sh = (W - 1546) // 2, (H - 423) // 2, 1546, 423  # safe area
-    ic = icon("briefcase", 250, C["ink"], bg=C["accent"])
-    f, ls = fit_text("English Jobs Germany", "display", sw - 330, 130, 80, 1)
-    title = text_sprite(ls, f, C["ink"])
-    sub = text_sprite(["Jobs · careers · visas · study — in English"], font("semibold", 50), C["ink_soft"])
+    logo = ROOT / "render" / "brand" / "logo.png"
+    if logo.is_file():  # the owner's logo already says the name, so the text is the promise
+        lg = Image.open(logo).convert("RGBA")
+        k = 400 / lg.height
+        ic = lg.resize((int(lg.width * k), 400), Image.LANCZOS)
+        head = "English-speaking jobs\nin Germany"
+    else:
+        ic = icon("briefcase", 250, C["ink"], bg=C["accent"])
+        head = "English Jobs Germany"
+    f, ls = fit_text(head, "display", sw - ic.width - 80, 104, 64, 2)
+    title = text_sprite(ls, f, C["ink"], align="left", line_gap=0.0)
+    sub = text_sprite(["Jobs · careers · visas · study — all in English"], font("semibold", 46), C["ink_soft"],
+                      align="left")
     tag = pill("New Short every day", font("bold", 40), C["accent"], C["accent_ink"])
-    tx = sx + 290
+    tx = sx + ic.width + 60
     im.alpha_composite(ic, (sx + 10, sy + (sh - ic.height) // 2))
-    y = sy + (sh - (title.height + sub.height + tag.height + 50)) // 2
+    y = sy + (sh - (title.height + sub.height + tag.height + 40)) // 2
     im.alpha_composite(title, (tx, y))
-    im.alpha_composite(sub, (tx + 4, y + title.height + 18))
-    im.alpha_composite(tag, (tx + 6, y + title.height + sub.height + 50))
+    im.alpha_composite(sub, (tx + 2, y + title.height + 10))
+    im.alpha_composite(tag, (tx + 6, y + title.height + sub.height + 40))
     p = Path(out) / "banner.jpg"
     im.convert("RGB").save(p, quality=92)
     return p
