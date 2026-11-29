@@ -69,6 +69,9 @@ split-flap navy tiles, white background with peach / lavender / mint / sky glows
 | `Ring` | Charts.tsx | Progress ring fills to a % around its children | `pct`, `start`, `size` |
 | `Watermark` | Brand.tsx | Small logo + site, always on (top centre on Shorts, top right on 16:9) | `site`, `format` |
 | `LogoReveal` | Brand.tsx | Big logo springs in with a light sweep over its shape, then breathes | `start`, `size` |
+| `JobPoster` | JobPoster.tsx | A whole job on one slide/scene: monogram, company, big title, info grid (salary, location, work mode, level), badges (visa, relocation, entry level, no German) | `job`, `start`, `width` |
+| `SalaryRange` | SalaryRange.tsx | Range bar grows in, from/up-to counters, optional marker line (e.g. Blue Card threshold) drops in with its label | `min`, `max`, `marker`, `width` |
+| `MythFact` | MythFact.tsx | MYTH card gets struck through, FACT card flips up under it | `myth`, `fact`, `start`, `flipAt` |
 | `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed | `pages`, `bottom`, `size` |
 
 Icons for `icon` fields (Lucide, ISC licence): `briefcase building calendar check clock euro doc globe cap house
@@ -103,6 +106,26 @@ Every transition is 14 frames, centred on the scene's spoken word. CSS only (no 
 Layout: one vertical centre line; Shorts content between y 300 and y 1320 (logo above, captions below, app
 buttons in the bottom 400 px); 16:9 uses the same scenes scaled (`k = 0.62`) with 160 px side margins.
 
+## Instagram posts (`src/posts/Post.tsx`, composition `Post`, 1080×1350 stills)
+
+Images only. Every slide shares one frame: logo + site (top left), series chip (top right), progress dots,
+source line, "Swipe →" or "Save it for later". Rendered at frame 85 when every animation has settled, as JPEG.
+Render: `python render/pipeline/render_post.py posts/<post-id> --out <dir>` (one bundle, all slides).
+
+| Slide `type` | Built from | Fields |
+|---|---|---|
+| `cover` | Chip · Kinetic · SplitFlap? · Line · chips | `kicker`, `headline` (`*word*` = blue + marker), `flap`, `sub`, `chips[]` |
+| `job` | JobPoster | `label`, `job: {role, company, city, salary, workplace, level, category, hasVisa, hasRelocation, isEntry}` |
+| `checklist` | Kinetic · numbered Cards | `title`, `steps: [{text, sub}]` (≤ 5) |
+| `stat` | IconBadge · Rays · Counter · Kinetic | `value`, `label`, `sub`, `icon` |
+| `salary` | Kinetic · SalaryRange in a Card · chips | `kicker`, `role`, `min`, `max`, `marker: {value, label}`, `note`, `openJobs` |
+| `mythfact` | Kinetic · MythFact | `title`, `myth`, `fact` |
+| `news` | Chip · Kinetic · 3 point Cards | `kicker`, `headline`, `points: [{icon, label, text}]` |
+| `numbers` | Kinetic · 2×2 stat tiles | `title`, `tiles: [{value, label, icon}]` |
+| `cta` | LogoReveal · Kinetic · SearchBar · chips | `line` |
+
+Per slide, `source` overrides the post's `source` line. Examples: `render/examples/posts/`.
+
 ## Planned elements (build when a script first needs one)
 
 | Element | For | Idea |
@@ -110,10 +133,8 @@ buttons in the bottom 400 px); 16:9 uses the same scenes scaled (`k = 0.62`) wit
 | `GermanyMap` | jobs by city, "where the jobs are" | real outline (Natural Earth, public domain), city pins pop with counts |
 | `VisaCard` | Blue Card / Chancenkarte videos | an ID-card-style card that slides out of a passport, fields fill in |
 | `PointsMeter` | Chancenkarte points | points stack up item by item towards the 6-point line |
-| `SalaryRange` | What It Pays | a range bar with min/median/max markers and the Blue Card line |
 | `Checklist` | Moving to Germany | document list where each item ticks off on its word |
 | `Timeline` | step-by-step processes | a path with stops that light up in order (Anmeldung → tax ID → bank) |
-| `MythFact` | myth vs fact | a card that flips from MYTH (red) to FACT (green) |
 | `Payslip` | gross vs net | payslip lines appear, deductions slide out, net counts down |
 | `Calendar` | deadlines, notice periods | calendar page flips, days get crossed off |
 | `PhoneFrame` | Sunday product walk-throughs | phone mock-up with our own site screenshots scrolling inside |

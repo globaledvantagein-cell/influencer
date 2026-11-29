@@ -23,7 +23,6 @@ import {
   Sparks,
   Underline,
   clamp,
-  float,
 } from "../kit";
 import type { SceneBase } from "../types";
 

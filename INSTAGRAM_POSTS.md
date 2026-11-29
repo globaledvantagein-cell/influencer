@@ -36,8 +36,16 @@ Account: **@globaledvantagein** ("English Jobs"), vidIQ `platformAccountId` **29
 3. Never retry a failed publish automatically; report it. Log the permalink in `state/instagram_posts.json`.
 4. Publishing a Reel costs 0 vidIQ credits.
 
-**Image post / carousel:** render slides with `render/images/instagram_post.py`, upload each with
-`vidiq_upload_image`, then `vidiq_social_post_draft_create` (INSTAGRAM destination) → `vidiq_social_post_publish`.
+**Image post / carousel (images only — super-detailed, from the Remotion post kit):**
+1. Make `posts/<post-id>/` (`spec.json`, `caption.md`, `factsheet.md` — contract in `posts/README.md`).
+   Monday: `python render/pipeline/render_post.py --jobs-from state/data/latest.json --spec-only --out posts/<id>`.
+2. `python meta/check_post.py posts/<id>` → PASS, then push to `main`. `post.yml` renders the slides on GitHub
+   Actions and pushes `handoff/<id>` (slide_01.jpg …, contact.jpg).
+3. Look only at `contact.jpg`. Then for each slide: `vidiq_upload_image` with
+   `https://raw.githubusercontent.com/globaledvantagein-cell/influencer/handoff/<id>/slide_NN.jpg`.
+4. `vidiq_social_post_draft_create` (INSTAGRAM destination, media = the imageIds in order, text = caption.md)
+   → approval phase: send the owner the contact sheet + caption and wait for `approve <id>` →
+   `vidiq_social_post_publish` with the draft's revision. Log in `state/instagram_posts.json`.
 
 **Trial Reels** (`trialParams`) — use them to test a new hook on non-followers once the account qualifies; one test
 at a time, written down in `state/learnings.md`.

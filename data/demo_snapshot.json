@@ -1,14 +1,143 @@
 {
-  "_note": "FAKE demo data for testing the renderer and the fetcher. Never use in a real video.",
-  "jobs": [
-    {"title": "Backend Developer (Python)", "company": "Demo GmbH", "location": "Berlin", "category": "IT", "remote": false, "salaryMin": 60000, "salaryMax": 75000, "currency": "EUR", "slug": "demo-backend-berlin", "createdAt": "2026-11-27T09:00:00Z", "recruiterEmail": "hr@demo.example"},
-    {"title": "Customer Success Manager", "company": "Sample AG", "location": "Munich", "category": "Sales", "remote": true, "salaryMin": 48000, "salaryMax": 55000, "currency": "EUR", "slug": "demo-csm-munich", "createdAt": "2026-11-26T09:00:00Z"},
-    {"title": "Data Analyst", "company": "Example SE", "location": "Hamburg", "category": "Data", "remote": false, "salaryMin": 52000, "salaryMax": 62000, "currency": "EUR", "slug": "demo-data-hamburg", "createdAt": "2026-11-25T09:00:00Z", "description": "Call +49 170 1234567"},
-    {"title": "UX Designer", "company": "Placeholder UG", "location": "Berlin", "category": "Design", "remote": true, "slug": "demo-ux-berlin", "createdAt": "2026-11-20T09:00:00Z"},
-    {"title": "DevOps Engineer", "company": "Testfirma GmbH", "location": "Frankfurt", "category": "IT", "remote": false, "salaryMin": 65000, "salaryMax": 80000, "currency": "EUR", "slug": "demo-devops-frankfurt", "createdAt": "2026-11-28T09:00:00Z"}
-  ],
-  "services": [
-    {"name": "CV Review (demo)", "description": "Get your CV checked for German employers. Contact: someone@demo.example", "category": "Career", "slug": "demo-cv-review", "createdAt": "2026-11-27T09:00:00Z"},
-    {"name": "Relocation Help (demo)", "description": "Help with Anmeldung and flat search.", "category": "Relocation", "slug": "demo-relocation", "createdAt": "2026-10-01T09:00:00Z"}
-  ]
+ "_note": "FAKE demo data for testing the renderer and the fetcher. Never use in a real video.",
+ "jobs": [
+  {
+   "_id": "demo-backend-berlin",
+   "JobTitle": "Backend Developer (Python)",
+   "Company": "Demo GmbH",
+   "Location": "Berlin",
+   "Domain": "Software Engineering",
+   "IsRemote": false,
+   "WorkplaceType": "Hybrid",
+   "ExperienceLevel": "Mid-level",
+   "isEntryLevel": false,
+   "Status": "active",
+   "createdAt": "2026-11-27T09:00:00Z",
+   "GermanRequired": false,
+   "parsedRequirements": {
+    "visa_sponsorship": "available",
+    "relocation_support": "available"
+   },
+   "SalaryMin": 60000,
+   "SalaryMax": 75000,
+   "SalaryCurrency": "EUR",
+   "SalaryInterval": "year",
+   "recruiterEmail": "hr@demo.example"
+  },
+  {
+   "_id": "demo-csm-munich",
+   "JobTitle": "Customer Success Manager",
+   "Company": "Sample AG",
+   "Location": "Munich",
+   "Domain": "Customer Success & Support",
+   "IsRemote": true,
+   "WorkplaceType": "Remote",
+   "ExperienceLevel": "Mid-level",
+   "isEntryLevel": false,
+   "Status": "active",
+   "createdAt": "2026-11-26T09:00:00Z",
+   "GermanRequired": false,
+   "parsedRequirements": {
+    "visa_sponsorship": "not_available",
+    "relocation_support": "not_available"
+   },
+   "SalaryMin": 48000,
+   "SalaryMax": 55000,
+   "SalaryCurrency": "EUR",
+   "SalaryInterval": "year"
+  },
+  {
+   "_id": "demo-data-hamburg",
+   "JobTitle": "Data Analyst",
+   "Company": "Example SE",
+   "Location": "Hamburg",
+   "Domain": "Data & Analytics",
+   "IsRemote": false,
+   "WorkplaceType": "Hybrid",
+   "ExperienceLevel": "Junior",
+   "isEntryLevel": true,
+   "Status": "active",
+   "createdAt": "2026-11-25T09:00:00Z",
+   "GermanRequired": false,
+   "parsedRequirements": {
+    "visa_sponsorship": "available",
+    "relocation_support": "not_available"
+   },
+   "SalaryMin": 52000,
+   "SalaryMax": 62000,
+   "SalaryCurrency": "EUR",
+   "SalaryInterval": "year"
+  },
+  {
+   "_id": "demo-ux-berlin",
+   "JobTitle": "UX Designer",
+   "Company": "Placeholder UG",
+   "Location": "Berlin",
+   "Domain": "Design",
+   "IsRemote": true,
+   "WorkplaceType": "Remote",
+   "ExperienceLevel": "Senior",
+   "isEntryLevel": false,
+   "Status": "active",
+   "createdAt": "2026-11-20T09:00:00Z",
+   "GermanRequired": false,
+   "parsedRequirements": {
+    "visa_sponsorship": "not_available",
+    "relocation_support": "not_available"
+   }
+  },
+  {
+   "_id": "demo-devops-frankfurt",
+   "JobTitle": "DevOps Engineer",
+   "Company": "Testfirma GmbH",
+   "Location": "Frankfurt",
+   "Domain": "Software Engineering",
+   "IsRemote": false,
+   "WorkplaceType": "On-site",
+   "ExperienceLevel": "Senior",
+   "isEntryLevel": false,
+   "Status": "active",
+   "createdAt": "2026-11-28T09:00:00Z",
+   "GermanRequired": false,
+   "parsedRequirements": {
+    "visa_sponsorship": "available",
+    "relocation_support": "available"
+   },
+   "SalaryMin": 65000,
+   "SalaryMax": 80000,
+   "SalaryCurrency": "EUR",
+   "SalaryInterval": "year"
+  }
+ ],
+ "services": [
+  {
+   "_id": "demo-cv-review",
+   "name": "CV Review (demo)",
+   "description": "Get your CV checked for German employers. Contact: someone@demo.example",
+   "categories": [
+    "career"
+   ],
+   "cities": [
+    "all"
+   ],
+   "status": "active",
+   "createdAt": "2026-11-27T09:00:00Z",
+   "contact": {
+    "email": "x@demo.example"
+   }
+  },
+  {
+   "_id": "demo-relocation",
+   "name": "Relocation Help (demo)",
+   "description": "Help with Anmeldung and flat search.",
+   "categories": [
+    "relocation"
+   ],
+   "cities": [
+    "berlin"
+   ],
+   "status": "active",
+   "createdAt": "2026-10-01T09:00:00Z"
+  }
+ ]
 }

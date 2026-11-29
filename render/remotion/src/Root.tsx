@@ -2,6 +2,7 @@ import React from "react";
 import { type CalculateMetadataFunction, Composition } from "remotion";
 import demo from "./demo-props.json";
 import type { VideoProps } from "./types";
+import { Post, type PostProps } from "./posts";
 import { Video } from "./Video";
 
 /**
@@ -34,6 +35,23 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames={900}
       defaultProps={{ ...(demo as unknown as VideoProps), format: "long" as const }}
       calculateMetadata={fromProps}
+    />
+    <Composition
+      id="Post"
+      component={Post}
+      width={1080}
+      height={1350}
+      fps={30}
+      durationInFrames={90}
+      defaultProps={
+        {
+          slide: { type: "cover", kicker: "This week", headline: "English-speaking jobs in", flap: "BERLIN", sub: "No German needed." },
+          index: 0,
+          total: 5,
+          series: "Jobs of the Week",
+          site: "englishjobsgermany.com",
+        } as PostProps
+      }
     />
   </>
 );

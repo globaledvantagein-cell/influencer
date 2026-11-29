@@ -1,0 +1,6 @@
+{"_note": "DEMO layout only. Never post.", "series": "Life & Work in Germany",
+ "slides": [
+  {"type": "cover", "kicker": "Myth vs fact", "headline": "3 myths about working in", "flap": "GERMANY"},
+  {"type": "mythfact", "title": "Myth #1", "myth": "You can't get any job without German.", "fact": "Many tech, research and startup jobs hire in English."},
+  {"type": "mythfact", "title": "Myth #2", "myth": "You need a job offer before you come.", "fact": "Job-search routes like the Opportunity Card exist (check the official rules)."},
+  {"type": "cta", "line": "Find jobs that don't need German"}]}

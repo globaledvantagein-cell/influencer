@@ -1,0 +1,77 @@
+name: post
+
+# A pushed Instagram post folder becomes finished slides on a hand-off branch (images only):
+# posts/<post-id>/spec.json -> Remotion post kit -> slide_01.jpg ... + contact.jpg -> branch handoff/<post-id>
+# Public slide URL for vidIQ: https://raw.githubusercontent.com/<repo>/handoff/<post-id>/slide_01.jpg
+
+on:
+  push:
+    branches: [main]
+    paths: ["posts/*/spec.json"]
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "post id (folder in posts/), e.g. ig20261207-jobs"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: post-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Which posts?
+        id: ids
+        run: |
+          if [ -n "${{ inputs.id }}" ]; then ids="${{ inputs.id }}"; else
+            ids=$(git diff --name-only HEAD~1 HEAD -- posts | awk -F/ 'NF>=3 && $2 ~ /^ig[0-9]{8}-/ {print $2}' | sort -u | tr '\n' ' ')
+          fi
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"; echo "posts: $ids"
+      - uses: actions/setup-python@v5
+        if: steps.ids.outputs.ids != ''
+        with:
+          python-version: "3.11"
+      - run: pip install -q pillow
+        if: steps.ids.outputs.ids != ''
+      - uses: actions/setup-node@v4
+        if: steps.ids.outputs.ids != ''
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: render/remotion/package-lock.json
+      - name: Remotion kit
+        if: steps.ids.outputs.ids != ''
+        working-directory: render/remotion
+        run: npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure
+      - name: Check and render
+        if: steps.ids.outputs.ids != ''
+        run: |
+          status=0
+          for id in ${{ steps.ids.outputs.ids }}; do
+            python meta/check_post.py "posts/$id" || { status=1; continue; }
+            python render/pipeline/render_post.py "posts/$id" --out "build/$id" || status=1
+            cp "posts/$id/spec.json" "posts/$id/caption.md" "build/$id/" 2>/dev/null || true
+          done
+          exit $status
+      - name: Push hand-off branches
+        if: always() && steps.ids.outputs.ids != ''
+        run: |
+          git config user.name "eg-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          for id in ${{ steps.ids.outputs.ids }}; do
+            [ -f "build/$id/slide_01.jpg" ] || continue
+            tmp=$(mktemp -d); cp -r "build/$id/." "$tmp/"; cd "$tmp"
+            git init -q -b "handoff/$id"; git add -A; git commit -q -m "handoff: $id"
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "handoff/$id"
+            cd - > /dev/null
+            echo "https://raw.githubusercontent.com/${{ github.repository }}/handoff/$id/slide_01.jpg"
+          done

@@ -55,16 +55,51 @@
   "production": {
     "data_snapshot": "05:10",
     "dispatch_short": "08:40",
-    "dispatch_long_sun": "08:10",
+    "dispatch_long_sun": "07:10",
     "instagram_safety_net": "21:10",
-    "weekly_review_sun": "19:40"
+    "weekly_review_sun": "19:40",
+    "dispatch_instagram_post": "09:40",
+    "dispatch_instagram_reel": "17:10",
+    "brain_review_sun": "20:40"
   },
   "no_repeat_weeks": 8,
   "max_shorts_per_day": 1,
   "stale_snapshot_hours": 48,
   "instagram_image_posts": {
-    "mon": "jobs-carousel",
-    "wed": "news",
-    "fri": "tips-carousel"
+    "mon": {
+      "type": "jobs-carousel",
+      "title": "Jobs of the Week",
+      "source": "db"
+    },
+    "tue": {
+      "type": "checklist-carousel",
+      "title": "Career checklist",
+      "source": "web"
+    },
+    "wed": {
+      "type": "news-carousel",
+      "title": "News explained",
+      "source": "web+official"
+    },
+    "thu": {
+      "type": "salary-single",
+      "title": "Salary card",
+      "source": "official+db"
+    },
+    "fri": {
+      "type": "student-carousel",
+      "title": "Student & entry-level",
+      "source": "db+web"
+    },
+    "sat": {
+      "type": "mythfact-carousel",
+      "title": "Myth vs fact",
+      "source": "web"
+    },
+    "sun": {
+      "type": "numbers-single",
+      "title": "Week in numbers",
+      "source": "db"
+    }
   }
 }

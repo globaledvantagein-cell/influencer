@@ -74,7 +74,17 @@ what wins on our own numbers, which beat any industry average.
   "this week's" numbers.
 - Topic ideas live in `state/topics.json`. They are ideas, not facts: every fact is still checked with 2 sources.
 
-## Instagram (when connected)
+## Instagram (connected via vidIQ: @globaledvantagein)
 
-Every Short is also a Reel (18:40). Image posts: Mon "Jobs of the Week" carousel, Wed news explained,
-Fri save-worthy checklist. Until Instagram is connected, nothing is posted and nothing is queued.
+Every day: **one image post at 12:20** (made by a fresh Instagram chat at 09:40) and **one Reel at 18:40**
+(the day's Short, once it is public). Full table and the chat flow: `docs/OPERATIONS.md`.
+
+| Day | Image post (super-detailed, from the post kit) |
+|---|---|
+| Mon | Carousel — Jobs of the Week (DB) |
+| Tue | Carousel — Career checklist |
+| Wed | Carousel — News explained (official source) |
+| Thu | Single — Salary card (range bar + Blue Card line + open jobs) |
+| Fri | Carousel — Student & entry-level jobs + one study rule |
+| Sat | Carousel — Myth vs fact |
+| Sun | Single — Week in numbers |

@@ -35,8 +35,10 @@ Fix the cues (not the renderer, unless the renderer has a bug), re-run only the 
 
 ## Job: Instagram
 
-Read: `INSTAGRAM_POSTS.md`, `state/instagram_posts.json` (last 20), `state/data/latest.json`.
-Reels: post the finished Short with its caption. Image posts: `render/images/` templates.
+Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Instagram posts",
+`state/instagram_posts.json` (last 20), `state/data/latest.json`.
+Image post: `posts/<id>/` → `meta/check_post.py` PASS → push → `post.yml` renders → vidIQ publish.
+Reel: the public Short's YouTube link → `vidiq_instagram_publish_reel`. Instagram never gets its own videos.
 
 ## Job: weekly review (Sunday evening)
 

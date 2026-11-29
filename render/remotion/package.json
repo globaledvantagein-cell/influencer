@@ -9,6 +9,7 @@
   },
   "private": true,
   "dependencies": {
+    "@remotion/bundler": "4.0.547",
     "@remotion/captions": "4.0.547",
     "@remotion/cli": "4.0.547",
     "@remotion/fonts": "4.0.547",
@@ -16,6 +17,7 @@
     "@remotion/motion-blur": "4.0.547",
     "@remotion/noise": "4.0.547",
     "@remotion/paths": "4.0.547",
+    "@remotion/renderer": "4.0.547",
     "@remotion/shapes": "4.0.547",
     "@remotion/transitions": "4.0.547",
     "lucide-react": "0.468.0",

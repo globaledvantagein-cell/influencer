@@ -12,12 +12,13 @@ influencer/
 ├── config/          settings (channel, brand, calendar, DB field map, …)
 ├── data/            reads the website's database (read-only) → state/data/
 ├── videos/          ONE FOLDER PER VIDEO (the data a video is made from)
+├── posts/           ONE FOLDER PER INSTAGRAM IMAGE POST (spec, caption, facts)
 ├── audio/           voice, music, sound effects, mix
 ├── meta/            package checker, text helpers, word timings, captions, tracked links
 ├── render/
 │   ├── remotion/    THE VIDEO KIT (TypeScript/React, Remotion)
 │   ├── pipeline/    build a video end to end (Python)
-│   ├── images/      thumbnails, banner, Instagram images (Python/Pillow)
+│   ├── images/      YouTube thumbnails + Reel cover, channel banner (Python/Pillow)
 │   ├── examples/    a complete example video package
 │   ├── brand/       logo files
 │   └── fonts/       fonts for the Python image tools
@@ -78,6 +79,11 @@ influencer/
 `factsheet.md`, `cues.json`, `metadata.json`, `assets_sources.md`, optional `assets/` and (Sunday) `teaser/`.
 Built files never live here — they go to the `handoff/<id>` branch.
 
+## posts/
+
+`posts/README.md` = the post contract. Each `posts/ig<YYYYMMDD>-<type>/` holds `spec.json`, `caption.md`,
+`factsheet.md`. Slides are rendered by `post.yml` to the `handoff/<post-id>` branch, never stored on `main`.
+
 ## audio/
 
 | File | What it does |
@@ -91,7 +97,8 @@ Built files never live here — they go to the `handoff/<id>` branch.
 
 | File | What it does |
 |---|---|
-| `check_package.py` | The package checker — must print PASS before a push |
+| `check_package.py` | The video package checker — must print PASS before a push |
+| `check_post.py` | The Instagram post checker — slide types, caption, hashtags, numbers vs facts, privacy |
 | `textutil.py` | Script parsing, spoken forms, number words, word normalisation (shared) |
 | `align_words.py` | Whisper word timings + skipped-word guard (`words.json`) |
 | `captions.py` | `captions.srt` for YouTube from `words.json` |
@@ -108,6 +115,8 @@ Built files never live here — they go to the `handoff/<id>` branch.
 | `src/types.ts` | Props contract with `render/pipeline/remotion_props.py` |
 | `src/kit/` | Reusable elements (barrel: `src/kit/index.ts`) |
 | `src/scenes/` | One component per `cues.json` scene type (barrel: `src/scenes/index.ts`) |
+| `src/posts/` | Instagram post kit: the `Post` composition (1080×1350 stills, barrel: `src/posts/index.ts`) |
+| `tools/renderStills.mjs` | Renders many stills from one bundle (used by `render_post.py`) |
 | `src/demo-props.json` | Preview props for Remotion Studio (generated from the example) |
 | `public/` | Fonts and logo used by the kit (`public/build/` = audio copied in at render time, not committed) |
 
@@ -125,6 +134,8 @@ See `render/README.md` for every file and the commands.
 | `youtube/auth.py` | One-time login helper (the OAuth Playground route is easier — see `youtube/README.md`) |
 | `instagram/publish.py` | Graph API fallback for Reels and image posts (main route: vidIQ connector, see `INSTAGRAM_POSTS.md`) |
 
+Operations (which chat does what, when): `docs/OPERATIONS.md`.
+
 ## state/
 
 `state/README.md` lists every file: `videos.json`, `topics.json`, `learnings.md`, `sessions.md`,
@@ -135,6 +146,7 @@ See `render/README.md` for every file and the commands.
 | Workflow | Trigger | Does |
 |---|---|---|
 | `data.yml` | daily 05:10 / by hand | DB snapshot (`discover` mode prints field names only) |
+| `post.yml` | push of `posts/*/spec.json` / by hand | check → render slides → `handoff/<post-id>` (public slide URLs for vidIQ) |
 | `produce.yml` | push of `videos/*/script.md` or `cues.json` / by hand | voice → mix → Remotion render → poster → captions → QA → `handoff/<id>` |
 | `publish.yml` | by hand (`gh workflow run`) | YouTube upload / make public / after-live; Instagram Graph fallback |
 | `channel.yml` | by hand | `check` YouTube keys, `apply` channel setup |

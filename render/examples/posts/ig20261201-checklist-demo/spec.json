@@ -1,0 +1,10 @@
+{"_note": "DEMO layout only. Never post.", "series": "Career Tuesday",
+ "slides": [
+  {"type": "cover", "kicker": "Career Tuesday", "headline": "A German CV in *5* steps", "sub": "Save this before you apply.", "chips": ["CV", "Lebenslauf", "1–2 pages"]},
+  {"type": "checklist", "title": "Your German CV", "steps": [
+    {"text": "Keep it to 1–2 pages", "sub": "Short and clear beats long."},
+    {"text": "Newest experience first", "sub": "Reverse order, with month and year."},
+    {"text": "Add your language levels", "sub": "e.g. English C1, German A2."},
+    {"text": "Show results, not duties", "sub": "Numbers where you can."},
+    {"text": "Save it as a PDF", "sub": "Name it Firstname-Lastname-CV.pdf"}]},
+  {"type": "cta", "line": "Then apply to English-speaking jobs"}]}

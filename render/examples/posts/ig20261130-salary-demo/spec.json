@@ -1,0 +1,4 @@
+{"_note": "DEMO layout only. The salary range is made up; the Blue Card line is the 2026 standard threshold (€50,700, see docs/research). Never post.",
+ "series": "What It Pays", "source": "DEMO — a real post cites destatis.de / arbeitsagentur.de",
+ "slides": [{"type": "salary", "kicker": "What it pays", "role": "Software developer in Germany", "min": 52000, "max": 78000,
+   "marker": {"value": 50700, "label": "EU Blue Card 2026"}, "note": "Gross per year. Demo numbers for the layout.", "openJobs": 312}]}

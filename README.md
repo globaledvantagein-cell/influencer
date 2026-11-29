@@ -43,7 +43,8 @@ Full map with every file: **`docs/CODEBASE_MAP.md`**. Naming rules: **`docs/NAMI
 | `render/pipeline/` | Build, props, render, QA (Python) |
 | `render/images/` | Thumbnails, banner, Instagram images (Python) |
 | `youtube/`, `instagram/` | Publishing code (runs inside GitHub Actions) |
-| `.github/workflows/` | `data`, `produce`, `publish`, `channel`, `voice-test`, `cleanup` |
+| `posts/<post-id>/` | **One folder per Instagram image post** — `posts/README.md` |
+| `.github/workflows/` | `data`, `produce`, `post`, `publish`, `channel`, `voice-test`, `cleanup` |
 | `state/` | The pipeline's memory: videos, topics, learnings, snapshots, analytics |
 
 ## Common commands
@@ -51,7 +52,7 @@ Full map with every file: **`docs/CODEBASE_MAP.md`**. Naming rules: **`docs/NAMI
 ```bash
 python meta/check_package.py videos/<id>                         # must print PASS
 python render/pipeline/build.py videos/<id> --out build/<id> --preview  # local preview, no voice needed
-python render/images/instagram_post.py --jobs-from state/data/latest.json --out build/ig
+python render/pipeline/render_post.py posts/<post-id> --out build/<post-id>     # Instagram slides
 gh workflow run produce.yml -f id=<id>
 gh workflow run publish.yml -f id=<id> -f action=yt-upload
 ```

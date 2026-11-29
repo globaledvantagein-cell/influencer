@@ -1,5 +1,8 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 — Instagram = image posts + the same Shorts as Reels. No Instagram-only videos; the long video never goes there.
+- 2026-11-29 — Remotion layouts: never combine AbsoluteFill (width 100%) with left/right offsets — it shifts content off-centre. Use a plain absolute div; posts use border-box.
+- 2026-11-29 — Remotion's browser can't be downloaded inside chat sessions: render posts and videos in GitHub Actions (post.yml / produce.yml).
 - 2026-11-29 — Titles lead with real search phrases ("jobs in Germany", "from India", "part time jobs in Germany", "job market in Germany"); see CONTENT_CALENDAR.md.
 - 2026-11-29 — Frame 0 must already be the poster (hook words + logo + blank flap tiles); no fade-ins on the opening frame.
 - 2026-11-29 — Work-culture and Ausbildung Shorts break out in this niche (vidIQ outliers): keep them in Sat/Fri rotation.
