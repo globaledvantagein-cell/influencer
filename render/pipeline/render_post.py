@@ -46,7 +46,13 @@ def format_salary(job):
     lo, hi = job.get("salary_min"), job.get("salary_max")
     if not isinstance(lo, (int, float)) or lo <= 0:
         return None
-    cur = "€" if (job.get("salary_currency") or "EUR").upper() == "EUR" else (job.get("salary_currency") + " ")
+    if (job.get("salary_currency") or "EUR").upper() != "EUR":
+        return None  # a job in Germany listed in another currency is almost always a parsing error
+    if isinstance(hi, (int, float)) and hi > 2 * lo:
+        return None  # ranges like 30k–130k are parsing noise, not a real offer
+    if not (10 <= lo <= 80 or 1500 <= lo <= 15000 or 20000 <= lo <= 250000):
+        return None  # not a plausible hourly, monthly or yearly figure
+    cur = "€"
     interval = (job.get("salary_interval") or "").lower()
     if lo < 200 or interval.startswith("hour"):  # hourly pay (working students, part-time)
         return f"{cur}{lo:g}–{hi:g}/hour" if isinstance(hi, (int, float)) and hi > lo else f"{cur}{lo:g}/hour"
