@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Publish a finished video. Runs inside publish.yml (GitHub Actions) where the YT_* secrets live.
+
+  python yt/publish.py upload      <id> --dir <handoff dir>   # private (approval phase) or scheduled/public
+  python yt/publish.py make-public <id>                       # after the owner says "approve <id>"
+  python yt/publish.py after-live  <id>                       # check it's live, post the question comment
+
+Every step updates state/videos.json. The API can't pin comments — pin it in YouTube Studio (one tap).
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "yt"))
+import client  # noqa: E402
+
+CH = json.loads((ROOT / "config" / "channel.json").read_text())
+VIDEOS = ROOT / "state" / "videos.json"
+
+
+def pkg_dir(vid):
+    if vid.endswith("-teaser"):
+        return ROOT / "scripts" / vid[: -len("-teaser")] / "teaser"
+    return ROOT / "scripts" / vid
+
+
+def load_state():
+    return json.loads(VIDEOS.read_text())
+
+
+def save_record(vid, **fields):
+    st = load_state()
+    rec = next((v for v in st["videos"] if v["id"] == vid), None)
+    if rec is None:
+        rec = {"id": vid}
+        st["videos"].append(rec)
+    rec.update(fields)
+    rec["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    VIDEOS.write_text(json.dumps(st, indent=1, ensure_ascii=False) + "\n")
+    return rec
+
+
+def record(vid):
+    return next((v for v in load_state()["videos"] if v["id"] == vid), {})
+
+
+def verify(d):
+    sums = (d / "SHA256SUMS").read_text().split("\n")
+    for line in filter(None, sums):
+        h, name = line.split("  ", 1)
+        if hashlib.sha256((d / name).read_bytes()).hexdigest() != h:
+            raise SystemExit(f"checksum mismatch: {name}")
+    rep = json.loads((d / "report.json").read_text())
+    if not rep.get("pass"):
+        raise SystemExit(f"QA did not pass: {rep.get('errors')}")
+
+
+def publish_time(meta):
+    """Next slot time in Berlin, as UTC RFC3339."""
+    if meta.get("publish_at"):
+        t = dt.datetime.fromisoformat(meta["publish_at"])
+    else:
+        hhmm = CH["youtube"]["long_publish_time" if meta["format"] == "long" else "short_publish_time"]
+        tz = ZoneInfo(CH["timezone"])
+        now = dt.datetime.now(tz)
+        h, m = map(int, hhmm.split(":"))
+        t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+        if t < now + dt.timedelta(minutes=20):
+            t += dt.timedelta(days=1)
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=ZoneInfo(CH["timezone"]))
+    return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def status_body(privacy, publish_at=None):
+    s = {"privacyStatus": privacy, "selfDeclaredMadeForKids": CH["youtube"]["made_for_kids"],
+         "embeddable": True, "license": "youtube",
+         "containsSyntheticMedia": bool(CH["youtube"].get("synthetic_media_disclosure", False))}
+    if publish_at:
+        s["publishAt"] = publish_at
+    return s
+
+
+def cmd_upload(vid, d):
+    d = Path(d)
+    verify(d)
+    rec = record(vid)
+    if rec.get("youtube_id"):
+        raise SystemExit(f"{vid} is already uploaded as {rec['youtube_id']} — not uploading twice")
+    meta = json.loads((pkg_dir(vid) / "metadata.json").read_text())
+    if CH["approval_required"]:
+        privacy, when, state = "private", None, "private"
+    else:
+        privacy, when, state = "private", publish_time(meta), "scheduled"
+    body = {
+        "snippet": {"title": meta["title"], "description": meta["description"], "tags": meta["tags"],
+                    "categoryId": CH["youtube"]["category_id"], "defaultLanguage": CH["youtube"]["default_language"],
+                    "defaultAudioLanguage": CH["youtube"]["default_language"]},
+        "status": status_body(privacy, when),
+    }
+    yid = client.upload(d / "video.mp4", body)
+    save_record(vid, slot=meta["slot"], format=meta["format"], status=state, youtube_id=yid, publish_at=when,
+                url=f"https://youtube.com/watch?v={yid}")
+    notes = []
+    try:
+        client.set_thumbnail(yid, d / "thumbnail.jpg")
+    except Exception as e:  # custom thumbnails need a phone-verified channel; Shorts may ignore them
+        notes.append(f"thumbnail not set ({type(e).__name__})")
+    try:
+        client.add_captions(yid, d / "captions.srt")
+    except Exception as e:
+        notes.append(f"captions not set ({type(e).__name__})")
+    print(json.dumps({"id": vid, "youtube_id": yid, "status": state, "publish_at": when,
+                      "studio": f"https://studio.youtube.com/video/{yid}/edit", "notes": notes}))
+
+
+def cmd_make_public(vid):
+    rec = record(vid)
+    if not rec.get("youtube_id"):
+        raise SystemExit(f"{vid} has no youtube_id")
+    client.set_status(rec["youtube_id"], status_body("public"))
+    save_record(vid, status="public", approved=True)
+    print(json.dumps({"id": vid, "status": "public", "url": rec.get("url")}))
+
+
+def cmd_after_live(vid):
+    rec = record(vid)
+    item = client.get_status(rec["youtube_id"])
+    if not item or item["status"]["privacyStatus"] != "public":
+        raise SystemExit(f"{vid} is not public yet")
+    meta = json.loads((pkg_dir(vid) / "metadata.json").read_text())
+    if not rec.get("comment_id"):
+        cid = client.comment(rec["youtube_id"], meta["pinned_comment"])
+        save_record(vid, comment_id=cid)
+    save_record(vid, status="live", live_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+    print(json.dumps({"id": vid, "status": "live", "url": rec.get("url"),
+                      "todo": "pin the question comment in YouTube Studio"}))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("action", choices=["upload", "make-public", "after-live"])
+    ap.add_argument("id")
+    ap.add_argument("--dir")
+    a = ap.parse_args()
+    if a.action == "upload":
+        if not a.dir:
+            sys.exit("--dir is required for upload")
+        cmd_upload(a.id, a.dir)
+    elif a.action == "make-public":
+        cmd_make_public(a.id)
+    else:
+        cmd_after_live(a.id)
+
+
+if __name__ == "__main__":
+    main()

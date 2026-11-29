@@ -1,0 +1,38 @@
+name: cleanup
+
+# Deletes hand-off branches of videos that are live (state/videos.json), and any older than 14 days.
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  push:
+    branches: [main]
+    paths: ["state/videos.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Delete finished hand-off branches
+        run: |
+          live=$(jq -r '.videos[] | select(.status=="live") | .id' state/videos.json)
+          git ls-remote --heads origin 'handoff/*' | awk '{print $2}' | sed 's#refs/heads/##' | while read br; do
+            id=${br#handoff/}
+            if echo "$live" | grep -qx "$id"; then
+              git push -q origin --delete "$br" && echo "deleted $br (live)"
+              continue
+            fi
+            git fetch -q --depth=1 origin "$br"
+            age=$(( ( $(date +%s) - $(git log -1 --format=%ct FETCH_HEAD) ) / 86400 ))
+            if [ "$age" -gt 14 ]; then
+              git push -q origin --delete "$br" && echo "deleted $br (${age} days old)"
+            fi
+          done

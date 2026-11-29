@@ -1,0 +1,27 @@
+# keys — never committed
+secrets/
+.env
+*.pem
+client_secret*.json
+*token*.json
+
+# build output and big media
+build/
+handoff/
+*.mp4
+*.mov
+*.wav
+!audio/voices/ref.wav
+*.mp3
+stills/
+contact.jpg
+
+# demo data stays local
+state/data/demo.json
+
+# python / node
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store

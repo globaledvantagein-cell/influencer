@@ -1,0 +1,40 @@
+# AGENTS.md — start here
+
+Every chat does **one job**. Find your job below, read only those files, in that order.
+`CLAUDE.md` is loaded automatically.
+
+## Job: dispatcher
+
+Read: `state/sessions.md`, `config/calendar.json`.
+Do: start a **fresh** script chat with this repo attached and the full job text from `WORKFLOW.md` § "Script job
+prompt", filled in with today's slot. No creative work.
+
+## Job: script (daily Short or Sunday product video)
+
+Read, in order:
+1. `CONTENT_CALENDAR.md` — today's slot
+2. `state/learnings.md` — top 20 lines only
+3. `state/data/latest.json` — our site's numbers (jobs, new services)
+4. `state/videos.json` — avoid repeats
+5. `SCRIPT_STYLE.md`
+6. `scripts/README.md` — the package contract
+7. `config/channel.json`, `config/upload_defaults.md`
+
+Make: `scripts/<id>/` with `script.md`, `factsheet.md`, `cues.json`, `metadata.json`.
+Run: `python meta/check_package.py scripts/<id>` until PASS. Push. GitHub Actions does voice + video.
+Then follow `WORKFLOW.md` steps 5–7 (approval, upload, Instagram).
+
+## Job: video fix (only if the produce workflow failed QA)
+
+Read: `render/README.md`, the QA report on the hand-off branch, the video's `cues.json`.
+Fix the cues (not the renderer, unless the renderer has a bug), re-run only the failed scenes.
+
+## Job: Instagram
+
+Read: `INSTAGRAM_POSTS.md`, `state/instagram_posts.json` (last 20), `state/data/latest.json`.
+Reels: post the finished Short with its caption. Image posts: `render/instagram/` templates.
+
+## Job: weekly review (Sunday evening)
+
+Read: `state/analytics/` (latest), `state/instagram_posts.json`, `state/learnings.md`.
+Write: a new snapshot in `state/analytics/`, and 3–5 new lines at the top of `state/learnings.md`.

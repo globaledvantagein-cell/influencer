@@ -1,0 +1,47 @@
+name: data
+
+# Daily read-only snapshot of the site's MongoDB -> state/data/latest.json
+# The URI lives ONLY in the repo secret MONGODB_URI. It is never printed.
+
+on:
+  schedule:
+    - cron: "10 4 * * *"   # 04:10 UTC = 05:10 Berlin (winter) / 06:10 (summer)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "fetch = write snapshot, discover = print collection/field NAMES only"
+        required: true
+        default: fetch
+        type: choice
+        options: [fetch, discover]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q "pymongo[srv]==4.10.1"
+      - name: Read database
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: python data/fetch.py "${{ inputs.mode || 'fetch' }}"
+      - name: Commit snapshot
+        if: ${{ (inputs.mode || 'fetch') == 'fetch' }}
+        run: |
+          git config user.name "eg-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/data
+          git diff --cached --quiet && exit 0
+          git commit -q -m "data: snapshot $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

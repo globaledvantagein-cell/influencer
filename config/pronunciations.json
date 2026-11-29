@@ -1,0 +1,19 @@
+{
+  "_help": "Spoken forms. 'all' is applied for every voice (Chatterbox and Kokoro). 'kokoro' only for the Kokoro fallback, which mispronounces German words. Keys match whole words, case-sensitive.",
+  "all": {
+    "englishjobsgermany.com": "English Jobs Germany dot com",
+    "e.g.": "for example",
+    "vs.": "versus",
+    "approx.": "about"
+  },
+  "kokoro": {
+    "Anmeldung": "Ahn-mel-dung",
+    "Bürgeramt": "Bürger-amt",
+    "Chancenkarte": "Shahn-sen-karte",
+    "Ausländerbehörde": "Ows-lender-be-hurde",
+    "Krankenkasse": "Kranken-kasse",
+    "Werkstudent": "Verk-student",
+    "DAAD": "D A A D",
+    "Kita": "Keeta"
+  }
+}

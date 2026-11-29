@@ -1,0 +1,15 @@
+{
+  "timezone": "Europe/Berlin",
+  "slots": {
+    "mon": {"id": "jobs-week",      "format": "short", "source": "db"},
+    "tue": {"id": "career-guide",   "format": "short", "source": "web"},
+    "wed": {"id": "news",           "format": "short", "source": "web", "news_window_h": 72},
+    "thu": {"id": "role-spotlight", "format": "short", "source": "web+db"},
+    "fri": {"id": "study",          "format": "short", "source": "web"},
+    "sat": {"id": "living",         "format": "short", "source": "web"},
+    "sun": {"id": "product",        "format": "long+teaser", "source": "db+site"}
+  },
+  "no_repeat_weeks": 8,
+  "max_shorts_per_day": 1,
+  "instagram_image_posts": {"mon": "jobs-carousel", "wed": "news", "fri": "tips-carousel"}
+}

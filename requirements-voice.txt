@@ -1,0 +1,7 @@
+# Voice + word check. Installed only in produce.yml (heavy). Install CPU torch first:
+#   pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+# After the first green run, pin exact versions from build/<id>/pip-freeze.txt so the voice never drifts.
+chatterbox-tts
+kokoro>=0.9.4
+soundfile
+faster-whisper>=1.0

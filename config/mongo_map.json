@@ -1,0 +1,33 @@
+{
+  "_help": "Fill in after running the 'discover' mode of data.yml (it prints collection and field NAMES only). Only fields listed under 'fields' are ever read.",
+  "database": "CHANGE_ME",
+  "jobs": {
+    "collection": "jobs",
+    "created_field": "createdAt",
+    "active_filter": {"status": "active"},
+    "fields": {
+      "title": "title",
+      "company": "company",
+      "city": "location",
+      "category": "category",
+      "remote": "remote",
+      "salary_min": "salaryMin",
+      "salary_max": "salaryMax",
+      "salary_currency": "currency",
+      "slug": "slug"
+    }
+  },
+  "services": {
+    "collection": "services",
+    "created_field": "createdAt",
+    "active_filter": {},
+    "fields": {
+      "name": "name",
+      "summary": "description",
+      "category": "category",
+      "slug": "slug"
+    }
+  },
+  "job_url_pattern": "https://englishjobsgermany.com/jobs/{slug}",
+  "service_url_pattern": "https://englishjobsgermany.com/services/{slug}"
+}

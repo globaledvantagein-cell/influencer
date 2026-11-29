@@ -1,0 +1,21 @@
+{
+  "id": "eg000-jobs-week-demo",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Four new", "kicker": "THIS WEEK", "headline": "4 new English-speaking jobs", "icon": "briefcase"},
+    {"type": "stat", "on": "Job hunting", "value": "0", "label": "German needed", "sub": "for every job in this list", "icon": "chat"},
+    {"type": "list", "on": "Most job sites", "title": "The problem", "items": [
+      {"text": "Most job sites: German only", "on": "Most job sites", "icon": "cross"},
+      {"text": "Hours of translating ads", "on": "dig through", "icon": "clock"}
+    ]},
+    {"type": "jobs", "on": "First up", "title": "New this week", "jobs": [
+      {"role": "Backend Developer", "company": "Demo GmbH", "city": "Berlin", "salary": "€60k–75k", "on": "Berlin"},
+      {"role": "Customer Success", "company": "Sample AG", "city": "Munich", "salary": "Remote-friendly", "on": "Munich"},
+      {"role": "Data Analyst", "company": "Example SE", "city": "Hamburg", "salary": "€52k–62k", "on": "Hamburg"},
+      {"role": "DevOps Engineer", "company": "Testfirma GmbH", "city": "Frankfurt", "salary": "up to €80k", "on": "Frankfurt"}
+    ]},
+    {"type": "cta", "on": "They're all", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com"},
+    {"type": "quote", "on": "which city", "text": "Which city are you hunting in?", "by": "Tell us in the comments", "icon": "pin"}
+  ],
+  "thumbnail": {"words": "4 NEW JOBS", "accent": "No German needed", "icon": "briefcase"}
+}

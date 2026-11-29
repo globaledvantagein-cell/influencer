@@ -1,0 +1,123 @@
+name: produce
+
+# A pushed script package becomes a finished video on a hand-off branch:
+# voice (Chatterbox, word check, Kokoro fallback) -> mix -> render -> thumbnails -> captions -> QA
+# Output: branch handoff/<id> with video.mp4, cover.jpg, thumbnail_a/b.jpg, captions.srt, report.json, SHA256SUMS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/*/script.md"
+      - "scripts/*/cues.json"
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "video id (folder in scripts/), e.g. eg014-living-anmeldung"
+        required: true
+      preview:
+        description: "preview only (no voice)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: produce-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Which videos?
+        id: ids
+        run: |
+          if [ -n "${{ inputs.id }}" ]; then
+            ids="${{ inputs.id }}"
+          else
+            ids=$(git diff --name-only HEAD~1 HEAD -- scripts | awk -F/ 'NF>=3 && $2 ~ /^eg[0-9]{3}-/ {print $2}' | sort -u | tr '\n' ' ')
+          fi
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "videos: $ids"
+
+      - name: System packages
+        if: steps.ids.outputs.ids != ''
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng > /dev/null
+
+      - uses: actions/setup-python@v5
+        if: steps.ids.outputs.ids != ''
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-voice.txt
+
+      - name: Model cache
+        if: steps.ids.outputs.ids != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-v1
+
+      - name: Python packages
+        if: steps.ids.outputs.ids != ''
+        run: |
+          pip install -q -r requirements.txt
+          if [ "${{ inputs.preview }}" != "true" ]; then
+            pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q -r requirements-voice.txt
+          fi
+          pip freeze > pip-freeze.txt
+
+      - name: Build
+        if: steps.ids.outputs.ids != ''
+        run: |
+          status=0
+          for id in ${{ steps.ids.outputs.ids }}; do
+            flag=""; [ "${{ inputs.preview }}" = "true" ] && flag="--preview"
+            python render/kit/build.py "scripts/$id" --out "build/$id" $flag || status=1
+            if [ -d "scripts/$id/teaser" ]; then
+              python render/kit/build.py "scripts/$id/teaser" --out "build/$id/teaser" $flag || status=1
+            fi
+            cp pip-freeze.txt "build/$id/" 2>/dev/null || true
+          done
+          exit $status
+
+      - name: Push hand-off branches
+        if: always() && steps.ids.outputs.ids != ''
+        run: |
+          git config user.name "eg-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          for id in ${{ steps.ids.outputs.ids }}; do
+            [ -d "build/$id" ] || continue
+            rm -f build/$id/*.wav build/$id/teaser/*.wav
+            tmp=$(mktemp -d)
+            cp -r "build/$id/." "$tmp/"
+            cd "$tmp"
+            git init -q -b "handoff/$id"
+            git add -A
+            git commit -q -m "handoff: $id"
+            git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "handoff/$id"
+            cd - > /dev/null
+            echo "pushed handoff/$id: $(jq -c '{pass, errors}' build/$id/report.json 2>/dev/null)"
+          done
+
+      - name: Keep a copy (7 days)
+        if: always() && steps.ids.outputs.ids != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            build/**/*.mp4
+            build/**/*.jpg
+            build/**/*.json
+            build/**/*.srt
+          retention-days: 7

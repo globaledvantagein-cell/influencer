@@ -1,0 +1,47 @@
+# SCRIPT_STYLE.md — how scripts must sound
+
+Our viewer: an English speaker who wants to work, study or already lives in Germany. Often stressed about
+visas, German bureaucracy, or finding a job without fluent German. We're the calm friend who already figured it out.
+
+## Voice
+
+- Talk to **"you"**. Contractions always ("you're", "it's", "don't").
+- Sentences of **5–12 words**. One idea per sentence. A long sentence gets split.
+- Plain words. German terms are said once in German, then explained: "the Anmeldung — your address registration."
+- No hype words: *insane, crazy, game-changer, secret, hack, you won't believe, guaranteed*.
+- Numbers the way people say them: "about four thousand euros a month", not "€4,012.50/mo".
+  Keep the exact number in `factsheet.md`; the script may round it ("about", "just over").
+- One reaction word per section: "Here's the thing.", "Honestly?", "Good news.", "Careful here."
+
+## Shape of a Short (35–55 s, 90–140 words)
+
+| Section | Seconds | Job |
+|---|---|---|
+| `[HOOK]` | 0–3 | A problem or a surprising number. Never "Hi guys" / "In this video". |
+| `[PROBLEM]` | 3–12 | Why this is hard for people like you. |
+| `[ANSWER]` | 12–40 | The steps, the numbers, the jobs. 2–4 concrete points. |
+| `[CTA]` | last 5–8 | One action: "Find English-speaking jobs at English Jobs Germany dot com." |
+| `[LOOP]` | final line | A question for the comments that also leads back to the hook. |
+
+Emotion arc: **worry → curiosity → relief → confidence → question**.
+
+## Shape of the Sunday product video (2–4 min, 300–560 words)
+
+`[HOOK]` → `[THIS WEEK]` (the week's numbers from our DB) → `[NEW ON THE SITE]` (onboarded services / features,
+one section each) → `[HOW TO USE IT]` (a short walk-through) → `[CTA]` → `[LOOP]`.
+Honest: say what the site doesn't do yet. Never invent features or numbers.
+
+## Slot notes
+
+- `jobs-week`: real roles only, from `state/data/latest.json`. Say city + role + one detail. No recruiter names.
+- `news`: what happened, when, who decided, **what it means for you**, where to check. Rules can change — say it.
+- `role-spotlight`: salary ranges from official sources, the open-job count from our DB.
+- `study`: name the university and programme exactly as the university writes it.
+- `living`: steps in order, with the office name and what to bring.
+
+## Before / after
+
+Before: "Today we're going to talk about the incredibly important Anmeldung process which every expat must complete."
+
+After: "[HOOK] You moved to Germany. Now you can't even open a bank account. [PROBLEM] Here's the thing. Almost
+everything needs your Anmeldung — your address registration. ..."

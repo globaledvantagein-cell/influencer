@@ -1,0 +1,25 @@
+{
+  "colors": {
+    "bg": "#F6F1E7",
+    "bg_alt": "#EDE4D3",
+    "ink": "#14213D",
+    "ink_soft": "#4A5568",
+    "accent": "#F2B705",
+    "accent_ink": "#14213D",
+    "red": "#C8102E",
+    "green": "#1E7F4F",
+    "card": "#FFFFFF",
+    "card_ink": "#14213D",
+    "caption_bg": "#14213D",
+    "caption_ink": "#FFFFFF",
+    "caption_hi": "#F2B705"
+  },
+  "fonts": {
+    "display": "render/fonts/InterDisplay-Black.otf",
+    "bold": "render/fonts/Inter-Bold.otf",
+    "semibold": "render/fonts/Inter-SemiBold.otf",
+    "regular": "render/fonts/Inter-Regular.otf"
+  },
+  "watermark": "englishjobsgermany.com",
+  "note": "Placeholder brand until the owner sends the real logo and colours. Change only here."
+}

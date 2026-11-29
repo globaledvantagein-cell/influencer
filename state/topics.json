@@ -1,0 +1,36 @@
+{
+  "_help": "Ideas only. A script chat still fact-checks before using one. last_used is filled in when a video goes live.",
+  "career-guide": [
+    {"topic": "German-style CV (Lebenslauf): what's different", "last_used": null},
+    {"topic": "Do you need a photo on a German CV?", "last_used": null},
+    {"topic": "Notice periods (Kündigungsfrist) explained", "last_used": null},
+    {"topic": "Probation period (Probezeit): your rights", "last_used": null},
+    {"topic": "How to talk salary in a German interview", "last_used": null},
+    {"topic": "Gross vs net salary in Germany", "last_used": null},
+    {"topic": "Reference letters (Arbeitszeugnis) and their hidden code", "last_used": null},
+    {"topic": "Jobs you can get without German", "last_used": null}
+  ],
+  "role-spotlight": [
+    {"topic": "Software developer", "last_used": null},
+    {"topic": "Data analyst", "last_used": null},
+    {"topic": "Nurse (Pflegefachkraft) recognition", "last_used": null},
+    {"topic": "Mechanical engineer", "last_used": null},
+    {"topic": "Customer support (English)", "last_used": null},
+    {"topic": "Product manager", "last_used": null}
+  ],
+  "study": [
+    {"topic": "Tuition at public universities", "last_used": null},
+    {"topic": "English-taught master's: how to find them (DAAD database)", "last_used": null},
+    {"topic": "Student job hour limits", "last_used": null},
+    {"topic": "Blocked account (Sperrkonto) amount", "last_used": null},
+    {"topic": "18-month job-seeker permit after graduating", "last_used": null}
+  ],
+  "living": [
+    {"topic": "Anmeldung step by step", "last_used": null},
+    {"topic": "EU Blue Card salary thresholds", "last_used": null},
+    {"topic": "Chancenkarte (Opportunity Card) points", "last_used": null},
+    {"topic": "Tax classes explained", "last_used": null},
+    {"topic": "Public vs private health insurance", "last_used": null},
+    {"topic": "Finding a flat: Schufa and documents", "last_used": null}
+  ]
+}

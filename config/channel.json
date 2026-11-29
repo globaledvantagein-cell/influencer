@@ -1,0 +1,62 @@
+{
+  "brand": "English Jobs Germany",
+  "site": "englishjobsgermany.com",
+  "site_url": "https://englishjobsgermany.com",
+  "niche_locked": "Jobs, careers, study and living in Germany for English speakers, plus englishjobsgermany.com itself",
+  "language": "en",
+  "voice_accent": "neutral international English",
+  "timezone": "Europe/Berlin",
+  "youtube": {
+    "channel_id": "",
+    "category_id": "27",
+    "category_name": "Education",
+    "default_language": "en",
+    "made_for_kids": false,
+    "short_publish_time": "18:00",
+    "long_publish_time": "11:00",
+    "synthetic_media_disclosure": false,
+    "_synthetic_note": "Set true if the narration voice is a clone of a real person (YouTube's altered/synthetic content rule)."
+  },
+  "instagram": {
+    "handle": "",
+    "post_reels": true,
+    "graph_version": "v23.0",
+    "_note": "Graph API needs a Business/Creator account linked to a Facebook Page. Secrets: IG_USER_ID, IG_ACCESS_TOKEN."
+  },
+  "formats": {
+    "short": {
+      "w": 1080,
+      "h": 1920,
+      "fps": 30,
+      "min_s": 30,
+      "max_s": 58,
+      "min_words": 85,
+      "max_words": 145
+    },
+    "long": {
+      "w": 1920,
+      "h": 1080,
+      "fps": 30,
+      "min_s": 120,
+      "max_s": 240,
+      "min_words": 300,
+      "max_words": 580
+    }
+  },
+  "voice": {
+    "engine": "chatterbox",
+    "fallback": "kokoro",
+    "kokoro_voice": "af_heart",
+    "reference": "audio/voices/ref.wav",
+    "speed": 1.06,
+    "sentence_gap_s": 0.22,
+    "min_word_match": 0.85
+  },
+  "approval_required": true,
+  "utm": {
+    "source_youtube": "youtube",
+    "source_instagram": "instagram",
+    "medium": "social",
+    "campaign_prefix": "eg"
+  }
+}
