@@ -1,4 +1,4 @@
-# eg001-product-this-week — Sunday week-in-numbers Short. Every number: state/data/2026-11-29.json
+# eg001-product-this-week — Sunday week-in-numbers Short (voice by voice.yml, video built in the chat). Every number: state/data/2026-11-29.json
 
 [HOOK]
 3,840 new English-speaking jobs. Added to our site in just one week.

@@ -19,8 +19,9 @@ The niche and weekly slots are locked: `CONTENT_CALENDAR.md`.
 
 ```
 data.yml (daily) ─ MongoDB, read-only ─► state/data/latest.json
-timer ─► dispatcher chat ─► script chat ─► videos/<id>/ ─► produce.yml ─► handoff/<id>
-                                   └──► publish.yml ─► YouTube (private → approve → public) ─► Instagram Reel
+timer ─► dispatcher chat ─► video chat ─► videos/<id>/ ─► voice.yml (Actions: audio only) ─► voice/<id>
+                              video chat builds + renders the graphics itself (builder.py) ─► handoff/<id>
+                                   └──► publish.yml ─► YouTube (scheduled public) ─► Instagram + Facebook
 ```
 
 Details: `WORKFLOW.md`.
@@ -53,7 +54,7 @@ Full map with every file: **`docs/CODEBASE_MAP.md`**. Naming rules: **`docs/NAMI
 python meta/check_package.py videos/<id>                         # must print PASS
 python render/pipeline/build.py videos/<id> --out build/<id> --preview  # local preview, no voice needed
 python render/pipeline/render_post.py posts/<post-id> --out build/<post-id>     # Instagram slides
-gh workflow run produce.yml -f id=<id>
+gh workflow run voice.yml -f id=<id>      # audio only; then: python render/pipeline/builder.py <id>
 gh workflow run publish.yml -f id=<id> -f action=yt-upload
 ```
 

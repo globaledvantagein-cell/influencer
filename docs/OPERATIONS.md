@@ -38,7 +38,7 @@ Three permanent chats: **Mind** (the brain, the owner talks to it), **EJG · Dis
 |---|---|---|---|---|
 | **Brain** | long-lived | the owner | Owns the system: rules, kit, calendar, scheduled tasks. Reads the weekly report, applies approved changes, builds new kit elements when a format needs one. Talks to the owner. | everything, as needed |
 | **Dispatcher** | long-lived | owner/brain once | Receives `DISPATCH:` messages from scheduled tasks and starts a fresh chat with the repo attached and the full job text. Guards against doubles. Nothing creative. | `state/sessions.md`, `config/calendar.json` |
-| **Video** | fresh per video | dispatcher | Topic → 2-source facts → script → package check → push → wait for `produce.yml` → QA → upload **private** → owner approval → public at the slot → comment → state | `AGENTS.md` → "Job: script" |
+| **Video** | fresh per video | dispatcher | Topic → 2-source facts → script → package check → push → `voice.yml` makes the audio → the chat builds + renders the video (`builder.py`) → QA → upload scheduled public at the slot → comment → state | `AGENTS.md` → "Job: script" |
 | **EJG · Social** (Instagram + Facebook) | **permanent** | owner/brain once; its own timers fire into it | Image post: slides from the post kit → caption → publish via vidIQ to Instagram **and** the Facebook Page. Short: Instagram Reel + Facebook video. Logs everything. | `AGENTS.md` → "Job: Instagram" |
 | **Analyst** | fresh, weekly | dispatcher (Sun 19:40) | Pulls YouTube Analytics + Instagram insights, compares series, hooks, lengths, times; writes `state/analytics/<week>.md` and **3 proposals**, one test each | `AGENTS.md` → "Job: weekly review" |
 
@@ -96,12 +96,11 @@ Times avoid :00 and :30 (busy minutes for schedulers). The weekday is always in 
   GUARD: today's slot already in state/videos.json? → stop
   topic (calendar + topics.json + news) → 2-source factsheet → script → cues → metadata (+ Hindi)
   meta/check_package.py = PASS → push videos/<id>/ to main
-  produce.yml (GitHub Actions): Chatterbox voice → word check → music mix → Remotion render → poster → captions → QA
-  → handoff/<id> (video.mp4, thumbnail, cover, captions, report, contact.jpg)
-  video chat: checksums + contact sheet + report → publish.yml yt-upload (PRIVATE, scheduled-ready)
-  → ONE message to the owner: title + Studio link + contact sheet
-owner: "approve <id>" → dispatcher → NEW publish chat → public at 16:40 (YouTube scheduled publish)
-  → question comment (owner pins it) → state/videos.json = live → Instagram Reel job at 17:10
+  voice.yml (GitHub Actions, AUDIO ONLY): Chatterbox voice → word check → music mix → voice/<id>
+  video chat builds the video itself: new kit components if needed → builder.py (Remotion render on the real
+  voice) → poster → captions → QA → handoff/<id> (video.mp4, thumbnail, cover, captions, report, contact.jpg)
+  video chat: contact sheet + report → publish.yml yt-upload (scheduled public at the slot time, no approval)
+  → live → question comment → state/videos.json = live → EJG · Social posts it to Instagram + Facebook at 17:10
 ```
 
 YouTube Premieres can't be created through the API; scheduled publishing (`publishAt`) is the automated

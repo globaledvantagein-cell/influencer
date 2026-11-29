@@ -3,6 +3,8 @@
 
   python render/pipeline/build.py videos/<id> --out build/<id>              # voice → words → mix → video → QA
   python render/pipeline/build.py videos/<id> --out build/<id> --preview    # no voice: fake timings + music only
+  python render/pipeline/build.py videos/<id> --out build/<id> --voice-only # GitHub Actions: voice + mix only
+  python render/pipeline/build.py videos/<id> --out build/<id> --skip-voice # builder chat: render on the voice branch
 
 Voice stage with the skipped-word guard:
   Chatterbox (seed 1) → word match ≥ min? → else Chatterbox (seed 2) → else Kokoro fallback.
@@ -57,6 +59,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--skip-voice", action="store_true", help="reuse voice.wav + words.json already in --out")
+    ap.add_argument("--voice-only", action="store_true", help="GitHub Actions: voice + word check + mix, no video")
     a = ap.parse_args()
     pkg, out = Path(a.pkg), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -80,6 +83,14 @@ def main():
                 "--out", out / "mix.wav")
     if rc != 0:
         sys.exit("mix failed")
+    if a.voice_only:
+        info = {"engine": engine, "attempts": voice_log,
+                "seconds": round(json.loads((out / "words.json").read_text())[-1]["e"], 2)}
+        (out / "voice_report.json").write_text(json.dumps(info, indent=1))
+        sys.exit(0)
+    if engine == "reused" and (out / "voice_report.json").is_file():
+        vr = json.loads((out / "voice_report.json").read_text())
+        engine, voice_log = vr["engine"], vr["attempts"]
     steps = [
         (PY, ROOT / "render/pipeline/render_video.py", pkg, "--words", out / "words.json", "--audio", out / "mix.wav", "--out", out),
         (PY, ROOT / "render/images/poster.py", pkg, "--out", out),

@@ -122,7 +122,8 @@ Built files never live here — they go to the `handoff/<id>` branch.
 
 ## render/pipeline/, render/images/
 
-See `render/README.md` for every file and the commands.
+See `render/README.md` for every file and the commands. The video chat runs `render/pipeline/builder.py <id>`:
+fetch `voice/<id>` (made by `voice.yml`) → render here → QA → push `handoff/<id>`.
 
 ## youtube/, instagram/
 
@@ -147,7 +148,8 @@ Operations (which chat does what, when): `docs/OPERATIONS.md`.
 |---|---|---|
 | `data.yml` | daily 05:10 / by hand | DB snapshot (`discover` mode prints field names only) |
 | `post.yml` | push of `posts/*/spec.json` / by hand | check → render slides → `handoff/<post-id>` (public slide URLs for vidIQ) |
-| `produce.yml` | push of `videos/*/script.md` or `cues.json` / by hand | voice → mix → Remotion render → poster → captions → QA → `handoff/<id>` |
+| `voice.yml` | push of `videos/*/script.md` / by hand | **audio only**: voice → word check → music mix → `voice/<id>` |
+| `produce.yml` | by hand (backup) | everything in Actions: voice → mix → render → poster → captions → QA → `handoff/<id>` |
 | `publish.yml` | by hand (`gh workflow run`) | YouTube upload / make public / after-live; Instagram Graph fallback |
 | `channel.yml` | by hand | `check` YouTube keys, `apply` channel setup |
 | `voice-test.yml` | by hand | voice samples + full demo build with a real voice |

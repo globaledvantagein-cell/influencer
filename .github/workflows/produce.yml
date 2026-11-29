@@ -1,15 +1,11 @@
 name: produce
 
-# A pushed script package becomes a finished video on a hand-off branch:
+# BACKUP ONLY (manual run). Normal flow: voice.yml makes the audio, the builder chat renders the video
+# (render/pipeline/builder.py). This renders everything in Actions if a builder chat can't:
 # voice (Chatterbox, word check, Kokoro fallback) -> mix -> render -> thumbnails -> captions -> QA
 # Output: branch handoff/<id> with video.mp4, cover.jpg, thumbnail_a/b.jpg, captions.srt, report.json, SHA256SUMS
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "videos/*/script.md"
-      - "videos/*/cues.json"
   workflow_dispatch:
     inputs:
       id:

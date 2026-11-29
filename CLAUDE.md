@@ -75,5 +75,6 @@ back to true, upload private and wait for the owner's `approve <id>`.
 - Numbers and JSON before images. Look at images only as one small contact sheet.
 - Quiet tool output (`-q`, `| tail -5`).
 - One message per hand-off.
-- A failed QA means fixing `cues.json`/`script.md` and re-running `produce.yml` (CI time, not tokens).
+- GitHub Actions makes only the audio (`voice.yml`). The video chat builds and renders the graphics itself
+  (`render/pipeline/builder.py`). A failed QA means fixing `cues.json`/the kit and re-running `builder.py`.
 - Write what you learned to `state/learnings.md` (newest first, one line each).

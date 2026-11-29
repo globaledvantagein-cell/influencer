@@ -63,10 +63,16 @@ Do:
 1. Pick the topic (news first on Wednesday). Facts: 2 sources each, 1 official for visa/tax/legal (`CLAUDE.md`).
 2. Write `videos/<id>/` (script, factsheet, cues, metadata incl. `localizations.hi`, assets_sources).
    If a scene needs a visual the kit doesn't have, build it first (`KIT.md` → "Adding a new element"), commit, reuse.
-3. `python meta/check_package.py videos/<id>` until PASS. Commit + push to `main` → `produce.yml` starts.
-4. Wait for the produce run (`gh api repos/.../actions/runs`); on failure start nothing new — fix the cues yourself
-   and push again (max 2 tries), then report.
-5. Look only at `contact.jpg` + `report.json` on `handoff/<id>`.
+3. `python meta/check_package.py videos/<id>` until PASS. Commit + push to `main` → `voice.yml` starts.
+   **GitHub Actions makes only the audio** (voice, word check, music mix) → branch `voice/<id>` (≈ 5–8 min).
+4. **You build the video yourself, in this chat.** While the voice runs, design the scenes: if the script needs a
+   visual the kit doesn't have, build the new component in `render/remotion/src/kit/` (+ `KIT.md`), commit it so
+   every later chat can reuse it. Then, once `voice/<id>` exists:
+   `python render/pipeline/builder.py <id> --no-push` → renders here on the real voice timings + QA.
+5. Look only at `build/<id>/contact.jpg` + `report.json`. Fix cues/kit and re-run step 4 (no new voice needed unless
+   `script.md` changed) until QA passes and it looks right (max 3 tries, then report). Then
+   `python render/pipeline/builder.py <id>` pushes `handoff/<id>`. Backup only if rendering here is impossible:
+   run `produce.yml` (full render in Actions).
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
    -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it (if `gh` fails: push a new `requests/<id>-yt-upload.json`, see `requests/README.md`). **No approval step**
    (`approval_required` is false): it is scheduled to go public at the slot time (16:40, Sunday long video 11:20).
@@ -83,8 +89,8 @@ cross-post happens in the `social-short` job at 17:10; if it's already past 17:1
 ## Job: video fix
 
 Read: `render/remotion/KIT.md`, the QA report and `contact.jpg` on `handoff/<id>`, the video's `cues.json`, the
-owner's note. Fix cues/script (not the renderer unless it has a bug), push, wait for `produce.yml`, then continue
-from "Job: video" step 5.
+owner's note. Fix cues/script/kit, then `python render/pipeline/builder.py <id>` (wait for `voice.yml` first only if `script.md`
+changed), then continue from "Job: video" step 5.
 
 ## EJG · Social (permanent chat) — runs the next three jobs
 

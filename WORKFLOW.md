@@ -8,14 +8,14 @@
                                                         ├─ 1. pick topic for today's slot (CONTENT_CALENDAR.md)
                                                         ├─ 2. research + 2-source fact-check
                                                         ├─ 3. write package, check_package.py = PASS
-                                                        ├─ 4. push to main ──► produce.yml (GitHub Actions)
-                                                        │        voice → word check → render → mix → QA
+                                                        ├─ 4. push to main ──► voice.yml (GitHub Actions: AUDIO ONLY)
+                                                        │        voice → word check → music mix → voice/<id> branch
+                                                        ├─ 5. the chat BUILDS THE VIDEO itself: new kit components if
+                                                        │        needed → builder.py renders on the real voice → QA
                                                         │        └─► handoff/<id> branch + report.json
-                                                        ├─ 5. wait for produce.yml, verify checksums
-                                                        ├─ 6. publish.yml: upload to YouTube (PRIVATE while approval phase)
-                                                        │        └─ message owner: "approve <id>?"
-                                                        └─ 7. after approval: public → question comment →
-                                                               Instagram Reel → state/videos.json
+                                                        ├─ 6. publish.yml: upload, scheduled public at the slot time
+                                                        └─ 7. live → question comment → Instagram + Facebook
+                                                               (EJG · Social) → state/videos.json
 ```
 
 Every job starts in a **new chat** with the whole job in its first message. Nothing depends on chat memory.
@@ -42,20 +42,25 @@ Write every fact into `factsheet.md` with 2 sources (see `CLAUDE.md` § 2). Drop
 `videos/<id>/` — see `videos/README.md`. Id format: `eg<NNN>-<slot>-<slug>`, e.g. `eg014-living-anmeldung`.
 Run `python meta/check_package.py videos/<id>` and fix until it prints `PASS`.
 
-## 4. Produce (GitHub Actions)
+## 4. Voice (GitHub Actions) + build (the chat)
 
-A push that adds `videos/*/script.md` starts `produce.yml`:
+A push that adds `videos/*/script.md` starts `voice.yml` — **audio only**:
 
 1. **Voice:** `audio/narrate.py` — Chatterbox (MIT) with `audio/voices/ref.wav`, speed from `config/channel.json`.
 2. **Skipped-word guard:** `meta/align_words.py` (faster-whisper). Under 85 % match → retry once → Kokoro fallback.
-3. **Render:** `render/pipeline/render_video.py` → Remotion kit (`render/remotion/`) from `cues.json` + word timings.
-4. **Mix:** `audio/mix.py` — voice + original music bed (`audio/music.py`), −14 LUFS.
-5. **QA:** `render/pipeline/check_video.py` — margins, overlaps, contrast, numbers vs factsheet, loudness, length.
-6. Push `handoff/<id>`: `video.mp4`, `cover.jpg`, `thumbnail.jpg`, `captions.srt`, `report.json`, `SHA256SUMS`.
+3. **Mix:** `audio/mix.py` — voice + original music bed (`audio/music.py`), −14 LUFS.
+4. Push `voice/<id>`: `voice.wav`, `words.json`, `mix.wav`, `voice_report.json`.
+
+Then the video chat builds the video **itself** (so the look keeps improving and new components get added):
+`python render/pipeline/builder.py <id>` → Remotion render from `cues.json` + word timings → poster → captions →
+QA (`check_video.py`: margins, overlaps, contrast, numbers vs factsheet, loudness, length) → push `handoff/<id>`:
+`video.mp4`, `cover.jpg`, `thumbnail_a/b.jpg`, `captions.srt`, `report.json`, `contact.jpg`, `SHA256SUMS`.
+Backup only: `produce.yml` (manual) does everything in Actions.
 
 ## 5. Wait and verify
 
-`gh run watch` on the produce run. On failure: start a fresh **video fix** chat (`AGENTS.md`) with the report.
+Wait for `voice/<id>` (`gh run watch` on the voice run, or poll `git ls-remote origin voice/<id>`). On a render
+or QA failure: fix cues/kit and re-run `builder.py` (max 3 tries), then report.
 On success: fetch `handoff/<id>`, run `sha256sum -c SHA256SUMS`, look only at `contact.jpg` and `report.json`.
 The script chat does not re-review the video frame by frame.
 
