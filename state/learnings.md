@@ -1,5 +1,8 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 — Titles lead with real search phrases ("jobs in Germany", "from India", "part time jobs in Germany", "job market in Germany"); see CONTENT_CALENDAR.md.
+- 2026-11-29 — Frame 0 must already be the poster (hook words + logo + blank flap tiles); no fade-ins on the opening frame.
+- 2026-11-29 — Work-culture and Ausbildung Shorts break out in this niche (vidIQ outliers): keep them in Sat/Fri rotation.
 - 2026-11-29 — Audience is mostly people abroad (India first) + internationals in Germany: hook on visa sponsorship, relocation, salary vs Blue Card. Short publish 16:40 Berlin (= 21:10 IST).
 - 2026-11-29 — Real voice is faster than preview pacing: animations must fit the scene's real length (flap and URL typing now adapt).
 - 2026-11-29 — HARD RULE: write code only in this repo; the website repo (englishjobsgermany) is read-only.

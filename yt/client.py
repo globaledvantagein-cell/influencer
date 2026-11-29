@@ -46,7 +46,8 @@ def analytics():
 
 def upload(path, body):
     media = MediaFileUpload(str(path), mimetype="video/mp4", chunksize=8 * 1024 * 1024, resumable=True)
-    req = yt().videos().insert(part="snippet,status", body=body, media_body=media)
+    parts = "snippet,status" + (",localizations" if "localizations" in body else "")
+    req = yt().videos().insert(part=parts, body=body, media_body=media)
     resp, tries = None, 0
     while resp is None:
         try:

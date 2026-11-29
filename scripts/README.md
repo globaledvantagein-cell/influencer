@@ -46,5 +46,6 @@ All scene types and fields: `render/README.md`.
 Required: `id`, `slot`, `format`, `sensitive` (true for visa/tax/legal), `title`, `description`, `tags`,
 `category_id` (`"27"`), `pinned_comment` (ends with `?`), `instagram.caption`, `instagram.hashtags` (3–8),
 `link` (from `python meta/utm.py <id> youtube`). Optional: `publish_at` (ISO time, Berlin).
+Recommended: `localizations.hi` = `{"title", "description"}` — faithful Hindi translation (same facts and numbers).
 
 Check everything with `python meta/check_package.py scripts/<id>` → must print `PASS`.

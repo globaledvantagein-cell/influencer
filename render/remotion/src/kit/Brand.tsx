@@ -5,8 +5,8 @@ import { C, FONT } from "./theme";
 
 /** Small logo + site name, always on screen (top centre on Shorts, top right on long videos). */
 export const Watermark: React.FC<{ site: string; format: "short" | "long" }> = ({ site, format }) => {
-  const frame = useCurrentFrame();
-  const o = interpolate(frame, [0, 12], [0, 1], clamp);
+  // on screen from frame 0, no fade: frame 1 is the thumbnail in the Shorts feed
+  const o = 1;
   const h = format === "short" ? 54 : 44;
   const pos: React.CSSProperties = format === "short" ? { top: 200, left: 0, right: 0, justifyContent: "center" } : { top: 60, right: 80 };
   return (

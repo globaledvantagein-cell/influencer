@@ -244,6 +244,11 @@ def check_meta(pkg, vid):
             err("metadata.json: sensitive video — description needs 'Not legal or tax advice.'")
     if not m["pinned_comment"].strip().endswith("?"):
         err("metadata.json: pinned_comment must be a question")
+    loc = (m.get("localizations") or {}).get("hi")
+    if loc is None:
+        warn("metadata.json: no localizations.hi (Hindi title/description) — India is our biggest audience")
+    elif not loc.get("title") or len(loc["title"]) > 100:
+        err("metadata.json: localizations.hi.title must be 1–100 characters")
     ig = m["instagram"]
     if not ig.get("caption"):
         err("metadata.json: instagram.caption is empty")

@@ -54,3 +54,31 @@ Web research behind `CONTENT_CALENDAR.md`. Industry numbers are starting points;
 | Reel | 18:40 Berlin | German evening, second wave |
 | Series | 7 named daily series | recognisable, bingeable, fits the locked niche |
 | Hooks for the abroad audience | visa sponsorship, relocation, salary vs Blue Card threshold | our DB already tags visa sponsorship and relocation support |
+
+## Round 2 (same day): vidIQ data + growth features
+
+YouTube search demand (vidIQ keyword research, 2026-11-29): "job in germany" ≈ 62k/month · "jobs in germany" ≈ 58k
+(+102 %) · "germany job market" ≈ 16k · "part time jobs in germany" ≈ 9.6k · "how to get a job in germany" ≈ 9.4k
+(+56 %) · "job market in germany" ≈ 8k (+94 %) · "how to get job as an experienced professional in germany from
+india" ≈ 5.1k · "how to get job in germany from india" ≈ 4.9k · "jobs in germany for indians" ≈ 3.9k ·
+"how to get a english speaking job in germany" ≈ 3.7k.
+
+Breakout Shorts in the niche (vidIQ outliers, last ~3 months): Ausbildung after 12th/ITI/diploma (26×), nursing
+jobs for BSc freshers (12×), "Biggest work culture shocks" India → Europe (26×), workplace-culture Shorts
+(e.g. bringing your own birthday cake), sick-leave rule news. Many top performers use Hindi/Hinglish titles.
+
+Growth features:
+- YouTube auto-dubbing is open to all creators in 27 languages incl. Hindi; viewers can switch audio track.
+  https://support.google.com/youtube/answer/15569972 · https://blog.youtube/creator-and-artist-stories/youtube-auto-dubbing-explained/
+- Shorts → long video: the "Related video" link is the only routing Shorts support (set in YouTube Studio).
+  https://blog.youtube/creator-and-artist-stories/youtube-related-videos-traffic-guide/ · https://vidiq.com/blog/post/youtube-related-links-connect-shorts-long-videos
+- Mixing Shorts + long-form: more subscribers in most niches (AIR, 18,000 channels).
+  https://air.io/en/audience-growth/do-youtube-shorts-help-your-long-form-videos-grow-data-from-18000-channels
+- First 1–3 seconds decide; no intro cards or logo stings; test Shorts around 15–45 s.
+  https://www.opus.pro/blog/ideal-youtube-shorts-length-format-retention · https://vidiq.com/blog/post/get-more-views-youtube-shorts/
+- Instagram Trial Reels show a Reel to non-followers first — good for testing hooks once the account qualifies.
+  https://creators.instagram.com/blog/instagram-trial-reels · https://later.com/blog/instagram-trial-reels-strategy-how-to-use/
+
+Changes made: Saturday → "Life & Work in Germany" (adds work culture); Friday adds part-time jobs + Ausbildung;
+titles lead with real search phrases; Shorts target 30–45 s; frame 0 = poster (hook, logo, blank flap tiles);
+Hindi title/description via `localizations.hi`; topic bank extended.

@@ -13,11 +13,15 @@ visas, German bureaucracy, or finding a job without fluent German. We're the cal
   Keep the exact number in `factsheet.md`; the script may round it ("about", "just over").
 - One reaction word per section: "Here's the thing.", "Honestly?", "Good news.", "Careful here."
 
-## Shape of a Short (35–55 s, 90–140 words)
+## Shape of a Short (30–45 s ideal, 25–58 s allowed, 75–125 words)
+
+**Frame 1 is the thumbnail in the Shorts feed:** the hook words are already on screen at frame 0 (the kit does
+this for the first scene). No intro, no logo sting, no "welcome". The first spoken words carry the search phrase
+when it fits ("Jobs in Germany without German…").
 
 | Section | Seconds | Job |
 |---|---|---|
-| `[HOOK]` | 0–3 | A problem or a surprising number. Never "Hi guys" / "In this video". |
+| `[HOOK]` | 0–3 | A problem, a surprising number or an open loop ("Here's what nobody tells you about…"). Never "Hi guys" / "In this video". |
 | `[PROBLEM]` | 3–12 | Why this is hard for people like you. |
 | `[ANSWER]` | 12–40 | The steps, the numbers, the jobs. 2–4 concrete points. |
 | `[CTA]` | last 5–8 | One action: "Find English-speaking jobs at English Jobs Germany dot com." |

@@ -103,6 +103,9 @@ def cmd_upload(vid, d):
                     "defaultAudioLanguage": CH["youtube"]["default_language"]},
         "status": status_body(privacy, when),
     }
+    hi = (meta.get("localizations") or {}).get("hi")
+    if CH["youtube"].get("hindi_localization") and hi and hi.get("title"):
+        body["localizations"] = {"hi": {"title": hi["title"][:100], "description": hi.get("description", "")[:5000]}}
     yid = client.upload(d / "video.mp4", body)
     save_record(vid, slot=meta["slot"], format=meta["format"], status=state, youtube_id=yid, publish_at=when,
                 url=f"https://youtube.com/watch?v={yid}")

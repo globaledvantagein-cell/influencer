@@ -13,6 +13,15 @@ Times are Europe/Berlin. Research behind every choice: `docs/research-2026-11.md
 
 Every video must be useful to at least one of them in the first 3 seconds.
 
+## What people actually search (vidIQ, 2026-11)
+
+"job in germany" ≈ 62k searches/month · "jobs in germany" ≈ 58k (+102 %) · "germany job market" ≈ 16k ·
+"part time jobs in germany" ≈ 9.6k · "how to get a job in germany" ≈ 9.4k (+56 %) · "job market in germany" ≈ 8k
+(+94 %) · "how to get job as an experienced professional in germany from india" ≈ 5.1k · "how to get job in
+germany from india" ≈ 4.9k · "jobs in germany for indians" ≈ 3.9k · "how to get a english speaking job in germany" ≈ 3.7k.
+Shorts that break out (26× their channel's normal): Ausbildung after 12th/ITI, nursing jobs for freshers, work
+culture shocks. **Titles use these real search phrases** (`config/upload_defaults.md`).
+
 ## The week: one named series per day
 
 Named, recurring series make the channel recognisable and let a new viewer binge the back catalogue.
@@ -23,8 +32,8 @@ Named, recurring series make the channel recognisable and let a new viewer binge
 | Tue | **Career Tuesday** | `career-guide` | Short | One practical career move in Germany: CV, cover letter, interview, salary talk, notice period, probation, Arbeitszeugnis | 2 sources |
 | Wed | **Visa & News** | `news` | Short | The week's real job/visa/immigration news and what it means for you. No news → one visa rule explained (Blue Card, Chancenkarte, recognition) | 2 sources, 1 official |
 | Thu | **What It Pays** | `role-spotlight` | Short | One role: official salary range, where the jobs are, open jobs on our site, visa-sponsorship count | official data + DB |
-| Fri | **Study & First Job** | `study` | Short | English-taught programmes, costs, student-job rules, entry-level and student jobs on our site | university / DAAD + 1 more, DB |
-| Sat | **Moving to Germany** | `living` | Short | Step by step: Anmeldung, tax ID, health insurance, bank, flat hunting, myth vs fact | 2 sources, 1 official |
+| Fri | **Study & First Job** | `study` | Short | English-taught programmes, costs, **part-time / student jobs and their rules**, **Ausbildung** (paid training), entry-level jobs on our site | university / DAAD + 1 more, DB |
+| Sat | **Life & Work in Germany** | `living` | Short | Alternates: (a) moving step by step — Anmeldung, tax ID, insurance, bank, flat; (b) **German work culture** — workplace habits and culture shocks, myth vs fact | 2 sources, 1 official for rules |
 | Sun | **This Week on English Jobs Germany** | `product` | Long 2–4 min 16:9 + teaser Short | The week's numbers, newly onboarded services, one site feature shown step by step | DB + site |
 
 Sunday features to rotate (all real pages on englishjobsgermany.com): visa-sponsorship jobs, relocation jobs,

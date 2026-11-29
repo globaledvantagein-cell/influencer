@@ -19,19 +19,20 @@ export const SplitFlap: React.FC<{
   stagger?: number; // frames between tiles starting
   cycle?: number; // frames per flip
   gap?: number;
-}> = ({ word, start = 0, size = 150, flips = 6, stagger = 2, cycle = 3, gap }) => {
+  visible?: boolean; // tiles already on screen (blank) before they flip — for frame 1 of a Short
+}> = ({ word, start = 0, size = 150, flips = 6, stagger = 2, cycle = 3, gap, visible = false }) => {
   const letters = word.toUpperCase().split("");
   const w = Math.round(size * 0.74);
   return (
     <div style={{ display: "flex", gap: gap ?? Math.round(size * 0.07) }}>
       {letters.map((ch, i) => (
-        <Tile key={i} target={ch} index={i} start={start + i * stagger} w={w} h={size} flips={ch === " " ? 0 : flips + (i % 3)} cycle={cycle} />
+        <Tile key={i} target={ch} index={i} start={start + i * stagger} w={w} h={size} flips={ch === " " ? 0 : flips + (i % 3)} cycle={cycle} visible={visible} />
       ))}
     </div>
   );
 };
 
-const Tile: React.FC<{ target: string; index: number; start: number; w: number; h: number; flips: number; cycle: number }> = ({
+const Tile: React.FC<{ target: string; index: number; start: number; w: number; h: number; flips: number; cycle: number; visible: boolean }> = ({
   target,
   index,
   start,
@@ -39,6 +40,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
   h,
   flips,
   cycle,
+  visible,
 }) => {
   const frame = useCurrentFrame();
   const local = frame - start;
@@ -57,7 +59,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const appear = interpolate(local, [-6, 0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const appear = visible ? 1 : interpolate(local, [-6, 0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   const half = (ch: string, part: "top" | "bottom", style?: React.CSSProperties, shade = 0) => (
     <div

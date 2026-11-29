@@ -15,7 +15,9 @@
     "short_publish_time": "16:40",
     "long_publish_time": "11:20",
     "synthetic_media_disclosure": false,
-    "_synthetic_note": "Set true if the narration voice is a clone of a real person (YouTube's altered/synthetic content rule)."
+    "_synthetic_note": "Set true if the narration voice is a clone of a real person (YouTube's altered/synthetic content rule).",
+    "hindi_localization": true,
+    "_hindi_note": "Adds a Hindi title + description (metadata.json localizations.hi). Turn on auto-dubbing in YouTube Studio once (Settings > Upload defaults > Advanced)."
   },
   "instagram": {
     "handle": "",
@@ -28,10 +30,11 @@
       "w": 1080,
       "h": 1920,
       "fps": 30,
-      "min_s": 30,
+      "min_s": 25,
       "max_s": 58,
-      "min_words": 85,
-      "max_words": 145
+      "min_words": 70,
+      "max_words": 130,
+      "target_s": "30-45"
     },
     "long": {
       "w": 1920,

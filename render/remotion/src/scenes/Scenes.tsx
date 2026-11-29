@@ -46,7 +46,11 @@ const kOf = (format: "short" | "long") => (format === "short" ? 1 : 0.62);
 /* ---------------------------------------------------------------- hook */
 export const Hook: React.FC<Props> = ({ s, format }) => {
   const k = kOf(format);
-  const e = s.enter;
+  // Frame 1 of a Short is its thumbnail in the feed: in the opening scene the words are already in place at
+  // frame 0 (only the split-flap tiles move). Later hook scenes animate in normally.
+  const opening = s.from === 0;
+  const e = opening ? -60 : s.enter;
+  const flapStart = opening ? 0 : e + 8;
   const flap = str(s.flap);
   return (
     <Stage format={format} gap={44}>
@@ -56,7 +60,8 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
       {flap && (
         <SplitFlap
           word={flap}
-          start={e + 8}
+          start={flapStart}
+          visible={opening}
           size={format === "short" ? 150 : 120}
           // land every tile by ~45 % of the scene, however fast the voice is
           cycle={2}
