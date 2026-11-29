@@ -1,0 +1,16 @@
+{
+  "_help": "Applied by `gh workflow run channel.yml -f action=apply`. The API can't change the channel name, handle or profile picture — those are set in YouTube Studio.",
+  "description": "English-speaking jobs in Germany, made simple.\n\nEvery day a short, honest video: real English-speaking jobs, career tips for Germany, job-market and visa news, salaries by role, studying in Germany, and moving here — Anmeldung, Blue Card, taxes and more.\n\nEvery Sunday: what's new on englishjobsgermany.com.\n\n👉 Find English-speaking jobs: https://englishjobsgermany.com/?utm_source=youtube&utm_medium=social&utm_campaign=channel\n\nWe check every fact against two sources. Rules change, so always check the official page. Not legal or tax advice.",
+  "keywords": ["jobs in germany", "english jobs germany", "work in germany", "english speaking jobs germany", "germany jobs for foreigners", "expat germany", "move to germany", "blue card germany", "chancenkarte", "study in germany", "englishjobsgermany"],
+  "country": "DE",
+  "default_language": "en",
+  "playlists": {
+    "jobs-week": {"title": "English-speaking jobs in Germany — this week", "description": "Real English-speaking jobs from englishjobsgermany.com, every Monday."},
+    "career-guide": {"title": "Career tips for Germany", "description": "CVs, interviews, salary talks and your rights at work in Germany."},
+    "news": {"title": "Germany job & visa news", "description": "The week's job-market, visa and immigration news, and what it means for you."},
+    "role-spotlight": {"title": "Salaries & roles in Germany", "description": "What a role pays in Germany, where the jobs are, and which skills you need."},
+    "study": {"title": "Study in Germany", "description": "English-taught programmes, universities, costs and student jobs."},
+    "living": {"title": "Moving to Germany", "description": "Anmeldung, Blue Card, Chancenkarte, taxes, insurance and housing — step by step."},
+    "product": {"title": "What's new on English Jobs Germany", "description": "New services, features and the week's numbers on englishjobsgermany.com."}
+  }
+}

@@ -1,0 +1,50 @@
+name: channel
+
+# check = test the YouTube keys (prints channel name/id only)
+# apply = description, keywords, country, language, banner, one playlist per weekly slot
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [check, apply]
+        default: check
+
+permissions:
+  contents: write
+
+jobs:
+  channel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Channel art
+        if: inputs.action == 'apply'
+        run: python render/kit/branding.py --out build/branding
+      - name: Run
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python yt/channel_setup.py "${{ inputs.action }}"
+      - uses: actions/upload-artifact@v4
+        if: inputs.action == 'apply'
+        with:
+          name: channel-art
+          path: build/branding
+      - name: Save playlist ids
+        if: inputs.action == 'apply'
+        run: |
+          git config user.name "eg-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          git add config/playlists.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "config: playlist ids"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

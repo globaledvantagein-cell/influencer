@@ -111,6 +111,12 @@ def cmd_upload(vid, d):
         client.set_thumbnail(yid, d / "thumbnail.jpg")
     except Exception as e:  # custom thumbnails need a phone-verified channel; Shorts may ignore them
         notes.append(f"thumbnail not set ({type(e).__name__})")
+    pl = ROOT / "config" / "playlists.json"
+    if pl.is_file() and meta["slot"] in json.loads(pl.read_text()):
+        try:
+            client.add_to_playlist(yid, json.loads(pl.read_text())[meta["slot"]])
+        except Exception as e:
+            notes.append(f"playlist not set ({type(e).__name__})")
     try:
         client.add_captions(yid, d / "captions.srt")
     except Exception as e:

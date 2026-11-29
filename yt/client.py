@@ -91,3 +91,8 @@ def trending_tags(query, n=15, region="DE"):
 def _days_ago(d):
     import datetime as dt
     return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=d)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def add_to_playlist(video_id, playlist_id):
+    body = {"snippet": {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
+    yt().playlistItems().insert(part="snippet", body=body).execute()
