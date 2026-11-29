@@ -2,7 +2,7 @@ import React from "react";
 import { type CalculateMetadataFunction, Composition } from "remotion";
 import demo from "./demo-props.json";
 import type { VideoProps } from "./types";
-import { Post, type PostProps } from "./posts";
+import { FacebookCover, HighlightCover, type HighlightProps, Post, type PostProps } from "./posts";
 import { Video } from "./Video";
 
 /**
@@ -52,6 +52,16 @@ export const RemotionRoot: React.FC = () => (
           site: "englishjobsgermany.com",
         } as PostProps
       }
+    />
+    <Composition id="FacebookCover" component={FacebookCover} width={1640} height={624} fps={30} durationInFrames={90} />
+    <Composition
+      id="HighlightCover"
+      component={HighlightCover}
+      width={1080}
+      height={1920}
+      fps={30}
+      durationInFrames={90}
+      defaultProps={{ icon: "briefcase", label: "Jobs" } as HighlightProps}
     />
   </>
 );
