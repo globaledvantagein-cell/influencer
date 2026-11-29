@@ -57,6 +57,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--skip-voice", action="store_true", help="reuse voice.wav + words.json already in --out")
+    ap.add_argument("--renderer", choices=["remotion", "pillow"], default="remotion",
+                    help="remotion = the motion kit (default); pillow = the old simple renderer (fallback)")
     a = ap.parse_args()
     pkg, out = Path(a.pkg), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -80,9 +82,9 @@ def main():
                 "--out", out / "mix.wav")
     if rc != 0:
         sys.exit("mix failed")
+    renderer = ROOT / ("render/kit/remotion_render.py" if a.renderer == "remotion" else "render/kit/render.py")
     steps = [
-        (PY, ROOT / "render/kit/render.py", pkg, "--words", out / "words.json", "--audio", out / "mix.wav",
-         "--out", out),
+        (PY, renderer, pkg, "--words", out / "words.json", "--audio", out / "mix.wav", "--out", out),
         (PY, ROOT / "render/kit/poster.py", pkg, "--out", out),
         (PY, ROOT / "meta/captions.py", out / "words.json", "--out", out / "captions.srt"),
     ]

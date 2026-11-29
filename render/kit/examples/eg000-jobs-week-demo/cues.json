@@ -2,19 +2,26 @@
   "id": "eg000-jobs-week-demo",
   "format": "short",
   "scenes": [
-    {"type": "hook", "on": "Four new", "kicker": "THIS WEEK", "headline": "4 new English-speaking jobs", "icon": "briefcase"},
-    {"type": "stat", "on": "Job hunting", "value": "0", "label": "German needed", "sub": "for every job in this list", "icon": "chat"},
-    {"type": "list", "on": "Most job sites", "title": "The problem", "items": [
+    {"type": "hook", "on": "English-speaking jobs", "kicker": "This week", "headline": "English-speaking jobs in", "flap": "GERMANY", "sub": "No German needed."},
+    {"type": "stat", "on": "Here are four", "value": "4", "label": "new jobs this week", "icon": "briefcase"},
+    {"type": "list", "on": "Job hunting", "title": "The problem", "items": [
       {"text": "Most job sites: German only", "on": "Most job sites", "icon": "cross"},
-      {"text": "Hours of translating ads", "on": "dig through", "icon": "clock"}
+      {"text": "Hours lost translating ads", "on": "hours translating", "icon": "cross"}
     ]},
+    {"type": "compare", "on": "So we check", "title": "We *check* every ad", "left": {"label": "Most job sites", "value": "German", "note": "ads in German"}, "right": {"label": "englishjobsgermany.com", "value": "English", "note": "every ad checked"}},
     {"type": "jobs", "on": "First up", "title": "New this week", "jobs": [
       {"role": "Backend Developer", "company": "Demo GmbH", "city": "Berlin", "salary": "€60k–75k", "on": "Berlin"},
-      {"role": "Customer Success", "company": "Sample AG", "city": "Munich", "salary": "Remote-friendly", "on": "Munich"},
+      {"role": "Customer Success", "company": "Sample AG", "city": "Munich", "tags": ["Remote-friendly"], "on": "Munich"},
       {"role": "Data Analyst", "company": "Example SE", "city": "Hamburg", "salary": "€52k–62k", "on": "Hamburg"},
       {"role": "DevOps Engineer", "company": "Testfirma GmbH", "city": "Frankfurt", "salary": "up to €80k", "on": "Frankfurt"}
     ]},
-    {"type": "cta", "on": "They're all", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com"},
+    {"type": "bars", "on": "Berlin leads", "title": "New jobs by city", "bars": [
+      {"label": "Berlin", "value": 2, "highlight": true, "on": "Berlin leads"},
+      {"label": "Munich", "value": 1},
+      {"label": "Hamburg", "value": 1},
+      {"label": "Frankfurt", "value": 1}
+    ]},
+    {"type": "cta", "on": "They're all", "line": "Find your next job", "url": "englishjobsgermany.com", "sub": "New jobs every day"},
     {"type": "quote", "on": "which city", "text": "Which city are you hunting in?", "by": "Tell us in the comments", "icon": "pin"}
   ],
   "thumbnail": {"words": "4 NEW JOBS", "accent": "No German needed", "icon": "briefcase"}

@@ -1,5 +1,9 @@
 # render/ — how a video is built
 
+**Videos are rendered by the Remotion kit in `render/remotion/` — see `render/remotion/KIT.md`** (every element,
+transition and scene). The Python renderer in `render/kit/render.py` (below) is kept only as a fallback
+(`build.py --renderer pillow`). Thumbnails, covers and Instagram images still use the Python/Pillow tools.
+
 No per-video code. A video is data: `cues.json` (what to show) + `words.json` (when each word is spoken).
 
 ```bash

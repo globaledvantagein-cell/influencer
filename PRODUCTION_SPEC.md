@@ -12,9 +12,16 @@ Everything here is checked in code by `render/kit/check.py`. A video can't hand 
 | File size | aim 5–15 MB | aim 30–90 MB |
 | Loudness | −14 LUFS integrated (±1.5), true peak ≤ −1 dBTP | same |
 
+## Renderer
+
+Remotion kit (`render/remotion/`, index in `render/remotion/KIT.md`): smooth eased/spring motion, scene
+transitions centred on the spoken word, camera push-in, split-flap tiles, word-by-word captions.
+Final encode: H.264 `-preset slow -tune animation -crf 20`, max 4 Mb/s (Shorts), yuv420p TV range, +faststart.
+
 ## Look
 
-- Brand colours and fonts are locked in `config/brand.json` (Inter, OFL licence in `render/fonts/`).
+- Brand colours and fonts follow englishjobsgermany.com: `render/remotion/src/kit/theme.ts` for video
+  (Barlow Condensed + Inter), `config/brand.json` for thumbnails and Instagram images.
 - Flat warm background, centred layout, one idea per scene.
 - **Burned-in captions** on every video, word-by-word highlight (most viewers watch muted).
 - **Safe area (Shorts):** nothing in the top 220 px, the bottom 400 px, or within 64 px of the sides.
@@ -36,7 +43,7 @@ Everything here is checked in code by `render/kit/check.py`. A video can't hand 
 ## Scene types (`cues.json`)
 
 `hook`, `stat`, `list`, `steps`, `jobs`, `compare`, `bars`, `image`, `quote`, `cta`.
-See `render/README.md` for the fields of each, and `scripts/README.md` for a full example.
+Fields of each: `render/remotion/KIT.md`. Full example: `render/kit/examples/eg000-jobs-week-demo/`.
 
 ## Sound
 

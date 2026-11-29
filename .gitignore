@@ -25,3 +25,7 @@ __pycache__/
 .venv/
 node_modules/
 .DS_Store
+
+# Remotion agent skills: install per session (not redistributed here)
+#   npx -y skills add remotion-dev/skills --agent claude-code -y
+.claude/skills/

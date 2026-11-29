@@ -60,6 +60,16 @@ jobs:
             requirements.txt
             requirements-voice.txt
 
+      - uses: actions/setup-node@v4
+        if: steps.ids.outputs.ids != ''
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: render/remotion/package-lock.json
+      - name: Remotion kit
+        if: steps.ids.outputs.ids != ''
+        working-directory: render/remotion
+        run: npm ci --no-audit --no-fund --loglevel=error && npx remotion browser ensure
       - name: Model cache
         if: steps.ids.outputs.ids != ''
         uses: actions/cache@v4

@@ -85,28 +85,29 @@ def run(pkg, d):
             errs.append(f"true peak {tp} dBTP > -1")
 
     # ---- layout: safe area, overlaps, contrast
-    x0, y0, x1, y1 = lay["area"]
+    x0, y0, x1, y1 = lay.get("area", [0, 0, W, H])
     for si, sc in enumerate(lay["scenes"]):
-        boxes = [b["box"] for b in sc["blocks"]]
-        for b in sc["blocks"]:
+        boxes = [b["box"] for b in sc.get("blocks", [])]
+        for b in sc.get("blocks", []):
             bx, by, bw, bh = b["box"]
             if bx < x0 - 1 or by < y0 - 1 or bx + bw > x1 + 1 or by + bh > y1 + 1:
                 errs.append(f"scene {si} ({sc['type']}): {b['kind']} {b['texts'][:1]} outside the safe area")
-            wm = lay["watermark"]
+            wm = lay.get("watermark", [0, 0, 0, 0])
             if overlap(b["box"], wm):
                 errs.append(f"scene {si}: {b['kind']} overlaps the watermark")
         for i in range(len(boxes)):
             for j in range(i + 1, len(boxes)):
                 if overlap(boxes[i], boxes[j]):
                     errs.append(f"scene {si} ({sc['type']}): blocks {i} and {j} overlap")
-        for txt, cr in sc["contrast"]:
+        for txt, cr in sc.get("contrast", []):
             if cr < 4.5:
                 errs.append(f"scene {si}: low contrast {cr}:1 for '{txt[:30]}'")
         dur_s = sc["t1"] - sc["t0"]
         if dur_s < 1.0:
             warns.append(f"scene {si} ({sc['type']}) is only {dur_s:.2f}s on screen")
     # visual change at least every 4 s
-    events = sorted({round(b["t"], 2) for sc in lay["scenes"] for b in sc["blocks"]} |
+    events = sorted({round(b["t"], 2) for sc in lay["scenes"] for b in sc.get("blocks", [])} |
+                    {round(t, 2) for sc in lay["scenes"] for t in sc.get("events", [])} |
                     {round(sc["t0"], 2) for sc in lay["scenes"]})
     events.append(lay["duration"])
     gaps = [b - a for a, b in zip(events, events[1:])]
@@ -131,9 +132,11 @@ def run(pkg, d):
         allowed |= numbers_in(snap.read_text())
     shown = set()
     for sc in lay["scenes"]:
-        for b in sc["blocks"]:
+        for b in sc.get("blocks", []):
             for t in b["texts"]:
                 shown |= numbers_in(t)
+        for t in sc.get("texts", []):
+            shown |= numbers_in(t)
     bad = sorted(n for n in shown if n not in allowed and n not in {"0", "1", "2", "3", "4", "5"})
     for n in bad:
         errs.append(f"on-screen number {n} is not in factsheet.md or state/data/")

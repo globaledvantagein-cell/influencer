@@ -18,6 +18,7 @@ Read, in order:
 4. `state/videos.json` — avoid repeats
 5. `SCRIPT_STYLE.md`
 6. `scripts/README.md` — the package contract
+6b. `render/remotion/KIT.md` — the scene types and their fields (for `cues.json`)
 7. `config/channel.json`, `config/upload_defaults.md`
 
 Make: `scripts/<id>/` with `script.md`, `factsheet.md`, `cues.json`, `metadata.json`.
@@ -26,7 +27,7 @@ Then follow `WORKFLOW.md` steps 5–7 (approval, upload, Instagram).
 
 ## Job: video fix (only if the produce workflow failed QA)
 
-Read: `render/README.md`, the QA report on the hand-off branch, the video's `cues.json`.
+Read: `render/remotion/KIT.md`, the QA report and `contact.jpg` on the hand-off branch, the video's `cues.json`.
 Fix the cues (not the renderer, unless the renderer has a bug), re-run only the failed scenes.
 
 ## Job: Instagram

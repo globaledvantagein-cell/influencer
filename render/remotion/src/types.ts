@@ -1,0 +1,31 @@
+/** Props written by render/kit/remotion_props.py from cues.json + words.json. All times in frames. */
+
+export type Word = { t: string; s: number; e: number }; // spoken token, start/end frame
+
+export type SceneBase = {
+  type: "hook" | "stat" | "list" | "steps" | "jobs" | "compare" | "bars" | "image" | "quote" | "cta";
+  from: number; // absolute frame where the scene starts entering
+  dur: number; // frames in its TransitionSeries.Sequence (includes the transition overlap)
+  items: number[]; // frames (relative to scene start) when each item should appear
+  enter: number; // frame (relative) when the transition into this scene has finished
+  // the cues.json fields for this scene type:
+  [key: string]: unknown;
+};
+
+export type Caption = { text: string; startMs: number; endMs: number; timestampMs: number | null; confidence: number | null };
+
+export type CaptionPage = { startMs: number; endMs: number; tokens: { text: string; fromMs: number; toMs: number }[] };
+
+export type VideoProps = {
+  id: string;
+  format: "short" | "long";
+  fps: number;
+  durationInFrames: number;
+  transition: number; // frames of each scene transition
+  audio: string | null; // path inside public/
+  site: string;
+  scenes: SceneBase[];
+  captions: Caption[]; // per word (for tools that want raw captions)
+  pages: CaptionPage[]; // grouped for display
+  words: Word[];
+};

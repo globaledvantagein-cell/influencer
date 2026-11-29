@@ -1,0 +1,49 @@
+import { noise2D } from "@remotion/noise";
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { C } from "./theme";
+
+/**
+ * The site's hero background, alive: white base, four soft colour glows that drift slowly
+ * (noise-driven, never repeating), and a whisper of film grain so flat colour never looks digital.
+ * `accent` (0–3) shifts which glow leads, so each scene gets its own mood while the brand stays the same.
+ */
+const GLOWS = [
+  { color: C.glowPeach, x: 0.78, y: 0.22, r: 0.62 },
+  { color: C.glowLavender, x: 0.9, y: 0.78, r: 0.58 },
+  { color: C.glowMint, x: 0.08, y: 0.6, r: 0.55 },
+  { color: C.glowSky, x: 0.3, y: 0.05, r: 0.45 },
+];
+
+export const Background: React.FC<{ accent?: number }> = ({ accent = 0 }) => {
+  const frame = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const t = frame / 140;
+  const big = Math.max(width, height);
+  const layers = GLOWS.map((g, i) => {
+    const lead = (i + accent) % GLOWS.length === 0 ? 1.18 : 1;
+    const x = (g.x + noise2D(`gx${i}`, t, i) * 0.08) * width;
+    const y = (g.y + noise2D(`gy${i}`, t, i + 9) * 0.06) * height;
+    const r = g.r * big * lead * (1 + noise2D(`gr${i}`, t * 0.6, 3) * 0.06);
+    return `radial-gradient(circle at ${x}px ${y}px, ${g.color} 0px, transparent ${r}px)`;
+  });
+  return (
+    <AbsoluteFill style={{ backgroundColor: C.bg }}>
+      <AbsoluteFill style={{ backgroundImage: layers.join(","), filter: "saturate(1.05)" }} />
+      <Grain />
+    </AbsoluteFill>
+  );
+};
+
+/** Static SVG turbulence; 3.5 % opacity. Static on purpose: moving grain makes the video heavier to encode. */
+const Grain: React.FC = () => (
+  <AbsoluteFill style={{ opacity: 0.035, mixBlendMode: "multiply" }}>
+    <svg width="100%" height="100%">
+      <filter id="grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#grain)" />
+    </svg>
+  </AbsoluteFill>
+);
