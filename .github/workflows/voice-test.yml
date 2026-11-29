@@ -1,0 +1,73 @@
+name: voice-test
+
+# Test-only. 1) The same lines in every candidate voice (download the "voices" artifact and listen).
+#            2) The demo Short built end to end with a real voice (tests the whole produce chain).
+# Doesn't touch real videos.
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "lines to read (empty = default sample)"
+        required: false
+        default: ""
+      full_demo:
+        description: "also build the demo video with a real voice"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg espeak-ng > /dev/null
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-voice.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-models-v1
+      - name: Python packages
+        run: |
+          pip install -q -r requirements.txt
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements-voice.txt
+          pip freeze > pip-freeze.txt
+      - name: Voice audition
+        run: |
+          if [ -n "${{ inputs.text }}" ]; then
+            python audio/voice_test.py --out build/voices --text "${{ inputs.text }}"
+          else
+            python audio/voice_test.py --out build/voices
+          fi
+          cp pip-freeze.txt build/voices/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: build/voices
+          retention-days: 14
+      - name: Demo video with a real voice
+        if: inputs.full_demo
+        run: |
+          python data/fetch.py fetch --demo
+          python render/kit/build.py render/kit/examples/eg000-jobs-week-demo --out build/demo
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.full_demo
+        with:
+          name: demo-video
+          path: |
+            build/demo/*.mp4
+            build/demo/*.jpg
+            build/demo/*.json
+            build/demo/*.srt
+          retention-days: 14
