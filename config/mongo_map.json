@@ -4,7 +4,9 @@
   "jobs": {
     "collection": "jobs",
     "created_field": "createdAt",
-    "active_filter": {"Status": "active"},
+    "active_filter": {
+      "Status": "active"
+    },
     "fields": {
       "slug": "_id",
       "title": "JobTitle",
@@ -21,13 +23,17 @@
       "salary_currency": "SalaryCurrency",
       "salary_interval": "SalaryInterval",
       "german_required": "GermanRequired",
-      "posted": "PostedDate"
+      "posted": "PostedDate",
+      "visa_sponsorship": "parsedRequirements.visa_sponsorship",
+      "relocation_support": "parsedRequirements.relocation_support"
     }
   },
   "services": {
     "collection": "serviceListings",
     "created_field": "createdAt",
-    "active_filter": {"status": "active"},
+    "active_filter": {
+      "status": "active"
+    },
     "fields": {
       "slug": "_id",
       "name": "name",

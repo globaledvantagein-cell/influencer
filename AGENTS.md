@@ -22,6 +22,8 @@ Read, in order:
 7. `config/channel.json`, `config/upload_defaults.md`
 
 Make: `scripts/<id>/` with `script.md`, `factsheet.md`, `cues.json`, `metadata.json`.
+If a scene needs a visual the kit doesn't have, build it first (`render/remotion/KIT.md` → "Adding a new element",
+check "Planned elements"), commit it, then use it in `cues.json`. Reuse before you build.
 Run: `python meta/check_package.py scripts/<id>` until PASS. Push. GitHub Actions does voice + video.
 Then follow `WORKFLOW.md` steps 5–7 (approval, upload, Instagram).
 

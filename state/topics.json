@@ -1,36 +1,271 @@
 {
-  "_help": "Ideas only. A script chat still fact-checks before using one. last_used is filled in when a video goes live.",
-  "career-guide": [
-    {"topic": "German-style CV (Lebenslauf): what's different", "last_used": null},
-    {"topic": "Do you need a photo on a German CV?", "last_used": null},
-    {"topic": "Notice periods (Kündigungsfrist) explained", "last_used": null},
-    {"topic": "Probation period (Probezeit): your rights", "last_used": null},
-    {"topic": "How to talk salary in a German interview", "last_used": null},
-    {"topic": "Gross vs net salary in Germany", "last_used": null},
-    {"topic": "Reference letters (Arbeitszeugnis) and their hidden code", "last_used": null},
-    {"topic": "Jobs you can get without German", "last_used": null}
-  ],
-  "role-spotlight": [
-    {"topic": "Software developer", "last_used": null},
-    {"topic": "Data analyst", "last_used": null},
-    {"topic": "Nurse (Pflegefachkraft) recognition", "last_used": null},
-    {"topic": "Mechanical engineer", "last_used": null},
-    {"topic": "Customer support (English)", "last_used": null},
-    {"topic": "Product manager", "last_used": null}
-  ],
-  "study": [
-    {"topic": "Tuition at public universities", "last_used": null},
-    {"topic": "English-taught master's: how to find them (DAAD database)", "last_used": null},
-    {"topic": "Student job hour limits", "last_used": null},
-    {"topic": "Blocked account (Sperrkonto) amount", "last_used": null},
-    {"topic": "18-month job-seeker permit after graduating", "last_used": null}
-  ],
-  "living": [
-    {"topic": "Anmeldung step by step", "last_used": null},
-    {"topic": "EU Blue Card salary thresholds", "last_used": null},
-    {"topic": "Chancenkarte (Opportunity Card) points", "last_used": null},
-    {"topic": "Tax classes explained", "last_used": null},
-    {"topic": "Public vs private health insurance", "last_used": null},
-    {"topic": "Finding a flat: Schufa and documents", "last_used": null}
-  ]
+ "_help": "Ideas only, never facts. A script chat still checks every fact with 2 sources (1 official for visa/tax/legal). last_used is set when a video goes live.",
+ "career-guide": [
+  {
+   "topic": "German-style CV (Lebenslauf): what's different",
+   "last_used": null
+  },
+  {
+   "topic": "Do you need a photo on a German CV?",
+   "last_used": null
+  },
+  {
+   "topic": "Cover letter: one page, what goes in",
+   "last_used": null
+  },
+  {
+   "topic": "Notice periods (Kündigungsfrist) explained",
+   "last_used": null
+  },
+  {
+   "topic": "Probation period (Probezeit): your rights",
+   "last_used": null
+  },
+  {
+   "topic": "How to talk salary in a German interview",
+   "last_used": null
+  },
+  {
+   "topic": "Gross vs net salary: why your payslip shrinks",
+   "last_used": null
+  },
+  {
+   "topic": "Reference letters (Arbeitszeugnis) and their hidden code",
+   "last_used": null
+  },
+  {
+   "topic": "Which jobs really work without German",
+   "last_used": null
+  },
+  {
+   "topic": "LinkedIn vs XING in Germany",
+   "last_used": null
+  },
+  {
+   "topic": "Recognition of your foreign degree (Anerkennung)",
+   "last_used": null
+  },
+  {
+   "topic": "Working student vs internship vs Minijob",
+   "last_used": null
+  },
+  {
+   "topic": "Your first week at a German job",
+   "last_used": null
+  }
+ ],
+ "news": [
+  {
+   "topic": "fallback: EU Blue Card salary thresholds this year",
+   "last_used": null
+  },
+  {
+   "topic": "fallback: Chancenkarte points explained",
+   "last_used": null
+  },
+  {
+   "topic": "fallback: Skilled Immigration Act — what changed",
+   "last_used": null
+  },
+  {
+   "topic": "fallback: how long a German work visa takes",
+   "last_used": null
+  },
+  {
+   "topic": "fallback: bringing your family (family reunification)",
+   "last_used": null
+  }
+ ],
+ "role-spotlight": [
+  {
+   "topic": "Software developer",
+   "last_used": null
+  },
+  {
+   "topic": "Data analyst / data scientist",
+   "last_used": null
+  },
+  {
+   "topic": "DevOps / cloud engineer",
+   "last_used": null
+  },
+  {
+   "topic": "Product manager",
+   "last_used": null
+  },
+  {
+   "topic": "UX/UI designer",
+   "last_used": null
+  },
+  {
+   "topic": "Mechanical engineer",
+   "last_used": null
+  },
+  {
+   "topic": "Electrical engineer",
+   "last_used": null
+  },
+  {
+   "topic": "Nurse (Pflegefachkraft) and recognition",
+   "last_used": null
+  },
+  {
+   "topic": "Customer success (English)",
+   "last_used": null
+  },
+  {
+   "topic": "Sales / account executive",
+   "last_used": null
+  },
+  {
+   "topic": "Marketing manager",
+   "last_used": null
+  },
+  {
+   "topic": "Finance / accountant (English roles)",
+   "last_used": null
+  },
+  {
+   "topic": "HR / recruiter (English roles)",
+   "last_used": null
+  },
+  {
+   "topic": "Consultant",
+   "last_used": null
+  }
+ ],
+ "study": [
+  {
+   "topic": "Tuition at public universities",
+   "last_used": null
+  },
+  {
+   "topic": "English-taught master's: finding them (DAAD database)",
+   "last_used": null
+  },
+  {
+   "topic": "Student job hour limits",
+   "last_used": null
+  },
+  {
+   "topic": "Blocked account (Sperrkonto) amount",
+   "last_used": null
+  },
+  {
+   "topic": "18-month job-seeker permit after graduating",
+   "last_used": null
+  },
+  {
+   "topic": "Ausbildung: paid vocational training",
+   "last_used": null
+  },
+  {
+   "topic": "Entry-level jobs on our site this week",
+   "last_used": null
+  },
+  {
+   "topic": "TU9 universities in English",
+   "last_used": null
+  },
+  {
+   "topic": "Applying via uni-assist",
+   "last_used": null
+  },
+  {
+   "topic": "Student jobs that don't need German",
+   "last_used": null
+  }
+ ],
+ "living": [
+  {
+   "topic": "Anmeldung step by step",
+   "last_used": null
+  },
+  {
+   "topic": "Tax ID (Steuer-ID): when it arrives",
+   "last_used": null
+  },
+  {
+   "topic": "Tax classes explained",
+   "last_used": null
+  },
+  {
+   "topic": "Public vs private health insurance",
+   "last_used": null
+  },
+  {
+   "topic": "Finding a flat: Schufa and documents",
+   "last_used": null
+  },
+  {
+   "topic": "Opening a bank account",
+   "last_used": null
+  },
+  {
+   "topic": "Myth vs fact: you can't live in Germany without German",
+   "last_used": null
+  },
+  {
+   "topic": "Cost of living: Berlin vs Munich vs Hamburg",
+   "last_used": null
+  },
+  {
+   "topic": "Deutschlandticket for commuters",
+   "last_used": null
+  },
+  {
+   "topic": "Bringing your family",
+   "last_used": null
+  },
+  {
+   "topic": "Driving licence conversion",
+   "last_used": null
+  }
+ ],
+ "product": [
+  {
+   "topic": "Visa-sponsorship jobs filter",
+   "last_used": null
+  },
+  {
+   "topic": "Relocation jobs",
+   "last_used": null
+  },
+  {
+   "topic": "Blue Card salary checker",
+   "last_used": null
+  },
+  {
+   "topic": "Job alerts",
+   "last_used": null
+  },
+  {
+   "topic": "Smart match",
+   "last_used": null
+  },
+  {
+   "topic": "Remote jobs",
+   "last_used": null
+  },
+  {
+   "topic": "Entry-level / student / part-time jobs",
+   "last_used": null
+  },
+  {
+   "topic": "Companies directory",
+   "last_used": null
+  },
+  {
+   "topic": "Career guide",
+   "last_used": null
+  },
+  {
+   "topic": "Expat services directory",
+   "last_used": null
+  },
+  {
+   "topic": "How we check every job ad",
+   "last_used": null
+  }
+ ]
 }

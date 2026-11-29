@@ -1,5 +1,7 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 — Audience is mostly people abroad (India first) + internationals in Germany: hook on visa sponsorship, relocation, salary vs Blue Card. Short publish 16:40 Berlin (= 21:10 IST).
+- 2026-11-29 — Real voice is faster than preview pacing: animations must fit the scene's real length (flap and URL typing now adapt).
 - 2026-11-29 — HARD RULE: write code only in this repo; the website repo (englishjobsgermany) is read-only.
 - 2026-11-29 — Timers can't give a fresh chat repo write access or connectors: timers post into the dispatcher, the dispatcher starts job chats with the repo attached.
 - 2026-11-29 — Put the weekday in the timer (cron), never in the job text — a chat once misread "on Saturdays" and a video was missed (Spec or Wreck).

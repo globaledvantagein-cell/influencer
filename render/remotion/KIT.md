@@ -103,7 +103,24 @@ Every transition is 14 frames, centred on the scene's spoken word. CSS only (no 
 Layout: one vertical centre line; Shorts content between y 300 and y 1320 (logo above, captions below, app
 buttons in the bottom 400 px); 16:9 uses the same scenes scaled (`k = 0.62`) with 160 px side margins.
 
+## Planned elements (build when a script first needs one)
+
+| Element | For | Idea |
+|---|---|---|
+| `GermanyMap` | jobs by city, "where the jobs are" | real outline (Natural Earth, public domain), city pins pop with counts |
+| `VisaCard` | Blue Card / Chancenkarte videos | an ID-card-style card that slides out of a passport, fields fill in |
+| `PointsMeter` | Chancenkarte points | points stack up item by item towards the 6-point line |
+| `SalaryRange` | What It Pays | a range bar with min/median/max markers and the Blue Card line |
+| `Checklist` | Moving to Germany | document list where each item ticks off on its word |
+| `Timeline` | step-by-step processes | a path with stops that light up in order (Anmeldung → tax ID → bank) |
+| `MythFact` | myth vs fact | a card that flips from MYTH (red) to FACT (green) |
+| `Payslip` | gross vs net | payslip lines appear, deductions slide out, net counts down |
+| `Calendar` | deadlines, notice periods | calendar page flips, days get crossed off |
+| `PhoneFrame` | Sunday product walk-throughs | phone mock-up with our own site screenshots scrolling inside |
+
 ## Adding a new element
+
+Scripts will need new elements over time — that's expected. A script chat may add one when nothing above fits:
 
 1. Check this list. 2. Build it in `src/kit/` using `motion.ts` and `theme.ts` only. 3. Add a row here.
 4. If it's a new scene type: add it to `Scenes.tsx` → `SCENES`, to `types.ts`, to `meta/check_package.py`

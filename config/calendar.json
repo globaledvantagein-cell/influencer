@@ -1,15 +1,70 @@
 {
   "timezone": "Europe/Berlin",
   "slots": {
-    "mon": {"id": "jobs-week",      "format": "short", "source": "db"},
-    "tue": {"id": "career-guide",   "format": "short", "source": "web"},
-    "wed": {"id": "news",           "format": "short", "source": "web", "news_window_h": 72},
-    "thu": {"id": "role-spotlight", "format": "short", "source": "web+db"},
-    "fri": {"id": "study",          "format": "short", "source": "web"},
-    "sat": {"id": "living",         "format": "short", "source": "web"},
-    "sun": {"id": "product",        "format": "long+teaser", "source": "db+site"}
+    "mon": {
+      "id": "jobs-week",
+      "series": "Jobs of the Week",
+      "format": "short",
+      "source": "db"
+    },
+    "tue": {
+      "id": "career-guide",
+      "series": "Career Tuesday",
+      "format": "short",
+      "source": "web"
+    },
+    "wed": {
+      "id": "news",
+      "series": "Visa & News",
+      "format": "short",
+      "source": "web",
+      "news_window_h": 72
+    },
+    "thu": {
+      "id": "role-spotlight",
+      "series": "What It Pays",
+      "format": "short",
+      "source": "web+db"
+    },
+    "fri": {
+      "id": "study",
+      "series": "Study & First Job",
+      "format": "short",
+      "source": "web+db"
+    },
+    "sat": {
+      "id": "living",
+      "series": "Moving to Germany",
+      "format": "short",
+      "source": "web"
+    },
+    "sun": {
+      "id": "product",
+      "series": "This Week on English Jobs Germany",
+      "format": "long+teaser",
+      "source": "db+site"
+    }
+  },
+  "publish": {
+    "short": "16:40",
+    "long": "11:20",
+    "teaser": "16:40",
+    "instagram_reel": "18:40",
+    "instagram_image": "12:20"
+  },
+  "production": {
+    "data_snapshot": "05:10",
+    "dispatch_short": "08:40",
+    "dispatch_long_sun": "08:10",
+    "instagram_safety_net": "21:10",
+    "weekly_review_sun": "19:40"
   },
   "no_repeat_weeks": 8,
   "max_shorts_per_day": 1,
-  "instagram_image_posts": {"mon": "jobs-carousel", "wed": "news", "fri": "tips-carousel"}
+  "stale_snapshot_hours": 48,
+  "instagram_image_posts": {
+    "mon": "jobs-carousel",
+    "wed": "news",
+    "fri": "tips-carousel"
+  }
 }

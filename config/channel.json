@@ -12,8 +12,8 @@
     "category_name": "Education",
     "default_language": "en",
     "made_for_kids": false,
-    "short_publish_time": "18:00",
-    "long_publish_time": "11:00",
+    "short_publish_time": "16:40",
+    "long_publish_time": "11:20",
     "synthetic_media_disclosure": false,
     "_synthetic_note": "Set true if the narration voice is a clone of a real person (YouTube's altered/synthetic content rule)."
   },
