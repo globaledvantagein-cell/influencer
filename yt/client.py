@@ -31,6 +31,8 @@ def secret_shapes():
         val = raw.strip().strip('"').strip("'")
         out[k] = {"set": bool(raw), "length": len(val), "had_spaces_or_quotes": raw != val,
                   "looks_right": ok(val)}
+        if k == "YT_CLIENT_ID":  # the client id is not a secret (it appears in every Google login URL)
+            out[k]["starts_with"] = val[:6]
     return out
 
 
