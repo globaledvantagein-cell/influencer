@@ -127,7 +127,11 @@ def load_docs(client, cfg, section):
     coll = client[cfg["database"]][s["collection"]]
     proj = {p: 1 for p in s["fields"].values()}
     proj[s["created_field"]] = 1
-    return list(coll.find(s.get("active_filter") or {}, proj).sort(s["created_field"], -1).limit(5000))
+    # No server-side sort: without an index on the date field Atlas refuses large in-memory sorts.
+    # The projection keeps each document tiny, so we sort the (few thousand) rows here instead.
+    docs = list(coll.find(s.get("active_filter") or {}, proj, batch_size=2000).limit(50000))
+    docs.sort(key=lambda d: (to_dt(get_path(d, s["created_field"])) or to_dt(d.get("_id")) or dt.datetime.min.replace(tzinfo=dt.timezone.utc)), reverse=True)
+    return docs
 
 
 def build_snapshot(jobs_raw, services_raw, cfg, prev, now):
