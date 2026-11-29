@@ -74,6 +74,10 @@ def publish_time(meta):
             t += dt.timedelta(days=1)
     if t.tzinfo is None:
         t = t.replace(tzinfo=ZoneInfo(CH["timezone"]))
+    # a publish_at that is already (nearly) past would be refused by YouTube: go live 15 minutes from now
+    soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=15)
+    if t < soon:
+        t = soon
     return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 

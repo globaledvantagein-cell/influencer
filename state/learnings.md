@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 — YouTube's API cannot create Premieres. Uploads are scheduled (private + publishAt), the closest the API allows. If gh has no valid token, start publish.yml by pushing requests/<id>-<action>.json.
 - 2026-11-29 — Weekly review W48: nothing published yet, so it's a baseline week; no numbers were invented.
 - 2026-11-29 — vidIQ is connected but no YouTube channel is authorized: the analyst can't pull Shorts stats until it is.
 - 2026-11-29 — First weekly reviews need at least 1 full week of live posts; judge series only after ≥ 2 posts each.

@@ -68,7 +68,7 @@ Do:
    and push again (max 2 tries), then report.
 5. Look only at `contact.jpg` + `report.json` on `handoff/<id>`.
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
-   -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it. **No approval step**
+   -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it (if `gh` fails: push a new `requests/<id>-yt-upload.json`, see `requests/README.md`). **No approval step**
    (`approval_required` is false): it is scheduled to go public at the slot time (16:40, Sunday long video 11:20).
 7. `state/videos.json` now has it as `scheduled` (the workflow commits it). The social-short job at 17:10 marks it
    live and posts the question comment.

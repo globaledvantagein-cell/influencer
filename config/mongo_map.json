@@ -25,7 +25,12 @@
       "german_required": "GermanRequired",
       "posted": "PostedDate",
       "visa_sponsorship": "parsedRequirements.visa_sponsorship",
-      "relocation_support": "parsedRequirements.relocation_support"
+      "relocation_support": "parsedRequirements.relocation_support",
+      "skills": "parsedRequirements.required_skills",
+      "experience_years": "parsedRequirements.min_experience_years",
+      "education": "parsedRequirements.required_education",
+      "german_level": "parsedRequirements.german_level_detail",
+      "remote_detail": "parsedRequirements.remote_policy_detail"
     }
   },
   "services": {
@@ -45,5 +50,15 @@
     }
   },
   "job_url_pattern": "https://englishjobsgermany.com/jobs/{slug}",
-  "service_url_pattern": "https://englishjobsgermany.com/services?s={slug}"
+  "service_url_pattern": "https://englishjobsgermany.com/services?s={slug}",
+  "ai_cache": {
+    "_help": "Every job ad the scraper ever analysed (~80k). No titles, companies or text: only the AI verdict. Counts only.",
+    "collection": "aiResultCache",
+    "created_field": "createdAt",
+    "fields": {
+      "german_required": "germanRequired",
+      "category": "domain",
+      "subcategory": "subDomain"
+    }
+  }
 }
