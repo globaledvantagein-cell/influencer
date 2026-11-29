@@ -10,3 +10,4 @@ When ready:
 - **Weekly review (Sun 19:40):** fresh chat, `AGENTS.md` → "Job: weekly review".
 
 - 2026-11-29: Instagram connected through vidIQ — @globaledvantagein, platformAccountId 29331937216433987.
+- 2026-11-29: Facebook Page "English Jobs Germany" connected through vidIQ — platformAccountId 1397216923483239.

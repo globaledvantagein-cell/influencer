@@ -67,5 +67,13 @@
     "source_instagram": "instagram",
     "medium": "social",
     "campaign_prefix": "eg"
+  },
+  "facebook": {
+    "page_name": "English Jobs Germany",
+    "route": "vidiq",
+    "vidiq_platform_account_id": "1397216923483239",
+    "post_images": true,
+    "post_shorts": true,
+    "_note": "Same content as Instagram: the day's image post + the day's Short as a video post. Never the long video's full cut (link to it instead)."
   }
 }

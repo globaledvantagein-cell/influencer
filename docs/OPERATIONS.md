@@ -36,7 +36,7 @@ Rules for each job stay in `AGENTS.md`; this file is the org chart and the clock
 | **Brain** | long-lived | the owner | Owns the system: rules, kit, calendar, scheduled tasks. Reads the weekly report, applies approved changes, builds new kit elements when a format needs one. Talks to the owner. | everything, as needed |
 | **Dispatcher** | long-lived | owner/brain once | Receives `DISPATCH:` messages from scheduled tasks and starts a fresh chat with the repo attached and the full job text. Guards against doubles. Nothing creative. | `state/sessions.md`, `config/calendar.json` |
 | **Video** | fresh per video | dispatcher | Topic → 2-source facts → script → package check → push → wait for `produce.yml` → QA → upload **private** → owner approval → public at the slot → comment → state | `AGENTS.md` → "Job: script" |
-| **Instagram** | fresh per post | dispatcher | Image post: slides from the post kit → caption → publish via vidIQ. Reel: cross-post the public Short. Logs everything. | `AGENTS.md` → "Job: Instagram" |
+| **Instagram** | fresh per post | dispatcher | Image post: slides from the post kit → caption → publish via vidIQ to Instagram **and** the Facebook Page. Short: Instagram Reel + Facebook video. Logs everything. | `AGENTS.md` → "Job: Instagram" |
 | **Analyst** | fresh, weekly | dispatcher (Sun 19:40) | Pulls YouTube Analytics + Instagram insights, compares series, hooks, lengths, times; writes `state/analytics/<week>.md` and **3 proposals**, one test each | `AGENTS.md` → "Job: weekly review" |
 
 Why fresh chats: chats forget and get cleared; a fresh chat with the whole job in message 1 never depends on memory,
@@ -57,9 +57,9 @@ backup check of the branch.
 | Sat | Life & Work in Germany | Short | 16:40 | Video chat 08:40 |
 | Sun | This Week on English Jobs Germany | Long 2–4 min + teaser Short | 11:20 long, 16:40 teaser | Video chat 07:10 |
 
-### Instagram (every day: 1 image post + 1 Reel)
+### Instagram + Facebook Page (every day: 1 image post + 1 Short — the same on both)
 
-| Day | Image post 12:20 (made 09:40) | Reel 18:40 (after the Short is public) |
+| Day | Image post 12:20 on Instagram + Facebook (made 09:40) | Short 18:40: Instagram Reel + Facebook video |
 |---|---|---|
 | Mon | **Carousel — Jobs of the Week**: cover (split-flap city), 4–6 job cards from our DB with visa/relocation badges, CTA | Jobs of the Week Short |
 | Tue | **Carousel — Career checklist**: one tip, 4–6 steps (e.g. German CV in 5 steps), save-worthy | Career Tuesday Short |

@@ -1,6 +1,7 @@
-# INSTAGRAM_POSTS.md — Instagram rules
+# INSTAGRAM_POSTS.md — Instagram + Facebook rules
 
-Scope: Instagram only. The Instagram chat never touches YouTube uploads.
+Scope: Instagram and the Facebook Page. The Instagram chat never touches YouTube uploads.
+Facebook gets **exactly the same content** as Instagram: the day's image post and the day's Short.
 
 ## What to post
 
@@ -54,6 +55,21 @@ at a time, written down in `state/learnings.md`.
 owner says `approve <id>` (the same approval as YouTube).
 
 Fallback only: Instagram Graph API via `instagram/publish.py` (needs `IG_USER_ID` + `IG_ACCESS_TOKEN` secrets).
+
+## Facebook Page (vidIQ connector — connected 2026-11-29)
+
+Page: **English Jobs Germany**, vidIQ `platformAccountId` **1397216923483239** (also in `config/channel.json` →
+`facebook`). Check with `vidiq_social_account_list` first (`connectionActive` and `canPublish` true).
+
+- **Image post / carousel:** add a `FACEBOOK_PAGES` destination to the same `vidiq_social_post_draft_create` call as
+  Instagram (same imageIds, same caption; Facebook allows the link in the text, so add the tracked link
+  `python meta/utm.py <post-id> facebook`). One draft, two destinations, one approval.
+- **Short:** `vidiq_video_upload` with the hand-off video URL
+  (`https://raw.githubusercontent.com/globaledvantagein-cell/influencer/handoff/<id>/video.mp4`) → draft with a
+  `FACEBOOK_PAGES` destination (text = `metadata.json` → `instagram.caption` + tracked link) → publish at 18:40
+  together with the Reel.
+- Long Sunday video: not uploaded to Facebook; the Sunday image post links to it.
+- Log every Facebook post in `state/instagram_posts.json` with `"platform": "facebook"`.
 
 ## Marketer loop (weekly)
 
