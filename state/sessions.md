@@ -25,3 +25,4 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 
 ## Dispatcher log (last 30)
 - 2026-11-29 19:40 weekly-review → session_01G6gkTVPxWjYxzkJwCTpw7j · EJG · weekly-review · 2026-11-29
+- 2026-11-29 20:26 video-short (test run, from Mind) → session_01G6gkTXHFUxkxQp9iehLxpr · EJG · video-short · 2026-11-29 eg001-product-this-week
