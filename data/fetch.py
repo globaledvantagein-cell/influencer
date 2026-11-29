@@ -24,7 +24,7 @@ MAP = ROOT / "config" / "mongo_map.json"
 OUT = ROOT / "state" / "data"
 KEEP_DAYS = 30
 WINDOW_DAYS = 7
-SAMPLE_JOBS = 25
+SAMPLE_JOBS = 300  # newest new jobs kept for picking (public fields only)
 
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
 PHONE = re.compile(r"(?:\+|00)\d[\d \-/()]{7,}\d|\b0\d{2,4}[ \-/]?\d{5,}\b")

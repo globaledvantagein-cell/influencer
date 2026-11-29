@@ -31,6 +31,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Read-only guard (the website's database is never written to)
+        run: |
+          if grep -nE '\.(insert_one|insert_many|update_one|update_many|delete_one|delete_many|replace_one|bulk_write|drop|drop_collection|drop_database|create_index|create_collection|find_one_and_[a-z_]+|rename|aggregate)\(' data/*.py; then
+            echo "::error::data/ must only read the database"; exit 1
+          fi
       - run: pip install -q "pymongo[srv]==4.10.1"
       - name: Read database
         env:

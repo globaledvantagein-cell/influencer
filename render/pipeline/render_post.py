@@ -25,22 +25,90 @@ STILL_FRAME = 85  # every animation in the kit has settled by now
 MAX_SLIDES = 10  # Instagram carousel limit
 
 
+def clean_title(title):
+    """Drop gender tags and trailing noise: 'Data Analyst (m/w/d)' -> 'Data Analyst'."""
+    import re
+    title = re.sub(r"\s*[\(\[](?:[mwfdx]\s*/\s*){1,3}[mwfdx]\s*[\)\]]", "", title or "", flags=re.I)
+    title = re.sub(r"\s*\((?:all genders|gn\*?|w\*m\*d)\)", "", title, flags=re.I)
+    return title.strip(" -|")
+
+
+def clean_city(city):
+    """'Berlin, Germany' -> 'Berlin'."""
+    if not isinstance(city, str):
+        return None
+    city = city.strip()
+    return city[: -len(", Germany")] if city.endswith(", Germany") else city
+
+
+def format_salary(job):
+    """Salary as listed, in its own unit: '€60k–75k', '€15/hour', '€4,000/month'. None if not listed."""
+    lo, hi = job.get("salary_min"), job.get("salary_max")
+    if not isinstance(lo, (int, float)) or lo <= 0:
+        return None
+    cur = "€" if (job.get("salary_currency") or "EUR").upper() == "EUR" else (job.get("salary_currency") + " ")
+    interval = (job.get("salary_interval") or "").lower()
+    if lo < 200 or interval.startswith("hour"):  # hourly pay (working students, part-time)
+        return f"{cur}{lo:g}–{hi:g}/hour" if isinstance(hi, (int, float)) and hi > lo else f"{cur}{lo:g}/hour"
+    if lo < 15000 or interval.startswith("month"):
+        return f"{cur}{lo:,.0f}–{hi:,.0f}/month" if isinstance(hi, (int, float)) and hi > lo else f"{cur}{lo:,.0f}/month"
+    if isinstance(hi, (int, float)) and hi > lo:
+        return f"{cur}{round(lo / 1000)}k–{round(hi / 1000)}k"
+    return f"{cur}{round(lo / 1000)}k"
+
+
+GERMAN_CITIES = {"berlin", "munich", "münchen", "hamburg", "frankfurt", "frankfurt am main", "cologne", "köln",
+                 "stuttgart", "düsseldorf", "dortmund", "leipzig", "dresden", "hanover", "hannover", "nuremberg",
+                 "nürnberg", "bonn", "essen", "bremen", "karlsruhe", "mannheim", "heidelberg", "potsdam", "aachen",
+                 "darmstadt", "wiesbaden", "mainz", "freiburg", "augsburg", "regensburg", "ingolstadt", "erlangen",
+                 "germany", "remote"}
+NOT_A_JOB = ("open application", "initiativbewerbung", "general application", "talent pool", "speculative")
+EMPTY = (None, "", "N/A", "Unclear", "Other", "Unspecified")
+
+
+def is_postable(job):
+    """A real vacancy in Germany with a usable title."""
+    title = (job.get("title") or "").lower()
+    city = (clean_city(job.get("city")) or "").lower()
+    return bool(title) and not any(x in title for x in NOT_A_JOB) and (city in GERMAN_CITIES or job.get("remote") is True)
+
+
+def score_job(job):
+    """What makes a job worth featuring for our audience (abroad + in Germany)."""
+    return (3 * (job.get("visa_sponsorship") == "available") + 2 * (job.get("relocation_support") == "available")
+            + 2 * bool(format_salary(job)) + 1 * ("working student" not in (job.get("title") or "").lower())
+            + 1 * (job.get("german_required") is False))
+
+
+def pick_jobs(jobs, count=5, per_city=2):
+    """Best-scoring postable jobs, at most `per_city` from one city, so the carousel mixes places."""
+    picked, cities = [], {}
+    for job in sorted(filter(is_postable, jobs), key=score_job, reverse=True):
+        city = clean_city(job.get("city")) or "?"
+        if cities.get(city, 0) >= per_city:
+            continue
+        picked.append(job)
+        cities[city] = cities.get(city, 0) + 1
+        if len(picked) == count:
+            break
+    return picked
+
+
 def build_jobs_spec(snapshot_path, max_jobs=5):
-    """Monday carousel straight from the DB snapshot: cover → one slide per job → CTA."""
+    """Monday carousel straight from the DB snapshot: cover → one slide per picked job → CTA."""
     snap = json.loads(Path(snapshot_path).read_text())
-    jobs = snap["jobs_new_sample"][:max_jobs]
+    jobs = pick_jobs(snap["jobs_new_sample"], max_jobs)
     slides = [{"type": "cover", "kicker": "This week", "headline": f"{snap['jobs_new_window']} new English-speaking jobs in",
                "flap": "GERMANY", "sub": "No German needed. Swipe for a few.",
-               "chips": [c for c, _ in (snap.get("top_cities_new") or [])[:4]]}]
+               "chips": [clean_city(c) for c, _ in (snap.get("top_cities_new") or []) if clean_city(c) not in (None, "Germany")][:4]}]
     for job in jobs:
-        salary = None
-        if job.get("salary_min") and job.get("salary_max"):
-            salary = f"€{round(job['salary_min'] / 1000)}k–{round(job['salary_max'] / 1000)}k"
+        salary = format_salary(job)
         slides.append({"type": "job", "label": "New this week", "job": {
-            "role": job.get("title", ""), "company": job.get("company"), "city": job.get("city"), "salary": salary,
-            "workplace": job.get("workplace") if job.get("workplace") not in (None, "Unspecified") else ("Remote" if job.get("remote") else None),
-            "level": job.get("experience") if job.get("experience") not in (None, "N/A") else None,
-            "category": job.get("category") if job.get("category") not in (None, "Unclear") else None,
+            "role": clean_title(job.get("title", "")), "company": job.get("company"), "city": clean_city(job.get("city")), "salary": salary,
+            "workplace": job.get("workplace") if job.get("workplace") not in EMPTY else ("Remote" if job.get("remote") else None),
+            "level": job.get("experience") if job.get("experience") not in EMPTY else ("Entry level" if job.get("entry_level") else None),
+            "category": next((c for c in (job.get("subcategory"), job.get("category"))
+                              if c not in EMPTY and c not in ("Technical", "Non-Technical")), None),
             "hasVisa": job.get("visa_sponsorship") == "available",
             "hasRelocation": job.get("relocation_support") == "available",
             "isEntry": job.get("entry_level") is True}})

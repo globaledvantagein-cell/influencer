@@ -38,7 +38,9 @@ The locked weekly slots are in `CONTENT_CALENDAR.md`. YouTube category is locked
 
 ## 3. Privacy rules (GDPR)
 
-- The database is read **only** by `data/fetch.py` in GitHub Actions, with a read-only user and a field whitelist.
+- **Read only, never write** (owner's hard rule): no insert, update, delete, index or collection change, ever. The
+  database is read **only** by `data/fetch.py` in GitHub Actions, with a read-only user and a field whitelist;
+  `data.yml` fails if write calls appear in `data/`.
 - Chats never get the database URI and never connect to the database.
 - Never show or store personal data: no applicant names, emails, phone numbers, CVs, user accounts or recruiter
   contact details. Company names and public job-ad fields only.
