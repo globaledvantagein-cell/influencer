@@ -1,5 +1,7 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 — W48 decisions: keep each series unchanged for 2 weeks before judging it (the owner's new Mon trends / Wed long-jobs layout is the baseline, not a test).
+- 2026-11-29 — W48 decisions: every video's metadata.json gets `title_pattern` (e.g. "jobs in Germany" lead, "from India" lead, number lead) so the review can compare patterns from W50.
 - 2026-11-29 — YouTube's API cannot create Premieres. Uploads are scheduled (private + publishAt), the closest the API allows. If gh has no valid token, start publish.yml by pushing requests/<id>-<action>.json.
 - 2026-11-29 — Weekly review W48: nothing published yet, so it's a baseline week; no numbers were invented.
 - 2026-11-29 — vidIQ is connected but no YouTube channel is authorized: the analyst can't pull Shorts stats until it is.
