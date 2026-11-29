@@ -28,9 +28,21 @@ Not legal or tax advice.                                              ← visa/t
 #jobsingermany #workingermany #englishjobsgermany
 ```
 
-## Default tags (then add 6–12 topic tags, max 450 characters total)
-jobs in germany, english jobs germany, work in germany, germany jobs for foreigners, expat germany,
-englishjobsgermany
+## Tags — use the full 500 characters, chosen from real data
+
+YouTube allows **500 characters** of tags (it counts the commas, and adds 2 for the quotes around every tag with a
+space). `check_package.py` requires **450–500** as YouTube counts them. Pick them wisely, in this order:
+
+1. **Your slot's list in `state/data/tags.json`** — refreshed every Monday by `tags.yml` from the YouTube Data API:
+   the tags that the videos ranking for our real search phrases (India + Germany, last 90 days) actually use,
+   weighted by views. Take the top-scoring ones that are **true for this video**.
+2. The video's own specifics: city names, role, visa type, numbers people search ("blue card salary 2026").
+3. Always these brand tags: `englishjobsgermany`, `english jobs germany`, `jobs in germany`.
+4. Fill the rest with close variants of the title's search phrase (`jobs in germany for indians`,
+   `germany jobs for foreigners`, `work in germany`).
+
+Never: off-niche tags (other countries, celebrities), other creators' names, misleading tags, duplicates, `#`.
+If `tags.json` is missing or older than 14 days, use the vidIQ keyword list in `CONTENT_CALENDAR.md` instead.
 
 ## Pinned comment
 One question that invites an answer about the viewer's own situation, e.g. "Which city are you job-hunting in?"

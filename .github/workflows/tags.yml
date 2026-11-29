@@ -1,0 +1,45 @@
+name: tags
+
+# Weekly YouTube tag research -> state/data/tags.json (youtube/tag_research.py). Keys only from secrets.
+# Start by hand: gh workflow run tags.yml, or push a new requests/tags-<date>.json ({}).
+
+on:
+  schedule:
+    - cron: "20 3 * * 1"   # Monday 03:20 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["requests/tags-*.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tags
+  cancel-in-progress: false
+
+jobs:
+  tags:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Research tags
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python youtube/tag_research.py
+      - name: Commit
+        run: |
+          git config user.name "eg-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/data/tags.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "tags: research $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

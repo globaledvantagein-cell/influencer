@@ -57,7 +57,7 @@ Read, in order:
 5. `SCRIPT_STYLE.md`
 6. `videos/README.md` — the package contract
 7. `render/remotion/KIT.md` — scene types and fields for `cues.json`
-8. `config/channel.json`, `config/upload_defaults.md`
+8. `config/channel.json`, `config/upload_defaults.md` (tags: use 450–500 characters, from `state/data/tags.json` → your slot)
 
 Do:
 1. Pick the topic (news first on Wednesday). Facts: 2 sources each, 1 official for visa/tax/legal (`CLAUDE.md`).

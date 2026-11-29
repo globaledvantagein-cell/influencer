@@ -7,7 +7,7 @@ name: publish
 on:
   push:
     branches: [main]
-    paths: ["requests/*.json"]
+    paths: ["requests/eg*.json"]
   workflow_dispatch:
     inputs:
       id:
@@ -17,7 +17,7 @@ on:
         description: "what to do"
         required: true
         type: choice
-        options: [yt-upload, yt-make-public, yt-after-live, ig-reel]
+        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, ig-reel]
 
 permissions:
   contents: write
@@ -43,13 +43,13 @@ jobs:
       - name: Read the request (manual run or pushed requests/*.json)
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
-            f=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'requests/*.json' | head -1)
+            f=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'requests/eg*.json' | head -1)
             [ -n "$f" ] || { echo "no new request file"; exit 1; }
             id=$(jq -r .id "$f"); action=$(jq -r .action "$f")
           else
             id="${{ inputs.id }}"; action="${{ inputs.action }}"
           fi
-          case "$action" in yt-upload|yt-make-public|yt-after-live|ig-reel) ;; *) echo "bad action"; exit 1 ;; esac
+          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|ig-reel) ;; *) echo "bad action"; exit 1 ;; esac
           [[ "$id" =~ ^eg[0-9]{3}-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
           echo "ID=$id" >> "$GITHUB_ENV"; echo "ACTION=$action" >> "$GITHUB_ENV"
 
@@ -74,6 +74,7 @@ jobs:
             yt-upload)      python youtube/publish.py upload "$ID" --dir "$DIR" ;;
             yt-make-public) python youtube/publish.py make-public "$ID" ;;
             yt-after-live)  python youtube/publish.py after-live "$ID" ;;
+            yt-update-meta) python youtube/publish.py update-meta "$ID" ;;
             ig-reel)        python instagram/publish.py reel "$ID" --dir "$DIR" ;;
           esac
 

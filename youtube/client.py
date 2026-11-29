@@ -36,6 +36,11 @@ def secret_shapes():
     return out
 
 
+def tags_chars(tags):
+    """Length of the tags the way YouTube counts it (limit 500): commas between tags, quotes around multi-word tags."""
+    return sum(len(t) + (2 if " " in t else 0) for t in tags) + max(len(tags) - 1, 0)
+
+
 def yt():
     return build("youtube", "v3", credentials=creds(), cache_discovery=False)
 

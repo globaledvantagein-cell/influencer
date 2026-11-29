@@ -155,9 +155,26 @@ def cmd_after_live(vid):
                       "todo": "pin the question comment in YouTube Studio"}))
 
 
+def cmd_update_meta(vid):
+    """Re-send title, description, tags (+ Hindi) from metadata.json to an uploaded video."""
+    rec = record(vid)
+    if not rec.get("youtube_id"):
+        raise SystemExit(f"{vid} has no youtube_id")
+    meta = json.loads((pkg_dir(vid) / "metadata.json").read_text())
+    body = {"id": rec["youtube_id"],
+            "snippet": {"title": meta["title"], "description": meta["description"], "tags": meta["tags"],
+                        "categoryId": meta["category_id"], "defaultLanguage": "en", "defaultAudioLanguage": "en"}}
+    parts = "snippet"
+    if meta.get("localizations"):
+        body["localizations"], parts = meta["localizations"], "snippet,localizations"
+    client.yt().videos().update(part=parts, body=body).execute()
+    save_record(vid, meta_updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+    print(json.dumps({"id": vid, "updated": parts, "tags_chars": client.tags_chars(meta["tags"])}))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["upload", "make-public", "after-live"])
+    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta"])
     ap.add_argument("id")
     ap.add_argument("--dir")
     a = ap.parse_args()
@@ -165,6 +182,8 @@ def main():
         if not a.dir:
             sys.exit("--dir is required for upload")
         cmd_upload(a.id, a.dir)
+    elif a.action == "update-meta":
+        cmd_update_meta(a.id)
     elif a.action == "make-public":
         cmd_make_public(a.id)
     else:

@@ -230,10 +230,15 @@ def check_meta(pkg, vid):
         if h in t.lower():
             err(f"metadata.json: hype word '{h}' in title")
     tags = m["tags"]
-    if not 8 <= len(tags) <= 20:
-        err(f"metadata.json: {len(tags)} tags, need 8–20")
-    if sum(len(x) + 1 for x in tags) > 450:
-        err("metadata.json: tags over 450 characters")
+    # YouTube's own count (limit 500): commas between tags + quotes around multi-word tags. Use it fully.
+    chars = sum(len(x) + (2 if " " in x else 0) for x in tags) + max(len(tags) - 1, 0)
+    if not 450 <= chars <= 500:
+        err(f"metadata.json: tags are {chars} characters as YouTube counts them, need 450–500 "
+            "(pick more from state/data/tags.json → your slot)")
+    if len({x.strip().lower() for x in tags}) != len(tags):
+        err("metadata.json: duplicate tags")
+    if any(len(x) > 60 or "#" in x or "," in x for x in tags):
+        err("metadata.json: a tag is over 60 characters or contains # or ,")
     d = m["description"]
     if "utm_campaign=" + vid not in d or "utm_campaign=" + vid not in m["link"]:
         err("metadata.json: description and link need the tracked link (python meta/utm.py <id> youtube)")
