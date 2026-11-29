@@ -9,6 +9,18 @@
 Connected accounts (vidIQ): Instagram @globaledvantagein (29331937216433987), Facebook Page "English Jobs Germany"
 (1397216923483239).
 
-Scheduled tasks: see the production clock in `docs/OPERATIONS.md` (ids added below when created).
+Scheduled tasks (cron in Europe/Berlin; the weekday lives here, never in the job text):
+
+| Task | Cron | Fires into | Message | Id |
+|---|---|---|---|---|
+| Video Short | `40 8 * * 1-6` | Dispatcher | `DISPATCH video-short` | trig_01QnqN5NW7ryZcaiR6NEFAvf |
+| Long video + teaser | `10 7 * * 0` | Dispatcher | `DISPATCH video-long` | trig_01H8XwDcuKkodQPA1EForJ4h |
+| Weekly review | `40 19 * * 0` | Dispatcher | `DISPATCH weekly-review` | trig_01N2wuLWZKQHjizpLFKreJrk |
+| Image post | `40 9 * * *` | Social | `DISPATCH ig-post` | trig_01TsW96q8c33XrJgbtKb4noy |
+| Short cross-post | `10 17 * * *` | Social | `DISPATCH social-short` | trig_017WGkdo9P17tjS6MnXB4naX |
+| Safety net | `10 21 * * *` | Social | `DISPATCH social-safety-net` | trig_018dE3yrCQEe3dFuz1PU25jQ |
+| Weekly decisions | `40 20 * * 0` | Mind | review prompt | trig_01Atn8gc5PicPmKDtgGQk7jn |
+
+The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 
 ## Dispatcher log (last 30)
