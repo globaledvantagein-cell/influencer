@@ -16,9 +16,22 @@ def creds():
     missing = [k for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN") if not os.environ.get(k)]
     if missing:
         raise SystemExit(f"missing secrets: {', '.join(missing)}")
-    return Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], client_id=os.environ["YT_CLIENT_ID"],
-                       client_secret=os.environ["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token",
-                       scopes=SCOPES)
+    v = {k: os.environ[k].strip().strip('"').strip("'") for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")}
+    return Credentials(None, refresh_token=v["YT_REFRESH_TOKEN"], client_id=v["YT_CLIENT_ID"],
+                       client_secret=v["YT_CLIENT_SECRET"], token_uri="https://oauth2.googleapis.com/token")
+
+
+def secret_shapes():
+    """Shape of each secret for troubleshooting. Never the values."""
+    out = {}
+    for k, ok in (("YT_CLIENT_ID", lambda x: x.endswith(".apps.googleusercontent.com")),
+                  ("YT_CLIENT_SECRET", lambda x: x.startswith("GOCSPX-")),
+                  ("YT_REFRESH_TOKEN", lambda x: x.startswith("1//"))):
+        raw = os.environ.get(k, "")
+        val = raw.strip().strip('"').strip("'")
+        out[k] = {"set": bool(raw), "length": len(val), "had_spaces_or_quotes": raw != val,
+                  "looks_right": ok(val)}
+    return out
 
 
 def yt():

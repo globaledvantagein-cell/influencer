@@ -28,6 +28,7 @@ def me(y):
 
 
 def check():
+    print(json.dumps(client.secret_shapes(), indent=1))
     y = client.yt()
     c = me(y)
     print(json.dumps({"channel_id": c["id"], "title": c["snippet"]["title"],
