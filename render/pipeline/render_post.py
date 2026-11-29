@@ -62,7 +62,8 @@ GERMAN_CITIES = {"berlin", "munich", "münchen", "hamburg", "frankfurt", "frankf
                  "nürnberg", "bonn", "essen", "bremen", "karlsruhe", "mannheim", "heidelberg", "potsdam", "aachen",
                  "darmstadt", "wiesbaden", "mainz", "freiburg", "augsburg", "regensburg", "ingolstadt", "erlangen",
                  "germany", "remote"}
-NOT_A_JOB = ("open application", "initiativbewerbung", "general application", "talent pool", "speculative")
+NOT_A_JOB = ("open application", "initiativbewerbung", "general application", "talent pool", "speculative",
+             "muster", "template", "test job")
 EMPTY = (None, "", "N/A", "Unclear", "Other", "Unspecified")
 
 
@@ -70,7 +71,11 @@ def is_postable(job):
     """A real vacancy in Germany with a usable title."""
     title = (job.get("title") or "").lower()
     city = (clean_city(job.get("city")) or "").lower()
-    return bool(title) and not any(x in title for x in NOT_A_JOB) and (city in GERMAN_CITIES or job.get("remote") is True)
+    import re
+    other_language = re.search(r"\b(?!english)([a-z]+)[- ]speaking\b", title)  # e.g. "Danish-speaking"
+    return (bool(title) and not any(x in title for x in NOT_A_JOB) and not other_language
+            and (city in GERMAN_CITIES - {"remote"} or (job.get("remote") is True
+                 and (job.get("salary_currency") or "EUR").upper() == "EUR")))
 
 
 def score_job(job):
@@ -81,12 +86,14 @@ def score_job(job):
 
 
 def pick_jobs(jobs, count=5, per_city=2):
-    """Best-scoring postable jobs, at most `per_city` from one city, so the carousel mixes places."""
-    picked, cities = [], {}
+    """Best-scoring postable jobs: at most `per_city` per city and one per company, so the carousel mixes."""
+    picked, cities, companies = [], {}, set()
     for job in sorted(filter(is_postable, jobs), key=score_job, reverse=True):
         city = clean_city(job.get("city")) or "?"
-        if cities.get(city, 0) >= per_city:
+        company = (job.get("company") or "").lower()
+        if cities.get(city, 0) >= per_city or company in companies:
             continue
+        companies.add(company)
         picked.append(job)
         cities[city] = cities.get(city, 0) + 1
         if len(picked) == count:
@@ -98,7 +105,7 @@ def build_jobs_spec(snapshot_path, max_jobs=5):
     """Monday carousel straight from the DB snapshot: cover → one slide per picked job → CTA."""
     snap = json.loads(Path(snapshot_path).read_text())
     jobs = pick_jobs(snap["jobs_new_sample"], max_jobs)
-    slides = [{"type": "cover", "kicker": "This week", "headline": f"{snap['jobs_new_window']} new English-speaking jobs in",
+    slides = [{"type": "cover", "kicker": "This week", "headline": f"{snap['jobs_new_window']:,} new English-speaking jobs in",
                "flap": "GERMANY", "sub": "No German needed. Swipe for a few.",
                "chips": [clean_city(c) for c, _ in (snap.get("top_cities_new") or []) if clean_city(c) not in (None, "Germany")][:4]}]
     for job in jobs:
