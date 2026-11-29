@@ -53,7 +53,17 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
       {str(s.icon) && <IconBadge name={str(s.icon)} start={e} size={170 * k} />}
       {str(s.kicker) && <Chip label={str(s.kicker).toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={C.green} />}
       <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 118 : 150) * k} maxWidth={920 / (format === "short" ? 1 : 0.62) * k} />
-      {flap && <SplitFlap word={flap} start={e + 14} size={(format === "short" ? 150 : 120)} />}
+      {flap && (
+        <SplitFlap
+          word={flap}
+          start={e + 8}
+          size={format === "short" ? 150 : 120}
+          // land every tile by ~45 % of the scene, however fast the voice is
+          cycle={2}
+          stagger={2}
+          flips={Math.max(2, Math.min(6, Math.floor(((s.dur - s.enter) * 0.45 - 8 - flap.length * 2) / 2) - 2))}
+        />
+      )}
       {str(s.sub) && <Line text={str(s.sub)} start={e + 26} size={50 * k} font="display" weight={500} />}
     </Stage>
   );
@@ -297,14 +307,16 @@ export const Cta: React.FC<Props> = ({ s, format }) => {
   const short = format === "short";
   const barW = short ? 900 : 1100;
   const url = str(s.url, "englishjobsgermany.com");
-  const clickAt = e + 16 + 8 + Math.ceil(url.length * 1.6) + 8; // click only after the URL is typed
+  const room = Math.max(24, (s.dur - e) * 0.55 - 30); // frames available for typing
+  const perChar = Math.min(1.6, room / url.length);
+  const clickAt = e + 16 + 8 + Math.ceil(url.length * perChar) + 6; // click only after the URL is typed
   return (
     <Stage format={format} gap={44}>
       <LogoReveal start={e} size={250 * k} />
       {str(s.line) && <Kinetic text={str(s.line)} start={e + 8} size={104 * k} maxWidth={940} />}
       <div style={{ position: "relative" }}>
-        <SearchBar text={url} start={e + 16} width={barW * (short ? 1 : 0.8)} button="Go" pressAt={clickAt} size={44 * k} />
-        <Cursor from={[barW * 0.2, 340 * k]} to={[barW * (short ? 0.93 : 0.74), 40 * k]} start={clickAt - 26} clickAt={clickAt} size={76 * k} />
+        <SearchBar text={url} perChar={perChar} start={e + 16} width={barW * (short ? 1 : 0.8)} button="Go" pressAt={clickAt} size={44 * k} />
+        <Cursor from={[barW * 0.2, 340 * k]} to={[barW * (short ? 0.93 : 0.74), 40 * k]} start={clickAt - 20} clickAt={clickAt} size={76 * k} />
       </div>
       {str(s.sub) && <Line text={str(s.sub)} start={e + 40} size={46 * k} font="display" weight={600} color={C.inkSoft} />}
     </Stage>

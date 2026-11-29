@@ -262,8 +262,9 @@ export const JobCard: React.FC<{
 };
 
 /** Browser-style URL / search bar that types its text, with a blinking caret and a blue button. */
-export const SearchBar: React.FC<{ text: string; start?: number; width?: number; button?: string; pressAt?: number; size?: number }> = ({
+export const SearchBar: React.FC<{ text: string; start?: number; width?: number; button?: string; pressAt?: number; size?: number; perChar?: number }> = ({
   text,
+  perChar = 1.6,
   start = 0,
   width = 900,
   button = "Search",
@@ -273,7 +274,7 @@ export const SearchBar: React.FC<{ text: string; start?: number; width?: number;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: frame - start, fps, config: SPRING.snappy });
-  const typed = Math.floor(interpolate(frame, [start + 8, start + 8 + text.length * 1.6], [0, text.length], clamp));
+  const typed = Math.floor(interpolate(frame, [start + 8, start + 8 + text.length * perChar], [0, text.length], clamp));
   const caret = Math.floor(frame / 8) % 2 === 0 && typed < text.length + 1;
   const press = pressAt !== undefined ? interpolate(frame, [pressAt, pressAt + 3, pressAt + 9], [1, 0.9, 1], clamp) : 1;
   return (
