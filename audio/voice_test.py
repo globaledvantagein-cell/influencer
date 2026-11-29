@@ -51,6 +51,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--text", default=DEFAULT)
     ap.add_argument("--speed", type=float, default=1.06)
+    ap.add_argument("--confirm", action="store_true", help="only the chosen voice, at a few speeds")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -64,7 +65,12 @@ def main():
     from kokoro import KPipeline
     kp = {"a": KPipeline(lang_code="a"), "b": KPipeline(lang_code="b")}
 
-    for name, engine, kw in CANDIDATES:
+    todo = [(n, e, k, a.speed) for n, e, k in CANDIDATES]
+    if a.confirm:
+        cfg = json.loads((ROOT / "config" / "channel.json").read_text())["voice"]
+        kw0 = {"exaggeration": cfg["chatterbox_exaggeration"], "cfg_weight": cfg["chatterbox_cfg_weight"]}
+        todo = [(f"chosen-speed-{sp:.2f}", "chatterbox", kw0, sp) for sp in (1.06, 1.0, 0.96)]
+    for name, engine, kw, speed in todo:
         t0 = time.time()
         parts = []
         try:
@@ -79,7 +85,7 @@ def main():
                     parts += [np.concatenate(chunks), gap(24000)]
                 sr = 24000
             audio = np.concatenate(parts)
-            save_mp3(audio, sr, out / f"{name}.mp3", a.speed)
+            save_mp3(audio, sr, out / f"{name}.mp3", speed)
             results[name] = {"seconds_to_make": round(time.time() - t0, 1), "audio_seconds": round(len(audio) / sr, 1)}
         except Exception as e:  # one broken voice shouldn't stop the audition
             results[name] = {"error": f"{type(e).__name__}: {str(e)[:200]}"}

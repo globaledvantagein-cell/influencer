@@ -11,6 +11,10 @@ on:
         description: "lines to read (empty = default sample)"
         required: false
         default: ""
+      confirm:
+        description: "only the chosen voice at 3 speeds"
+        type: boolean
+        default: false
       full_demo:
         description: "also build the demo video with a real voice"
         type: boolean
@@ -45,10 +49,12 @@ jobs:
           pip freeze > pip-freeze.txt
       - name: Voice audition
         run: |
+          args="--out build/voices"
+          [ "${{ inputs.confirm }}" = "true" ] && args="$args --confirm"
           if [ -n "${{ inputs.text }}" ]; then
-            python audio/voice_test.py --out build/voices --text "${{ inputs.text }}"
+            python audio/voice_test.py $args --text "${{ inputs.text }}"
           else
-            python audio/voice_test.py --out build/voices
+            python audio/voice_test.py $args
           fi
           cp pip-freeze.txt build/voices/
       - uses: actions/upload-artifact@v4

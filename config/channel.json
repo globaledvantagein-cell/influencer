@@ -48,9 +48,12 @@
     "fallback": "kokoro",
     "kokoro_voice": "af_heart",
     "reference": "audio/voices/ref.wav",
-    "speed": 1.06,
+    "speed": 1.0,
     "sentence_gap_s": 0.22,
-    "min_word_match": 0.85
+    "min_word_match": 0.85,
+    "chatterbox_exaggeration": 0.4,
+    "chatterbox_cfg_weight": 0.5,
+    "_chosen": "2026-11-29: owner chose chatterbox-calm, a little slower than the 1.06 sample"
   },
   "approval_required": true,
   "utm": {

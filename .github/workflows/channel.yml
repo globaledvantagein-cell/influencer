@@ -27,7 +27,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: Channel art
         if: inputs.action == 'apply'
-        run: python render/kit/branding.py --out build/branding
+        run: python render/kit/banner.py --out build/branding
       - name: Run
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}

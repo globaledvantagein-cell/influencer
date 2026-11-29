@@ -55,7 +55,7 @@ def chatterbox(sents, seed):
     ref = ROOT / VC["reference"]
     parts = []
     for s in sents:
-        kw = {"exaggeration": 0.5, "cfg_weight": 0.5}
+        kw = {"exaggeration": VC.get("chatterbox_exaggeration", 0.4), "cfg_weight": VC.get("chatterbox_cfg_weight", 0.5)}
         if ref.is_file():
             kw["audio_prompt_path"] = str(ref)
         wav = model.generate(s, **kw)
