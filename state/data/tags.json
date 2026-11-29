@@ -1,0 +1,3222 @@
+{
+ "generated_at": "2026-11-29T19:58:21+00:00",
+ "source": "YouTube Data API: tags of videos ranking for each phrase (regions IN, DE)",
+ "slots": {
+  "jobs-week": [
+   {
+    "tag": "jobs in germany",
+    "score": 1088.2,
+    "videos": 21
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 1037.9,
+    "videos": 9
+   },
+   {
+    "tag": "english speaking jobs in germany",
+    "score": 1036.6,
+    "videos": 12
+   },
+   {
+    "tag": "germany",
+    "score": 118.3,
+    "videos": 30
+   },
+   {
+    "tag": "germany jobs for indians",
+    "score": 101.1,
+    "videos": 25
+   },
+   {
+    "tag": "germany work visa",
+    "score": 73.2,
+    "videos": 17
+   },
+   {
+    "tag": "public engine",
+    "score": 58.0,
+    "videos": 15
+   },
+   {
+    "tag": "germany job search",
+    "score": 56.8,
+    "videos": 13
+   },
+   {
+    "tag": "job",
+    "score": 53.6,
+    "videos": 15
+   },
+   {
+    "tag": "indians in germany",
+    "score": 53.1,
+    "videos": 12
+   },
+   {
+    "tag": "moving to germany",
+    "score": 50.6,
+    "videos": 14
+   },
+   {
+    "tag": "life in germany",
+    "score": 49.5,
+    "videos": 12
+   },
+   {
+    "tag": "work in germany",
+    "score": 48.3,
+    "videos": 12
+   },
+   {
+    "tag": "german university",
+    "score": 42.9,
+    "videos": 9
+   },
+   {
+    "tag": "germany job opportunities",
+    "score": 40.5,
+    "videos": 9
+   },
+   {
+    "tag": "germany work permit",
+    "score": 37.8,
+    "videos": 10
+   },
+   {
+    "tag": "berlin",
+    "score": 35.8,
+    "videos": 11
+   },
+   {
+    "tag": "germany jobs 2026",
+    "score": 32.9,
+    "videos": 9
+   },
+   {
+    "tag": "make it in germany",
+    "score": 32.6,
+    "videos": 9
+   },
+   {
+    "tag": "germany visa sponsorship jobs",
+    "score": 32.3,
+    "videos": 9
+   },
+   {
+    "tag": "jobs in germany for foreigners",
+    "score": 30.8,
+    "videos": 9
+   },
+   {
+    "tag": "germany skilled worker visa",
+    "score": 30.6,
+    "videos": 8
+   },
+   {
+    "tag": "germany jobs",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "ausbildung",
+    "score": 29.0,
+    "videos": 7
+   },
+   {
+    "tag": "study in germany",
+    "score": 28.9,
+    "videos": 6
+   },
+   {
+    "tag": "how to find a job in germany",
+    "score": 27.9,
+    "videos": 7
+   },
+   {
+    "tag": "indian workers in germany",
+    "score": 27.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany visa for indians",
+    "score": 27.5,
+    "videos": 6
+   },
+   {
+    "tag": "germany employment visa",
+    "score": 27.4,
+    "videos": 7
+   },
+   {
+    "tag": "cost of living in germany",
+    "score": 26.4,
+    "videos": 6
+   },
+   {
+    "tag": "devops",
+    "score": 26.3,
+    "videos": 9
+   },
+   {
+    "tag": "find a job in germany",
+    "score": 26.1,
+    "videos": 9
+   },
+   {
+    "tag": "youtube",
+    "score": 25.4,
+    "videos": 6
+   },
+   {
+    "tag": "german language",
+    "score": 25.1,
+    "videos": 5
+   },
+   {
+    "tag": "germany opportunity card",
+    "score": 25.0,
+    "videos": 6
+   },
+   {
+    "tag": "it professional",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "raoul jochum",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "backend",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "how to apply",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "frontend",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "tammo strunk",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "java",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "application",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "relocation",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "success story",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "success",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "tech jobs",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "how to get interviews",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "hr round",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "applying for jobs in germany",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "jorg kleis",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "visa process",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "hiring process",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "get interview calls",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "mock interview",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "interviews",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "startup",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "javascript",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "jörg kleis",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "tech&it",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "visa sponsorship",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "cloud engineer",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "tech",
+    "score": 24.7,
+    "videos": 8
+   },
+   {
+    "tag": "germany student visa",
+    "score": 24.5,
+    "videos": 5
+   },
+   {
+    "tag": "jobs for indians in germany",
+    "score": 24.2,
+    "videos": 5
+   },
+   {
+    "tag": "masters in germany",
+    "score": 23.8,
+    "videos": 5
+   },
+   {
+    "tag": "germany it jobs",
+    "score": 23.2,
+    "videos": 6
+   },
+   {
+    "tag": "german language for jobs",
+    "score": 22.5,
+    "videos": 5
+   },
+   {
+    "tag": "jobs in germany 2026",
+    "score": 22.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany employment opportunities",
+    "score": 22.2,
+    "videos": 6
+   },
+   {
+    "tag": "germany visa process",
+    "score": 21.7,
+    "videos": 5
+   },
+   {
+    "tag": "germany jobs from india",
+    "score": 21.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany work visa 2027",
+    "score": 21.3,
+    "videos": 6
+   },
+   {
+    "tag": "max yoko",
+    "score": 21.0,
+    "videos": 4
+   },
+   {
+    "tag": "studying in germany",
+    "score": 21.0,
+    "videos": 4
+   },
+   {
+    "tag": "how to get a job in germany",
+    "score": 19.9,
+    "videos": 6
+   },
+   {
+    "tag": "germany blue card",
+    "score": 19.5,
+    "videos": 5
+   },
+   {
+    "tag": "germany job seeker visa",
+    "score": 18.8,
+    "videos": 6
+   },
+   {
+    "tag": "germany job portal",
+    "score": 18.2,
+    "videos": 4
+   },
+   {
+    "tag": "germany jobs without agent",
+    "score": 18.2,
+    "videos": 4
+   }
+  ],
+  "job-trends": [
+   {
+    "tag": "jobs in germany",
+    "score": 1126.0,
+    "videos": 34
+   },
+   {
+    "tag": "germany job market",
+    "score": 1045.9,
+    "videos": 13
+   },
+   {
+    "tag": "job market in germany",
+    "score": 1000.0,
+    "videos": 0
+   },
+   {
+    "tag": "germany",
+    "score": 127.8,
+    "videos": 33
+   },
+   {
+    "tag": "life in germany",
+    "score": 97.2,
+    "videos": 27
+   },
+   {
+    "tag": "study in germany",
+    "score": 70.4,
+    "videos": 20
+   },
+   {
+    "tag": "work in germany",
+    "score": 66.6,
+    "videos": 19
+   },
+   {
+    "tag": "germany student visa",
+    "score": 64.0,
+    "videos": 15
+   },
+   {
+    "tag": "german university",
+    "score": 61.7,
+    "videos": 13
+   },
+   {
+    "tag": "indians in germany",
+    "score": 59.7,
+    "videos": 15
+   },
+   {
+    "tag": "moving to germany",
+    "score": 56.5,
+    "videos": 14
+   },
+   {
+    "tag": "job",
+    "score": 49.5,
+    "videos": 13
+   },
+   {
+    "tag": "indian students in germany",
+    "score": 48.5,
+    "videos": 13
+   },
+   {
+    "tag": "germany jobs for indians",
+    "score": 48.3,
+    "videos": 12
+   },
+   {
+    "tag": "germany jobs",
+    "score": 44.9,
+    "videos": 12
+   },
+   {
+    "tag": "how to find a job in germany",
+    "score": 41.2,
+    "videos": 9
+   },
+   {
+    "tag": "germany work visa",
+    "score": 39.4,
+    "videos": 10
+   },
+   {
+    "tag": "ausbildung",
+    "score": 38.9,
+    "videos": 10
+   },
+   {
+    "tag": "cost of living in germany",
+    "score": 37.7,
+    "videos": 9
+   },
+   {
+    "tag": "german jobs",
+    "score": 37.2,
+    "videos": 11
+   },
+   {
+    "tag": "germany job search",
+    "score": 34.1,
+    "videos": 8
+   },
+   {
+    "tag": "public engine",
+    "score": 31.9,
+    "videos": 8
+   },
+   {
+    "tag": "studying in germany as an international student",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "salaries in germany",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "german companies",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "max yoko",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "internships in germany",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "studying in germany",
+    "score": 30.1,
+    "videos": 6
+   },
+   {
+    "tag": "germany reality",
+    "score": 28.9,
+    "videos": 8
+   },
+   {
+    "tag": "living in germany",
+    "score": 27.7,
+    "videos": 8
+   },
+   {
+    "tag": "dw news",
+    "score": 27.2,
+    "videos": 5
+   },
+   {
+    "tag": "germany lifestyle hindi videos",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany hindi videos",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "menspro",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "free education",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "flying abroad travel",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian living in germany",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany videos",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "videos",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian family life in germany",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian couple life in germany",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "blue card",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "couple",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian couple in germany",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "pr in germany",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "nikhilesh dhure",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "cost of living",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian",
+    "score": 26.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany it jobs",
+    "score": 26.2,
+    "videos": 8
+   },
+   {
+    "tag": "berlin",
+    "score": 25.8,
+    "videos": 7
+   },
+   {
+    "tag": "europe",
+    "score": 25.8,
+    "videos": 7
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 25.2,
+    "videos": 7
+   },
+   {
+    "tag": "job seeker visa germany",
+    "score": 23.8,
+    "videos": 7
+   },
+   {
+    "tag": "germany skilled worker visa",
+    "score": 23.7,
+    "videos": 6
+   },
+   {
+    "tag": "germany job opportunities",
+    "score": 23.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany job seeker visa",
+    "score": 22.3,
+    "videos": 7
+   },
+   {
+    "tag": "germany blue card",
+    "score": 22.1,
+    "videos": 6
+   },
+   {
+    "tag": "opportunity card germany",
+    "score": 22.0,
+    "videos": 6
+   },
+   {
+    "tag": "germany salary",
+    "score": 21.6,
+    "videos": 5
+   },
+   {
+    "tag": "jobs in germany for foreigners",
+    "score": 21.2,
+    "videos": 6
+   },
+   {
+    "tag": "make it in germany",
+    "score": 21.0,
+    "videos": 5
+   },
+   {
+    "tag": "masters in germany",
+    "score": 20.5,
+    "videos": 5
+   },
+   {
+    "tag": "germany unemployment 2026",
+    "score": 19.2,
+    "videos": 6
+   },
+   {
+    "tag": "germany opportunity card",
+    "score": 18.2,
+    "videos": 6
+   },
+   {
+    "tag": "europa",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "opportunitycard",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "beruf",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "jobsuche",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "career",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "bewerbung",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "karriere",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "stellenangebote",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "unternehmen",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "business",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "karrere",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "chancenkarte",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "deutschland",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "freelancer",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "leben in deutschland",
+    "score": 17.9,
+    "videos": 5
+   },
+   {
+    "tag": "freiberufler",
+    "score": 17.9,
+    "videos": 5
+   }
+  ],
+  "career-guide": [
+   {
+    "tag": "german cv",
+    "score": 1025.6,
+    "videos": 12
+   },
+   {
+    "tag": "how to get a job in germany",
+    "score": 1022.2,
+    "videos": 8
+   },
+   {
+    "tag": "job interview germany",
+    "score": 1012.1,
+    "videos": 4
+   },
+   {
+    "tag": "jobs in germany",
+    "score": 62.7,
+    "videos": 22
+   },
+   {
+    "tag": "germany",
+    "score": 59.4,
+    "videos": 17
+   },
+   {
+    "tag": "work in germany",
+    "score": 51.9,
+    "videos": 18
+   },
+   {
+    "tag": "life in germany",
+    "score": 38.2,
+    "videos": 11
+   },
+   {
+    "tag": "visa",
+    "score": 28.0,
+    "videos": 7
+   },
+   {
+    "tag": "how to find a job in germany",
+    "score": 27.5,
+    "videos": 8
+   },
+   {
+    "tag": "ausbildung",
+    "score": 27.3,
+    "videos": 7
+   },
+   {
+    "tag": "germany student visa",
+    "score": 25.2,
+    "videos": 6
+   },
+   {
+    "tag": "deutsch lernen",
+    "score": 24.5,
+    "videos": 7
+   },
+   {
+    "tag": "job",
+    "score": 23.7,
+    "videos": 6
+   },
+   {
+    "tag": "move to germany",
+    "score": 22.8,
+    "videos": 7
+   },
+   {
+    "tag": "job in germany",
+    "score": 22.5,
+    "videos": 8
+   },
+   {
+    "tag": "germany job market",
+    "score": 22.2,
+    "videos": 8
+   },
+   {
+    "tag": "germany job search",
+    "score": 21.4,
+    "videos": 6
+   },
+   {
+    "tag": "job search germany",
+    "score": 21.2,
+    "videos": 9
+   },
+   {
+    "tag": "germany jobs for indians",
+    "score": 20.7,
+    "videos": 5
+   },
+   {
+    "tag": "indians in germany",
+    "score": 20.2,
+    "videos": 7
+   },
+   {
+    "tag": "europe",
+    "score": 19.5,
+    "videos": 6
+   },
+   {
+    "tag": "germany blue card",
+    "score": 19.4,
+    "videos": 5
+   },
+   {
+    "tag": "moving to germany",
+    "score": 18.9,
+    "videos": 7
+   },
+   {
+    "tag": "german university",
+    "score": 18.9,
+    "videos": 4
+   },
+   {
+    "tag": "cv for germany",
+    "score": 18.2,
+    "videos": 7
+   },
+   {
+    "tag": "study in germany",
+    "score": 17.4,
+    "videos": 6
+   },
+   {
+    "tag": "rahat rajpoot",
+    "score": 17.1,
+    "videos": 6
+   },
+   {
+    "tag": "pakistani in germany",
+    "score": 17.1,
+    "videos": 6
+   },
+   {
+    "tag": "blue card",
+    "score": 16.9,
+    "videos": 4
+   },
+   {
+    "tag": "germany skilled worker visa",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "public engine",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "make it in germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany work visa",
+    "score": 15.8,
+    "videos": 4
+   },
+   {
+    "tag": "europa",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "opportunity card germany",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "opportunitycard",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "beruf",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "jobsuche",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "career",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "karriere",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "unternehmen",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "business",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "karrere",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "chancenkarte",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "deutschland",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "freelancer",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "freiberufler",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "german language tips",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "deutsch",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "german jobs",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "visum",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "employment",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "job seeker visa germany",
+    "score": 15.2,
+    "videos": 4
+   },
+   {
+    "tag": "max yoko",
+    "score": 15.1,
+    "videos": 4
+   },
+   {
+    "tag": "jobs in germany for foreigners",
+    "score": 14.7,
+    "videos": 4
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 14.2,
+    "videos": 4
+   },
+   {
+    "tag": "lebenslauf",
+    "score": 14.2,
+    "videos": 7
+   },
+   {
+    "tag": "working in germany",
+    "score": 14.0,
+    "videos": 6
+   },
+   {
+    "tag": "jobs",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "leben in deutschland",
+    "score": 12.5,
+    "videos": 4
+   },
+   {
+    "tag": "indian jobs in germany",
+    "score": 12.1,
+    "videos": 4
+   },
+   {
+    "tag": "germany job application",
+    "score": 12.1,
+    "videos": 4
+   },
+   {
+    "tag": "pakistani jobs in germany",
+    "score": 12.1,
+    "videos": 4
+   },
+   {
+    "tag": "werkstudent germany",
+    "score": 12.1,
+    "videos": 4
+   },
+   {
+    "tag": "it jobs in germany",
+    "score": 12.1,
+    "videos": 4
+   },
+   {
+    "tag": "job search tips",
+    "score": 11.9,
+    "videos": 4
+   },
+   {
+    "tag": "german job interview",
+    "score": 10.0,
+    "videos": 3
+   },
+   {
+    "tag": "studying in germany as an international student",
+    "score": 10.0,
+    "videos": 2
+   },
+   {
+    "tag": "salaries in germany",
+    "score": 10.0,
+    "videos": 2
+   },
+   {
+    "tag": "german companies",
+    "score": 10.0,
+    "videos": 2
+   },
+   {
+    "tag": "internships in germany",
+    "score": 10.0,
+    "videos": 2
+   },
+   {
+    "tag": "studying in germany",
+    "score": 10.0,
+    "videos": 2
+   },
+   {
+    "tag": "india",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "how to get jobs abroad",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "how to move abroad with jobs",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "travel",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "remote work",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "move abroad",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "types of visa",
+    "score": 9.7,
+    "videos": 2
+   },
+   {
+    "tag": "work visa",
+    "score": 9.7,
+    "videos": 2
+   }
+  ],
+  "news": [
+   {
+    "tag": "germany work visa",
+    "score": 1090.8,
+    "videos": 27
+   },
+   {
+    "tag": "germany opportunity card",
+    "score": 1077.8,
+    "videos": 23
+   },
+   {
+    "tag": "eu blue card germany",
+    "score": 1032.9,
+    "videos": 14
+   },
+   {
+    "tag": "work in germany",
+    "score": 89.9,
+    "videos": 30
+   },
+   {
+    "tag": "jobs in germany",
+    "score": 64.7,
+    "videos": 17
+   },
+   {
+    "tag": "germany work permit",
+    "score": 60.6,
+    "videos": 17
+   },
+   {
+    "tag": "germany jobs for indians",
+    "score": 53.7,
+    "videos": 14
+   },
+   {
+    "tag": "germany",
+    "score": 46.9,
+    "videos": 13
+   },
+   {
+    "tag": "opportunity card germany",
+    "score": 46.1,
+    "videos": 13
+   },
+   {
+    "tag": "move to germany",
+    "score": 43.2,
+    "videos": 15
+   },
+   {
+    "tag": "germany job seeker visa",
+    "score": 41.0,
+    "videos": 12
+   },
+   {
+    "tag": "germany skilled worker visa",
+    "score": 39.7,
+    "videos": 11
+   },
+   {
+    "tag": "germany immigration",
+    "score": 37.6,
+    "videos": 11
+   },
+   {
+    "tag": "work visa",
+    "score": 30.0,
+    "videos": 7
+   },
+   {
+    "tag": "life in germany",
+    "score": 28.2,
+    "videos": 8
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 28.0,
+    "videos": 7
+   },
+   {
+    "tag": "study in germany",
+    "score": 27.9,
+    "videos": 9
+   },
+   {
+    "tag": "chancenkarte",
+    "score": 26.4,
+    "videos": 8
+   },
+   {
+    "tag": "move abroad",
+    "score": 25.9,
+    "videos": 6
+   },
+   {
+    "tag": "moving to germany",
+    "score": 25.3,
+    "videos": 8
+   },
+   {
+    "tag": "indians in germany",
+    "score": 24.0,
+    "videos": 7
+   },
+   {
+    "tag": "german work visa",
+    "score": 23.7,
+    "videos": 7
+   },
+   {
+    "tag": "public engine",
+    "score": 23.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany work permit visa",
+    "score": 23.0,
+    "videos": 6
+   },
+   {
+    "tag": "working in germany",
+    "score": 22.7,
+    "videos": 6
+   },
+   {
+    "tag": "visa",
+    "score": 22.6,
+    "videos": 5
+   },
+   {
+    "tag": "make it in germany",
+    "score": 22.1,
+    "videos": 7
+   },
+   {
+    "tag": "germany work visa 2026",
+    "score": 21.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany chancenkarte",
+    "score": 19.8,
+    "videos": 7
+   },
+   {
+    "tag": "germany visa",
+    "score": 19.7,
+    "videos": 8
+   },
+   {
+    "tag": "career in germany",
+    "score": 19.3,
+    "videos": 5
+   },
+   {
+    "tag": "job seeker visa germany",
+    "score": 19.3,
+    "videos": 5
+   },
+   {
+    "tag": "chancenkarte germany",
+    "score": 19.0,
+    "videos": 6
+   },
+   {
+    "tag": "germany immigration 2026",
+    "score": 18.9,
+    "videos": 6
+   },
+   {
+    "tag": "germany jobs",
+    "score": 18.7,
+    "videos": 5
+   },
+   {
+    "tag": "cost of living in germany",
+    "score": 18.5,
+    "videos": 4
+   },
+   {
+    "tag": "blue card",
+    "score": 17.6,
+    "videos": 5
+   },
+   {
+    "tag": "germany opportunity card 2026",
+    "score": 17.4,
+    "videos": 6
+   },
+   {
+    "tag": "german job market",
+    "score": 17.3,
+    "videos": 4
+   },
+   {
+    "tag": "blaue karte eu",
+    "score": 16.9,
+    "videos": 7
+   },
+   {
+    "tag": "germany visa 2026",
+    "score": 16.8,
+    "videos": 5
+   },
+   {
+    "tag": "germany visa process",
+    "score": 16.5,
+    "videos": 4
+   },
+   {
+    "tag": "germany blue card",
+    "score": 16.5,
+    "videos": 4
+   },
+   {
+    "tag": "germany job search",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "work visa for germany",
+    "score": 15.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany work visa cost",
+    "score": 15.4,
+    "videos": 4
+   },
+   {
+    "tag": "work visa germany",
+    "score": 15.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany work visa fee",
+    "score": 15.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany visa requirements",
+    "score": 15.3,
+    "videos": 4
+   },
+   {
+    "tag": "germany visa for indians",
+    "score": 15.1,
+    "videos": 4
+   },
+   {
+    "tag": "how to apply germany work permit visa",
+    "score": 14.8,
+    "videos": 4
+   },
+   {
+    "tag": "germany work permit visa 2026",
+    "score": 14.8,
+    "videos": 4
+   },
+   {
+    "tag": "germany work permit visa apply",
+    "score": 14.8,
+    "videos": 4
+   },
+   {
+    "tag": "germany work permit visa for bangladeshi",
+    "score": 14.8,
+    "videos": 4
+   },
+   {
+    "tag": "india",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "jobs",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "how to get jobs abroad",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "how to move abroad with jobs",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "travel",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "remote work",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "types of visa",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "nidhi nagori",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "germany visa sponsorship jobs",
+    "score": 14.2,
+    "videos": 4
+   },
+   {
+    "tag": "germany work visa 2027",
+    "score": 14.2,
+    "videos": 4
+   },
+   {
+    "tag": "eu blue card",
+    "score": 14.2,
+    "videos": 6
+   },
+   {
+    "tag": "indian in germany",
+    "score": 14.1,
+    "videos": 4
+   },
+   {
+    "tag": "germany job opportunities",
+    "score": 14.0,
+    "videos": 3
+   },
+   {
+    "tag": "germany jobs 2026",
+    "score": 14.0,
+    "videos": 3
+   },
+   {
+    "tag": "blaue karte",
+    "score": 13.7,
+    "videos": 4
+   },
+   {
+    "tag": "work permit germany",
+    "score": 13.0,
+    "videos": 4
+   },
+   {
+    "tag": "germany nursing jobs",
+    "score": 12.9,
+    "videos": 4
+   },
+   {
+    "tag": "germany work visa requirements",
+    "score": 12.6,
+    "videos": 4
+   },
+   {
+    "tag": "job in germany",
+    "score": 12.6,
+    "videos": 3
+   },
+   {
+    "tag": "ausbildung",
+    "score": 12.3,
+    "videos": 3
+   },
+   {
+    "tag": "job",
+    "score": 12.3,
+    "videos": 3
+   },
+   {
+    "tag": "germany employment visa",
+    "score": 12.1,
+    "videos": 3
+   },
+   {
+    "tag": "expats in germany",
+    "score": 11.8,
+    "videos": 4
+   },
+   {
+    "tag": "breaking news",
+    "score": 11.8,
+    "videos": 3
+   },
+   {
+    "tag": "germany work visa for indian",
+    "score": 11.6,
+    "videos": 3
+   },
+   {
+    "tag": "immigration experts",
+    "score": 11.3,
+    "videos": 3
+   }
+  ],
+  "role-spotlight": [
+   {
+    "tag": "salary in germany",
+    "score": 1023.2,
+    "videos": 6
+   },
+   {
+    "tag": "it jobs in germany",
+    "score": 1000.0,
+    "videos": 0
+   },
+   {
+    "tag": "jobs in germany salary",
+    "score": 1000.0,
+    "videos": 0
+   },
+   {
+    "tag": "jobs in germany",
+    "score": 96.4,
+    "videos": 23
+   },
+   {
+    "tag": "germany",
+    "score": 77.7,
+    "videos": 19
+   },
+   {
+    "tag": "indians in germany",
+    "score": 61.1,
+    "videos": 15
+   },
+   {
+    "tag": "germany jobs for indians",
+    "score": 55.3,
+    "videos": 13
+   },
+   {
+    "tag": "life in germany",
+    "score": 49.7,
+    "videos": 11
+   },
+   {
+    "tag": "working in germany",
+    "score": 40.8,
+    "videos": 10
+   },
+   {
+    "tag": "germany work visa",
+    "score": 38.5,
+    "videos": 9
+   },
+   {
+    "tag": "indian in germany",
+    "score": 38.4,
+    "videos": 10
+   },
+   {
+    "tag": "work in germany",
+    "score": 37.3,
+    "videos": 9
+   },
+   {
+    "tag": "study in germany",
+    "score": 34.1,
+    "videos": 9
+   },
+   {
+    "tag": "germany net salary",
+    "score": 29.4,
+    "videos": 7
+   },
+   {
+    "tag": "germany jobs",
+    "score": 28.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany opportunity card",
+    "score": 28.0,
+    "videos": 7
+   },
+   {
+    "tag": "cost of living germany",
+    "score": 21.7,
+    "videos": 6
+   },
+   {
+    "tag": "germany job search",
+    "score": 21.3,
+    "videos": 5
+   },
+   {
+    "tag": "germany salary and expenses",
+    "score": 20.6,
+    "videos": 5
+   },
+   {
+    "tag": "india",
+    "score": 19.7,
+    "videos": 5
+   },
+   {
+    "tag": "job",
+    "score": 19.6,
+    "videos": 5
+   },
+   {
+    "tag": "jagan in germany",
+    "score": 19.5,
+    "videos": 4
+   },
+   {
+    "tag": "germany student visa",
+    "score": 19.4,
+    "videos": 4
+   },
+   {
+    "tag": "studying in germany",
+    "score": 19.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany it jobs",
+    "score": 19.4,
+    "videos": 5
+   },
+   {
+    "tag": "german university",
+    "score": 18.9,
+    "videos": 4
+   },
+   {
+    "tag": "moving to germany",
+    "score": 18.7,
+    "videos": 4
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 18.6,
+    "videos": 4
+   },
+   {
+    "tag": "germany vs india salary",
+    "score": 18.3,
+    "videos": 5
+   },
+   {
+    "tag": "software engineer salary germany",
+    "score": 18.3,
+    "videos": 5
+   },
+   {
+    "tag": "salaries in germany",
+    "score": 18.3,
+    "videos": 4
+   },
+   {
+    "tag": "job in germany",
+    "score": 17.6,
+    "videos": 4
+   },
+   {
+    "tag": "germany job opportunities",
+    "score": 17.5,
+    "videos": 4
+   },
+   {
+    "tag": "masters in germany",
+    "score": 17.2,
+    "videos": 4
+   },
+   {
+    "tag": "germany salary for indians",
+    "score": 16.9,
+    "videos": 4
+   },
+   {
+    "tag": "ausbildung",
+    "score": 16.9,
+    "videos": 4
+   },
+   {
+    "tag": "youtube",
+    "score": 16.9,
+    "videos": 4
+   },
+   {
+    "tag": "gross vs net germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "software engineer germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany salary 2026",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "international students germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "salary hikes germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "70000 salary germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "it salary germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "german salary",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "engineer salary germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany gross salary",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "good salary in germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "60000 salary germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany savings",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "it jobs germany",
+    "score": 16.4,
+    "videos": 4
+   },
+   {
+    "tag": "germany study visa",
+    "score": 16.2,
+    "videos": 4
+   },
+   {
+    "tag": "max yoko",
+    "score": 15.9,
+    "videos": 3
+   },
+   {
+    "tag": "germany job seeker visa",
+    "score": 15.6,
+    "videos": 4
+   },
+   {
+    "tag": "student life in germany",
+    "score": 15.5,
+    "videos": 4
+   },
+   {
+    "tag": "german language",
+    "score": 14.9,
+    "videos": 3
+   },
+   {
+    "tag": "germany jobs 2026",
+    "score": 14.6,
+    "videos": 4
+   },
+   {
+    "tag": "germany skilled worker visa",
+    "score": 13.9,
+    "videos": 3
+   },
+   {
+    "tag": "werkstudent germany",
+    "score": 13.9,
+    "videos": 4
+   },
+   {
+    "tag": "germany visa for indians",
+    "score": 13.8,
+    "videos": 3
+   },
+   {
+    "tag": "germany salary",
+    "score": 13.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany work permit",
+    "score": 13.1,
+    "videos": 3
+   },
+   {
+    "tag": "germany it salary",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "corporate jobs in germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "indian salary in germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "how much do indians earn in germany?",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "how much indians earn in germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "indians working in germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "1.2 crore salary in germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "indian professionals in germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "germany salary after tax",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "germany pr card proces",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "non eu in europe",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany travel itinerary",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany daad scholarship",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany public universities admissions",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany international students jobs",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany visit to work visa",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "germany blue card",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "skilled job's in germany",
+    "score": 12.7,
+    "videos": 3
+   }
+  ],
+  "study": [
+   {
+    "tag": "study in germany",
+    "score": 1170.7,
+    "videos": 43
+   },
+   {
+    "tag": "ausbildung in germany",
+    "score": 1052.0,
+    "videos": 13
+   },
+   {
+    "tag": "part time jobs in germany",
+    "score": 1040.9,
+    "videos": 12
+   },
+   {
+    "tag": "life in germany",
+    "score": 102.6,
+    "videos": 27
+   },
+   {
+    "tag": "germany",
+    "score": 90.3,
+    "videos": 25
+   },
+   {
+    "tag": "german university",
+    "score": 83.2,
+    "videos": 19
+   },
+   {
+    "tag": "masters in germany",
+    "score": 77.5,
+    "videos": 21
+   },
+   {
+    "tag": "studying in germany",
+    "score": 75.0,
+    "videos": 17
+   },
+   {
+    "tag": "germany student visa",
+    "score": 70.2,
+    "videos": 19
+   },
+   {
+    "tag": "how to study in germany",
+    "score": 60.1,
+    "videos": 14
+   },
+   {
+    "tag": "max yoko",
+    "score": 54.2,
+    "videos": 12
+   },
+   {
+    "tag": "international students in germany",
+    "score": 53.9,
+    "videos": 12
+   },
+   {
+    "tag": "jobs in germany",
+    "score": 51.3,
+    "videos": 14
+   },
+   {
+    "tag": "study in germany 2027",
+    "score": 49.9,
+    "videos": 14
+   },
+   {
+    "tag": "ausbildung",
+    "score": 46.6,
+    "videos": 11
+   },
+   {
+    "tag": "indians in germany",
+    "score": 43.3,
+    "videos": 11
+   },
+   {
+    "tag": "german language",
+    "score": 41.1,
+    "videos": 11
+   },
+   {
+    "tag": "learn german",
+    "score": 39.7,
+    "videos": 11
+   },
+   {
+    "tag": "study abroad",
+    "score": 39.3,
+    "videos": 10
+   },
+   {
+    "tag": "work in germany",
+    "score": 36.8,
+    "videos": 10
+   },
+   {
+    "tag": "student life in germany",
+    "score": 35.4,
+    "videos": 9
+   },
+   {
+    "tag": "indian student in germany",
+    "score": 33.2,
+    "videos": 8
+   },
+   {
+    "tag": "germany blocked account",
+    "score": 33.0,
+    "videos": 9
+   },
+   {
+    "tag": "study in germany from bangladesh",
+    "score": 31.5,
+    "videos": 7
+   },
+   {
+    "tag": "step by step process to study in germany",
+    "score": 31.5,
+    "videos": 7
+   },
+   {
+    "tag": "scholarships in germany",
+    "score": 29.8,
+    "videos": 7
+   },
+   {
+    "tag": "জার্মানিতে পড়াশোনা",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "student visa",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "how to get a german visa from bangladesh?",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "germany student visa from bangladesh",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "what is the waiting period for german embassy in dhaka?",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "german embassy dhaka visa requirements",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "german embassy dhaka student visa requirements",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "নতুন নিয়মে জার্মান ভিসা",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "student job in germany",
+    "score": 29.1,
+    "videos": 6
+   },
+   {
+    "tag": "student jobs germany",
+    "score": 26.4,
+    "videos": 8
+   },
+   {
+    "tag": "ausbildung application process",
+    "score": 26.3,
+    "videos": 7
+   },
+   {
+    "tag": "studying in germany as an international student",
+    "score": 25.8,
+    "videos": 6
+   },
+   {
+    "tag": "daad scholarship",
+    "score": 25.3,
+    "videos": 7
+   },
+   {
+    "tag": "indian living in germany",
+    "score": 25.3,
+    "videos": 7
+   },
+   {
+    "tag": "indian couple in germany",
+    "score": 25.3,
+    "videos": 7
+   },
+   {
+    "tag": "ausbildung germany",
+    "score": 24.4,
+    "videos": 7
+   },
+   {
+    "tag": "international student germany",
+    "score": 24.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany vocational training",
+    "score": 24.2,
+    "videos": 6
+   },
+   {
+    "tag": "study in europe",
+    "score": 24.1,
+    "videos": 6
+   },
+   {
+    "tag": "germany ausbildung",
+    "score": 24.0,
+    "videos": 6
+   },
+   {
+    "tag": "public universities in germany",
+    "score": 23.3,
+    "videos": 5
+   },
+   {
+    "tag": "germany jobs",
+    "score": 23.0,
+    "videos": 6
+   },
+   {
+    "tag": "student job germany",
+    "score": 22.9,
+    "videos": 6
+   },
+   {
+    "tag": "germany university admission",
+    "score": 22.9,
+    "videos": 5
+   },
+   {
+    "tag": "part time job germany",
+    "score": 22.9,
+    "videos": 6
+   },
+   {
+    "tag": "germany lifestyle hindi videos",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany hindi videos",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "menspro",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "free education",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "flying abroad travel",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany videos",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "videos",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian family life in germany",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian couple life in germany",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "blue card",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "couple",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "pr in germany",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "nikhilesh dhure",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "cost of living",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "indian",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "deutsch lernen",
+    "score": 22.0,
+    "videos": 6
+   },
+   {
+    "tag": "learn german for beginners",
+    "score": 21.7,
+    "videos": 7
+   },
+   {
+    "tag": "student jobs in germany",
+    "score": 21.6,
+    "videos": 6
+   },
+   {
+    "tag": "germany visa process",
+    "score": 21.1,
+    "videos": 5
+   },
+   {
+    "tag": "study abroad germany",
+    "score": 20.9,
+    "videos": 5
+   },
+   {
+    "tag": "study in germany for international students",
+    "score": 20.8,
+    "videos": 5
+   },
+   {
+    "tag": "learning german",
+    "score": 20.5,
+    "videos": 5
+   },
+   {
+    "tag": "language learning",
+    "score": 20.3,
+    "videos": 6
+   },
+   {
+    "tag": "study abroad pakistan",
+    "score": 20.2,
+    "videos": 5
+   },
+   {
+    "tag": "best university in germany",
+    "score": 19.5,
+    "videos": 5
+   },
+   {
+    "tag": "germany part time job",
+    "score": 19.4,
+    "videos": 4
+   },
+   {
+    "tag": "europe",
+    "score": 19.3,
+    "videos": 5
+   },
+   {
+    "tag": "deutsch",
+    "score": 19.1,
+    "videos": 5
+   },
+   {
+    "tag": "study in germany for indian students",
+    "score": 19.1,
+    "videos": 5
+   }
+  ],
+  "living": [
+   {
+    "tag": "life in germany",
+    "score": 1119.2,
+    "videos": 30
+   },
+   {
+    "tag": "moving to germany",
+    "score": 1054.9,
+    "videos": 14
+   },
+   {
+    "tag": "work culture in germany",
+    "score": 1000.0,
+    "videos": 0
+   },
+   {
+    "tag": "germany",
+    "score": 94.4,
+    "videos": 20
+   },
+   {
+    "tag": "living in germany",
+    "score": 78.0,
+    "videos": 20
+   },
+   {
+    "tag": "german culture",
+    "score": 45.8,
+    "videos": 12
+   },
+   {
+    "tag": "jobs in germany",
+    "score": 42.1,
+    "videos": 10
+   },
+   {
+    "tag": "german",
+    "score": 35.8,
+    "videos": 7
+   },
+   {
+    "tag": "german language",
+    "score": 35.4,
+    "videos": 7
+   },
+   {
+    "tag": "germany documentary",
+    "score": 34.1,
+    "videos": 8
+   },
+   {
+    "tag": "learning german",
+    "score": 31.8,
+    "videos": 8
+   },
+   {
+    "tag": "german lifestyle",
+    "score": 31.0,
+    "videos": 9
+   },
+   {
+    "tag": "travel",
+    "score": 30.5,
+    "videos": 6
+   },
+   {
+    "tag": "working in germany",
+    "score": 30.0,
+    "videos": 6
+   },
+   {
+    "tag": "study in germany",
+    "score": 29.7,
+    "videos": 7
+   },
+   {
+    "tag": "germany travel",
+    "score": 29.4,
+    "videos": 7
+   },
+   {
+    "tag": "learn german",
+    "score": 28.5,
+    "videos": 6
+   },
+   {
+    "tag": "masters in germany",
+    "score": 27.8,
+    "videos": 7
+   },
+   {
+    "tag": "cost of living in germany",
+    "score": 27.6,
+    "videos": 7
+   },
+   {
+    "tag": "indian in germany",
+    "score": 27.3,
+    "videos": 7
+   },
+   {
+    "tag": "life in europe",
+    "score": 26.5,
+    "videos": 5
+   },
+   {
+    "tag": "culture shock",
+    "score": 26.1,
+    "videos": 6
+   },
+   {
+    "tag": "german traditions",
+    "score": 22.7,
+    "videos": 6
+   },
+   {
+    "tag": "moving abroad",
+    "score": 20.0,
+    "videos": 5
+   },
+   {
+    "tag": "germany job market",
+    "score": 19.4,
+    "videos": 5
+   },
+   {
+    "tag": "expat life germany",
+    "score": 19.2,
+    "videos": 4
+   },
+   {
+    "tag": "germany travel documentary",
+    "score": 18.0,
+    "videos": 5
+   },
+   {
+    "tag": "german food",
+    "score": 18.0,
+    "videos": 5
+   },
+   {
+    "tag": "study abroad",
+    "score": 17.7,
+    "videos": 4
+   },
+   {
+    "tag": "cost of living",
+    "score": 16.1,
+    "videos": 3
+   },
+   {
+    "tag": "student life in germany",
+    "score": 16.0,
+    "videos": 4
+   },
+   {
+    "tag": "expat life in germany",
+    "score": 15.7,
+    "videos": 4
+   },
+   {
+    "tag": "german life",
+    "score": 15.7,
+    "videos": 4
+   },
+   {
+    "tag": "foreigner in germany",
+    "score": 15.7,
+    "videos": 4
+   },
+   {
+    "tag": "expats in europe",
+    "score": 15.7,
+    "videos": 4
+   },
+   {
+    "tag": "expatslife",
+    "score": 15.7,
+    "videos": 4
+   },
+   {
+    "tag": "maxchernov",
+    "score": 15.7,
+    "videos": 4
+   },
+   {
+    "tag": "part time jobs germany",
+    "score": 15.6,
+    "videos": 4
+   },
+   {
+    "tag": "daily life in germany",
+    "score": 14.9,
+    "videos": 4
+   },
+   {
+    "tag": "living abroad",
+    "score": 14.9,
+    "videos": 4
+   },
+   {
+    "tag": "india to germany",
+    "score": 14.7,
+    "videos": 4
+   },
+   {
+    "tag": "berlin",
+    "score": 14.6,
+    "videos": 3
+   },
+   {
+    "tag": "hamburg",
+    "score": 14.0,
+    "videos": 4
+   },
+   {
+    "tag": "move to germany",
+    "score": 13.6,
+    "videos": 3
+   },
+   {
+    "tag": "india",
+    "score": 13.5,
+    "videos": 3
+   },
+   {
+    "tag": "bachelors in germany",
+    "score": 13.1,
+    "videos": 3
+   },
+   {
+    "tag": "german bureaucracy",
+    "score": 13.1,
+    "videos": 3
+   },
+   {
+    "tag": "cost of living germany",
+    "score": 13.0,
+    "videos": 3
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 12.8,
+    "videos": 4
+   },
+   {
+    "tag": "job",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "ausbildung",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "youtube",
+    "score": 12.7,
+    "videos": 3
+   },
+   {
+    "tag": "danke deutschland",
+    "score": 12.4,
+    "videos": 3
+   },
+   {
+    "tag": "indians in germany",
+    "score": 12.4,
+    "videos": 3
+   },
+   {
+    "tag": "modern germany",
+    "score": 12.4,
+    "videos": 4
+   },
+   {
+    "tag": "real life in germany",
+    "score": 12.4,
+    "videos": 4
+   },
+   {
+    "tag": "expat life",
+    "score": 12.1,
+    "videos": 4
+   },
+   {
+    "tag": "canadian in germany",
+    "score": 11.9,
+    "videos": 4
+   },
+   {
+    "tag": "raw",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "frankfurt germany",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "frankfurt",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "matt and julia",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "frankfurt 2026",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "kurt caz",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "real life",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "tyler oliveira",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "germany safety",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "matt and julia germany",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "life in germany 2026",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "germany prices",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "the reality",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "the real germany",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "germany 2026",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "is germany safe",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "is europe safe",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "raw travel",
+    "score": 11.4,
+    "videos": 2
+   },
+   {
+    "tag": "indianimmigrant",
+    "score": 11.2,
+    "videos": 3
+   },
+   {
+    "tag": "indianexpat",
+    "score": 11.2,
+    "videos": 3
+   },
+   {
+    "tag": "expatlife",
+    "score": 11.2,
+    "videos": 3
+   },
+   {
+    "tag": "indian working in germany",
+    "score": 11.2,
+    "videos": 3
+   }
+  ],
+  "product": [
+   {
+    "tag": "jobs in germany",
+    "score": 1095.9,
+    "videos": 27
+   },
+   {
+    "tag": "how to find jobs in germany",
+    "score": 1014.1,
+    "videos": 4
+   },
+   {
+    "tag": "visa sponsorship jobs germany",
+    "score": 1000.0,
+    "videos": 0
+   },
+   {
+    "tag": "germany jobs for indians",
+    "score": 86.1,
+    "videos": 22
+   },
+   {
+    "tag": "public engine",
+    "score": 84.4,
+    "videos": 22
+   },
+   {
+    "tag": "germany work visa",
+    "score": 74.1,
+    "videos": 19
+   },
+   {
+    "tag": "germany",
+    "score": 72.5,
+    "videos": 18
+   },
+   {
+    "tag": "germany job search",
+    "score": 65.4,
+    "videos": 16
+   },
+   {
+    "tag": "germany visa sponsorship jobs",
+    "score": 57.4,
+    "videos": 17
+   },
+   {
+    "tag": "jobs in germany for indians",
+    "score": 56.0,
+    "videos": 15
+   },
+   {
+    "tag": "work in germany",
+    "score": 51.2,
+    "videos": 15
+   },
+   {
+    "tag": "germany skilled worker visa",
+    "score": 48.5,
+    "videos": 12
+   },
+   {
+    "tag": "make it in germany",
+    "score": 48.1,
+    "videos": 12
+   },
+   {
+    "tag": "life in germany",
+    "score": 46.8,
+    "videos": 13
+   },
+   {
+    "tag": "germany work permit",
+    "score": 46.5,
+    "videos": 13
+   },
+   {
+    "tag": "germany student visa",
+    "score": 39.8,
+    "videos": 9
+   },
+   {
+    "tag": "job",
+    "score": 39.4,
+    "videos": 10
+   },
+   {
+    "tag": "germany jobs 2026",
+    "score": 38.1,
+    "videos": 10
+   },
+   {
+    "tag": "germany job opportunities",
+    "score": 37.9,
+    "videos": 9
+   },
+   {
+    "tag": "german university",
+    "score": 37.8,
+    "videos": 8
+   },
+   {
+    "tag": "ausbildung",
+    "score": 36.7,
+    "videos": 9
+   },
+   {
+    "tag": "how to find a job in germany",
+    "score": 36.2,
+    "videos": 9
+   },
+   {
+    "tag": "germany job portal",
+    "score": 33.7,
+    "videos": 8
+   },
+   {
+    "tag": "germany employment opportunities",
+    "score": 33.3,
+    "videos": 9
+   },
+   {
+    "tag": "moving to germany",
+    "score": 33.1,
+    "videos": 9
+   },
+   {
+    "tag": "german jobs",
+    "score": 31.2,
+    "videos": 8
+   },
+   {
+    "tag": "how to get a job in germany",
+    "score": 31.1,
+    "videos": 9
+   },
+   {
+    "tag": "germany visa process",
+    "score": 30.2,
+    "videos": 7
+   },
+   {
+    "tag": "germany visa requirements",
+    "score": 30.2,
+    "videos": 7
+   },
+   {
+    "tag": "germany jobs",
+    "score": 29.8,
+    "videos": 9
+   },
+   {
+    "tag": "jobs in germany for foreigners",
+    "score": 29.4,
+    "videos": 8
+   },
+   {
+    "tag": "jobs in germany from india",
+    "score": 28.9,
+    "videos": 8
+   },
+   {
+    "tag": "germany work visa 2027",
+    "score": 28.7,
+    "videos": 8
+   },
+   {
+    "tag": "english speaking jobs in germany",
+    "score": 27.4,
+    "videos": 8
+   },
+   {
+    "tag": "germany employment visa",
+    "score": 27.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany jobs without agent",
+    "score": 27.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany visa 2026",
+    "score": 27.3,
+    "videos": 6
+   },
+   {
+    "tag": "germany visa for indians",
+    "score": 27.3,
+    "videos": 6
+   },
+   {
+    "tag": "make it in germany jobs",
+    "score": 27.3,
+    "videos": 6
+   },
+   {
+    "tag": "opportunity card germany",
+    "score": 26.3,
+    "videos": 7
+   },
+   {
+    "tag": "jobs in germany 2026",
+    "score": 26.1,
+    "videos": 7
+   },
+   {
+    "tag": "blue card",
+    "score": 25.8,
+    "videos": 6
+   },
+   {
+    "tag": "job seeker visa germany",
+    "score": 25.5,
+    "videos": 7
+   },
+   {
+    "tag": "germany jobs from india",
+    "score": 25.3,
+    "videos": 7
+   },
+   {
+    "tag": "germany job portals",
+    "score": 24.9,
+    "videos": 7
+   },
+   {
+    "tag": "stepstone germany",
+    "score": 24.9,
+    "videos": 7
+   },
+   {
+    "tag": "germany blue card",
+    "score": 24.0,
+    "videos": 6
+   },
+   {
+    "tag": "indian workers in germany",
+    "score": 23.8,
+    "videos": 6
+   },
+   {
+    "tag": "jobs for indians in germany",
+    "score": 23.5,
+    "videos": 6
+   },
+   {
+    "tag": "indians in germany",
+    "score": 23.3,
+    "videos": 5
+   },
+   {
+    "tag": "max yoko",
+    "score": 22.6,
+    "videos": 5
+   },
+   {
+    "tag": "study in germany",
+    "score": 22.6,
+    "videos": 6
+   },
+   {
+    "tag": "move to germany",
+    "score": 22.3,
+    "videos": 6
+   },
+   {
+    "tag": "visa",
+    "score": 21.9,
+    "videos": 6
+   },
+   {
+    "tag": "germany recruitment",
+    "score": 21.0,
+    "videos": 6
+   },
+   {
+    "tag": "indeed germany",
+    "score": 20.8,
+    "videos": 6
+   },
+   {
+    "tag": "germany immigration",
+    "score": 20.5,
+    "videos": 6
+   },
+   {
+    "tag": "studying in germany as an international student",
+    "score": 20.0,
+    "videos": 4
+   },
+   {
+    "tag": "salaries in germany",
+    "score": 20.0,
+    "videos": 4
+   },
+   {
+    "tag": "german companies",
+    "score": 20.0,
+    "videos": 4
+   },
+   {
+    "tag": "internships in germany",
+    "score": 20.0,
+    "videos": 4
+   },
+   {
+    "tag": "studying in germany",
+    "score": 20.0,
+    "videos": 4
+   },
+   {
+    "tag": "germany warehouse jobs",
+    "score": 19.8,
+    "videos": 6
+   },
+   {
+    "tag": "europa",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "opportunitycard",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "beruf",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "jobsuche",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "career",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "karriere",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "unternehmen",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "business",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "karrere",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "chancenkarte",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "deutschland",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "freelancer",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "freiberufler",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "german language tips",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "deutsch",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "visum",
+    "score": 19.8,
+    "videos": 5
+   },
+   {
+    "tag": "employment",
+    "score": 19.8,
+    "videos": 5
+   }
+  ]
+ }
+}
