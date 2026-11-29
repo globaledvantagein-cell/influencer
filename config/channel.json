@@ -61,7 +61,7 @@
     "chatterbox_cfg_weight": 0.5,
     "_chosen": "2026-11-29: owner chose chatterbox-calm at speed 0.99"
   },
-  "approval_required": true,
+  "approval_required": false,
   "utm": {
     "source_youtube": "youtube",
     "source_instagram": "instagram",
@@ -75,5 +75,6 @@
     "post_images": true,
     "post_shorts": true,
     "_note": "Same content as Instagram: the day's image post + the day's Short as a video post. Never the long video's full cut (link to it instead)."
-  }
+  },
+  "_approval_note": "2026-11-29: owner switched approval OFF — videos and posts publish automatically on schedule."
 }

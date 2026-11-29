@@ -131,7 +131,8 @@ equivalent and is what we use.
    window, captions); anything touching the locked niche, the calendar's series or the brand goes to the owner.
 5. Every lesson becomes one line in `state/learnings.md`, which every fresh chat reads.
 
-## Approval phase
+## Approval
 
-While `config/channel.json` → `approval_required` is `true`, every video and every Instagram post waits for the
-owner's `approve <id>`. After 1–2 good weeks the owner can switch it off; then everything publishes on schedule.
+Off (owner's decision, 2026-11-29): videos and posts publish automatically on schedule. The gates are the checks in
+code (`check_package.py`, `check_post.py`, video QA). The owner can still write `change <id>: …` to the dispatcher
+or Social chat, or switch `approval_required` back on in `config/channel.json`.

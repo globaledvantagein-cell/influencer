@@ -60,10 +60,11 @@ Keys live only in environment variables / GitHub Actions secrets. Never print, e
 
 Free tools only. Paid ads are a separate decision by the owner.
 
-## 7. Approval phase
+## 7. Approval
 
-While `config/channel.json` → `"approval_required": true`, videos are uploaded **private** and nothing goes public
-or to Instagram until the owner replies `approve <video-id>`. See `WORKFLOW.md` step 6.
+`config/channel.json` → `approval_required` is **false** (owner's decision): videos are scheduled public at their slot
+time and posts publish automatically. The checks in code are the only gate, so never skip them. If it is ever set
+back to true, upload private and wait for the owner's `approve <id>`.
 
 ## 8. Token rules
 

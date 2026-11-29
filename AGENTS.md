@@ -68,12 +68,13 @@ Do:
    and push again (max 2 tries), then report.
 5. Look only at `contact.jpg` + `report.json` on `handoff/<id>`.
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
-   -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it.
-7. Add the video to `state/videos.json` (`status: private`). Commit.
-8. **Final reply to the owner (one message):** title, YouTube Studio link, the contact sheet, and
-   "Reply `approve <id>` in the EJG · Dispatcher chat to publish it at 16:40." Then stop.
+   -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it. **No approval step**
+   (`approval_required` is false): it is scheduled to go public at the slot time (16:40, Sunday long video 11:20).
+7. `state/videos.json` now has it as `scheduled` (the workflow commits it). The social-short job at 17:10 marks it
+   live and posts the question comment.
+8. Final reply (one message, for the log): title, YouTube link, publish time, contact sheet. Then stop.
 
-## Job: publish (after the owner's approval)
+## Job: publish (only if the owner asks to publish something by hand)
 
 `publish.yml` with `action=yt-make-public` (or, before 16:40 Berlin, schedule it for 16:40 — `youtube/publish.py`
 handles `publish_at`), then `action=yt-after-live` once public. Update `state/videos.json` (`live`). The social
@@ -97,13 +98,15 @@ Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Ins
 `state/instagram_posts.json` (last 20), `state/data/latest.json`, `config/calendar.json` → `instagram_image_posts`.
 Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
 `post.yml` → check `contact.jpg` → upload the slides to vidIQ by their raw URLs → **one** draft with an INSTAGRAM and
-a FACEBOOK_PAGES destination → while `approval_required` is true: reply to the owner with the contact sheet
-and caption, "Reply `approve <post-id>` here"; on approval publish (12:20 if still ahead, else now).
+a FACEBOOK_PAGES destination with `publishAt` = today 12:20 Berlin (or now if it's later) → publish the draft.
+**No approval step** (`approval_required` is false); the checks are the gate. Final reply: what went out + links.
 Instagram never gets its own videos.
 
 ## Job: social-short (17:10 — the day's Short on Instagram + Facebook)
 
-If today's Short is `live`/public in `state/videos.json` and not yet in `state/instagram_posts.json`:
+First, if today's Short is `scheduled` in `state/videos.json` and YouTube shows it public, run `publish.yml`
+with `action=yt-after-live` (marks it live, posts the question comment). Then,
+if today's Short is `live`/public in `state/videos.json` and not yet in `state/instagram_posts.json`:
 Instagram Reel via `vidiq_instagram_publish_reel` (YouTube link, caption from `metadata.json`, `isAiGenerated: true`)
 and a Facebook video post via vidIQ (`INSTAGRAM_POSTS.md` → Facebook), both for 18:40. Log both. Otherwise reply
 "nothing to post" and stop. The Sunday long video is never cross-posted; its teaser is.

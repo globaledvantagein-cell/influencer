@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 — Owner: NO approval step. Videos publish at the slot time automatically; posts publish automatically. Quality gates (check_package, check_post, QA) are the only gate.
 - 2026-11-29 — Facebook posting needs a Facebook PAGE (a personal account can't be posted to by any API). vidIQ connect links are single-use: paste them, don't click twice.
 - 2026-11-29 — Instagram = image posts + the same Shorts as Reels. No Instagram-only videos; the long video never goes there.
 - 2026-11-29 — Remotion layouts: never combine AbsoluteFill (width 100%) with left/right offsets — it shifts content off-centre. Use a plain absolute div; posts use border-box.
