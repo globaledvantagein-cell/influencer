@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automatic QA in code (no eyeballing). A video can't hand off until this passes.
 
-  python render/kit/check.py scripts/<id> --dir <build dir>
+  python render/pipeline/check_video.py videos/<id> --dir <build dir>
 
 Checks: file spec (size, fps, codec, length), loudness, safe area / margins, overlaps, text contrast,
 on-screen numbers vs factsheet + DB snapshot, visual-change rhythm, captions inside the frame,

@@ -1,6 +1,6 @@
 # PRODUCTION_SPEC.md — how videos must look and sound
 
-Everything here is checked in code by `render/kit/check.py`. A video can't hand off until it passes.
+Everything here is checked in code by `render/pipeline/check_video.py`. A video can't hand off until it passes.
 
 ## Formats
 
@@ -37,13 +37,13 @@ Final encode: H.264 `-preset slow -tune animation -crf 20`, max 4 Mb/s (Shorts),
 
 - Own 2-D graphics first (icons, cards, charts made by the renderer).
 - Photos only if we have the rights: our own site screenshots, official press images, or CC0/public-domain images.
-  Every image is listed in `scripts/<id>/assets_sources.md` with URL, licence and credit.
+  Every image is listed in `videos/<id>/assets_sources.md` with URL, licence and credit.
 - No other creators' footage. No company logos unless the company is on our site and allowed it.
 
 ## Scene types (`cues.json`)
 
 `hook`, `stat`, `list`, `steps`, `jobs`, `compare`, `bars`, `image`, `quote`, `cta`.
-Fields of each: `render/remotion/KIT.md`. Full example: `render/kit/examples/eg000-jobs-week-demo/`.
+Fields of each: `render/remotion/KIT.md`. Full example: `render/examples/eg000-jobs-week-demo/`.
 
 ## Sound
 

@@ -19,7 +19,7 @@ The niche and weekly slots are locked: `CONTENT_CALENDAR.md`.
 
 ```
 data.yml (daily) ─ MongoDB, read-only ─► state/data/latest.json
-timer ─► dispatcher chat ─► script chat ─► scripts/<id>/ ─► produce.yml ─► handoff/<id>
+timer ─► dispatcher chat ─► script chat ─► videos/<id>/ ─► produce.yml ─► handoff/<id>
                                    └──► publish.yml ─► YouTube (private → approve → public) ─► Instagram Reel
 ```
 
@@ -27,31 +27,31 @@ Details: `WORKFLOW.md`.
 
 ## Repo map
 
+Full map with every file: **`docs/CODEBASE_MAP.md`**. Naming rules: **`docs/NAMING_CONVENTIONS.md`**.
+
 | Path | What it is |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | Start here: jobs, hard rules, token rules |
-| `WORKFLOW.md` | Step-by-step pipeline and hand-offs |
-| `CONTENT_CALENDAR.md` | Locked niche + weekly slots |
-| `SCRIPT_STYLE.md` | How scripts must sound |
-| `PRODUCTION_SPEC.md` | How videos must look and sound (checked in code) |
-| `INSTAGRAM_POSTS.md` | Instagram rules and the weekly marketer loop |
-| `config/` | channel, brand, calendar, MongoDB field map, pronunciations, upload defaults |
+| `WORKFLOW.md`, `CONTENT_CALENDAR.md`, `SCRIPT_STYLE.md`, `PRODUCTION_SPEC.md`, `INSTAGRAM_POSTS.md` | The rule books |
+| `docs/` | Codebase map, naming conventions, research, reference designs |
+| `config/` | Channel, brand, calendar, MongoDB field map, pronunciations, upload defaults, playlists |
 | `data/` | `fetch.py`: read-only DB snapshot (public job/service fields only) |
-| `scripts/<id>/` | one folder per video — `scripts/README.md` is the package contract |
-| `meta/` | package checker, word alignment, captions, UTM links |
-| `audio/` | narration (Chatterbox / Kokoro), original music + SFX, mix to −14 LUFS |
-| `render/kit/` | renderer, scene layouts, icon library, thumbnails, QA, one-command build |
-| `render/instagram/` | 1080×1350 post and carousel templates |
-| `yt/`, `ig/` | YouTube and Instagram publishing (run inside `publish.yml`) |
-| `.github/workflows/` | `data`, `produce`, `publish`, `cleanup` |
-| `state/` | the pipeline's memory: videos, topics, learnings, snapshots, analytics |
+| `videos/<id>/` | **One folder per video** (script, facts, cues, metadata) — `videos/README.md` is the contract |
+| `audio/` | Narration (Chatterbox / Kokoro), original music + SFX, mix |
+| `meta/` | Package checker, text helpers, word alignment, captions, tracked links |
+| `render/remotion/` | **The video kit** (Remotion) — `render/remotion/KIT.md` |
+| `render/pipeline/` | Build, props, render, QA (Python) |
+| `render/images/` | Thumbnails, banner, Instagram images (Python) |
+| `youtube/`, `instagram/` | Publishing code (runs inside GitHub Actions) |
+| `.github/workflows/` | `data`, `produce`, `publish`, `channel`, `voice-test`, `cleanup` |
+| `state/` | The pipeline's memory: videos, topics, learnings, snapshots, analytics |
 
 ## Common commands
 
 ```bash
-python meta/check_package.py scripts/<id>                         # must print PASS
-python render/kit/build.py scripts/<id> --out build/<id> --preview  # local preview, no voice needed
-python render/instagram/template.py --jobs-from state/data/latest.json --out build/ig
+python meta/check_package.py videos/<id>                         # must print PASS
+python render/pipeline/build.py videos/<id> --out build/<id> --preview  # local preview, no voice needed
+python render/images/instagram_post.py --jobs-from state/data/latest.json --out build/ig
 gh workflow run produce.yml -f id=<id>
 gh workflow run publish.yml -f id=<id> -f action=yt-upload
 ```
@@ -61,7 +61,7 @@ gh workflow run publish.yml -f id=<id> -f action=yt-upload
 | Secret | For |
 |---|---|
 | `MONGODB_URI` | read-only DB user (`data.yml`) |
-| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | YouTube upload (`yt/auth.py` explains how to get them) |
+| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | YouTube upload (`youtube/auth.py` explains how to get them) |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | Instagram Graph API |
 
 Never paste a key into a chat, an issue, or a file in this repo.

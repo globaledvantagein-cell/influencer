@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Thumbnail (1280×720, versions A and B) and Reel cover (1080×1920) from cues.json → thumbnail.
 
-  python render/kit/poster.py scripts/<id> --out <dir>
+  python render/images/poster.py videos/<id> --out <dir>
 
 Also writes poster.json with the headline size at phone scale, which check.py tests (must be ≥ 12 px tall when
 the thumbnail is shown 168 px wide).

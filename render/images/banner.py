@@ -5,7 +5,7 @@ Design follows the website hero: white background with soft peach / lavender / m
 Barlow Condensed headlines, the split-flap "departure board" tiles, white city chips and the blue button.
 Everything that matters sits inside YouTube's all-device safe area (centre 1546×423) with a 40 px inner margin.
 
-  python render/kit/banner.py --out <dir> [--guides]     # --guides draws the safe areas for review
+  python render/images/banner.py --out <dir> [--guides]     # --guides draws the safe areas for review
 """
 import argparse
 from pathlib import Path

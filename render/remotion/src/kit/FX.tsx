@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, random, useCurrentFrame } from "remotion";
 import { EASE, clamp } from "./motion";
-import { C } from "./theme";
+import { COLORS } from "./theme";
 
 /** A soft diagonal band of light that crosses the parent once (put it inside a card with overflow hidden). */
 export const LightSweep: React.FC<{ start?: number; duration?: number; strength?: number }> = ({ start = 0, duration = 26, strength = 0.55 }) => {
@@ -23,12 +23,12 @@ export const LightSweep: React.FC<{ start?: number; duration?: number; strength?
 };
 
 /** Expanding ring(s) that fade out — the "something happened here" signal. */
-export const Ripple: React.FC<{ start?: number; size?: number; color?: string; rings?: number; fill?: boolean }> = ({
+export const Ripple: React.FC<{ start?: number; size?: number; color?: string; rings?: number; isFilled?: boolean }> = ({
   start = 0,
   size = 160,
-  color = C.blue,
+  color = COLORS.blue,
   rings = 2,
-  fill = false,
+  isFilled = false,
 }) => {
   const frame = useCurrentFrame();
   return (
@@ -48,9 +48,9 @@ export const Ripple: React.FC<{ start?: number; size?: number; color?: string; r
               marginLeft: -size / 2,
               marginTop: -size / 2,
               borderRadius: "50%",
-              border: fill ? undefined : `${Math.max(2, size * 0.025)}px solid ${color}`,
-              background: fill ? color : undefined,
-              opacity: (1 - p) * (fill ? 0.35 : 0.6),
+              border: isFilled ? undefined : `${Math.max(2, size * 0.025)}px solid ${color}`,
+              background: isFilled ? color : undefined,
+              opacity: (1 - p) * (isFilled ? 0.35 : 0.6),
               scale: String(0.6 + p * 1.1),
               pointerEvents: "none",
             }}
@@ -66,7 +66,7 @@ export const Sparks: React.FC<{ start?: number; count?: number; radius?: number;
   start = 0,
   count = 18,
   radius = 360,
-  colors = [C.blue, C.yellow, C.green, C.red],
+  colors = [COLORS.blue, COLORS.yellow, COLORS.green, COLORS.red],
   seed = "s",
 }) => {
   const frame = useCurrentFrame();
@@ -79,14 +79,14 @@ export const Sparks: React.FC<{ start?: number; count?: number; radius?: number;
         const a = (i / count) * Math.PI * 2 + random(`${seed}a${i}`) * 0.5;
         const r = radius * (0.55 + random(`${seed}r${i}`) * 0.6) * p;
         const sz = 10 + random(`${seed}z${i}`) * 16;
-        const elong = i % 3 === 0;
+        const isElongated = i % 3 === 0;
         return (
           <div
             key={i}
             style={{
               position: "absolute",
-              width: elong ? sz * 0.45 : sz,
-              height: elong ? sz * 2.2 : sz,
+              width: isElongated ? sz * 0.45 : sz,
+              height: isElongated ? sz * 2.2 : sz,
               borderRadius: sz,
               background: colors[i % colors.length],
               translate: `${Math.cos(a) * r}px ${Math.sin(a) * r}px`,
@@ -131,7 +131,7 @@ export const Rays: React.FC<{ start?: number; size?: number; color?: string }> =
 export const Underline: React.FC<{ start?: number; width?: number; color?: string; thickness?: number }> = ({
   start = 0,
   width = 400,
-  color = C.yellow,
+  color = COLORS.yellow,
   thickness = 14,
 }) => {
   const frame = useCurrentFrame();

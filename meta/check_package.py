@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Script-package checker. Must print PASS before a package is pushed.
 
-  python meta/check_package.py scripts/<id> [--allow-repeat]
+  python meta/check_package.py videos/<id> [--allow-repeat]
 
 Errors (FAIL) block the package; warnings are printed but don't block.
 """
@@ -284,7 +284,7 @@ def main():
     ap.add_argument("--allow-repeat", action="store_true")
     a = ap.parse_args()
     pkg = Path(a.pkg).resolve()
-    # the Sunday teaser lives in scripts/<id>/teaser/ and its id is <id>-teaser
+    # the Sunday teaser lives in videos/<id>/teaser/ and its id is <id>-teaser
     vid = pkg.parent.name + "-teaser" if pkg.name == "teaser" else pkg.name
     if not ID_RE.match(vid):
         err(f"folder name '{vid}' must look like eg014-living-anmeldung")

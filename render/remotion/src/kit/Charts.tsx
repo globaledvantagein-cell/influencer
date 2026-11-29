@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Counter } from "./Text";
 import { SPRING, clamp } from "./motion";
-import { C, FONT } from "./theme";
+import { COLORS, FONT } from "./theme";
 
 export type Bar = { label: string; value: number; display?: string; highlight?: boolean; at: number };
 
@@ -17,11 +17,11 @@ export const Bars: React.FC<{ bars: Bar[]; width: number; unit?: string; size?: 
       {bars.map((b, i) => {
         const g = spring({ frame: frame - b.at, fps, config: SPRING.soft, durationInFrames: 26 });
         const full = Math.max(0.08, b.value / max);
-        const col = b.highlight ? C.blue : C.ink;
+        const col = b.highlight ? COLORS.blue : COLORS.ink;
         const labelIn = interpolate(frame, [b.at - 4, b.at + 8], [0, 1], clamp);
         return (
           <div key={i}>
-            <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: size, color: C.ink, marginBottom: size * 0.3, opacity: labelIn, translate: `${(1 - labelIn) * -20}px 0px` }}>
+            <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: size, color: COLORS.ink, marginBottom: size * 0.3, opacity: labelIn, translate: `${(1 - labelIn) * -20}px 0px` }}>
               {b.label}
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: size * 0.4 }}>
@@ -34,7 +34,7 @@ export const Bars: React.FC<{ bars: Bar[]; width: number; unit?: string; size?: 
                     bottom: 0,
                     width: `${full * g * 100}%`,
                     borderRadius: barH / 2,
-                    background: b.highlight ? `linear-gradient(90deg, #4F8FF5, ${C.blue})` : `linear-gradient(90deg, #3A3A3A, ${C.ink})`,
+                    background: b.highlight ? `linear-gradient(90deg, #4F8FF5, ${COLORS.blue})` : `linear-gradient(90deg, #3A3A3A, ${COLORS.ink})`,
                     boxShadow: b.highlight ? "0 10px 24px -10px rgba(31,111,235,0.7)" : undefined,
                   }}
                 />
@@ -55,7 +55,7 @@ export const Ring: React.FC<{ pct: number; start?: number; size?: number; color?
   pct,
   start = 0,
   size = 520,
-  color = C.blue,
+  color = COLORS.blue,
   children,
 }) => {
   const frame = useCurrentFrame();

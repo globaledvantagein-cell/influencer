@@ -12,12 +12,12 @@ read `remotion-markup` before changing the kit.
 
 ```
 cues.json + words.json + mix.wav
-   └─ render/kit/remotion_props.py   every time → frame numbers; scene transitions centred on their word
+   └─ render/pipeline/remotion_props.py   every time → frame numbers; scene transitions centred on their word
         └─ props.json
-             └─ npx remotion render Short|Long   (render/kit/remotion_render.py does this + stills + final encode)
+             └─ npx remotion render Short|Long   (render/pipeline/render_video.py does this + stills + final encode)
 ```
 
-`python render/kit/build.py <pkg> --out <dir> [--preview]` runs everything (voice → mix → render → poster →
+`python render/pipeline/build.py <pkg> --out <dir> [--preview]` runs everything (voice → mix → render → poster →
 captions → QA). Locally without Remotion's browser: `REMOTION_BROWSER=/path/to/chrome-headless-shell`.
 
 ## Motion language (`src/kit/motion.ts`)

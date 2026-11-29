@@ -39,18 +39,18 @@ Write every fact into `factsheet.md` with 2 sources (see `CLAUDE.md` § 2). Drop
 
 ## 3. Package
 
-`scripts/<id>/` — see `scripts/README.md`. Id format: `eg<NNN>-<slot>-<slug>`, e.g. `eg014-living-anmeldung`.
-Run `python meta/check_package.py scripts/<id>` and fix until it prints `PASS`.
+`videos/<id>/` — see `videos/README.md`. Id format: `eg<NNN>-<slot>-<slug>`, e.g. `eg014-living-anmeldung`.
+Run `python meta/check_package.py videos/<id>` and fix until it prints `PASS`.
 
 ## 4. Produce (GitHub Actions)
 
-A push that adds `scripts/*/script.md` starts `produce.yml`:
+A push that adds `videos/*/script.md` starts `produce.yml`:
 
 1. **Voice:** `audio/narrate.py` — Chatterbox (MIT) with `audio/voices/ref.wav`, speed from `config/channel.json`.
 2. **Skipped-word guard:** `meta/align_words.py` (faster-whisper). Under 85 % match → retry once → Kokoro fallback.
-3. **Render:** `render/kit/render.py` draws every frame from `cues.json` + word timings.
+3. **Render:** `render/pipeline/render_video.py` → Remotion kit (`render/remotion/`) from `cues.json` + word timings.
 4. **Mix:** `audio/mix.py` — voice + original music bed (`audio/music.py`), −14 LUFS.
-5. **QA:** `render/kit/check.py` — margins, overlaps, contrast, numbers vs factsheet, loudness, length.
+5. **QA:** `render/pipeline/check_video.py` — margins, overlaps, contrast, numbers vs factsheet, loudness, length.
 6. Push `handoff/<id>`: `video.mp4`, `cover.jpg`, `thumbnail.jpg`, `captions.srt`, `report.json`, `SHA256SUMS`.
 
 ## 5. Wait and verify
@@ -79,7 +79,8 @@ gh run watch $(gh run list -w publish.yml -L1 --json databaseId -q '.[0].databas
 
 1. `action=yt-after-live` → checks it's public, posts the question comment, sets `status: live` in `state/videos.json`.
    The API can't pin comments: the owner pins it in YouTube Studio (one tap), or leaves it unpinned.
-2. Shorts only: `action=ig-reel` posts the same video as a Reel. The long Sunday video is never a Reel; its teaser
+2. Shorts only: the Instagram job posts the same video as a Reel through the **vidIQ connector**
+   (`INSTAGRAM_POSTS.md` → "How we post"; fallback: `publish.yml` `action=ig-reel`). The long Sunday video is never a Reel; its teaser
    (`<id>-teaser`) is.
 3. `cleanup.yml` deletes the hand-off branch once the video is live.
 

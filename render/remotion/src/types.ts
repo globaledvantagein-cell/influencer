@@ -1,4 +1,4 @@
-/** Props written by render/kit/remotion_props.py from cues.json + words.json. All times in frames. */
+/** Props written by render/pipeline/remotion_props.py from cues.json + words.json. All times in frames. */
 
 export type Word = { t: string; s: number; e: number }; // spoken token, start/end frame
 

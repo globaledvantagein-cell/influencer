@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Instagram image posts and carousels (1080×1350) from a small JSON spec.
 
-  python render/instagram/template.py spec.json --out <dir>
-  python render/instagram/template.py --jobs-from state/data/latest.json --out <dir>   # Monday jobs carousel
+  python render/images/instagram_post.py spec.json --out <dir>
+  python render/images/instagram_post.py --jobs-from state/data/latest.json --out <dir>   # Monday jobs carousel
 
 Spec: {"id": "ig-2026-11-30-jobs", "slides": [ {slide}, ... ], "caption": "...", "hashtags": [...]}
 Slide types:
@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "render" / "kit"))
+sys.path.insert(0, str(ROOT / "render" / "images"))
 from draw import BRAND, C, fit_text, font, icon, number_badge, pill, rgb, rounded, text_sprite, with_shadow, wrap  # noqa
 
 W, H = 1080, 1350

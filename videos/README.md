@@ -1,7 +1,7 @@
-# scripts/ — one folder per video (the package contract)
+# videos/ — one folder per video (the package contract)
 
 Folder name = video id: `eg<NNN>-<slot>-<slug>`, e.g. `eg014-living-anmeldung`. `NNN` = next free number in
-`state/videos.json`. A full working example (demo data) lives in `render/kit/examples/eg000-jobs-week-demo/`.
+`state/videos.json`. A full working example (demo data) lives in `render/examples/eg000-jobs-week-demo/`.
 
 | File | Who writes it | What it is |
 |---|---|---|
@@ -48,4 +48,4 @@ Required: `id`, `slot`, `format`, `sensitive` (true for visa/tax/legal), `title`
 `link` (from `python meta/utm.py <id> youtube`). Optional: `publish_at` (ISO time, Berlin).
 Recommended: `localizations.hi` = `{"title", "description"}` — faithful Hindi translation (same facts and numbers).
 
-Check everything with `python meta/check_package.py scripts/<id>` → must print `PASS`.
+Check everything with `python meta/check_package.py videos/<id>` → must print `PASS`.

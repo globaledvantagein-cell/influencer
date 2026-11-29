@@ -52,10 +52,10 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
           case "${{ inputs.action }}" in
-            yt-upload)      python yt/publish.py upload "${{ inputs.id }}" --dir "$DIR" ;;
-            yt-make-public) python yt/publish.py make-public "${{ inputs.id }}" ;;
-            yt-after-live)  python yt/publish.py after-live "${{ inputs.id }}" ;;
-            ig-reel)        python ig/publish.py reel "${{ inputs.id }}" --dir "$DIR" ;;
+            yt-upload)      python youtube/publish.py upload "${{ inputs.id }}" --dir "$DIR" ;;
+            yt-make-public) python youtube/publish.py make-public "${{ inputs.id }}" ;;
+            yt-after-live)  python youtube/publish.py after-live "${{ inputs.id }}" ;;
+            ig-reel)        python instagram/publish.py reel "${{ inputs.id }}" --dir "$DIR" ;;
           esac
 
       - name: Save records

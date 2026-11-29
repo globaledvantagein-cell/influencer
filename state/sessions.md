@@ -8,3 +8,5 @@ When ready:
 - **Instagram chat:** started fresh per job by the script chat or by the backup task.
 - **Backup task (daily 21:10):** finds any public Short missing on Instagram and cross-posts it.
 - **Weekly review (Sun 19:40):** fresh chat, `AGENTS.md` → "Job: weekly review".
+
+- 2026-11-29: Instagram connected through vidIQ — @globaledvantagein, platformAccountId 29331937216433987.

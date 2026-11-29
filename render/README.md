@@ -1,49 +1,32 @@
-# render/ — how a video is built
+# render/ — everything that turns data into pictures
 
-**Videos are rendered by the Remotion kit in `render/remotion/` — see `render/remotion/KIT.md`** (every element,
-transition and scene). The Python renderer in `render/kit/render.py` (below) is kept only as a fallback
-(`build.py --renderer pillow`). Thumbnails, covers and Instagram images still use the Python/Pillow tools.
+| Folder | Language | What it does |
+|---|---|---|
+| `remotion/` | TypeScript (React) | **The video kit.** Every Short and long video is rendered here. Index of every element: `remotion/KIT.md` |
+| `pipeline/` | Python | Runs a whole video build: voice → mix → props → Remotion render → poster → captions → QA |
+| `images/` | Python (Pillow) | Still images: YouTube thumbnails + Reel cover (`poster.py`), channel banner (`banner.py`), Instagram posts (`instagram_post.py`), shared drawing helpers (`draw.py`) |
+| `examples/` | data | A complete example video package (fake demo jobs, never uploaded) |
+| `brand/` | images | Logo files (`logo.png` = transparent cut-out of the site logo) |
+| `fonts/` | fonts | Inter + Barlow Condensed (OFL licences inside) for the Python image tools |
 
-No per-video code. A video is data: `cues.json` (what to show) + `words.json` (when each word is spoken).
+## Commands
 
 ```bash
-python render/kit/build.py scripts/<id> --out build/<id>            # full: voice → mix → render → QA
-python render/kit/build.py scripts/<id> --out build/<id> --preview  # fake timings, music only (fast)
-python render/kit/render.py scripts/<id> --preview --stills-only --out /tmp/x   # just contact.jpg (1 s)
+python render/pipeline/build.py videos/<id> --out build/<id>              # full build (voice needs GitHub Actions)
+python render/pipeline/build.py videos/<id> --out build/<id> --preview    # fake timings + music only
+python render/pipeline/render_video.py videos/<id> --preview --stills-only --out /tmp/x   # just contact.jpg
+python render/images/poster.py videos/<id> --out /tmp/x                   # thumbnails + cover
+python render/images/instagram_post.py --jobs-from state/data/latest.json --out /tmp/ig
 ```
+
+Locally without Remotion's own browser: `REMOTION_BROWSER=/path/to/chrome-headless-shell`.
+
+## pipeline/ files
 
 | File | What it does |
 |---|---|
-| `kit/plan.py` | Finds each scene's `on` phrase in the spoken words → exact times. Caption chunks. |
-| `kit/scenes.py` | Layout of every scene type. Shrinks a scene until it fits the safe area. |
-| `kit/draw.py` | Fonts, text, cards, shadows, pills and the icon library. |
-| `kit/render.py` | Draws every frame (Pillow) and pipes them to ffmpeg. Writes `layout.json` + `contact.jpg`. |
-| `kit/poster.py` | `thumbnail_a/b.jpg` (1280×720) and `cover.jpg` (1080×1920). |
-| `kit/check.py` | QA in code → `report.json`. |
-| `kit/build.py` | Runs all of the above, plus the voice stage with the skipped-word guard. |
-| `instagram/template.py` | Instagram posts and carousels. |
-| `fonts/` | Inter (OFL licence in `fonts/OFL.txt`). |
-
-## Scene types (`cues.json` → `scenes[]`)
-
-Every scene has `type` and `on` (a 2–4 word phrase copied from the script where the scene starts).
-
-| type | fields |
-|---|---|
-| `hook` | `headline`, optional `kicker`, `sub`, `icon`. Numbers in the headline turn red. |
-| `stat` | `value` (counts up if ≥ 10), `label`, optional `sub`, `icon`, `tone: "warn"` (red) |
-| `list` | `title`, `items: [{text, on, icon}]` — icons `check` (green) / `cross` (red) / any icon |
-| `steps` | like `list`, with numbered badges |
-| `jobs` | `title`, `jobs: [{role, company, city, salary, on}]` — max 5 |
-| `compare` | `title`, `left: {label, value, note}`, `right: {...}` (right side is dark) |
-| `bars` | `title`, `unit`, `bars: [{label, value, display, highlight, on}]` — bars grow in |
-| `image` | `src` (in the package's `assets/`), `caption`, `credit` — slow push-in |
-| `quote` | `text`, `by`, `icon` |
-| `cta` | `line`, `url`, `sub` — the site in a search bar + arrow |
-
-Icons: `check cross briefcase pin clock chat euro cap house doc calendar star question search globe arrow flag dot`.
-New icons go in `kit/draw.py` (`ICONS`) — check the list before drawing anything new.
-
-## Look
-
-Colours and fonts come only from `config/brand.json`. Safe areas and checks: `PRODUCTION_SPEC.md`.
+| `build.py` | One command for a whole video; the voice stage retries Chatterbox, then falls back to Kokoro |
+| `plan.py` | Finds each scene's `on` phrase in the spoken words; caption chunking; preview timings |
+| `remotion_props.py` | `cues.json` + `words.json` → `props.json` (every time in frames; transitions centred on words) |
+| `render_video.py` | Runs Remotion (stills + video), final H.264 encode, writes `layout.json` + `contact.jpg` |
+| `check_video.py` | QA in code: file spec, loudness, numbers vs factsheet, rhythm, thumbnail phone test → `report.json` |

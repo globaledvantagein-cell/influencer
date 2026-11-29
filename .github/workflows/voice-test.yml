@@ -74,7 +74,7 @@ jobs:
         if: inputs.full_demo
         run: |
           python data/fetch.py fetch --demo
-          python render/kit/build.py render/kit/examples/eg000-jobs-week-demo --out build/demo
+          python render/pipeline/build.py render/examples/eg000-jobs-week-demo --out build/demo
       - uses: actions/upload-artifact@v4
         if: always() && inputs.full_demo
         with:

@@ -1,4 +1,4 @@
-# yt/ — YouTube
+# youtube/ — YouTube
 
 | File | What it does |
 |---|---|

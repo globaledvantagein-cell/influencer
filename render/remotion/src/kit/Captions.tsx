@@ -2,11 +2,11 @@ import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import type { CaptionPage } from "../types";
 import { SPRING, clamp } from "./motion";
-import { C, FONT } from "./theme";
+import { COLORS, FONT } from "./theme";
 
 /**
  * Burned-in captions (most people watch muted). Words are grouped into short pages; each page pops in,
- * the word being spoken lights up yellow with a small bounce, spoken words stay white,
+ * the word being isSpoken lights up yellow with a small bounce, isSpoken words stay white,
  * upcoming words are dimmed. Long words never overflow: the page wraps inside a max width.
  */
 export const Captions: React.FC<{ pages: CaptionPage[]; bottom: number; size: number; maxWidth: number }> = ({ pages, bottom, size, maxWidth }) => {
@@ -24,7 +24,7 @@ export const Captions: React.FC<{ pages: CaptionPage[]; bottom: number; size: nu
           maxWidth,
           padding: `${size * 0.32}px ${size * 0.55}px`,
           borderRadius: size * 0.45,
-          background: C.capBg,
+          background: COLORS.capBg,
           boxShadow: "0 18px 40px -16px rgba(0,0,0,0.45)",
           textAlign: "center",
           fontFamily: FONT.body,
@@ -37,8 +37,8 @@ export const Captions: React.FC<{ pages: CaptionPage[]; bottom: number; size: nu
         }}
       >
         {page.tokens.map((t, i) => {
-          const active = ms >= t.fromMs && ms < t.toMs;
-          const spoken = ms >= t.toMs;
+          const isActive = ms >= t.fromMs && ms < t.toMs;
+          const isSpoken = ms >= t.toMs;
           const tf = (t.fromMs / 1000) * fps;
           const b = spring({ frame: frame - tf, fps, config: SPRING.bouncy, durationInFrames: 12 });
           return (
@@ -47,9 +47,9 @@ export const Captions: React.FC<{ pages: CaptionPage[]; bottom: number; size: nu
               style={{
                 display: "inline-block",
                 whiteSpace: "pre",
-                color: active ? C.capActive : C.capText,
-                opacity: active || spoken ? 1 : 0.55,
-                scale: active ? String(1 + 0.08 * Math.sin(b * Math.PI)) : "1",
+                color: isActive ? COLORS.capActive : COLORS.capText,
+                opacity: isActive || isSpoken ? 1 : 0.55,
+                scale: isActive ? String(1 + 0.08 * Math.sin(b * Math.PI)) : "1",
               }}
             >
               {i ? " " : ""}

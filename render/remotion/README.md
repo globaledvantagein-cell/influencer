@@ -1,54 +1,11 @@
-# Remotion video
+# render/remotion — the video kit
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
+Every video is rendered by this Remotion project from data (`props.json`), never from per-video code.
 
-Welcome to your Remotion project!
+- **Index of every element, transition and scene:** `KIT.md`
+- **Props contract:** `src/types.ts` (written by `render/pipeline/remotion_props.py`)
+- **Build a video:** `python render/pipeline/build.py videos/<id> --out build/<id>` (from the repo root)
+- **Preview in Remotion Studio:** `npm i` then `npx remotion studio` (uses `src/demo-props.json`)
+- **Naming:** `docs/NAMING_CONVENTIONS.md` — components `PascalCase.tsx`, helpers `camelCase.ts`, barrels `index.ts`
 
-## Commands
-
-**Install Dependencies**
-
-```console
-npm i --loglevel=error
-```
-
-**Start Preview**
-
-```console
-npm run dev
-```
-
-**Render video**
-
-```console
-npx remotion render
-```
-
-**Upgrade Remotion**
-
-```console
-npx remotion upgrade
-```
-
-## Docs
-
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
-
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+Remotion is free for teams of up to 3 people; renders pass `--license-key=free-license`.

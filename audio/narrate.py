@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Narrate script.md. Chatterbox (MIT, free for commercial use) is the main voice; Kokoro (Apache-2.0) is the fallback.
 
-  python audio/narrate.py scripts/<id> --out voice.wav [--engine chatterbox|kokoro] [--seed 1]
+  python audio/narrate.py videos/<id> --out voice.wav [--engine chatterbox|kokoro] [--seed 1]
 
 Reads the script sentence by sentence, trims silence, joins with natural gaps, speeds up by
 config/channel.json -> voice.speed, and writes 48 kHz stereo WAV.

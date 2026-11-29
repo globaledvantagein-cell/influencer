@@ -9,6 +9,8 @@ Read `AGENTS.md` next: it says which files your job needs. Read nothing else.
 - `globaledvantagein-cell/englishjobsgermany` (the website) is **read-only**: read it to learn the database fields,
   pages and features, never edit, commit, branch or push there.
 
+- Folder map: `docs/CODEBASE_MAP.md`. Naming rules: `docs/NAMING_CONVENTIONS.md` — new code follows them.
+
 ## 1. Locked niche (never change without the owner)
 
 Every video and post must fit **one** of these, and nothing else:

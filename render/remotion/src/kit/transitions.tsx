@@ -43,13 +43,13 @@ const Zoom: React.FC<Props> = ({ children, presentationDirection, presentationPr
 const BLINDS = 8;
 const Flap: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   // first half: blinds close over the old scene; second half: they open on the new one
-  const closing = presentationDirection === "exiting";
-  const local = closing ? Math.min(1, p * 2) : Math.max(0, p * 2 - 1);
-  const visible = closing ? p < 0.5 : p >= 0.5;
+  const isClosing = presentationDirection === "exiting";
+  const local = isClosing ? Math.min(1, p * 2) : Math.max(0, p * 2 - 1);
+  const isVisible = isClosing ? p < 0.5 : p >= 0.5;
   const e = EASE.inOut(local);
-  const cover = closing ? e : 1 - e; // 0 = open, 1 = fully covered
+  const cover = isClosing ? e : 1 - e; // 0 = open, 1 = fully covered
   return (
-    <AbsoluteFill style={{ opacity: visible ? 1 : 0 }}>
+    <AbsoluteFill style={{ opacity: isVisible ? 1 : 0 }}>
       {children}
       {Array.from({ length: BLINDS }).map((_, i) => (
         <div

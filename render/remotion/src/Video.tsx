@@ -2,13 +2,9 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import { Background } from "./kit/Background";
-import { Watermark } from "./kit/Brand";
-import { Camera } from "./kit/Camera";
-import { Captions } from "./kit/Captions";
-import "./kit/fonts";
-import { PRESENTATIONS, type TransitionName } from "./kit/transitions";
-import { SCENES } from "./scenes/Scenes";
+import { Background, Camera, Captions, PRESENTATIONS, type TransitionName, Watermark } from "./kit";
+import "./kit/fonts"; // loads the brand fonts before the first frame
+import { SCENES } from "./scenes";
 import type { SceneBase, VideoProps } from "./types";
 
 /** Which transition leads INTO a scene: chosen by what the scene is, so motion has meaning. */
@@ -27,7 +23,7 @@ const LiveBackground: React.FC<{ scenes: SceneBase[] }> = ({ scenes }) => {
 };
 
 export const Video: React.FC<VideoProps> = (p) => {
-  const short = p.format === "short";
+  const isShort = p.format === "short";
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff" }}>
       <LiveBackground scenes={p.scenes} />
@@ -55,7 +51,7 @@ export const Video: React.FC<VideoProps> = (p) => {
         })}
       </TransitionSeries>
       <Watermark site={p.site} format={p.format} />
-      <Captions pages={p.pages} bottom={short ? 420 : 70} size={short ? 60 : 46} maxWidth={short ? 900 : 1500} />
+      <Captions pages={p.pages} bottom={isShort ? 420 : 70} size={isShort ? 60 : 46} maxWidth={isShort ? 900 : 1500} />
       {p.audio && <Audio src={staticFile(p.audio)} />}
     </AbsoluteFill>
   );

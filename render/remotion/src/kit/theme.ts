@@ -2,7 +2,7 @@
  * Brand tokens — taken from englishjobsgermany.com so videos, banner and site feel like one brand.
  * Change colours here only.
  */
-export const C = {
+export const COLORS = {
   // surfaces
   bg: "#FFFFFF",
   bgSoft: "#F6F7FA",

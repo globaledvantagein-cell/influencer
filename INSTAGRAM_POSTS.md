@@ -6,7 +6,7 @@ Scope: Instagram only. The Instagram chat never touches YouTube uploads.
 
 1. **Reels:** every Short from YouTube, posted the same day after it's public. Caption from
    `metadata.json` → `instagram.caption`. The Sunday long video is never a Reel; its teaser Short is.
-2. **Image posts** (1080×1350, from `render/instagram/`):
+2. **Image posts** (1080×1350, from `render/images/`):
    - Mon — carousel "English-speaking jobs this week" (5–8 slides, from `state/data/latest.json`)
    - Wed — news explained (1 image or 3–5 slides)
    - Fri — save-worthy checklist / tips carousel
@@ -21,12 +21,31 @@ Scope: Instagram only. The Instagram chat never touches YouTube uploads.
   #studyingermany #bluecard. No banned or unrelated tags.
 - Put the tracked bio link in the profile, because links in captions aren't clickable.
 
-## How we post
+## How we post (vidIQ connector — connected 2026-11-29)
 
-- **Option A (preferred if available):** a connected Instagram connector (e.g. vidIQ, as in the Spec or Wreck setup).
-- **Option B (free, official):** Instagram Graph API via `ig/publish.py`. Needs a Business/Creator account linked to a
-  Facebook Page, a Meta app, and `IG_USER_ID` + `IG_ACCESS_TOKEN`. The API needs the media at a **public URL**.
-- Log every post in `state/instagram_posts.json`.
+Account: **@globaledvantagein** ("English Jobs"), vidIQ `platformAccountId` **29331937216433987**
+(also in `config/channel.json` → `instagram`). Check it first with `vidiq_social_account_list`
+(`connectionActive` and `canPublish` must be true). If access expired: `vidiq_social_account_connect`
+(platform INSTAGRAM, mode oauth) and the owner signs in again.
+
+**Reel (a Short that is public on YouTube):**
+1. `vidiq_instagram_publish_reel` with `platformAccountId`, `videoUrl` = the YouTube link, `caption` = `metadata.json`
+   → `instagram.caption` + hashtags, `isAiGenerated: true` (AI voice and graphics — honest label).
+2. If it returns `mcpJobId`: poll `vidiq_job_poll` until ready, then call `vidiq_instagram_publish_reel` again with
+   `mcpJobId` (same account). If it returns `containerId`: call again with `containerId` until `PUBLISHED`.
+3. Never retry a failed publish automatically; report it. Log the permalink in `state/instagram_posts.json`.
+4. Publishing a Reel costs 0 vidIQ credits.
+
+**Image post / carousel:** render slides with `render/images/instagram_post.py`, upload each with
+`vidiq_upload_image`, then `vidiq_social_post_draft_create` (INSTAGRAM destination) → `vidiq_social_post_publish`.
+
+**Trial Reels** (`trialParams`) — use them to test a new hook on non-followers once the account qualifies; one test
+at a time, written down in `state/learnings.md`.
+
+**Approval phase:** while `config/channel.json` → `approval_required` is true, nothing is posted to Instagram until the
+owner says `approve <id>` (the same approval as YouTube).
+
+Fallback only: Instagram Graph API via `instagram/publish.py` (needs `IG_USER_ID` + `IG_ACCESS_TOKEN` secrets).
 
 ## Marketer loop (weekly)
 

@@ -6,7 +6,7 @@ import { Video } from "./Video";
 
 /**
  * Data-driven template: every video is the same component with different props
- * (written by render/kit/remotion_props.py). Duration and fps come from the props.
+ * (written by render/pipeline/remotion_props.py). Duration and fps come from the props.
  */
 const fromProps: CalculateMetadataFunction<VideoProps> = ({ props }) => ({
   durationInFrames: props.durationInFrames,

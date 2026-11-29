@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame, useVideoConfig, spring } from "remotion";
 import { EASE, SPRING, clamp } from "./motion";
-import { C, FONT } from "./theme";
+import { COLORS, FONT } from "./theme";
 
 /**
  * Kinetic headline. Words rise out of a mask one by one (blur → sharp), like a title sequence.
@@ -25,13 +25,13 @@ export const Kinetic: React.FC<{
   start = 0,
   size = 120,
   weight = 700,
-  color = C.ink,
+  color = COLORS.ink,
   font = "display",
   stagger = 3,
   align = "center",
   maxWidth,
   lineHeight = 1.02,
-  emphasis = C.blue,
+  emphasis = COLORS.blue,
 }) => {
   const frame = useCurrentFrame();
   const words = text.split(/\s+/).filter(Boolean);
@@ -53,7 +53,7 @@ export const Kinetic: React.FC<{
       }}
     >
       {words.map((raw, i) => {
-        const em = /^\*.*\*[.,!?:]*$/.test(raw) || /\d/.test(raw);
+        const isEmphasis = /^\*.*\*[.,!?:]*$/.test(raw) || /\d/.test(raw);
         const w = raw.replace(/\*/g, "");
         const d = start + i * stagger;
         const p = interpolate(frame, [d, d + 14], [0, 1], { ...clamp, easing: EASE.out });
@@ -67,10 +67,10 @@ export const Kinetic: React.FC<{
                 translate: `0px ${(1 - p) * size * 0.9}px`,
                 opacity: interpolate(p, [0, 0.4], [0, 1], clamp),
                 filter: `blur(${(1 - p) * 10}px)`,
-                color: em ? emphasis : color,
+                color: isEmphasis ? emphasis : color,
               }}
             >
-              {em && /\*/.test(raw) && (
+              {isEmphasis && /\*/.test(raw) && (
                 <span
                   style={{
                     position: "absolute",
@@ -78,7 +78,7 @@ export const Kinetic: React.FC<{
                     right: -size * 0.06,
                     bottom: size * 0.1,
                     height: size * 0.3,
-                    background: C.yellowSoft,
+                    background: COLORS.yellowSoft,
                     borderRadius: size * 0.06,
                     zIndex: -1,
                     scale: `${marker} 1`,
@@ -102,7 +102,7 @@ export const Counter: React.FC<{
   duration?: number;
   size?: number;
   color?: string;
-}> = ({ value, start = 0, duration = 28, size = 300, color = C.ink }) => {
+}> = ({ value, start = 0, duration = 28, size = 300, color = COLORS.ink }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const m = value.match(/^(\D*?)(\d[\d,.]*)(.*)$/);
@@ -144,7 +144,7 @@ export const Line: React.FC<{ text: string; start?: number; size?: number; color
   text,
   start = 0,
   size = 48,
-  color = C.inkSoft,
+  color = COLORS.inkSoft,
   weight = 500,
   font = "body",
   maxWidth,

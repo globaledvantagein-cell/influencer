@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """One command for the whole produce stage (used by produce.yml, also runnable by hand).
 
-  python render/kit/build.py scripts/<id> --out build/<id>              # voice → words → mix → video → QA
-  python render/kit/build.py scripts/<id> --out build/<id> --preview    # no voice: fake timings + music only
+  python render/pipeline/build.py videos/<id> --out build/<id>              # voice → words → mix → video → QA
+  python render/pipeline/build.py videos/<id> --out build/<id> --preview    # no voice: fake timings + music only
 
 Voice stage with the skipped-word guard:
   Chatterbox (seed 1) → word match ≥ min? → else Chatterbox (seed 2) → else Kokoro fallback.
@@ -57,8 +57,6 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--preview", action="store_true")
     ap.add_argument("--skip-voice", action="store_true", help="reuse voice.wav + words.json already in --out")
-    ap.add_argument("--renderer", choices=["remotion", "pillow"], default="remotion",
-                    help="remotion = the motion kit (default); pillow = the old simple renderer (fallback)")
     a = ap.parse_args()
     pkg, out = Path(a.pkg), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -69,7 +67,7 @@ def main():
     voice_log = []
     if a.preview:
         engine = "preview"
-        sys.path.insert(0, str(ROOT / "render/kit"))
+        sys.path.insert(0, str(ROOT / "render/pipeline"))
         import plan
         (out / "words.json").write_text(json.dumps(plan.preview_words(pkg / "script.md")))
         rc = sh(PY, ROOT / "audio/mix.py", pkg, "--preview", "--out", out / "mix.wav")
@@ -82,16 +80,15 @@ def main():
                 "--out", out / "mix.wav")
     if rc != 0:
         sys.exit("mix failed")
-    renderer = ROOT / ("render/kit/remotion_render.py" if a.renderer == "remotion" else "render/kit/render.py")
     steps = [
-        (PY, renderer, pkg, "--words", out / "words.json", "--audio", out / "mix.wav", "--out", out),
-        (PY, ROOT / "render/kit/poster.py", pkg, "--out", out),
+        (PY, ROOT / "render/pipeline/render_video.py", pkg, "--words", out / "words.json", "--audio", out / "mix.wav", "--out", out),
+        (PY, ROOT / "render/images/poster.py", pkg, "--out", out),
         (PY, ROOT / "meta/captions.py", out / "words.json", "--out", out / "captions.srt"),
     ]
     for st in steps:
         if sh(*st) != 0:
             sys.exit(f"step failed: {st[1].name}")
-    qa = sh(PY, ROOT / "render/kit/check.py", pkg, "--dir", out)
+    qa = sh(PY, ROOT / "render/pipeline/check_video.py", pkg, "--dir", out)
     rep = json.loads((out / "report.json").read_text())
     rep["voice"] = {"engine": engine, "attempts": voice_log}
     if engine == "kokoro-unverified":

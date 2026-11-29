@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bridge: cues.json + words.json (+ mix.wav) → props.json for the Remotion kit (render/remotion).
 
-  python render/kit/remotion_props.py scripts/<id> --words words.json --audio mix.wav --out props.json
-  python render/kit/remotion_props.py scripts/<id> --preview --out props.json      # fake timings, no audio
+  python render/pipeline/remotion_props.py videos/<id> --words words.json --audio mix.wav --out props.json
+  python render/pipeline/remotion_props.py videos/<id> --preview --out props.json      # fake timings, no audio
 
 Every time becomes a frame number. Scene k's transition is centred on its spoken word; items land on their words.
 The audio file is copied into render/remotion/public/build/ so Remotion can load it.
@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "render" / "kit"))
+sys.path.insert(0, str(ROOT / "render" / "pipeline"))
 import plan  # noqa: E402
 
 CH = json.loads((ROOT / "config" / "channel.json").read_text())

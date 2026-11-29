@@ -28,7 +28,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { LightSweep, Ripple } from "./FX";
 import { EASE, SPRING, clamp, float } from "./motion";
-import { C, FONT, RADIUS, SHADOW } from "./theme";
+import { COLORS, FONT, RADIUS, SHADOW } from "./theme";
 
 /** Icon names usable in cues.json. Lucide icons (ISC licence). */
 export const ICONS: Record<string, LucideIcon> = {
@@ -58,14 +58,14 @@ export const ICONS: Record<string, LucideIcon> = {
 };
 
 /** Round icon badge that pops in with a bounce, a little twist and a ripple ring. */
-export const IconBadge: React.FC<{ name: string; start?: number; size?: number; bg?: string; fg?: string; ring?: boolean; idle?: boolean }> = ({
+export const IconBadge: React.FC<{ name: string; start?: number; size?: number; bg?: string; fg?: string; hasRing?: boolean; isIdle?: boolean }> = ({
   name,
   start = 0,
   size = 170,
-  bg = C.blue,
+  bg = COLORS.blue,
   fg = "#fff",
-  ring = true,
-  idle = true,
+  hasRing = true,
+  isIdle = true,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -73,7 +73,7 @@ export const IconBadge: React.FC<{ name: string; start?: number; size?: number; 
   const Icon = ICONS[name] ?? Sparkles;
   return (
     <div style={{ position: "relative", width: size, height: size }}>
-      {ring && <Ripple start={start + 4} size={size} color={bg} />}
+      {hasRing && <Ripple start={start + 4} size={size} color={bg} />}
       <div
         style={{
           width: size,
@@ -86,7 +86,7 @@ export const IconBadge: React.FC<{ name: string; start?: number; size?: number; 
           boxShadow: `0 ${size * 0.12}px ${size * 0.3}px -${size * 0.08}px ${bg}AA`,
           scale: String(s),
           rotate: `${(1 - s) * -25}deg`,
-          translate: `0px ${idle ? float(frame, 1, size * 0.025) : 0}px`,
+          translate: `0px ${isIdle ? float(frame, 1, size * 0.025) : 0}px`,
         }}
       >
         <Icon size={size * 0.48} color={fg} strokeWidth={2.4} />
@@ -108,11 +108,11 @@ export const Chip: React.FC<{
   const { fps } = useVideoConfig();
   const s = spring({ frame: frame - start, fps, config: SPRING.snappy });
   const styles: Record<string, [string, string, string]> = {
-    outline: ["rgba(255,255,255,0.92)", C.ink, C.line],
-    blue: [C.blue, "#fff", C.blue],
-    yellow: [C.yellow, C.ink, C.yellow],
-    green: [C.greenSoft, C.green, C.greenSoft],
-    dark: [C.ink, "#fff", C.ink],
+    outline: ["rgba(255,255,255,0.92)", COLORS.ink, COLORS.line],
+    blue: [COLORS.blue, "#fff", COLORS.blue],
+    yellow: [COLORS.yellow, COLORS.ink, COLORS.yellow],
+    green: [COLORS.greenSoft, COLORS.green, COLORS.greenSoft],
+    dark: [COLORS.ink, "#fff", COLORS.ink],
   };
   const [bg, fg, line] = styles[variant];
   const Icon = icon ? ICONS[icon] : null;
@@ -146,7 +146,7 @@ export const Chip: React.FC<{
 };
 
 /** Pulsing "live" dot. */
-export const LiveDot: React.FC<{ color?: string; size?: number }> = ({ color = C.green, size = 16 }) => {
+export const LiveDot: React.FC<{ color?: string; size?: number }> = ({ color = COLORS.green, size = 16 }) => {
   const frame = useCurrentFrame();
   const p = (frame % 36) / 36;
   return (
@@ -164,11 +164,11 @@ export const Card: React.FC<{
   from?: "left" | "right" | "bottom";
   width?: number | string;
   padding?: number;
-  active?: boolean;
-  sweep?: boolean;
+  isActive?: boolean;
+  hasSweep?: boolean;
   seed?: number;
   style?: React.CSSProperties;
-}> = ({ children, start = 0, from = "bottom", width, padding = 40, active = false, sweep = true, seed = 0, style }) => {
+}> = ({ children, start = 0, from = "bottom", width, padding = 40, isActive = false, hasSweep = true, seed = 0, style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const s = spring({ frame: frame - start, fps, config: SPRING.snappy });
@@ -180,10 +180,10 @@ export const Card: React.FC<{
         position: "relative",
         width,
         padding,
-        background: C.card,
+        background: COLORS.card,
         borderRadius: RADIUS.card,
-        border: `2px solid ${active ? C.blue : C.line}`,
-        boxShadow: active ? `${SHADOW.float}, 0 0 0 6px ${C.blueSoft}` : SHADOW.card,
+        border: `2px solid ${isActive ? COLORS.blue : COLORS.line}`,
+        boxShadow: isActive ? `${SHADOW.float}, 0 0 0 6px ${COLORS.blueSoft}` : SHADOW.card,
         opacity: interpolate(s, [0, 0.5], [0, 1], clamp),
         translate: `${tr.split(" ")[0]} calc(${tr.split(" ")[1]} + ${float(frame, seed, 3)}px)`,
         rotate: `${(1 - s) * (from === "right" ? 4 : from === "left" ? -4 : 0)}deg`,
@@ -192,7 +192,7 @@ export const Card: React.FC<{
         ...style,
       }}
     >
-      {sweep && <LightSweep start={start + 10} />}
+      {hasSweep && <LightSweep start={start + 10} />}
       {children}
     </div>
   );
@@ -206,15 +206,15 @@ export const JobCard: React.FC<{
   salary?: string;
   tags?: string[];
   start?: number;
-  active?: boolean;
+  isActive?: boolean;
   seed?: number;
   scale?: number;
-}> = ({ role, company, city, salary, tags = [], start = 0, active, seed = 0, scale = 1 }) => {
+}> = ({ role, company, city, salary, tags = [], start = 0, isActive, seed = 0, scale = 1 }) => {
   const k = scale;
   const mono = (company || role).replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "EJ";
   const hue = Math.floor((hash(company || role) % 360 + 360) % 360);
   return (
-    <Card start={start} from="right" width="100%" padding={34 * k} active={active} seed={seed}>
+    <Card start={start} from="right" width="100%" padding={34 * k} isActive={isActive} seed={seed}>
       <div style={{ display: "flex", gap: 28 * k, alignItems: "center" }}>
         <div
           style={{
@@ -236,12 +236,12 @@ export const JobCard: React.FC<{
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 16 * k, alignItems: "center" }}>
-            <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 46 * k, color: C.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 46 * k, color: COLORS.ink, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {role}
             </div>
             <Chip label="New" size={28 * k} variant="yellow" start={start + 12} />
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10 * k, marginTop: 10 * k, fontFamily: FONT.body, fontSize: 34 * k, color: C.inkSoft }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 * k, marginTop: 10 * k, fontFamily: FONT.body, fontSize: 34 * k, color: COLORS.inkSoft }}>
             <MapPin size={34 * k} strokeWidth={2.2} />
             <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {[company, city].filter(Boolean).join(" · ")}
@@ -286,23 +286,23 @@ export const SearchBar: React.FC<{ text: string; start?: number; width?: number;
         gap: size * 0.45,
         padding: `${size * 0.35}px ${size * 0.35}px ${size * 0.35}px ${size * 0.7}px`,
         background: "#fff",
-        border: `3px solid ${C.ink}`,
+        border: `3px solid ${COLORS.ink}`,
         borderRadius: size * 0.55,
-        boxShadow: `0 10px 0 ${C.ink}, ${SHADOW.float}`,
+        boxShadow: `0 10px 0 ${COLORS.ink}, ${SHADOW.float}`,
         scale: String(0.9 + 0.1 * s),
         opacity: s,
         translate: `0px ${(1 - s) * 40}px`,
       }}
     >
-      <Search size={size * 1.05} color={C.inkSoft} strokeWidth={2.4} />
-      <div style={{ flex: 1, fontFamily: FONT.body, fontWeight: 600, fontSize: size, color: C.ink, whiteSpace: "nowrap", overflow: "hidden" }}>
+      <Search size={size * 1.05} color={COLORS.inkSoft} strokeWidth={2.4} />
+      <div style={{ flex: 1, fontFamily: FONT.body, fontWeight: 600, fontSize: size, color: COLORS.ink, whiteSpace: "nowrap", overflow: "hidden" }}>
         {text.slice(0, typed)}
-        <span style={{ opacity: caret ? 1 : 0, color: C.blue }}>|</span>
+        <span style={{ opacity: caret ? 1 : 0, color: COLORS.blue }}>|</span>
       </div>
       <div
         style={{
           position: "relative",
-          background: C.blue,
+          background: COLORS.blue,
           color: "#fff",
           fontFamily: FONT.body,
           fontWeight: 700,
@@ -314,7 +314,7 @@ export const SearchBar: React.FC<{ text: string; start?: number; width?: number;
           overflow: "hidden",
         }}
       >
-        {pressAt !== undefined && <Ripple start={pressAt} size={size * 3} color="#ffffff" fill />}
+        {pressAt !== undefined && <Ripple start={pressAt} size={size * 3} color="#ffffff" isFilled />}
         {button}
       </div>
     </div>
@@ -341,7 +341,7 @@ export const Cursor: React.FC<{ from: [number, number]; to: [number, number]; st
   return (
     <div style={{ position: "absolute", left: x, top: y, opacity: appear, scale: String(press), transformOrigin: "10% 10%", zIndex: 50 }}>
       <svg width={size} height={size} viewBox="0 0 24 24">
-        <path d="M4 2 L4 19 L8.5 14.8 L11.6 21.5 L14.4 20.2 L11.4 13.7 L17.5 13.7 Z" fill={C.ink} stroke="#fff" strokeWidth={1.4} strokeLinejoin="round" />
+        <path d="M4 2 L4 19 L8.5 14.8 L11.6 21.5 L14.4 20.2 L11.4 13.7 L17.5 13.7 Z" fill={COLORS.ink} stroke="#fff" strokeWidth={1.4} strokeLinejoin="round" />
       </svg>
     </div>
   );

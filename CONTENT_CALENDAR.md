@@ -1,7 +1,7 @@
 # Content calendar (locked)
 
 Machine-readable copy: `config/calendar.json`. Change both together, and only when the owner asks.
-Times are Europe/Berlin. Research behind every choice: `docs/research-2026-11.md`.
+Times are Europe/Berlin. Research behind every choice: `docs/research/RESEARCH_2026_11.md`.
 
 ## Who we make videos for
 

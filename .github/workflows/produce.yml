@@ -8,12 +8,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "scripts/*/script.md"
-      - "scripts/*/cues.json"
+      - "videos/*/script.md"
+      - "videos/*/cues.json"
   workflow_dispatch:
     inputs:
       id:
-        description: "video id (folder in scripts/), e.g. eg014-living-anmeldung"
+        description: "video id (folder in videos/), e.g. eg014-living-anmeldung"
         required: true
       preview:
         description: "preview only (no voice)"
@@ -42,7 +42,7 @@ jobs:
           if [ -n "${{ inputs.id }}" ]; then
             ids="${{ inputs.id }}"
           else
-            ids=$(git diff --name-only HEAD~1 HEAD -- scripts | awk -F/ 'NF>=3 && $2 ~ /^eg[0-9]{3}-/ {print $2}' | sort -u | tr '\n' ' ')
+            ids=$(git diff --name-only HEAD~1 HEAD -- videos | awk -F/ 'NF>=3 && $2 ~ /^eg[0-9]{3}-/ {print $2}' | sort -u | tr '\n' ' ')
           fi
           echo "ids=$ids" >> "$GITHUB_OUTPUT"
           echo "videos: $ids"
@@ -93,9 +93,9 @@ jobs:
           status=0
           for id in ${{ steps.ids.outputs.ids }}; do
             flag=""; [ "${{ inputs.preview }}" = "true" ] && flag="--preview"
-            python render/kit/build.py "scripts/$id" --out "build/$id" $flag || status=1
-            if [ -d "scripts/$id/teaser" ]; then
-              python render/kit/build.py "scripts/$id/teaser" --out "build/$id/teaser" $flag || status=1
+            python render/pipeline/build.py "videos/$id" --out "build/$id" $flag || status=1
+            if [ -d "videos/$id/teaser" ]; then
+              python render/pipeline/build.py "videos/$id/teaser" --out "build/$id/teaser" $flag || status=1
             fi
             cp pip-freeze.txt "build/$id/" 2>/dev/null || true
           done

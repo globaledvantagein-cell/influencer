@@ -1,6 +1,7 @@
 # AGENTS.md — start here
 
 Every chat does **one job**. Find your job below, read only those files, in that order.
+Lost? `docs/CODEBASE_MAP.md` maps every folder and file. Adding code? Follow `docs/NAMING_CONVENTIONS.md`.
 `CLAUDE.md` is loaded automatically.
 
 ## Job: dispatcher
@@ -17,14 +18,14 @@ Read, in order:
 3. `state/data/latest.json` — our site's numbers (jobs, new services)
 4. `state/videos.json` — avoid repeats
 5. `SCRIPT_STYLE.md`
-6. `scripts/README.md` — the package contract
+6. `videos/README.md` — the package contract
 6b. `render/remotion/KIT.md` — the scene types and their fields (for `cues.json`)
 7. `config/channel.json`, `config/upload_defaults.md`
 
-Make: `scripts/<id>/` with `script.md`, `factsheet.md`, `cues.json`, `metadata.json`.
+Make: `videos/<id>/` with `script.md`, `factsheet.md`, `cues.json`, `metadata.json`.
 If a scene needs a visual the kit doesn't have, build it first (`render/remotion/KIT.md` → "Adding a new element",
 check "Planned elements"), commit it, then use it in `cues.json`. Reuse before you build.
-Run: `python meta/check_package.py scripts/<id>` until PASS. Push. GitHub Actions does voice + video.
+Run: `python meta/check_package.py videos/<id>` until PASS. Push. GitHub Actions does voice + video.
 Then follow `WORKFLOW.md` steps 5–7 (approval, upload, Instagram).
 
 ## Job: video fix (only if the produce workflow failed QA)
@@ -35,7 +36,7 @@ Fix the cues (not the renderer, unless the renderer has a bug), re-run only the 
 ## Job: Instagram
 
 Read: `INSTAGRAM_POSTS.md`, `state/instagram_posts.json` (last 20), `state/data/latest.json`.
-Reels: post the finished Short with its caption. Image posts: `render/instagram/` templates.
+Reels: post the finished Short with its caption. Image posts: `render/images/` templates.
 
 ## Job: weekly review (Sunday evening)
 

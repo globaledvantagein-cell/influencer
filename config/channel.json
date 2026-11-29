@@ -20,10 +20,13 @@
     "_hindi_note": "Adds a Hindi title + description (metadata.json localizations.hi). Turn on auto-dubbing in YouTube Studio once (Settings > Upload defaults > Advanced)."
   },
   "instagram": {
-    "handle": "",
+    "handle": "globaledvantagein",
     "post_reels": true,
     "graph_version": "v23.0",
-    "_note": "Graph API needs a Business/Creator account linked to a Facebook Page. Secrets: IG_USER_ID, IG_ACCESS_TOKEN."
+    "_note": "Main route: vidIQ connector (vidiq_instagram_publish_reel / vidiq_social_post_*). Graph API (instagram/publish.py) is only a fallback.",
+    "display_name": "English Jobs",
+    "route": "vidiq",
+    "vidiq_platform_account_id": "29331937216433987"
   },
   "formats": {
     "short": {

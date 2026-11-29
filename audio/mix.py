@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Final mix: voice + ducked original music bed + SFX on the spoken word, mastered to -14 LUFS.
 
-  python audio/mix.py scripts/<id> --voice voice.wav --words words.json --out mix.wav
-  python audio/mix.py scripts/<id> --preview --out mix.wav        # music + SFX only (preview timings)
+  python audio/mix.py videos/<id> --voice voice.wav --words words.json --out mix.wav
+  python audio/mix.py videos/<id> --preview --out mix.wav        # music + SFX only (preview timings)
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "audio"))
-sys.path.insert(0, str(ROOT / "render" / "kit"))
+sys.path.insert(0, str(ROOT / "render" / "pipeline"))
 import music  # noqa: E402
 import plan  # noqa: E402
 

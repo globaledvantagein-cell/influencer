@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render a video with the Remotion kit (render/remotion).
 
-  python render/kit/remotion_render.py scripts/<id> --words words.json --audio mix.wav --out <dir>
-  python render/kit/remotion_render.py scripts/<id> --preview --out <dir>      # fake timings, silent
+  python render/pipeline/render_video.py videos/<id> --words words.json --audio mix.wav --out <dir>
+  python render/pipeline/render_video.py videos/<id> --preview --out <dir>      # fake timings, silent
 
 Writes into <dir>: props.json, video.mp4, stills/, contact.jpg, layout.json (scene times + on-screen texts for QA).
 Local sandboxes without Remotion's own browser can set REMOTION_BROWSER=/path/to/chrome-headless-shell.
@@ -18,7 +18,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 RM = ROOT / "render" / "remotion"
-sys.path.insert(0, str(ROOT / "render" / "kit"))
+sys.path.insert(0, str(ROOT / "render" / "pipeline"))
 import remotion_props  # noqa: E402
 import plan  # noqa: E402
 

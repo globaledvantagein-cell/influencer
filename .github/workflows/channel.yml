@@ -27,13 +27,13 @@ jobs:
       - run: pip install -q -r requirements.txt
       - name: Channel art
         if: inputs.action == 'apply'
-        run: python render/kit/banner.py --out build/branding
+        run: python render/images/banner.py --out build/branding
       - name: Run
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-        run: python yt/channel_setup.py "${{ inputs.action }}"
+        run: python youtube/channel_setup.py "${{ inputs.action }}"
       - uses: actions/upload-artifact@v4
         if: inputs.action == 'apply'
         with:

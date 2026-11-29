@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, random, useCurrentFrame } from "remotion";
-import { C, FONT, RADIUS, SHADOW } from "./theme";
+import { COLORS, FONT, RADIUS, SHADOW } from "./theme";
 
 /**
  * The site's signature: a split-flap departure board.
@@ -19,20 +19,20 @@ export const SplitFlap: React.FC<{
   stagger?: number; // frames between tiles starting
   cycle?: number; // frames per flip
   gap?: number;
-  visible?: boolean; // tiles already on screen (blank) before they flip — for frame 1 of a Short
-}> = ({ word, start = 0, size = 150, flips = 6, stagger = 2, cycle = 3, gap, visible = false }) => {
+  isVisible?: boolean; // tiles already on screen (blank) before they flip — for frame 1 of a Short
+}> = ({ word, start = 0, size = 150, flips = 6, stagger = 2, cycle = 3, gap, isVisible = false }) => {
   const letters = word.toUpperCase().split("");
   const w = Math.round(size * 0.74);
   return (
     <div style={{ display: "flex", gap: gap ?? Math.round(size * 0.07) }}>
       {letters.map((ch, i) => (
-        <Tile key={i} target={ch} index={i} start={start + i * stagger} w={w} h={size} flips={ch === " " ? 0 : flips + (i % 3)} cycle={cycle} visible={visible} />
+        <Tile key={i} target={ch} index={i} start={start + i * stagger} w={w} h={size} flips={ch === " " ? 0 : flips + (i % 3)} cycle={cycle} isVisible={isVisible} />
       ))}
     </div>
   );
 };
 
-const Tile: React.FC<{ target: string; index: number; start: number; w: number; h: number; flips: number; cycle: number; visible: boolean }> = ({
+const Tile: React.FC<{ target: string; index: number; start: number; w: number; h: number; flips: number; cycle: number; isVisible: boolean }> = ({
   target,
   index,
   start,
@@ -40,7 +40,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
   h,
   flips,
   cycle,
-  visible,
+  isVisible,
 }) => {
   const frame = useCurrentFrame();
   const local = frame - start;
@@ -50,8 +50,8 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
     return CHARS[Math.floor(random(`flap-${index}-${n}`) * CHARS.length)];
   };
   const n = local < 0 ? -1 : Math.min(flips, Math.floor(local / cycle));
-  const settled = n >= flips;
-  const phase = settled || local < 0 ? 1 : (local % cycle) / cycle + 1 / (cycle * 2);
+  const isSettled = n >= flips;
+  const phase = isSettled || local < 0 ? 1 : (local % cycle) / cycle + 1 / (cycle * 2);
   const cur = charAt(n);
   const prev = charAt(n - 1);
   // landing bounce on the last flip
@@ -59,7 +59,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const appear = visible ? 1 : interpolate(local, [-6, 0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const appear = isVisible ? 1 : interpolate(local, [-6, 0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   const half = (ch: string, part: "top" | "bottom", style?: React.CSSProperties, shade = 0) => (
     <div
@@ -72,8 +72,8 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
         overflow: "hidden",
         background:
           part === "top"
-            ? `linear-gradient(180deg, ${C.tileTop}, #1A2846)`
-            : `linear-gradient(180deg, #16223D, ${C.tileBottom})`,
+            ? `linear-gradient(180deg, ${COLORS.tileTop}, #1A2846)`
+            : `linear-gradient(180deg, #16223D, ${COLORS.tileBottom})`,
         borderRadius: part === "top" ? `${RADIUS.tile}px ${RADIUS.tile}px 2px 2px` : `2px 2px ${RADIUS.tile}px ${RADIUS.tile}px`,
         backfaceVisibility: "hidden",
         ...style,
@@ -93,7 +93,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
           fontWeight: 700,
           fontSize: h * 0.82,
           lineHeight: 1,
-          color: C.tileText,
+          color: COLORS.tileText,
           paddingTop: h * 0.04,
         }}
       >
@@ -103,7 +103,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
     </div>
   );
 
-  const firstHalf = phase < 0.5;
+  const isFirstHalf = phase < 0.5;
   const topFlapAngle = interpolate(phase, [0, 0.5], [0, -90], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const botFlapAngle = interpolate(phase, [0.5, 1], [90, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
@@ -122,12 +122,12 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
     >
       {/* static halves: new letter on top, old letter on the bottom until the flap lands */}
       {half(cur, "top")}
-      {half(settled ? cur : firstHalf ? prev : cur, "bottom")}
+      {half(isSettled ? cur : isFirstHalf ? prev : cur, "bottom")}
       {/* moving flap */}
-      {!settled && local >= 0 && firstHalf && half(prev, "top", { transformOrigin: "50% 100%", rotate: `x ${topFlapAngle}deg` }, (phase / 0.5) * 0.35)}
-      {!settled && local >= 0 && !firstHalf && half(cur, "bottom", { transformOrigin: "50% 0%", rotate: `x ${botFlapAngle}deg` }, ((1 - phase) / 0.5) * 0.35)}
+      {!isSettled && local >= 0 && isFirstHalf && half(prev, "top", { transformOrigin: "50% 100%", rotate: `x ${topFlapAngle}deg` }, (phase / 0.5) * 0.35)}
+      {!isSettled && local >= 0 && !isFirstHalf && half(cur, "bottom", { transformOrigin: "50% 0%", rotate: `x ${botFlapAngle}deg` }, ((1 - phase) / 0.5) * 0.35)}
       {/* hinge line + pins */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: h / 2 - 2, height: 4, background: C.tileHinge }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: h / 2 - 2, height: 4, background: COLORS.tileHinge }} />
       {[6, w - 6].map((x) => (
         <div key={x} style={{ position: "absolute", left: x - 5, top: h / 2 - 5, width: 10, height: 10, borderRadius: 5, background: "#46546E" }} />
       ))}

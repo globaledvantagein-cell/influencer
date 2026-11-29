@@ -1,7 +1,7 @@
 import { noise2D } from "@remotion/noise";
 import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
-import { C } from "./theme";
+import { COLORS } from "./theme";
 
 /**
  * The site's hero background, alive: white base, four soft colour glows that drift slowly
@@ -9,10 +9,10 @@ import { C } from "./theme";
  * `accent` (0–3) shifts which glow leads, so each scene gets its own mood while the brand stays the same.
  */
 const GLOWS = [
-  { color: C.glowPeach, x: 0.78, y: 0.22, r: 0.62 },
-  { color: C.glowLavender, x: 0.9, y: 0.78, r: 0.58 },
-  { color: C.glowMint, x: 0.08, y: 0.6, r: 0.55 },
-  { color: C.glowSky, x: 0.3, y: 0.05, r: 0.45 },
+  { color: COLORS.glowPeach, x: 0.78, y: 0.22, r: 0.62 },
+  { color: COLORS.glowLavender, x: 0.9, y: 0.78, r: 0.58 },
+  { color: COLORS.glowMint, x: 0.08, y: 0.6, r: 0.55 },
+  { color: COLORS.glowSky, x: 0.3, y: 0.05, r: 0.45 },
 ];
 
 export const Background: React.FC<{ accent?: number }> = ({ accent = 0 }) => {
@@ -28,7 +28,7 @@ export const Background: React.FC<{ accent?: number }> = ({ accent = 0 }) => {
     return `radial-gradient(circle at ${x}px ${y}px, ${g.color} 0px, transparent ${r}px)`;
   });
   return (
-    <AbsoluteFill style={{ backgroundColor: C.bg }}>
+    <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
       <AbsoluteFill style={{ backgroundImage: layers.join(","), filter: "saturate(1.05)" }} />
       <Grain />
     </AbsoluteFill>

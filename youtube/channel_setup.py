@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Channel setup from config/channel_setup.json. Runs in channel.yml (keys are Actions secrets).
 
-  python yt/channel_setup.py check     # do the keys work? which channel? (prints no secrets)
-  python yt/channel_setup.py apply     # description, keywords, country, language, playlists, banner
+  python youtube/channel_setup.py check     # do the keys work? which channel? (prints no secrets)
+  python youtube/channel_setup.py apply     # description, keywords, country, language, playlists, banner
 
 Writes config/playlists.json (slot -> playlist id). Safe to run again: existing playlists are reused.
 """
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "yt"))
+sys.path.insert(0, str(ROOT / "youtube"))
 import client  # noqa: E402
 from googleapiclient.http import MediaFileUpload  # noqa: E402
 

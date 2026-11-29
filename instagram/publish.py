@@ -2,9 +2,9 @@
 """Instagram posting via the official Instagram Graph API (free). Runs in publish.yml with the secrets
 IG_USER_ID and IG_ACCESS_TOKEN (long-lived token). Nothing is printed except ids.
 
-  python ig/publish.py reel <id> --dir <handoff dir>      # the Short as a Reel (uploaded from the file itself)
-  python ig/publish.py image --url <public jpg url> --caption-file c.txt
-  python ig/publish.py carousel --url <u1> --url <u2> ... --caption-file c.txt
+  python instagram/publish.py reel <id> --dir <handoff dir>      # the Short as a Reel (uploaded from the file itself)
+  python instagram/publish.py image --url <public jpg url> --caption-file c.txt
+  python instagram/publish.py carousel --url <u1> --url <u2> ... --caption-file c.txt
 
 Reels use the resumable upload (the video file is sent directly, so it doesn't need a public URL).
 Image posts need each image at a public HTTPS URL (Instagram fetches it) — see INSTAGRAM_POSTS.md.
@@ -78,7 +78,7 @@ def reel(vid, d):
     st = json.loads(LOG.read_text()) if LOG.exists() else {"posts": []}
     if any(p.get("video_id") == vid and p.get("type") == "reel" for p in st["posts"]):
         raise SystemExit(f"{vid} is already on Instagram")
-    pkg = ROOT / "scripts" / (vid[:-7] + "/teaser" if vid.endswith("-teaser") else vid)
+    pkg = ROOT / "videos" / (vid[:-7] + "/teaser" if vid.endswith("-teaser") else vid)
     meta = json.loads((pkg / "metadata.json").read_text())
     if meta["format"] != "short":
         raise SystemExit("only Shorts become Reels")

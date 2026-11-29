@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Publish a finished video. Runs inside publish.yml (GitHub Actions) where the YT_* secrets live.
 
-  python yt/publish.py upload      <id> --dir <handoff dir>   # private (approval phase) or scheduled/public
-  python yt/publish.py make-public <id>                       # after the owner says "approve <id>"
-  python yt/publish.py after-live  <id>                       # check it's live, post the question comment
+  python youtube/publish.py upload      <id> --dir <handoff dir>   # private (approval phase) or scheduled/public
+  python youtube/publish.py make-public <id>                       # after the owner says "approve <id>"
+  python youtube/publish.py after-live  <id>                       # check it's live, post the question comment
 
 Every step updates state/videos.json. The API can't pin comments — pin it in YouTube Studio (one tap).
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "yt"))
+sys.path.insert(0, str(ROOT / "youtube"))
 import client  # noqa: E402
 
 CH = json.loads((ROOT / "config" / "channel.json").read_text())
@@ -25,8 +25,8 @@ VIDEOS = ROOT / "state" / "videos.json"
 
 def pkg_dir(vid):
     if vid.endswith("-teaser"):
-        return ROOT / "scripts" / vid[: -len("-teaser")] / "teaser"
-    return ROOT / "scripts" / vid
+        return ROOT / "videos" / vid[: -len("-teaser")] / "teaser"
+    return ROOT / "videos" / vid
 
 
 def load_state():

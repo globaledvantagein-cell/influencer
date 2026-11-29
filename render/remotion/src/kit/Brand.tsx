@@ -1,7 +1,7 @@
 import React from "react";
 import { Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { SPRING, clamp } from "./motion";
-import { C, FONT } from "./theme";
+import { COLORS, FONT } from "./theme";
 
 /** Small logo + site name, always on screen (top centre on Shorts, top right on long videos). */
 export const Watermark: React.FC<{ site: string; format: "short" | "long" }> = ({ site, format }) => {
@@ -12,7 +12,7 @@ export const Watermark: React.FC<{ site: string; format: "short" | "long" }> = (
   return (
     <div style={{ position: "absolute", display: "flex", alignItems: "center", gap: 14, opacity: o * 0.92, ...pos }}>
       <Img src={staticFile("brand/logo.png")} style={{ height: h, width: "auto" }} />
-      <span style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: h * 0.56, color: C.inkSoft }}>{site}</span>
+      <span style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: h * 0.56, color: COLORS.inkSoft }}>{site}</span>
     </div>
   );
 };

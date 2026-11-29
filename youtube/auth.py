@@ -5,7 +5,7 @@
 2. OAuth consent screen: External, add your Google account as a test user. Then PUBLISH the app ("In production"),
    otherwise the refresh token expires after 7 days.
 3. Credentials → Create OAuth client ID → Desktop app → download JSON as secrets/client_secret.json
-4. pip install google-auth-oauthlib && python yt/auth.py
+4. pip install google-auth-oauthlib && python youtube/auth.py
    Log in with the Google account that owns the YouTube channel.
 5. The token is saved to secrets/youtube_token.json (gitignored). It is NOT printed.
    Add three GitHub Actions secrets from that file: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.
