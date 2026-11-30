@@ -1,0 +1,13 @@
+{"series": "New on our site", "source": "englishjobsgermany.com/for-businesses",
+ "slides": [
+  {"type": "cover", "kicker": "New on englishjobsgermany.com", "headline": "Help for your move, in *one* place", "sub": "Services for people moving to Germany can now get listed.", "chips": ["Relocation", "Immigration law", "Tax", "Housing", "Insurance", "German courses"]},
+  {"type": "news", "kicker": "Who it's for", "headline": "Two sides, *one* page", "points": [
+    {"icon": "building", "label": "For businesses", "text": "Relocation agencies, immigration lawyers, tax advisers, housing, insurance and German courses."},
+    {"icon": "users", "label": "For job seekers", "text": "Find help for the move on our Expat services page."},
+    {"icon": "chat", "label": "How it starts", "text": "With a short call. No payment details to begin."}]},
+  {"type": "checklist", "title": "How a business gets listed", "steps": [
+    {"text": "You send this", "sub": "One minute, no payment details."},
+    {"text": "We call you", "sub": "Within two working days, about 15 minutes."},
+    {"text": "You add the details", "sub": "A private link, already filled in with what we agreed."},
+    {"text": "You go live", "sub": "Shown to people moving to your cities."}]},
+  {"type": "cta", "line": "Run one of these businesses? Get listed today"}]}
