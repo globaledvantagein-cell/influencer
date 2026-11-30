@@ -65,12 +65,11 @@ jobs:
       - name: Push hand-off branches
         if: always() && steps.ids.outputs.ids != ''
         run: |
-          git config user.name "eg-pipeline"
-          git config user.email "actions@users.noreply.github.com"
           for id in ${{ steps.ids.outputs.ids }}; do
             [ -f "build/$id/slide_01.jpg" ] || continue
             tmp=$(mktemp -d); cp -r "build/$id/." "$tmp/"; cd "$tmp"
-            git init -q -b "handoff/$id"; git add -A; git commit -q -m "handoff: $id"
+            git init -q -b "handoff/$id"; git add -A
+            git -c user.name="eg-pipeline" -c user.email="actions@users.noreply.github.com" commit -q -m "handoff: $id"
             git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "handoff/$id"
             cd - > /dev/null
             echo "https://raw.githubusercontent.com/${{ github.repository }}/handoff/$id/slide_01.jpg"
