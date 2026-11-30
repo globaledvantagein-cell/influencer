@@ -1,0 +1,25 @@
+{
+ "ratio": 0.9692,
+ "misheard": [
+  {
+   "said": "adviser",
+   "heard": "advisor",
+   "at": 6.2
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 11.78
+  },
+  {
+   "said": "advisers",
+   "heard": "advisors",
+   "at": 17.44
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 39.12
+  }
+ ]
+}

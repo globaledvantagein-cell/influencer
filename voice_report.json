@@ -1,0 +1,145 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9692,
+   "misheard": [
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 6.2
+    },
+    {
+     "said": "dot",
+     "heard": "",
+     "at": 11.78
+    },
+    {
+     "said": "advisers",
+     "heard": "advisors",
+     "at": 17.44
+    },
+    {
+     "said": "dot",
+     "heard": "",
+     "at": 39.12
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9231,
+   "misheard": [
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 7.28
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 12.28
+    },
+    {
+     "said": "advisers",
+     "heard": "advisors",
+     "at": 17.96
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.12
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9154,
+   "misheard": [
+    {
+     "said": "a",
+     "heard": "",
+     "at": 6.2
+    },
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 6.4
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 11.56
+    },
+    {
+     "said": "advisers",
+     "heard": "advisors",
+     "at": 17.2
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.1
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9231,
+   "misheard": [
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 6.74
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 11.48
+    },
+    {
+     "said": "advisers",
+     "heard": "advisors",
+     "at": 18.48
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.28
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "adviser",
+   "heard": "advisor",
+   "at": 6.2
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 11.78
+  },
+  {
+   "said": "advisers",
+   "heard": "advisors",
+   "at": 17.44
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 39.12
+  }
+ ],
+ "seconds": 44.38
+}
