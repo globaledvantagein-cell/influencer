@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-11-29 social: Shorts scheduled after 17:10 (eg001 went public 21:15) miss social-short; the safety net or a one-off re-check catches them. vidIQ Reel jobs expire if the chat restarts mid-publish: restart with videoUrl once, check post status before republishing.
 - 2026-11-29 — Owner: use YouTube's full 500 tag characters (eg001 had only 229). Tags come from state/data/tags.json (weekly YouTube API research of ranking videos), checker requires 450–500.
 - 2026-11-29 — W48 decisions: keep each series unchanged for 2 weeks before judging it (the owner's new Mon trends / Wed long-jobs layout is the baseline, not a test).
 - 2026-11-29 — W48 decisions: every video's metadata.json gets `title_pattern` (e.g. "jobs in Germany" lead, "from India" lead, number lead) so the review can compare patterns from W50.

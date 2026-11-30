@@ -1,1 +1,29 @@
-{"posts": []}
+{
+ "posts": [
+  {
+   "id": "eg001-product-this-week",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg001-product-this-week",
+   "youtube_id": "am2B_f6FilY",
+   "status": "published",
+   "url": "https://www.instagram.com/reel/DgWwTp1ITFT/",
+   "media_id": "18113958914238062",
+   "ai_label": true,
+   "posted_at": "2026-11-30T06:25:25+00:00",
+   "via": "social-safety-net"
+  },
+  {
+   "id": "eg001-product-this-week",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg001-product-this-week",
+   "youtube_id": "am2B_f6FilY",
+   "status": "published",
+   "url": "https://www.facebook.com/reel/1887346082261442",
+   "vidiq_post_id": "27ec5e19-f258-4e0f-8513-2192f488fc59",
+   "posted_at": "2026-11-30T06:25:25+00:00",
+   "via": "social-safety-net"
+  }
+ ]
+}
