@@ -1,0 +1,124 @@
+{
+  "id": "eg002-launch-for-businesses",
+  "format": "short",
+  "scenes": [
+    {
+      "type": "hook",
+      "on": "Moving to Germany",
+      "kicker": "New on the site",
+      "headline": "Moving to Germany? A job is only *half* of it",
+      "flap": "NEW PAGE",
+      "icon": "plane"
+    },
+    {
+      "type": "list",
+      "on": "Here's the thing",
+      "title": "You also need",
+      "items": [
+        {
+          "text": "A flat",
+          "on": "a flat",
+          "icon": "house"
+        },
+        {
+          "text": "Health insurance",
+          "on": "health insurance",
+          "icon": "shield"
+        },
+        {
+          "text": "A tax adviser",
+          "on": "A tax adviser",
+          "icon": "euro"
+        },
+        {
+          "text": "A visa lawyer",
+          "on": "A visa lawyer",
+          "icon": "doc"
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "on": "Who do you",
+      "text": "Who do I even call?",
+      "by": "Everyone moving here",
+      "icon": "question"
+    },
+    {
+      "type": "list",
+      "on": "Good news",
+      "title": "A new page *for businesses*",
+      "items": [
+        {
+          "text": "Relocation agencies",
+          "on": "Relocation agencies",
+          "icon": "plane"
+        },
+        {
+          "text": "Immigration lawyers",
+          "on": "immigration lawyers",
+          "icon": "doc"
+        },
+        {
+          "text": "Tax advisers",
+          "on": "tax advisers can",
+          "icon": "euro"
+        },
+        {
+          "text": "Housing \u00b7 insurance \u00b7 German courses",
+          "on": "So can housing",
+          "icon": "house"
+        }
+      ]
+    },
+    {
+      "type": "steps",
+      "on": "Step one",
+      "title": "How it works",
+      "items": [
+        {
+          "text": "They send a request: one minute, no payment details",
+          "on": "Step one"
+        },
+        {
+          "text": "We call them within two working days",
+          "on": "Step two"
+        },
+        {
+          "text": "They add their details via a private link",
+          "on": "Step three"
+        },
+        {
+          "text": "They go live in the cities they serve",
+          "on": "Step four"
+        }
+      ]
+    },
+    {
+      "type": "hook",
+      "on": "You'll see them",
+      "kicker": "For job seekers",
+      "headline": "Find help for your move under *Expat services*",
+      "icon": "users"
+    },
+    {
+      "type": "cta",
+      "on": "Run one of",
+      "line": "List your service",
+      "url": "englishjobsgermany.com/for-businesses",
+      "sub": "It starts with a short call"
+    },
+    {
+      "type": "quote",
+      "on": "So, which part",
+      "text": "Which part of your move needs help?",
+      "by": "Tell us in the comments",
+      "icon": "chat"
+    }
+  ],
+  "thumbnail": {
+    "words": "MOVING TO GERMANY?",
+    "accent": "Find help for the move",
+    "icon": "plane"
+  }
+}
