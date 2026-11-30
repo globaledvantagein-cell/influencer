@@ -208,7 +208,7 @@ def check_meta(pkg, vid):
     if m["id"] != vid:
         err(f"metadata.json: id '{m['id']}' != folder '{vid}'")
     cal = json.loads((ROOT / "config" / "calendar.json").read_text())
-    slots = {s["id"] for s in cal["slots"].values()}
+    slots = {s["id"] for s in cal["slots"].values()} | {s["id"] for s in cal.get("special_slots", {}).values()}
     if m["slot"] not in slots:
         err(f"metadata.json: slot '{m['slot']}' not in the locked calendar {sorted(slots)}")
     if m["slot"] not in vid:

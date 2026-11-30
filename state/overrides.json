@@ -1,0 +1,33 @@
+{
+ "_doc": "Launch days. If today's date (Europe/Berlin) is here, it REPLACES the calendar slot for the video and the image post. The owner adds entries (or asks Mind). Facts come from the live page + the website repo (read-only), never invented.",
+ "days": {
+  "2026-11-30": {
+   "reason": "New page launched, never advertised yet: For businesses",
+   "url": "https://englishjobsgermany.com/for-businesses",
+   "slot": "launch",
+   "video": "short",
+   "image_post": "carousel",
+   "angle": "Two audiences in one: (1) businesses that serve people moving to Germany (relocation agencies, immigration lawyers, tax advisers, housing, insurance, German courses) can now get listed; (2) for job seekers this means one place to find trusted help for the move. CTA: businesses → /for-businesses, everyone else → /services.",
+   "facts": [
+    "Page title: List Your Service for People Moving to Germany",
+    "For: relocation agencies, immigration lawyers, tax advisers, housing, insurance and German courses",
+    "Headline: Reach people moving to Germany, when they need you.",
+    "It starts with a short call",
+    "Step 1 You send this: one minute, no payment details",
+    "Step 2 We call you: within two working days, about 15 minutes",
+    "Step 3 You add the details: a private link, already filled in with what we agreed",
+    "Step 4 You go live: shown to people moving to your cities",
+    "Premium: 2 pinned spots per city on the Services page (no public price: never state a price)"
+   ],
+   "sources": [
+    "https://englishjobsgermany.com/for-businesses",
+    "globaledvantagein-cell/englishjobsgermany packages/frontend/src/page-components/ForBusinesses.tsx (read-only)"
+   ],
+   "do_not": [
+    "state any price",
+    "claim any number of listed businesses (services_total in the snapshot is 0)",
+    "promise results or customers"
+   ]
+  }
+ }
+}

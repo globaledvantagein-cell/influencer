@@ -1,15 +1,55 @@
 {
   "_doc": "Search phrases per slot for youtube/tag_research.py (weekly). Real searches from vidIQ (CONTENT_CALENDAR.md). Change with the calendar.",
-  "regions": ["IN", "DE"],
+  "regions": [
+    "IN",
+    "DE"
+  ],
   "days": 90,
   "slots": {
-    "jobs-week":      ["jobs in germany", "english speaking jobs in germany", "jobs in germany for indians"],
-    "job-trends":     ["germany job market", "job market in germany", "jobs in germany"],
-    "career-guide":   ["how to get a job in germany", "german cv", "job interview germany"],
-    "news":           ["germany work visa", "germany opportunity card", "eu blue card germany"],
-    "role-spotlight": ["salary in germany", "it jobs in germany", "jobs in germany salary"],
-    "study":          ["study in germany", "part time jobs in germany", "ausbildung in germany"],
-    "living":         ["life in germany", "work culture in germany", "moving to germany"],
-    "product":        ["jobs in germany", "how to find jobs in germany", "visa sponsorship jobs germany"]
+    "jobs-week": [
+      "jobs in germany",
+      "english speaking jobs in germany",
+      "jobs in germany for indians"
+    ],
+    "job-trends": [
+      "germany job market",
+      "job market in germany",
+      "jobs in germany"
+    ],
+    "career-guide": [
+      "how to get a job in germany",
+      "german cv",
+      "job interview germany"
+    ],
+    "news": [
+      "germany work visa",
+      "germany opportunity card",
+      "eu blue card germany"
+    ],
+    "role-spotlight": [
+      "salary in germany",
+      "it jobs in germany",
+      "jobs in germany salary"
+    ],
+    "study": [
+      "study in germany",
+      "part time jobs in germany",
+      "ausbildung in germany"
+    ],
+    "living": [
+      "life in germany",
+      "work culture in germany",
+      "moving to germany"
+    ],
+    "product": [
+      "jobs in germany",
+      "how to find jobs in germany",
+      "visa sponsorship jobs germany"
+    ],
+    "launch": [
+      "jobs in germany",
+      "moving to germany",
+      "relocation to germany"
+    ]
   }
 }

@@ -101,5 +101,14 @@
       "title": "Week in numbers",
       "source": "db"
     }
+  },
+  "special_slots": {
+    "launch": {
+      "id": "launch",
+      "series": "New on English Jobs Germany",
+      "format": "short",
+      "source": "site",
+      "note": "Only via state/overrides.json: replaces that day's video and image post with a feature/page launch."
+    }
   }
 }

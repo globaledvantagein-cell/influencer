@@ -66,6 +66,10 @@ what wins on our own numbers, which beat any industry average.
 
 ## Rules
 
+- **Launch day override:** a new feature or page (e.g. a new service page) can take over ONE day. The owner (or Mind
+  on the owner's word) adds the date to `state/overrides.json` with the URL, angle, facts and a `do_not` list. That day
+  the video and the image post are about the launch (slot `launch`); the normal slot moves to next week.
+
 - One Short a day, never two. Sunday = long + teaser.
 - **Event rule:** a newly onboarded service leads the next Sunday video, and gets a "New on englishjobsgermany.com"
   Instagram image the same day (once Instagram is connected).

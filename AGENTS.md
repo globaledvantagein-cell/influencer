@@ -19,6 +19,8 @@ You receive two kinds of messages and do nothing creative:
 
 For each message:
 - Work out today's date and weekday (Berlin) and, for video/post jobs, today's slot from `config/calendar.json`.
+- **Launch day:** if `state/overrides.json` → `days` has today's date, the slot is `launch` instead: put
+  `OVERRIDE: state/overrides.json <date>` in the job prompt (title `EJG · video-short · <date> launch`).
 - **Guard:** for `video-*`, if `state/videos.json` (fetch `main` first) already has a video for today's slot, reply
   "skipped: already made" and stop.
 - Start **one fresh session** with `create_session`: `source_url` = the repo above, a title like
@@ -60,6 +62,9 @@ Read, in order:
 8. `config/channel.json`, `config/upload_defaults.md` (tags: use 450–500 characters, from `state/data/tags.json` → your slot)
 
 Do:
+0. **Launch day first:** if `state/overrides.json` has today's date, that entry replaces the slot: slot `launch`,
+   topic, angle, facts and sources come from it (facts: only those listed there or on the live page). Id
+   `eg<NNN>-launch-<slug>`. Respect its `do_not` list.
 1. Pick the topic (news first on Wednesday). Facts: 2 sources each, 1 official for visa/tax/legal (`CLAUDE.md`).
 2. Write `videos/<id>/` (script, factsheet, cues, metadata incl. `localizations.hi`, assets_sources).
    If a scene needs a visual the kit doesn't have, build it first (`KIT.md` → "Adding a new element"), commit, reuse.
@@ -102,6 +107,8 @@ the repo is the memory, not the chat. Guard: never post the same thing twice (`s
 
 Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Instagram posts",
 `state/instagram_posts.json` (last 20), `state/data/latest.json`, `config/calendar.json` → `instagram_image_posts`.
+**Launch day first:** if `state/overrides.json` has today's date, today's image post is about that launch instead
+(its `image_post` type, facts and `do_not` list), whatever the calendar says.
 Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
 `post.yml` → check `contact.jpg` → upload the slides to vidIQ by their raw URLs → **one** draft with an INSTAGRAM and
 a FACEBOOK_PAGES destination with `publishAt` = today 12:20 Berlin (or now if it's later) → publish the draft.
