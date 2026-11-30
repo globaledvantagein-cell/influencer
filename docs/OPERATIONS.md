@@ -115,7 +115,6 @@ equivalent and is what we use.
   → posts/<post-id>/ (spec.json, caption.md, factsheet.md) → meta/check_post.py PASS → push
   → post.yml (GitHub Actions): Remotion post kit renders 1080×1350 JPEG slides → handoff/<post-id>
   → contact sheet check → slides to vidIQ by their public raw.githubusercontent.com URLs
-  → approval phase: one message to the owner, wait for "approve <post-id>"
   → vidIQ: upload slides → draft → publish → log permalink
 ```
 

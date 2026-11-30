@@ -49,6 +49,13 @@ def align(text, heard):
             times[blk.a + k] = heard[blk.b + k][1:]
             matched += 1
     ratio = matched / max(1, len(a))
+    # words the listener heard differently: the voice probably said them wrong ("tell" heard as "teal")
+    misheard = []
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op in ("replace", "delete"):
+            misheard.append({"said": " ".join(a[i1:i2]), "heard": " ".join(b[j1:j2]),
+                             "at": round(heard[j1][1], 2) if j1 < len(heard) else None})
+    align.misheard = misheard
     # interpolate unmatched words between their matched neighbours
     known = [i for i, t in enumerate(times) if t]
     if not known:
@@ -87,7 +94,9 @@ def main():
     words, ratio = align(text, transcribe(a.wav, a.model))
     Path(a.out).write_text(json.dumps(words, ensure_ascii=False))
     need = CH["voice"]["min_word_match"]
-    print(f"word match {ratio:.1%} (need {need:.0%})")
+    mis = getattr(align, "misheard", [])
+    Path(a.out).with_suffix(".check.json").write_text(json.dumps({"ratio": round(ratio, 4), "misheard": mis}, indent=1))
+    print(f"word match {ratio:.1%} (need {need:.0%}); misheard: {[m['said'] + '→' + m['heard'] for m in mis]}")
     sys.exit(0 if ratio >= need else 2)
 
 

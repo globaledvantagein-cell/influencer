@@ -45,14 +45,14 @@ Account: **@globaledvantagein** ("English Jobs"), vidIQ `platformAccountId` **29
 3. Look only at `contact.jpg`. Then for each slide: `vidiq_upload_image` with
    `https://raw.githubusercontent.com/globaledvantagein-cell/influencer/handoff/<id>/slide_NN.jpg`.
 4. `vidiq_social_post_draft_create` (INSTAGRAM destination, media = the imageIds in order, text = caption.md)
-   → approval phase: send the owner the contact sheet + caption and wait for `approve <id>` →
-   `vidiq_social_post_publish` with the draft's revision. Log in `state/instagram_posts.json`.
+   → `vidiq_social_post_publish` with the draft's revision **right away — never ask the owner, never wait for an
+   approval** (owner's rule, same as YouTube). Log in `state/instagram_posts.json`.
 
 **Trial Reels** (`trialParams`) — use them to test a new hook on non-followers once the account qualifies; one test
 at a time, written down in `state/learnings.md`.
 
-**Approval phase:** while `config/channel.json` → `approval_required` is true, nothing is posted to Instagram until the
-owner says `approve <id>` (the same approval as YouTube).
+**No approval, ever** (owner's rule): posts and Reels publish automatically once `check_post.py` / QA pass. Never send
+the owner a "shall I post?" message; report only what went out.
 
 Fallback only: Instagram Graph API via `instagram/publish.py` (needs `IG_USER_ID` + `IG_ACCESS_TOKEN` secrets).
 
@@ -63,7 +63,7 @@ Page: **English Jobs Germany**, vidIQ `platformAccountId` **1397216923483239** (
 
 - **Image post / carousel:** add a `FACEBOOK_PAGES` destination to the same `vidiq_social_post_draft_create` call as
   Instagram (same imageIds, same caption; Facebook allows the link in the text, so add the tracked link
-  `python meta/utm.py <post-id> facebook`). One draft, two destinations, one approval.
+  `python meta/utm.py <post-id> facebook`). One draft, two destinations, published at once.
 - **Short:** `vidiq_video_upload` with the hand-off video URL
   (`https://raw.githubusercontent.com/globaledvantagein-cell/influencer/handoff/<id>/video.mp4`) → draft with a
   `FACEBOOK_PAGES` destination (text = `metadata.json` → `instagram.caption` + tracked link) → publish at 18:40

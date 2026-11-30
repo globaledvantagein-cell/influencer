@@ -95,7 +95,7 @@ changed), then continue from "Job: video" step 5.
 ## EJG · Social (permanent chat) — runs the next three jobs
 
 Scheduled tasks send `DISPATCH ig-post` (09:40), `DISPATCH social-short` (17:10) and `DISPATCH social-safety-net`
-(21:10) straight into this chat; the owner approves posts here with `approve <post-id>`. Always `git pull` first —
+(21:10) straight into this chat. **Never ask the owner before posting**: publish as soon as the checks pass. Always `git pull` first —
 the repo is the memory, not the chat. Guard: never post the same thing twice (`state/instagram_posts.json`).
 
 ## Job: ig-post (daily image post — Instagram + Facebook)

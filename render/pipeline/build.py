@@ -28,17 +28,35 @@ def sh(*args):
 
 
 def voice_stage(pkg, out):
-    attempts = [("chatterbox", 1), ("chatterbox", 2), ("kokoro", 1)]
-    log = []
+    """Chatterbox seeds 1-3, then Kokoro. A take with no misheard word wins at once; otherwise the passing take
+    with the fewest misheard words is kept (a misheard word = the voice probably said it wrong, e.g. "tell" → "teal")."""
+    import shutil
+    attempts = [("chatterbox", 1), ("chatterbox", 2), ("chatterbox", 3), ("kokoro", 1)]
+    log, best = [], None
     for engine, seed in attempts:
         rc = sh(PY, ROOT / "audio/narrate.py", pkg, "--out", out / "voice.wav", "--engine", engine, "--seed", seed)
         if rc != 0:
             log.append({"engine": engine, "seed": seed, "result": "narration failed"})
             continue
         rc = sh(PY, ROOT / "meta/align_words.py", out / "voice.wav", out / "voice.txt", "--out", out / "words.json")
-        log.append({"engine": engine, "seed": seed, "result": "ok" if rc == 0 else "word check failed"})
-        if rc == 0:
+        chk = json.loads((out / "words.check.json").read_text()) if (out / "words.check.json").is_file() else {}
+        mis = chk.get("misheard", [])
+        log.append({"engine": engine, "seed": seed, "result": "ok" if rc == 0 else "word check failed",
+                    "ratio": chk.get("ratio"), "misheard": mis})
+        if rc != 0:
+            continue
+        if not mis:
             return engine, log
+        tag = f"{engine}{seed}"
+        for f in ("voice.wav", "words.json", "words.check.json"):
+            shutil.copy(out / f, out / f"take_{tag}_{f}")
+        if best is None or len(mis) < best[2]:
+            best = (engine, tag, len(mis))
+    if best:
+        engine, tag, _ = best
+        for f in ("voice.wav", "words.json", "words.check.json"):
+            shutil.copy(out / f"take_{tag}_{f}", out / f)
+        return engine, log
     # last resort: keep the best we have so the video isn't blocked, but flag it
     if (out / "words.json").is_file():
         return "kokoro-unverified", log
@@ -84,7 +102,10 @@ def main():
     if rc != 0:
         sys.exit("mix failed")
     if a.voice_only:
-        info = {"engine": engine, "attempts": voice_log,
+        for f in out.glob("take_*"):
+            f.unlink()
+        chk = json.loads((out / "words.check.json").read_text()) if (out / "words.check.json").is_file() else {}
+        info = {"engine": engine, "attempts": voice_log, "misheard": chk.get("misheard", []),
                 "seconds": round(json.loads((out / "words.json").read_text())[-1]["e"], 2)}
         (out / "voice_report.json").write_text(json.dumps(info, indent=1))
         sys.exit(0)
