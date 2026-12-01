@@ -1,0 +1,10 @@
+{"series": "Career Tuesday", "source": "arbeitsagentur.de · deutschland.de",
+ "slides": [
+  {"type": "cover", "kicker": "Career Tuesday", "headline": "Your German job application in *5* checks", "sub": "Save this before you hit send.", "chips": ["Anschreiben", "Lebenslauf", "Zeugnisse", "PDF"]},
+  {"type": "checklist", "title": "Before you apply", "steps": [
+    {"text": "Tailor the cover letter", "sub": "Written for this job, not one letter for every ad."},
+    {"text": "List your language levels", "sub": "With your level or certificate for each language."},
+    {"text": "Add only relevant certificates", "sub": "References and diplomas that fit this job. Copies, not originals."},
+    {"text": "A photo is optional", "sub": "Not required, but still common in Germany."},
+    {"text": "Send one tidy PDF", "sub": "Unless the employer asks for another format."}]},
+  {"type": "cta", "line": "Then apply to English-speaking jobs"}]}
