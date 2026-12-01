@@ -28,3 +28,5 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-11-29 19:40 weekly-review → session_01G6gkTVPxWjYxzkJwCTpw7j · EJG · weekly-review · 2026-11-29
 - 2026-11-29 20:26 video-short (test run, from Mind) → session_01G6gkTXHFUxkxQp9iehLxpr · EJG · video-short · 2026-11-29 eg001-product-this-week
 - 2026-11-30 08:40 video-short (launch override) → session_01G6gkTU5EM2hYrMXgXvw6i2 · EJG · video-short · 2026-11-30 launch
+- 2026-11-30 session_01G6gkTU5EM2hYrMXgXvw6i2 died (5-hour usage limit) before render
+- 2026-12-01 08:40 video-short (finish eg002, override) → session_01G6gkTVwV4vXqqmU3tD7k1u · EJG · video-short · 2026-12-01 eg002 finish
