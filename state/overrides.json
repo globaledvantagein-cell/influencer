@@ -28,6 +28,11 @@
     "claim any number of listed businesses (services_total in the snapshot is 0)",
     "promise results or customers"
    ]
+  },
+  "2026-12-01": {
+   "reason": "Yesterday's launch video eg002 was stopped by the usage limit before rendering; it publishes today instead of Career Tuesday (moves to next Tuesday).",
+   "video": "finish eg002-launch-for-businesses (package + voice exist): do AGENTS.md Job: video from step 4, publish_at 2026-12-01 16:40",
+   "image_post": "normal calendar post"
   }
  }
 }
