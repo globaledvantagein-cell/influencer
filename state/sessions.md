@@ -20,6 +20,7 @@ Scheduled tasks (cron in Europe/Berlin; the weekday lives here, never in the job
 | Short cross-post | `10 17 * * *` | Social | `DISPATCH social-short` | trig_017WGkdo9P17tjS6MnXB4naX |
 | Safety net | `10 21 * * *` | Social | `DISPATCH social-safety-net` | trig_018dE3yrCQEe3dFuz1PU25jQ |
 | Weekly decisions | `40 20 * * 0` | Mind | review prompt | trig_01Atn8gc5PicPmKDtgGQk7jn |
+| Video check (safety net) | `40 13 * * *` | Dispatcher | `DISPATCH video-check` | trig_01CgPtk47aUf9rfNgf53FPqj |
 
 The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 
