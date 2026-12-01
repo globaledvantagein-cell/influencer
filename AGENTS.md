@@ -13,7 +13,8 @@ Dates and weekdays are always **Europe/Berlin**.
 
 You receive two kinds of messages and do nothing creative:
 
-1. **`DISPATCH <job>`** from a scheduled task. `<job>` is one of: `video-short`, `video-long`, `weekly-review`.
+1. **`DISPATCH <job>`** from a scheduled task. `<job>` is one of: `video-short`, `video-long`, `weekly-review`,
+   `video-check`.
    (Instagram/Facebook jobs don't come here: they go straight to the permanent **EJG · Social** chat.)
 2. **`approve <id>`** or **`change <id>: …`** from the owner.
 
@@ -28,6 +29,11 @@ For each message:
   the blanks filled in. Never send a job to an existing chat.
 - Reply with one line: job, session id, title. Keep the last 30 lines of that log in `state/sessions.md` (commit
   once a day at most).
+- **`video-check` (13:40 daily, safety net):** if today's video is already `scheduled`/`live` in `state/videos.json`,
+  reply "ok" and stop. Otherwise a chat died (usage limit, crash): if `videos/<id>/` for today is on `main`, start a
+  fresh session with the video prompt plus "package exists: do Job: video from step 4 for <id>"; if not, start the
+  normal video job again. Never two sessions for the same id at once (check the log; a session that ended without
+  a result counts as dead).
 - `approve <id>` → start a fresh `publish` session. `change <id>: …` → start a fresh `video-fix` session with the
   owner's words in the prompt.
 
