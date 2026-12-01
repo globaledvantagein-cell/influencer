@@ -24,6 +24,30 @@
    "vidiq_post_id": "27ec5e19-f258-4e0f-8513-2192f488fc59",
    "posted_at": "2026-11-30T06:25:25+00:00",
    "via": "social-safety-net"
+  },
+  {
+   "id": "ig20261130-launch",
+   "type": "carousel",
+   "platform": "instagram",
+   "status": "published",
+   "url": "https://www.instagram.com/p/DgZprrmkeaZ/",
+   "platform_post_id": "18124415918080320",
+   "vidiq_post_id": "a775ef32-dccf-410c-a3e1-9ebbc4a11794",
+   "slides": 4,
+   "posted_at": "2026-12-01T11:21:55+00:00",
+   "note": "launch day 2026-11-30, published late (session restart)"
+  },
+  {
+   "id": "ig20261130-launch",
+   "type": "carousel",
+   "platform": "facebook",
+   "status": "published",
+   "url": "https://www.facebook.com/1397216923483239_122095107345574378",
+   "platform_post_id": "1397216923483239_122095107345574378",
+   "vidiq_post_id": "a775ef32-dccf-410c-a3e1-9ebbc4a11794",
+   "slides": 4,
+   "posted_at": "2026-12-01T11:21:55+00:00",
+   "note": "launch day 2026-11-30, published late (session restart)"
   }
  ]
 }
