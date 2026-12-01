@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-01 — Thumbnail headline must be ≥12px at 168w: keep `thumbnail.words` to ~16 chars with short words (e.g. "MOVING? GET HELP"); "MOVING TO GERMANY?" fails (GERMANY? sets the width).
 - 2026-12-01 — All chats share one usage limit. On 30 Nov the video chat hit it after the voice was made, and nothing resumed it: the 13:40 video-check now restarts a dead video job from step 4. Keep chats lean (quiet output, no image reads beyond the contact sheet).
 - 2026-11-29 social: Shorts scheduled after 17:10 (eg001 went public 21:15) miss social-short; the safety net or a one-off re-check catches them. vidIQ Reel jobs expire if the chat restarts mid-publish: restart with videoUrl once, check post status before republishing.
 - 2026-11-29 — Owner: use YouTube's full 500 tag characters (eg001 had only 229). Tags come from state/data/tags.json (weekly YouTube API research of ranking videos), checker requires 450–500.
