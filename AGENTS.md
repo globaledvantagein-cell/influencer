@@ -86,14 +86,15 @@ Do:
    run `produce.yml` (full render in Actions).
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
    -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it (if `gh` fails: push a new `requests/<id>-yt-upload.json`, see `requests/README.md`). **No approval step**
-   (`approval_required` is false): it is scheduled to go public at the slot time (16:40, Sunday long video 11:20).
+   (`approval_required` is false): it is scheduled to go public at the slot time (**18:40 IST** = 14:10 Berlin in winter; Sunday long video 15:50 IST).
+   Don't set `publish_at` yourself unless it's a special case — `publish.py` uses the India-time slot.
 7. `state/videos.json` now has it as `scheduled` (the workflow commits it). The social-short job at 17:10 marks it
    live and posts the question comment.
 8. Final reply (one message, for the log): title, YouTube link, publish time, contact sheet. Then stop.
 
 ## Job: publish (only if the owner asks to publish something by hand)
 
-`publish.yml` with `action=yt-make-public` (or, before 16:40 Berlin, schedule it for 16:40 — `youtube/publish.py`
+`publish.yml` with `action=yt-make-public` (or, before 18:40 IST, schedule it for 18:40 IST — `youtube/publish.py`
 handles `publish_at`), then `action=yt-after-live` once public. Update `state/videos.json` (`live`). The social
 cross-post happens in the `social-short` job at 17:10; if it's already past 17:10, do the social-short steps now.
 

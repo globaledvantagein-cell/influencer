@@ -46,11 +46,12 @@
     }
   },
   "publish": {
-    "short": "16:40",
-    "long": "11:20",
-    "teaser": "16:40",
+    "short": "18:40 IST",
+    "long": "15:50 IST",
+    "teaser": "18:40 IST",
     "instagram_reel": "18:40",
-    "instagram_image": "12:20"
+    "instagram_image": "12:20",
+    "timezone": "Asia/Kolkata (YouTube); Europe/Berlin (Instagram)"
   },
   "production": {
     "data_snapshot": "05:10",

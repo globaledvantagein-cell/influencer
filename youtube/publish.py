@@ -61,12 +61,12 @@ def verify(d):
 
 
 def publish_time(meta):
-    """Next slot time in Berlin, as UTC RFC3339."""
+    """Next slot time (config youtube.publish_timezone, India), as UTC RFC3339. metadata publish_at is Berlin time."""
     if meta.get("publish_at"):
         t = dt.datetime.fromisoformat(meta["publish_at"])
     else:
         hhmm = CH["youtube"]["long_publish_time" if meta["format"] == "long" else "short_publish_time"]
-        tz = ZoneInfo(CH["timezone"])
+        tz = ZoneInfo(CH["youtube"].get("publish_timezone", CH["timezone"]))
         now = dt.datetime.now(tz)
         h, m = map(int, hhmm.split(":"))
         t = now.replace(hour=h, minute=m, second=0, microsecond=0)
@@ -155,6 +155,20 @@ def cmd_after_live(vid):
                       "todo": "pin the question comment in YouTube Studio"}))
 
 
+def cmd_reschedule(vid):
+    """Move a scheduled (not yet public) video to its new slot time (metadata publish_at, or the slot)."""
+    rec = record(vid)
+    if not rec.get("youtube_id"):
+        raise SystemExit(f"{vid} has no youtube_id")
+    if rec.get("status") not in ("scheduled", "private"):
+        raise SystemExit(f"{vid} is {rec.get('status')}, not scheduled")
+    meta = json.loads((pkg_dir(vid) / "metadata.json").read_text())
+    when = publish_time(meta)
+    client.set_status(rec["youtube_id"], status_body("private", when))
+    save_record(vid, status="scheduled", publish_at=when)
+    print(json.dumps({"id": vid, "status": "scheduled", "publish_at": when}))
+
+
 def cmd_update_meta(vid):
     """Re-send title, description, tags (+ Hindi) from metadata.json to an uploaded video."""
     rec = record(vid)
@@ -174,7 +188,7 @@ def cmd_update_meta(vid):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta"])
+    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta", "reschedule"])
     ap.add_argument("id")
     ap.add_argument("--dir")
     a = ap.parse_args()
@@ -182,6 +196,8 @@ def main():
         if not a.dir:
             sys.exit("--dir is required for upload")
         cmd_upload(a.id, a.dir)
+    elif a.action == "reschedule":
+        cmd_reschedule(a.id)
     elif a.action == "update-meta":
         cmd_update_meta(a.id)
     elif a.action == "make-public":

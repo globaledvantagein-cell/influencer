@@ -17,7 +17,7 @@ on:
         description: "what to do"
         required: true
         type: choice
-        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, ig-reel]
+        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, ig-reel]
 
 permissions:
   contents: write
@@ -49,7 +49,7 @@ jobs:
           else
             id="${{ inputs.id }}"; action="${{ inputs.action }}"
           fi
-          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|ig-reel) ;; *) echo "bad action"; exit 1 ;; esac
+          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|ig-reel) ;; *) echo "bad action"; exit 1 ;; esac
           [[ "$id" =~ ^eg[0-9]{3}-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
           echo "ID=$id" >> "$GITHUB_ENV"; echo "ACTION=$action" >> "$GITHUB_ENV"
 
@@ -75,6 +75,7 @@ jobs:
             yt-make-public) python youtube/publish.py make-public "$ID" ;;
             yt-after-live)  python youtube/publish.py after-live "$ID" ;;
             yt-update-meta) python youtube/publish.py update-meta "$ID" ;;
+            yt-reschedule)  python youtube/publish.py reschedule "$ID" ;;
             ig-reel)        python instagram/publish.py reel "$ID" --dir "$DIR" ;;
           esac
 
