@@ -17,11 +17,13 @@
    "id": "eg002-launch-for-businesses",
    "slot": "launch",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "uQ-6tTn7d_0",
    "publish_at": "2026-12-01T13:44:31Z",
    "url": "https://youtube.com/watch?v=uQ-6tTn7d_0",
-   "updated": "2026-12-01T13:29:33+00:00"
+   "updated": "2026-12-02T08:42:06+00:00",
+   "comment_id": "Ugy9cmZ27zt9xwmqSXV4AaABAg",
+   "live_at": "2026-12-02T08:42:06+00:00"
   },
   {
    "id": "eg003-news-blue-card-2027",
