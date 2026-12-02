@@ -58,6 +58,8 @@ def check():
     if igtok and ig:
         out["ig_token_works"] = bool(call("GET", f"{GRAPH}/{ig}", igtok, params={"fields": "username"}).get("username"))
     print(json.dumps(out))
+    if not ig or not out.get("instagram_user_id_matches_secret") or not out.get("ig_token_works"):
+        raise SystemExit("check failed: Instagram not linked, IG_USER_ID differs, or IG_ACCESS_TOKEN missing/not working")
 
 
 def video(vid, d):
