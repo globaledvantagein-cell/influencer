@@ -144,7 +144,18 @@ Any Short that is public on YouTube but missing on Instagram or Facebook (compar
 `state/instagram_posts.json`), and any rendered post (`handoff/ig…`) not posted: run `social-short` / `social-post`
 for it now. The code skips whatever is already posted.
 
-## Job: weekly review (Sunday 19:40 — the analyst)
+## EJG · Research (permanent chat) — the weekly improver
+
+Scheduled task sends `DISPATCH weekly-research` (Sunday 19:40) straight into this chat. `git pull` first. It does the
+"weekly review" job below, then **applies its own proposals** when they are low-risk: title formulas and hook styles
+(`config/upload_defaults.md`, `SCRIPT_STYLE.md`), topics (`state/topics.json`), tag seeds (`config/tag_seeds.json`),
+watched accounts (`config/competitors.json`), one publish-time test, caption style (`INSTAGRAM_POSTS.md`), and new
+kit elements a winning format needs. Each change: one line in `state/learnings.md` with the hypothesis and the metric,
+and next week it checks whether the metric moved (keep or roll back). Anything touching the locked niche, the series
+list, the brand, money or the hard rules is NOT applied: it goes to Mind as a proposal (send_message to the Mind
+session in `state/sessions.md`). Final reply: what changed, what was proposed.
+
+## Job: weekly review (the analysis the Research chat runs every Sunday)
 
 Read: `state/research/latest.json` (made at 17:20 by `research.yml`: our own numbers + what wins for others),
 `state/analytics/` (last 2), `state/videos.json`, `state/instagram_posts.json`, `state/learnings.md` (top 20),
