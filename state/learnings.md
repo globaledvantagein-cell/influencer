@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-02 — New scene type `salary` (SalaryRange, median marker) for What It Pays. Commit kit + check_package changes BEFORE (or with) the video package: voice.yml runs check_package from the pushed commit and fails on an unknown scene type. Entgeltatlas data: GET rest.arbeitsagentur.de/infosysbub/entgeltatlas/pc/v1/entgelte/<KldB 5-digit> with header X-API-Key: infosysbub-ega (official medians, quartiles, by state/city).
 - 2026-12-02 — Instagram + Facebook now post through the Meta Graph API in GitHub Actions (publish.yml social-post / social-short), like YouTube: no chat tool, no permission prompt. vidIQ is the backup.
 - 2026-12-02 — Owner: every video publishes 10:00 IST (05:30 Berlin). Video chats run the EVENING BEFORE (18:40 Berlin, Sat 16:10 for Sunday) and make TOMORROW's slot; video-check at 22:40 checks tomorrow's.
 - 2026-12-02 — Blue Card 2027: BMI's notice comes out in Dec; until then derive it from the cabinet's pension ceiling (BMAS, €106,200 → €53,100 / €48,108.60) and say "set to". gesetze-im-internet.de and make-it-in-germany.com don't return text here; the German embassy's Blue Card Merkblatt PDF (stockholm.diplo.de) lists the current thresholds. check_package doesn't count diplo.de as official, so pair it with a source on the checker's list.
