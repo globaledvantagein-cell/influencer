@@ -1,0 +1,47 @@
+name: research
+
+# Weekly numbers + competitor research -> state/research/<date>.json (analytics/weekly_research.py).
+# Read-only everywhere. Runs Sunday before the weekly review; by hand: push a new requests/research-<n>.json ({}).
+
+on:
+  schedule:
+    - cron: "20 16 * * 0"   # Sunday 16:20 UTC = 17:20 Berlin (winter)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["requests/research-*.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Research
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: python analytics/weekly_research.py
+      - name: Commit
+        run: |
+          git config user.name "eg-pipeline"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/research
+          git diff --cached --quiet && exit 0
+          git commit -q -m "research: $(date -u +%F)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done

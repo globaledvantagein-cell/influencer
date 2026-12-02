@@ -148,6 +148,8 @@ Operations (which chat does what, when): `docs/OPERATIONS.md`.
 |---|---|---|
 | `data.yml` | daily 05:10 / by hand | DB snapshot (`discover` mode prints field names only) |
 | `post.yml` | push of `posts/*/spec.json` / by hand | check → render slides → `handoff/<post-id>` (public slide URLs for vidIQ) |
+| `research.yml` | Sunday 17:20 Berlin / by hand | own YouTube + Instagram numbers and competitor winners → `state/research/` |
+| `tags.yml` | Monday 04:20 Berlin / by hand | YouTube tag research → `state/data/tags.json` |
 | `voice.yml` | push of `videos/*/script.md` / by hand | **audio only**: voice → word check → music mix → `voice/<id>` |
 | `produce.yml` | by hand (backup) | everything in Actions: voice → mix → render → poster → captions → QA → `handoff/<id>` |
 | `publish.yml` | by hand (`gh workflow run`) | YouTube upload / make public / after-live; Instagram Graph fallback |

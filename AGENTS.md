@@ -146,9 +146,22 @@ for it now. The code skips whatever is already posted.
 
 ## Job: weekly review (Sunday 19:40 — the analyst)
 
-Read: `state/analytics/` (last 2), `state/videos.json`, `state/instagram_posts.json`, `state/learnings.md`,
-`CONTENT_CALENDAR.md`. Pull YouTube Analytics (`youtube/client.py` via a workflow, or vidIQ) and Instagram/Facebook
-insights (vidIQ). Write `state/analytics/<year>-W<week>.md`: per series and per platform — views, average % viewed,
-subs gained, reach, saves, shares, best and worst post with a reason. End with **3 proposals** (one change each, a
-hypothesis, the metric). Add 3–5 lines to the top of `state/learnings.md`. Commit. Final reply: the 3 proposals.
-The brain (owner's main chat) decides what to apply.
+Read: `state/research/latest.json` (made at 17:20 by `research.yml`: our own numbers + what wins for others),
+`state/analytics/` (last 2), `state/videos.json`, `state/instagram_posts.json`, `state/learnings.md` (top 20),
+`CONTENT_CALENDAR.md`, `SCRIPT_STYLE.md`, `config/upload_defaults.md`. If `latest.json` is older than 2 days, push a new
+`requests/research-<n>.json` (`{}`) and wait for it. No vidIQ needed.
+
+Write `state/analytics/<year>-W<week>.md`:
+1. **Us** — per series and platform: views, average % viewed, subs gained, reach, saves, shares; best and worst
+   post with the likely reason.
+2. **What wins for others** — from `winners`: the 5 biggest Shorts by views/day and the 5 biggest outliers in our
+   niche. For each: the hook (first words of the title), the topic, the length, the publish hour (convert to IST and
+   Berlin), and the format. Then the patterns that repeat across them (topic, title formula, length, hour, format).
+   Instagram: what the watched accounts' top posts have in common (type, topic, first caption line).
+3. **Gap** — what they do that we don't, ranked by how often it shows up in the winners.
+4. **3 proposals**, each one concrete change + hypothesis + metric, e.g. a new title formula, a hook style, a topic
+   for the bank, a length, a publish time to test, a format. Never copy their videos, titles or scripts: learn the
+   pattern, write our own.
+Also: add 2–5 strong niche accounts you found to `config/competitors.json` (Instagram usernames of public
+business/creator accounts, YouTube channel ids), drop dead ones. Add 3–5 lines to the top of `state/learnings.md`.
+Commit. Final reply: the 3 proposals. Mind (20:40) applies them.
