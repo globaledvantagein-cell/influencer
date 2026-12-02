@@ -1,0 +1,13 @@
+{"series": "Visa & News", "source": "bmas.de · gesetze-im-internet.de · diplo.de",
+ "slides": [
+  {"type": "cover", "kicker": "Visa news", "headline": "Blue Card salary line set to *rise* in 2027", "sub": "What changes on 1 January, explained in 3 slides.", "chips": ["EU Blue Card", "Salary threshold", "2027"]},
+  {"type": "numbers", "title": "The Blue Card minimum (gross a year)", "tiles": [
+    {"value": "€50,700", "label": "Standard, 2026", "icon": "euro"},
+    {"value": "€53,100", "label": "Standard, 2027", "icon": "trend"},
+    {"value": "€45,934", "label": "Shortage jobs & recent grads, 2026", "icon": "euro"},
+    {"value": "€48,109", "label": "Shortage jobs & recent grads, 2027", "icon": "trend"}]},
+  {"type": "news", "kicker": "Explained", "headline": "Why it *moves* every year", "points": [
+    {"icon": "doc", "label": "The rule", "text": "The minimum is tied to the pension contribution ceiling: 50 %, or 45.3 % for the lower line."},
+    {"icon": "trend", "label": "What changed", "text": "The cabinet raised the 2027 ceiling to €106,200 a year."},
+    {"icon": "check", "label": "What to do", "text": "Offer close to the line? Check the official page before you apply. Rules can change."}]},
+  {"type": "cta", "line": "Find visa sponsorship jobs"}]}
