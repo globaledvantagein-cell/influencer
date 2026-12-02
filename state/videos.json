@@ -29,11 +29,13 @@
    "id": "eg003-news-blue-card-2027",
    "slot": "news",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "jMqA28UKuFw",
    "publish_at": "2026-12-02T13:10:00Z",
    "url": "https://youtube.com/watch?v=jMqA28UKuFw",
-   "updated": "2026-12-02T08:24:48+00:00"
+   "updated": "2026-12-02T16:11:54+00:00",
+   "comment_id": "UgylPpjIOyzH6V-fmz94AaABAg",
+   "live_at": "2026-12-02T16:11:54+00:00"
   }
  ]
 }
