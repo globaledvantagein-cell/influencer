@@ -22,6 +22,16 @@
    "publish_at": "2026-12-01T13:44:31Z",
    "url": "https://youtube.com/watch?v=uQ-6tTn7d_0",
    "updated": "2026-12-01T13:29:33+00:00"
+  },
+  {
+   "id": "eg003-news-blue-card-2027",
+   "slot": "news",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "jMqA28UKuFw",
+   "publish_at": "2026-12-02T13:10:00Z",
+   "url": "https://youtube.com/watch?v=jMqA28UKuFw",
+   "updated": "2026-12-02T08:24:48+00:00"
   }
  ]
 }
