@@ -1,0 +1,102 @@
+{
+  "id": "eg003-news-blue-card-2027",
+  "format": "short",
+  "scenes": [
+    {
+      "type": "hook",
+      "on": "The Blue Card",
+      "kicker": "Visa & News",
+      "headline": "Blue Card salary goes *up* in January",
+      "flap": "2027",
+      "icon": "trend"
+    },
+    {
+      "type": "quote",
+      "on": "Careful here",
+      "text": "An offer that's fine in 2026 might fail in 2027",
+      "by": "Check your contract",
+      "icon": "shield"
+    },
+    {
+      "type": "list",
+      "on": "The minimum is",
+      "title": "Why it moves",
+      "items": [
+        {
+          "text": "Tied to the pension contribution ceiling",
+          "on": "pension ceiling",
+          "icon": "check"
+        },
+        {
+          "text": "That ceiling rises in 2027",
+          "on": "that ceiling's rising",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "on": "Here are the",
+      "title": "Standard *Blue Card*",
+      "left": {
+        "label": "2026",
+        "value": "€50,700",
+        "note": "per year"
+      },
+      "right": {
+        "label": "From Jan 2027",
+        "value": "€53,100",
+        "note": "set to rise"
+      }
+    },
+    {
+      "type": "compare",
+      "on": "Shortage jobs and",
+      "title": "Shortage jobs & *recent graduates*",
+      "left": {
+        "label": "2026",
+        "value": "€45,934.20",
+        "note": "per year"
+      },
+      "right": {
+        "label": "2027",
+        "value": "€48,108.60",
+        "note": "set to rise"
+      }
+    },
+    {
+      "type": "steps",
+      "on": "Honestly? Check",
+      "title": "Before you sign",
+      "items": [
+        {
+          "text": "Check your contract salary",
+          "on": "Check your contract"
+        },
+        {
+          "text": "Check the official page: rules can change",
+          "on": "Rules can change"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "on": "Find visa sponsorship",
+      "line": "Find visa sponsorship jobs",
+      "url": "englishjobsgermany.com",
+      "sub": "251 visa-sponsorship jobs on the site"
+    },
+    {
+      "type": "quote",
+      "on": "So, does your",
+      "text": "Does your offer clear €53,100?",
+      "by": "Tell us in the comments",
+      "icon": "chat"
+    }
+  ],
+  "thumbnail": {
+    "words": "BLUE CARD 2027",
+    "accent": "New salary line",
+    "icon": "euro"
+  }
+}
