@@ -12,14 +12,14 @@
     "category_name": "Education",
     "default_language": "en",
     "made_for_kids": false,
-    "short_publish_time": "18:40",
-    "long_publish_time": "15:50",
+    "short_publish_time": "10:00",
+    "long_publish_time": "10:00",
     "synthetic_media_disclosure": false,
     "_synthetic_note": "Set true if the narration voice is a clone of a real person (YouTube's altered/synthetic content rule).",
     "hindi_localization": true,
     "_hindi_note": "Adds a Hindi title + description (metadata.json localizations.hi). Turn on auto-dubbing in YouTube Studio once (Settings > Upload defaults > Advanced).",
     "publish_timezone": "Asia/Kolkata",
-    "_publish_note": "Times are INDIA time (our biggest audience). Shorts 18:40 IST = ~2 h before the 20:30-22:00 IST evening peak, so the video is processed and indexed by then. 18:40 IST = 14:10 Berlin (winter) / 15:10 (summer)."
+    "_publish_note": "Times are INDIA time. Everything publishes 10:00 IST (= 05:30 Berlin winter / 06:30 summer): ~2 h for YouTube to process before Indian late morning, and it's ready when Germany wakes up. Videos are therefore made the EVENING BEFORE (Dispatcher 18:40 Berlin)."
   },
   "instagram": {
     "handle": "globaledvantagein",

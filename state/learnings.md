@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-02 — Owner: every video publishes 10:00 IST (05:30 Berlin). Video chats run the EVENING BEFORE (18:40 Berlin, Sat 16:10 for Sunday) and make TOMORROW's slot; video-check at 22:40 checks tomorrow's.
 - 2026-12-02 — Blue Card 2027: BMI's notice comes out in Dec; until then derive it from the cabinet's pension ceiling (BMAS, €106,200 → €53,100 / €48,108.60) and say "set to". gesetze-im-internet.de and make-it-in-germany.com don't return text here; the German embassy's Blue Card Merkblatt PDF (stockholm.diplo.de) lists the current thresholds. check_package doesn't count diplo.de as official, so pair it with a source on the checker's list.
 - 2026-12-02 — compare scene: values with decimals (€45,934.20) overflow the cards; show whole euros on screen and keep the exact figure in the factsheet.
 - 2026-12-01 — Owner: YouTube publish times are set in INDIA time (config youtube.publish_timezone): Shorts 18:40 IST, ~2 h before the Indian evening peak so the video is indexed in time. Instagram/Facebook stay on Berlin times.

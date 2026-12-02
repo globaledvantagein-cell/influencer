@@ -46,22 +46,18 @@
     }
   },
   "publish": {
-    "short": "18:40 IST",
-    "long": "15:50 IST",
-    "teaser": "18:40 IST",
+    "short": "10:00 IST",
+    "long": "10:00 IST",
+    "teaser": "10:00 IST",
     "instagram_reel": "18:40",
     "instagram_image": "12:20",
     "timezone": "Asia/Kolkata (YouTube); Europe/Berlin (Instagram)"
   },
   "production": {
-    "data_snapshot": "05:10",
-    "dispatch_short": "08:40",
-    "dispatch_long_sun": "07:10",
-    "instagram_safety_net": "21:10",
-    "weekly_review_sun": "19:40",
-    "dispatch_instagram_post": "09:40",
-    "dispatch_instagram_reel": "17:10",
-    "brain_review_sun": "20:40"
+    "video_short": "18:40 Berlin, Sun–Fri, for TOMORROW's slot",
+    "video_long": "16:10 Berlin Saturday, for Sunday's long video + teaser",
+    "video_check": "22:40 Berlin daily, for tomorrow's video",
+    "data": "05:10 Berlin (GitHub Actions)"
   },
   "no_repeat_weeks": 8,
   "max_shorts_per_day": 1,

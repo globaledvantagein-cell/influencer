@@ -52,13 +52,13 @@ backup check of the branch.
 
 | Day | Series | Format | Publish | Made by (start) |
 |---|---|---|---|---|
-| Mon | Jobs of the Week | Short 30–45 s | 18:40 IST | Video chat 08:40 |
-| Tue | Career Tuesday | Short | 18:40 IST | Video chat 08:40 |
-| Wed | Visa & News | Short | 18:40 IST | Video chat 08:40 |
-| Thu | What It Pays | Short | 18:40 IST | Video chat 08:40 |
-| Fri | Study & First Job | Short | 18:40 IST | Video chat 08:40 |
-| Sat | Life & Work in Germany | Short | 18:40 IST | Video chat 08:40 |
-| Sun | This Week on English Jobs Germany | Long 2–4 min + teaser Short | 15:50 IST long, 18:40 IST teaser | Video chat 07:10 |
+| Mon | Jobs of the Week | Short 30–45 s | 10:00 IST | Video chat 18:40 the evening before |
+| Tue | Career Tuesday | Short | 10:00 IST | Video chat 18:40 the evening before |
+| Wed | Visa & News | Short | 10:00 IST | Video chat 18:40 the evening before |
+| Thu | What It Pays | Short | 10:00 IST | Video chat 18:40 the evening before |
+| Fri | Study & First Job | Short | 10:00 IST | Video chat 18:40 the evening before |
+| Sat | Life & Work in Germany | Short | 10:00 IST | Video chat 18:40 the evening before |
+| Sun | This Week on English Jobs Germany | Long 2–4 min + teaser Short | 10:00 IST long + teaser | Video chat Sat 16:10 |
 
 ### Instagram + Facebook Page (every day: 1 image post + 1 Short — the same on both)
 

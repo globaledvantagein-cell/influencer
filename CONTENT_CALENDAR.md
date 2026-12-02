@@ -44,21 +44,22 @@ companies directory, career guide, expat services directory.
 
 | What | Time (Berlin) | Why |
 |---|---|---|
-| Short (Mon–Sat) + Sunday teaser | **18:40 IST** (14:10 Berlin in winter) | Set in India time: ~2 h before the Indian evening peak (20:30–22:00 IST), so YouTube has processed and started showing it by then. Owner's decision 2026-12-01. Evenings are the most consistent window across the 2026 studies |
-| Sunday long video | **15:50 IST** (11:20 Berlin in winter) | 15:50 IST, German Sunday late morning |
+| Every video: Short (Mon–Sat), Sunday long + teaser | **10:00 IST** (05:30 Berlin in winter) | Owner's decision 2026-12-02: ~2 h for YouTube to process and index before Indian late morning, and it's already up when Germany wakes. Made the evening before. | Evenings are the most consistent window across the 2026 studies |
+| (old) Sunday long video | replaced by 10:00 IST above | 15:50 IST, German Sunday late morning |
 | Instagram Reel of the Short | **18:40** | German evening; second wave for the same video |
 | Instagram image post (Mon / Wed / Fri) | **12:20** | lunch in Germany, 16:50 IST |
 
-These are starting points. The weekly review tests one change at a time (for example 16:40 vs 13:40) and keeps
+These are starting points. The weekly review tests one change at a time (for example 10:00 IST vs 18:40 IST) and keeps
 what wins on our own numbers, which beat any industry average.
 
 ## Production clock (scheduled tasks)
 
-| Time | What |
+| Time (Berlin) | What |
 |---|---|
 | 05:10 | `data.yml` refreshes the DB snapshot (GitHub Actions) |
-| 08:40 Mon–Sat | timer → dispatcher → fresh script chat for that day's Short |
-| 08:10 Sun | timer → dispatcher → fresh script chat for the long video + teaser |
+| 18:40 Sun–Fri | timer → dispatcher → fresh video chat for **tomorrow's** Short (public 10:00 IST next morning) |
+| 16:10 Sat | timer → dispatcher → fresh video chat for Sunday's long video + teaser |
+| 22:40 daily | video check: tomorrow's video uploaded? if not, restart the job |
 | 21:10 daily | Instagram safety net: any public Short not yet on Instagram gets posted |
 | 19:40 Sun | weekly review chat |
 

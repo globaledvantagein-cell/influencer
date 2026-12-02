@@ -19,8 +19,10 @@ You receive two kinds of messages and do nothing creative:
 2. **`approve <id>`** or **`change <id>: …`** from the owner.
 
 For each message:
-- Work out today's date and weekday (Berlin) and, for video/post jobs, today's slot from `config/calendar.json`.
-- **Launch day:** if `state/overrides.json` → `days` has today's date, the slot is `launch` instead: put
+- Work out today's date and weekday (Berlin). **Video jobs are for TOMORROW** (they run the evening before and the
+  video goes public at 10:00 IST next morning): use tomorrow's date, weekday and slot from `config/calendar.json` in the
+  prompt, guard and title. Post jobs (Social) are for today.
+- **Launch day:** if `state/overrides.json` → `days` has the video's date (tomorrow for video jobs), the slot is `launch` instead: put
   `OVERRIDE: state/overrides.json <date>` in the job prompt (title `EJG · video-short · <date> launch`).
 - **Guard:** for `video-*`, if `state/videos.json` (fetch `main` first) already has a video for today's slot, reply
   "skipped: already made" and stop.
@@ -29,8 +31,8 @@ For each message:
   the blanks filled in. Never send a job to an existing chat.
 - Reply with one line: job, session id, title. Keep the last 30 lines of that log in `state/sessions.md` (commit
   once a day at most).
-- **`video-check` (13:40 daily, safety net):** if today's video is already `scheduled`/`live` in `state/videos.json`,
-  reply "ok" and stop. Otherwise a chat died (usage limit, crash): if `videos/<id>/` for today is on `main`, start a
+- **`video-check` (22:40 daily, safety net):** if TOMORROW's video is already `scheduled`/`live` in `state/videos.json`,
+  reply "ok" and stop. Otherwise a chat died (usage limit, crash): if `videos/<id>/` for tomorrow is on `main`, start a
   fresh session with the video prompt plus "package exists: do Job: video from step 4 for <id>"; if not, start the
   normal video job again. Never two sessions for the same id at once (check the log; a session that ended without
   a result counts as dead).
@@ -86,7 +88,8 @@ Do:
    run `produce.yml` (full render in Actions).
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
    -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it (if `gh` fails: push a new `requests/<id>-yt-upload.json`, see `requests/README.md`). **No approval step**
-   (`approval_required` is false): it is scheduled to go public at the slot time (**18:40 IST** = 14:10 Berlin in winter; Sunday long video 15:50 IST).
+   (`approval_required` is false): it is scheduled to go public at the slot time: **10:00 IST next morning** (05:30 Berlin in winter), Shorts and the
+   Sunday long video alike.
    Don't set `publish_at` yourself unless it's a special case — `publish.py` uses the India-time slot.
 7. `state/videos.json` now has it as `scheduled` (the workflow commits it). The social-short job at 17:10 marks it
    live and posts the question comment.
@@ -94,7 +97,7 @@ Do:
 
 ## Job: publish (only if the owner asks to publish something by hand)
 
-`publish.yml` with `action=yt-make-public` (or, before 18:40 IST, schedule it for 18:40 IST — `youtube/publish.py`
+`publish.yml` with `action=yt-make-public` (or, before 10:00 IST, schedule it for 10:00 IST — `youtube/publish.py`
 handles `publish_at`), then `action=yt-after-live` once public. Update `state/videos.json` (`live`). The social
 cross-post happens in the `social-short` job at 17:10; if it's already past 17:10, do the social-short steps now.
 
