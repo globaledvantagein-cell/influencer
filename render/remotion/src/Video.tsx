@@ -11,7 +11,7 @@ import type { SceneBase, VideoProps } from "./types";
 const transitionInto = (next: SceneBase, i: number): TransitionName => {
   if (next.type === "jobs") return "flap"; // the departure board drops in the jobs
   if (next.type === "stat" || next.type === "cta") return "zoom"; // big reveal
-  if (next.type === "list" || next.type === "steps" || next.type === "bars") return "push";
+  if (next.type === "list" || next.type === "steps" || next.type === "bars" || next.type === "salary") return "push";
   return i % 2 ? "lift" : "push";
 };
 

@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "render" / "pipeline"))
 import remotion_props  # noqa: E402
 import plan  # noqa: E402
 
-TEXT_KEYS = ("headline", "kicker", "flap", "sub", "value", "label", "title", "text", "by", "line", "url", "caption")
+TEXT_KEYS = ("headline", "kicker", "flap", "sub", "value", "label", "title", "text", "by", "line", "url", "caption", "note")
 
 
 def texts_of(scene):
@@ -33,6 +33,8 @@ def texts_of(scene):
         out += [j.get("role", ""), j.get("company", ""), j.get("city", ""), j.get("salary", "")] + j.get("tags", [])
     for b in scene.get("bars", []):
         out += [b.get("label", ""), f"{b.get('display', b.get('value'))}{scene.get('unit', '')}"]
+    if isinstance(scene.get("marker"), dict):
+        out.append(str(scene["marker"].get("label", "")))
     for side in ("left", "right"):
         if isinstance(scene.get(side), dict):
             out += [str(v) for v in scene[side].values()]

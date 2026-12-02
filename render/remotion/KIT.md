@@ -70,7 +70,7 @@ split-flap navy tiles, white background with peach / lavender / mint / sky glows
 | `Watermark` | Brand.tsx | Small logo + site, always on (top centre on Shorts, top right on 16:9) | `site`, `format` |
 | `LogoReveal` | Brand.tsx | Big logo springs in with a light sweep over its shape, then breathes | `start`, `size` |
 | `JobPoster` | JobPoster.tsx | A whole job on one slide/scene: monogram, company, big title, info grid (salary, location, work mode, level), badges (visa, relocation, entry level, no German) | `job`, `start`, `width` |
-| `SalaryRange` | SalaryRange.tsx | Range bar grows in, from/up-to counters, optional marker line (e.g. Blue Card threshold) drops in with its label | `min`, `max`, `marker`, `width` |
+| `SalaryRange` | SalaryRange.tsx | Range bar grows in, from/up-to counters, optional marker line (e.g. Blue Card threshold) drops in with its label | `min`, `max`, `marker`, `markerColor`, `labels`, `width` |
 | `MythFact` | MythFact.tsx | MYTH card gets struck through, FACT card flips up under it | `myth`, `fact`, `start`, `flipAt` |
 | `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed | `pages`, `bottom`, `size` |
 
@@ -82,7 +82,7 @@ pin chat plane search sparkles star trend users cross question shield language a
 | Name | Look | Chosen automatically when the next scene is |
 |---|---|---|
 | `lift` | old scene sinks back + blurs, new one rises from slightly larger and sharpens | hook, quote, image (alternating with push) |
-| `push` | new scene pushes up from below, old one slides up and fades | list, steps, bars |
+| `push` | new scene pushes up from below, old one slides up and fades | list, steps, bars, salary |
 | `zoom` | old scene zooms through the viewer, new one settles in | stat, cta (big reveals) |
 | `flap` | navy blinds close and reopen, like the departure board | jobs |
 
@@ -99,6 +99,7 @@ Every transition is 14 frames, centred on the scene's spoken word. CSS only (no 
 | `jobs` | Chip · up to 4 JobCards (2 columns on 16:9); the job being spoken gets the blue ring | `title`, `jobs: [{role, company, city, salary, tags, on}]` |
 | `compare` | Kinetic · two Cards (✕ light / ✓ dark) · Counter values · VS badge | `title`, `left: {label, value, note}`, `right: {...}` |
 | `bars` | Kinetic · Card with Bars | `title`, `unit`, `bars: [{label, value, display, highlight, on}]` |
+| `salary` | Chip · Kinetic · Card with **SalaryRange** · Line (What It Pays) | `kicker`, `title`, `min`, `max`, `axisMin`, `axisMax` (pick round steps: (max−min)/4 whole thousands), `unit`, `labels: [lo, hi]`, `marker: {value, label, color: ink/red/blue/green}` (red = threshold, ink = median), `note` |
 | `image` | rounded frame with Ken Burns · Line caption/credit | `src` (in public/), `caption`, `credit` |
 | `quote` | IconBadge (yellow) · Kinetic · Chip with typing dots | `text`, `by`, `icon` |
 | `cta` | LogoReveal · Kinetic · SearchBar typing the URL · Cursor click · Line | `line`, `url`, `sub` |

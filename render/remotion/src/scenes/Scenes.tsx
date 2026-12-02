@@ -16,6 +16,7 @@ import {
   Line,
   LogoReveal,
   RADIUS,
+  SalaryRange,
   Rays,
   SHADOW,
   SearchBar,
@@ -273,6 +274,38 @@ export const BarsScene: React.FC<Props> = ({ s, format }) => {
   );
 };
 
+/* ---------------------------------------------------------------- salary (What It Pays) */
+type Marker = { value: number; label: string; color?: "ink" | "red" | "blue" | "green" };
+export const SalaryScene: React.FC<Props> = ({ s, format }) => {
+  const k = kOf(format);
+  const e = s.enter;
+  const W = format === "short" ? 920 : 1300;
+  const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
+  const m = s.marker as Marker | undefined;
+  const labels = arr<string>(s.labels);
+  return (
+    <Stage format={format} gap={44}>
+      {str(s.kicker) && <Chip label={str(s.kicker)} variant="dark" size={40 * k} icon="euro" start={e} />}
+      {str(s.title) && <Kinetic text={str(s.title)} start={e + 4} size={96 * k} maxWidth={W} />}
+      <Card start={e + 8} padding={44 * k} width={W} hasSweep={false}>
+        <SalaryRange
+          min={num(s.min)}
+          max={num(s.max)}
+          axisMin={s.axisMin === undefined ? undefined : num(s.axisMin)}
+          axisMax={s.axisMax === undefined ? undefined : num(s.axisMax)}
+          start={e + 12}
+          width={W - 88 * k}
+          unit={str(s.unit)}
+          labels={labels.length === 2 ? [labels[0], labels[1]] : undefined}
+          marker={m ? { value: num(m.value), label: m.label } : undefined}
+          markerColor={m?.color ? COLORS[m.color] : undefined}
+        />
+      </Card>
+      {str(s.note) && <Line text={str(s.note)} start={e + 30} size={40 * k} color={COLORS.inkSoft} maxWidth={W} />}
+    </Stage>
+  );
+};
+
 /* ---------------------------------------------------------------- image */
 export const ImageScene: React.FC<Props> = ({ s, format }) => {
   const frame = useCurrentFrame();
@@ -352,6 +385,7 @@ export const SCENES: Record<SceneBase["type"], React.FC<Props>> = {
   jobs: Jobs,
   compare: Compare,
   bars: BarsScene,
+  salary: SalaryScene,
   image: ImageScene,
   quote: Quote,
   cta: Cta,

@@ -25,7 +25,7 @@ HYPE = ("insane", "crazy", "game-changer", "game changer", "secret", "hack", "yo
 SECTIONS = {"short": ["HOOK", "PROBLEM", "ANSWER", "CTA", "LOOP"],
             "long": ["HOOK", "THIS WEEK", "HOW TO USE IT", "CTA", "LOOP"]}
 OPTIONAL = {"long": ["NEW ON THE SITE"]}
-SCENE_TYPES = {"hook", "stat", "list", "steps", "jobs", "compare", "bars", "image", "quote", "cta"}
+SCENE_TYPES = {"hook", "stat", "list", "steps", "jobs", "compare", "bars", "salary", "image", "quote", "cta"}
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I)
 PHONE = re.compile(r"(?:\+|00)\d[\d \-/()]{7,}\d")
 NUM = re.compile(r"\d[\d,.]*")

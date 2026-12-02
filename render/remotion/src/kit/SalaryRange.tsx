@@ -17,7 +17,11 @@ export const SalaryRange: React.FC<{
   start?: number;
   width?: number;
   unit?: string; // shown after the numbers, e.g. " / year"
-}> = ({ min, max, axisMin, axisMax, marker, start = 0, width = 900, unit = "" }) => {
+  labels?: [string, string]; // words above min / max (default FROM / UP TO)
+  markerColor?: string; // default red (a threshold); use ink for a median
+}> = ({ min, max, axisMin, axisMax, marker, start = 0, width = 900, unit = "", labels = ["FROM", "UP TO"], markerColor }) => {
+  const mc = markerColor ?? COLORS.red;
+  const mBg = markerColor ? "rgba(20,20,20,0.08)" : COLORS.redSoft;
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const lo = axisMin ?? Math.floor((Math.min(min, marker?.value ?? min) * 0.8) / 5000) * 5000;
@@ -32,11 +36,11 @@ export const SalaryRange: React.FC<{
     <div style={{ width, position: "relative", paddingTop: 130, paddingBottom: 64 }}>
       {/* min / max labels above the bar */}
       <div style={{ position: "absolute", left: pos(min), top: 0, translate: "-50% 0", textAlign: "center" }}>
-        <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 26, color: COLORS.inkSoft }}>FROM</div>
+        <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 26, color: COLORS.inkSoft }}>{labels[0]}</div>
         <Counter value={`€${min.toLocaleString("en-US")}`} start={start + 4} size={64} />
       </div>
       <div style={{ position: "absolute", left: pos(max), top: 0, translate: "-50% 0", textAlign: "center" }}>
-        <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 26, color: COLORS.inkSoft }}>UP TO</div>
+        <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 26, color: COLORS.inkSoft }}>{labels[1]}</div>
         <Counter value={`€${max.toLocaleString("en-US")}`} start={start + 8} size={64} color={COLORS.blue} />
       </div>
       {/* track */}
@@ -54,7 +58,7 @@ export const SalaryRange: React.FC<{
           }}
         />
         {marker && (
-          <div style={{ position: "absolute", left: pos(marker.value), top: -26, bottom: -26, width: 6, marginLeft: -3, borderRadius: 3, background: COLORS.red, opacity: markerDrop, scale: `1 ${markerDrop}`, transformOrigin: "50% 0%" }} />
+          <div style={{ position: "absolute", left: pos(marker.value), top: -26, bottom: -26, width: 6, marginLeft: -3, borderRadius: 3, background: mc, opacity: markerDrop, scale: `1 ${markerDrop}`, transformOrigin: "50% 0%" }} />
         )}
       </div>
       {/* axis */}
@@ -77,8 +81,8 @@ export const SalaryRange: React.FC<{
             gap: 10,
             padding: "10px 18px",
             borderRadius: 999,
-            background: COLORS.redSoft,
-            color: COLORS.red,
+            background: mBg,
+            color: mc,
             fontFamily: FONT.body,
             fontWeight: 700,
             fontSize: 26,

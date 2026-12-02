@@ -3,7 +3,7 @@
 export type Word = { t: string; s: number; e: number }; // spoken token, start/end frame
 
 export type SceneBase = {
-  type: "hook" | "stat" | "list" | "steps" | "jobs" | "compare" | "bars" | "image" | "quote" | "cta";
+  type: "hook" | "stat" | "list" | "steps" | "jobs" | "compare" | "bars" | "salary" | "image" | "quote" | "cta";
   from: number; // absolute frame where the scene starts entering
   dur: number; // frames in its TransitionSeries.Sequence (includes the transition overlap)
   items: number[]; // frames (relative to scene start) when each item should appear
