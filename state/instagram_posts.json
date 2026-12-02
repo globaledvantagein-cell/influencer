@@ -118,6 +118,29 @@
    "publication_id": "a9af3665-fdf1-486c-9e3d-d1be3d9e508d",
    "slides": 4,
    "note": "vidIQ pacing: spaced after the eg002 Facebook video"
+  },
+  {
+   "id": "eg003-news-blue-card-2027",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg003-news-blue-card-2027",
+   "platform_post_id": "18149223526581032",
+   "url": "https://www.instagram.com/reel/Dgc9LeTB0QF/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-02T16:13:16+00:00"
+  },
+  {
+   "id": "eg003-news-blue-card-2027",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg003-news-blue-card-2027",
+   "platform_post_id": "1508709744512738",
+   "url": "https://www.facebook.com/1508709744512738",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-02T16:13:21+00:00"
   }
  ]
 }
