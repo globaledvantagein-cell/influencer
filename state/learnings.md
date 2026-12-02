@@ -1,5 +1,7 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-02 — Blue Card 2027: BMI's notice comes out in Dec; until then derive it from the cabinet's pension ceiling (BMAS, €106,200 → €53,100 / €48,108.60) and say "set to". gesetze-im-internet.de and make-it-in-germany.com don't return text here; the German embassy's Blue Card Merkblatt PDF (stockholm.diplo.de) lists the current thresholds. check_package doesn't count diplo.de as official, so pair it with a source on the checker's list.
+- 2026-12-02 — compare scene: values with decimals (€45,934.20) overflow the cards; show whole euros on screen and keep the exact figure in the factsheet.
 - 2026-12-01 — Owner: YouTube publish times are set in INDIA time (config youtube.publish_timezone): Shorts 18:40 IST, ~2 h before the Indian evening peak so the video is indexed in time. Instagram/Facebook stay on Berlin times.
 - 2026-12-01 social: make-it-in-germany.com blocks bots (Radware page); for career facts use the Arbeitsagentur ZAV ISS pages + deutschland.de. Upload slides from the handoff commit SHA URL, not the branch URL: raw.githubusercontent caches the old slide for minutes.
 - 2026-12-01 — Thumbnail headline must be ≥12px at 168w: keep `thumbnail.words` to ~16 chars with short words (e.g. "MOVING? GET HELP"); "MOVING TO GERMANY?" fails (GERMANY? sets the width).
