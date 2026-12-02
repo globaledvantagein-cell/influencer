@@ -17,7 +17,7 @@ on:
         description: "what to do"
         required: true
         type: choice
-        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, ig-reel]
+        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, ig-reel, fb-video, meta-check]
 
 permissions:
   contents: write
@@ -49,12 +49,12 @@ jobs:
           else
             id="${{ inputs.id }}"; action="${{ inputs.action }}"
           fi
-          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|ig-reel) ;; *) echo "bad action"; exit 1 ;; esac
+          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|ig-reel|fb-video|meta-check) ;; *) echo "bad action"; exit 1 ;; esac
           [[ "$id" =~ ^eg[0-9]{3}-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
           echo "ID=$id" >> "$GITHUB_ENV"; echo "ACTION=$action" >> "$GITHUB_ENV"
 
       - name: Fetch hand-off files
-        if: env.ACTION == 'yt-upload' || env.ACTION == 'ig-reel'
+        if: env.ACTION == 'yt-upload' || env.ACTION == 'ig-reel' || env.ACTION == 'fb-video'
         run: |
           id="$ID"; base="${id%-teaser}"
           git fetch -q --depth=1 origin "handoff/$base"
@@ -69,6 +69,8 @@ jobs:
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
         run: |
           case "$ACTION" in
             yt-upload)      python youtube/publish.py upload "$ID" --dir "$DIR" ;;
@@ -77,6 +79,8 @@ jobs:
             yt-update-meta) python youtube/publish.py update-meta "$ID" ;;
             yt-reschedule)  python youtube/publish.py reschedule "$ID" ;;
             ig-reel)        python instagram/publish.py reel "$ID" --dir "$DIR" ;;
+            fb-video)       python facebook/publish.py video "$ID" --dir "$DIR" ;;
+            meta-check)     python facebook/publish.py check ;;
           esac
 
       - name: Save records

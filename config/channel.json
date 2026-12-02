@@ -28,7 +28,8 @@
     "_note": "Main route: vidIQ connector (vidiq_instagram_publish_reel / vidiq_social_post_*). Graph API (instagram/publish.py) is only a fallback.",
     "display_name": "English Jobs",
     "route": "vidiq",
-    "vidiq_platform_account_id": "29331937216433987"
+    "vidiq_platform_account_id": "29331937216433987",
+    "ig_user_id": "17841455217980866"
   },
   "formats": {
     "short": {
@@ -76,7 +77,10 @@
     "vidiq_platform_account_id": "1397216923483239",
     "post_images": true,
     "post_shorts": true,
-    "_note": "Same content as Instagram: the day's image post + the day's Short as a video post. Never the long video's full cut (link to it instead)."
+    "_note": "Same content as Instagram: the day's image post + the day's Short as a video post. Never the long video's full cut (link to it instead).",
+    "page_id": "1397216923483239",
+    "graph_version": "v23.0",
+    "_graph_note": "Backup route: Meta Graph API with app eg-pipeline (secrets FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, IG_ACCESS_TOKEN; never-expiring Page token). Check: push requests/eg000-meta-check.json."
   },
   "_approval_note": "2026-11-29: owner switched approval OFF — videos and posts publish automatically on schedule."
 }
