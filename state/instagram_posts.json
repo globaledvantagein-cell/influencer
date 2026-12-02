@@ -95,6 +95,27 @@
    "vidiq_post_id": "52868ad9-c2f4-4218-be14-b0e45d78943f",
    "posted_at": "2026-12-02T08:42:53+00:00",
    "via": "late: 1 Dec social-short/safety-net runs missed (session restart)"
+  },
+  {
+   "id": "ig20261202-news",
+   "type": "carousel",
+   "platform": "instagram",
+   "status": "publishing",
+   "vidiq_post_id": "8c988734-d281-44d5-a322-43dc388211c9",
+   "publication_id": "d3a8f86d-7386-44f0-8959-17dc38fb22d9",
+   "slides": 4,
+   "posted_at": "2026-12-02T08:45:03+00:00"
+  },
+  {
+   "id": "ig20261202-news",
+   "type": "carousel",
+   "platform": "facebook",
+   "status": "scheduled",
+   "scheduled_for": "2026-12-02T09:43:00Z",
+   "vidiq_post_id": "8c988734-d281-44d5-a322-43dc388211c9",
+   "publication_id": "a9af3665-fdf1-486c-9e3d-d1be3d9e508d",
+   "slides": 4,
+   "note": "vidIQ pacing: spaced after the eg002 Facebook video"
   }
  ]
 }
