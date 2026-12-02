@@ -100,11 +100,13 @@
    "id": "ig20261202-news",
    "type": "carousel",
    "platform": "instagram",
-   "status": "publishing",
+   "status": "published",
    "vidiq_post_id": "8c988734-d281-44d5-a322-43dc388211c9",
    "publication_id": "d3a8f86d-7386-44f0-8959-17dc38fb22d9",
    "slides": 4,
-   "posted_at": "2026-12-02T08:45:03+00:00"
+   "posted_at": "2026-12-02T08:45:03+00:00",
+   "url": "https://www.instagram.com/p/DgcJ7WGoTrP/",
+   "platform_post_id": "18141342910647861"
   },
   {
    "id": "ig20261202-news",
