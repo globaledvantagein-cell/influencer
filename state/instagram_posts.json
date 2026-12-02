@@ -70,6 +70,31 @@
    "vidiq_post_id": "0f5a66d4-e502-425d-9fb8-28f1ef869aa9",
    "slides": 3,
    "posted_at": "2026-12-01T11:25:25+00:00"
+  },
+  {
+   "id": "eg002-launch-for-businesses",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg002-launch-for-businesses",
+   "youtube_id": "uQ-6tTn7d_0",
+   "status": "published",
+   "url": "https://www.instagram.com/reel/DgcJobiJ1sd/",
+   "media_id": "18148455424608106",
+   "ai_label": true,
+   "posted_at": "2026-12-02T08:42:53+00:00",
+   "via": "late: 1 Dec social-short/safety-net runs missed (session restart)"
+  },
+  {
+   "id": "eg002-launch-for-businesses",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg002-launch-for-businesses",
+   "youtube_id": "uQ-6tTn7d_0",
+   "status": "published",
+   "url": "https://www.facebook.com/reel/2560622507681037",
+   "vidiq_post_id": "52868ad9-c2f4-4218-be14-b0e45d78943f",
+   "posted_at": "2026-12-02T08:42:53+00:00",
+   "via": "late: 1 Dec social-short/safety-net runs missed (session restart)"
   }
  ]
 }
