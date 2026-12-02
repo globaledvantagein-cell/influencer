@@ -152,14 +152,24 @@ def main():
     import client
     api = client.yt()
     notes = []
+    def safe(name, fn, empty):
+        try:
+            return fn()
+        except Exception as e:  # one failing part must not sink the report
+            notes.append(f"{name} failed: {type(e).__name__}: {str(e)[:200]}")
+            return empty
+
     res = {"generated_at": NOW.isoformat(timespec="seconds"), "window_days": CFG["days"], "notes": notes,
-           "own": {"youtube": own_youtube(api, notes), "instagram": own_instagram(notes)},
-           "winners": {"youtube": winners_youtube(api), "instagram": winners_instagram(notes)}}
+           "own": {"youtube": safe("own.youtube", lambda: own_youtube(api, notes), {}),
+                   "instagram": safe("own.instagram", lambda: own_instagram(notes), [])},
+           "winners": {"youtube": safe("winners.youtube", lambda: winners_youtube(api), {}),
+                       "instagram": safe("winners.instagram", lambda: winners_instagram(notes), {})}}
+    (ROOT / "state/research").mkdir(parents=True, exist_ok=True)
     out = ROOT / "state/research" / f"{NOW.date().isoformat()}.json"
     out.write_text(json.dumps(res, indent=1, ensure_ascii=False))
     (ROOT / "state/research/latest.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     print(json.dumps({"own_youtube": len(res["own"]["youtube"]), "own_instagram": len(res["own"]["instagram"]),
-                      "yt_winners": len(res["winners"]["youtube"]["top_by_views_per_day"]), "notes": notes}))
+                      "yt_winners": len(res["winners"]["youtube"].get("top_by_views_per_day", [])), "notes": notes}))
 
 
 if __name__ == "__main__":
