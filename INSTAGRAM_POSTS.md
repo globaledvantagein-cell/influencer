@@ -22,7 +22,14 @@ Facebook gets **exactly the same content** as Instagram: the day's image post an
   #studyingermany #bluecard. No banned or unrelated tags.
 - Put the tracked bio link in the profile, because links in captions aren't clickable.
 
-## How we post (vidIQ connector — connected 2026-11-29)
+## How we post
+
+**Main route (from 2026-12-02): Meta Graph API in GitHub Actions** — `publish.yml` actions `social-post` (image
+posts/carousels → Instagram + Facebook) and `social-short` (the Short → Instagram Reel + Facebook video), code in
+`social/graph_publish.py`, secrets `IG_USER_ID`, `IG_ACCESS_TOKEN`, `FB_PAGE_ID`, `FB_PAGE_TOKEN` (never-expiring Page
+token from app `eg-pipeline`). No chat tool and no permission prompt, exactly like YouTube uploads.
+
+### Backup route: vidIQ connector (connected 2026-11-29) — only if the main route fails
 
 Account: **@globaledvantagein** ("English Jobs"), vidIQ `platformAccountId` **29331937216433987**
 (also in `config/channel.json` → `instagram`). Check it first with `vidiq_social_account_list`

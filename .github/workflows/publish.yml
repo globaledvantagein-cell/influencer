@@ -7,7 +7,7 @@ name: publish
 on:
   push:
     branches: [main]
-    paths: ["requests/eg*.json"]
+    paths: ["requests/eg*.json", "requests/ig*.json"]
   workflow_dispatch:
     inputs:
       id:
@@ -17,7 +17,7 @@ on:
         description: "what to do"
         required: true
         type: choice
-        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, ig-reel, fb-video, meta-check]
+        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, social-post, social-short, ig-reel, fb-video, meta-check]
 
 permissions:
   contents: write
@@ -43,18 +43,18 @@ jobs:
       - name: Read the request (manual run or pushed requests/*.json)
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
-            f=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'requests/eg*.json' | head -1)
+            f=$(git diff --name-only --diff-filter=A HEAD~1 HEAD -- 'requests/eg*.json' 'requests/ig*.json' | head -1)
             [ -n "$f" ] || { echo "no new request file"; exit 1; }
             id=$(jq -r .id "$f"); action=$(jq -r .action "$f")
           else
             id="${{ inputs.id }}"; action="${{ inputs.action }}"
           fi
-          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|ig-reel|fb-video|meta-check) ;; *) echo "bad action"; exit 1 ;; esac
-          [[ "$id" =~ ^eg[0-9]{3}-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
+          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|social-post|social-short|ig-reel|fb-video|meta-check) ;; *) echo "bad action"; exit 1 ;; esac
+          [[ "$id" =~ ^(eg[0-9]{3}|ig[0-9]{8})-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
           echo "ID=$id" >> "$GITHUB_ENV"; echo "ACTION=$action" >> "$GITHUB_ENV"
 
       - name: Fetch hand-off files
-        if: env.ACTION == 'yt-upload' || env.ACTION == 'ig-reel' || env.ACTION == 'fb-video'
+        if: env.ACTION == 'yt-upload' || env.ACTION == 'ig-reel' || env.ACTION == 'fb-video' || env.ACTION == 'social-post' || env.ACTION == 'social-short'
         run: |
           id="$ID"; base="${id%-teaser}"
           git fetch -q --depth=1 origin "handoff/$base"
@@ -81,6 +81,8 @@ jobs:
             ig-reel)        python instagram/publish.py reel "$ID" --dir "$DIR" ;;
             fb-video)       python facebook/publish.py video "$ID" --dir "$DIR" ;;
             meta-check)     python facebook/publish.py check ;;
+            social-post)    python social/graph_publish.py post "$ID" --dir "$DIR" ;;
+            social-short)   python social/graph_publish.py short "$ID" --dir "$DIR" ;;
           esac
 
       - name: Save records

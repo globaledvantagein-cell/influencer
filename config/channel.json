@@ -25,9 +25,9 @@
     "handle": "globaledvantagein",
     "post_reels": true,
     "graph_version": "v23.0",
-    "_note": "Main route: vidIQ connector (vidiq_instagram_publish_reel / vidiq_social_post_*). Graph API (instagram/publish.py) is only a fallback.",
+    "_note": "Main route: Meta Graph API via publish.yml (social-post / social-short). vidIQ is the backup.",
     "display_name": "English Jobs",
-    "route": "vidiq",
+    "route": "graph",
     "vidiq_platform_account_id": "29331937216433987",
     "ig_user_id": "17841455217980866"
   },
@@ -73,7 +73,7 @@
   },
   "facebook": {
     "page_name": "English Jobs Germany",
-    "route": "vidiq",
+    "route": "graph",
     "vidiq_platform_account_id": "1397216923483239",
     "post_images": true,
     "post_shorts": true,

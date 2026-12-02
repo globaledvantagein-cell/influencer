@@ -109,9 +109,17 @@ changed), then continue from "Job: video" step 5.
 
 ## EJG · Social (permanent chat) — runs the next three jobs
 
-Scheduled tasks send `DISPATCH ig-post` (09:40), `DISPATCH social-short` (17:10) and `DISPATCH social-safety-net`
-(21:10) straight into this chat. **Never ask the owner before posting**: publish as soon as the checks pass. Always `git pull` first —
-the repo is the memory, not the chat. Guard: never post the same thing twice (`state/instagram_posts.json`).
+Scheduled tasks send `DISPATCH ig-post` (11:40), `DISPATCH social-short` (17:10) and `DISPATCH social-safety-net`
+(21:10) straight into this chat. **Never ask the owner before posting.** Always `git pull` first — the repo is the
+memory, not the chat. Guard: never post the same thing twice (`state/instagram_posts.json`; the code also skips).
+
+**How to post (main route = Meta Graph API in GitHub Actions, like YouTube — no chat tool, no prompt):**
+start `publish.yml` with `gh workflow run publish.yml -f id=<id> -f action=<action>`, or if `gh` fails push a new
+`requests/<id>-<action>-<n>.json` = `{"id": "<id>", "action": "<action>"}`. Actions:
+- `social-post` + post id (`ig<date>-<type>`): the slides from `handoff/<id>` → Instagram (single/carousel) + Facebook.
+- `social-short` + video id: the Short from `handoff/<id>` → Instagram Reel + Facebook video.
+The workflow logs each post (with links) in `state/instagram_posts.json`. Read the log after the run to report.
+**Backup only** (the workflow failed for Meta reasons): post the same thing with vidIQ (`INSTAGRAM_POSTS.md`).
 
 ## Job: ig-post (daily image post — Instagram + Facebook)
 
@@ -120,24 +128,21 @@ Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Ins
 **Launch day first:** if `state/overrides.json` has today's date, today's image post is about that launch instead
 (its `image_post` type, facts and `do_not` list), whatever the calendar says.
 Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
-`post.yml` → check `contact.jpg` → upload the slides to vidIQ by their raw URLs → **one** draft with an INSTAGRAM and
-a FACEBOOK_PAGES destination with `publishAt` = today 12:20 Berlin (or now if it's later) → publish the draft.
-**No approval step** (`approval_required` is false); the checks are the gate. Final reply: what went out + links.
-Instagram never gets its own videos.
+`post.yml` → check `contact.jpg` → `publish.yml` `social-post <id>` (it goes out right away, ~12:20).
+**No approval step**; the checks are the gate. Final reply: what went out + links. Instagram never gets its own videos.
 
 ## Job: social-short (17:10 — the day's Short on Instagram + Facebook)
 
 First, if today's Short is `scheduled` in `state/videos.json` and YouTube shows it public, run `publish.yml`
-with `action=yt-after-live` (marks it live, posts the question comment). Then,
-if today's Short is `live`/public in `state/videos.json` and not yet in `state/instagram_posts.json`:
-Instagram Reel via `vidiq_instagram_publish_reel` (YouTube link, caption from `metadata.json`, `isAiGenerated: true`)
-and a Facebook video post via vidIQ (`INSTAGRAM_POSTS.md` → Facebook), both for 18:40. Log both. Otherwise reply
-"nothing to post" and stop. The Sunday long video is never cross-posted; its teaser is.
+with `action=yt-after-live` (marks it live, posts the question comment). Then, if today's Short is `live` and not
+yet in `state/instagram_posts.json` for both platforms: `publish.yml` `social-short <video-id>`. Otherwise reply
+"nothing to post" and stop. The Sunday long video is never cross-posted; its teaser (`<id>-teaser`) is.
 
 ## Job: social-safety-net (21:10)
 
 Any Short that is public on YouTube but missing on Instagram or Facebook (compare `state/videos.json` with
-`state/instagram_posts.json`): post it now with the social-short steps. Never post anything twice.
+`state/instagram_posts.json`), and any rendered post (`handoff/ig…`) not posted: run `social-short` / `social-post`
+for it now. The code skips whatever is already posted.
 
 ## Job: weekly review (Sunday 19:40 — the analyst)
 
