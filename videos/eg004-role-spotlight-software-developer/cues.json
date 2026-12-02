@@ -1,0 +1,98 @@
+{
+ "id": "eg004-role-spotlight-software-developer",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "What does a",
+   "kicker": "What It Pays",
+   "headline": "Software developer pay in *Germany*",
+   "flap": "SALARY",
+   "icon": "euro"
+  },
+  {
+   "type": "quote",
+   "on": "Every salary site",
+   "text": "Every salary site shows a different number",
+   "by": "So we checked the official data",
+   "icon": "search"
+  },
+  {
+   "type": "stat",
+   "on": "the middle salary",
+   "value": "€6,301",
+   "label": "middle salary a month",
+   "sub": "Gross, full time · Federal Employment Agency",
+   "icon": "euro"
+  },
+  {
+   "type": "salary",
+   "on": "Half earn between",
+   "kicker": "Software developers",
+   "title": "Half earn *between*",
+   "min": 5034,
+   "max": 7723,
+   "axisMin": 2000,
+   "axisMax": 10000,
+   "unit": " / month",
+   "labels": [
+    "FROM",
+    "TO"
+   ],
+   "marker": {
+    "value": 6301,
+    "label": "Middle",
+    "color": "ink"
+   },
+   "note": "Gross per month, full time, degree-level roles"
+  },
+  {
+   "type": "bars",
+   "on": "City matters too",
+   "title": "Middle salary by *city*",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Munich",
+     "value": 7284,
+     "display": "€7,284",
+     "highlight": true,
+     "on": "Munich pays"
+    },
+    {
+     "label": "Berlin",
+     "value": 6913,
+     "display": "€6,913",
+     "on": "Berlin, about"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "That whole range",
+   "value": "€45,934",
+   "label": "Blue Card line for IT, per year",
+   "sub": "Set to rise in January · check the official page",
+   "icon": "shield"
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking tech",
+   "line": "Find English-speaking tech jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "4,904 technical jobs on the site"
+  },
+  {
+   "type": "quote",
+   "on": "So, which city",
+   "text": "Which city would you pick?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "DEV SALARY",
+  "accent": "Official data",
+  "icon": "euro"
+ }
+}
