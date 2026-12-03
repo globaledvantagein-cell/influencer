@@ -176,6 +176,20 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-03T16:13:40+00:00"
+  },
+  {
+   "id": "eg004-role-spotlight-software-developer",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg004-role-spotlight-software-developer",
+   "youtube_id": "LYTJn4k7Oqs",
+   "status": "published",
+   "url": "https://www.instagram.com/reel/DgfiMIyBnl0/",
+   "platform_post_id": "17872771980661186",
+   "ai_label": true,
+   "route": "vidiq-backup",
+   "posted_at": "2026-12-03T16:15:12+00:00",
+   "note": "Graph API rupload returned 400; vidIQ backup"
   }
  ]
 }
