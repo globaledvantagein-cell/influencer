@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-03 — builder.py doesn't clear build/<id>/stills between runs: contact.jpg then mixes old and new frames. Delete build/<id> (keep voice.wav + words.json) before a re-render. `compare` marks the left card ✕: don't use it for two options that are both allowed (use a `list` with ticks). Student work rules: DAAD side-jobs page + berlin.de/einwanderung study page both fetch fine (official).
 - 2026-12-03 social: Graph API Reel upload (rupload.facebook.com) returned 400 for eg004 while the Facebook video worked; vidIQ backup posted the Reel. Graph errors log no body yet: worth logging r.text in social/graph_publish.py ig_reel.
 - 2026-12-02 — New scene type `salary` (SalaryRange, median marker) for What It Pays. Commit kit + check_package changes BEFORE (or with) the video package: voice.yml runs check_package from the pushed commit and fails on an unknown scene type. Entgeltatlas data: GET rest.arbeitsagentur.de/infosysbub/entgeltatlas/pc/v1/entgelte/<KldB 5-digit> with header X-API-Key: infosysbub-ega (official medians, quartiles, by state/city).
 - 2026-12-02 — Instagram + Facebook now post through the Meta Graph API in GitHub Actions (publish.yml social-post / social-short), like YouTube: no chat tool, no permission prompt. vidIQ is the backup.
