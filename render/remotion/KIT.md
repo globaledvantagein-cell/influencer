@@ -119,7 +119,7 @@ Render: `python render/pipeline/render_post.py posts/<post-id> --out <dir>` (one
 | `job` | JobPoster | `label`, `job: {role, company, city, salary, workplace, level, category, hasVisa, hasRelocation, isEntry}` |
 | `checklist` | Kinetic · numbered Cards | `title`, `steps: [{text, sub}]` (≤ 5) |
 | `stat` | IconBadge · Rays · Counter · Kinetic | `value`, `label`, `sub`, `icon` |
-| `salary` | Kinetic · SalaryRange in a Card · chips | `kicker`, `role`, `min`, `max`, `marker: {value, label}`, `note`, `openJobs` |
+| `salary` | Kinetic · SalaryRange in a Card · chips | `kicker`, `role`, `min`, `max`, `marker: {value, label}`, `labels: [left, right]` (default FROM / UP TO), `unit` (e.g. " / month"), `axisMin`, `axisMax`, `marker.color` (ink = median, default red = threshold), `note`, `openJobs` |
 | `mythfact` | Kinetic · MythFact | `title`, `myth`, `fact` |
 | `news` | Chip · Kinetic · 3 point Cards | `kicker`, `headline`, `points: [{icon, label, text}]` |
 | `numbers` | Kinetic · 2×2 stat tiles | `title`, `tiles: [{value, label, icon}]` |

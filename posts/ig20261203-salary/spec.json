@@ -1,0 +1,6 @@
+{"series": "What It Pays", "source": "Entgeltatlas, Federal Employment Agency (arbeitsagentur.de)",
+ "slides": [{"type": "salary", "kicker": "What it pays", "role": "Software developer in Germany",
+   "min": 5034, "max": 7723, "labels": ["LOWER QUARTILE", "UPPER QUARTILE"], "unit": " / month",
+   "axisMin": 4000, "axisMax": 8000,
+   "marker": {"value": 6301, "label": "Median", "color": "ink"},
+   "note": "Gross per month, full time, degree-level roles. Half of all employees earn between the two lines."}]}

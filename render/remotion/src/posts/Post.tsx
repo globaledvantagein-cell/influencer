@@ -148,6 +148,11 @@ const Salary: React.FC<{ d: Slide }> = ({ d }) => (
         max={n(d.max)}
         width={W - 80}
         marker={d.marker ? (d.marker as { value: number; label: string }) : undefined}
+        labels={Array.isArray(d.labels) ? (d.labels as [string, string]) : undefined}
+        unit={s(d.unit) || undefined}
+        axisMin={d.axisMin === undefined ? undefined : n(d.axisMin)}
+        axisMax={d.axisMax === undefined ? undefined : n(d.axisMax)}
+        markerColor={(d.marker as { color?: keyof typeof COLORS } | undefined)?.color ? COLORS[(d.marker as { color: keyof typeof COLORS }).color] : undefined}
       />
     </Card>
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
