@@ -41,11 +41,13 @@
    "id": "eg004-role-spotlight-software-developer",
    "slot": "role-spotlight",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "LYTJn4k7Oqs",
    "publish_at": "2026-12-03T04:30:00Z",
    "url": "https://youtube.com/watch?v=LYTJn4k7Oqs",
-   "updated": "2026-12-02T18:24:33+00:00"
+   "updated": "2026-12-03T16:12:16+00:00",
+   "comment_id": "Ugxj5Z64gZxlWQhX1tl4AaABAg",
+   "live_at": "2026-12-03T16:12:16+00:00"
   }
  ]
 }
