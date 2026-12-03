@@ -1,0 +1,25 @@
+{
+ "ratio": 0.9291,
+ "misheard": [
+  {
+   "said": "hundred",
+   "heard": "",
+   "at": 13.84
+  },
+  {
+   "said": "point nine zero",
+   "heard": "ninety",
+   "at": 23.64
+  },
+  {
+   "said": "minijob",
+   "heard": "mini job",
+   "at": 25.7
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 35.0
+  }
+ ]
+}

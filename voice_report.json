@@ -1,0 +1,155 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9291,
+   "misheard": [
+    {
+     "said": "hundred",
+     "heard": "",
+     "at": 13.84
+    },
+    {
+     "said": "point nine zero",
+     "heard": "ninety",
+     "at": 23.64
+    },
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 25.7
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 35.0
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9134,
+   "misheard": [
+    {
+     "said": "forty",
+     "heard": "",
+     "at": 12.24
+    },
+    {
+     "said": "hundred eighty",
+     "heard": "odie",
+     "at": 13.86
+    },
+    {
+     "said": "point nine zero",
+     "heard": "ninety",
+     "at": 22.94
+    },
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 24.98
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 34.52
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9213,
+   "misheard": [
+    {
+     "said": "forty",
+     "heard": "",
+     "at": 12.72
+    },
+    {
+     "said": "point",
+     "heard": "",
+     "at": 24.24
+    },
+    {
+     "said": "zero euros",
+     "heard": "",
+     "at": 24.62
+    },
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 25.8
+    },
+    {
+     "said": "euros",
+     "heard": "",
+     "at": 27.02
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 34.74
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9449,
+   "misheard": [
+    {
+     "said": "point",
+     "heard": "",
+     "at": 24.34
+    },
+    {
+     "said": "zero",
+     "heard": "",
+     "at": 25.04
+    },
+    {
+     "said": "minijob",
+     "heard": "minute job",
+     "at": 26.12
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 35.8
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "hundred",
+   "heard": "",
+   "at": 13.84
+  },
+  {
+   "said": "point nine zero",
+   "heard": "ninety",
+   "at": 23.64
+  },
+  {
+   "said": "minijob",
+   "heard": "mini job",
+   "at": 25.7
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 35.0
+  }
+ ],
+ "seconds": 40.3
+}
