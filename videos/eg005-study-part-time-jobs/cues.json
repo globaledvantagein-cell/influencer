@@ -1,0 +1,88 @@
+{
+ "id": "eg005-study-part-time-jobs",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Part-time jobs in",
+   "kicker": "Study & First Job",
+   "headline": "Part-time jobs for *students*",
+   "flap": "HOURS",
+   "icon": "cap"
+  },
+  {
+   "type": "quote",
+   "on": "Careful here",
+   "text": "Outside the EU? Your permit sets a limit",
+   "by": "More work needs extra permission",
+   "icon": "shield"
+  },
+  {
+   "type": "compare",
+   "on": "You can work",
+   "title": "Your yearly *limit*",
+   "left": {
+    "label": "Full days",
+    "value": "140",
+    "note": "per year"
+   },
+   "right": {
+    "label": "Half days",
+    "value": "280",
+    "note": "up to 4 hours each"
+   }
+  },
+  {
+   "type": "list",
+   "on": "In the semester",
+   "title": "When you *work*",
+   "items": [
+    {
+     "text": "Semester: up to 20 hours a week",
+     "on": "In the semester",
+     "icon": "check"
+    },
+    {
+     "text": "Semester break: full-time weeks OK",
+     "on": "In semester breaks",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "The minimum wage",
+   "value": "€13.90",
+   "label": "minimum wage an hour",
+   "sub": "Gross, 2026 · rises in January",
+   "icon": "euro"
+  },
+  {
+   "type": "stat",
+   "on": "A Minijob pays",
+   "value": "€603",
+   "label": "Minijob limit a month",
+   "sub": "2026 · rules can change, check the official page",
+   "icon": "calendar"
+  },
+  {
+   "type": "cta",
+   "on": "Find student and",
+   "line": "Find student and entry-level jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "700 entry-level jobs on the site"
+  },
+  {
+   "type": "quote",
+   "on": "So, how many",
+   "text": "How many hours would you work?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "STUDENT HOURS",
+  "accent": "140 days a year",
+  "icon": "cap"
+ }
+}
