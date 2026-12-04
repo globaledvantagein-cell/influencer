@@ -1,0 +1,25 @@
+{
+ "ratio": 0.9453,
+ "misheard": [
+  {
+   "said": "anmeldung",
+   "heard": "anne noldung",
+   "at": 5.08
+  },
+  {
+   "said": "b\u00fcrgeramt",
+   "heard": "boogeram",
+   "at": 22.78
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 39.94
+  },
+  {
+   "said": "anmeldung",
+   "heard": "anne noldung",
+   "at": 43.18
+  }
+ ]
+}
