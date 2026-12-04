@@ -1,0 +1,24 @@
+{
+  "id": "eg006-living-anmeldung",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Moving to Germany", "kicker": "Life & Work in Germany", "headline": "Your first *two weeks*", "flap": "ANMELDUNG", "icon": "house"},
+    {"type": "quote", "on": "Here's the thing", "text": "No Anmeldung? Life gets *harder*", "by": "Your address registration", "icon": "shield"},
+    {"type": "steps", "on": "Step one. Register", "title": "Anmeldung in *3 steps*", "items": [
+      {"text": "Register within 2 weeks of moving in", "on": "Step one. Register"},
+      {"text": "Get your landlord's written confirmation", "on": "Step two. Get"},
+      {"text": "Book a Bürgeramt appointment", "on": "Step three. Book"}
+    ]},
+    {"type": "list", "on": "Bring your passport", "title": "What to *bring*", "items": [
+      {"text": "Passport", "on": "Bring your passport", "icon": "check"},
+      {"text": "Residence permit", "on": "your residence permit", "icon": "check"},
+      {"text": "Registration form", "on": "the registration form", "icon": "check"}
+    ]},
+    {"type": "quote", "on": "You get a", "text": "You get a *registration certificate*", "by": "Banks and landlords ask for it", "icon": "doc"},
+    {"type": "quote", "on": "First time in", "text": "Your *tax ID* comes by post", "by": "First time in Germany", "icon": "euro"},
+    {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check your city's official page", "icon": "shield"},
+    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "7,386 jobs on the site"},
+    {"type": "quote", "on": "So, did you", "text": "Anmeldung done in *two weeks*?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "ANMELDUNG", "accent": "Your first 2 weeks", "icon": "house"}
+}

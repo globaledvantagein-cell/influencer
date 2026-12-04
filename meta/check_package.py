@@ -19,7 +19,8 @@ ID_RE = re.compile(r"^eg\d{3}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 OFFICIAL = ("make-it-in-germany.com", "bamf.de", "auswaertiges-amt.de", "arbeitsagentur.de", "destatis.de",
             "bundesregierung.de", "daad.de", "bmas.de", "bmi.bund.de", "bundesfinanzministerium.de",
             "europa.eu", "gesetze-im-internet.de", "berlin.de", "service.berlin.de", "anabin.kmk.org",
-            "uni-assist.de", "hochschulkompass.de", "bund.de", "deutsche-rentenversicherung.de", "elster.de")
+            "uni-assist.de", "hochschulkompass.de", "bund.de", "deutsche-rentenversicherung.de", "elster.de",
+            "bzst.de")
 HYPE = ("insane", "crazy", "game-changer", "game changer", "secret", "hack", "you won't believe", "guaranteed",
         "mind-blowing", "unbelievable", "shocking", "100% sure")
 SECTIONS = {"short": ["HOOK", "PROBLEM", "ANSWER", "CTA", "LOOP"],
