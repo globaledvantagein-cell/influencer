@@ -1,0 +1,14 @@
+{"series": "Student & entry-level", "source": "daad.de · berlin.de · bundesregierung.de",
+ "slides": [
+  {"type": "cover", "kicker": "Studying in Germany", "headline": "How much can you *work* as a student?", "sub": "For students from outside the EU/EEA. Save this.", "chips": ["Side jobs", "Minijob", "Minimum wage"]},
+  {"type": "numbers", "title": "The work limits", "tiles": [
+    {"value": "140", "label": "Full days a year (or 280 half days)", "icon": "calendar"},
+    {"value": "20 h", "label": "A week during the semester", "icon": "clock"},
+    {"value": "Full time", "label": "Allowed in the semester break", "icon": "check"},
+    {"value": "Ask first", "label": "More needs extra permission", "icon": "shield"}]},
+  {"type": "numbers", "title": "What it pays in 2026", "tiles": [
+    {"value": "€13.90", "label": "Minimum wage, gross an hour", "icon": "euro"},
+    {"value": "€603", "label": "Minijob limit a month", "icon": "euro"},
+    {"value": "Jan", "label": "Both rise in January", "icon": "trend"},
+    {"value": "712", "label": "Entry-level jobs on englishjobsgermany.com", "icon": "briefcase"}]},
+  {"type": "cta", "line": "Find entry-level and student jobs"}]}
