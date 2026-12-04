@@ -190,6 +190,28 @@
    "route": "vidiq-backup",
    "posted_at": "2026-12-03T16:15:12+00:00",
    "note": "Graph API rupload returned 400; vidIQ backup"
+  },
+  {
+   "id": "ig20261204-student",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18021260360951236",
+   "url": "https://www.instagram.com/p/DghhCuLmsmO/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-04T10:43:06+00:00"
+  },
+  {
+   "id": "ig20261204-student",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122097512469574378",
+   "url": "https://www.facebook.com/1397216923483239_122097512469574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-04T10:43:18+00:00"
   }
  ]
 }
