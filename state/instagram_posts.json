@@ -212,6 +212,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-04T10:43:18+00:00"
+  },
+  {
+   "id": "eg005-study-part-time-jobs",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg005-study-part-time-jobs",
+   "platform_post_id": "18062203661570511",
+   "url": "https://www.instagram.com/reel/DgiGtI_ThKv/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-04T16:12:35+00:00"
+  },
+  {
+   "id": "eg005-study-part-time-jobs",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg005-study-part-time-jobs",
+   "platform_post_id": "1059203390537965",
+   "url": "https://www.facebook.com/1059203390537965",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-04T16:12:40+00:00"
   }
  ]
 }
