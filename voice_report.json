@@ -1,0 +1,155 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9453,
+   "misheard": [
+    {
+     "said": "anmeldung",
+     "heard": "anne noldung",
+     "at": 5.08
+    },
+    {
+     "said": "b\u00fcrgeramt",
+     "heard": "boogeram",
+     "at": 22.78
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.94
+    },
+    {
+     "said": "anmeldung",
+     "heard": "anne noldung",
+     "at": 43.18
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9453,
+   "misheard": [
+    {
+     "said": "anmeldung",
+     "heard": "anne mildung",
+     "at": 4.86
+    },
+    {
+     "said": "b\u00fcrgeramt",
+     "heard": "burger ram",
+     "at": 20.72
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.1
+    },
+    {
+     "said": "anmeldung",
+     "heard": "anne mildung",
+     "at": 41.08
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9141,
+   "misheard": [
+    {
+     "said": "anmeldung",
+     "heard": "anmoldung",
+     "at": 5.3
+    },
+    {
+     "said": "its",
+     "heard": "aids",
+     "at": 14.56
+    },
+    {
+     "said": "in",
+     "heard": "and",
+     "at": 19.12
+    },
+    {
+     "said": "b\u00fcrgeramt",
+     "heard": "bug around",
+     "at": 22.58
+    },
+    {
+     "said": "you get",
+     "heard": "youve got",
+     "at": 29.0
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 39.46
+    },
+    {
+     "said": "anmeldung",
+     "heard": "anmoldung",
+     "at": 43.12
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9098,
+   "misheard": [
+    {
+     "said": "ahn mel dung",
+     "heard": "on meldung",
+     "at": 5.18
+    },
+    {
+     "said": "b\u00fcrger amt",
+     "heard": "booger ant",
+     "at": 22.3
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 40.52
+    },
+    {
+     "said": "ahn mel dung",
+     "heard": "on meldung",
+     "at": 43.42
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "anmeldung",
+   "heard": "anne noldung",
+   "at": 5.08
+  },
+  {
+   "said": "b\u00fcrgeramt",
+   "heard": "boogeram",
+   "at": 22.78
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 39.94
+  },
+  {
+   "said": "anmeldung",
+   "heard": "anne noldung",
+   "at": 43.18
+  }
+ ],
+ "seconds": 45.3
+}

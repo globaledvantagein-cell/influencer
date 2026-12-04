@@ -1,0 +1,128 @@
+{
+ "id": "eg006-living-anmeldung",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 46.9,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 3.7333333333333334,
+   "events": [],
+   "texts": [
+    "Your first *two weeks*",
+    "Life & Work in Germany",
+    "2 WEEKS"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 3.2666666666666666,
+   "t1": 9.1,
+   "events": [],
+   "texts": [
+    "No Anmeldung? Life gets *harder*",
+    "Your address registration"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 8.633333333333333,
+   "t1": 11.833333333333334,
+   "events": [
+    8.9,
+    9.366666666666667
+   ],
+   "texts": [
+    "Who asks for *proof*?",
+    "Banks",
+    "Landlords"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 11.366666666666667,
+   "t1": 26.2,
+   "events": [
+    11.633333333333333,
+    15.633333333333333,
+    21.033333333333335
+   ],
+   "texts": [
+    "Anmeldung in *3 steps*",
+    "Register within 2 weeks of moving in",
+    "Get your landlord's written confirmation",
+    "Book a Bürgeramt appointment"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 25.733333333333334,
+   "t1": 29.066666666666666,
+   "events": [
+    26.0,
+    26.966666666666665,
+    28.066666666666666
+   ],
+   "texts": [
+    "What to *bring*",
+    "Passport",
+    "Residence permit",
+    "Registration form"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 28.6,
+   "t1": 31.466666666666665,
+   "events": [],
+   "texts": [
+    "You get a *registration certificate*",
+    "Banks and landlords ask for it"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 31.0,
+   "t1": 35.266666666666666,
+   "events": [],
+   "texts": [
+    "Your *tax ID* comes by post",
+    "First time in Germany"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 34.8,
+   "t1": 38.46666666666667,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "Check your city's official page"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 38.0,
+   "t1": 42.166666666666664,
+   "events": [],
+   "texts": [
+    "7,386 jobs on the site",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 41.7,
+   "t1": 46.9,
+   "events": [],
+   "texts": [
+    "Anmeldung done in *two weeks*?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
