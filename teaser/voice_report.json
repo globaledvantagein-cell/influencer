@@ -1,0 +1,75 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9669,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 31.7
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9587,
+   "misheard": [
+    {
+     "said": "eighty",
+     "heard": "",
+     "at": 29.46
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 33.66
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9587,
+   "misheard": [
+    {
+     "said": "pick",
+     "heard": "take",
+     "at": 21.24
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 33.06
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9669,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 33.96
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 31.7
+  }
+ ],
+ "seconds": 36.74
+}
