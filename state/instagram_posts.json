@@ -11,7 +11,9 @@
    "media_id": "18113958914238062",
    "ai_label": true,
    "posted_at": "2026-11-30T06:25:25+00:00",
-   "via": "social-safety-net"
+   "via": "social-safety-net",
+   "route": "vidiq",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   },
   {
    "id": "eg001-product-this-week",
@@ -35,7 +37,9 @@
    "vidiq_post_id": "a775ef32-dccf-410c-a3e1-9ebbc4a11794",
    "slides": 4,
    "posted_at": "2026-12-01T11:21:55+00:00",
-   "note": "launch day 2026-11-30, published late (session restart)"
+   "note": "launch day 2026-11-30, published late (session restart)",
+   "route": "vidiq",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   },
   {
    "id": "ig20261130-launch",
@@ -58,7 +62,9 @@
    "platform_post_id": "17916367605577722",
    "vidiq_post_id": "0f5a66d4-e502-425d-9fb8-28f1ef869aa9",
    "slides": 3,
-   "posted_at": "2026-12-01T11:25:25+00:00"
+   "posted_at": "2026-12-01T11:25:25+00:00",
+   "route": "vidiq",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   },
   {
    "id": "ig20261201-checklist",
@@ -82,7 +88,9 @@
    "media_id": "18148455424608106",
    "ai_label": true,
    "posted_at": "2026-12-02T08:42:53+00:00",
-   "via": "late: 1 Dec social-short/safety-net runs missed (session restart)"
+   "via": "late: 1 Dec social-short/safety-net runs missed (session restart)",
+   "route": "vidiq",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   },
   {
    "id": "eg002-launch-for-businesses",
@@ -106,7 +114,9 @@
    "slides": 4,
    "posted_at": "2026-12-02T08:45:03+00:00",
    "url": "https://www.instagram.com/p/DgcJ7WGoTrP/",
-   "platform_post_id": "18141342910647861"
+   "platform_post_id": "18141342910647861",
+   "route": "vidiq",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   },
   {
    "id": "ig20261202-news",
@@ -189,7 +199,8 @@
    "ai_label": true,
    "route": "vidiq-backup",
    "posted_at": "2026-12-03T16:15:12+00:00",
-   "note": "Graph API rupload returned 400; vidIQ backup"
+   "note": "Graph API rupload returned 400; vidIQ backup",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   },
   {
    "id": "ig20261204-student",
@@ -279,7 +290,8 @@
    "route": "vidiq-backup",
    "ai_label": true,
    "posted_at": "2026-12-05T16:15:07+00:00",
-   "note": "Graph rupload 400 again; vidIQ publish response 'inconclusive'. Account postCount went to 12 (11 logged before) at 16:14Z, so it is most likely live. Do NOT repost; confirm the permalink by hand."
+   "note": "Graph rupload 400 again; vidIQ publish response 'inconclusive'. Account postCount went to 12 (11 logged before) at 16:14Z, so it is most likely live. Do NOT repost; confirm the permalink by hand.",
+   "account": "globaledvantagein (vidIQ, not the Meta-key account)"
   }
  ]
 }

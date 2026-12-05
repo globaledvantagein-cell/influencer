@@ -119,7 +119,7 @@ start `publish.yml` with `gh workflow run publish.yml -f id=<id> -f action=<acti
 - `social-post` + post id (`ig<date>-<type>`): the slides from `handoff/<id>` → Instagram (single/carousel) + Facebook.
 - `social-short` + video id: the Short from `handoff/<id>` → Instagram Reel + Facebook video.
 The workflow logs each post (with links) in `state/instagram_posts.json`. Read the log after the run to report.
-**Backup only** (the workflow failed for Meta reasons): post the same thing with vidIQ (`INSTAGRAM_POSTS.md`).
+**No vidIQ, ever** (owner, 5 Dec): if the workflow fails, read the run log, fix `social/graph_publish.py` or report it.
 
 ## Job: ig-post (daily image post — Instagram + Facebook)
 

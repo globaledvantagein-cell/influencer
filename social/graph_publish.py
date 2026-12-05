@@ -49,7 +49,9 @@ def state():
 
 
 def done(pid, platform):
+    """Already posted? Instagram counts only our Meta-key account (route graph); vidIQ posts went to another account."""
     return any(p.get("id") == pid and p.get("platform") == platform and p.get("status") in ("published", "scheduled")
+               and (platform != "instagram" or p.get("route") == "graph")
                for p in state()["posts"])
 
 
@@ -93,15 +95,25 @@ def ig_images(urls, caption):
     return ig_publish(cid, uid, tok)
 
 
-def ig_reel(video, caption):
+def ig_reel(video, caption, vid=None):
+    """Reel: first let Instagram fetch the public hand-off file (video_url); if that fails, upload the bytes
+    (resumable upload). Every Meta refusal is printed with its message."""
     uid, tok = sec("IG_USER_ID"), sec("IG_ACCESS_TOKEN")
+    if vid:
+        try:
+            cid = call("POST", f"{GRAPH}/{uid}/media", tok, params={
+                "media_type": "REELS", "video_url": RAW.format(id=vid, f="video.mp4"), "caption": caption,
+                "share_to_feed": "true"})["id"]
+            return ig_publish(cid, uid, tok)
+        except RuntimeError as e:
+            print(f"instagram: video_url route failed ({e}); trying resumable upload", flush=True)
     cid = call("POST", f"{GRAPH}/{uid}/media", tok, params={
         "media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "true"})["id"]
     r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{VER}/{cid}",
                       headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(video.stat().st_size)},
                       data=video.read_bytes(), timeout=900)
     if r.status_code >= 400:
-        raise RuntimeError(f"Reel upload failed {r.status_code}")
+        raise RuntimeError(f"Reel upload failed {r.status_code}: {r.text[:300]}")
     return ig_publish(cid, uid, tok)
 
 
@@ -185,7 +197,7 @@ def short(vid, d):
     def ig():
         if done(vid, "instagram"):
             return print("instagram: already posted")
-        mid, link = ig_reel(video, caption)
+        mid, link = ig_reel(video, caption, vid)
         log(id=vid, type="reel", platform="instagram", source_video=vid, platform_post_id=mid, url=link, ai_label=True)
         print(json.dumps({"instagram": link}))
 
