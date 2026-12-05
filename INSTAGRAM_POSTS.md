@@ -48,8 +48,9 @@ resumable upload as fallback, errors printed in full) + Facebook video. The long
 **No approval, ever** (owner's rule): posts and Reels publish automatically once `check_post.py` / QA pass. Never send
 the owner a "shall I post?" message; report only what went out.
 
-History: 29 Nov – 2 Dec posts and the eg004/eg006 Reels went to **@globaledvantagein** through vidIQ (another
-account); the log marks them `route: vidiq`. The code only counts `route: graph` as "already on Instagram".
+History: 29 Nov – 2 Dec posts and the eg004/eg006 Reels went out through vidIQ to the SAME account (old
+username @globaledvantagein = @engjobsgermany; checked with `social-audit` on 5 Dec). `social-audit` lists what is
+really on Instagram and the Facebook Page (read-only).
 
 ## Marketer loop (weekly)
 

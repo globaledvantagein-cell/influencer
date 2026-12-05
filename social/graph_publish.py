@@ -49,9 +49,7 @@ def state():
 
 
 def done(pid, platform):
-    """Already posted? Instagram counts only our Meta-key account (route graph); vidIQ posts went to another account."""
     return any(p.get("id") == pid and p.get("platform") == platform and p.get("status") in ("published", "scheduled")
-               and (platform != "instagram" or p.get("route") == "graph")
                for p in state()["posts"])
 
 
