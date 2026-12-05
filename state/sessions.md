@@ -37,3 +37,4 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-12-02 18:41 video-short (for 2026-12-03) → session_01G6gkTWsi99t1xh9JwRvqao · EJG · video-short · 2026-12-03 role-spotlight
 - 2026-12-03 18:41 video-short (for 2026-12-04) → session_01G6gkTUhTgqR8pLbCxpm9hY · EJG · video-short · 2026-12-04 study
 - 2026-12-04 18:40 video-short (for 2026-12-05) → session_01G6gkTWw6YNFsvc42BKjYZL · EJG · video-short · 2026-12-05 living
+- 2026-12-05 16:10 video-long (for 2026-12-06) → session_01G6gkTXXcC3RWsHheWgtiLT · EJG · video-long · 2026-12-06 product
