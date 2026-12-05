@@ -1,0 +1,8 @@
+{"series": "Life & Work in Germany", "source": "gesetze-im-internet.de · handbookgermany.de · bzst.de",
+ "slides": [
+  {"type": "cover", "kicker": "Myth vs fact", "headline": "4 myths about your", "flap": "ANMELDUNG", "sub": "Registering your address in Germany. Save this."},
+  {"type": "mythfact", "title": "Myth #1", "myth": "You can register whenever you have time.", "fact": "You must register within two weeks of moving in."},
+  {"type": "mythfact", "title": "Myth #2", "myth": "Your rental contract is enough.", "fact": "You also need your landlord's written confirmation (Wohnungsgeberbestätigung) and your passport."},
+  {"type": "mythfact", "title": "Myth #3", "myth": "The Meldebestätigung is just paperwork.", "fact": "Keep it safe: you often need it to open a bank account or rent a flat."},
+  {"type": "mythfact", "title": "Myth #4", "myth": "You have to apply for your tax ID yourself.", "fact": "After your first registration, your tax ID is sent to you by post."},
+  {"type": "cta", "line": "Settled in? Find English-speaking jobs"}]}
