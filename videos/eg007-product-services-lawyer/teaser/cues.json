@@ -1,0 +1,20 @@
+{
+  "id": "eg007-product-services-lawyer-teaser",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Moving to Germany", "kicker": "Moving to Germany?", "headline": "A job offer is only *step one*", "flap": "HELP", "icon": "plane"},
+    {"type": "list", "on": "Then come visas", "title": "Then comes the hard part", "items": [
+      {"text": "Visas", "on": "visas", "icon": "check"},
+      {"text": "Flats", "on": "flats", "icon": "check"},
+      {"text": "Taxes", "on": "taxes", "icon": "check"}]},
+    {"type": "quote", "on": "Good news", "text": "New: a business immigration lawyer on our Services page", "by": "First listing, this week", "icon": "sparkles"},
+    {"type": "steps", "on": "Here's how the", "title": "Find help in 3 steps", "items": [
+      {"text": "Your city", "on": "Tell it the"},
+      {"text": "Type of service", "on": "Pick a type"},
+      {"text": "Online or in person", "on": "Then choose online"}]},
+    {"type": "stat", "on": "And 289 jobs", "value": "289", "label": "jobs offer visa sponsorship", "sub": "On englishjobsgermany.com", "icon": "plane"},
+    {"type": "cta", "on": "Find help for", "line": "Find help for your move", "url": "englishjobsgermany.com/services", "sub": "Full weekly update on the channel"},
+    {"type": "quote", "on": "So, what do", "text": "Visa, flat or taxes?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "HELP TO MOVE", "accent": "New on our site", "icon": "sparkles"}
+}

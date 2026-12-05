@@ -1,0 +1,44 @@
+{
+  "id": "eg007-product-services-lawyer",
+  "format": "long",
+  "scenes": [
+    {"type": "hook", "on": "Moving to Germany", "kicker": "This week on English Jobs Germany", "headline": "A job offer is only *step one*", "flap": "HELP", "sub": "Jobs, numbers and a new service", "icon": "plane"},
+    {"type": "list", "on": "Next come visas", "title": "Then comes the hard part", "items": [
+      {"text": "Visas", "on": "visas", "icon": "check"},
+      {"text": "Flats", "on": "flats", "icon": "check"},
+      {"text": "Taxes", "on": "taxes", "icon": "check"}]},
+    {"type": "stat", "on": "3,353 new English-speaking", "value": "3,353", "label": "new English-speaking jobs in 7 days", "sub": "On englishjobsgermany.com", "icon": "briefcase"},
+    {"type": "stat", "on": "7,245 jobs are", "value": "7,245", "label": "jobs live right now", "sub": "On englishjobsgermany.com", "icon": "trend"},
+    {"type": "bars", "on": "Berlin added the", "title": "New jobs this week", "bars": [
+      {"label": "Berlin", "value": 772, "highlight": true, "on": "Berlin added the"},
+      {"label": "Munich", "value": 634, "on": "Munich came second"},
+      {"label": "Hamburg", "value": 194, "on": "Then Hamburg"}]},
+    {"type": "list", "on": "Now the jobs", "title": "Jobs that help you *move*", "items": [
+      {"text": "289 with visa sponsorship", "on": "289 jobs offer", "icon": "check"},
+      {"text": "124 of them new this week", "on": "124 of them", "icon": "check"},
+      {"text": "570 with relocation support", "on": "570 jobs offer", "icon": "check"}]},
+    {"type": "list", "on": "630 jobs are", "title": "More ways in", "items": [
+      {"text": "630 remote", "on": "630 jobs are", "icon": "check"},
+      {"text": "733 entry level", "on": "733 are entry", "icon": "check"}]},
+    {"type": "hook", "on": "Now, what's new", "kicker": "New on the site", "headline": "Our Services page has its *first* listing", "flap": "NEW", "icon": "sparkles"},
+    {"type": "list", "on": "It's Foreigners Lawyer", "title": "Foreigners Lawyer Alexander von Engelhardt", "items": [
+      {"text": "Business immigration lawyer", "on": "business immigration lawyer", "icon": "check"},
+      {"text": "Small companies, artists, freelancers", "on": "The focus is", "icon": "check"},
+      {"text": "Moving to Germany + company setup", "on": "That means moving", "icon": "check"},
+      {"text": "Covers all of Germany", "on": "it covers all", "icon": "check"}]},
+    {"type": "quote", "on": "Here's the thing", "text": "Every business pays to be listed. We check each one first.", "by": "How the Services page works", "icon": "shield"},
+    {"type": "steps", "on": "So how do", "title": "Find help for your move", "items": [
+      {"text": "Open Services on englishjobsgermany.com", "on": "Step one"},
+      {"text": "Tell it your city and if you speak German", "on": "Step two"},
+      {"text": "Pick a type: lawyers, relocation, tax", "on": "Step three"},
+      {"text": "Meet in person or online", "on": "Step four"}]},
+    {"type": "quote", "on": "Still outside Germany", "text": "Abroad? Online services come first", "by": "They work wherever you are", "icon": "globe"},
+    {"type": "list", "on": "Careful here", "title": "Careful here", "items": [
+      {"text": "A lawyer explains your options", "on": "A lawyer can", "icon": "check"},
+      {"text": "Nobody can promise you a visa", "on": "nobody can promise", "icon": "cross"},
+      {"text": "Rules change: check official pages", "on": "Rules can change", "icon": "check"}]},
+    {"type": "cta", "on": "Find English-speaking jobs", "line": "Jobs and help for your move", "url": "englishjobsgermany.com/services", "sub": "New jobs every day"},
+    {"type": "quote", "on": "So, what do", "text": "Visa, flat or taxes: what comes first?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "HELP TO MOVE", "accent": "New on our site", "icon": "sparkles"}
+}
