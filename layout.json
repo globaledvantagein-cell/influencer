@@ -1,0 +1,241 @@
+{
+ "id": "eg007-product-services-lawyer",
+ "format": "long",
+ "renderer": "remotion",
+ "W": 1920,
+ "H": 1080,
+ "duration": 136.83333333333334,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 3.8,
+   "events": [],
+   "texts": [
+    "A job offer is only *step one*",
+    "This week on English Jobs Germany",
+    "HELP",
+    "Jobs, numbers and a new service"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 3.3333333333333335,
+   "t1": 14.666666666666666,
+   "events": [
+    4.066666666666666,
+    4.733333333333333,
+    5.233333333333333
+   ],
+   "texts": [
+    "Then comes the hard part",
+    "Visas",
+    "Flats",
+    "Taxes"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 14.2,
+   "t1": 19.5,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "3,353",
+    "new English-speaking jobs in 7 days"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 19.033333333333335,
+   "t1": 22.8,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "7,245",
+    "jobs live right now"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 22.333333333333332,
+   "t1": 31.166666666666668,
+   "events": [
+    22.633333333333333,
+    26.466666666666665,
+    28.9
+   ],
+   "texts": [
+    "New jobs this week",
+    "Berlin",
+    "772",
+    "Munich",
+    "634",
+    "Hamburg",
+    "194"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 30.7,
+   "t1": 41.8,
+   "events": [
+    33.46666666666667,
+    35.3,
+    37.86666666666667
+   ],
+   "texts": [
+    "Jobs that help you *move*",
+    "289 with visa sponsorship",
+    "124 of them new this week",
+    "570 with relocation support"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 41.333333333333336,
+   "t1": 46.8,
+   "events": [
+    41.63333333333333,
+    44.9
+   ],
+   "texts": [
+    "More ways in",
+    "630 remote",
+    "733 entry level"
+   ]
+  },
+  {
+   "type": "hook",
+   "t0": 46.333333333333336,
+   "t1": 50.63333333333333,
+   "events": [],
+   "texts": [
+    "Our Services page has its *first* listing",
+    "New on the site",
+    "NEW"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 50.166666666666664,
+   "t1": 68.56666666666666,
+   "events": [
+    54.7,
+    55.9,
+    59.53333333333333,
+    66.7
+   ],
+   "texts": [
+    "Foreigners Lawyer Alexander von Engelhardt",
+    "Business immigration lawyer",
+    "Small companies, artists, freelancers",
+    "Moving to Germany + company setup",
+    "Covers all of Germany"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 68.1,
+   "t1": 74.3,
+   "events": [],
+   "texts": [
+    "Every business pays to be listed. We check each one first.",
+    "How the Services page works"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 73.83333333333333,
+   "t1": 79.66666666666667,
+   "events": [
+    74.13333333333334,
+    76.73333333333333
+   ],
+   "texts": [
+    "Grows slowly, on *purpose*",
+    "Checked before it goes live",
+    "New services: you'll hear it here"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 79.2,
+   "t1": 108.06666666666666,
+   "events": [
+    82.5,
+    89.36666666666666,
+    97.33333333333333,
+    103.86666666666666
+   ],
+   "texts": [
+    "Find help for your move",
+    "Open Services on englishjobsgermany.com",
+    "Tell it your city and if you speak German",
+    "Pick a type: lawyers, relocation, tax",
+    "Meet in person or online"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 107.6,
+   "t1": 113.36666666666666,
+   "events": [],
+   "texts": [
+    "Abroad? Online services come first",
+    "They work wherever you are"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 112.9,
+   "t1": 116.76666666666667,
+   "events": [
+    114.73333333333333,
+    115.6
+   ],
+   "texts": [
+    "Open a listing",
+    "What they help with",
+    "Where they work"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 116.3,
+   "t1": 125.0,
+   "events": [
+    117.56666666666666,
+    119.66666666666667,
+    121.46666666666667
+   ],
+   "texts": [
+    "Careful here",
+    "A lawyer explains your options",
+    "Nobody can promise you a visa",
+    "Rules change: check official pages"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 124.53333333333333,
+   "t1": 129.66666666666666,
+   "events": [],
+   "texts": [
+    "New jobs every day",
+    "Jobs and help for your move",
+    "englishjobsgermany.com/services"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 129.2,
+   "t1": 136.83333333333334,
+   "events": [],
+   "texts": [
+    "Visa, flat or taxes: what comes first?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}

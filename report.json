@@ -1,0 +1,19 @@
+{
+ "id": "eg007-product-services-lawyer",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 9.0s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 136.85,
+  "size_mb": 30.4,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 11
+ },
+ "voice": {
+  "engine": "reused",
+  "attempts": []
+ }
+}

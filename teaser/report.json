@@ -1,0 +1,83 @@
+{
+ "id": "eg007-product-services-lawyer-teaser",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 9.1s (aim ≤ 4)",
+  "only 2 numbers on screen (aim ≥ 3)"
+ ],
+ "info": {
+  "duration": 38.44,
+  "size_mb": 7.99,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 2
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9669,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 31.7
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9587,
+    "misheard": [
+     {
+      "said": "eighty",
+      "heard": "",
+      "at": 29.46
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermony",
+      "at": 33.66
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9587,
+    "misheard": [
+     {
+      "said": "pick",
+      "heard": "take",
+      "at": 21.24
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 33.06
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9669,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 33.96
+     }
+    ]
+   }
+  ]
+ }
+}

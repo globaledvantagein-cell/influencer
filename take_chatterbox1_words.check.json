@@ -1,0 +1,40 @@
+{
+ "ratio": 0.9619,
+ "misheard": [
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 12.78
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 14.92
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 20.02
+  },
+  {
+   "said": "thirty",
+   "heard": "",
+   "at": 27.64
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 84.88
+  },
+  {
+   "said": "advisers",
+   "heard": "advisors",
+   "at": 104.76
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 129.24
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "ratio": 0.9405,
+ "misheard": [
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 12.3
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 14.86
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 19.68
+  },
+  {
+   "said": "thirty",
+   "heard": "",
+   "at": 27.84
+  },
+  {
+   "said": "one hundred ninety",
+   "heard": "twenty",
+   "at": 30.16
+  },
+  {
+   "said": "eighty",
+   "heard": "",
+   "at": 33.54
+  },
+  {
+   "said": "one hundred",
+   "heard": "",
+   "at": 35.88
+  },
+  {
+   "said": "seventy",
+   "heard": "and as seven",
+   "at": 38.18
+  },
+  {
+   "said": "thirty",
+   "heard": "",
+   "at": 41.92
+  },
+  {
+   "said": "engelhardt",
+   "heard": "engelhard",
+   "at": 52.22
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 84.36
+  },
+  {
+   "said": "advisers",
+   "heard": "advisors",
+   "at": 102.84
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 127.48
+  }
+ ]
+}
