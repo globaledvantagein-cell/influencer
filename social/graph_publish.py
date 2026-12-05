@@ -222,9 +222,10 @@ def audit():
         print("  IG", m.get("timestamp"), m.get("media_type"), m.get("permalink"), (m.get("caption") or "")[:60].replace("\n", " "))
     page = call("GET", f"{GRAPH}/{pid}", ptok, params={"fields": "name,link"})
     print(f"FACEBOOK {page.get('name')} {page.get('link')}")
-    for edge in ("published_posts", "videos"):
+    for edge, fields in (("posts", "created_time,permalink_url,message,is_published"),
+                         ("videos", "created_time,permalink_url,description,published")):
         try:
-            rows = call("GET", f"{GRAPH}/{pid}/{edge}", ptok, params={"fields": "created_time,permalink_url,message,description,is_published,published", "limit": 50}).get("data", [])
+            rows = call("GET", f"{GRAPH}/{pid}/{edge}", ptok, params={"fields": fields, "limit": 50}).get("data", [])
         except RuntimeError as e:
             print(f"  FB {edge}: {e}"); continue
         print(f"  FB {edge}: {len(rows)}")
