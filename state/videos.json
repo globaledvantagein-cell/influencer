@@ -72,6 +72,16 @@
    "updated": "2026-12-05T16:11:22+00:00",
    "comment_id": "UgyMDaBrMvU81m8OoTx4AaABAg",
    "live_at": "2026-12-05T16:11:22+00:00"
+  },
+  {
+   "id": "eg007-product-services-lawyer",
+   "slot": "product",
+   "format": "long",
+   "status": "scheduled",
+   "youtube_id": "oP702EAovS8",
+   "publish_at": "2026-12-06T04:30:00Z",
+   "url": "https://youtube.com/watch?v=oP702EAovS8",
+   "updated": "2026-12-05T17:03:08+00:00"
   }
  ]
 }
