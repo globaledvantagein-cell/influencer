@@ -1,13 +1,13 @@
 name: cleanup
 
-# Deletes hand-off branches of videos that are live (state/videos.json), and any older than 14 days.
+# Deletes hand-off branches of videos that are live AND already on Instagram (Meta key) + Facebook, and any older than 14 days.
 
 on:
   schedule:
     - cron: "30 2 * * *"
   push:
     branches: [main]
-    paths: ["state/videos.json"]
+    paths: ["state/videos.json", "state/instagram_posts.json"]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,10 @@ jobs:
           fetch-depth: 1
       - name: Delete finished hand-off branches
         run: |
-          live=$(jq -r '.videos[] | select(.status=="live") | .id' state/videos.json)
+          # "finished" = live on YouTube AND posted to Instagram (our Meta-key account, route graph) AND to Facebook
+          live=$(jq -r --slurpfile p state/instagram_posts.json '.videos[] | select(.status=="live") | .id as $v
+            | select(($p[0].posts | map(select(.id==$v and .platform=="instagram" and .route=="graph" and .status=="published")) | length) > 0
+                 and ($p[0].posts | map(select(.id==$v and .platform=="facebook" and .status=="published")) | length) > 0) | $v' state/videos.json)
           git ls-remote --heads origin 'handoff/*' | awk '{print $2}' | sed 's#refs/heads/##' | while read br; do
             id=${br#handoff/}
             if echo "$live" | grep -qx "$id"; then

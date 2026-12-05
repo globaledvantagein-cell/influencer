@@ -212,10 +212,30 @@ def short(vid, d):
     run([("instagram", ig), ("facebook", fb)])
 
 
+def audit():
+    """Read-only: what is really on the Facebook Page and on the Instagram account of our Meta key."""
+    uid, itok = sec("IG_USER_ID"), sec("IG_ACCESS_TOKEN")
+    pid, ptok = sec("FB_PAGE_ID"), sec("FB_PAGE_TOKEN")
+    me = call("GET", f"{GRAPH}/{uid}", itok, params={"fields": "username,media_count"})
+    print(f"INSTAGRAM @{me.get('username')} media_count={me.get('media_count')}")
+    for m in call("GET", f"{GRAPH}/{uid}/media", itok, params={"fields": "timestamp,media_type,permalink,caption", "limit": 50}).get("data", []):
+        print("  IG", m.get("timestamp"), m.get("media_type"), m.get("permalink"), (m.get("caption") or "")[:60].replace("\n", " "))
+    page = call("GET", f"{GRAPH}/{pid}", ptok, params={"fields": "name,link"})
+    print(f"FACEBOOK {page.get('name')} {page.get('link')}")
+    for edge in ("published_posts", "videos"):
+        try:
+            rows = call("GET", f"{GRAPH}/{pid}/{edge}", ptok, params={"fields": "created_time,permalink_url,message,description,is_published,published", "limit": 50}).get("data", [])
+        except RuntimeError as e:
+            print(f"  FB {edge}: {e}"); continue
+        print(f"  FB {edge}: {len(rows)}")
+        for r in rows:
+            print("   ", r.get("created_time"), r.get("permalink_url"), r.get("is_published", r.get("published")), (r.get("message") or r.get("description") or "")[:60].replace("\n", " "))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["post", "short"])
+    ap.add_argument("kind", choices=["post", "short", "audit"])
     ap.add_argument("id")
-    ap.add_argument("--dir", required=True)
+    ap.add_argument("--dir", default="handoff")
     a = ap.parse_args()
-    (post if a.kind == "post" else short)(a.id, a.dir)
+    audit() if a.kind == "audit" else (post if a.kind == "post" else short)(a.id, a.dir)
