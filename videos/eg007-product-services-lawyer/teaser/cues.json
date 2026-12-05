@@ -13,7 +13,7 @@
       {"text": "Type of service", "on": "Pick a type"},
       {"text": "Online or in person", "on": "Then choose online"}]},
     {"type": "stat", "on": "And 289 jobs", "value": "289", "label": "jobs offer visa sponsorship", "sub": "On englishjobsgermany.com", "icon": "plane"},
-    {"type": "cta", "on": "Find help for", "line": "Find help for your move", "url": "englishjobsgermany.com/services", "sub": "Full weekly update on the channel"},
+    {"type": "cta", "on": "Find help for", "line": "Find help for your move", "url": "englishjobsgermany.com", "sub": "Open Services · full update on the channel"},
     {"type": "quote", "on": "So, what do", "text": "Visa, flat or taxes?", "by": "Tell us in the comments", "icon": "chat"}
   ],
   "thumbnail": {"words": "HELP TO MOVE", "accent": "New on our site", "icon": "sparkles"}
