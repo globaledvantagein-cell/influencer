@@ -1,0 +1,123 @@
+{
+  "id": "eg008-jobs-week-visa-sponsorship",
+  "format": "short",
+  "scenes": [
+    {
+      "type": "hook",
+      "on": "Jobs in Germany",
+      "kicker": "Jobs of the week",
+      "headline": "Jobs in Germany with *visa sponsorship*",
+      "flap": "VISA",
+      "sub": "4 new this week",
+      "icon": "passport"
+    },
+    {
+      "type": "list",
+      "on": "Most job ads",
+      "title": "The problem",
+      "items": [
+        {
+          "text": "Most ads don't say if they sponsor",
+          "on": "Most job ads",
+          "icon": "cross"
+        },
+        {
+          "text": "You apply blind and wait",
+          "on": "apply blind",
+          "icon": "cross"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "on": "Good news",
+      "value": "121",
+      "label": "new jobs with visa sponsorship",
+      "sub": "this week on englishjobsgermany.com",
+      "icon": "passport"
+    },
+    {
+      "type": "jobs",
+      "on": "Here are four",
+      "title": "Visa sponsorship",
+      "jobs": [
+        {
+          "role": "AI Engineer",
+          "company": "EMBL",
+          "city": "Heidelberg",
+          "salary": "from €4.1k / month",
+          "tags": [
+            "Visa"
+          ],
+          "on": "Heidelberg"
+        },
+        {
+          "role": "Founding NLP Engineer",
+          "company": "Clera",
+          "city": "Munich",
+          "salary": "€60k–120k",
+          "tags": [
+            "Visa"
+          ],
+          "on": "Munich"
+        },
+        {
+          "role": "Physics & Science Teacher",
+          "company": "Berlin Metropolitan School",
+          "city": "Berlin",
+          "tags": [
+            "Visa",
+            "Relocation"
+          ],
+          "on": "Berlin"
+        },
+        {
+          "role": "PhD Researcher, Droughts",
+          "company": "UFZ",
+          "city": "Leipzig",
+          "tags": [
+            "Visa",
+            "Relocation"
+          ],
+          "on": "Leipzig"
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "on": "All four offer",
+      "title": "All *four* jobs",
+      "items": [
+        {
+          "text": "Visa sponsorship",
+          "on": "All four offer",
+          "icon": "check"
+        },
+        {
+          "text": "No German required",
+          "on": "None of them",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "type": "cta",
+      "on": "Find them all",
+      "line": "Find visa-sponsored jobs",
+      "url": "englishjobsgermany.com",
+      "sub": "New jobs every day"
+    },
+    {
+      "type": "quote",
+      "on": "which city",
+      "text": "Which city would you move to?",
+      "by": "Tell us in the comments",
+      "icon": "pin"
+    }
+  ],
+  "thumbnail": {
+    "words": "VISA JOBS",
+    "accent": "4 new this week",
+    "icon": "passport"
+  }
+}
