@@ -1,0 +1,199 @@
+{
+ "generated_at": "2026-12-06T18:41:33+00:00",
+ "window_days": 14,
+ "notes": [
+  "own.youtube failed: RefreshError: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})",
+  "winners.youtube failed: RefreshError: ('invalid_grant: Token has been expired or revoked.', {'error': 'invalid_grant', 'error_description': 'Token has been expired or revoked.'})"
+ ],
+ "own": {
+  "youtube": {},
+  "instagram": [
+   {
+    "permalink": "https://www.instagram.com/reel/DgnQXSnqeO7/",
+    "type": "REELS",
+    "time": "2026-12-06T16:13:11+0000",
+    "caption_start": "Moving to Germany? A job offer is only step one 🇩🇪\n\nNew on englishjobsgermany.com: the fir",
+    "likes": 0,
+    "comments": 0,
+    "reach": 52,
+    "views": 64,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/p/DgmqnXdjK69/",
+    "type": "FEED",
+    "time": "2026-12-06T10:43:03+0000",
+    "caption_start": "This week on englishjobsgermany.com 📊\n\n• 3,353 new English-speaking jobs\n• 124 new jobs wi",
+    "likes": 0,
+    "comments": 0,
+    "reach": 2,
+    "views": 5,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/reel/Dgkrq1NBYvr/",
+    "type": "REELS",
+    "time": "2026-12-05T16:14:40+0000",
+    "caption_start": "Moving to Germany for a job? Do your Anmeldung in your first two weeks 🏠\n\n1. Register with",
+    "likes": 0,
+    "comments": 0,
+    "reach": 169,
+    "views": 207,
+    "saved": 2,
+    "shares": 0,
+    "total_interactions": 2
+   },
+   {
+    "permalink": "https://www.instagram.com/p/DgkF2c2mn-D/",
+    "type": "FEED",
+    "time": "2026-12-05T10:43:09+0000",
+    "caption_start": "4 myths about the Anmeldung in Germany 🏠🇩🇪\n\n❌ \"I can register whenever I have time\" → ✅ wi",
+    "likes": 1,
+    "comments": 0,
+    "reach": 2,
+    "views": 3,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1
+   },
+   {
+    "permalink": "https://www.instagram.com/reel/DgiGtI_ThKv/",
+    "type": "REELS",
+    "time": "2026-12-04T16:12:29+0000",
+    "caption_start": "Part-time jobs in Germany as a student: how much can you work? 🎓🇩🇪\n\nFrom outside the EU/EE",
+    "likes": 1,
+    "comments": 0,
+    "reach": 175,
+    "views": 191,
+    "saved": 2,
+    "shares": 2,
+    "total_interactions": 5
+   },
+   {
+    "permalink": "https://www.instagram.com/p/DghhCuLmsmO/",
+    "type": "FEED",
+    "time": "2026-12-04T10:43:02+0000",
+    "caption_start": "How much can you work as a student in Germany? 🎓🇩🇪\n\nFrom outside the EU/EEA:\n• 140 full da",
+    "likes": 0,
+    "comments": 0,
+    "reach": 1,
+    "views": 5,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/reel/DgfiMIyBnl0/",
+    "type": "REELS",
+    "time": "2026-12-03T16:14:55+0000",
+    "caption_start": "What does a software developer earn in Germany? 💻🇩🇪\n\nOfficial data (Federal Employment Age",
+    "likes": 2,
+    "comments": 0,
+    "reach": 208,
+    "views": 231,
+    "saved": 1,
+    "shares": 2,
+    "total_interactions": 5
+   },
+   {
+    "permalink": "https://www.instagram.com/p/Dge8WRKoLoI/",
+    "type": "FEED",
+    "time": "2026-12-03T10:44:05+0000",
+    "caption_start": "What does a software developer earn in Germany? 💶\n\nOfficial data (Entgeltatlas, Federal Em",
+    "likes": 0,
+    "comments": 0,
+    "reach": 1,
+    "views": 4,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/reel/Dgc9LeTB0QF/",
+    "type": "REELS",
+    "time": "2026-12-02T16:13:10+0000",
+    "caption_start": "The EU Blue Card salary in Germany is set to rise in January 🇩🇪\n\nStandard Blue Card: €50,7",
+    "likes": 0,
+    "comments": 0,
+    "reach": 186,
+    "views": 212,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/p/DgcJ7WGoTrP/",
+    "type": "FEED",
+    "time": "2026-12-02T08:44:55+0000",
+    "caption_start": "The EU Blue Card salary line in Germany is set to rise on 1 January 🇩🇪\n\nStandard Blue Card",
+    "likes": 0,
+    "comments": 0,
+    "reach": 4,
+    "views": 8,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/reel/DgcJobiJ1sd/",
+    "type": "REELS",
+    "time": "2026-12-02T08:42:35+0000",
+    "caption_start": "Moving to Germany? A job is only half of it 🇩🇪\n\nRelocation agencies, immigration lawyers, ",
+    "likes": 0,
+    "comments": 0,
+    "reach": 142,
+    "views": 157,
+    "saved": 1,
+    "shares": 2,
+    "total_interactions": 3
+   },
+   {
+    "permalink": "https://www.instagram.com/p/DgZ3eXjkTHu/",
+    "type": "FEED",
+    "time": "2026-12-01T11:25:13+0000",
+    "caption_start": "Applying for a job in Germany? Run these 5 checks first ✅\n\n1. Tailor the cover letter to t",
+    "likes": 0,
+    "comments": 0,
+    "reach": 4,
+    "views": 6,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   },
+   {
+    "permalink": "https://www.instagram.com/p/DgZprrmkeaZ/",
+    "type": "FEED",
+    "time": "2026-12-01T09:24:40+0000",
+    "caption_start": "New on englishjobsgermany.com: one place for help with your move to Germany 🇩🇪\n\nRelocation",
+    "likes": 1,
+    "comments": 0,
+    "reach": 4,
+    "views": 11,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1
+   },
+   {
+    "permalink": "https://www.instagram.com/reel/DgWwTp1ITFT/",
+    "type": "REELS",
+    "time": "2026-11-30T06:25:06+0000",
+    "caption_start": "3,840 new English-speaking jobs in Germany in one week 🇩🇪\n\nBerlin added 724, Munich 620.\n3",
+    "likes": 1,
+    "comments": 0,
+    "reach": 183,
+    "views": 212,
+    "saved": 2,
+    "shares": 1,
+    "total_interactions": 4
+   }
+  ]
+ },
+ "winners": {
+  "youtube": {},
+  "instagram": {}
+ }
+}
