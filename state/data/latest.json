@@ -1,34 +1,34 @@
 {
- "generated_at": "2026-12-05T13:14:49+00:00",
+ "generated_at": "2026-12-06T13:18:47+00:00",
  "window_days": 7,
  "source": "englishjobsgermany.com database (public job-ad fields only)",
- "jobs_active_total": 7245,
- "jobs_new_window": 3353,
- "jobs_remote_total": 630,
- "jobs_visa_sponsorship_total": 289,
- "jobs_relocation_total": 570,
- "jobs_entry_level_total": 733,
- "jobs_visa_sponsorship_new": 124,
+ "jobs_active_total": 7120,
+ "jobs_new_window": 3022,
+ "jobs_remote_total": 621,
+ "jobs_visa_sponsorship_total": 318,
+ "jobs_relocation_total": 626,
+ "jobs_entry_level_total": 732,
+ "jobs_visa_sponsorship_new": 121,
  "top_cities": [
   [
    "Berlin, Germany",
-   1604
+   1585
   ],
   [
    "Munich, Germany",
-   999
+   978
   ],
   [
    "Germany",
-   505
+   502
   ],
   [
    "Hamburg, Germany",
-   415
+   409
   ],
   [
    "München, Germany",
-   397
+   377
   ],
   [
    "Frankfurt, Germany",
@@ -36,41 +36,41 @@
   ],
   [
    "Frankfurt Am Main, Germany",
-   146
+   145
   ],
   [
    "Düsseldorf, Germany",
-   142
+   136
   ],
   [
    "Stuttgart, Germany",
-   117
+   94
   ],
   [
    "Köln, Germany",
-   75
+   74
   ]
  ],
  "top_cities_new": [
   [
    "Berlin, Germany",
-   772
+   675
   ],
   [
    "Munich, Germany",
-   456
-  ],
-  [
-   "Germany",
-   213
+   371
   ],
   [
    "Hamburg, Germany",
-   194
+   184
+  ],
+  [
+   "Germany",
+   182
   ],
   [
    "München, Germany",
-   178
+   170
   ],
   [
    "Frankfurt, Germany",
@@ -78,32 +78,2282 @@
   ],
   [
    "Düsseldorf, Germany",
-   86
+   77
   ],
   [
    "Frankfurt Am Main, Germany",
-   64
+   62
   ],
   [
    "Stuttgart, Germany",
-   58
+   47
   ],
   [
    "Köln, Germany",
-   43
+   40
   ]
  ],
  "top_categories": [
   [
    "Technical",
-   4605
+   4524
   ],
   [
    "Non-Technical",
-   2640
+   2596
   ]
  ],
  "jobs_new_sample": [
+  {
+   "slug": "6b15013ed9d0969f35a9e09e",
+   "title": "Project Manager",
+   "company": "Deluxe",
+   "city": "De-hamburg-2a Alsterdorfer, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-10-28T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Dubbing",
+     "category": "Domain"
+    },
+    {
+     "name": "LipSync",
+     "category": "Domain"
+    },
+    {
+     "name": "Voice Over",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:31:26.372000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b15013ed9d0969f35a9e09e"
+  },
+  {
+   "slug": "6b15012cd9d0969f35a9e09b",
+   "title": "Chemiefacharbeiter (m/w/d)",
+   "company": "IMERYS MINERALS GMBH",
+   "city": "Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-02T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Laboranalytik",
+     "category": "Domain"
+    },
+    {
+     "name": "Betreiben von Produktionsanlagen",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:31:08.329000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b15012cd9d0969f35a9e09b"
+  },
+  {
+   "slug": "6b150129d9d0969f35a9e099",
+   "title": "Senior Communications Officer",
+   "company": "European Molecular Biology Organization",
+   "city": "Heidelberg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Senior",
+   "salary_min": 4713.2,
+   "salary_currency": "EUR",
+   "salary_interval": "monthly",
+   "german_required": false,
+   "posted": "2026-11-16T00:00:00",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Content Strategy",
+     "category": "Domain"
+    },
+    {
+     "name": "Media Relations",
+     "category": "Domain"
+    },
+    {
+     "name": "Public Relations",
+     "category": "Domain"
+    },
+    {
+     "name": "Journalism",
+     "category": "Domain"
+    },
+    {
+     "name": "Editorial Process",
+     "category": "Domain"
+    },
+    {
+     "name": "Crisis Communication",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 7,
+   "education": "Master’s degree in Communications, Public Relations, Journalism, or a highly related field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:31:05.256000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b150129d9d0969f35a9e099"
+  },
+  {
+   "slug": "6b150127d9d0969f35a9e097",
+   "title": "AI Engineer",
+   "company": "European Molecular Biology Laboratory",
+   "city": "Heidelberg, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 4147.92,
+   "salary_currency": "EUR",
+   "salary_interval": "monthly",
+   "german_required": false,
+   "posted": "2026-12-03T00:00:00",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "ML/DL models",
+     "category": "Domain"
+    },
+    {
+     "name": "Large Language Models",
+     "category": "Domain"
+    },
+    {
+     "name": "Computer Vision",
+     "category": "Domain"
+    },
+    {
+     "name": "Multimodal methods",
+     "category": "Domain"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    },
+    {
+     "name": "Kubernetes",
+     "category": "DevOps"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    },
+    {
+     "name": "Shell environments",
+     "category": "Tool"
+    },
+    {
+     "name": "Distributed systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Networking",
+     "category": "Domain"
+    }
+   ],
+   "education": "Advanced university degree in computer science, machine learning, mathematics, computational biology, or a related discipline",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
+   "created": "2026-12-06T06:31:02.789000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b150127d9d0969f35a9e097"
+  },
+  {
+   "slug": "6b150121d9d0969f35a9e093",
+   "title": "Head of HR EMEA",
+   "company": "Galderma Laboratorium GmbH",
+   "city": "Frankfurt, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Executive",
+   "german_required": false,
+   "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "HR Leadership",
+     "category": "Domain"
+    },
+    {
+     "name": "Organization Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Change Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Talent Management",
+     "category": "Domain"
+    },
+    {
+     "name": "HR Analytics",
+     "category": "Domain"
+    }
+   ],
+   "education": "Bachelor’s degree in Human Resources, Business, Psychology, or related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
+   "created": "2026-12-06T06:30:56.877000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b150121d9d0969f35a9e093"
+  },
+  {
+   "slug": "6b15011dd9d0969f35a9e090",
+   "title": "Audit Manager (m/f/d)",
+   "company": "Data centers",
+   "city": "Frankfurt, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Internal/External Auditing",
+     "category": "Domain"
+    },
+    {
+     "name": "Control Assurance",
+     "category": "Domain"
+    },
+    {
+     "name": "Risk Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Compliance",
+     "category": "Domain"
+    },
+    {
+     "name": "Risk Control Matrix (RCM)",
+     "category": "Domain"
+    },
+    {
+     "name": "J-SOX",
+     "category": "Domain"
+    },
+    {
+     "name": "ISO standards",
+     "category": "Domain"
+    },
+    {
+     "name": "SOC/ISAE",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "University degree (Bachelor/Master/Diploma) or comparable professional experience",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:30:53.447000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b15011dd9d0969f35a9e090"
+  },
+  {
+   "slug": "6b150117d9d0969f35a9e089",
+   "title": "COH Sales Associate",
+   "company": "Coach Stores Germany GmbH",
+   "city": "Ingolstadt, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-04T00:00:00",
+   "created": "2026-12-06T06:30:46.775000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b150117d9d0969f35a9e089"
+  },
+  {
+   "slug": "6b150114d9d0969f35a9e087",
+   "title": "Sales Associate",
+   "company": "Coach Stores Germany GmbH",
+   "city": "Ingolstadt, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 31200,
+   "salary_max": 33000,
+   "salary_currency": "EUR",
+   "salary_interval": "yearly",
+   "german_required": false,
+   "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Fashion Trends",
+     "category": "Domain"
+    },
+    {
+     "name": "POS Operation",
+     "category": "Tool"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "experience_years": 1,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:30:44.284000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b150114d9d0969f35a9e087"
+  },
+  {
+   "slug": "6b150105d9d0969f35a9e084",
+   "title": "Senior Manager Manufacturing Operations",
+   "company": "Cat (CaterpillarCareers)",
+   "city": "Kiel, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "salary_min": 138901,
+   "salary_max": 138901,
+   "salary_currency": "EUR",
+   "salary_interval": "yearly",
+   "german_required": false,
+   "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Manufacturing operations",
+     "category": "Domain"
+    },
+    {
+     "name": "Manufacturing safety",
+     "category": "Domain"
+    },
+    {
+     "name": "Manufacturing standards, procedures and policies",
+     "category": "Domain"
+    },
+    {
+     "name": "Quality management",
+     "category": "Domain"
+    },
+    {
+     "name": "Budgeting",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "german_level": "proficiency in German is preferred",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:30:29.373000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b150105d9d0969f35a9e084"
+  },
+  {
+   "slug": "6b1500c6d9d0969f35a9e075",
+   "title": "Working Student Mechanical Design and Testing (f/m/x)",
+   "company": "Zeiss Group",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": true,
+   "experience": "Entry",
+   "german_required": false,
+   "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Computer-assisted design",
+     "category": "Domain"
+    }
+   ],
+   "education": "Ongoing studies in natural science (e.g., physics) or engineering (e.g., mechanical, biomedical)",
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:29:26.160000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b1500c6d9d0969f35a9e075"
+  },
+  {
+   "slug": "6b1500bfd9d0969f35a9e070",
+   "title": "Architect, Database Systems - Database.com /Hyper",
+   "company": "salesforce.com Germany GmbH",
+   "city": "Germany - Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-19T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Rust",
+     "category": "Language"
+    },
+    {
+     "name": "Data structures",
+     "category": "Other"
+    },
+    {
+     "name": "Algorithms",
+     "category": "Other"
+    },
+    {
+     "name": "Memory management",
+     "category": "Other"
+    },
+    {
+     "name": "Concurrency",
+     "category": "Other"
+    },
+    {
+     "name": "Databases",
+     "category": "Domain"
+    },
+    {
+     "name": "Compilers",
+     "category": "Domain"
+    },
+    {
+     "name": "Operating systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Storage",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 15,
+   "education": "Degree or equivalent relevant experience required",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:29:19.356000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b1500bfd9d0969f35a9e070"
+  },
+  {
+   "slug": "6b1500bfd9d0969f35a9e06f",
+   "title": "Principal Software Engineer , Database Systems - Database.com/Hyper",
+   "company": "salesforce.com Germany GmbH",
+   "city": "Germany - Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Lead",
+   "german_required": false,
+   "posted": "2026-11-19T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Rust",
+     "category": "Language"
+    },
+    {
+     "name": "Data structures",
+     "category": "Other"
+    },
+    {
+     "name": "Algorithms",
+     "category": "Other"
+    },
+    {
+     "name": "Memory management",
+     "category": "Other"
+    },
+    {
+     "name": "Concurrency",
+     "category": "Other"
+    },
+    {
+     "name": "Databases",
+     "category": "Domain"
+    },
+    {
+     "name": "Compilers",
+     "category": "Domain"
+    },
+    {
+     "name": "Operating systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Storage",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 10,
+   "education": "Degree or equivalent relevant experience required",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:29:19.283000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b1500bfd9d0969f35a9e06f"
+  },
+  {
+   "slug": "6b1500bfd9d0969f35a9e06e",
+   "title": "Lead Software Engineer,  Database Systems- Database.com/Hyper",
+   "company": "salesforce.com Germany GmbH",
+   "city": "Germany - Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Lead",
+   "german_required": false,
+   "posted": "2026-11-19T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Rust",
+     "category": "Language"
+    },
+    {
+     "name": "Databases",
+     "category": "Domain"
+    },
+    {
+     "name": "Compilers",
+     "category": "Domain"
+    },
+    {
+     "name": "Operating systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Storage",
+     "category": "Domain"
+    },
+    {
+     "name": "Distributed systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Networking",
+     "category": "Domain"
+    },
+    {
+     "name": "Performance engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Data structures",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 15,
+   "education": "Degree or equivalent relevant experience",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:29:19.228000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b1500bfd9d0969f35a9e06e"
+  },
+  {
+   "slug": "6b1500bfd9d0969f35a9e06d",
+   "title": "Software Engineer, Database Systems — Database.com / Hyper",
+   "company": "salesforce.com Germany GmbH",
+   "city": "Germany - Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-17T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Rust",
+     "category": "Language"
+    },
+    {
+     "name": "Data structures",
+     "category": "Other"
+    },
+    {
+     "name": "Algorithms",
+     "category": "Other"
+    },
+    {
+     "name": "Memory management",
+     "category": "Other"
+    },
+    {
+     "name": "Concurrency",
+     "category": "Other"
+    },
+    {
+     "name": "Databases",
+     "category": "Domain"
+    },
+    {
+     "name": "Compilers",
+     "category": "Domain"
+    },
+    {
+     "name": "Operating systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Storage",
+     "category": "Domain"
+    }
+   ],
+   "education": "Degree or equivalent relevant experience required",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:29:19.107000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b1500bfd9d0969f35a9e06d"
+  },
+  {
+   "slug": "6b1500bfd9d0969f35a9e06c",
+   "title": "Consumption Account Manager, Data 360 & Agentforce",
+   "company": "salesforce.com Germany GmbH",
+   "city": "Germany - Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-16T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "System integration strategies",
+     "category": "Domain"
+    },
+    {
+     "name": "Account management",
+     "category": "Domain"
+    },
+    {
+     "name": "Customer success",
+     "category": "Domain"
+    },
+    {
+     "name": "System architecture",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:29:18.883000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b1500bfd9d0969f35a9e06c"
+  },
+  {
+   "slug": "6b14fef9d9d0969f35a9e03e",
+   "title": "Mid-Senior Mining Professionals",
+   "company": "Hire Resolve.com",
+   "city": "Dortmund, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Mining, Renewables & Petrochemical",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-01-07T07:46:21.257000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Occupational safety (Arbeitsschutz)",
+     "category": "Domain"
+    },
+    {
+     "name": "Risk management",
+     "category": "Domain"
+    },
+    {
+     "name": "Incident investigation",
+     "category": "Domain"
+    },
+    {
+     "name": "Contractor safety controls",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Bachelor’s degree in Mining Engineering, Geoscience/Geology, Mechanical/Electrical Engineering, Metallurgy/Mineral Processing, HSE, or a related discipline",
+   "german_level": "advantageous",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:21:45.801000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fef9d9d0969f35a9e03e"
+  },
+  {
+   "slug": "6b14fef8d9d0969f35a9e03d",
+   "title": "Mid-Senior Petrochemical Professionals",
+   "company": "Hire Resolve.com",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Mining, Renewables & Petrochemical",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-01-07T07:58:13.612000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Petrochemicals",
+     "category": "Domain"
+    },
+    {
+     "name": "Refining",
+     "category": "Domain"
+    },
+    {
+     "name": "Process Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Reliability and Maintenance",
+     "category": "Domain"
+    },
+    {
+     "name": "HSE and Process Safety",
+     "category": "Domain"
+    },
+    {
+     "name": "Quality and Laboratory",
+     "category": "Domain"
+    },
+    {
+     "name": "Supply Chain",
+     "category": "Domain"
+    },
+    {
+     "name": "HAZOP",
+     "category": "Domain"
+    },
+    {
+     "name": "LOPA",
+     "category": "Domain"
+    },
+    {
+     "name": "Permit-to-Work",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 7,
+   "education": "Bachelor’s degree (or equivalent) in Chemical Engineering, Mechanical Engineering, Electrical/Instrumentation Engineering, Chemistry, or a related discipline",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:21:44.021000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fef8d9d0969f35a9e03d"
+  },
+  {
+   "slug": "6b14fecbd9d0969f35a9e039",
+   "title": "Danish Social Media and AI Content Specialist - Relocate to Greece",
+   "company": "Next Job Abroad",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Katherina Gerdau",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-06-22T13:49:52.148000",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Danish",
+     "category": "Language"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Social Media",
+     "category": "Domain"
+    },
+    {
+     "name": "AI",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:20:59.404000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fecbd9d0969f35a9e039"
+  },
+  {
+   "slug": "6b14fe70d9d0969f35a9e029",
+   "title": "Cisco Collaboration Infrastructure Engineer",
+   "company": "Gramian Consulting Group",
+   "city": "Frankfurt Am Main, Germany",
+   "category": "Technical",
+   "subcategory": "Talent Solutions",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-05T16:21:50.712000",
+   "visa_sponsorship": "not_available",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Cisco Unified Communications",
+     "category": "Domain"
+    },
+    {
+     "name": "TCP/IP",
+     "category": "Domain"
+    },
+    {
+     "name": "WAN/LAN",
+     "category": "Domain"
+    },
+    {
+     "name": "VLAN",
+     "category": "Domain"
+    },
+    {
+     "name": "Routing",
+     "category": "Domain"
+    },
+    {
+     "name": "DHCP",
+     "category": "Domain"
+    },
+    {
+     "name": "DNS",
+     "category": "Domain"
+    },
+    {
+     "name": "NTP",
+     "category": "Domain"
+    },
+    {
+     "name": "Firewalls",
+     "category": "Domain"
+    },
+    {
+     "name": "VMware",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:19:27.940000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe70d9d0969f35a9e029"
+  },
+  {
+   "slug": "6b14fe5cd9d0969f35a9e024",
+   "title": "Freelance Photographer",
+   "company": "Treatwell",
+   "city": "Heidelberg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-09-29T13:25:09.028000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Lifestyle photography",
+     "category": "Domain"
+    },
+    {
+     "name": "Commercial photography",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:19:07.805000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe5cd9d0969f35a9e024"
+  },
+  {
+   "slug": "6b14fe3cd9d0969f35a9e01f",
+   "title": "Freelance Luxury Brand Evaluator - Köln, DE",
+   "company": "CXG",
+   "city": "Cologne, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Evaluator",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-01-29T09:14:46.521000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "experience_years": 0,
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:18:36.068000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe3cd9d0969f35a9e01f"
+  },
+  {
+   "slug": "6b14fe33d9d0969f35a9e01e",
+   "title": "DACH Consultant Digitized Processes - SCM & Logistics Operations",
+   "company": "Broadpin",
+   "city": "Ettlingen, Germany",
+   "category": "Technical",
+   "subcategory": "Broadpin DACH",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-09T10:47:57.904000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Supply Chain Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Logistics",
+     "category": "Domain"
+    },
+    {
+     "name": "Production",
+     "category": "Domain"
+    },
+    {
+     "name": "Demand Planning",
+     "category": "Domain"
+    },
+    {
+     "name": "Supply Chain Planning",
+     "category": "Domain"
+    },
+    {
+     "name": "S&OP",
+     "category": "Domain"
+    },
+    {
+     "name": "MRP",
+     "category": "Domain"
+    },
+    {
+     "name": "ERP",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "education": "Completed vocational training or a degree in computer science, engineering, logistics or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:18:26.917000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe33d9d0969f35a9e01e"
+  },
+  {
+   "slug": "6b14fe25d9d0969f35a9e01b",
+   "title": "DevOps & Software Test Engineer",
+   "company": "Walaris",
+   "city": "Nuremberg, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-13T21:00:34.696000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "DevOps",
+     "category": "DevOps"
+    },
+    {
+     "name": "Software Testing",
+     "category": "Other"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    }
+   ],
+   "education": "Bachelor’s or master’s degree in computer science, software engineering, electrical engineering, information technology, or a comparable qualification",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:18:12.873000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe25d9d0969f35a9e01b"
+  },
+  {
+   "slug": "6b14fe1dd9d0969f35a9e018",
+   "title": "Senior FP&A Manager (All Genders)",
+   "company": "Shiftmove",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Financial Planning and Analysis",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-11-19T16:31:40.301000",
+   "created": "2026-12-06T06:18:04.874000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe1dd9d0969f35a9e018"
+  },
+  {
+   "slug": "6b14fe1ad9d0969f35a9e015",
+   "title": "Software Engineer (Compilers) (f/m/d)",
+   "company": "Universal Quantum",
+   "city": "Hamburg, Germany",
+   "category": "Technical",
+   "subcategory": "Technical",
+   "remote": false,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-19T11:33:47.183000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Rust",
+     "category": "Language"
+    },
+    {
+     "name": "C",
+     "category": "Language"
+    },
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Compiler development",
+     "category": "Domain"
+    },
+    {
+     "name": "Algorithm development",
+     "category": "Domain"
+    },
+    {
+     "name": "LLVM",
+     "category": "Tool"
+    },
+    {
+     "name": "GCC",
+     "category": "Tool"
+    },
+    {
+     "name": "Git",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Bachelor’s/master's degree in computer science, Electronic Engineering or a related discipline",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:18:02.431000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fe1ad9d0969f35a9e015"
+  },
+  {
+   "slug": "6b14fdeed9d0969f35a9e00d",
+   "title": "Video Data Capture for AI in Construction (1 Day/Week)",
+   "company": "CloudFactory",
+   "city": "Oranienburg, Germany",
+   "category": "Technical",
+   "subcategory": "Startups &Transformation",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 15,
+   "salary_max": 18,
+   "salary_currency": "EUR",
+   "salary_interval": "hourly",
+   "german_required": false,
+   "posted": "2026-12-03T15:04:49.296000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "360° cameras",
+     "category": "Tool"
+    },
+    {
+     "name": "Surveying equipment",
+     "category": "Tool"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:17:17.855000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fdeed9d0969f35a9e00d"
+  },
+  {
+   "slug": "6b14fcaed9d0969f35a9dfd8",
+   "title": "Lkw-Fahrer (gn) CE – Deutschland | EU- & Non-EU-Fahrer willkommen",
+   "company": "hello jobs GmbH",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Berufskraftfahrer/in",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-01T00:00:00",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "CE Driving License",
+     "category": "Other"
+    },
+    {
+     "name": "Code 95",
+     "category": "Other"
+    },
+    {
+     "name": "Driver Card",
+     "category": "Other"
+    }
+   ],
+   "education": "Gültiger EU-Führerschein der Klasse CE, Code 95, Fahrerkarte",
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:11:58.313000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fcaed9d0969f35a9dfd8"
+  },
+  {
+   "slug": "6b14fca1d9d0969f35a9dfd3",
+   "title": "Senior QA Engineer - POS Hardware (m/f/d)",
+   "company": "Unzer",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "N/A",
+   "remote": true,
+   "workplace": "Hybrid",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-11-04T08:40:59.086000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "QA",
+     "category": "Domain"
+    },
+    {
+     "name": "API testing",
+     "category": "Domain"
+    },
+    {
+     "name": "POS Hardware/Software",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:11:45.119000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fca1d9d0969f35a9dfd3"
+  },
+  {
+   "slug": "6b14fc60d9d0969f35a9dfc0",
+   "title": "Director of Industrialisation",
+   "company": "Hypersonica-prod",
+   "city": "Munich, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Manufacturing",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Executive",
+   "german_required": false,
+   "posted": "2026-09-13T10:16:30.667000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Industrialisation",
+     "category": "Domain"
+    },
+    {
+     "name": "Manufacturing",
+     "category": "Domain"
+    },
+    {
+     "name": "Series production",
+     "category": "Domain"
+    },
+    {
+     "name": "Supply Chain",
+     "category": "Domain"
+    },
+    {
+     "name": "Quality Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Operations",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:10:40.578000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fc60d9d0969f35a9dfc0"
+  },
+  {
+   "slug": "6b14fc4ed9d0969f35a9dfbe",
+   "title": "Associate Consultant - Entry-Level Technology Consulting",
+   "company": "Veeva",
+   "city": "Germany - Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Generation Veeva",
+   "remote": true,
+   "workplace": "Hybrid",
+   "entry_level": true,
+   "experience": "Entry",
+   "german_required": false,
+   "posted": "2026-08-28T19:17:05.473000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:10:22.099000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fc4ed9d0969f35a9dfbe"
+  },
+  {
+   "slug": "6b14fc36d9d0969f35a9dfb3",
+   "title": "Data Scientist (m/f/d)",
+   "company": "Technische Universität München (TUM)",
+   "city": "Heilbronn, Germany",
+   "category": "Technical",
+   "subcategory": "Data Scientist",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-05T00:00:00",
+   "created": "2026-12-06T06:09:58.052000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fc36d9d0969f35a9dfb3"
+  },
+  {
+   "slug": "6b14fc26d9d0969f35a9dfae",
+   "title": "Software Engineer - Logistics Engineering (all genders)",
+   "company": "Zalando SE",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Softwareentwickler/in",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-05T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Java",
+     "category": "Language"
+    },
+    {
+     "name": "Kotlin",
+     "category": "Language"
+    },
+    {
+     "name": "TypeScript",
+     "category": "Language"
+    },
+    {
+     "name": "JavaScript",
+     "category": "Language"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:09:41.996000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fc26d9d0969f35a9dfae"
+  },
+  {
+   "slug": "6b14fbe3d9d0969f35a9df98",
+   "title": "Senior Product Designer - PDF Expert",
+   "company": "Readdle70",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Design",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-10-20T16:57:28",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Product Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Visual Design",
+     "category": "Other"
+    },
+    {
+     "name": "Interaction Design",
+     "category": "Other"
+    },
+    {
+     "name": "Design Systems",
+     "category": "Other"
+    },
+    {
+     "name": "iOS",
+     "category": "Domain"
+    },
+    {
+     "name": "macOS",
+     "category": "Domain"
+    },
+    {
+     "name": "AI tools",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 6,
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:08:34.915000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbe3d9d0969f35a9df98"
+  },
+  {
+   "slug": "6b14fbdad9d0969f35a9df95",
+   "title": "Founding Engineer, NLP Systems & Infrastructure",
+   "company": "Clera",
+   "city": "Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 60000,
+   "salary_max": 120000,
+   "salary_currency": "EUR",
+   "salary_interval": "per-year-salary",
+   "german_required": false,
+   "posted": "2026-12-05T23:13:27.156000",
+   "visa_sponsorship": "available",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "NLP",
+     "category": "Domain"
+    },
+    {
+     "name": "PostgreSQL",
+     "category": "Database"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    },
+    {
+     "name": "Kubernetes",
+     "category": "DevOps"
+    },
+    {
+     "name": "Helm",
+     "category": "DevOps"
+    },
+    {
+     "name": "React",
+     "category": "Framework"
+    },
+    {
+     "name": "Vue",
+     "category": "Framework"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:08:26.383000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbdad9d0969f35a9df95"
+  },
+  {
+   "slug": "6b14fbd7d9d0969f35a9df92",
+   "title": "Tech Lead",
+   "company": "Clera",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Lead",
+   "german_required": false,
+   "posted": "2026-12-05T22:23:50.160000",
+   "visa_sponsorship": "not_available",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Java",
+     "category": "Language"
+    },
+    {
+     "name": "Backend development",
+     "category": "Domain"
+    },
+    {
+     "name": "Production architecture",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
+   "created": "2026-12-06T06:08:23.446000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbd7d9d0969f35a9df92"
+  },
+  {
+   "slug": "6b14fbd6d9d0969f35a9df90",
+   "title": "Platform Engineer",
+   "company": "Clera",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-05T22:04:37.079000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Kubernetes",
+     "category": "DevOps"
+    },
+    {
+     "name": "Terraform",
+     "category": "DevOps"
+    },
+    {
+     "name": "CloudFormation",
+     "category": "DevOps"
+    },
+    {
+     "name": "Ansible",
+     "category": "DevOps"
+    },
+    {
+     "name": "AWS",
+     "category": "Cloud"
+    },
+    {
+     "name": "Google Cloud Platform",
+     "category": "Cloud"
+    },
+    {
+     "name": "Azure",
+     "category": "Cloud"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    },
+    {
+     "name": "Jenkins",
+     "category": "DevOps"
+    },
+    {
+     "name": "GitLab CI",
+     "category": "DevOps"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:08:22.310000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbd6d9d0969f35a9df90"
+  },
+  {
+   "slug": "6b14fbd3d9d0969f35a9df8a",
+   "title": "Founding Engineer (Full-Stack/AI)",
+   "company": "Clera",
+   "city": "Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 60000,
+   "salary_max": 90000,
+   "salary_currency": "EUR",
+   "salary_interval": "per-year-salary",
+   "german_required": false,
+   "posted": "2026-12-05T22:20:29.816000",
+   "visa_sponsorship": "not_available",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Go",
+     "category": "Language"
+    },
+    {
+     "name": "AI/ML systems",
+     "category": "Domain"
+    },
+    {
+     "name": "LLMs",
+     "category": "Domain"
+    },
+    {
+     "name": "Cloud",
+     "category": "Cloud"
+    },
+    {
+     "name": "Backend",
+     "category": "Domain"
+    },
+    {
+     "name": "Full-stack engineering",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:08:19.524000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbd3d9d0969f35a9df8a"
+  },
+  {
+   "slug": "6b14fbd1d9d0969f35a9df86",
+   "title": "Growth Strategy Senior Analyst (Madrid based)",
+   "company": "Feverup",
+   "city": "Munich, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Growth",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-11-26T11:55:51",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Business Analytics",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Bachelor's in Engineering (civil, industrial, telecommunications, or aeronautics) or a background in Maths, Statistics, Data analytics, or Strategy",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
+   "created": "2026-12-06T06:08:17.749000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbd1d9d0969f35a9df86"
+  },
+  {
+   "slug": "6b14fbc8d9d0969f35a9df80",
+   "title": "Founding Product Engineer",
+   "company": "Clera",
+   "city": "Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 120000,
+   "salary_max": 150000,
+   "salary_currency": "EUR",
+   "salary_interval": "per-year-salary",
+   "german_required": false,
+   "posted": "2026-12-05T22:00:12.520000",
+   "visa_sponsorship": "not_available",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "TypeScript",
+     "category": "Language"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Go",
+     "category": "Language"
+    },
+    {
+     "name": "C",
+     "category": "Language"
+    },
+    {
+     "name": "LLM",
+     "category": "Domain"
+    },
+    {
+     "name": "ERP",
+     "category": "Domain"
+    },
+    {
+     "name": "CRM",
+     "category": "Domain"
+    },
+    {
+     "name": "ETL",
+     "category": "Domain"
+    },
+    {
+     "name": "System Integration",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:08:08.757000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbc8d9d0969f35a9df80"
+  },
+  {
+   "slug": "6b14fbbfd9d0969f35a9df7b",
+   "title": "Senior Backend Engineer - Identity",
+   "company": "Sumup",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Engineering",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-11-24T16:37:58",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Go",
+     "category": "Language"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:07:59.174000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbbfd9d0969f35a9df7b"
+  },
+  {
+   "slug": "6b14fbbfd9d0969f35a9df7a",
+   "title": "Senior Android Engineer - KMP",
+   "company": "Sumup",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Android",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-11-19T16:22:01",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Android",
+     "category": "Domain"
+    },
+    {
+     "name": "Kotlin",
+     "category": "Language"
+    },
+    {
+     "name": "Jetpack Compose",
+     "category": "Framework"
+    },
+    {
+     "name": "MVVM",
+     "category": "Other"
+    },
+    {
+     "name": "MVI",
+     "category": "Other"
+    },
+    {
+     "name": "Flow",
+     "category": "Framework"
+    },
+    {
+     "name": "Coroutines",
+     "category": "Framework"
+    },
+    {
+     "name": "Concurrency",
+     "category": "Other"
+    },
+    {
+     "name": "Kotlin Multiplatform",
+     "category": "Framework"
+    }
+   ],
+   "experience_years": 8,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:07:59.162000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbbfd9d0969f35a9df7a"
+  },
+  {
+   "slug": "6b14fbbcd9d0969f35a9df78",
+   "title": "Solutions Architect",
+   "company": "Mongodb",
+   "city": "Germany",
+   "category": "Technical",
+   "subcategory": "Solutions Architecture, Growth EMEA",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-03T21:49:09",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Node.js",
+     "category": "Language"
+    },
+    {
+     "name": "SQL",
+     "category": "Language"
+    },
+    {
+     "name": "C/C++",
+     "category": "Language"
+    },
+    {
+     "name": "Java",
+     "category": "Language"
+    },
+    {
+     "name": "C#",
+     "category": "Language"
+    },
+    {
+     "name": "Distributed Systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Cloud",
+     "category": "Cloud"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Bachelor’s degree or equivalent work experience",
+   "german_level": "Fluency required",
+   "remote_detail": "fully_remote",
+   "created": "2026-12-06T06:07:55.888000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbbcd9d0969f35a9df78"
+  },
+  {
+   "slug": "6b14fbbad9d0969f35a9df76",
+   "title": "Sr. Forward Deployed Engineer - FDE (Fullstack)",
+   "company": "Databricks Switzerland GmbH",
+   "city": "Serbia; Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Professional Services Operations",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-12-04T09:21:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Scala",
+     "category": "Language"
+    },
+    {
+     "name": "JavaScript",
+     "category": "Language"
+    },
+    {
+     "name": "TypeScript",
+     "category": "Language"
+    },
+    {
+     "name": "AWS",
+     "category": "Cloud"
+    },
+    {
+     "name": "Azure",
+     "category": "Cloud"
+    },
+    {
+     "name": "GCP",
+     "category": "Cloud"
+    },
+    {
+     "name": "Apache Spark",
+     "category": "Framework"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    },
+    {
+     "name": "MLOps",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 6,
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:07:53.849000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbbad9d0969f35a9df76"
+  },
+  {
+   "slug": "6b14fbb7d9d0969f35a9df75",
+   "title": "Manager, Forward Deployed Engineering",
+   "company": "Databricks GmbH",
+   "city": "Munich, Germany",
+   "category": "Technical",
+   "subcategory": "Professional Services Operations",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-04T09:21:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Databricks",
+     "category": "Domain"
+    },
+    {
+     "name": "Apache Spark",
+     "category": "Framework"
+    },
+    {
+     "name": "MLflow",
+     "category": "Tool"
+    },
+    {
+     "name": "Delta Lake",
+     "category": "Tool"
+    },
+    {
+     "name": "AI",
+     "category": "Domain"
+    },
+    {
+     "name": "ML",
+     "category": "Domain"
+    },
+    {
+     "name": "MLOps",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Migration",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:07:51.549000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fbb7d9d0969f35a9df75"
+  },
+  {
+   "slug": "6b14fb3ad9d0969f35a9df55",
+   "title": "Director Sales (all genders)",
+   "company": "Lio",
+   "city": "Munich Office, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Go-To-Market",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Executive",
+   "german_required": false,
+   "posted": "2026-11-04T21:43:17.326000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "B2B sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Enterprise sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Consultative Selling",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:05:46.767000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fb3ad9d0969f35a9df55"
+  },
+  {
+   "slug": "6b14fb3ad9d0969f35a9df53",
+   "title": "Business Value Consultant (all genders)",
+   "company": "Lio",
+   "city": "Munich Office, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Go-To-Market",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-17T13:21:13.743000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Strategy Consultancy",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Value Consulting",
+     "category": "Domain"
+    },
+    {
+     "name": "Financial Modeling",
+     "category": "Other"
+    },
+    {
+     "name": "Procurement",
+     "category": "Domain"
+    },
+    {
+     "name": "Finance",
+     "category": "Domain"
+    },
+    {
+     "name": "Operations",
+     "category": "Domain"
+    },
+    {
+     "name": "Enterprise Sales",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 1,
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:05:46.757000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fb3ad9d0969f35a9df53"
+  },
+  {
+   "slug": "6b14fb3ad9d0969f35a9df54",
+   "title": "First Line Manager (all genders)",
+   "company": "Lio",
+   "city": "Munich Office, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Go-To-Market",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-04T21:42:02.091000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "B2B sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Enterprise sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales Management",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:05:46.754000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fb3ad9d0969f35a9df54"
+  },
+  {
+   "slug": "6b14fb38d9d0969f35a9df52",
+   "title": "Sales Development Representative (all genders)",
+   "company": "Lio",
+   "city": "Munich Office, Germany",
+   "category": "Technical",
+   "subcategory": "Go-To-Market",
+   "remote": false,
+   "workplace": "Onsite",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-18T10:52:37.496000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "GTM",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Development",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 1,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:05:44.777000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14fb38d9d0969f35a9df52"
+  },
+  {
+   "slug": "6b14faf8d9d0969f35a9df43",
+   "title": "Front Office Manager",
+   "company": "Motel One Germany BetriebsGmbH",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Empfangschef/in (Hotel)",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-05T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English (written and spoken)",
+     "category": "Other"
+    }
+   ],
+   "education": "Apprenticeship in the hotel trade and/or professional experience in the hotel/catering industry",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:04:40.785000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14faf8d9d0969f35a9df43"
+  },
+  {
+   "slug": "6b14faa6d9d0969f35a9df36",
+   "title": "Truck Driver (gn) CE - Germany | EU & Non-EU Drivers Welcome",
+   "company": "hello jobs GmbH",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Berufskraftfahrer/in",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-01T00:00:00",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "EU Category CE driving licence",
+     "category": "Domain"
+    },
+    {
+     "name": "Code 95",
+     "category": "Domain"
+    },
+    {
+     "name": "Driver card",
+     "category": "Domain"
+    },
+    {
+     "name": "Professional truck driving experience",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
+   "created": "2026-12-06T06:03:18.787000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14faa6d9d0969f35a9df36"
+  },
+  {
+   "slug": "6b14faa6d9d0969f35a9df35",
+   "title": "Senior Manager Direct Tax Business Advisory (all genders)",
+   "company": "Zalando SE",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Business-Analyst/in",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-12-05T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Direct Tax",
+     "category": "Domain"
+    },
+    {
+     "name": "International Tax Law",
+     "category": "Domain"
+    },
+    {
+     "name": "German Tax Law",
+     "category": "Domain"
+    },
+    {
+     "name": "Corporate Tax",
+     "category": "Domain"
+    },
+    {
+     "name": "Transfer Pricing",
+     "category": "Domain"
+    },
+    {
+     "name": "Tax Compliance",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Degree in tax, law, economics, business administration or a comparable background",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-06T06:03:18.366000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b14faa6d9d0969f35a9df35"
+  },
   {
    "slug": "6b13b3f3d9d0969f35a9b24d",
    "title": "Senior CRA| Germany| Hybrid",
@@ -223,6 +2473,45 @@
    "salary_interval": "per-year-salary",
    "german_required": false,
    "posted": "2026-11-02T10:22:58",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Google Ads",
+     "category": "Tool"
+    },
+    {
+     "name": "Meta Ads",
+     "category": "Tool"
+    },
+    {
+     "name": "App User Acquisition",
+     "category": "Domain"
+    },
+    {
+     "name": "Adjust",
+     "category": "Tool"
+    },
+    {
+     "name": "SKAN",
+     "category": "Domain"
+    },
+    {
+     "name": "A/B Testing",
+     "category": "Domain"
+    },
+    {
+     "name": "Incrementality Testing",
+     "category": "Domain"
+    },
+    {
+     "name": "AI-native workflows",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "fully_remote",
    "created": "2026-12-05T06:49:10.912000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3e7d9d0969f35a9b248"
   },
@@ -239,6 +2528,24 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-01-13T09:32:26",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bicycle maintenance",
+     "category": "Domain"
+    },
+    {
+     "name": "E-bike maintenance",
+     "category": "Domain"
+    },
+    {
+     "name": "Class B driver's license",
+     "category": "Other"
+    }
+   ],
+   "german_level": "English or German required",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:49:09.084000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3e5d9d0969f35a9b246"
   },
@@ -255,6 +2562,45 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-09-25T11:44:17",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Supply Chain Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Operations Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Purchasing",
+     "category": "Domain"
+    },
+    {
+     "name": "Warehousing",
+     "category": "Domain"
+    },
+    {
+     "name": "Outbound Logistics",
+     "category": "Domain"
+    },
+    {
+     "name": "Working Capital Optimization",
+     "category": "Domain"
+    },
+    {
+     "name": "Product Costing",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "experience_years": 10,
+   "german_level": "nice to have",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:49:09.059000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3e5d9d0969f35a9b247"
   },
@@ -271,6 +2617,53 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-03-27T10:21:56",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Brand Design",
+     "category": "Domain"
+    },
+    {
+     "name": "FMCG Culinary",
+     "category": "Domain"
+    },
+    {
+     "name": "Brand Strategy",
+     "category": "Domain"
+    },
+    {
+     "name": "Concept Development",
+     "category": "Domain"
+    },
+    {
+     "name": "Packaging Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Motion Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Midjourney",
+     "category": "Tool"
+    },
+    {
+     "name": "Adobe Firefly",
+     "category": "Tool"
+    },
+    {
+     "name": "Runway",
+     "category": "Tool"
+    },
+    {
+     "name": "VEO 3",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 8,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:49:04.117000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3e0d9d0969f35a9b244"
   },
@@ -398,6 +2791,28 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2017-05-19T10:34:51",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Robotics",
+     "category": "Domain"
+    },
+    {
+     "name": "Automation",
+     "category": "Domain"
+    },
+    {
+     "name": "Software",
+     "category": "Domain"
+    },
+    {
+     "name": "AI",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:48:56.277000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3d8d9d0969f35a9b23f"
   },
@@ -631,6 +3046,53 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-10-26T09:17:18",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SQL",
+     "category": "Database"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Grafana",
+     "category": "Tool"
+    },
+    {
+     "name": "Prometheus",
+     "category": "Tool"
+    },
+    {
+     "name": "Datadog",
+     "category": "Tool"
+    },
+    {
+     "name": "Power BI",
+     "category": "Tool"
+    },
+    {
+     "name": "Linux",
+     "category": "Other"
+    },
+    {
+     "name": "Networking",
+     "category": "Other"
+    },
+    {
+     "name": "Cloud services",
+     "category": "Cloud"
+    },
+    {
+     "name": "Robotics",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "german_level": "preferred",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:48:44.451000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3ccd9d0969f35a9b23b"
   },
@@ -758,6 +3220,53 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T12:36:53",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Go",
+     "category": "Language"
+    },
+    {
+     "name": "SQL",
+     "category": "Language"
+    },
+    {
+     "name": "Postgres",
+     "category": "Database"
+    },
+    {
+     "name": "Kubernetes",
+     "category": "DevOps"
+    },
+    {
+     "name": "AWS",
+     "category": "Cloud"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    },
+    {
+     "name": "Billing",
+     "category": "Domain"
+    },
+    {
+     "name": "Backend development",
+     "category": "Domain"
+    },
+    {
+     "name": "Claude Code",
+     "category": "Tool"
+    },
+    {
+     "name": "Cursor",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 3,
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:48:14.928000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b3afd9d0969f35a9b22c"
   },
@@ -953,6 +3462,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-01T16:14:05",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Completed training as an electronics technician (m/f/d), state-certified technician (m/f/d), or comparable qualification",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:47:55.123000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b39bd9d0969f35a9b223"
   },
@@ -1011,6 +3531,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-09-15T13:47:50",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Product Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Mobile-first design",
+     "category": "Domain"
+    },
+    {
+     "name": "UI Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Interaction Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Prototyping",
+     "category": "Other"
+    },
+    {
+     "name": "AI tools",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "fully_remote",
    "created": "2026-12-05T06:46:29.024000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b345d9d0969f35a9b200"
   },
@@ -1027,6 +3578,52 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-10-21T08:20:48",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "PyTorch",
+     "category": "Framework"
+    },
+    {
+     "name": "Hugging Face",
+     "category": "Framework"
+    },
+    {
+     "name": "LoRA",
+     "category": "Other"
+    },
+    {
+     "name": "QLoRA",
+     "category": "Other"
+    },
+    {
+     "name": "DPO",
+     "category": "Other"
+    },
+    {
+     "name": "GRPO",
+     "category": "Other"
+    },
+    {
+     "name": "Supervised fine-tuning",
+     "category": "Other"
+    },
+    {
+     "name": "GPU-based training",
+     "category": "Other"
+    },
+    {
+     "name": "Open-weight models",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "fully_remote",
    "created": "2026-12-05T06:46:29.009000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b345d9d0969f35a9b201"
   },
@@ -1312,8 +3909,31 @@
    "workplace": "Unspecified",
    "entry_level": false,
    "experience": "Mid",
+   "salary_min": 31200,
+   "salary_max": 31200,
+   "salary_currency": "EUR",
+   "salary_interval": "yearly",
    "german_required": false,
    "posted": "2026-11-30T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Retail experience",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales experience",
+     "category": "Domain"
+    },
+    {
+     "name": "Luxury lifestyle brands experience",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:43:33.480000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b295d9d0969f35a9b1d4"
   },
@@ -1383,6 +4003,54 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-18T15:34:46.571000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "AWS",
+     "category": "Cloud"
+    },
+    {
+     "name": "GCP",
+     "category": "Cloud"
+    },
+    {
+     "name": "Azure",
+     "category": "Cloud"
+    },
+    {
+     "name": "Kubernetes",
+     "category": "DevOps"
+    },
+    {
+     "name": "Terraform",
+     "category": "DevOps"
+    },
+    {
+     "name": "Ansible",
+     "category": "DevOps"
+    },
+    {
+     "name": "Prometheus",
+     "category": "DevOps"
+    },
+    {
+     "name": "Elasticsearch",
+     "category": "DevOps"
+    },
+    {
+     "name": "Kibana",
+     "category": "DevOps"
+    },
+    {
+     "name": "Grafana",
+     "category": "DevOps"
+    }
+   ],
+   "experience_years": 5,
+   "education": "University degree in computer science, engineering or similar",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:43:11.674000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b280d9d0969f35a9b1cb"
   },
@@ -1459,6 +4127,44 @@
    "experience": "Director",
    "german_required": false,
    "posted": "2026-12-04T12:07:07.313000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "LLM-based AI systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Multi-agent AI systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Agentic AI",
+     "category": "Domain"
+    },
+    {
+     "name": "Agent orchestration",
+     "category": "Domain"
+    },
+    {
+     "name": "Agent evaluation frameworks",
+     "category": "Domain"
+    },
+    {
+     "name": "SaaS cloud environments",
+     "category": "Domain"
+    },
+    {
+     "name": "Containerized agent runtimes",
+     "category": "DevOps"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:43:02.534000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b276d9d0969f35a9b1c7"
   },
@@ -1535,6 +4241,36 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T15:38:33.511000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Retail",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales techniques",
+     "category": "Domain"
+    },
+    {
+     "name": "Cash handling",
+     "category": "Other"
+    },
+    {
+     "name": "Visual merchandising",
+     "category": "Domain"
+    },
+    {
+     "name": "Loss prevention",
+     "category": "Domain"
+    },
+    {
+     "name": "Mountain sports",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:42:53.034000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b26dd9d0969f35a9b1bf"
   },
@@ -1692,6 +4428,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T15:45:14.212000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Microsoft Fabric",
+     "category": "Cloud"
+    },
+    {
+     "name": "Azure Data Services",
+     "category": "Cloud"
+    },
+    {
+     "name": "SQL",
+     "category": "Language"
+    },
+    {
+     "name": "ETL/ELT",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Warehousing",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Modelling",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Quality",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:42:45.821000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b266d9d0969f35a9b1b4"
   },
@@ -1821,6 +4592,46 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-07-09T12:45:15.874000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Analog IC design",
+     "category": "Domain"
+    },
+    {
+     "name": "Mixed-signal IC design",
+     "category": "Domain"
+    },
+    {
+     "name": "System architecture",
+     "category": "Domain"
+    },
+    {
+     "name": "Design verification",
+     "category": "Domain"
+    },
+    {
+     "name": "Silicon validation",
+     "category": "Domain"
+    },
+    {
+     "name": "DFT",
+     "category": "Domain"
+    },
+    {
+     "name": "Test",
+     "category": "Domain"
+    },
+    {
+     "name": "Production readiness",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 12,
+   "education": "Bachelor’s or higher degree in Electrical Engineering, Electronics, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:42:40.044000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b260d9d0969f35a9b1b0"
   },
@@ -1900,6 +4711,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-02T08:09:00.519000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Azure",
+     "category": "Cloud"
+    },
+    {
+     "name": "SQL Server",
+     "category": "Database"
+    },
+    {
+     "name": "C#",
+     "category": "Language"
+    }
+   ],
+   "education": "A degree in Business Informatics, Information Technology, or an equivalent qualification in the field",
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:42:31.380000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b257d9d0969f35a9b1ab"
   },
@@ -1981,6 +4811,20 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-04T12:25:42.155000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "German",
+     "category": "Language"
+    }
+   ],
+   "german_level": "good German knowledge",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:42:16.582000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b248d9d0969f35a9b1a3"
   },
@@ -2052,6 +4896,30 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-17T11:45:53.162000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SDTM programming",
+     "category": "Domain"
+    },
+    {
+     "name": "CDISC",
+     "category": "Domain"
+    },
+    {
+     "name": "Clinical research",
+     "category": "Domain"
+    },
+    {
+     "name": "Regulatory submissions",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 8,
+   "education": "University degree in computer science, data science, biology or statistics",
+   "german_level": "nice to have",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:41:56.857000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b235d9d0969f35a9b19d"
   },
@@ -2068,6 +4936,29 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-04T10:40:59.152000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "SQL",
+     "category": "Language"
+    },
+    {
+     "name": "R",
+     "category": "Language"
+    },
+    {
+     "name": "Excel",
+     "category": "Tool"
+    },
+    {
+     "name": "Tableau",
+     "category": "Tool"
+    }
+   ],
+   "education": "Currently enrolled in a Bachelor's or Master's program in Business, Data Analytics, Economics, Engineering, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:41:54.909000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b233d9d0969f35a9b19c"
   },
@@ -2084,6 +4975,49 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-04T16:33:03.371000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SQL",
+     "category": "Language"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Apache Airflow",
+     "category": "Framework"
+    },
+    {
+     "name": "Snowflake",
+     "category": "Database"
+    },
+    {
+     "name": "Redshift",
+     "category": "Database"
+    },
+    {
+     "name": "Databricks",
+     "category": "Database"
+    },
+    {
+     "name": "GCP",
+     "category": "Cloud"
+    },
+    {
+     "name": "Azure",
+     "category": "Cloud"
+    },
+    {
+     "name": "AI automation",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:41:47.808000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b22bd9d0969f35a9b19a"
   },
@@ -2278,6 +5212,42 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T14:09:20.897000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Microsoft Entra ID",
+     "category": "Cloud"
+    },
+    {
+     "name": "Active Directory",
+     "category": "Other"
+    },
+    {
+     "name": "Microsoft Intune",
+     "category": "Cloud"
+    },
+    {
+     "name": "SCCM",
+     "category": "Tool"
+    },
+    {
+     "name": "Microsoft 365 Products",
+     "category": "Tool"
+    },
+    {
+     "name": "Windows",
+     "category": "Other"
+    },
+    {
+     "name": "macOS",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 5,
+   "education": "vocational training in IT",
+   "german_level": "highly desirable",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:41:33.226000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b21dd9d0969f35a9b190"
   },
@@ -2294,6 +5264,52 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T16:04:18.081000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Apache Spark",
+     "category": "Framework"
+    },
+    {
+     "name": "Azure Databricks",
+     "category": "Cloud"
+    },
+    {
+     "name": "dbt",
+     "category": "Tool"
+    },
+    {
+     "name": "Data Science",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Modelling",
+     "category": "Domain"
+    },
+    {
+     "name": "Marketing Mix Modelling",
+     "category": "Domain"
+    },
+    {
+     "name": "Customer Lifetime Value",
+     "category": "Domain"
+    },
+    {
+     "name": "Marketing Attribution",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:41:31.353000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b21bd9d0969f35a9b18d"
   },
@@ -2310,6 +5326,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-10-26T12:22:52.447000",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "AWS",
+     "category": "Cloud"
+    },
+    {
+     "name": "Terraform",
+     "category": "DevOps"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    },
+    {
+     "name": "Version control systems",
+     "category": "Tool"
+    }
+   ],
+   "education": "Bachelor’s or Master’s degree in Computer Science, Software Engineering, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:41:24.815000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b215d9d0969f35a9b18a"
   },
@@ -2593,6 +5640,54 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-01-07T07:46:21.531000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Mining Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Geoscience",
+     "category": "Domain"
+    },
+    {
+     "name": "Geology",
+     "category": "Domain"
+    },
+    {
+     "name": "Mechanical Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Electrical Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Metallurgy",
+     "category": "Domain"
+    },
+    {
+     "name": "Mineral Processing",
+     "category": "Domain"
+    },
+    {
+     "name": "HSE",
+     "category": "Domain"
+    },
+    {
+     "name": "Occupational Safety",
+     "category": "Domain"
+    },
+    {
+     "name": "Risk Management",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Bachelor’s degree in Mining Engineering, Geoscience/Geology, Mechanical/Electrical Engineering, Metallurgy/Mineral Processing, HSE, or a related discipline",
+   "german_level": "advantageous and may be required for some sites",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:34:20.953000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13b06dd9d0969f35a9b154"
   },
@@ -2649,6 +5744,49 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T13:13:48.391000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Windows Server",
+     "category": "Other"
+    },
+    {
+     "name": "Microsoft Entra ID",
+     "category": "Cloud"
+    },
+    {
+     "name": "Active Directory",
+     "category": "Other"
+    },
+    {
+     "name": "Microsoft Intune",
+     "category": "Other"
+    },
+    {
+     "name": "PowerShell",
+     "category": "Language"
+    },
+    {
+     "name": "Microsoft Graph API",
+     "category": "Tool"
+    },
+    {
+     "name": "ISO 27001",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "AI coding assistants",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "nice to have",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:32:29.169000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13affdd9d0969f35a9b146"
   },
@@ -2847,6 +5985,26 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T14:21:48",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Science/Physics teaching",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Teaching certification in Science/Physics",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Bachelor’s or Master’s degree in Education with an official teaching certification in Science/Physics for Secondary Education",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:30:30.703000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13af86d9d0969f35a9b12d"
   },
@@ -2899,6 +6057,30 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T14:32:20",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Maths",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Teaching certification in Maths",
+     "category": "Other"
+    },
+    {
+     "name": "Educational technology",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Bachelor’s or Master’s degree in Education with an official teaching certification in Maths for Secondary Education",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:30:30.232000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13af86d9d0969f35a9b12a"
   },
@@ -2946,6 +6128,30 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-02T08:49:18.920000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "HCM processes",
+     "category": "Domain"
+    },
+    {
+     "name": "Oracle E-Business Suite",
+     "category": "Domain"
+    },
+    {
+     "name": "Oracle Cloud Applications",
+     "category": "Domain"
+    },
+    {
+     "name": "Oracle NetSuite ERP",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 1,
+   "education": "Completed degree in Industrial Engineering, Business Information Systems, Business Administration/HR Management with an affinity for IT, or a career changer with practical experience in human resources",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:29:54.353000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13af62d9d0969f35a9b11c"
   },
@@ -3056,6 +6262,37 @@
    "experience": "Executive",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Radiation safety",
+     "category": "Domain"
+    },
+    {
+     "name": "MRI physics",
+     "category": "Domain"
+    },
+    {
+     "name": "AI",
+     "category": "Domain"
+    },
+    {
+     "name": "Data analysis",
+     "category": "Domain"
+    },
+    {
+     "name": "Image processing",
+     "category": "Domain"
+    },
+    {
+     "name": "Third-party funding acquisition",
+     "category": "Domain"
+    }
+   ],
+   "education": "Completed university degree in physics, medical physics or a related field; a PhD (or equivalent academic qualification)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:27:52.588000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13aee8d9d0969f35a9b0f3"
   },
@@ -3119,6 +6356,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "laser-plasma physics",
+     "category": "Domain"
+    },
+    {
+     "name": "high-field laser physics",
+     "category": "Domain"
+    },
+    {
+     "name": "ultrafast laser physics",
+     "category": "Domain"
+    },
+    {
+     "name": "plasma waveguides",
+     "category": "Domain"
+    },
+    {
+     "name": "plasma sources",
+     "category": "Domain"
+    },
+    {
+     "name": "plasma diagnostics",
+     "category": "Domain"
+    }
+   ],
+   "education": "PhD in physics or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:27:17.894000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13aec6d9d0969f35a9b0d5"
   },
@@ -3135,6 +6403,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "R",
+     "category": "Language"
+    },
+    {
+     "name": "bash",
+     "category": "Language"
+    },
+    {
+     "name": "Climate data",
+     "category": "Domain"
+    },
+    {
+     "name": "Atmospheric physics",
+     "category": "Domain"
+    },
+    {
+     "name": "Statistics",
+     "category": "Domain"
+    }
+   ],
+   "education": "Master's degree in Physics, Data Science, Meteorology, Environmental Sciences, Earth System and Climate Sciences, Mathematics, Hydrological Sciences, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:27:17.854000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13aec6d9d0969f35a9b0d4"
   },
@@ -3151,6 +6450,45 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-11-18T16:12:56.120000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "HR Business Partnering",
+     "category": "Domain"
+    },
+    {
+     "name": "Organizational Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Talent Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Performance Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Succession Planning",
+     "category": "Domain"
+    },
+    {
+     "name": "Employee Relations",
+     "category": "Domain"
+    },
+    {
+     "name": "German employment practices",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:24:40.451000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ae28d9d0969f35a9b0a1"
   },
@@ -3171,6 +6509,44 @@
    "salary_interval": "per-year-salary",
    "german_required": false,
    "posted": "2026-08-24T16:45:46.798000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Servers",
+     "category": "Domain"
+    },
+    {
+     "name": "Network",
+     "category": "Domain"
+    },
+    {
+     "name": "Storage",
+     "category": "Domain"
+    },
+    {
+     "name": "Endpoints",
+     "category": "Domain"
+    },
+    {
+     "name": "Business applications",
+     "category": "Domain"
+    },
+    {
+     "name": "User support",
+     "category": "Domain"
+    },
+    {
+     "name": "Security standards",
+     "category": "Domain"
+    },
+    {
+     "name": "Source control",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:24:40.447000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ae28d9d0969f35a9b0a0"
   },
@@ -3185,8 +6561,58 @@
    "workplace": "Unspecified",
    "entry_level": false,
    "experience": "Mid",
+   "salary_min": 45000,
+   "salary_currency": "EUR",
+   "salary_interval": "yearly",
    "german_required": false,
    "posted": "2026-12-03T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Excel",
+     "category": "Tool"
+    },
+    {
+     "name": "Commercial Controlling",
+     "category": "Domain"
+    },
+    {
+     "name": "Retail Finance",
+     "category": "Domain"
+    },
+    {
+     "name": "Category Controlling",
+     "category": "Domain"
+    },
+    {
+     "name": "Merchandise Controlling",
+     "category": "Domain"
+    },
+    {
+     "name": "Pricing Analytics",
+     "category": "Domain"
+    },
+    {
+     "name": "FP&A",
+     "category": "Domain"
+    },
+    {
+     "name": "Budgeting",
+     "category": "Other"
+    },
+    {
+     "name": "Forecasting",
+     "category": "Other"
+    },
+    {
+     "name": "Variance Analysis",
+     "category": "Other"
+    }
+   ],
+   "education": "abgeschlossenes Studium in Finance, Controlling, Betriebswirtschaft, Volkswirtschaft, Data Analytics oder eine vergleichbare praktische Qualifikation",
+   "german_level": "good German preferred",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:23:00.862000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13adc5d9d0969f35a9b011"
   },
@@ -3263,6 +6689,24 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-10-26T12:09:47.713000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Office Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Welcome Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Event Management",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:22:47.744000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13adb7d9d0969f35a9afff"
   },
@@ -3279,6 +6723,16 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-11-03T10:52:19.819000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Embedded",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:22:46.352000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13adb6d9d0969f35a9affe"
   },
@@ -3295,6 +6749,10 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-05T14:47:41.054000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:22:42.529000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13adb2d9d0969f35a9aff7"
   },
@@ -3331,6 +6789,10 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-11-12T10:37:28.592000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:22:31.215000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ada7d9d0969f35a9afed"
   },
@@ -3570,6 +7032,29 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-04T11:18:49",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Soldering SMD components",
+     "category": "Other"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Electronics design principles",
+     "category": "Domain"
+    },
+    {
+     "name": "Actuators and sensors",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:21:06.277000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad52d9d0969f35a9af83"
   },
@@ -3602,6 +7087,54 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T11:19:45",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Network security",
+     "category": "Domain"
+    },
+    {
+     "name": "Authentication",
+     "category": "Domain"
+    },
+    {
+     "name": "Access control",
+     "category": "Domain"
+    },
+    {
+     "name": "Embedded systems",
+     "category": "Domain"
+    },
+    {
+     "name": "IoT devices",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Chinese",
+     "category": "Language"
+    },
+    {
+     "name": "Product cybersecurity",
+     "category": "Domain"
+    },
+    {
+     "name": "Security testing",
+     "category": "Domain"
+    },
+    {
+     "name": "Compliance",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "education": "Bachelor's degree in Computer Science, Cybersecurity, Electrical Engineering, Automation, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:21:06.232000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad52d9d0969f35a9af81"
   },
@@ -3621,6 +7154,28 @@
    "salary_currency": "EUR",
    "german_required": false,
    "posted": "2026-07-16T11:09:10",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Make-up artistry",
+     "category": "Domain"
+    },
+    {
+     "name": "Skincare",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:20:58.049000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad4ad9d0969f35a9af73"
   },
@@ -3684,6 +7239,54 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-07-16T16:01:49",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Energy isolation",
+     "category": "Domain"
+    },
+    {
+     "name": "LOTO",
+     "category": "Domain"
+    },
+    {
+     "name": "Switchgear operations",
+     "category": "Domain"
+    },
+    {
+     "name": "UPS",
+     "category": "Domain"
+    },
+    {
+     "name": "Generators",
+     "category": "Domain"
+    },
+    {
+     "name": "PDU",
+     "category": "Domain"
+    },
+    {
+     "name": "CRAC/CRAH units",
+     "category": "Domain"
+    },
+    {
+     "name": "BMS",
+     "category": "Domain"
+    },
+    {
+     "name": "EPMS",
+     "category": "Domain"
+    },
+    {
+     "name": "OSHA",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 2,
+   "education": "High school diploma or equivalent",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:20:32.524000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad30d9d0969f35a9af63"
   },
@@ -3742,6 +7345,40 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-09T21:30:57",
+   "visa_sponsorship": "not_available",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Palantir Foundry",
+     "category": "Domain"
+    },
+    {
+     "name": "Palantir Gotham",
+     "category": "Domain"
+    },
+    {
+     "name": "Palantir Gaia",
+     "category": "Domain"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Java",
+     "category": "Language"
+    },
+    {
+     "name": "JavaScript",
+     "category": "Language"
+    },
+    {
+     "name": "TypeScript",
+     "category": "Language"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:20:30.477000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad2ed9d0969f35a9af61"
   },
@@ -3865,6 +7502,37 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-10-30T12:40:05",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "PostgreSQL",
+     "category": "Database"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    },
+    {
+     "name": "Kubernetes",
+     "category": "DevOps"
+    },
+    {
+     "name": "AWS",
+     "category": "Cloud"
+    },
+    {
+     "name": "GCP",
+     "category": "Cloud"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:20:28.192000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad2cd9d0969f35a9af5b"
   },
@@ -4401,6 +8069,50 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-16T14:50:53.225000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "CATIA V5/V6",
+     "category": "Tool"
+    },
+    {
+     "name": "Mechanical Systems Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Aerospace Design Standards",
+     "category": "Domain"
+    },
+    {
+     "name": "GD&T",
+     "category": "Other"
+    },
+    {
+     "name": "Design-for-Manufacture (DfM)",
+     "category": "Domain"
+    },
+    {
+     "name": "Design-for-Assembly (DfA)",
+     "category": "Domain"
+    },
+    {
+     "name": "EASA/FAA Part 23/25",
+     "category": "Domain"
+    },
+    {
+     "name": "EASA Part 21J",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Qualified design/CAD technician",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:20:01.238000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad11d9d0969f35a9af24"
   },
@@ -4417,6 +8129,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:30:35",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Final-year undergraduates or master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:56.430000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad0cd9d0969f35a9af20"
   },
@@ -4460,6 +8183,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:34:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:54.311000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad0ad9d0969f35a9af1e"
   },
@@ -4573,6 +8307,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:04:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Other"
+    }
+   ],
+   "education": "Final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:54.296000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad0ad9d0969f35a9af19"
   },
@@ -4632,6 +8377,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:04:15",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Undergraduate or Master's degree",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:54.286000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad0ad9d0969f35a9af17"
   },
@@ -4648,6 +8404,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:33:51",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Private Equity",
+     "category": "Domain"
+    },
+    {
+     "name": "M&A",
+     "category": "Domain"
+    },
+    {
+     "name": "Banking",
+     "category": "Domain"
+    },
+    {
+     "name": "Consulting",
+     "category": "Domain"
+    }
+   ],
+   "education": "final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:54.281000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad0ad9d0969f35a9af16"
   },
@@ -4842,6 +8625,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:29:13",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "final-year undergraduates, master's students and early-career professionals",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:51.980000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad08d9d0969f35a9af0e"
   },
@@ -4858,6 +8652,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:03:27",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Final-year undergraduates or master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:51.977000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad08d9d0969f35a9af0c"
   },
@@ -5058,6 +8863,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-10-26T15:07:24.806000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Defence, aerospace or dual-use technology",
+     "category": "Domain"
+    },
+    {
+     "name": "B2B sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Export control and compliance",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 7,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:45.078000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad01d9d0969f35a9aefa"
   },
@@ -5173,6 +8997,46 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-10-28T10:45:55.925000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Catia V5",
+     "category": "Tool"
+    },
+    {
+     "name": "3DExperience",
+     "category": "Tool"
+    },
+    {
+     "name": "Aerospace Structural Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Metallic Design",
+     "category": "Domain"
+    },
+    {
+     "name": "Composite Design",
+     "category": "Domain"
+    },
+    {
+     "name": "GD&T",
+     "category": "Domain"
+    },
+    {
+     "name": "EASA CS-23",
+     "category": "Domain"
+    },
+    {
+     "name": "Airworthiness and Certification",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 10,
+   "education": "Degree in Mechanical Engineering, Aerospace Engineering, or a related discipline",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:45.059000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad01d9d0969f35a9aefb"
   },
@@ -5281,6 +9145,38 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-10-28T10:58:24.148000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Aerospace materials and processes engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Materials properties",
+     "category": "Domain"
+    },
+    {
+     "name": "Manufacturing processes",
+     "category": "Domain"
+    },
+    {
+     "name": "Failure analysis",
+     "category": "Domain"
+    },
+    {
+     "name": "REACH",
+     "category": "Domain"
+    },
+    {
+     "name": "RoHS",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 8,
+   "education": "Master's degree in Materials Science, Aerospace Engineering, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:45.047000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad01d9d0969f35a9aef6"
   },
@@ -5442,6 +9338,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:04:18",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Final-year undergraduate or Master's student",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:19:44.052000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ad00d9d0969f35a9aef2"
   },
@@ -5567,6 +9474,29 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-07-21T12:28:41.163000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "CATIA",
+     "category": "Tool"
+    },
+    {
+     "name": "SolidWorks",
+     "category": "Tool"
+    },
+    {
+     "name": "NX",
+     "category": "Tool"
+    }
+   ],
+   "education": "Currently studying mechanical engineering, aerospace engineering, materials science, industrial engineering, electrical engineering or similar",
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:41.394000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acfdd9d0969f35a9aeed"
   },
@@ -5634,6 +9564,54 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-07-22T09:06:17.769000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Altium Designer",
+     "category": "Tool"
+    },
+    {
+     "name": "OrCAD/Allegro",
+     "category": "Tool"
+    },
+    {
+     "name": "Zuken",
+     "category": "Tool"
+    },
+    {
+     "name": "Eagle",
+     "category": "Tool"
+    },
+    {
+     "name": "KiCad",
+     "category": "Tool"
+    },
+    {
+     "name": "IPC Standards",
+     "category": "Domain"
+    },
+    {
+     "name": "PCB Layout",
+     "category": "Domain"
+    },
+    {
+     "name": "Electrical Schematics",
+     "category": "Domain"
+    },
+    {
+     "name": "Multilayer stack-up design",
+     "category": "Domain"
+    },
+    {
+     "name": "Controlled impedance",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Diploma, associate degree or vocational qualification in Electronics, Electrical Engineering Technology or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:33.890000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acf6d9d0969f35a9aed9"
   },
@@ -5650,6 +9628,54 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-07-30T10:06:56.408000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Bash",
+     "category": "Language"
+    },
+    {
+     "name": "PowerShell",
+     "category": "Language"
+    },
+    {
+     "name": "GitHub Actions",
+     "category": "DevOps"
+    },
+    {
+     "name": "Azure DevOps",
+     "category": "DevOps"
+    },
+    {
+     "name": "Jenkins",
+     "category": "DevOps"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    },
+    {
+     "name": "DevSecOps",
+     "category": "DevOps"
+    },
+    {
+     "name": "Git",
+     "category": "Tool"
+    },
+    {
+     "name": "Prometheus",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Bachelor's or Master's degree in Computer Science, Software Engineering, Aerospace Engineering, Electrical Engineering, or a related technical discipline",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:33.888000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acf6d9d0969f35a9aeda"
   },
@@ -5666,6 +9692,46 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-09-03T14:53:57.702000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Aerospace Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Mechanical Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Systems Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "EASA/FAA Part 23 or 25 certification",
+     "category": "Domain"
+    },
+    {
+     "name": "EASA Part 21J",
+     "category": "Domain"
+    },
+    {
+     "name": "ARP4754A",
+     "category": "Domain"
+    },
+    {
+     "name": "ARP4761A",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "experience_years": 8,
+   "education": "Engineering degree in Aerospace Engineering, Mechanical Engineering or equivalent",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:33.884000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acf6d9d0969f35a9aed7"
   },
@@ -5781,6 +9847,53 @@
    "experience": "Executive",
    "german_required": false,
    "posted": "2026-07-21T14:06:46.802000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Finance",
+     "category": "Domain"
+    },
+    {
+     "name": "Corporate Finance",
+     "category": "Domain"
+    },
+    {
+     "name": "Structured Finance",
+     "category": "Domain"
+    },
+    {
+     "name": "Investment",
+     "category": "Domain"
+    },
+    {
+     "name": "Asset financing",
+     "category": "Domain"
+    },
+    {
+     "name": "Venture debt",
+     "category": "Domain"
+    },
+    {
+     "name": "Development credits",
+     "category": "Domain"
+    },
+    {
+     "name": "Project financing",
+     "category": "Domain"
+    },
+    {
+     "name": "Equity fundraising",
+     "category": "Domain"
+    },
+    {
+     "name": "Financial modeling",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 10,
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:33.768000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acf5d9d0969f35a9aed6"
   },
@@ -5797,6 +9910,49 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-10-23T09:26:13.601000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Manufacturing Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "High-voltage systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Thermal management",
+     "category": "Domain"
+    },
+    {
+     "name": "Battery safety protocols",
+     "category": "Domain"
+    },
+    {
+     "name": "CAD tools",
+     "category": "Tool"
+    },
+    {
+     "name": "Lean Manufacturing",
+     "category": "Domain"
+    },
+    {
+     "name": "Six Sigma",
+     "category": "Domain"
+    },
+    {
+     "name": "Quality control systems",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Bachelor's or Master's degree in Industrial, Electrical, Mechanical Engineering, or a related field",
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:33.749000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acf5d9d0969f35a9aed5"
   },
@@ -5879,6 +10035,10 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-10-22T09:26:36.010000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:19:25.372000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13acedd9d0969f35a9aecd"
   },
@@ -6794,6 +10954,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T14:40:48.796000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Spreadsheets",
+     "category": "Tool"
+    },
+    {
+     "name": "AI tools",
+     "category": "Tool"
+    },
+    {
+     "name": "Business modeling",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 1,
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:18:15.144000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13aca7d9d0969f35a9ae8f"
   },
@@ -6813,6 +10996,25 @@
    "salary_currency": "EUR",
    "german_required": false,
    "posted": "2026-12-04T18:16:11",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Industrial Automation",
+     "category": "Domain"
+    }
+   ],
+   "education": "Bachelor’s degree in Robotics, Mechatronics, Computer Science, or a related technical field",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:18:12.880000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13aca5d9d0969f35a9ae8d"
   },
@@ -6829,6 +11031,36 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-10-06T09:32:19.345000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "German",
+     "category": "Language"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Development",
+     "category": "Domain"
+    },
+    {
+     "name": "Customer-facing roles",
+     "category": "Domain"
+    },
+    {
+     "name": "Full sales cycle management",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "Bilingual fluency required",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:18:04.855000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac9dd9d0969f35a9ae84"
   },
@@ -6845,6 +11077,26 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-03T12:29:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Programmatic campaign management",
+     "category": "Domain"
+    },
+    {
+     "name": "Programmatic buying",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 2,
+   "education": "kaufmännische Ausbildung oder ein Studium",
+   "german_level": "not required",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:18:02.450000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac9ad9d0969f35a9ae81"
   },
@@ -6985,6 +11237,46 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "React",
+     "category": "Framework"
+    },
+    {
+     "name": "Swift",
+     "category": "Language"
+    },
+    {
+     "name": "Kotlin",
+     "category": "Language"
+    },
+    {
+     "name": "TypeScript",
+     "category": "Language"
+    },
+    {
+     "name": "CI/CD",
+     "category": "DevOps"
+    },
+    {
+     "name": "REST APIs",
+     "category": "Other"
+    },
+    {
+     "name": "Mobile development",
+     "category": "Domain"
+    },
+    {
+     "name": "Web development",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Bachelor’s degree in Software Engineering, Computer Science or a related field, or equivalent experience",
+   "german_level": "not mentioned",
+   "remote_detail": "fully_remote",
    "created": "2026-12-05T06:17:30.737000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac7ad9d0969f35a9ae48"
   },
@@ -7028,6 +11320,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:46:58",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Private Equity",
+     "category": "Domain"
+    }
+   ],
+   "education": "Undergraduate or Master's student",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:29.641000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac79d9d0969f35a9ae41"
   },
@@ -7146,6 +11453,40 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-05T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Information Security",
+     "category": "Domain"
+    },
+    {
+     "name": "IT",
+     "category": "Domain"
+    },
+    {
+     "name": "Risk Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Program Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Portfolio Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Project Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Security Governance",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:17:29.472000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac79d9d0969f35a9ae37"
   },
@@ -7189,6 +11530,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:07:07",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Final-year undergraduates, master's students and early-career professionals",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:29.467000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac79d9d0969f35a9ae38"
   },
@@ -7259,6 +11611,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:07:18",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Final-year undergraduates or master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:29.460000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac79d9d0969f35a9ae39"
   },
@@ -7275,6 +11638,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:07:02",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:27.268000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac77d9d0969f35a9ae2e"
   },
@@ -7291,6 +11665,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:46:29",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Final-year undergraduate or Master's student",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:27.258000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac77d9d0969f35a9ae2d"
   },
@@ -7307,6 +11692,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T05:46:56",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Undergraduate or Master's degree",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:27.252000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac77d9d0969f35a9ae2c"
   },
@@ -7323,6 +11719,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:07:20",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:27.250000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac77d9d0969f35a9ae2b"
   },
@@ -7366,6 +11773,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:07:39",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:27.237000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac77d9d0969f35a9ae26"
   },
@@ -7506,6 +11924,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T06:07:10",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_available",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "final-year undergraduates, master's students",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:17:25.384000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac75d9d0969f35a9ae23"
   },
@@ -7688,6 +12117,33 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-04T15:49:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "SAP S/4HANA (PP/MM)",
+     "category": "Tool"
+    },
+    {
+     "name": "Microsoft Excel",
+     "category": "Tool"
+    },
+    {
+     "name": "Google Sheets",
+     "category": "Tool"
+    },
+    {
+     "name": "Google Datastudio",
+     "category": "Tool"
+    },
+    {
+     "name": "English (C1)",
+     "category": "Language"
+    }
+   ],
+   "education": "A degree or advanced vocational training in Production, Logistics, Industrial Engineering, or a comparable technical field",
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:17:09.196000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac65d9d0969f35a9ae07"
   },
@@ -7767,6 +12223,38 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Design Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "Aviation Development",
+     "category": "Domain"
+    },
+    {
+     "name": "Certification",
+     "category": "Domain"
+    },
+    {
+     "name": "Project Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Product Development",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Master/Diplom in Luft- und Raumfahrttechnik, Maschinenbau oder vergleichbare technische Fachrichtung",
+   "german_level": "nice to have",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:17:06.019000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac62d9d0969f35a9ae03"
   },
@@ -7890,6 +12378,36 @@
    "experience": "Executive",
    "german_required": false,
    "posted": "2026-11-30T14:18:30",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Talent Acquisition",
+     "category": "Domain"
+    },
+    {
+     "name": "Direct Sourcing",
+     "category": "Domain"
+    },
+    {
+     "name": "Employer Branding",
+     "category": "Domain"
+    },
+    {
+     "name": "Headcount Forecasting",
+     "category": "Domain"
+    },
+    {
+     "name": "AI-native recruiting",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "german_level": "preferred",
+   "remote_detail": "on_site",
    "created": "2026-12-05T06:16:56.947000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac59d9d0969f35a9adf0"
   },
@@ -8104,6 +12622,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T17:26:14.212000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "Transfer Pricing",
+     "category": "Domain"
+    },
+    {
+     "name": "OECD Transfer Pricing Guidelines",
+     "category": "Domain"
+    },
+    {
+     "name": "Financial modelling",
+     "category": "Domain"
+    },
+    {
+     "name": "Valuation",
+     "category": "Domain"
+    },
+    {
+     "name": "IFRS tax accounting",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "LLMs and agentic tools",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 8,
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:16:28.468000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac3cd9d0969f35a9add2"
   },
@@ -8136,6 +12689,24 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "C",
+     "category": "Language"
+    },
+    {
+     "name": "C++",
+     "category": "Language"
+    },
+    {
+     "name": "Embedded Microcontrollers",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-05T06:16:26.616000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac3ad9d0969f35a9adcc"
   },
@@ -8284,1691 +12855,60 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Automotive Camera Systems",
+     "category": "Domain"
+    },
+    {
+     "name": "ADAS",
+     "category": "Domain"
+    },
+    {
+     "name": "Surround-View",
+     "category": "Domain"
+    },
+    {
+     "name": "Driver Monitoring",
+     "category": "Domain"
+    },
+    {
+     "name": "Image Sensor",
+     "category": "Other"
+    },
+    {
+     "name": "Lens",
+     "category": "Other"
+    },
+    {
+     "name": "SerDes",
+     "category": "Other"
+    },
+    {
+     "name": "Power Management",
+     "category": "Other"
+    },
+    {
+     "name": "ISO 26262",
+     "category": "Domain"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "experience_years": 5,
+   "education": "Master-Abschluss oder höher in Optik, Physik, Elektrotechnik oder einem direkt verwandten Bereich",
+   "german_level": "nice to have",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-05T06:16:08.361000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b13ac28d9d0969f35a9adb8"
-  },
-  {
-   "slug": "6b13ac22d9d0969f35a9adaf",
-   "title": "Style Advisor m/w/d",
-   "company": "Suitsupply",
-   "city": "München, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Sales",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 2800,
-   "salary_max": 3400,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-04T13:14:50",
-   "created": "2026-12-05T06:16:01.874000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac22d9d0969f35a9adaf"
-  },
-  {
-   "slug": "6b13ac21d9d0969f35a9adae",
-   "title": "Production Technology: SMT Engineer (m/f/d) - Spain",
-   "company": "Desay SV Automotive Europe Gmb H",
-   "city": "Germany",
-   "category": "Technical",
-   "subcategory": "Produktingenieur/in",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T00:00:00",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Testing system development",
-     "category": "Domain"
-    },
-    {
-     "name": "Software development",
-     "category": "Other"
-    },
-    {
-     "name": "Hardware development",
-     "category": "Other"
-    },
-    {
-     "name": "SMT printing",
-     "category": "Domain"
-    },
-    {
-     "name": "SMT soldering",
-     "category": "Domain"
-    },
-    {
-     "name": "SMT reflow",
-     "category": "Domain"
-    },
-    {
-     "name": "Manufacturing processes",
-     "category": "Domain"
-    },
-    {
-     "name": "SPC",
-     "category": "Domain"
-    },
-    {
-     "name": "DOE",
-     "category": "Domain"
-    },
-    {
-     "name": "5Why",
-     "category": "Domain"
-    }
-   ],
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-05T06:16:00.998000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac21d9d0969f35a9adae"
-  },
-  {
-   "slug": "6b13ac1fd9d0969f35a9adab",
-   "title": "Senior Mechanical Engineer (m/w/d)",
-   "company": "Desay SV Automotive Europe Gmb H",
-   "city": "Sindelfingen, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Ingenieur/in - Maschinenbau",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Senior",
-   "german_required": false,
-   "posted": "2026-12-04T00:00:00",
-   "created": "2026-12-05T06:15:59.750000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac1fd9d0969f35a9adab"
-  },
-  {
-   "slug": "6b13ac1cd9d0969f35a9ada4",
-   "title": "Technical Operations Manager, Third Party Data Center Facilities",
-   "company": "Google Germany GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Technical",
-   "subcategory": "Leitende/r Haustechniker/in",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 112000,
-   "salary_max": 114000,
-   "salary_currency": "EUR",
-   "salary_interval": "yearly",
-   "german_required": false,
-   "posted": "2026-12-04T00:00:00",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Electrical",
-     "category": "Domain"
-    },
-    {
-     "name": "Mechanical/HVAC",
-     "category": "Domain"
-    },
-    {
-     "name": "Controls",
-     "category": "Domain"
-    },
-    {
-     "name": "Data center operations",
-     "category": "Domain"
-    },
-    {
-     "name": "Critical facilities management",
-     "category": "Domain"
-    }
-   ],
-   "experience_years": 9,
-   "education": "Associate's degree, trade school certification, or other certified training in a related technical field, or equivalent practical experience.",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:56.770000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac1cd9d0969f35a9ada4"
-  },
-  {
-   "slug": "6b13ac1cd9d0969f35a9ada3",
-   "title": "Principal Engineer System Architecture (f/m/div)",
-   "company": "Infineon Technologies AG",
-   "city": "Neubiberg, Germany",
-   "category": "Technical",
-   "subcategory": "Ingenieur/in - Elektrotechnik",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Lead",
-   "german_required": false,
-   "posted": "2026-12-04T00:00:00",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Analog Mixed-Signal Design",
-     "category": "Domain"
-    },
-    {
-     "name": "Digital Design",
-     "category": "Domain"
-    },
-    {
-     "name": "System Architecture",
-     "category": "Domain"
-    },
-    {
-     "name": "SoC development",
-     "category": "Domain"
-    },
-    {
-     "name": "Microcontroller (MCU) Architectures",
-     "category": "Domain"
-    },
-    {
-     "name": "Semiconductor product development flow",
-     "category": "Domain"
-    }
-   ],
-   "experience_years": 6,
-   "education": "A degree in Electrical Engineering, Microelectronics, Computer Engineering, or a related field",
-   "german_level": "nice to have",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:56.545000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac1cd9d0969f35a9ada3"
-  },
-  {
-   "slug": "6b13ac18d9d0969f35a9ad9b",
-   "title": "Sensor Hardware Engineer – Tactile, Audio & Vision  (human)",
-   "company": "Neura Robotics Gmbh",
-   "city": "Munich / Freising, Germany",
-   "category": "Technical",
-   "subcategory": "Hardware",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-18T13:30:23.872000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Analog & mixed-signal design",
-     "category": "Domain"
-    },
-    {
-     "name": "Tactile/force sensing",
-     "category": "Domain"
-    },
-    {
-     "name": "Audio sensing",
-     "category": "Domain"
-    },
-    {
-     "name": "Vision/depth sensing",
-     "category": "Domain"
-    },
-    {
-     "name": "I²S",
-     "category": "Other"
-    },
-    {
-     "name": "TDM",
-     "category": "Other"
-    },
-    {
-     "name": "PDM",
-     "category": "Other"
-    },
-    {
-     "name": "MIPI CSI-2",
-     "category": "Other"
-    },
-    {
-     "name": "SPI",
-     "category": "Other"
-    },
-    {
-     "name": "I²C",
-     "category": "Other"
-    }
-   ],
-   "experience_years": 3,
-   "education": "Degree in Electrical Engineering, Electronics, Mechatronics, Physics or a comparable field",
-   "german_level": "nice to have",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:52.226000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac18d9d0969f35a9ad9b"
-  },
-  {
-   "slug": "6b13ac18d9d0969f35a9ad9a",
-   "title": "Sensor Hardware Engineer – Tactile, Audio & Vision (Mensch)",
-   "company": "Neura Robotics Gmbh",
-   "city": "Munich / Freising, Germany",
-   "category": "Technical",
-   "subcategory": "Hardware",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-18T13:30:18.595000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Analog- & Mixed-Signal-Design",
-     "category": "Domain"
-    },
-    {
-     "name": "Low-noise Frontend-Design",
-     "category": "Domain"
-    },
-    {
-     "name": "I²S",
-     "category": "Other"
-    },
-    {
-     "name": "TDM",
-     "category": "Other"
-    },
-    {
-     "name": "PDM",
-     "category": "Other"
-    },
-    {
-     "name": "MIPI CSI-2",
-     "category": "Other"
-    },
-    {
-     "name": "SPI",
-     "category": "Other"
-    },
-    {
-     "name": "I²C",
-     "category": "Other"
-    },
-    {
-     "name": "PCB Design",
-     "category": "Domain"
-    },
-    {
-     "name": "Flex Design",
-     "category": "Domain"
-    }
-   ],
-   "experience_years": 3,
-   "education": "Degree in Electrical Engineering, Electronics, Mechatronics, Physics or comparable field",
-   "german_level": "nice to have",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:52.215000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac18d9d0969f35a9ad9a"
-  },
-  {
-   "slug": "6b13ac17d9d0969f35a9ad99",
-   "title": "Business Operations Controller (gn) – Production Business Partnering",
-   "company": "Thequalitygroupgmbh2",
-   "city": "Hamburg (hybrid), Germany",
-   "category": "Non-Technical",
-   "subcategory": "Finance & Legal",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T11:02:12",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Operations Controlling",
-     "category": "Domain"
-    },
-    {
-     "name": "Plant/Manufacturing Controlling",
-     "category": "Domain"
-    },
-    {
-     "name": "Budgeting",
-     "category": "Other"
-    },
-    {
-     "name": "Forecasting",
-     "category": "Other"
-    },
-    {
-     "name": "Variance analysis",
-     "category": "Other"
-    },
-    {
-     "name": "CAPEX",
-     "category": "Other"
-    },
-    {
-     "name": "Investment evaluation",
-     "category": "Other"
-    },
-    {
-     "name": "Excel",
-     "category": "Tool"
-    },
-    {
-     "name": "SAP",
-     "category": "Tool"
-    },
-    {
-     "name": "Power BI",
-     "category": "Tool"
-    }
-   ],
-   "experience_years": 3,
-   "education": "Bachelor's or Master's degree in Finance, Business Administration, Engineering, or a related field",
-   "german_level": "C1 required",
-   "remote_detail": "hybrid",
-   "created": "2026-12-05T06:15:51.183000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac17d9d0969f35a9ad99"
-  },
-  {
-   "slug": "6b13ac14d9d0969f35a9ad92",
-   "title": "Data Operator (human)",
-   "company": "Neura Robotics Gmbh",
-   "city": "Munich / Freising, Germany",
-   "category": "Technical",
-   "subcategory": "AI",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-08-03T06:07:17.421000",
-   "created": "2026-12-05T06:15:48.645000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac14d9d0969f35a9ad92"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad89",
-   "title": "Private Equity Investor Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:31",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    },
-    {
-     "name": "Private Equity",
-     "category": "Domain"
-    },
-    {
-     "name": "M&A",
-     "category": "Domain"
-    },
-    {
-     "name": "Banking",
-     "category": "Domain"
-    },
-    {
-     "name": "Consulting",
-     "category": "Domain"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:34.421000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad89"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad88",
-   "title": "VC Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:34",
-   "created": "2026-12-05T06:15:34.415000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad88"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad8a",
-   "title": "Expansion Lead",
-   "company": "Tacto",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Go-to-Market (GTM)",
-   "remote": true,
-   "workplace": "Hybrid",
-   "entry_level": false,
-   "experience": "Lead",
-   "german_required": false,
-   "posted": "2026-12-04T17:17:05.108000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    },
-    {
-     "name": "B2B SaaS sales",
-     "category": "Domain"
-    },
-    {
-     "name": "Tier 1 consulting",
-     "category": "Domain"
-    }
-   ],
-   "german_level": "German is a strong plus",
-   "remote_detail": "hybrid",
-   "created": "2026-12-05T06:15:34.251000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad8a"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad87",
-   "title": "Private Equity Investor Relations Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:19",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates or master's students",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:34.247000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad87"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad86",
-   "title": "Private Equity Investor Relations Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:32",
-   "created": "2026-12-05T06:15:34.245000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad86"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad84",
-   "title": "Private Markets Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:35",
-   "created": "2026-12-05T06:15:34.242000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad84"
-  },
-  {
-   "slug": "6b13ac06d9d0969f35a9ad85",
-   "title": "Venture Capital Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:13",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    },
-    {
-     "name": "Private Equity",
-     "category": "Domain"
-    },
-    {
-     "name": "M&A",
-     "category": "Domain"
-    },
-    {
-     "name": "Banking",
-     "category": "Domain"
-    },
-    {
-     "name": "Consulting",
-     "category": "Domain"
-    }
-   ],
-   "education": "final-year undergraduates, master's students",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:34.237000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac06d9d0969f35a9ad85"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad7e",
-   "title": "Investment Banking Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:05",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.108000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad7e"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad80",
-   "title": "Financial Services Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:47",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.106000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad80"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad79",
-   "title": "PE Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:39",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "final-year undergraduates or master's students",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.104000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad79"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad7a",
-   "title": "IB Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:23",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.102000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad7a"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad81",
-   "title": "Management Consulting Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:06",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.100000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad81"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad7f",
-   "title": "Investment Banking Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:06",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.098000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad7f"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad7d",
-   "title": "Private Equity Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:53",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduate or Master's student",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.092000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad7d"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad7b",
-   "title": "Management Consulting Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:08",
-   "created": "2026-12-05T06:15:30.088000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad7b"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad82",
-   "title": "Private Equity Investment Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:29",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Other"
-    },
-    {
-     "name": "Private Equity",
-     "category": "Domain"
-    },
-    {
-     "name": "M&A",
-     "category": "Domain"
-    },
-    {
-     "name": "Banking",
-     "category": "Domain"
-    },
-    {
-     "name": "Consulting",
-     "category": "Domain"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students, or early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.085000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad82"
-  },
-  {
-   "slug": "6b13ac03d9d0969f35a9ad7c",
-   "title": "Private Equity Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:46:21",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduate or Master's student",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:30.081000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13ac03d9d0969f35a9ad7c"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad75",
-   "title": "Finance Industry Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:21",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students and early-career professionals",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.163000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad75"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad76",
-   "title": "Conference Coordinator Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:11",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Other"
-    }
-   ],
-   "education": "Final-year undergraduates or master's students",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.162000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad76"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad74",
-   "title": "Finance Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:03",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduate or Master's student",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.158000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad74"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad73",
-   "title": "Finance Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:37",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Undergraduate or Master's degree",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.153000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad73"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad72",
-   "title": "Asset Management Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:16",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "final-year undergraduates, master's students",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.151000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad72"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad70",
-   "title": "Corporate Finance Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:16",
-   "created": "2026-12-05T06:15:16.137000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad70"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad71",
-   "title": "Corporate Finance Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:41",
-   "created": "2026-12-05T06:15:16.136000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad71"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad6f",
-   "title": "Finance Industry Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:53",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduates, master's students",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.129000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad6f"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad6d",
-   "title": "Event Coordinator Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:03",
-   "created": "2026-12-05T06:15:16.127000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad6d"
-  },
-  {
-   "slug": "6b13abf4d9d0969f35a9ad6e",
-   "title": "Asset Management Conference Volunteer",
-   "company": "Cfoinsights",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T06:06:20",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Undergraduate or Master's degree",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:16.125000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf4d9d0969f35a9ad6e"
-  },
-  {
-   "slug": "6b13abf3d9d0969f35a9ad6b",
-   "title": "Forward Deployed Engineer",
-   "company": "Tacto",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Product & Technology",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-03T18:24:00.553000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Python",
-     "category": "Language"
-    },
-    {
-     "name": "SQL",
-     "category": "Language"
-    },
-    {
-     "name": "LLM",
-     "category": "Domain"
-    },
-    {
-     "name": "AI",
-     "category": "Domain"
-    },
-    {
-     "name": "Data Pipelines",
-     "category": "Domain"
-    }
-   ],
-   "german_level": "Native-level German required",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:14.759000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf3d9d0969f35a9ad6b"
-  },
-  {
-   "slug": "6b13abf2d9d0969f35a9ad6a",
-   "title": "Customer Value Manager",
-   "company": "Tacto",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Customer Experience (CX)",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-03-24T21:11:26.262000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Industrial Manufacturing",
-     "category": "Domain"
-    },
-    {
-     "name": "Supply Chain Management",
-     "category": "Domain"
-    },
-    {
-     "name": "Procurement",
-     "category": "Domain"
-    },
-    {
-     "name": "German",
-     "category": "Other"
-    },
-    {
-     "name": "Data Analysis",
-     "category": "Other"
-    }
-   ],
-   "german_level": "High level required for C-level engagement",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:14.576000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf2d9d0969f35a9ad6a"
-  },
-  {
-   "slug": "6b13abf2d9d0969f35a9ad69",
-   "title": "Alternative Investments Event Volunteer",
-   "company": "Cfoinsights",
-   "city": "Frankfurt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Volunteer",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T05:45:45",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_available",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "Final-year undergraduate or Master's student",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:15:14.242000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf2d9d0969f35a9ad69"
-  },
-  {
-   "slug": "6b13abf0d9d0969f35a9ad67",
-   "title": "(Intern) Videographer & Creative Mind",
-   "company": "Tacto",
-   "city": "Munich, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Go-to-Market (GTM)",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": true,
-   "experience": "Entry",
-   "german_required": false,
-   "posted": "2026-07-16T11:35:19.290000",
-   "created": "2026-12-05T06:15:12.133000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abf0d9d0969f35a9ad67"
-  },
-  {
-   "slug": "6b13abebd9d0969f35a9ad62",
-   "title": "Founding Account Executive",
-   "company": "Lyceum",
-   "city": "Berlin, Germany",
-   "category": "Non-Technical",
-   "subcategory": "GTM",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T22:07:23.441000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "B2B sales",
-     "category": "Domain"
-    },
-    {
-     "name": "AI/ML",
-     "category": "Domain"
-    },
-    {
-     "name": "AI automation and agents",
-     "category": "Domain"
-    }
-   ],
-   "experience_years": 3,
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:07.336000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abebd9d0969f35a9ad62"
-  },
-  {
-   "slug": "6b13abead9d0969f35a9ad60",
-   "title": "Head of Forward Deployed Engineering",
-   "company": "Lyceum",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Product & Customer",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Executive",
-   "german_required": false,
-   "posted": "2026-10-05T17:42:12.317000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "GPU infrastructure",
-     "category": "Domain"
-    },
-    {
-     "name": "AI inference",
-     "category": "Domain"
-    },
-    {
-     "name": "LLM serving",
-     "category": "Domain"
-    },
-    {
-     "name": "Inference engines",
-     "category": "Domain"
-    },
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "german_level": "nice to have",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:05.882000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abead9d0969f35a9ad60"
-  },
-  {
-   "slug": "6b13abead9d0969f35a9ad5f",
-   "title": "Forward Deployed Engineer",
-   "company": "Lyceum",
-   "city": "Berlin, Germany",
-   "category": "Non-Technical",
-   "subcategory": "GTM",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-09T10:30:06.875000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "LLM inference",
-     "category": "Domain"
-    },
-    {
-     "name": "Model serving",
-     "category": "Domain"
-    },
-    {
-     "name": "vLLM",
-     "category": "Framework"
-    },
-    {
-     "name": "SGLang",
-     "category": "Framework"
-    },
-    {
-     "name": "TensorRT-LLM",
-     "category": "Framework"
-    },
-    {
-     "name": "Triton",
-     "category": "Framework"
-    },
-    {
-     "name": "GPU infrastructure",
-     "category": "Domain"
-    },
-    {
-     "name": "Cloud infrastructure",
-     "category": "Domain"
-    },
-    {
-     "name": "Linux",
-     "category": "Other"
-    },
-    {
-     "name": "English",
-     "category": "Language"
-    }
-   ],
-   "education": "A degree in computer science, data science or a closely related field, or equivalent hands-on experience",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:05.863000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abead9d0969f35a9ad5f"
-  },
-  {
-   "slug": "6b13abead9d0969f35a9ad5e",
-   "title": "Senior Talent Partner",
-   "company": "Lyceum",
-   "city": "Berlin, Germany",
-   "category": "Non-Technical",
-   "subcategory": "People & Talent",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Senior",
-   "german_required": false,
-   "posted": "2026-10-31T20:35:37.117000",
-   "created": "2026-12-05T06:15:05.861000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abead9d0969f35a9ad5e"
-  },
-  {
-   "slug": "6b13abe8d9d0969f35a9ad5d",
-   "title": "Head of Infrastructure (GPU Fleet)",
-   "company": "Lyceum",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Operations",
-   "remote": false,
-   "workplace": "Onsite",
-   "entry_level": false,
-   "experience": "Executive",
-   "german_required": false,
-   "posted": "2026-10-28T15:35:42.312000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Data Center Infrastructure",
-     "category": "Domain"
-    },
-    {
-     "name": "GPU/HPC Clusters",
-     "category": "Domain"
-    },
-    {
-     "name": "Programme Management",
-     "category": "Other"
-    },
-    {
-     "name": "Contract Negotiation",
-     "category": "Other"
-    }
-   ],
-   "german_level": "nice to have",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:15:04.091000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abe8d9d0969f35a9ad5d"
-  },
-  {
-   "slug": "6b13abe3d9d0969f35a9ad5b",
-   "title": "Technical Support Specialist (m/f/d)",
-   "company": "Dataguard",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Customer Success",
-   "remote": true,
-   "workplace": "Hybrid",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-04T16:09:23.153000",
-   "created": "2026-12-05T06:14:58.929000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abe3d9d0969f35a9ad5b"
-  },
-  {
-   "slug": "6b13abded9d0969f35a9ad58",
-   "title": "AI Engineering Manager (m/f/d)",
-   "company": "Dataguard",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Engineering",
-   "remote": true,
-   "workplace": "Hybrid",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-30T14:10:36.969000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "AI/ML",
-     "category": "Domain"
-    },
-    {
-     "name": "Software Architecture",
-     "category": "Domain"
-    },
-    {
-     "name": "Observability",
-     "category": "DevOps"
-    },
-    {
-     "name": "Testing",
-     "category": "DevOps"
-    },
-    {
-     "name": "Security",
-     "category": "Domain"
-    }
-   ],
-   "education": "academic background in computer science, machine learning, mathematics or a related quantitative field",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:14:54.061000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abded9d0969f35a9ad58"
-  },
-  {
-   "slug": "6b13abdcd9d0969f35a9ad56",
-   "title": "Senior Accountant, Reporting & Consolidation",
-   "company": "Flipp",
-   "city": "Canada; Germany; Italy; Spain, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Strategic Support",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Senior",
-   "salary_min": 71000,
-   "salary_max": 88000,
-   "salary_currency": "EUR",
-   "german_required": false,
-   "posted": "2026-12-01T20:43:03",
-   "created": "2026-12-05T06:14:52.106000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abdcd9d0969f35a9ad56"
-  },
-  {
-   "slug": "6b13abdbd9d0969f35a9ad55",
-   "title": "Automation Engineer (m/f/d)",
-   "company": "Teampicnic",
-   "city": "Falkensee, Germany",
-   "category": "Technical",
-   "subcategory": "Operations",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-18T09:28:28",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "English",
-     "category": "Language"
-    },
-    {
-     "name": "electrical systems",
-     "category": "Domain"
-    },
-    {
-     "name": "mechanical systems",
-     "category": "Domain"
-    },
-    {
-     "name": "measurement systems",
-     "category": "Domain"
-    },
-    {
-     "name": "camera systems",
-     "category": "Domain"
-    },
-    {
-     "name": "CMMS",
-     "category": "Tool"
-    },
-    {
-     "name": "ICS/SCADA",
-     "category": "Tool"
-    }
-   ],
-   "experience_years": 7,
-   "education": "Bachelor’s or Master’s degree in a technical field (e.g., mechanical engineering, chemical engineering, mechatronics, automation, etc.)",
-   "german_level": "nice to have",
-   "remote_detail": "on_site",
-   "created": "2026-12-05T06:14:51.685000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abdbd9d0969f35a9ad55"
-  },
-  {
-   "slug": "6b13abd9d9d0969f35a9ad53",
-   "title": "Non-linear Analyses Mechanical Engineer",
-   "company": "The Exploration Company",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Engineering",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-18T20:42:26.748000",
-   "visa_sponsorship": "available",
-   "relocation_support": "available",
-   "skills": [
-    {
-     "name": "non-linear finite element modeling",
-     "category": "Domain"
-    },
-    {
-     "name": "resolution methods for non-linear problems",
-     "category": "Domain"
-    },
-    {
-     "name": "material behavior",
-     "category": "Domain"
-    },
-    {
-     "name": "Neuber correction method",
-     "category": "Domain"
-    }
-   ],
-   "experience_years": 5,
-   "education": "Bachelor's degree in Engineering",
-   "german_level": "nice to have",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:14:49.659000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abd9d9d0969f35a9ad53"
-  },
-  {
-   "slug": "6b13abd9d9d0969f35a9ad54",
-   "title": "Multibody Dynamics Analyst",
-   "company": "The Exploration Company",
-   "city": "Munich, Germany",
-   "category": "Technical",
-   "subcategory": "Engineering",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-18T17:45:49.611000",
-   "visa_sponsorship": "available",
-   "relocation_support": "available",
-   "skills": [
-    {
-     "name": "Multibody dynamics",
-     "category": "Domain"
-    },
-    {
-     "name": "Kinematics",
-     "category": "Domain"
-    },
-    {
-     "name": "MSC Adams",
-     "category": "Tool"
-    },
-    {
-     "name": "Matlab Simscape",
-     "category": "Tool"
-    },
-    {
-     "name": "Modelica",
-     "category": "Tool"
-    },
-    {
-     "name": "FEA",
-     "category": "Domain"
-    },
-    {
-     "name": "Hypermesh",
-     "category": "Tool"
-    },
-    {
-     "name": "MSC Nastran",
-     "category": "Tool"
-    },
-    {
-     "name": "Abaqus",
-     "category": "Tool"
-    },
-    {
-     "name": "Ansys",
-     "category": "Tool"
-    }
-   ],
-   "experience_years": 5,
-   "education": "MSc or PhD in Mechanical, Aerospace, or a related engineering discipline",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-05T06:14:49.657000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b13abd9d9d0969f35a9ad54"
   }
  ],
  "services_total": 1,
- "services_new": [
-  {
-   "slug": "foreigners-lawyer-alexander-von-engelhardt",
-   "name": "Foreigners Lawyer Alexander von Engelhardt",
-   "summary": "German/American business immigration lawyer: I bring SMEs, artists & freelancers to Germany and incorporate their companies. Ready-made GmbHs: www.PresenceInGermany.biz",
-   "category": [
-    "freelancing",
-    "immigration-lawyers"
-   ],
-   "cities": [
-    "all"
-   ],
-   "created": "2026-12-04T17:15:01.806000+00:00",
-   "url": "https://englishjobsgermany.com/services?s=foreigners-lawyer-alexander-von-engelhardt"
-  }
- ],
+ "services_new": [],
  "services_all": [
   {
    "name": "Foreigners Lawyer Alexander von Engelhardt",
