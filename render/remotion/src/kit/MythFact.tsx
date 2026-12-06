@@ -2,7 +2,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { DrawMark } from "./FX";
 import { EASE, SPRING, clamp } from "./motion";
-import { COLORS, FONT, RADIUS, SHADOW } from "./theme";
+import { COLORS, FONT, RADIUS } from "./theme";
 
 /**
  * Myth vs fact: the MYTH card (red) gets struck through, then the FACT card (green) flips up under it.
@@ -32,24 +32,27 @@ export const MythFact: React.FC<{ myth: string; fact: string; start?: number; fl
           width,
           padding: `${size * 0.7}px ${size * 0.8}px`,
           borderRadius: RADIUS.card,
-          background: isFact ? "#fff" : "rgba(255,255,255,0.86)",
-          border: `3px solid ${isFact ? COLORS.green : COLORS.line}`,
-          boxShadow: isFact ? `${SHADOW.float}, 0 0 0 8px ${COLORS.greenSoft}` : SHADOW.card,
+          background: "#fff",
+          border: `3px solid ${COLORS.ink}`,
+          boxShadow: `0 7px 0 ${isFact ? COLORS.green : COLORS.ink}`,
+          boxSizing: "border-box",
           display: "flex",
           gap: size * 0.6,
           alignItems: "center",
           ...style,
         }}
       >
-        <div style={{ flexShrink: 0, width: size * 2, height: size * 2, borderRadius: size, background: color, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ flexShrink: 0, width: size * 2, height: size * 2, borderRadius: size * 0.36, background: color, border: `3px solid ${COLORS.ink}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <DrawMark kind={isFact ? "check" : "cross"} start={isFact ? at + 4 : start + 6} size={size * 1.1} />
         </div>
         <div>
-          <div style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: size * 0.7, letterSpacing: "0.08em", color }}>{isFact ? "FACT" : "MYTH"}</div>
-          <div style={{ position: "relative", fontFamily: FONT.body, fontWeight: 600, fontSize: size, lineHeight: 1.22, color: isFact ? COLORS.ink : COLORS.inkSoft }}>
-            {text}
-            {!isFact && (
-              <div style={{ position: "absolute", left: -6, right: -6, top: "52%", height: size * 0.12, borderRadius: 4, background: COLORS.red, scale: `${strike} 1`, transformOrigin: "0% 50%" }} />
+          <div style={{ display: "inline-block", fontFamily: FONT.display, fontWeight: 700, fontSize: size * 0.62, letterSpacing: "0.12em", color: "#fff", background: color, padding: `${size * 0.02}px ${size * 0.24}px`, marginBottom: size * 0.14 }}>{isFact ? "FACT" : "MYTH"}</div>
+          <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: size, lineHeight: 1.24, letterSpacing: "-0.01em", color: isFact ? COLORS.ink : COLORS.inkSoft }}>
+            {isFact ? (
+              text
+            ) : (
+              // inline + box-decoration-break: every wrapped line gets its own strike, growing left to right
+              <span style={{ backgroundImage: `linear-gradient(${COLORS.red}, ${COLORS.red})`, backgroundRepeat: "no-repeat", backgroundSize: `${strike * 100}% ${size * 0.12}px`, backgroundPosition: "0 58%", boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{text}</span>
             )}
           </div>
         </div>

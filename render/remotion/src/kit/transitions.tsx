@@ -1,71 +1,185 @@
 import type { TransitionPresentation, TransitionPresentationComponentProps } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
-import { EASE } from "./motion";
+import { clamp, EASE } from "./motion";
 
 /**
- * Scene transitions. All are CSS-only (fast to render, no WebGL needed) and use the kit's curves.
- *  lift  — old scene sinks back and blurs, new one rises from slightly larger and sharpens (default)
- *  push  — new scene pushes up from below, old one slides up and fades (good for lists → next point)
- *  zoom  — old scene zooms through the viewer, new one settles in (good for big reveals)
- *  flap  — horizontal blinds close and reopen, a nod to the split-flap board (good into job lists)
+ * Scene transitions. All are CSS-only (transform / opacity / filter / clip-path: fast to render).
+ * Each one is a single camera move: the exiting and entering halves share EASE.cine, so their speeds agree.
+ *  lift  — camera cranes up: old scene sinks back and away, new one rises from depth (default)
+ *  push  — vertical push: old scene is pushed up and back, new one arrives from below (lists, steps)
+ *  slide — sideways parallax slide (compare: "the other side")
+ *  zoom  — dolly through the old scene into the new one (big reveals)
+ *  wipe  — an ink sign with a yellow leading edge sweeps across and uncovers the next scene (data)
+ *  flap  — departure-board slats turn shut and open again (job lists)
  */
 type P = Record<string, never>;
 type Props = TransitionPresentationComponentProps<P>;
 
+const BLUR_OFF_PX = 0.3; // below this the filter is dropped, so nothing is ever blurred at rest
+const INK = "#0C1628";
+const SIGN_YELLOW = "#FFCC00";
+
+/** Fake motion blur: peaks in the fast middle of the move, exactly zero at both ends. */
+const getMotionBlur = (p: number, peakPx: number): string | undefined => {
+  const px = Math.sin(Math.PI * p) ** 2 * peakPx;
+  return px > BLUR_OFF_PX ? `blur(${px.toFixed(2)}px)` : undefined;
+};
+
+// The two opacity ramps overlap in the fast middle only (about 0.3 + 0.4 at half-way):
+// never an empty frame, never two fully opaque scenes on top of each other.
+const getExitOpacity = (p: number) => interpolate(p, [0.05, 0.7], [1, 0], clamp);
+const getEnterOpacity = (p: number) => interpolate(p, [0.3, 0.8], [0, 1], clamp);
+
 const Lift: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
-  const e = EASE.inOut(p);
+  const e = EASE.cine(p);
+  const filter = getMotionBlur(p, 5);
   if (presentationDirection === "exiting") {
     return (
-      <AbsoluteFill style={{ opacity: 1 - e, scale: String(1 - 0.06 * e), filter: `blur(${e * 14}px)`, translate: `0px ${-40 * e}px` }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ opacity: getExitOpacity(p), scale: String(1 - 0.07 * e), translate: `0px ${-140 * e}px`, filter }}>
+        {children}
+      </AbsoluteFill>
     );
   }
-  return <AbsoluteFill style={{ opacity: e, scale: String(1.06 - 0.06 * e), filter: `blur(${(1 - e) * 14}px)`, translate: `0px ${40 * (1 - e)}px` }}>{children}</AbsoluteFill>;
+  // the new scene travels further than the old one: parallax between the two layers
+  return (
+    <AbsoluteFill style={{ opacity: getEnterOpacity(p), scale: String(0.93 + 0.07 * e), translate: `0px ${200 * (1 - e)}px`, filter }}>
+      {children}
+    </AbsoluteFill>
+  );
 };
 
 const Push: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
-  const e = EASE.inOut(p);
+  const e = EASE.cine(p);
+  const filter = getMotionBlur(p, 7);
   if (presentationDirection === "exiting") {
-    return <AbsoluteFill style={{ translate: `0px ${-35 * e}%`, opacity: 1 - e * 0.9, filter: `blur(${e * 6}px)` }}>{children}</AbsoluteFill>;
+    return (
+      <AbsoluteFill style={{ opacity: getExitOpacity(p), scale: String(1 - 0.08 * e), translate: `0px ${-55 * e}%`, filter }}>
+        {children}
+      </AbsoluteFill>
+    );
   }
-  return <AbsoluteFill style={{ translate: `0px ${(1 - e) * 100}%`, filter: `blur(${(1 - e) * 6}px)` }}>{children}</AbsoluteFill>;
+  return (
+    <AbsoluteFill style={{ opacity: getEnterOpacity(p), scale: String(0.95 + 0.05 * e), translate: `0px ${70 * (1 - e)}%`, filter }}>
+      {children}
+    </AbsoluteFill>
+  );
+};
+
+const Slide: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
+  const e = EASE.cine(p);
+  const filter = getMotionBlur(p, 7);
+  if (presentationDirection === "exiting") {
+    return (
+      <AbsoluteFill style={{ opacity: getExitOpacity(p), scale: String(1 - 0.06 * e), translate: `${-45 * e}% 0px`, filter }}>
+        {children}
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill style={{ opacity: getEnterOpacity(p), scale: String(0.96 + 0.04 * e), translate: `${70 * (1 - e)}% 0px`, filter }}>
+      {children}
+    </AbsoluteFill>
+  );
 };
 
 const Zoom: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
+  const e = EASE.cine(p);
+  const filter = getMotionBlur(p, 8);
   if (presentationDirection === "exiting") {
-    const e = EASE.in(p);
-    return <AbsoluteFill style={{ scale: String(1 + 0.5 * e), opacity: 1 - e, filter: `blur(${e * 20}px)` }}>{children}</AbsoluteFill>;
+    // the old scene passes through the lens
+    return (
+      <AbsoluteFill style={{ opacity: getExitOpacity(p), scale: String(1 + 0.7 * e), filter }}>{children}</AbsoluteFill>
+    );
   }
-  const e = EASE.out(p);
-  return <AbsoluteFill style={{ scale: String(0.82 + 0.18 * e), opacity: interpolate(e, [0, 0.5], [0, 1], { extrapolateRight: "clamp" }), filter: `blur(${(1 - e) * 12}px)` }}>{children}</AbsoluteFill>;
+  return (
+    <AbsoluteFill style={{ opacity: getEnterOpacity(p), scale: String(0.72 + 0.28 * e), filter }}>{children}</AbsoluteFill>
+  );
 };
 
-const BLINDS = 8;
+const WIPE_PANEL_PCT = 42; // sign width in % of the frame: narrower than the frame, so it never fills it
+const WIPE_PARALLAX_PX = 36;
+const Wipe: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
+  const e = EASE.cine(p);
+  const lead = e * (100 + WIPE_PANEL_PCT); // the sign's leading (right) edge, % of width
+  const trail = lead - WIPE_PANEL_PCT; // its trailing (left) edge
+  const isMoving = p > 0 && p < 1; // no clip-path at rest: nothing may be sliced
+  if (presentationDirection === "exiting") {
+    // the old scene stays visible right of the sign
+    return (
+      <AbsoluteFill style={{ clipPath: isMoving ? `inset(0 0 0 ${Math.min(100, lead)}%)` : undefined, opacity: p >= 1 ? 0 : 1 }}>
+        <AbsoluteFill style={{ translate: `${WIPE_PARALLAX_PX * e}px 0px` }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill>
+      {/* the new scene is uncovered left of the sign */}
+      <AbsoluteFill style={{ clipPath: isMoving ? `inset(0 ${100 - Math.max(0, trail)}% 0 0)` : undefined }}>
+        <AbsoluteFill style={{ translate: `${-WIPE_PARALLAX_PX * (1 - e)}px 0px` }}>{children}</AbsoluteFill>
+      </AbsoluteFill>
+      {isMoving && (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            left: `${trail}%`,
+            width: `${WIPE_PANEL_PCT}%`,
+            background: `linear-gradient(90deg, #16233F 0%, ${INK} 55%, ${INK} 100%)`,
+            borderRight: `18px solid ${SIGN_YELLOW}`,
+            boxShadow: "0 0 60px rgba(8,14,28,0.35)",
+            filter: getMotionBlur(p, 3),
+          }}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+const SLATS = 8;
+const SLAT_STAGGER = 0.5; // the last slat starts half a move after the first
 const Flap: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
-  // first half: blinds close over the old scene; second half: they open on the new one
+  // first half: slats turn shut over the old scene; second half: they turn open on the new one
   const isClosing = presentationDirection === "exiting";
   const local = isClosing ? Math.min(1, p * 2) : Math.max(0, p * 2 - 1);
   const isVisible = isClosing ? p < 0.5 : p >= 0.5;
-  const e = EASE.inOut(local);
-  const cover = isClosing ? e : 1 - e; // 0 = open, 1 = fully covered
+  const depth = EASE.inOut(local);
+  // the scene behind the board breathes a little, so the board is not a flat cut
+  const sceneScale = isClosing ? 1 - 0.03 * depth : 1.03 - 0.03 * depth;
   return (
     <AbsoluteFill style={{ opacity: isVisible ? 1 : 0 }}>
-      {children}
-      {Array.from({ length: BLINDS }).map((_, i) => (
-        <div
-          key={i}
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: `${(i * 100) / BLINDS}%`,
-            height: `${100 / BLINDS + 0.2}%`,
-            background: "linear-gradient(180deg, #243458, #0C1628)",
-            transformOrigin: "50% 0%",
-            scale: `1 ${Math.min(1, Math.max(0, cover * 1.15 - (i / BLINDS) * 0.15))}`,
-          }}
-        />
-      ))}
+      <AbsoluteFill style={{ scale: String(sceneScale) }}>{children}</AbsoluteFill>
+      {Array.from({ length: SLATS }).map((_, i) => {
+        const t = Math.min(1, Math.max(0, local * (1 + SLAT_STAGGER) - (i / (SLATS - 1)) * SLAT_STAGGER));
+        const turn = EASE.inOut(t);
+        const closed = isClosing ? turn : 1 - turn; // 0 = edge-on (open), 1 = flat (covering)
+        if (closed <= 0.001) return null;
+        const sheen = Math.sin(Math.PI * closed); // light catches the flap while it turns
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: `${(i * 100) / SLATS}%`,
+              height: `${100 / SLATS + 0.2}%`,
+              background: "linear-gradient(180deg, #2B3D66 0%, #243458 12%, #101A30 70%, #0C1628 100%)",
+              // each slat is a flap: a light top edge, a dark hinge at the bottom, a pin at each end
+              boxShadow: `inset 0 3px 0 rgba(255,255,255,${0.16 + 0.3 * sheen}), inset 0 -5px 0 rgba(0,0,0,0.45)`,
+              transformOrigin: "50% 0%",
+              // hinged at the top edge: 90deg is edge-on to the viewer, 0deg lies flat on the board
+              transform: `perspective(1400px) rotateX(${(-90 * (1 - closed)).toFixed(2)}deg)`,
+            }}
+          >
+            {[2, 98].map((x) => (
+              <div key={x} style={{ position: "absolute", left: `${x}%`, bottom: 6, width: 14, height: 14, marginLeft: -7, borderRadius: 7, background: "radial-gradient(circle at 35% 30%, #8795B3, #3A4763 60%, #1C2538)" }} />
+            ))}
+            <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, rgba(170,205,255,${(0.42 * sheen).toFixed(3)}) 0%, rgba(170,205,255,0) 65%)` }} />
+          </div>
+        );
+      })}
     </AbsoluteFill>
   );
 };
@@ -75,7 +189,9 @@ const make = (component: React.FC<Props>): TransitionPresentation<P> => ({ compo
 export const PRESENTATIONS = {
   lift: make(Lift),
   push: make(Push),
+  slide: make(Slide),
   zoom: make(Zoom),
+  wipe: make(Wipe),
   flap: make(Flap),
 } as const;
 

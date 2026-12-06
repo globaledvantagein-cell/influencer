@@ -3,7 +3,7 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { LightSweep } from "./FX";
 import { SPRING, clamp } from "./motion";
-import { COLORS, FONT, RADIUS, SHADOW } from "./theme";
+import { COLORS, FONT, RADIUS } from "./theme";
 
 /**
  * A full-size job poster (a whole slide / scene for ONE job): company monogram, big title, an info grid
@@ -23,17 +23,10 @@ export type JobPosterData = {
   isEntry?: boolean;
 };
 
-const hashOf = (text: string) => {
-  let h = 0;
-  for (let i = 0; i < text.length; i++) h = (h * 31 + text.charCodeAt(i)) | 0;
-  return Math.abs(h);
-};
-
 export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: number }> = ({ job, start = 0, width = 920 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const enter = spring({ frame: frame - start, fps, config: SPRING.snappy });
-  const hue = hashOf(job.company || job.role) % 360;
   const mono = (job.company || job.role).replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "EJ";
   const tiles = [
     { icon: Euro, label: "Salary", value: job.salary || "Not listed", isHighlight: Boolean(job.salary) },
@@ -55,8 +48,9 @@ export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: n
         padding: 44,
         borderRadius: RADIUS.card + 8,
         background: "#fff",
-        border: `2px solid ${COLORS.line}`,
-        boxShadow: SHADOW.float,
+        border: `3px solid ${COLORS.ink}`,
+        boxShadow: `0 9px 0 ${COLORS.ink}`,
+        boxSizing: "border-box",
         overflow: "hidden",
         opacity: enter,
         translate: `0px ${(1 - enter) * 80}px`,
@@ -65,16 +59,20 @@ export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: n
     >
       <LightSweep start={start + 14} strength={0.5} />
       {/* coloured top band */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 12, background: `linear-gradient(90deg, hsl(${hue} 70% 55%), ${COLORS.blue})` }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 16, display: "flex" }}>
+        {[COLORS.flagBlack, COLORS.flagRed, COLORS.flagGold].map((c) => (
+          <div key={c} style={{ flex: 1, background: c }} />
+        ))}
+      </div>
       {/* company row */}
       <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
         <div
           style={{
             width: 124,
             height: 124,
-            borderRadius: 32,
+            borderRadius: 18,
             flexShrink: 0,
-            background: `linear-gradient(135deg, hsl(${hue} 72% 56%), hsl(${(hue + 40) % 360} 70% 40%))`,
+            background: COLORS.ink,
             color: "#fff",
             fontFamily: FONT.display,
             fontWeight: 700,
@@ -82,7 +80,6 @@ export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: n
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            boxShadow: `0 14px 30px -12px hsl(${hue} 70% 40%)`,
           }}
         >
           {mono}
@@ -94,7 +91,7 @@ export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: n
           </div>
           {job.category && <div style={{ fontFamily: FONT.body, fontSize: 28, color: COLORS.inkSoft, marginTop: 6 }}>{job.category}</div>}
         </div>
-        <div style={{ marginLeft: "auto", alignSelf: "flex-start", padding: "10px 18px", borderRadius: 999, background: COLORS.yellow, fontFamily: FONT.body, fontWeight: 700, fontSize: 26, color: COLORS.ink }}>
+        <div style={{ marginLeft: "auto", alignSelf: "flex-start", padding: "8px 16px", borderRadius: 8, background: COLORS.yellow, border: `3px solid ${COLORS.ink}`, fontFamily: FONT.body, fontWeight: 700, fontSize: 26, color: COLORS.ink }}>
           New
         </div>
       </div>
@@ -115,14 +112,14 @@ export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: n
                 alignItems: "center",
                 gap: 16,
                 padding: "20px 22px",
-                borderRadius: 24,
-                background: t.isHighlight ? COLORS.greenSoft : COLORS.bgSoft,
-                border: `2px solid ${t.isHighlight ? "#BFE8CF" : COLORS.line}`,
+                borderRadius: 14,
+                background: t.isHighlight ? COLORS.greenSoft : "#fff",
+                border: `3px solid ${t.isHighlight ? COLORS.green : COLORS.ink}`,
                 scale: String(0.85 + 0.15 * pop),
                 opacity: interpolate(pop, [0, 0.4], [0, 1], clamp),
               }}
             >
-              <div style={{ width: 58, height: 58, borderRadius: 16, background: t.isHighlight ? COLORS.green : COLORS.ink, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <div style={{ width: 58, height: 58, borderRadius: 10, background: t.isHighlight ? COLORS.green : COLORS.ink, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                 <Icon size={32} color="#fff" strokeWidth={2.4} />
               </div>
               <div style={{ minWidth: 0 }}>
@@ -147,8 +144,8 @@ export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: n
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 10,
-                padding: "14px 22px",
-                borderRadius: 999,
+                padding: "12px 20px",
+                borderRadius: 8,
                 background: b.bg,
                 color: b.fg,
                 fontFamily: FONT.body,

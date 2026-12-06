@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   Bars,
   COLORS,
@@ -7,23 +7,25 @@ import {
   Chip,
   Counter,
   Cursor,
+  DepartureBoard,
   DrawMark,
   EASE,
+  EDGE,
   FONT,
-  IconBadge,
+  FitBox,
+  FlagStripe,
   JobCard,
   Kinetic,
   Line,
   LogoReveal,
   RADIUS,
+  Ruler,
   SalaryRange,
-  Rays,
-  SHADOW,
+  SceneObject,
   SearchBar,
   SplitFlap,
-  Sparks,
-  Underline,
   clamp,
+  fitFlapSize,
 } from "../kit";
 import type { SceneBase } from "../types";
 
@@ -43,50 +45,60 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
     <AbsoluteFill
       style={{
         paddingTop: isShort ? 300 : 150,
-        paddingBottom: isShort ? 600 : 230,
+        paddingBottom: isShort ? 560 : 170,
         paddingLeft: isShort ? 80 : 160,
         paddingRight: isShort ? 80 : 160,
         display: "flex",
-        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: isShort ? gap : gap * 0.62,
       }}
     >
-      {children}
+      {/* everything a scene draws must fit this box: 920×1060 on Shorts (64 px+ side margins, clear of the
+          watermark above and the app buttons below), 1600×760 on 16:9 */}
+      <FitBox maxWidth={isShort ? 920 : 1600} maxHeight={isShort ? 1060 : 760} gap={isShort ? gap : gap * LONG_SCALE}>
+        {children}
+      </FitBox>
     </AbsoluteFill>
   );
 };
 
-const kOf = (format: "short" | "long") => (format === "short" ? 1 : 0.62);
+// 16:9 scenes are the Shorts scenes scaled down; 0.82 keeps type readable on a TV or laptop (FitBox still guards the frame)
+const LONG_SCALE = 0.82;
+const kOf = (format: "short" | "long") => (format === "short" ? 1 : LONG_SCALE);
 
 /* ---------------------------------------------------------------- hook */
 export const Hook: React.FC<Props> = ({ s, format }) => {
   const k = kOf(format);
-  // Frame 1 of a Short is its thumbnail in the feed: in the isOpening scene the words are already in place at
-  // frame 0 (only the split-flap tiles move). Later hook scenes animate in normally.
+  // Frame 1 of a Short is its thumbnail in the feed: in the opening scene everything is already in place at
+  // frame 0 (only the split-flap tiles and the object's own animation move). Later hooks animate in normally.
   const isOpening = s.from === 0;
   const e = isOpening ? -60 : s.enter;
   const flapStart = isOpening ? 0 : e + 8;
   const flap = str(s.flap);
+  const kicker = str(s.kicker);
+  const isShort = format === "short";
+  const W = isShort ? 920 : 1500;
   return (
-    <Stage format={format} gap={44}>
-      {str(s.icon) && <IconBadge name={str(s.icon)} start={e} size={170 * k} />}
-      {str(s.kicker) && <Chip label={str(s.kicker).toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
-      <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 118 : 150) * k} maxWidth={920 / (format === "short" ? 1 : 0.62) * k} />
+    <Stage format={format} gap={36}>
+      {str(s.icon) && <SceneObject name={str(s.icon)} start={isOpening ? -8 : e} size={300 * k} />}
+      {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
+      <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 126 : 150) * k} maxWidth={W} />
+      <FlagStripe start={e + 18} width={200 * k} height={14 * k} isSettled={isOpening} />
       {flap && (
-        <SplitFlap
+        <DepartureBoard
           word={flap}
+          label={kicker}
+          width={isShort ? 900 : 1100}
+          maxSize={isShort ? 150 : 120}
           start={flapStart}
           isVisible={isOpening}
-          size={format === "short" ? 150 : 120}
           // land every tile by ~45 % of the scene, however fast the voice is
           cycle={2}
           stagger={2}
           flips={Math.max(2, Math.min(6, Math.floor(((s.dur - s.enter) * 0.45 - 8 - flap.length * 2) / 2) - 2))}
         />
       )}
-      {str(s.sub) && <Line text={str(s.sub)} start={e + 26} size={50 * k} font="display" weight={500} />}
+      {str(s.sub) && <Line text={str(s.sub)} start={e + 26} size={50 * k} font="display" weight={600} hasBand />}
     </Stage>
   );
 };
@@ -96,64 +108,81 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
   const k = kOf(format);
   const e = s.enter;
   const isWarn = s.tone === "warn";
+  const value = str(s.value);
+  const W = format === "short" ? 920 : 1500;
+  // the number is the picture: as big as the frame allows, smaller only when the value is long
+  const numSize = Math.min(400, Math.floor((format === "short" ? 1900 : 2800) / Math.max(3, value.length))) * k;
   return (
-    <Stage format={format} gap={30}>
-      {str(s.icon) && <IconBadge name={str(s.icon)} start={e} size={140 * k} bg={isWarn ? COLORS.red : COLORS.blue} />}
-      <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <Rays start={e + 4} size={1000 * k} color={isWarn ? "rgba(217,48,37,0.09)" : "rgba(31,111,235,0.10)"} />
-        <Sparks start={e + 30} radius={420 * k} seed={s.from.toString()} />
-        <Counter value={str(s.value)} start={e + 4} size={320 * k} color={isWarn ? COLORS.red : COLORS.ink} />
-      </div>
-      {str(s.label) && (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <Kinetic text={str(s.label)} start={e + 16} size={80 * k} weight={700} />
-          <Underline start={e + 30} width={Math.min(560, 40 * str(s.label).length) * k} />
-        </div>
+    <Stage format={format} gap={26}>
+      {str(s.icon) && <SceneObject name={str(s.icon)} start={e} size={340 * k} />}
+      {/\d/.test(value) ? (
+        // a number lands on the departure board's own tiles: every digit flips through digits to its value
+        <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={7} cycle={2} stagger={3} />
+      ) : (
+        <Counter value={value} start={e + 4} size={numSize} color={isWarn ? COLORS.red : undefined} />
       )}
-      {str(s.sub) && <Line text={str(s.sub)} start={e + 28} size={44 * k} />}
+      <Ruler start={e + 10} width={Math.min(W, 760 * k)} color={isWarn ? COLORS.red : COLORS.ink} />
+      {str(s.label) && <Kinetic text={str(s.label)} start={e + 16} size={84 * k} weight={700} maxWidth={W} />}
+      {str(s.sub) && <Line text={str(s.sub)} start={e + 28} size={44 * k} maxWidth={W} />}
     </Stage>
   );
 };
 
 /* ---------------------------------------------------------------- list / steps */
 type Item = { text: string; icon?: string };
+/**
+ * Lists and steps are lines on a board, not floating cards: ink rules that draw across, a big index number
+ * (steps) or a ✓/✕ block (lists), and the text. The line being spoken flashes yellow as it arrives.
+ */
 const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered }) => {
+  const frame = useCurrentFrame();
   const k = kOf(format);
   const e = s.enter;
   const items = arr<Item>(s.items_data);
+  const W = format === "short" ? 920 : 1300;
   return (
-    <Stage format={format} gap={34}>
-      {str(s.title) && <Kinetic text={str(s.title)} start={e} size={96 * k} />}
-      <div style={{ width: format === "short" ? 920 : 1100, display: "flex", flexDirection: "column", gap: 26 * k }}>
+    <Stage format={format} gap={30}>
+      {str(s.title) && <Kinetic text={str(s.title)} start={e} size={104 * k} maxWidth={W} />}
+      <div style={{ width: W }}>
         {items.map((it, i) => {
           const at = s.items[i] ?? e + 8 + i * 10;
           const isCross = it.icon === "cross";
-          const badgeBg = numbered ? COLORS.blue : isCross ? COLORS.red : COLORS.green;
+          const rule = interpolate(frame, [at - 6, at + 8], [0, 1], { ...clamp, easing: EASE.inOut });
+          const show = interpolate(frame, [at, at + 12], [0, 1], { ...clamp, easing: EASE.out });
+          const flash = interpolate(frame, [at, at + 5, at + 26], [0, 1, 0], clamp);
+          const stamp = interpolate(frame, [at + 2, at + 9, at + 14], [0.3, 1.14, 1], { ...clamp, easing: EASE.out });
           return (
-            <Card key={i} start={at} from="left" padding={30 * k} seed={i} isActive={false}>
-              <div style={{ display: "flex", alignItems: "center", gap: 28 * k }}>
-                <div
-                  style={{
-                    width: 92 * k,
-                    height: 92 * k,
-                    flexShrink: 0,
-                    borderRadius: 46 * k,
-                    background: badgeBg,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: `0 10px 22px -10px ${badgeBg}`,
-                  }}
-                >
-                  {numbered ? (
-                    <span style={{ fontFamily: FONT.display, fontWeight: 700, fontSize: 58 * k, color: "#fff" }}>{i + 1}</span>
-                  ) : (
-                    <DrawMark kind={isCross ? "cross" : "check"} start={at + 6} size={54 * k} />
-                  )}
-                </div>
-                <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 48 * k, color: COLORS.ink, lineHeight: 1.2 }}>{it.text}</div>
+            <div key={i} style={{ position: "relative" }}>
+              <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />
+              <div style={{ position: "absolute", inset: "4px 0 0 0", background: COLORS.yellow, opacity: flash * 0.55 }} />
+              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 30 * k, padding: `${24 * k}px ${10 * k}px`, opacity: show, translate: `0px ${(1 - show) * 22}px` }}>
+                {numbered ? (
+                  <div style={{ width: 118 * k, flexShrink: 0, fontFamily: FONT.display, fontWeight: 700, fontSize: 104 * k, lineHeight: 0.9, color: COLORS.blue, fontVariantNumeric: "tabular-nums", scale: String(stamp), transformOrigin: "0% 60%" }}>
+                    {String(i + 1).padStart(2, "0")}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      width: 84 * k,
+                      height: 84 * k,
+                      flexShrink: 0,
+                      borderRadius: 14 * k,
+                      background: isCross ? COLORS.red : COLORS.green,
+                      border: `${Math.max(2, 3 * k)}px solid ${COLORS.ink}`,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      scale: String(stamp),
+                      boxSizing: "border-box",
+                    }}
+                  >
+                    <DrawMark kind={isCross ? "cross" : "check"} start={at + 6} size={52 * k} />
+                  </div>
+                )}
+                <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 50 * k, color: COLORS.ink, lineHeight: 1.16, letterSpacing: "-0.02em" }}>{it.text}</div>
               </div>
-            </Card>
+              {i === items.length - 1 && <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />}
+            </div>
           );
         })}
       </div>
@@ -165,36 +194,67 @@ export const Steps: React.FC<Props> = (p) => <ListBase {...p} numbered />;
 
 /* ---------------------------------------------------------------- jobs */
 type Job = { role: string; company?: string; city?: string; salary?: string; tags?: string[] };
+/**
+ * Jobs turn on a 3-D wheel, like the drum of a departure board: the job being spoken sits in the middle at full
+ * size, the ones before and after tilt away above and below it, smaller and dimmer. Each new job rolls the
+ * wheel one place with a spring. Two ink markers point at the reading line.
+ */
 export const Jobs: React.FC<Props> = ({ s, format }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const k = kOf(format);
   const e = s.enter;
   const jobs = arr<Job>(s.jobs).slice(0, 4);
-  // the most recently spoken job is "active" (blue ring); earlier ones step back a little
-  const activeIndex = s.items.reduce((acc, t, i) => (frame >= t ? i : acc), -1);
-  const isLong = format === "long";
-  const compact = !isLong && jobs.length > 3 ? 0.84 : 1; // 4 cards must fit between the logo and the captions
+  const W = format === "short" ? 900 : 1100;
+  const cardScale = format === "short" ? 1 : 0.8;
+  const pitch = 232 * cardScale; // distance between two places on the wheel
+  // wheel position: 0 = first job in the middle; each later job adds 1 as its word is spoken
+  const pos = jobs.slice(1).reduce((acc, _, i) => acc + spring({ frame: frame - (s.items[i + 1] ?? e + 40 + i * 40), fps, config: { damping: 18, stiffness: 120, mass: 0.9 } }), 0);
+  const active = Math.round(pos);
   return (
-    <Stage format={format} gap={30}>
+    <Stage format={format} gap={34}>
       <Chip label={str(s.title, "New this week")} start={e} size={38 * k} variant="dark" dot={COLORS.green} />
-      <div
-        style={{
-          width: isLong ? 1500 : 920,
-          display: "grid",
-          gridTemplateColumns: isLong ? "1fr 1fr" : "1fr",
-          gap: 24 * k * compact,
-        }}
-      >
-        {jobs.map((j, i) => (
+      <div style={{ position: "relative", width: W, height: pitch * 3.1, perspective: 1500 }}>
+        {jobs.map((j, i) => {
+          const off = i - pos; // 0 = centre, negative = already spoken (above), positive = coming (below)
+          const dist = Math.abs(off);
+          return (
+            <div
+              key={i}
+              style={{
+                position: "absolute",
+                left: 0,
+                right: 0,
+                top: "50%",
+                translate: `0px calc(-50% + ${off * pitch * (1 - dist * 0.07)}px)`,
+                rotate: `x ${off * -34}deg`,
+                scale: String(Math.max(0.6, 1 - dist * 0.14)),
+                opacity: Math.max(0, 1 - dist * 0.62), // only the neighbours show; anything further is gone
+                zIndex: 10 - Math.round(dist * 2),
+                transformOrigin: "50% 50%",
+              }}
+            >
+              <JobCard {...j} start={e + 4 + i * 5} isActive={i === active} seed={i} scale={cardScale} />
+            </div>
+          );
+        })}
+        {/* reading-line markers */}
+        {(["left", "right"] as const).map((side) => (
           <div
-            key={i}
+            key={side}
             style={{
-              scale: String(i === activeIndex || activeIndex < 0 ? 1 : interpolate(frame, [s.items[activeIndex] ?? 0, (s.items[activeIndex] ?? 0) + 10], [1, 0.97], clamp)),
-              opacity: i === activeIndex || activeIndex < i ? 1 : 0.78,
+              position: "absolute",
+              [side]: -34 * k,
+              top: "50%",
+              marginTop: -18 * k,
+              width: 0,
+              height: 0,
+              borderTop: `${18 * k}px solid transparent`,
+              borderBottom: `${18 * k}px solid transparent`,
+              [side === "left" ? "borderLeft" : "borderRight"]: `${24 * k}px solid ${COLORS.ink}`,
+              translate: `${(side === "left" ? -1 : 1) * Math.sin(frame / 8) * 4}px 0px`,
             }}
-          >
-            <JobCard {...j} start={s.items[i] ?? e + 6 + i * 8} isActive={i === activeIndex} seed={i} scale={isLong ? 0.8 : compact} />
-          </div>
+          />
         ))}
       </div>
     </Stage>
@@ -210,22 +270,23 @@ export const Compare: React.FC<Props> = ({ s, format }) => {
   const L = (s.left ?? { label: "", value: "" }) as Side;
   const R = (s.right ?? { label: "", value: "" }) as Side;
   const vs = interpolate(frame, [e + 14, e + 24], [0, 1], { ...clamp, easing: EASE.outBack });
+  const colW = format === "short" ? 430 : 520;
   const col = (side: Side, isGood: boolean, start: number) => (
-    <Card start={start} from={isGood ? "right" : "left"} padding={40 * k} width={430 / (format === "short" ? 1 : 0.62) * k} style={{ background: isGood ? COLORS.ink : COLORS.card, border: `2px solid ${isGood ? COLORS.ink : COLORS.line}` }}>
+    <Card start={start} from={isGood ? "right" : "left"} padding={36 * k} width={colW} style={isGood ? { background: COLORS.ink } : undefined}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 * k, color: isGood ? "#fff" : COLORS.ink }}>
-        <div style={{ width: 84 * k, height: 84 * k, borderRadius: 42 * k, background: isGood ? COLORS.green : COLORS.red, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ width: 84 * k, height: 84 * k, borderRadius: 14 * k, background: isGood ? COLORS.green : COLORS.red, border: `3px solid ${isGood ? "#fff" : COLORS.ink}`, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>
           <DrawMark kind={isGood ? "check" : "cross"} start={start + 10} size={50 * k} />
         </div>
-        <div style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: Math.min(38, 600 / Math.max(1, side.label.length)) * k, textAlign: "center", opacity: 0.85, whiteSpace: "nowrap" }}>{side.label}</div>
-        <Counter value={side.value} start={start + 6} size={110 * k} color={isGood ? "#fff" : COLORS.ink} />
-        {side.note && <div style={{ fontFamily: FONT.body, fontSize: 32 * k, textAlign: "center", opacity: 0.75 }}>{side.note}</div>}
+        <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: Math.min(38, 600 / Math.max(1, side.label.length)) * k, textAlign: "center", whiteSpace: "nowrap", letterSpacing: "-0.01em" }}>{side.label}</div>
+        <Counter value={side.value} start={start + 6} size={Math.min(120, Math.floor(720 / Math.max(4, side.value.length))) * k} color={isGood ? "#fff" : COLORS.ink} />
+        {side.note && <div style={{ fontFamily: FONT.body, fontWeight: 500, fontSize: 32 * k, textAlign: "center", opacity: 0.75 }}>{side.note}</div>}
       </div>
     </Card>
   );
   return (
-    <Stage format={format} gap={40}>
-      {str(s.title) && <Kinetic text={str(s.title)} start={e} size={92 * k} />}
-      <div style={{ position: "relative", display: "flex", gap: 40 * k, alignItems: "stretch" }}>
+    <Stage format={format} gap={44}>
+      {str(s.title) && <Kinetic text={str(s.title)} start={e} size={100 * k} maxWidth={format === "short" ? 920 : 1500} />}
+      <div style={{ position: "relative", display: "flex", gap: 44 * k, alignItems: "stretch" }}>
         {col(L, false, e + 6)}
         {col(R, true, e + 12)}
         <div
@@ -233,22 +294,25 @@ export const Compare: React.FC<Props> = ({ s, format }) => {
             position: "absolute",
             left: "50%",
             top: "50%",
-            width: 110 * k,
-            height: 110 * k,
-            marginLeft: -55 * k,
-            marginTop: -55 * k,
-            borderRadius: 55 * k,
+            width: 112 * k,
+            height: 112 * k,
+            marginLeft: -56 * k,
+            marginTop: -56 * k,
+            borderRadius: 18 * k,
             background: COLORS.yellow,
+            border: EDGE.line,
+            boxShadow: EDGE.hard,
             color: COLORS.ink,
             fontFamily: FONT.display,
             fontWeight: 700,
-            fontSize: 50 * k,
+            fontSize: 58 * k,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             scale: String(vs),
-            boxShadow: SHADOW.card,
+            rotate: `${-8 + (1 - vs) * -60}deg`,
             zIndex: 3,
+            boxSizing: "border-box",
           }}
         >
           VS
@@ -266,10 +330,8 @@ export const BarsScene: React.FC<Props> = ({ s, format }) => {
   const bars = arr<BarIn>(s.bars).map((b, i) => ({ ...b, at: s.items[i] ?? e + 8 + i * 8 }));
   return (
     <Stage format={format} gap={50}>
-      {str(s.title) && <Kinetic text={str(s.title)} start={e} size={92 * k} />}
-      <Card start={e + 4} padding={48 * k} width={format === "short" ? 920 : 1300} hasSweep={false}>
-        <Bars bars={bars} width={(format === "short" ? 920 : 1300) - 96 * k} unit={str(s.unit)} size={42 * k} />
-      </Card>
+      {str(s.title) && <Kinetic text={str(s.title)} start={e} size={104 * k} maxWidth={format === "short" ? 920 : 1300} />}
+      <Bars bars={bars} width={format === "short" ? 920 : 1300} unit={str(s.unit)} size={48 * k} />
     </Stage>
   );
 };
@@ -277,6 +339,7 @@ export const BarsScene: React.FC<Props> = ({ s, format }) => {
 /* ---------------------------------------------------------------- salary (What It Pays) */
 type Marker = { value: number; label: string; color?: "ink" | "red" | "blue" | "green" };
 export const SalaryScene: React.FC<Props> = ({ s, format }) => {
+  const frame = useCurrentFrame();
   const k = kOf(format);
   const e = s.enter;
   const W = format === "short" ? 920 : 1300;
@@ -287,21 +350,21 @@ export const SalaryScene: React.FC<Props> = ({ s, format }) => {
     <Stage format={format} gap={44}>
       {str(s.kicker) && <Chip label={str(s.kicker)} variant="dark" size={40 * k} icon="euro" start={e} />}
       {str(s.title) && <Kinetic text={str(s.title)} start={e + 4} size={96 * k} maxWidth={W} />}
-      <Card start={e + 8} padding={44 * k} width={W} hasSweep={false}>
+      <div style={{ width: W, opacity: interpolate(frame, [e + 8, e + 18], [0, 1], clamp) }}>
         <SalaryRange
           min={num(s.min)}
           max={num(s.max)}
           axisMin={s.axisMin === undefined ? undefined : num(s.axisMin)}
           axisMax={s.axisMax === undefined ? undefined : num(s.axisMax)}
           start={e + 12}
-          width={W - 88 * k}
+          width={W - 40}
           unit={str(s.unit)}
           labels={labels.length === 2 ? [labels[0], labels[1]] : undefined}
           marker={m ? { value: num(m.value), label: m.label } : undefined}
           markerColor={m?.color ? COLORS[m.color] : undefined}
         />
-      </Card>
-      {str(s.note) && <Line text={str(s.note)} start={e + 30} size={40 * k} color={COLORS.inkSoft} maxWidth={W} />}
+      </div>
+      {str(s.note) && <Line text={str(s.note)} start={e + 30} size={40 * k} maxWidth={W} />}
     </Stage>
   );
 };
@@ -323,7 +386,8 @@ export const ImageScene: React.FC<Props> = ({ s, format }) => {
           maxHeight: format === "short" ? 900 : 620,
           borderRadius: RADIUS.card,
           overflow: "hidden",
-          boxShadow: SHADOW.float,
+          border: EDGE.line,
+          boxShadow: EDGE.hard,
           opacity: p,
           scale: String(0.94 + 0.06 * p),
           rotate: `${(1 - p) * -2}deg`,
@@ -344,12 +408,10 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const e = s.enter;
   const dots = Math.floor((frame - e) / 6) % 4;
   return (
-    <Stage format={format} gap={40}>
-      <IconBadge name={str(s.icon, "chat")} start={e} size={160 * k} bg={COLORS.yellow} fg={COLORS.ink} />
-      <Kinetic text={str(s.text)} start={e + 6} size={124 * k} maxWidth={920 / (format === "short" ? 1 : 0.62) * k} />
-      {str(s.by) && (
-        <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 22} size={40 * k} icon="chat" />
-      )}
+    <Stage format={format} gap={36}>
+      <SceneObject name={str(s.icon, "chat")} start={e} size={360 * k} />
+      <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
+      {str(s.by) && <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 22} size={40 * k} variant="yellow" icon="chat" />}
     </Stage>
   );
 };
@@ -372,7 +434,7 @@ export const Cta: React.FC<Props> = ({ s, format }) => {
         <SearchBar text={url} perChar={perChar} start={e + 16} width={barW * (isShort ? 1 : 0.8)} button="Go" pressAt={clickAt} size={44 * k} />
         <Cursor from={[barW * 0.2, 340 * k]} to={[barW * (isShort ? 0.93 : 0.74), 40 * k]} start={clickAt - 20} clickAt={clickAt} size={76 * k} />
       </div>
-      {str(s.sub) && <Line text={str(s.sub)} start={e + 40} size={46 * k} font="display" weight={600} color={COLORS.inkSoft} />}
+      {str(s.sub) && <Line text={str(s.sub)} start={e + 40} size={46 * k} font="display" weight={600} />}
     </Stage>
   );
 };

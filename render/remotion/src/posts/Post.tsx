@@ -8,6 +8,7 @@ import {
   Chip,
   Counter,
   DrawMark,
+  FitBox,
   FONT,
   IconBadge,
   JobPoster,
@@ -54,24 +55,27 @@ const Frame: React.FC<PostProps & { children: React.ReactNode }> = ({ index, tot
       </div>
     </div>
     {/* content */}
-    <div style={{ position: "absolute", top: 150, bottom: 150, left: 80, right: 80, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 36 }}>
-      {children}
+    <div style={{ position: "absolute", top: 150, bottom: 150, left: 80, right: 80, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <FitBox maxWidth={920} maxHeight={1050} gap={36}>
+        {children}
+      </FitBox>
     </div>
     {/* bottom bar: source, progress dots, swipe */}
     <div style={{ position: "absolute", bottom: 56, left: 80, right: 80, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+      {/* the source line may wrap onto two lines; it never runs under the label on the right */}
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flex: 1, minWidth: 0, marginRight: 24 }}>
         {total > 1 &&
           Array.from({ length: total }).map((_, i) => (
-            <div key={i} style={{ width: i === index ? 34 : 12, height: 12, borderRadius: 6, background: i === index ? COLORS.blue : "rgba(20,20,20,0.18)" }} />
+            <div key={i} style={{ width: i === index ? 34 : 12, height: 12, flexShrink: 0, borderRadius: 6, background: i === index ? COLORS.blue : "rgba(20,20,20,0.18)" }} />
           ))}
-        {source && <span style={{ fontFamily: FONT.body, fontSize: 22, color: COLORS.inkMute, marginLeft: total > 1 ? 16 : 0 }}>Source: {source}</span>}
+        {source && <span style={{ fontFamily: FONT.body, fontSize: 22, lineHeight: 1.2, color: COLORS.inkMute, marginLeft: total > 1 ? 16 : 0, minWidth: 0 }}>Source: {source}</span>}
       </div>
       {total > 1 && index < total - 1 ? (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: FONT.body, fontWeight: 700, fontSize: 28, color: COLORS.blue }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0, fontFamily: FONT.body, fontWeight: 700, fontSize: 28, color: COLORS.blue }}>
           Swipe <ArrowRight size={32} strokeWidth={2.6} />
         </div>
       ) : (
-        <span style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 24, color: COLORS.inkSoft }}>Save it for later 🔖</span>
+        <span style={{ flexShrink: 0, whiteSpace: "nowrap", fontFamily: FONT.body, fontWeight: 600, fontSize: 24, color: COLORS.inkSoft }}>Save it for later 🔖</span>
       )}
     </div>
   </AbsoluteFill>

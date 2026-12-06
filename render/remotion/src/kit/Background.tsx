@@ -30,6 +30,8 @@ export const Background: React.FC<{ accent?: number }> = ({ accent = 0 }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.bg }}>
       <AbsoluteFill style={{ backgroundImage: layers.join(","), filter: "saturate(1.05)" }} />
+      {/* a soft pool of light behind the content, so cards and text sit on the brightest part of the frame */}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 62% 40% at 50% 42%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 100%)" }} />
       <Grain />
     </AbsoluteFill>
   );
