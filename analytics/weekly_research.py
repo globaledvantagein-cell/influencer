@@ -17,6 +17,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -98,7 +99,10 @@ def winners_youtube(api):
         out.append({"title": v["snippet"]["title"], "channel": name, "channel_id": v["snippet"]["channelId"],
                     "subs": subs, "views": views, "views_per_day": round(views / days),
                     "outlier_x": round(views / max(subs, 100), 1), "seconds": secs,
-                    "published_utc_hour": pub.hour, "weekday": pub.strftime("%a"),
+                    "published_at": v["snippet"]["publishedAt"], "published_utc_hour": pub.hour,
+                    "published_berlin_hour": pub.astimezone(ZoneInfo("Europe/Berlin")).hour,
+                    "published_ist_hour": pub.astimezone(ZoneInfo("Asia/Kolkata")).hour,
+                    "weekday": pub.strftime("%a"),
                     "tags": v["snippet"].get("tags", [])[:15], "url": f"https://youtube.com/shorts/{v['id']}"})
     out.sort(key=lambda x: -x["views_per_day"])
     return {"top_by_views_per_day": out[:25],

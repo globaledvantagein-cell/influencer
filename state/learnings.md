@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-06 — weekly_research.py: YouTube winners now carry published_at plus Berlin and IST publish hours (IG winners already had time). From W50 the review can compare publish hours.
 - 2026-12-06 — W49 review: IG Reels get ~150–230 views each; feed image/carousel posts reach only 1–4 accounts. Best Reel = a money question with official numbers (What It Pays, 231 views); worst = a product promo (157, 0 likes).
 - 2026-12-06 — W49 test (Research): relatable-moment hook on Career Tuesday + Living (SCRIPT_STYLE.md) + 3 topics. Metric: avg % viewed and IG interactions/100 views vs W49 baseline ≈ 1.6. Check in W50, keep or roll back.
 - 2026-12-06 — Niche Shorts outliers (vidIQ): 4/5 are a relatable moment of life/work in Germany, 15–40 s, title is a feeling/question; 3/5 use an India contrast or Hinglish. Watched accounts added to config/competitors.json.
