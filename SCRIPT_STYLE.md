@@ -29,6 +29,11 @@ when it fits ("Jobs in Germany without German…").
 
 Emotion arc: **worry → curiosity → relief → confidence → question**.
 
+**Hook style to rotate in (test from W50, Career Tuesday + Living):** the *relatable moment* hook: one real,
+everyday situation a newcomer in Germany recognises, said in the first 3 seconds ("Your German boss says your
+work is 'okay'. That's praise."). Then the rule/steps as usual. Only true, sourced facts, and our own scene,
+never another creator's joke or line.
+
 ## Shape of the Sunday product video (2–4 min, 300–560 words)
 
 `[HOOK]` → `[THIS WEEK]` (the week's numbers from our DB) → `[NEW ON THE SITE]` (onboarded services / features,

@@ -1,7 +1,7 @@
 {
   "_doc": "Accounts the weekly research watches. The analyst adds/removes them (best performers in our niche found in state/research/). Instagram: public Business/Creator usernames only (read with business_discovery). YouTube: channel ids.",
-  "instagram": [],
-  "youtube_channels": [],
+  "instagram": ["hamzalives_de", "iamchithra.de", "shumailasverse"],
+  "youtube_channels": ["UCK9CIYvlhWIIVMkegutdEtA", "UCqCY4GLtUJ_elpuuZRWdaJw", "UCDKHBSFLqCwks0i3ODcZfYg"],
   "search_phrases": ["jobs in germany", "germany job market", "work in germany", "job in germany for indians",
                      "germany work visa", "study in germany", "life in germany", "ausbildung in germany"],
   "regions": ["IN", "DE"],
