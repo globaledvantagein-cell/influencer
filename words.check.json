@@ -1,0 +1,40 @@
+{
+ "ratio": 0.8692,
+ "misheard": [
+  {
+   "said": "new jobs on english jobs germany dot",
+   "heard": "newjobsonenglishjobsgermany",
+   "at": 10.2
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 20.88
+  },
+  {
+   "said": "clera",
+   "heard": "clira",
+   "at": 25.34
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 26.5
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 27.62
+  },
+  {
+   "said": "ufz",
+   "heard": "ufc",
+   "at": 37.16
+  },
+  {
+   "said": "on english jobs germany dot",
+   "heard": "in englishjobsgermany",
+   "at": 42.42
+  }
+ ]
+}

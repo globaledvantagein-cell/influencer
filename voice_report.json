@@ -1,0 +1,245 @@
+{
+ "engine": "kokoro",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8769,
+   "misheard": [
+    {
+     "said": "one hundred",
+     "heard": "",
+     "at": 10.52
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 11.46
+    },
+    {
+     "said": "embl",
+     "heard": "em bell",
+     "at": 18.16
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 19.42
+    },
+    {
+     "said": "clera",
+     "heard": "clara",
+     "at": 23.54
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 24.32
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 25.4
+    },
+    {
+     "said": "ufz",
+     "heard": "ufc",
+     "at": 33.92
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.42
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.8538,
+   "misheard": [
+    {
+     "said": "one hundred twenty one",
+     "heard": "twelle won",
+     "at": 9.94
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 11.0
+    },
+    {
+     "said": "mention",
+     "heard": "mentioned",
+     "at": 12.34
+    },
+    {
+     "said": "embl",
+     "heard": "em bell",
+     "at": 17.14
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 18.72
+    },
+    {
+     "said": "clera",
+     "heard": "clara",
+     "at": 23.16
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 24.24
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 25.26
+    },
+    {
+     "said": "ufz",
+     "heard": "ufc",
+     "at": 34.06
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.88
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.8923,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 11.34
+    },
+    {
+     "said": "mention",
+     "heard": "mentioned",
+     "at": 12.88
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 19.8
+    },
+    {
+     "said": "clera",
+     "heard": "clara",
+     "at": 23.96
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 24.82
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 25.88
+    },
+    {
+     "said": "ufz",
+     "heard": "ufc",
+     "at": 35.4
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 41.18
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8692,
+   "misheard": [
+    {
+     "said": "new jobs on english jobs germany dot",
+     "heard": "newjobsonenglishjobsgermany",
+     "at": 10.2
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.88
+    },
+    {
+     "said": "clera",
+     "heard": "clira",
+     "at": 25.34
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 26.5
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 27.62
+    },
+    {
+     "said": "ufz",
+     "heard": "ufc",
+     "at": 37.16
+    },
+    {
+     "said": "on english jobs germany dot",
+     "heard": "in englishjobsgermany",
+     "at": 42.42
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "new jobs on english jobs germany dot",
+   "heard": "newjobsonenglishjobsgermany",
+   "at": 10.2
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 20.88
+  },
+  {
+   "said": "clera",
+   "heard": "clira",
+   "at": 25.34
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 26.5
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 27.62
+  },
+  {
+   "said": "ufz",
+   "heard": "ufc",
+   "at": 37.16
+  },
+  {
+   "said": "on english jobs germany dot",
+   "heard": "in englishjobsgermany",
+   "at": 42.42
+  }
+ ],
+ "seconds": 48.26
+}
