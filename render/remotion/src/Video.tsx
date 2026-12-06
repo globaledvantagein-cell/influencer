@@ -51,7 +51,7 @@ export const Video: React.FC<VideoProps> = (p) => {
         })}
       </TransitionSeries>
       <Watermark site={p.site} format={p.format} />
-      <Captions pages={p.pages} bottom={isShort ? 420 : 70} size={isShort ? 60 : 46} maxWidth={isShort ? 900 : 1500} />
+      {p.showCaptions && <Captions pages={p.pages} bottom={isShort ? 420 : 70} size={isShort ? 60 : 46} maxWidth={isShort ? 900 : 1500} />}
       {p.audio && <Audio src={staticFile(p.audio)} />}
     </AbsoluteFill>
   );

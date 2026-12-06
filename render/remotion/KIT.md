@@ -72,7 +72,7 @@ split-flap navy tiles, white background with peach / lavender / mint / sky glows
 | `JobPoster` | JobPoster.tsx | A whole job on one slide/scene: monogram, company, big title, info grid (salary, location, work mode, level), badges (visa, relocation, entry level, no German) | `job`, `start`, `width` |
 | `SalaryRange` | SalaryRange.tsx | Range bar grows in, from/up-to counters, optional marker line (e.g. Blue Card threshold) drops in with its label | `min`, `max`, `marker`, `markerColor`, `labels`, `width` |
 | `MythFact` | MythFact.tsx | MYTH card gets struck through, FACT card flips up under it | `myth`, `fact`, `start`, `flipAt` |
-| `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed | `pages`, `bottom`, `size` |
+| `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed. **OFF by default** (owner, 2026-12-06): shown only when `config/channel.json` → `video.burned_captions` is true. Don't rely on subtitles: the on-screen graphics must carry the story | `pages`, `bottom`, `size` |
 
 Icons for `icon` fields (Lucide, ISC licence): `briefcase building calendar check clock euro doc globe cap house
 pin chat plane search sparkles star trend users cross question shield language arrow`.

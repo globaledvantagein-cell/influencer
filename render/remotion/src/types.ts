@@ -27,5 +27,6 @@ export type VideoProps = {
   scenes: SceneBase[];
   captions: Caption[]; // per word (for tools that want raw captions)
   pages: CaptionPage[]; // grouped for display
+  showCaptions?: boolean; // burned-in subtitles; off by default (owner's decision)
   words: Word[];
 };

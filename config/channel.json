@@ -82,5 +82,9 @@
     "graph_version": "v23.0",
     "_graph_note": "Backup route: Meta Graph API with app eg-pipeline (secrets FB_PAGE_ID, FB_PAGE_TOKEN, IG_USER_ID, IG_ACCESS_TOKEN; never-expiring Page token). Check: push requests/eg000-meta-check.json."
   },
-  "_approval_note": "2026-11-29: owner switched approval OFF — videos and posts publish automatically on schedule."
+  "_approval_note": "2026-11-29: owner switched approval OFF — videos and posts publish automatically on schedule.",
+  "video": {
+    "burned_captions": false,
+    "_note": "Owner's decision 2026-12-06: no burned-in subtitles. The kit draws the story itself. Set true only if the owner asks."
+  }
 }

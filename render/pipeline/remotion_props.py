@@ -77,6 +77,7 @@ def build(pkg, words, duration, audio_rel):
     return {
         "id": cues["id"], "format": cues["format"], "fps": fps, "durationInFrames": total,
         "transition": T, "audio": audio_rel, "site": CH["site"], "scenes": scenes, "captions": captions, "pages": pages,
+        "showCaptions": bool(CH.get("video", {}).get("burned_captions", False)),
         "words": [{"t": w["t"], "s": round(w["s"] * fps), "e": round(w["e"] * fps)} for w in words],
     }
 
