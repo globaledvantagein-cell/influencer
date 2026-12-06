@@ -308,6 +308,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-06T10:43:11+00:00"
+  },
+  {
+   "id": "eg007-product-services-lawyer-teaser",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg007-product-services-lawyer-teaser",
+   "platform_post_id": "18101998631238958",
+   "url": "https://www.instagram.com/reel/DgnQXSnqeO7/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-06T16:13:17+00:00"
+  },
+  {
+   "id": "eg007-product-services-lawyer-teaser",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg007-product-services-lawyer-teaser",
+   "platform_post_id": "2161019847847984",
+   "url": "https://www.facebook.com/2161019847847984",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-06T16:13:21+00:00"
   }
  ]
 }
