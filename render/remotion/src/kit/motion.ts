@@ -1,24 +1,31 @@
 /**
  * The motion language. Every animation in the kit uses these curves, so the whole video moves the same way.
  *
- * - EASE.out    fast start, long soft landing (most entrances)
- * - EASE.inOut  camera moves and morphs
- * - EASE.in     exits (short, get out of the way)
- * - SPRING.*    physical pops: snappy (UI), bouncy (icons, badges), soft (big panels)
+ * - EASE.out     fast start, long soft landing (most entrances)
+ * - EASE.outBack one small overshoot, then settles (pops)
+ * - EASE.inOut   morphs and moves that start and stop inside the frame
+ * - EASE.in      exits (short, get out of the way)
+ * - EASE.cine    scene transitions: slow out, fast middle, soft landing (both halves share it)
+ * - EASE.camera  the per-scene push-in: a gentle sine, never a linear creep
+ * - SPRING.*     physical pops: snappy (UI), bouncy (icons, badges), soft (big panels)
  */
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 
 export const EASE = {
   out: Easing.bezier(0.16, 1, 0.3, 1),
-  outBack: Easing.bezier(0.34, 1.56, 0.64, 1),
+  // 1.36 instead of 1.56: about 5 % overshoot, enough to feel alive without a visible wobble
+  outBack: Easing.bezier(0.34, 1.36, 0.64, 1),
   inOut: Easing.bezier(0.65, 0, 0.35, 1),
   in: Easing.bezier(0.7, 0, 0.84, 0),
+  cine: Easing.bezier(0.76, 0, 0.24, 1),
+  camera: Easing.bezier(0.37, 0, 0.63, 1),
 } as const;
 
+// Damping ratio = damping / (2 * sqrt(stiffness * mass)). 1 = critically damped (no overshoot).
 export const SPRING = {
-  snappy: { damping: 22, stiffness: 220, mass: 0.7 },
-  bouncy: { damping: 11, stiffness: 180, mass: 0.6 },
-  soft: { damping: 200, stiffness: 120, mass: 1 },
+  snappy: { damping: 24, stiffness: 220, mass: 0.7 }, // ratio 0.97: lands without overshoot
+  bouncy: { damping: 13, stiffness: 180, mass: 0.6 }, // ratio 0.63: one overshoot of about 8 %, then still
+  soft: { damping: 200, stiffness: 120, mass: 1 }, // overdamped: a slow, heavy settle for big panels
 } as const;
 
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;

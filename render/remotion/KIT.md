@@ -25,12 +25,14 @@ captions → QA). Locally without Remotion's browser: `REMOTION_BROWSER=/path/to
 | Name | Curve | Use |
 |---|---|---|
 | `EASE.out` | bezier(0.16, 1, 0.3, 1) | almost every entrance: fast start, long soft landing |
-| `EASE.outBack` | bezier(0.34, 1.56, 0.64, 1) | small overshoot (VS badge) |
+| `EASE.outBack` | bezier(0.34, 1.36, 0.64, 1) | small overshoot (VS tag, parts of objects landing) |
 | `EASE.inOut` | bezier(0.65, 0, 0.35, 1) | camera, transitions, marker swipes |
 | `EASE.in` | bezier(0.7, 0, 0.84, 0) | exits: short, get out of the way |
-| `SPRING.snappy` | damping 22, stiffness 220 | cards, chips, UI |
-| `SPRING.bouncy` | damping 11, stiffness 180 | icons, badges, logo, the active caption word |
-| `SPRING.soft` | damping 200 | bars, rings, big panels |
+| `EASE.cine` | bezier(0.76, 0, 0.24, 1) | scene transitions: slow out of the old scene, fast through the middle, soft landing (both halves share it, so their speeds agree) |
+| `EASE.camera` | bezier(0.37, 0, 0.63, 1) | the camera's push-in over a whole scene |
+| `SPRING.snappy` | damping 24, stiffness 220, mass 0.7 (lands without overshoot) | panels, tags, UI |
+| `SPRING.bouncy` | damping 13, stiffness 180, mass 0.6 (one overshoot of about 8 %, then still) | signs, objects, logo |
+| `SPRING.soft` | damping 200, stiffness 120 (overdamped: slow, heavy settle) | bars, rings, big panels |
 | `float()` | sine wobble | idle motion: nothing sits perfectly still |
 
 Rules: animate with `useCurrentFrame()` + `interpolate()`/`spring()` only (CSS animations don't render);
@@ -38,53 +40,75 @@ use `scale` / `translate` / `rotate` properties; entrances 10–20 frames; stagg
 
 ## Brand (`src/kit/theme.ts`, `src/kit/fonts.ts`)
 
-Colours from englishjobsgermany.com: ink `#141414`, blue `#1F6FEB`, green `#22A05A`, yellow `#FFC53D`, red,
-split-flap navy tiles, white background with peach / lavender / mint / sky glows. Fonts: **Barlow Condensed**
-(headlines, numbers, tiles — the site's display font) and **Inter** (labels, cards, captions). Both OFL, local files.
+Colours from englishjobsgermany.com: ink `#141414`, blue `#1F6FEB`, green `#22A05A`, yellow `#FFC53D`, red, the
+split-flap navy tiles, and the logo's flag colours (black / red / gold: the thin `FlagStripe`). Fonts: **Barlow
+Condensed** (headlines, numbers, tiles — the site's display font) and **Inter** (labels, rows). Both OFL, local files.
+
+**The look (owner's direction, 6 Dec 2026): transit signage and technical illustration, not app UI.**
+- Flat fields, 3 px ink outlines, one hard offset shadow (`EDGE.hard`). No gradients, gloss, glows, soft
+  shadows, sparkles or pill shapes on elements. Yellow is the highlighter (`*word*` in a headline).
+- Lists and steps are ruled lines on a board with big index numbers, not floating cards. Charts are drawn like a
+  printed chart (ink baseline with ticks), not a dashboard widget.
+- Every hook, big number and question carries a **hero object** from `Objects.tsx` that animates its meaning.
+- **The logo and the background stay exactly as they are. No burned-in captions** (the scenes carry the words).
+- Nothing is clipped by a mask, and every scene sits in a `FitBox` that shrinks it to the safe area.
 
 ## Elements
 
 | Element | File | What it does | Main props |
 |---|---|---|---|
 | `Background` | Background.tsx | Site hero background; 4 glows drift on noise, film grain 3.5 %; `accent` changes which glow leads per scene | `accent` |
-| `Camera` | Camera.tsx | Slow push-in over the scene + tiny hand-held drift | `push` (0.03), `drift` (6 px) |
-| `SplitFlap` | SplitFlap.tsx | **Signature.** Departure-board tiles flip through random letters (real two-half flap) and land left→right with a bounce | `word`, `start`, `size`, `flips`, `stagger`, `cycle` |
-| `Kinetic` | Text.tsx | Headline: words rise out of a mask, blur→sharp, staggered. `*word*` = blue + yellow marker swipe; numbers turn blue | `text`, `start`, `size`, `stagger`, `align`, `maxWidth` |
-| `Counter` | Text.tsx | Rolling number, tabular digits, keeps prefix/suffix/separators (`€60,000`, `7,100+`, `4.5%`), pops when it lands | `value`, `start`, `duration`, `size`, `color` |
-| `Line` | Text.tsx | Supporting line that fades up | `text`, `start`, `size` |
-| `IconBadge` | UI.tsx | Round icon that pops with a twist and a ripple ring, then floats | `name`, `start`, `size`, `bg`, `fg` |
-| `Chip` | UI.tsx | The site's pills: outline / blue / yellow / green / dark, optional icon or live dot | `label`, `variant`, `icon`, `dot`, `size` |
-| `LiveDot` | UI.tsx | Pulsing green "live" dot | `color`, `size` |
-| `Card` | UI.tsx | White card, site shadow; slides in from a side, spring-settles, floats; light sweep on entry; `active` = blue ring | `start`, `from`, `active`, `sweep` |
-| `JobCard` | UI.tsx | The site's "Newest jobs" card: company monogram (colour from name), title, place, "New", salary/tags | `role`, `company`, `city`, `salary`, `tags`, `active`, `scale` |
-| `SearchBar` | UI.tsx | Site search / URL bar: types its text with a caret, blue button that gets pressed | `text`, `start`, `button`, `pressAt` |
-| `Cursor` | UI.tsx | Pointer glides on a curve and clicks (press + ripple) | `from`, `to`, `start`, `clickAt` |
-| `LightSweep` | FX.tsx | Diagonal light band crosses a card once | `start`, `duration`, `strength` |
+| `Camera` | Camera.tsx | Virtual camera around every scene: an eased push-in over the whole scene (soft start and end), a tiny drift that fades in, and with `hasLanding` a small counter-move so the scene lands after its transition. Frame 0 of the video is exactly at rest | `push` (0.03), `drift` (6 px), `hasLanding` |
+| `SplitFlap` | SplitFlap.tsx | **Signature.** Departure-board tiles flip through random letters (real two-half flap) and land left→right with a bounce. Moulded tiles, recessed hinge with pins, stacked flaps under each tile, cast shadow while flipping, flash on landing, passing sheen. `isNumeric` = a number: digits flip through digits only, signs (€ , . %) on narrow fixed tiles | `word`, `start`, `size`, `flips`, `stagger`, `cycle`, `isNumeric` |
+| `DepartureBoard` | SplitFlap.tsx | The whole board: framed navy panel with screws, status lights, an amber LED label, a small tricolour and the tiles in a recessed tray. Tile size fits the word to `width` (`fitFlapSize`) | `word`, `label`, `width`, `start`, `maxSize`, `isVisible` |
+| `Kinetic` | Text.tsx | Headline: words rise into place with fade + blur→sharp, a small overshoot and tilt (never clipped). `*word*` = ink text on a solid yellow highlighter block that wipes in; numbers turn blue | `text`, `start`, `size`, `stagger`, `align`, `maxWidth` |
+| `Counter` | Text.tsx | Counting number in heavy type: keeps its final width from frame 1 (leading zeros dimmed), keeps prefix/suffix/separators (`€60,000`, `7,100+`, `4.5%`), pops when it lands. Text without digits just pops in. (The `stat` scene shows numbers on split-flap tiles instead) | `value`, `start`, `duration`, `size`, `color` |
+| `Line` | Text.tsx | Supporting line that fades up; `hasBand` puts it on a flat yellow band with an ink outline (the high-contrast claim strip) | `text`, `start`, `size`, `hasBand` |
+| `IconBadge` | UI.tsx | Pictogram sign like in a station: flat square, ink outline, hard offset shadow, heavy icon (yellow with a black pictogram by default; other `bg` = white pictogram). Stamps in with a quarter-turn. For big illustrated objects use `SceneObject` | `name`, `start`, `size`, `bg`, `fg` |
+| `Chip` | UI.tsx | Label tag like a printed sticker: flat, squared corners, heavy type. outline / blue / yellow / green / dark, optional icon or live dot | `label`, `variant`, `icon`, `dot`, `size` |
+| `LiveDot` | UI.tsx | Flat status-lamp dot with one ring leaving it | `color`, `size` |
+| `Card` | UI.tsx | Panel: flat white sign with a 3 px ink outline and a hard offset shadow; rises a short way into place. `isActive` = blue outline and shadow, lifted | `start`, `from`, `isActive`, `width`, `padding` |
+| `JobCard` | UI.tsx | Job listing as a ticket: ink monogram block, role in heavy type, company and city with their own pictograms, yellow NEW tag, salary / tags as stickers. Active = blue, lifted, with a yellow reading bar along the bottom | `role`, `company`, `city`, `salary`, `tags`, `isActive`, `scale` |
+| `SearchBar` | UI.tsx | Address bar: white, ink outline, hard shadow; types its text with a yellow block caret, padlock for URLs, flat blue button pushed down onto its shadow, then a yellow loading bar along the bottom | `text`, `start`, `button`, `pressAt` |
+| `Cursor` | UI.tsx | Pointer glides on a curve and clicks (press) | `from`, `to`, `start`, `clickAt` |
+| `LightSweep` | FX.tsx | Diagonal light band crossing a parent once. Not used by the flat elements; kept for special cases | `start`, `duration`, `strength` |
 | `Ripple` | FX.tsx | Expanding fading rings: "something happened here" | `start`, `size`, `color`, `rings`, `fill` |
-| `Sparks` | FX.tsx | Deterministic burst of brand-coloured sparks for a key number | `start`, `count`, `radius` |
-| `Rays` | FX.tsx | Slow-rotating soft rays behind a hero number | `start`, `size`, `color` |
-| `Underline` | FX.tsx | Hand-drawn marker underline that draws itself | `start`, `width`, `color` |
+| `Sparks` | FX.tsx | Deterministic confetti burst (dots, streaks, rings, plus signs). Not used by the scenes any more; kept for special cases | `start`, `count`, `radius` |
+| `Rays` | FX.tsx | Two layers of soft rays turning against each other. Only the Instagram `stat` slide uses it | `start`, `size`, `color` |
+| `Underline` | FX.tsx | Hand-drawn marker underline: a thick stroke, then a thinner pass back under it | `start`, `width`, `color` |
+| `FlagStripe` | FX.tsx | Thin black / red / gold stripe that wipes in: the kit's signature under headlines | `start`, `width`, `height`, `isSettled` |
 | `DrawMark` | FX.tsx | Check / cross that draws its strokes on | `kind`, `start`, `size` |
-| `Bars` | Charts.tsx | Horizontal bars grow on their word; value counts up at the tip; `highlight` = blue | `bars[]`, `unit` |
-| `Ring` | Charts.tsx | Progress ring fills to a % around its children | `pct`, `start`, `size` |
+| `Bars` | Charts.tsx | Bars drawn like a printed chart: flat ink bars on an ink baseline with ticks, label above in heavy type, value counting up on the right; `highlight` = blue with a yellow end cap. Grow on their word | `bars[]`, `unit` |
+| `Ring` | Charts.tsx | Flat progress ring: ink track, blue arc filling to a % around its children | `pct`, `start`, `size` |
 | `Watermark` | Brand.tsx | Small logo + site, always on (top centre on Shorts, top right on 16:9) | `site`, `format` |
 | `LogoReveal` | Brand.tsx | Big logo springs in with a light sweep over its shape, then breathes | `start`, `size` |
-| `JobPoster` | JobPoster.tsx | A whole job on one slide/scene: monogram, company, big title, info grid (salary, location, work mode, level), badges (visa, relocation, entry level, no German) | `job`, `start`, `width` |
-| `SalaryRange` | SalaryRange.tsx | Range bar grows in, from/up-to counters, optional marker line (e.g. Blue Card threshold) drops in with its label | `min`, `max`, `marker`, `markerColor`, `labels`, `width` |
-| `MythFact` | MythFact.tsx | MYTH card gets struck through, FACT card flips up under it | `myth`, `fact`, `start`, `flipAt` |
-| `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed | `pages`, `bottom`, `size` |
+| `JobPoster` | JobPoster.tsx | A whole job on one slide: ink outline and hard shadow, flag-colour band along the top, ink monogram, company, big title, info grid (salary, location, work mode, level), badges (visa, relocation, entry level, no German) | `job`, `start`, `width` |
+| `SalaryRange` | SalaryRange.tsx | Salary drawn as a measuring scale: ink axis with ticks and step labels, a flat blue block growing from low to high, both values counting up side by side above it, optional marker planted on the axis with its label (red = threshold, ink = median) | `min`, `max`, `marker`, `markerColor`, `labels`, `unit`, `axisMin`, `axisMax`, `width` |
+| `MythFact` | MythFact.tsx | MYTH panel: every line of the myth is struck through in red; then the FACT panel flips up under it with a green shadow and a tick that draws itself | `myth`, `fact`, `start`, `flipAt` |
+| `Captions` | Captions.tsx | Not used in videos any more (owner, 6 Dec 2026). Kept for a future subtitle option | `pages`, `bottom`, `size` |
+| `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow`, plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key` (ObjectsWork.tsx) and moving objects `suitcase train` (ObjectsLife.tsx). The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
+| `Globe3D` | Globe3D.tsx | Real 3-D dotted globe (land dots projected every frame) with routes from India, Turkey, Nigeria, the Philippines and Brazil arcing to a pin on Germany. It is the `globe` object | `t`, `radius` |
+| `FitBox` | FitBox.tsx | Safe-area guard: scales a scene's column down until it fits its box | `maxWidth`, `maxHeight`, `gap` |
+| `Ruler` | FX.tsx | Ink baseline with rising tick marks, under a hero number | `start`, `width`, `color` |
 
-Icons for `icon` fields (Lucide, ISC licence): `briefcase building calendar check clock euro doc globe cap house
-pin chat plane search sparkles star trend users cross question shield language arrow`.
+Icon names for `icon` fields: `briefcase building calendar check clock euro doc globe cap house pin chat plane
+search sparkles star trend users cross question shield language arrow` (each is both a Lucide pictogram, ISC
+licence, and an illustrated object). In `list` items only `check` / `cross` change the mark.
 
 ## Transitions (`src/kit/transitions.tsx`)
 
 | Name | Look | Chosen automatically when the next scene is |
 |---|---|---|
-| `lift` | old scene sinks back + blurs, new one rises from slightly larger and sharpens | hook, quote, image (alternating with push) |
-| `push` | new scene pushes up from below, old one slides up and fades | list, steps, bars, salary |
-| `zoom` | old scene zooms through the viewer, new one settles in | stat, cta (big reveals) |
-| `flap` | navy blinds close and reopen, like the departure board | jobs |
+| `lift` | camera cranes up: the old scene sinks back and away, the new one rises from depth | hook, quote, image and anything else (alternating with slide) |
+| `push` | vertical push: the old scene is pushed up and back, the new one arrives from below | list, steps |
+| `slide` | sideways parallax slide ("the other side") | compare |
+| `zoom` | dolly through the old scene into the new one | stat, cta (big reveals) |
+| `wipe` | an ink sign with a yellow leading edge sweeps across and uncovers the next scene | bars, salary (data) |
+| `flap` | departure-board slats turn shut and open again | jobs |
+
+Each transition is one camera move: both halves use `EASE.cine`, opacity ramps overlap only in the fast middle
+(never an empty frame, never a double exposure), and a short blur peaks mid-move and is exactly zero at rest.
+`Video.tsx` never uses the same transition twice in a row.
 
 Every transition is 14 frames, centred on the scene's spoken word. CSS only (no WebGL), so renders stay fast.
 
@@ -92,20 +116,21 @@ Every transition is 14 frames, centred on the scene's spoken word. CSS only (no 
 
 | type | Built from | Fields |
 |---|---|---|
-| `hook` | IconBadge? · Chip (dark, live dot) · Kinetic · **SplitFlap**? · Line | `headline`, `kicker`, `flap` (word on tiles), `sub`, `icon` |
-| `stat` | IconBadge · Rays · Sparks · Counter · Kinetic + Underline · Line | `value`, `label`, `sub`, `icon`, `tone: "warn"` |
-| `list` | Kinetic title · Cards with drawn ✓/✕ | `title`, `items: [{text, on, icon: check/cross}]` |
-| `steps` | Kinetic title · Cards with numbered badges | `title`, `items: [{text, on}]` |
-| `jobs` | Chip · up to 4 JobCards (2 columns on 16:9); the job being spoken gets the blue ring | `title`, `jobs: [{role, company, city, salary, tags, on}]` |
-| `compare` | Kinetic · two Cards (✕ light / ✓ dark) · Counter values · VS badge | `title`, `left: {label, value, note}`, `right: {...}` |
-| `bars` | Kinetic · Card with Bars | `title`, `unit`, `bars: [{label, value, display, highlight, on}]` |
-| `salary` | Chip · Kinetic · Card with **SalaryRange** · Line (What It Pays) | `kicker`, `title`, `min`, `max`, `axisMin`, `axisMax` (pick round steps: (max−min)/4 whole thousands), `unit`, `labels: [lo, hi]`, `marker: {value, label, color: ink/red/blue/green}` (red = threshold, ink = median), `note` |
-| `image` | rounded frame with Ken Burns · Line caption/credit | `src` (in public/), `caption`, `credit` |
-| `quote` | IconBadge (yellow) · Kinetic · Chip with typing dots | `text`, `by`, `icon` |
+| `hook` | SceneObject? · Kinetic · FlagStripe · **DepartureBoard**? (kicker = its LED label; without `flap` the kicker is a dark tag) · Line on a yellow band | `headline`, `kicker`, `flap` (word on tiles, any length: tiles shrink to fit), `sub`, `icon` |
+| `stat` | SceneObject · the number on **split-flap tiles** (`SplitFlap isNumeric`: digits flip through digits, signs sit on narrow tiles; text values use `Counter`) · Ruler · Kinetic · Line | `value`, `label`, `sub`, `icon`, `tone: "warn"` |
+| `list` | Kinetic title · ruled board lines with a ✓/✕ block; the line being spoken flashes yellow | `title`, `items: [{text, on, icon: check/cross}]` |
+| `steps` | Kinetic title · ruled board lines with big index numbers (01, 02 …) | `title`, `items: [{text, on}]` |
+| `jobs` | tag · **3-D wheel of JobCards**: the job being spoken sits in the middle, its neighbours tilt away above and below; two ink markers point at the reading line | `title`, `jobs: [{role, company, city, salary, tags, on}]` |
+| `compare` | Kinetic · two panels (✕ white / ✓ ink) with flat red / green mark blocks · Counter values · yellow VS tag | `title`, `left: {label, value, note}`, `right: {...}` |
+| `bars` | Kinetic · Bars drawn straight on the page (no card) | `title`, `unit`, `bars: [{label, value, display, highlight, on}]` |
+| `salary` | tag · Kinetic · **SalaryRange** drawn straight on the page · Line (What It Pays) | `kicker`, `title`, `min`, `max`, `axisMin`, `axisMax` (pick round steps: (max−min)/4 whole thousands), `unit`, `labels: [lo, hi]`, `marker: {value, label, color: ink/red/blue/green}` (red = threshold, ink = median), `note` |
+| `image` | frame with an ink outline and hard shadow, Ken Burns · Line caption/credit | `src` (in public/), `caption`, `credit` |
+| `quote` | SceneObject (default `chat`) · Kinetic · yellow tag with typing dots | `text`, `by`, `icon` |
 | `cta` | LogoReveal · Kinetic · SearchBar typing the URL · Cursor click · Line | `line`, `url`, `sub` |
 
-Layout: one vertical centre line; Shorts content between y 300 and y 1320 (logo above, captions below, app
-buttons in the bottom 400 px); 16:9 uses the same scenes scaled (`k = 0.62`) with 160 px side margins.
+Layout: one vertical centre line. Every scene sits in a `FitBox`: 920 × 1060 px on Shorts (below the logo, above
+the app buttons in the bottom 400 px), 1600 × 760 px on 16:9, where the same scenes are drawn at `LONG_SCALE`
+(0.82). A scene that comes out bigger is scaled down to fit, so long text never leaves the frame.
 
 ## Instagram posts (`src/posts/Post.tsx`, composition `Post`, 1080×1350 stills)
 
@@ -132,12 +157,9 @@ Per slide, `source` overrides the post's `source` line. Examples: `render/exampl
 | Element | For | Idea |
 |---|---|---|
 | `GermanyMap` | jobs by city, "where the jobs are" | real outline (Natural Earth, public domain), city pins pop with counts |
-| `VisaCard` | Blue Card / Chancenkarte videos | an ID-card-style card that slides out of a passport, fields fill in |
 | `PointsMeter` | Chancenkarte points | points stack up item by item towards the 6-point line |
 | `Checklist` | Moving to Germany | document list where each item ticks off on its word |
 | `Timeline` | step-by-step processes | a path with stops that light up in order (Anmeldung → tax ID → bank) |
-| `Payslip` | gross vs net | payslip lines appear, deductions slide out, net counts down |
-| `Calendar` | deadlines, notice periods | calendar page flips, days get crossed off |
 | `PhoneFrame` | Sunday product walk-throughs | phone mock-up with our own site screenshots scrolling inside |
 
 ## Adding a new element
@@ -147,3 +169,17 @@ Scripts will need new elements over time — that's expected. A script chat may 
 1. Check this list. 2. Build it in `src/kit/` using `motion.ts` and `theme.ts` only. 3. Add a row here.
 4. If it's a new scene type: add it to `Scenes.tsx` → `SCENES`, to `types.ts`, to `meta/check_package.py`
    (`SCENE_TYPES`) and to the table above. 5. `npx tsc --noEmit` must pass. 6. Render stills and check the contact sheet.
+
+### Adding an object to the library
+
+Objects live in `src/kit/Objects.tsx`, `ObjectsWork.tsx` and `ObjectsLife.tsx`; the shared drawing style (palette,
+outline presets, `ease` / `back`, isometric helpers) is `src/kit/objectStyle.tsx`. An object is a `Draw` component:
+an SVG fragment on a 200×200 artboard that takes `t` (frames since it appeared) and nothing else.
+
+1. Draw it with the style in `objectStyle.tsx`: 5 px ink outline, three tones per surface (fill, shade, highlight),
+   palette colours only, no gradients or blur, plenty of small true-to-life detail, no invented numbers or names.
+2. Make it animate its meaning: parts assemble in the first second, one clear action follows (a stamp presses,
+   coins stack), then a small idle motion. It must read as finished by frame 60 and never leave the artboard.
+3. Register it under its icon name in that file's map (`OBJECTS`, `WORK_OBJECTS` or `LIFE_OBJECTS`) and add the
+   name to the `SceneObject` row above. Scripts then use it through the ordinary `icon` field.
+4. Render it at three moments and look at it before using it in a video.

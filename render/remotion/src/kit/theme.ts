@@ -15,6 +15,17 @@ export const COLORS = {
   // brand
   blue: "#1F6FEB",
   blueSoft: "#E8F0FE",
+  blueLight: "#6FA3F7", // top of blue gradients
+  blueDeep: "#1554C0", // bottom of blue gradients, pressed states
+  inkDeep: "#0A0D14", // bottom of dark gradients
+  // the logo's flag colours (a thin tricolour stripe is the kit's signature detail)
+  flagBlack: "#1A1A1A",
+  flagRed: "#DD1F26",
+  flagGold: "#FFCE00",
+  // departure-board details
+  boardFrame: "#0A1222",
+  boardEdge: "#2C3D63",
+  led: "#FFB52E", // amber LED text on the board
   green: "#22A05A",
   greenSoft: "#E3F6EA",
   red: "#D93025",
@@ -49,4 +60,14 @@ export const SHADOW = {
   tile: "0 10px 0 #060C18, 0 22px 30px -8px rgba(5, 10, 20, 0.45)",
 } as const;
 
-export const RADIUS = { card: 32, chip: 999, tile: 16 } as const;
+/**
+ * The kit's look is transit signage, not app UI: flat fields, ink outlines, hard offset shadows, big condensed
+ * type, yellow as the highlighter. No gradients, gloss, glows or soft multi-layer shadows on elements.
+ */
+export const EDGE = {
+  line: `3px solid ${COLORS.ink}`,
+  hard: `0 7px 0 ${COLORS.ink}`, // the one shadow: a solid offset, like a printed sign on a wall
+  hardBlue: `0 7px 0 ${COLORS.blue}`,
+} as const;
+
+export const RADIUS = { card: 20, chip: 10, tile: 16 } as const;
