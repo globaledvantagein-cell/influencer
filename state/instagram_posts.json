@@ -286,6 +286,28 @@
    "posted_at": "2026-12-05T16:15:07+00:00",
    "note": "vidIQ said inconclusive; confirmed live by social-audit (Meta API) on 5 Dec",
    "url": "https://www.instagram.com/reel/Dgkrq1NBYvr/"
+  },
+  {
+   "id": "ig20261206-numbers",
+   "type": "image",
+   "platform": "instagram",
+   "platform_post_id": "18119672578838671",
+   "url": "https://www.instagram.com/p/DgmqnXdjK69/",
+   "slides": 1,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-06T10:43:06+00:00"
+  },
+  {
+   "id": "ig20261206-numbers",
+   "type": "image",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122099204727574378",
+   "url": "https://www.facebook.com/1397216923483239_122099204727574378",
+   "slides": 1,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-06T10:43:11+00:00"
   }
  ]
 }
