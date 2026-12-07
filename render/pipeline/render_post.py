@@ -79,9 +79,35 @@ def is_postable(job):
     city = (clean_city(job.get("city")) or "").lower()
     import re
     other_language = re.search(r"\b(?!english)([a-z]+)[- ]speaking\b", title)  # e.g. "Danish-speaking"
-    return (bool(title) and not any(x in title for x in NOT_A_JOB) and not other_language
+    abroad = re.search(r"relocate to|\bbased\)|\b(greece|spain|portugal|cyprus|malta|poland|madrid|lisbon|athens|"
+                       r"barcelona|london|dubai|amsterdam|prague|warsaw)\b", title)  # the job itself is not in Germany
+    german_ad = re.search(r"willkommen|fahrer|mitarbeiter|\w+/in\b|\bfür\b|\bund\b", title)  # German-language ad title
+    return (bool(title) and not any(x in title for x in NOT_A_JOB) and not other_language and not abroad
+            and not german_ad
             and (city in GERMAN_CITIES - {"remote"} or (job.get("remote") is True
                  and (job.get("salary_currency") or "EUR").upper() == "EUR")))
+
+
+# A field like subcategory is free text from the ad source and can hold a recruiter's NAME (privacy). Show it only
+# when it reads like a job area.
+JOB_AREA_WORDS = ("engineer", "product", "sales", "operation", "research", "r&d", "market", "finance", "data", "design",
+                  "human", "people", "customer", "supply", "logistic", "business", "tech", "software", "backend",
+                  "frontend", "android", "ios", "robot", "manufactur", "commercial", "analys", "consult", "legal",
+                  "health", "science", "information", "infrastructure", "platform", "security", "cyber", "account",
+                  "support", "education", "teach", "develop", "quality", "project", "strategy", "communication")
+
+
+def safe_category(job):
+    for c in (job.get("subcategory"), job.get("category")):
+        if c in EMPTY or c in ("Technical", "Non-Technical", "Volunteer"):
+            continue
+        if any(w in c.lower() for w in JOB_AREA_WORDS):
+            return c
+    return None
+
+
+CITY_EN = {"München": "Munich", "Köln": "Cologne", "Nürnberg": "Nuremberg", "Frankfurt Am Main": "Frankfurt",
+           "Frankfurt am Main": "Frankfurt", "Düsseldorf": "Dusseldorf"}  # one spelling per city in chips
 
 
 def score_job(job):
@@ -113,15 +139,15 @@ def build_jobs_spec(snapshot_path, max_jobs=5):
     jobs = pick_jobs(snap["jobs_new_sample"], max_jobs)
     slides = [{"type": "cover", "kicker": "This week", "headline": f"{snap['jobs_new_window']:,} new English-speaking jobs in",
                "flap": "GERMANY", "sub": "No German needed. Swipe for a few.",
-               "chips": [clean_city(c) for c, _ in (snap.get("top_cities_new") or []) if clean_city(c) not in (None, "Germany")][:4]}]
+               "chips": list(dict.fromkeys(CITY_EN.get(clean_city(c), clean_city(c)) for c, _ in (snap.get("top_cities_new") or [])
+                                           if clean_city(c) not in (None, "Germany")))[:4]}]
     for job in jobs:
         salary = format_salary(job)
         slides.append({"type": "job", "label": "New this week", "job": {
-            "role": clean_title(job.get("title", "")), "company": job.get("company"), "city": clean_city(job.get("city")), "salary": salary,
+            "role": clean_title(job.get("title", "")), "company": job.get("company"), "city": CITY_EN.get(clean_city(job.get("city")), clean_city(job.get("city"))), "salary": salary,
             "workplace": job.get("workplace") if job.get("workplace") not in EMPTY else ("Remote" if job.get("remote") else None),
             "level": job.get("experience") if job.get("experience") not in EMPTY else ("Entry level" if job.get("entry_level") else None),
-            "category": next((c for c in (job.get("subcategory"), job.get("category"))
-                              if c not in EMPTY and c not in ("Technical", "Non-Technical")), None),
+            "category": safe_category(job),
             "hasVisa": job.get("visa_sponsorship") == "available",
             "hasRelocation": job.get("relocation_support") == "available",
             "isEntry": job.get("entry_level") is True}})

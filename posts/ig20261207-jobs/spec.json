@@ -1,0 +1,103 @@
+{
+ "series": "Jobs of the Week",
+ "source": "englishjobsgermany.com",
+ "slides": [
+  {
+   "type": "cover",
+   "kicker": "This week",
+   "headline": "3,022 new English-speaking jobs in",
+   "flap": "GERMANY",
+   "sub": "No German needed. Swipe for a few.",
+   "chips": [
+    "Berlin",
+    "Munich",
+    "Hamburg",
+    "Frankfurt"
+   ]
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Senior Communications Officer",
+    "company": "European Molecular Biology Organization",
+    "city": "Heidelberg",
+    "salary": "€4,713/month",
+    "workplace": "Hybrid",
+    "level": "Senior",
+    "category": null,
+    "hasVisa": true,
+    "hasRelocation": true,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "AI Engineer",
+    "company": "European Molecular Biology Laboratory",
+    "city": "Heidelberg",
+    "salary": "€4,148/month",
+    "workplace": null,
+    "level": "Mid",
+    "category": null,
+    "hasVisa": true,
+    "hasRelocation": true,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Founding Engineer, NLP Systems & Infrastructure",
+    "company": "Clera",
+    "city": "Munich",
+    "salary": "€60k–120k",
+    "workplace": "Onsite",
+    "level": "Mid",
+    "category": "Engineering",
+    "hasVisa": true,
+    "hasRelocation": false,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Truck Driver CE - Germany | EU & Non-EU Drivers Welcome",
+    "company": "hello jobs GmbH",
+    "city": "Berlin",
+    "salary": null,
+    "workplace": null,
+    "level": "Mid",
+    "category": null,
+    "hasVisa": true,
+    "hasRelocation": true,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Knowledge Engineer",
+    "company": "Fusion Consulting",
+    "city": "Frankfurt",
+    "salary": null,
+    "workplace": "Hybrid",
+    "level": "Mid",
+    "category": "Data Excellence & Strategy (DES)",
+    "hasVisa": true,
+    "hasRelocation": true,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "cta",
+   "line": "See every job, every day"
+  }
+ ]
+}
