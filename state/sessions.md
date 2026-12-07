@@ -39,3 +39,5 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-12-04 18:40 video-short (for 2026-12-05) → session_01G6gkTWw6YNFsvc42BKjYZL · EJG · video-short · 2026-12-05 living
 - 2026-12-05 16:10 video-long (for 2026-12-06) → session_01G6gkTXXcC3RWsHheWgtiLT · EJG · video-long · 2026-12-06 product
 - 2026-12-06 18:40 video-short (for 2026-12-07) → session_01G6gkTUUz6fqecGZ2xNMb1U · EJG · video-short · 2026-12-07 jobs-week
+- 2026-12-06 22:40 video-check: eg008-jobs-week-visa-sponsorship rendered, NOT uploaded (YouTube token expired; owner action needed)
+- 2026-12-07 18:40 video-short (for 2026-12-08) → session_01G6gkTVpqUN2rdU2pvmHGEQ · EJG · video-short · 2026-12-08 career-guide
