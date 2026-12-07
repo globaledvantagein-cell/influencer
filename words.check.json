@@ -1,0 +1,20 @@
+{
+ "ratio": 0.9524,
+ "misheard": [
+  {
+   "said": "probezeit",
+   "heard": "probazite",
+   "at": 1.46
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 36.04
+  },
+  {
+   "said": "probezeit",
+   "heard": "probazite",
+   "at": 39.86
+  }
+ ]
+}

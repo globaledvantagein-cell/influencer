@@ -1,0 +1,127 @@
+{
+ "id": "eg009-career-guide-probezeit",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 6.3s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 43.65,
+  "size_mb": 11.36,
+  "lufs": -14.1,
+  "true_peak": -3.0,
+  "numbers_on_screen": 6
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9365,
+    "misheard": [
+     {
+      "said": "probezeit",
+      "heard": "probacite",
+      "at": 1.7
+     },
+     {
+      "said": "a signed",
+      "heard": "assigned",
+      "at": 18.66
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 35.12
+     },
+     {
+      "said": "probezeit",
+      "heard": "probacite",
+      "at": 38.4
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9444,
+    "misheard": [
+     {
+      "said": "probezeit",
+      "heard": "probazite",
+      "at": 1.42
+     },
+     {
+      "said": "an",
+      "heard": "and",
+      "at": 21.28
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermony",
+      "at": 37.14
+     },
+     {
+      "said": "probezeit",
+      "heard": "probazite",
+      "at": 40.48
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9524,
+    "misheard": [
+     {
+      "said": "probezeit",
+      "heard": "probazite",
+      "at": 1.46
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.04
+     },
+     {
+      "said": "probezeit",
+      "heard": "probazite",
+      "at": 39.86
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9154,
+    "misheard": [
+     {
+      "said": "pro beh tsait",
+      "heard": "probate sate",
+      "at": 1.4
+     },
+     {
+      "said": "months",
+      "heard": "month it",
+      "at": 2.74
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 37.24
+     },
+     {
+      "said": "pro beh tsait",
+      "heard": "probate sate",
+      "at": 40.46
+     }
+    ]
+   }
+  ]
+ }
+}

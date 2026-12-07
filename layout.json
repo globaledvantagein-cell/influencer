@@ -1,0 +1,119 @@
+{
+ "id": "eg009-career-guide-probezeit",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 43.63333333333333,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 5.2,
+   "events": [],
+   "texts": [
+    "Your contract says *Probezeit*",
+    "Career Tuesday",
+    "6 MONTHS",
+    "Should you worry?"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 4.733333333333333,
+   "t1": 11.533333333333333,
+   "events": [],
+   "texts": [
+    "No rights at all? *Not quite*",
+    "What many newcomers think"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 11.066666666666666,
+   "t1": 21.566666666666666,
+   "events": [
+    11.333333333333334,
+    15.566666666666666,
+    18.566666666666666
+   ],
+   "texts": [
+    "Probezeit: *the rules*",
+    "Up to 6 months, only if your contract says so",
+    "2 weeks' notice, for either side",
+    "Dismissal = a signed letter on paper"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 21.1,
+   "t1": 23.0,
+   "events": [],
+   "texts": [
+    "Is it *valid*?",
+    "Email",
+    "Not valid",
+    "Not enough",
+    "Signed letter",
+    "Valid",
+    "On paper"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 22.533333333333335,
+   "t1": 28.4,
+   "events": [
+    25.033333333333335,
+    26.9
+   ],
+   "texts": [
+    "After *6 months*",
+    "Company with more than 10 employees",
+    "Employer needs a valid reason"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 27.933333333333334,
+   "t1": 31.7,
+   "events": [],
+   "texts": [
+    "To the 15th or the end of a month",
+    "4 weeks",
+    "Minimum notice after probation"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 31.233333333333334,
+   "t1": 34.5,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "Check the official law text"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 34.03333333333333,
+   "t1": 38.6,
+   "events": [],
+   "texts": [
+    "6,974 jobs on the site",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 38.13333333333333,
+   "t1": 43.63333333333333,
+   "events": [],
+   "texts": [
+    "How long is *your* Probezeit?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
