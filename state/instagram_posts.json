@@ -342,6 +342,17 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-07T10:46:01+00:00"
+  },
+  {
+   "id": "ig20261207-jobs",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18149081137573650",
+   "url": "https://www.instagram.com/p/DgpQEXYFyBt/",
+   "slides": 7,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-07T10:48:52+00:00"
   }
  ]
 }
