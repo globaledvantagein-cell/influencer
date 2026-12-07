@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-07 — eg009 yt-upload failed again with invalid_grant (YouTube refresh token still expired; eg008 waits too). handoff/eg009-career-guide-probezeit is ready: once the owner renews the token, just re-dispatch yt-upload for eg008 and eg009, one after the other. Chatterbox says Probezeit as "proba-zite" (pronunciations.json 'all' has no entry; Kokoro entry added).
 - 2026-12-07: IG media_publish can return 400 "Media ID is not available" right after the container is FINISHED; nothing is posted — ig_publish now retries 5x30s. Check with social-audit before any manual retry.
 - 2026-12-07: jobs picker: subcategory can hold a recruiter NAME — render_post.py safe_category() shows it only if it reads like a job area; also rejects "Relocate to <abroad>" and German-language titles, and merges München/Munich chips.
 - 2026-12-06 — weekly_research.py: YouTube winners now carry published_at plus Berlin and IST publish hours (IG winners already had time). From W50 the review can compare publish hours.
