@@ -1,0 +1,107 @@
+{
+  "id": "eg009-career-guide-probezeit",
+  "format": "short",
+  "scenes": [
+    {
+      "type": "hook",
+      "on": "Your German job",
+      "kicker": "Career Tuesday",
+      "headline": "Your contract says *Probezeit*",
+      "flap": "6 MONTHS",
+      "sub": "Should you worry?",
+      "icon": "contract"
+    },
+    {
+      "type": "quote",
+      "on": "Honestly? Many newcomers",
+      "text": "No rights at all? *Not quite*",
+      "by": "What many newcomers think",
+      "icon": "question"
+    },
+    {
+      "type": "steps",
+      "on": "Probation lasts up",
+      "title": "Probezeit: *the rules*",
+      "items": [
+        {
+          "text": "Up to 6 months, only if your contract says so",
+          "on": "Probation lasts up"
+        },
+        {
+          "text": "2 weeks' notice, for either side",
+          "on": "either side can"
+        },
+        {
+          "text": "Dismissal = a signed letter on paper",
+          "on": "a dismissal must"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "on": "An email isn't",
+      "title": "Is it *valid*?",
+      "left": {
+        "label": "Email",
+        "value": "Not valid",
+        "note": "Not enough"
+      },
+      "right": {
+        "label": "Signed letter",
+        "value": "Valid",
+        "note": "On paper"
+      }
+    },
+    {
+      "type": "list",
+      "on": "After 6 months",
+      "title": "After *6 months*",
+      "items": [
+        {
+          "text": "Company with more than 10 employees",
+          "on": "in a company",
+          "icon": "check"
+        },
+        {
+          "text": "Employer needs a valid reason",
+          "on": "your employer needs",
+          "icon": "check"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "on": "And the legal",
+      "value": "4 weeks",
+      "label": "Minimum notice after probation",
+      "sub": "To the 15th or the end of a month",
+      "icon": "calendar"
+    },
+    {
+      "type": "quote",
+      "on": "Rules can change",
+      "text": "Rules can change",
+      "by": "Check the official law text",
+      "icon": "shield"
+    },
+    {
+      "type": "cta",
+      "on": "Find English-speaking jobs",
+      "line": "Find English-speaking jobs",
+      "url": "englishjobsgermany.com",
+      "sub": "6,974 jobs on the site"
+    },
+    {
+      "type": "quote",
+      "on": "So, how long",
+      "text": "How long is *your* Probezeit?",
+      "by": "Tell us in the comments",
+      "icon": "chat"
+    }
+  ],
+  "thumbnail": {
+    "words": "YOUR RIGHTS",
+    "accent": "Probezeit in Germany",
+    "icon": "contract"
+  }
+}
