@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-07: IG media_publish can return 400 "Media ID is not available" right after the container is FINISHED; nothing is posted — ig_publish now retries 5x30s. Check with social-audit before any manual retry.
 - 2026-12-07: jobs picker: subcategory can hold a recruiter NAME — render_post.py safe_category() shows it only if it reads like a job area; also rejects "Relocate to <abroad>" and German-language titles, and merges München/Munich chips.
 - 2026-12-06 — weekly_research.py: YouTube winners now carry published_at plus Berlin and IST publish hours (IG winners already had time). From W50 the review can compare publish hours.
 - 2026-12-06 — W49 review: IG Reels get ~150–230 views each; feed image/carousel posts reach only 1–4 accounts. Best Reel = a money question with official numbers (What It Pays, 231 views); worst = a product promo (157, 0 likes).

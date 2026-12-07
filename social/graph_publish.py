@@ -74,7 +74,15 @@ def ig_wait(cid, tok, timeout=900):
 
 def ig_publish(cid, uid, tok):
     ig_wait(cid, tok)
-    mid = call("POST", f"{GRAPH}/{uid}/media_publish", tok, params={"creation_id": cid})["id"]
+    for attempt in range(5):  # Meta can say "Media ID is not available" for a while after FINISHED; nothing is posted then
+        try:
+            mid = call("POST", f"{GRAPH}/{uid}/media_publish", tok, params={"creation_id": cid})["id"]
+            break
+        except RuntimeError as e:
+            if "not available" not in str(e) or attempt == 4:
+                raise
+            print(f"instagram: publish not ready yet ({e}); retrying in 30s", flush=True)
+            time.sleep(30)
     link = call("GET", f"{GRAPH}/{mid}", tok, params={"fields": "permalink"}).get("permalink")
     return mid, link
 
