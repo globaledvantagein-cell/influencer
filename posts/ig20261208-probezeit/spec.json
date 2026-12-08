@@ -1,0 +1,11 @@
+{"series": "Career Tuesday", "source": "gesetze-im-internet.de · BGB §622, §623 · KSchG §1, §23",
+ "slides": [
+  {"type": "cover", "kicker": "Career Tuesday", "headline": "Probezeit: your *5* rights in Germany", "sub": "Save this before you sign. Rules can change, not legal advice.", "chips": ["Probezeit", "Kündigung", "Notice period"]},
+  {"type": "checklist", "title": "Probation in Germany", "steps": [
+    {"text": "Up to 6 months", "sub": "And only if your contract says so."},
+    {"text": "2 weeks' notice", "sub": "Either side can end the job during probation."},
+    {"text": "In writing, signed", "sub": "A dismissal must be a signed letter. Email is not valid."},
+    {"text": "After 6 months: a reason", "sub": "In a company with more than 10 employees, a dismissal needs a valid reason."},
+    {"text": "Then 4 weeks' notice", "sub": "Legal minimum, to the 15th or the end of a month. Contracts can give more."}]},
+  {"type": "mythfact", "title": "Myth or fact?", "myth": "My boss can fire me by email during probation.", "fact": "No. A dismissal must be a signed letter on paper. Email is not valid."},
+  {"type": "cta", "line": "Find English-speaking jobs"}]}
