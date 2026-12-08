@@ -1,0 +1,90 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9612,
+   "misheard": [
+    {
+     "said": "recognised",
+     "heard": "recognized",
+     "at": 11.06
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.22
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9612,
+   "misheard": [
+    {
+     "said": "recognised",
+     "heard": "recognized",
+     "at": 10.98
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.54
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9612,
+   "misheard": [
+    {
+     "said": "recognised",
+     "heard": "recognized",
+     "at": 11.42
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.32
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9612,
+   "misheard": [
+    {
+     "said": "recognised",
+     "heard": "recognized",
+     "at": 11.22
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 37.94
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "recognised",
+   "heard": "recognized",
+   "at": 11.06
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 38.22
+  }
+ ],
+ "seconds": 43.16
+}
