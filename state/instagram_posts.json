@@ -353,6 +353,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-07T10:48:52+00:00"
+  },
+  {
+   "id": "ig20261208-probezeit",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18106484228370413",
+   "url": "https://www.instagram.com/p/Dgr0QP5GjNE/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-08T10:43:32+00:00"
+  },
+  {
+   "id": "ig20261208-probezeit",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122100916419574378",
+   "url": "https://www.facebook.com/1397216923483239_122100916419574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-08T10:43:41+00:00"
   }
  ]
 }
