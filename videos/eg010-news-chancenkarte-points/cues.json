@@ -1,0 +1,27 @@
+{
+  "id": "eg010-news-chancenkarte-points",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "No job offer", "kicker": "Visa & News", "headline": "No job offer? The *Opportunity Card*", "flap": "6 POINTS", "sub": "Search from inside Germany", "icon": "card"},
+    {"type": "quote", "on": "Here's the thing", "text": "How do the points *add up*?", "by": "What few people know", "icon": "question"},
+    {"type": "list", "on": "First, the basics", "title": "First, *the basics*", "items": [
+      {"text": "Qualification recognised in your home country", "on": "You need a", "icon": "check"},
+      {"text": "German A1 or English B2", "on": "And German at", "icon": "check"}
+    ]},
+    {"type": "bars", "on": "Then you collect", "title": "Your *points*", "unit": " pts", "bars": [
+      {"label": "Partial recognition", "value": 4, "display": "4", "highlight": true, "on": "Partial recognition in"},
+      {"label": "5 years' work experience", "value": 3, "display": "3", "on": "Five years of"},
+      {"label": "German B2", "value": 3, "display": "3", "on": "German at B2"},
+      {"label": "Age 35 or younger", "value": 2, "display": "2", "on": "Being 35 or"}
+    ]},
+    {"type": "stat", "on": "Reach 6 points", "value": "6 points", "label": "The minimum to apply", "sub": "Unless your degree is fully recognised", "icon": "check"},
+    {"type": "list", "on": "The card lasts", "title": "With the *card*", "items": [
+      {"text": "Up to 1 year to search", "on": "The card lasts", "icon": "check"},
+      {"text": "Work up to 20 hours a week", "on": "While you search", "icon": "check"}
+    ]},
+    {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check the official page", "icon": "shield"},
+    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "7,079 jobs on the site"},
+    {"type": "quote", "on": "So, how many", "text": "How many points would *you* get?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "6 POINTS", "accent": "Opportunity Card Germany", "icon": "card"}
+}
