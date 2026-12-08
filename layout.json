@@ -1,0 +1,124 @@
+{
+ "id": "eg010-news-chancenkarte-points",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 44.733333333333334,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 6.266666666666667,
+   "events": [],
+   "texts": [
+    "No job offer? The *Opportunity Card*",
+    "Visa & News",
+    "6 POINTS",
+    "Search from inside Germany"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 5.8,
+   "t1": 9.066666666666666,
+   "events": [],
+   "texts": [
+    "How do the points *add up*?",
+    "What few people know"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 8.6,
+   "t1": 15.933333333333334,
+   "events": [
+    10.433333333333334,
+    12.633333333333333
+   ],
+   "texts": [
+    "First, *the basics*",
+    "Qualification recognised in your home country",
+    "German A1 or English B2"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 15.466666666666667,
+   "t1": 27.233333333333334,
+   "events": [
+    17.533333333333335,
+    20.133333333333333,
+    22.3,
+    24.666666666666668
+   ],
+   "texts": [
+    "Your *points*",
+    "Partial recognition",
+    "4 pts",
+    "5 years' work experience",
+    "3 pts",
+    "German B2",
+    "3 pts",
+    "Age 35 or younger",
+    "2 pts"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 26.766666666666666,
+   "t1": 29.0,
+   "events": [],
+   "texts": [
+    "Unless your degree is fully recognised",
+    "6",
+    "Points: the minimum to apply"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 28.533333333333335,
+   "t1": 34.06666666666667,
+   "events": [
+    28.833333333333332,
+    31.266666666666666
+   ],
+   "texts": [
+    "With the *card*",
+    "Up to 1 year to search",
+    "Work up to 20 hours a week"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 33.6,
+   "t1": 36.86666666666667,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "Check the official page"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 36.4,
+   "t1": 40.36666666666667,
+   "events": [],
+   "texts": [
+    "7,079 jobs on the site",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 39.9,
+   "t1": 44.733333333333334,
+   "events": [],
+   "texts": [
+    "How many points would *you* get?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
