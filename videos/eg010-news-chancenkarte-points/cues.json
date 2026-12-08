@@ -14,7 +14,7 @@
       {"label": "German B2", "value": 3, "display": "3", "on": "German at B2"},
       {"label": "Age 35 or younger", "value": 2, "display": "2", "on": "Being 35 or"}
     ]},
-    {"type": "stat", "on": "Reach 6 points", "value": "6 points", "label": "The minimum to apply", "sub": "Unless your degree is fully recognised", "icon": "check"},
+    {"type": "stat", "on": "Reach 6 points", "value": "6", "label": "Points: the minimum to apply", "sub": "Unless your degree is fully recognised", "icon": "check"},
     {"type": "list", "on": "The card lasts", "title": "With the *card*", "items": [
       {"text": "Up to 1 year to search", "on": "The card lasts", "icon": "check"},
       {"text": "Work up to 20 hours a week", "on": "While you search", "icon": "check"}
