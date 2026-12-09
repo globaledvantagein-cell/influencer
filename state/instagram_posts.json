@@ -375,6 +375,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-08T10:43:41+00:00"
+  },
+  {
+   "id": "ig20261209-chancenkarte",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "17902589277395484",
+   "url": "https://www.instagram.com/p/DguZLEOjgZK/",
+   "slides": 5,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-09T10:44:31+00:00"
+  },
+  {
+   "id": "ig20261209-chancenkarte",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122101863453574378",
+   "url": "https://www.facebook.com/1397216923483239_122101863453574378",
+   "slides": 5,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-09T10:44:40+00:00"
   }
  ]
 }
