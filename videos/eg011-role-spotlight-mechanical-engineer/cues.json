@@ -71,10 +71,35 @@
   {
    "type": "stat",
    "on": "Good news. Even",
+   "value": "€5,674",
+   "label": "lower quarter, a month",
+   "sub": "× 12 = €68,088 a year: above the Blue Card line",
+   "icon": "check"
+  },
+  {
+   "type": "stat",
+   "on": "That's 50,700 euros",
    "value": "€50,700",
    "label": "Blue Card salary line, per year",
-   "sub": "2026 · set to rise in January · check the official page",
+   "sub": "Regular EU Blue Card · 2026",
    "icon": "card"
+  },
+  {
+   "type": "list",
+   "on": "set to rise in",
+   "title": "Before you *apply*",
+   "items": [
+    {
+     "text": "The line rises in January",
+     "on": "set to rise in",
+     "icon": "check"
+    },
+    {
+     "text": "Rules can change: check the official page",
+     "on": "Rules can change",
+     "icon": "check"
+    }
+   ]
   },
   {
    "type": "cta",
@@ -92,8 +117,8 @@
   }
  ],
  "thumbnail": {
-  "words": "ENGINEER PAY",
-  "accent": "Official data",
+  "words": "€7,084",
+  "accent": "Engineer pay · official",
   "icon": "euro"
  }
 }
