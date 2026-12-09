@@ -13,7 +13,7 @@
     {"text": "Extras: 1 each", "sub": "Shortage job, English C1, 6 months' legal stay, applying with a partner."}]},
   {"type": "numbers", "title": "The card in numbers", "tiles": [
     {"value": "6", "label": "Points needed", "icon": "star"},
-    {"value": "1 year", "label": "To search for a job", "icon": "briefcase"},
+    {"value": "1 year", "label": "Max. time to look for a job", "icon": "briefcase"},
     {"value": "20 h", "label": "Part-time work a week", "icon": "check"},
     {"value": "0", "label": "Points if fully recognised", "icon": "shield"}]},
   {"type": "cta", "line": "Find visa sponsorship jobs"}]}
