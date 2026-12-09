@@ -1,0 +1,19 @@
+{"series": "Visa & News", "source": "make-it-in-germany.com · diplo.de",
+ "slides": [
+  {"type": "cover", "kicker": "Visa explained", "headline": "Chancenkarte: how the *points* work", "sub": "Germany's Opportunity Card for job seekers. Rules can change.", "chips": ["Opportunity Card", "6 points", "Job search"]},
+  {"type": "news", "kicker": "First", "headline": "The *basic* requirements", "points": [
+    {"icon": "check", "label": "Qualification", "text": "A degree or vocational qualification recognised by the country where you got it."},
+    {"icon": "users", "label": "Language", "text": "German at A1 or English at B2."},
+    {"icon": "euro", "label": "Money", "text": "Proof that you can fund your stay."}]},
+  {"type": "checklist", "title": "Then collect 6 points", "steps": [
+    {"text": "Partial recognition: 4", "sub": "Your qualification is partly recognised in Germany."},
+    {"text": "Work experience: 2–3", "sub": "3 for 5 years in the last 7. 2 for 2 years in the last 5."},
+    {"text": "German: 1–3", "sub": "A2 = 1, B1 = 2, B2 or higher = 3."},
+    {"text": "Age: 1–2", "sub": "35 or under = 2. Over 35 up to 40 = 1."},
+    {"text": "Extras: 1 each", "sub": "Shortage job, English C1, 6 months' legal stay, applying with a partner."}]},
+  {"type": "numbers", "title": "The card in numbers", "tiles": [
+    {"value": "6", "label": "Points needed", "icon": "star"},
+    {"value": "1 year", "label": "To search for a job", "icon": "briefcase"},
+    {"value": "20 h", "label": "Part-time work a week", "icon": "check"},
+    {"value": "0", "label": "Points if fully recognised", "icon": "shield"}]},
+  {"type": "cta", "line": "Find visa sponsorship jobs"}]}
