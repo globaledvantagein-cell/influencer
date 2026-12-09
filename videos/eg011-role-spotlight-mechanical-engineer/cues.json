@@ -1,0 +1,99 @@
+{
+ "id": "eg011-role-spotlight-mechanical-engineer",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "What does a",
+   "kicker": "What It Pays",
+   "headline": "Mechanical engineer pay in *Germany*",
+   "flap": "SALARY",
+   "icon": "euro"
+  },
+  {
+   "type": "quote",
+   "on": "Salary sites all",
+   "text": "Salary sites all show different numbers",
+   "by": "So we checked the official data",
+   "icon": "search"
+  },
+  {
+   "type": "stat",
+   "on": "the middle salary",
+   "value": "€7,084",
+   "label": "middle salary a month",
+   "sub": "Gross, full time · Federal Employment Agency",
+   "icon": "euro"
+  },
+  {
+   "type": "salary",
+   "on": "Only a quarter",
+   "kicker": "Mechanical engineers",
+   "title": "A quarter earn *under*",
+   "min": 5674,
+   "max": 7084,
+   "axisMin": 4000,
+   "axisMax": 8000,
+   "unit": " / month",
+   "labels": [
+    "LOWER QUARTER",
+    "MIDDLE"
+   ],
+   "note": "Gross per month, full time, degree-level roles"
+  },
+  {
+   "type": "bars",
+   "on": "Bavaria and Baden-Württemberg",
+   "title": "Middle salary by *state*",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Bavaria",
+     "value": 7407,
+     "display": "€7,407",
+     "highlight": true,
+     "on": "Bavaria and Baden-Württemberg"
+    },
+    {
+     "label": "Baden-Württemberg",
+     "value": 7396,
+     "display": "€7,396",
+     "on": "both about"
+    },
+    {
+     "label": "Berlin",
+     "value": 6609,
+     "display": "€6,609",
+     "on": "Berlin, about"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "Good news. Even",
+   "value": "€50,700",
+   "label": "Blue Card salary line, per year",
+   "sub": "2026 · set to rise in January · check the official page",
+   "icon": "card"
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking engineering",
+   "line": "Find English-speaking engineering jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "4,492 technical jobs on the site"
+  },
+  {
+   "type": "quote",
+   "on": "So, which state",
+   "text": "Which state would you pick?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "ENGINEER PAY",
+  "accent": "Official data",
+  "icon": "euro"
+ }
+}
