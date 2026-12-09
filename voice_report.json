@@ -1,0 +1,260 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8862,
+   "misheard": [
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 10.68
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.1
+    },
+    {
+     "said": "bavaria",
+     "heard": "varia",
+     "at": 17.36
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.06
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 22.54
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 25.02
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 28.38
+    },
+    {
+     "said": "hundred",
+     "heard": "zero",
+     "at": 28.62
+    },
+    {
+     "said": "rules",
+     "heard": "roles",
+     "at": 31.9
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 37.82
+    },
+    {
+     "said": "state",
+     "heard": "date",
+     "at": 39.94
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9024,
+   "misheard": [
+    {
+     "said": "checked",
+     "heard": "check",
+     "at": 6.52
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 10.88
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.96
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.9
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 23.16
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 25.88
+    },
+    {
+     "said": "fifty thousand",
+     "heard": "five",
+     "at": 29.5
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 37.92
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9024,
+   "misheard": [
+    {
+     "said": "checked",
+     "heard": "check",
+     "at": 6.14
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 9.94
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 15.14
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 19.38
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 21.98
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 24.52
+    },
+    {
+     "said": "fifty thousand",
+     "heard": "five",
+     "at": 27.96
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 36.48
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9024,
+   "misheard": [
+    {
+     "said": "checked",
+     "heard": "check",
+     "at": 6.32
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 11.12
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.56
+    },
+    {
+     "said": "w\u00fcrttemberg",
+     "heard": "wittemberg",
+     "at": 19.02
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.9
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 23.42
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 26.28
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 30.86
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 40.42
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "checked",
+   "heard": "check",
+   "at": 6.52
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 10.88
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 16.96
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 20.9
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 23.16
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 25.88
+  },
+  {
+   "said": "fifty thousand",
+   "heard": "five",
+   "at": 29.5
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 37.92
+  }
+ ],
+ "seconds": 42.6
+}

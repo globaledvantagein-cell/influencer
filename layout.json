@@ -1,0 +1,129 @@
+{
+ "id": "eg011-role-spotlight-mechanical-engineer",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 44.13333333333333,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 3.7,
+   "events": [],
+   "texts": [
+    "Mechanical engineer pay in *Germany*",
+    "What It Pays",
+    "SALARY"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 3.2333333333333334,
+   "t1": 9.6,
+   "events": [],
+   "texts": [
+    "Salary sites all show different numbers",
+    "So we checked the official data"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 9.133333333333333,
+   "t1": 15.266666666666667,
+   "events": [],
+   "texts": [
+    "Gross, full time · Federal Employment Agency",
+    "€7,084",
+    "middle salary a month"
+   ]
+  },
+  {
+   "type": "salary",
+   "t0": 14.8,
+   "t1": 18.3,
+   "events": [],
+   "texts": [
+    "Mechanical engineers",
+    "A quarter earn *under*",
+    "Gross per month, full time, degree-level roles"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 17.833333333333332,
+   "t1": 24.6,
+   "events": [
+    18.133333333333333,
+    19.933333333333334,
+    22.1
+   ],
+   "texts": [
+    "Middle salary by *state*",
+    "Bavaria",
+    "€7,407",
+    "Baden-Württemberg",
+    "€7,396",
+    "Berlin",
+    "€6,609"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 24.133333333333333,
+   "t1": 28.8,
+   "events": [],
+   "texts": [
+    "× 12 = €68,088 a year: above the Blue Card line",
+    "€5,674",
+    "lower quarter, a month"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 28.333333333333332,
+   "t1": 31.166666666666668,
+   "events": [],
+   "texts": [
+    "Regular EU Blue Card · 2026",
+    "€50,700",
+    "Blue Card salary line, per year"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 30.7,
+   "t1": 35.666666666666664,
+   "events": [
+    30.966666666666665,
+    33.06666666666667
+   ],
+   "texts": [
+    "Before you *apply*",
+    "The line rises in January",
+    "Rules can change: check the official page"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 35.2,
+   "t1": 40.266666666666666,
+   "events": [],
+   "texts": [
+    "4,492 technical jobs on the site",
+    "Find English-speaking engineering jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 39.8,
+   "t1": 44.13333333333333,
+   "events": [],
+   "texts": [
+    "Which state would you pick?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
