@@ -45,3 +45,5 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-12-08 18:40 video-short (for 2026-12-09) → session_01G6gkTWZZjrSdH8rwnsPRGK · EJG · video-short · 2026-12-09 news
 - 2026-12-08 22:40 video-check: eg010-news-chancenkarte-points rendered, NOT uploaded (YouTube token expired)
 - 2026-12-09 18:40 video-short (for 2026-12-10) → session_01G6gkTVWzfcAQGbN17mVh83 · EJG · video-short · 2026-12-10 role-spotlight
+- 2026-12-09 22:40 video-check: eg011-role-spotlight-mechanical-engineer rendered, NOT uploaded (YouTube token expired)
+- 2026-12-10 18:40 video-short (for 2026-12-11) → session_01G6gkTXHQvDUJANUx2HtVZa · EJG · video-short · 2026-12-11 study
