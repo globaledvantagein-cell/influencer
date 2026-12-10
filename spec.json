@@ -1,0 +1,13 @@
+{"series": "What It Pays", "source": "Entgeltatlas, Federal Employment Agency (arbeitsagentur.de)",
+ "slides": [
+  {"type": "cover", "kicker": "What it pays", "headline": "Mechanical engineer in Germany: what *it pays*", "sub": "Official pay data, degree-level roles, full time.", "chips": ["Maschinenbau", "Salary", "Blue Card"]},
+  {"type": "numbers", "title": "Gross pay a month, full time", "tiles": [
+    {"value": "€7,084", "label": "Median, Germany", "icon": "euro"},
+    {"value": "€5,674", "label": "A quarter earn less", "icon": "users"},
+    {"value": "€7,407", "label": "Median, Bavaria", "icon": "pin"},
+    {"value": "€6,609", "label": "Median, Berlin", "icon": "pin"}]},
+  {"type": "news", "kicker": "Visa check", "headline": "Above the *Blue Card* line", "points": [
+    {"icon": "euro", "label": "The line", "text": "The regular EU Blue Card minimum is €50,700 a year in 2026."},
+    {"icon": "check", "label": "This job", "text": "Even the lower quarter (€5,674 × 12 = €68,088) is above it."},
+    {"icon": "shield", "label": "Heads-up", "text": "The line rises in January 2027. Rules can change: check the official page."}]},
+  {"type": "cta", "line": "Find English-speaking engineering jobs"}]}
