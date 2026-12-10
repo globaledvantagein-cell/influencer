@@ -397,6 +397,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-09T10:44:40+00:00"
+  },
+  {
+   "id": "ig20261210-salary",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "17893040703621231",
+   "url": "https://www.instagram.com/p/Dgw9yeGCbNh/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-10T10:42:55+00:00"
+  },
+  {
+   "id": "ig20261210-salary",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122102774481574378",
+   "url": "https://www.facebook.com/1397216923483239_122102774481574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-10T10:43:04+00:00"
   }
  ]
 }
