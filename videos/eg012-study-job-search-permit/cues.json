@@ -1,0 +1,22 @@
+{
+ "id": "eg012-study-job-search-permit",
+ "format": "short",
+ "scenes": [
+  {"type": "hook", "on": "You just graduated", "kicker": "Study & First Job", "headline": "Graduated in Germany. *Now what?*", "flap": "NEXT", "icon": "cap"},
+  {"type": "quote", "on": "Careful here", "text": "That permit was for your *studies*", "by": "Your student residence permit", "icon": "passport"},
+  {"type": "stat", "on": "It's valid for", "value": "18", "label": "months to find a job", "sub": "Job-search permit after your degree", "icon": "calendar"},
+  {"type": "list", "on": "While you search", "title": "While you *search*", "items": [
+    {"text": "You can take any job", "on": "While you search", "icon": "check"},
+    {"text": "Even outside your field", "on": "Even one that", "icon": "check"}
+  ]},
+  {"type": "steps", "on": "Found a job", "title": "Found a fitting job? *Switch*", "items": [
+    {"text": "Skilled worker permit", "on": "switch to a"},
+    {"text": "EU Blue Card", "on": "the EU Blue"}
+  ]},
+  {"type": "quote", "on": "One condition", "text": "Show you can cover your *living costs*", "by": "Condition for the permit", "icon": "euro"},
+  {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check the official page before you apply", "icon": "shield"},
+  {"type": "cta", "on": "Find English-speaking entry-level", "line": "Find entry-level jobs in English", "url": "englishjobsgermany.com", "sub": "618 entry-level jobs on the site"},
+  {"type": "quote", "on": "So, what job", "text": "What job would you want first?", "by": "Tell us in the comments", "icon": "chat"}
+ ],
+ "thumbnail": {"words": "18 MONTHS", "accent": "to find a job after uni", "icon": "cap"}
+}
