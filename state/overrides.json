@@ -33,6 +33,31 @@
    "reason": "Yesterday's launch video eg002 was stopped by the usage limit before rendering; it publishes today instead of Career Tuesday (moves to next Tuesday).",
    "video": "finish eg002-launch-for-businesses (package + voice exist): do AGENTS.md Job: video from step 4, publish_at 2026-12-01 16:40",
    "image_post": "normal calendar post"
+  },
+  "2026-12-12": {
+   "reason": "Backlog after the YouTube token outage (6-11 Dec): owner asked to publish the rendered Shorts one per day.",
+   "video": "backlog: eg008-jobs-week-visa-sponsorship is uploaded and scheduled for this date 10:00 IST. Do NOT make a new Short; dispatcher replies 'skipped: backlog eg008-jobs-week-visa-sponsorship'.",
+   "image_post": "normal calendar post"
+  },
+  "2026-12-14": {
+   "reason": "Backlog after the YouTube token outage (6-11 Dec): owner asked to publish the rendered Shorts one per day.",
+   "video": "backlog: eg009-career-guide-probezeit is uploaded and scheduled for this date 10:00 IST. Do NOT make a new Short; dispatcher replies 'skipped: backlog eg009-career-guide-probezeit'.",
+   "image_post": "normal calendar post"
+  },
+  "2026-12-15": {
+   "reason": "Backlog after the YouTube token outage (6-11 Dec): owner asked to publish the rendered Shorts one per day.",
+   "video": "backlog: eg010-news-chancenkarte-points is uploaded and scheduled for this date 10:00 IST. Do NOT make a new Short; dispatcher replies 'skipped: backlog eg010-news-chancenkarte-points'.",
+   "image_post": "normal calendar post"
+  },
+  "2026-12-16": {
+   "reason": "Backlog after the YouTube token outage (6-11 Dec): owner asked to publish the rendered Shorts one per day.",
+   "video": "backlog: eg011-role-spotlight-mechanical-engineer is uploaded and scheduled for this date 10:00 IST. Do NOT make a new Short; dispatcher replies 'skipped: backlog eg011-role-spotlight-mechanical-engineer'.",
+   "image_post": "normal calendar post"
+  },
+  "2026-12-17": {
+   "reason": "Backlog after the YouTube token outage (6-11 Dec): owner asked to publish the rendered Shorts one per day.",
+   "video": "backlog: eg012-study-job-search-permit is uploaded and scheduled for this date 10:00 IST. Do NOT make a new Short; dispatcher replies 'skipped: backlog eg012-study-job-search-permit'.",
+   "image_post": "normal calendar post"
   }
  }
 }
