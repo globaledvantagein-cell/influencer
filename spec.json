@@ -1,0 +1,15 @@
+{"series": "Student & entry-level", "source": "gesetze-im-internet.de (§20 AufenthG) · berlin.de · daad.de",
+ "slides": [
+  {"type": "cover", "kicker": "Studying in Germany", "headline": "Graduated in Germany? You can *stay* to find a job", "sub": "For graduates from outside the EU/EEA. Rules can change.", "chips": ["Job-search permit", "18 months", "§20 AufenthG"]},
+  {"type": "checklist", "title": "After your degree", "steps": [
+    {"text": "Finish your degree", "sub": "You studied in Germany on a student residence permit."},
+    {"text": "Apply for the job-search permit", "sub": "Up to 18 months to look for a job."},
+    {"text": "Show you can live on your own money", "sub": "Your living costs must be secured."},
+    {"text": "Work while you search", "sub": "Any job is allowed in the meantime."},
+    {"text": "Found a qualified job?", "sub": "Switch to a skilled-worker permit or an EU Blue Card."}]},
+  {"type": "numbers", "title": "In short", "tiles": [
+    {"value": "18", "label": "Months, at most, to search", "icon": "calendar"},
+    {"value": "Any job", "label": "Allowed while you search", "icon": "briefcase"},
+    {"value": "Blue Card", "label": "Or skilled-worker permit next", "icon": "shield"},
+    {"value": "606", "label": "Entry-level jobs on englishjobsgermany.com", "icon": "users"}]},
+  {"type": "cta", "line": "Find entry-level jobs"}]}
