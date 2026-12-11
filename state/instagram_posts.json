@@ -441,6 +441,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-11T10:44:12+00:00"
+  },
+  {
+   "id": "eg008-jobs-week-visa-sponsorship",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg008-jobs-week-visa-sponsorship",
+   "platform_post_id": "18115531721351174",
+   "url": "https://www.instagram.com/reel/Dg0IUHjy-QI/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-11T16:13:18+00:00"
+  },
+  {
+   "id": "eg008-jobs-week-visa-sponsorship",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg008-jobs-week-visa-sponsorship",
+   "platform_post_id": "30203296092589785",
+   "url": "https://www.facebook.com/30203296092589785",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-11T16:13:24+00:00"
   }
  ]
 }
