@@ -419,6 +419,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-10T10:43:04+00:00"
+  },
+  {
+   "id": "ig20261211-graduate",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18133050748844380",
+   "url": "https://www.instagram.com/p/Dgzis0nDFUC/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-11T10:43:57+00:00"
+  },
+  {
+   "id": "ig20261211-graduate",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122103656727574378",
+   "url": "https://www.facebook.com/1397216923483239_122103656727574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-11T10:44:12+00:00"
   }
  ]
 }
