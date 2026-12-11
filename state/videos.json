@@ -102,6 +102,16 @@
    "publish_at": "2026-12-12T04:30:00Z",
    "url": "https://youtube.com/watch?v=Yn20cIkuVX0",
    "updated": "2026-12-11T10:40:46+00:00"
+  },
+  {
+   "id": "eg009-career-guide-probezeit",
+   "slot": "career-guide",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "UdE2s7u0sFk",
+   "publish_at": "2026-12-14T04:30:00Z",
+   "url": "https://youtube.com/watch?v=UdE2s7u0sFk",
+   "updated": "2026-12-11T10:42:35+00:00"
   }
  ]
 }
