@@ -1,0 +1,8 @@
+{"series": "Life & Work in Germany", "source": "gesetze-im-internet.de · bundesgesundheitsministerium.de · bundesregierung.de",
+ "slides": [
+  {"type": "cover", "kicker": "Myth vs fact", "headline": "4 myths about", "flap": "KRANKENKASSE", "sub": "Health insurance when you work in Germany. Save this."},
+  {"type": "mythfact", "title": "Myth #1", "myth": "Health insurance is optional in Germany.", "fact": "Everyone who lives in Germany must have health insurance, public or private."},
+  {"type": "mythfact", "title": "Myth #2", "myth": "As a new employee, I can just pick private insurance.", "fact": "Earn up to €77,400 a year (2026)? Then you are in public insurance by law."},
+  {"type": "mythfact", "title": "Myth #3", "myth": "I pay the whole contribution myself.", "fact": "As an employee, your employer pays half of your public health insurance."},
+  {"type": "mythfact", "title": "Myth #4", "myth": "My partner and kids need their own policy.", "fact": "In public insurance, children and spouses living in Germany with little or no income are covered free (family insurance)."},
+  {"type": "cta", "line": "Settled in? Find English-speaking jobs"}]}
