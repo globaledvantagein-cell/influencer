@@ -1,0 +1,240 @@
+{
+ "engine": "kokoro",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9591,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 9.94
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.06
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.84
+    },
+    {
+     "said": "nineteen",
+     "heard": "nine",
+     "at": 16.84
+    },
+    {
+     "said": "moving",
+     "heard": "loving",
+     "at": 27.4
+    },
+    {
+     "said": "sixteen",
+     "heard": "six",
+     "at": 35.36
+    },
+    {
+     "said": "live",
+     "heard": "life",
+     "at": 85.08
+    },
+    {
+     "said": "step",
+     "heard": "",
+     "at": 100.68
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 101.56
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 138.98
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9484,
+   "misheard": [
+    {
+     "said": "our week",
+     "heard": "are we",
+     "at": 9.2
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 9.7
+    },
+    {
+     "said": "two thousand two hundred seventy",
+     "heard": "twenty twenty seven",
+     "at": 12.3
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.26
+    },
+    {
+     "said": "nineteen",
+     "heard": "nine",
+     "at": 16.26
+    },
+    {
+     "said": "twenty",
+     "heard": "",
+     "at": 26.38
+    },
+    {
+     "said": "twenty",
+     "heard": "",
+     "at": 33.42
+    },
+    {
+     "said": "sixteen",
+     "heard": "six",
+     "at": 35.78
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 103.7
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 141.24
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9548,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 9.3
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 11.22
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.04
+    },
+    {
+     "said": "twenty",
+     "heard": "",
+     "at": 25.62
+    },
+    {
+     "said": "three hundred forty",
+     "heard": "thirty four",
+     "at": 30.54
+    },
+    {
+     "said": "sixteen",
+     "heard": "six",
+     "at": 35.1
+    },
+    {
+     "said": "three",
+     "heard": "",
+     "at": 38.48
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 103.7
+    },
+    {
+     "said": "the",
+     "heard": "a",
+     "at": 113.56
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 140.86
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9699,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 10.06
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.26
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 17.78
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 109.44
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 147.72
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 10.06
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 12.26
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 17.78
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 109.44
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 147.72
+  }
+ ],
+ "seconds": 154.76
+}
