@@ -1,0 +1,265 @@
+{
+ "id": "eg013-product-how-we-check-jobs",
+ "format": "long",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Jobs in Germany without",
+   "kicker": "This week on English Jobs Germany",
+   "headline": "Jobs in Germany *without German*?",
+   "flap": "CHECKED",
+   "sub": "How we check every job ad",
+   "icon": "search"
+  },
+  {
+   "type": "list",
+   "on": "Here's how we",
+   "title": "In this video",
+   "items": [
+    {
+     "text": "How we check every job ad",
+     "on": "check every job",
+     "icon": "check"
+    },
+    {
+     "text": "How to find jobs that help you move",
+     "on": "how to find",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "2,270 new English-speaking",
+   "value": "2,270",
+   "label": "new English-speaking jobs in 7 days",
+   "sub": "On englishjobsgermany.com",
+   "icon": "briefcase"
+  },
+  {
+   "type": "stat",
+   "on": "6,419 jobs are",
+   "value": "6,419",
+   "label": "jobs live right now",
+   "sub": "On englishjobsgermany.com",
+   "icon": "trend"
+  },
+  {
+   "type": "bars",
+   "on": "Berlin added the",
+   "title": "New jobs this week",
+   "bars": [
+    {
+     "label": "Berlin",
+     "value": 535,
+     "highlight": true,
+     "on": "Berlin added the"
+    },
+    {
+     "label": "Munich",
+     "value": 533,
+     "on": "Munich was right"
+    },
+    {
+     "label": "Frankfurt",
+     "value": 128,
+     "on": "Then Frankfurt"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "Moving from abroad",
+   "title": "Jobs that help you *move*",
+   "items": [
+    {
+     "text": "348 with visa sponsorship",
+     "on": "348 jobs offer",
+     "icon": "check"
+    },
+    {
+     "text": "128 of them new this week",
+     "on": "128 of them",
+     "icon": "check"
+    },
+    {
+     "text": "716 with relocation support",
+     "on": "716 jobs offer",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "533 jobs are",
+   "title": "More ways in",
+   "items": [
+    {
+     "text": "533 remote",
+     "on": "533 jobs are",
+     "icon": "check"
+    },
+    {
+     "text": "598 entry level",
+     "on": "And 598 are",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "hook",
+   "on": "Now, the question",
+   "kicker": "How we check",
+   "headline": "Do these jobs really need *no German*?",
+   "flap": "CHECKED",
+   "icon": "question"
+  },
+  {
+   "type": "steps",
+   "on": "Here's how a",
+   "title": "How a job gets on our site",
+   "items": [
+    {
+     "text": "Collected from employers + the job agency",
+     "on": "First, we collect"
+    },
+    {
+     "text": "The whole ad is read",
+     "on": "Then the whole"
+    },
+    {
+     "text": "AI checks for German, with a score",
+     "on": "An AI model"
+    },
+    {
+     "text": "Unsure? A person checks it",
+     "on": "When the model"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "Careful here. Some",
+   "title": "Left *out*",
+   "items": [
+    {
+     "text": "A German level: B2, C1",
+     "on": "ask for a German",
+     "icon": "cross"
+    },
+    {
+     "text": "Even under “nice to have”",
+     "on": "Even when it",
+     "icon": "cross"
+    },
+    {
+     "text": "Work done in German",
+     "on": "The same goes",
+     "icon": "cross"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "A job can",
+   "title": "Can *stay*",
+   "items": [
+    {
+     "text": "German just a plus, no level",
+     "on": "A job can",
+     "icon": "check"
+    },
+    {
+     "text": "You can get it without German",
+     "on": "You can still",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "on": "And every live",
+   "text": "Closed jobs are *taken down*",
+   "by": "Every live job is checked again",
+   "icon": "search"
+  },
+  {
+   "type": "quote",
+   "on": "Honestly? No check",
+   "text": "No check is *perfect*",
+   "by": "Spot a wrong listing? Tell us",
+   "icon": "chat"
+  },
+  {
+   "type": "steps",
+   "on": "So how do",
+   "title": "Find jobs that help you move",
+   "items": [
+    {
+     "text": "Open the jobs page",
+     "on": "Step one"
+    },
+    {
+     "text": "Search your role",
+     "on": "Step two"
+    },
+    {
+     "text": "Tick Visa sponsorship or Relocation",
+     "on": "Step three"
+    },
+    {
+     "text": "Press Apply now",
+     "on": "Step four"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "on": "You go straight",
+   "text": "Straight to the *employer's* own page",
+   "by": "No charge to apply",
+   "icon": "doc"
+  },
+  {
+   "type": "list",
+   "on": "One more thing",
+   "title": "What visa sponsorship means",
+   "items": [
+    {
+     "text": "The employer supports your visa",
+     "on": "Visa sponsorship means",
+     "icon": "check"
+    },
+    {
+     "text": "It's not a visa promise",
+     "on": "It doesn't promise",
+     "icon": "cross"
+    },
+    {
+     "text": "Check the official pages",
+     "on": "Rules can change",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking jobs",
+   "line": "Find English-speaking jobs in Germany",
+   "url": "englishjobsgermany.com",
+   "sub": "Jobs page · Visa sponsorship · Relocation"
+  },
+  {
+   "type": "quote",
+   "on": "So, which filter",
+   "text": "Visa sponsorship or relocation?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "HOW WE CHECK",
+  "accent": "Every job ad",
+  "icon": "search"
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "id": "eg013-product-how-we-check-jobs-teaser",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Jobs in Germany",
+   "kicker": "Jobs in Germany",
+   "headline": "*No German* needed? Here's how we check",
+   "flap": "CHECKED",
+   "icon": "search"
+  },
+  {
+   "type": "quote",
+   "on": "Ever found a",
+   "text": "An English ad… then *German B2* at the bottom?",
+   "by": "Sound familiar?",
+   "icon": "doc"
+  },
+  {
+   "type": "steps",
+   "on": "So we read",
+   "title": "How we check every ad",
+   "items": [
+    {
+     "text": "Read in full",
+     "on": "So we read"
+    },
+    {
+     "text": "AI checks for German",
+     "on": "An AI model"
+    },
+    {
+     "text": "Unsure? A person checks",
+     "on": "When it's unsure"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "Ads that ask",
+   "title": "Left *out*",
+   "items": [
+    {
+     "text": "A German level asked",
+     "on": "Ads that ask",
+     "icon": "cross"
+    },
+    {
+     "text": "Even under “nice to have”",
+     "on": "Even under",
+     "icon": "cross"
+    },
+    {
+     "text": "Closed jobs: taken down",
+     "on": "And when a",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "This week, 2,270",
+   "value": "2,270",
+   "label": "new jobs on our site this week",
+   "sub": "On englishjobsgermany.com",
+   "icon": "briefcase"
+  },
+  {
+   "type": "stat",
+   "on": "348 jobs offer",
+   "value": "348",
+   "label": "jobs offer visa sponsorship",
+   "sub": "On englishjobsgermany.com",
+   "icon": "passport"
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking jobs",
+   "line": "Find English-speaking jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "Full update on the channel"
+  },
+  {
+   "type": "quote",
+   "on": "So, have you",
+   "text": "German B2 at the bottom?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "NO GERMAN?",
+  "accent": "How we check every ad",
+  "icon": "search"
+ }
+}
