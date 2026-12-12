@@ -464,6 +464,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-11T16:13:24+00:00"
+  },
+  {
+   "id": "ig20261212-health-insurance",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "17977902687189331",
+   "url": "https://www.instagram.com/p/Dg2Hf8yjCI2/",
+   "slides": 6,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-12T10:44:08+00:00"
+  },
+  {
+   "id": "ig20261212-health-insurance",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122104584177574378",
+   "url": "https://www.facebook.com/1397216923483239_122104584177574378",
+   "slides": 6,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-12T10:44:20+00:00"
   }
  ]
 }
