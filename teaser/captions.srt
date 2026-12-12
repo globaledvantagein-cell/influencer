@@ -1,0 +1,95 @@
+1
+00:00:00,000 --> 00:00:01,550
+Jobs in Germany without German?
+
+2
+00:00:01,920 --> 00:00:02,830
+Here's how we check.
+
+3
+00:00:03,120 --> 00:00:04,470
+Ever found a job ad in English,
+
+4
+00:00:04,560 --> 00:00:06,170
+then read German B2 at the bottom?
+
+5
+00:00:06,440 --> 00:00:08,230
+So we read every ad in full,
+
+6
+00:00:08,260 --> 00:00:09,230
+not just the title.
+
+7
+00:00:09,500 --> 00:00:11,060
+An AI model checks if German is
+
+8
+00:00:11,060 --> 00:00:11,590
+required.
+
+9
+00:00:11,920 --> 00:00:12,730
+When it's unsure,
+
+10
+00:00:12,800 --> 00:00:14,210
+a person checks the ad first.
+
+11
+00:00:14,580 --> 00:00:16,040
+Ads that ask for a German level
+
+12
+00:00:16,040 --> 00:00:17,050
+are left out.
+
+13
+00:00:17,380 --> 00:00:18,790
+Even under nice to have.
+
+14
+00:00:19,100 --> 00:00:20,390
+And when a job closes,
+
+15
+00:00:20,500 --> 00:00:21,450
+we take it down.
+
+16
+00:00:21,800 --> 00:00:22,330
+This week,
+
+17
+00:00:22,400 --> 00:00:25,620
+2,270 new jobs made it onto our
+
+18
+00:00:25,620 --> 00:00:26,090
+site.
+
+19
+00:00:26,900 --> 00:00:29,050
+348 jobs offer visa sponsorship.
+
+20
+00:00:29,400 --> 00:00:31,430
+Find English-speaking jobs on
+
+21
+00:00:31,432 --> 00:00:33,190
+englishjobsgermany.com.
+
+22
+00:00:33,380 --> 00:00:33,620
+So,
+
+23
+00:00:33,620 --> 00:00:35,260
+have you ever found German B2 at
+
+24
+00:00:35,260 --> 00:00:36,210
+the bottom of an ad?

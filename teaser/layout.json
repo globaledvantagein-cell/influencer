@@ -1,0 +1,106 @@
+{
+ "id": "eg013-product-how-we-check-jobs-teaser",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 37.43333333333333,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 3.2333333333333334,
+   "events": [],
+   "texts": [
+    "*No German* needed? Here's how we check",
+    "Jobs in Germany",
+    "CHECKED"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 2.7666666666666666,
+   "t1": 6.566666666666666,
+   "events": [],
+   "texts": [
+    "An English ad… then *German B2* at the bottom?",
+    "Sound familiar?"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 6.1,
+   "t1": 14.7,
+   "events": [
+    6.366666666666666,
+    9.433333333333334,
+    11.833333333333334
+   ],
+   "texts": [
+    "How we check every ad",
+    "Read in full",
+    "AI checks for German",
+    "Unsure? A person checks"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 14.233333333333333,
+   "t1": 21.9,
+   "events": [
+    14.5,
+    17.3,
+    19.033333333333335
+   ],
+   "texts": [
+    "Left *out*",
+    "A German level asked",
+    "Even under “nice to have”",
+    "Closed jobs: taken down"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 21.433333333333334,
+   "t1": 27.0,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "2,270",
+    "new jobs on our site this week"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 26.533333333333335,
+   "t1": 29.5,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "348",
+    "jobs offer visa sponsorship"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 29.033333333333335,
+   "t1": 33.5,
+   "events": [],
+   "texts": [
+    "Full update on the channel",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 33.03333333333333,
+   "t1": 37.43333333333333,
+   "events": [],
+   "texts": [
+    "German B2 at the bottom?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}

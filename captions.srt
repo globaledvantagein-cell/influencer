@@ -1,0 +1,399 @@
+1
+00:00:00,000 --> 00:00:01,480
+Jobs in Germany without German.
+
+2
+00:00:01,480 --> 00:00:03,450
+Sounds too good to be true?
+
+3
+00:00:03,700 --> 00:00:05,340
+Here's how we check every job ad
+
+4
+00:00:05,340 --> 00:00:05,840
+on our site.
+
+5
+00:00:05,840 --> 00:00:07,620
+And how to find the jobs that
+
+6
+00:00:07,620 --> 00:00:08,650
+help you move here.
+
+7
+00:00:08,840 --> 00:00:09,350
+But first,
+
+8
+00:00:09,540 --> 00:00:10,248
+our week on
+
+9
+00:00:10,248 --> 00:00:11,930
+englishjobsgermany.com.
+
+10
+00:00:11,980 --> 00:00:13,630
+2,270
+
+11
+00:00:13,920 --> 00:00:16,580
+new English-speaking jobs were added in 7
+
+12
+00:00:16,580 --> 00:00:17,270
+days.
+
+13
+00:00:17,520 --> 00:00:20,890
+6,419 jobs are live right now.
+
+14
+00:00:21,080 --> 00:00:22,000
+Berlin added the most,
+
+15
+00:00:22,000 --> 00:00:24,510
+with 535 new jobs.
+
+16
+00:00:24,940 --> 00:00:25,780
+Munich was right behind,
+
+17
+00:00:25,780 --> 00:00:27,610
+with 533.
+
+18
+00:00:27,850 --> 00:00:28,710
+Then Frankfurt,
+
+19
+00:00:29,020 --> 00:00:29,750
+with 128.
+
+20
+00:00:30,440 --> 00:00:31,490
+Moving from abroad?
+
+21
+00:00:32,000 --> 00:00:33,650
+Then these numbers matter most.
+
+22
+00:00:33,880 --> 00:00:37,010
+348 jobs offer visa sponsorship.
+
+23
+00:00:37,480 --> 00:00:39,930
+128 of them are new this week.
+
+24
+00:00:40,280 --> 00:00:43,430
+716 jobs offer relocation support.
+
+25
+00:00:43,780 --> 00:00:45,730
+533 jobs are remote.
+
+26
+00:00:46,060 --> 00:00:48,080
+And 598 are entry level,
+
+27
+00:00:48,080 --> 00:00:49,690
+for your first job here.
+
+28
+00:00:49,860 --> 00:00:50,000
+Now,
+
+29
+00:00:50,000 --> 00:00:51,430
+the question we hear most.
+
+30
+00:00:51,600 --> 00:00:53,550
+Do these jobs really need no German?
+
+31
+00:00:53,840 --> 00:00:55,240
+Here's how a job gets on our
+
+32
+00:00:55,240 --> 00:00:55,460
+site.
+
+33
+00:00:55,460 --> 00:00:56,330
+First,
+
+34
+00:00:56,380 --> 00:00:57,410
+we collect the jobs.
+
+35
+00:00:57,700 --> 00:01:00,050
+They come from employers' own hiring systems,
+
+36
+00:01:00,420 --> 00:01:02,710
+and from the German Federal Employment Agency.
+
+37
+00:01:03,060 --> 00:01:04,330
+Then the whole ad is read,
+
+38
+00:01:04,440 --> 00:01:05,510
+not just the title.
+
+39
+00:01:05,700 --> 00:01:07,720
+An AI model checks if German is
+
+40
+00:01:07,720 --> 00:01:08,310
+required.
+
+41
+00:01:08,640 --> 00:01:10,610
+It gives each answer a confidence score.
+
+42
+00:01:10,780 --> 00:01:12,030
+When the model is unsure,
+
+43
+00:01:12,220 --> 00:01:13,870
+a person checks the ad first.
+
+44
+00:01:14,160 --> 00:01:15,010
+Careful here.
+
+45
+00:01:15,200 --> 00:01:16,830
+Some ads ask for a German level,
+
+46
+00:01:16,960 --> 00:01:18,650
+like B2 or C1.
+
+47
+00:01:18,780 --> 00:01:20,210
+Those jobs are left out.
+
+48
+00:01:20,220 --> 00:01:21,970
+Even when it says nice to have.
+
+49
+00:01:22,100 --> 00:01:23,720
+The same goes for work that's done
+
+50
+00:01:23,720 --> 00:01:24,160
+in German,
+
+51
+00:01:24,160 --> 00:01:26,290
+like selling to German customers.
+
+52
+00:01:26,800 --> 00:01:28,340
+A job can stay if German is
+
+53
+00:01:28,340 --> 00:01:29,070
+just a plus,
+
+54
+00:01:29,240 --> 00:01:30,150
+with no level.
+
+55
+00:01:30,260 --> 00:01:31,820
+You can still get those jobs without
+
+56
+00:01:31,820 --> 00:01:32,410
+German.
+
+57
+00:01:32,700 --> 00:01:34,440
+And every live job is checked again
+
+58
+00:01:34,440 --> 00:01:35,130
+and again.
+
+59
+00:01:35,320 --> 00:01:36,720
+When the employer closes it,
+
+60
+00:01:36,720 --> 00:01:37,670
+we take it down.
+
+61
+00:01:37,840 --> 00:01:38,390
+Honestly?
+
+62
+00:01:38,740 --> 00:01:39,910
+No check is perfect.
+
+63
+00:01:40,320 --> 00:01:41,650
+If you spot a wrong listing,
+
+64
+00:01:41,740 --> 00:01:42,330
+tell us.
+
+65
+00:01:42,460 --> 00:01:44,230
+Our support email is on the page.
+
+66
+00:01:44,520 --> 00:01:45,800
+So how do you find jobs that
+
+67
+00:01:45,800 --> 00:01:46,530
+help you move?
+
+68
+00:01:46,800 --> 00:01:48,010
+It takes four steps.
+
+69
+00:01:48,240 --> 00:01:48,990
+Step one.
+
+70
+00:01:49,100 --> 00:01:49,636
+Go to
+
+71
+00:01:49,636 --> 00:01:51,060
+englishjobsgermany.com
+
+72
+00:01:51,060 --> 00:01:52,500
+and open the jobs page.
+
+73
+00:01:52,500 --> 00:01:53,830
+Step two.
+
+74
+00:01:53,980 --> 00:01:55,360
+Type the role you want into the
+
+75
+00:01:55,360 --> 00:01:56,070
+search box.
+
+76
+00:01:56,360 --> 00:01:57,010
+For example,
+
+77
+00:01:57,180 --> 00:01:57,950
+data analyst.
+
+78
+00:01:58,260 --> 00:01:59,110
+Step three.
+
+79
+00:01:59,120 --> 00:01:59,920
+Open the filters,
+
+80
+00:01:59,920 --> 00:02:03,310
+and tick Visa sponsorship or Relocation support.
+
+81
+00:02:03,520 --> 00:02:05,430
+Each box shows how many jobs match.
+
+82
+00:02:05,940 --> 00:02:06,490
+Step four.
+
+83
+00:02:06,600 --> 00:02:08,490
+Open a job and press Apply now.
+
+84
+00:02:08,620 --> 00:02:10,260
+You go straight to the employer's own
+
+85
+00:02:10,260 --> 00:02:11,140
+application page.
+
+86
+00:02:11,140 --> 00:02:13,170
+And we don't charge you to apply.
+
+87
+00:02:13,540 --> 00:02:14,370
+One more thing.
+
+88
+00:02:14,480 --> 00:02:17,020
+Visa sponsorship means the ad says the
+
+89
+00:02:17,020 --> 00:02:18,490
+employer supports your visa.
+
+90
+00:02:18,740 --> 00:02:20,170
+It doesn't promise you a visa.
+
+91
+00:02:20,520 --> 00:02:21,120
+Nobody can.
+
+92
+00:02:21,120 --> 00:02:22,610
+Rules can change,
+
+93
+00:02:22,860 --> 00:02:25,010
+so always check the official pages too.
+
+94
+00:02:25,240 --> 00:02:27,908
+Find English-speaking jobs in Germany on
+
+95
+00:02:27,908 --> 00:02:29,610
+englishjobsgermany.com.
+
+96
+00:02:29,800 --> 00:02:29,960
+So,
+
+97
+00:02:29,960 --> 00:02:31,550
+which filter do you tick first?
+
+98
+00:02:31,880 --> 00:02:32,740
+Visa sponsorship,
+
+99
+00:02:32,740 --> 00:02:33,870
+or relocation?
+
+100
+00:02:34,320 --> 00:02:35,010
+Tell me below.

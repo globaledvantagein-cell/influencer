@@ -1,0 +1,107 @@
+{
+ "id": "eg013-product-how-we-check-jobs-teaser",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 5.1s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 37.44,
+  "size_mb": 9.37,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 3
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9583,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 22.58
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgerminate",
+      "at": 31.18
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9333,
+    "misheard": [
+     {
+      "said": "a",
+      "heard": "the",
+      "at": 3.88
+     },
+     {
+      "said": "ad",
+      "heard": "add",
+      "at": 4.16
+     },
+     {
+      "said": "ad",
+      "heard": "add",
+      "at": 8.3
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 22.78
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgerminny",
+      "at": 30.7
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9583,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 23.52
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 31.86
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9583,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 23.62
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 32.32
+     }
+    ]
+   }
+  ]
+ }
+}
