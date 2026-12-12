@@ -486,6 +486,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-12T10:44:20+00:00"
+  },
+  {
+   "id": "eg009-career-guide-probezeit",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg009-career-guide-probezeit",
+   "platform_post_id": "18114479297217201",
+   "url": "https://www.instagram.com/reel/Dg2tHu3tvA8/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-12T16:13:20+00:00"
+  },
+  {
+   "id": "eg009-career-guide-probezeit",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg009-career-guide-probezeit",
+   "platform_post_id": "1173881425619712",
+   "url": "https://www.facebook.com/1173881425619712",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-12T16:13:25+00:00"
   }
  ]
 }
