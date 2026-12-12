@@ -47,3 +47,5 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-12-09 18:40 video-short (for 2026-12-10) → session_01G6gkTVWzfcAQGbN17mVh83 · EJG · video-short · 2026-12-10 role-spotlight
 - 2026-12-09 22:40 video-check: eg011-role-spotlight-mechanical-engineer rendered, NOT uploaded (YouTube token expired)
 - 2026-12-10 18:40 video-short (for 2026-12-11) → session_01G6gkTXHQvDUJANUx2HtVZa · EJG · video-short · 2026-12-11 study
+- 2026-12-11 backlog: eg008 public 11 Dec; eg009 12th, eg010 14th, eg011 15th, eg012 16th scheduled (overrides)
+- 2026-12-12 16:10 video-long (for 2026-12-13) → session_01G6gkTX5yLJ3fiEzCCpB3d5 · EJG · video-long · 2026-12-13 product
