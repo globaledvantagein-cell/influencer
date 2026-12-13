@@ -168,11 +168,13 @@
    "id": "eg013-product-how-we-check-jobs-teaser",
    "slot": "product",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "unACSuJvYKM",
    "publish_at": "2026-12-13T04:30:00Z",
    "url": "https://youtube.com/watch?v=unACSuJvYKM",
-   "updated": "2026-12-12T17:02:06+00:00"
+   "updated": "2026-12-13T16:12:24+00:00",
+   "comment_id": "Ugw9IxAcckrotwSfY5B4AaABAg",
+   "live_at": "2026-12-13T16:12:24+00:00"
   }
  ]
 }
