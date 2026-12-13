@@ -9,6 +9,10 @@ e.g. `Jobs in Germany without German: 4 new this week` · `How to get a job in G
 
 - Shorts: ≤ 60 characters, the problem or the number first. One CAPS word at most. Emoji only if it's literally true.
   e.g. `Blue Card salary in 2026: the REAL number 🇩🇪` (only if the number is in the factsheet)
+- **Jobs of the Week, employer-led (test from W51):** when one employer has ≥ 3 English-speaking jobs in the
+  DB snapshot, lead with it: `<Employer> is hiring in Germany: <n> English-speaking jobs`. Employer = the
+  company that hires (never a recruitment agency or a person), as written in the job ad; `<n>` from the snapshot.
+  Otherwise keep the usual jobs-week title.
 - Long: ≤ 70 characters, `What's new on English Jobs Germany: <lead story>`.
 - No "#shorts" in titles.
 
