@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-13 — Our DB counts are never "in Germany" (CLAUDE.md §2): the employer title is now "<Employer> is hiring: <n> English-speaking jobs on englishjobsgermany.com" (Mind fixed my W50 wording). research.yml now runs Sun 12:47 UTC, fallback 15:13.
 - 2026-12-13: GitHub scheduled crons at :20 were dropped/late twice; research.yml now runs Sun 12:47 + 15:13 UTC fallback. Mind fixed the employer title rule: our counts are "on englishjobsgermany.com", never "in Germany".
 - 2026-12-13 — W50 review: first YouTube numbers. Shorts 36–146 views, 39–73 % viewed (best: Blue Card news 73 %, one number + date; worst: 47 s Anmeldung 39 %). Sunday long video 1 view vs its teaser 291. Subs gained: 1.
 - 2026-12-13 — W49 hook test (relatable moment): eg009 Probezeit IG 3.9 interactions/100 views vs 1.4 baseline. Kept; W51 checks YT % viewed + the next Living Short.
