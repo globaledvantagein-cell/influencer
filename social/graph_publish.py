@@ -101,6 +101,13 @@ def ig_images(urls, caption):
     return ig_publish(cid, uid, tok)
 
 
+def raw_video(vid):
+    """Public hand-off URL of a Short. A teaser lives in its long video's branch: handoff/<base>/teaser/video.mp4."""
+    if vid.endswith("-teaser"):
+        return RAW.format(id=vid[:-7], f="teaser/video.mp4")
+    return RAW.format(id=vid, f="video.mp4")
+
+
 def ig_reel(video, caption, vid=None):
     """Reel: first let Instagram fetch the public hand-off file (video_url); if that fails, upload the bytes
     (resumable upload). Every Meta refusal is printed with its message."""
@@ -108,7 +115,7 @@ def ig_reel(video, caption, vid=None):
     if vid:
         try:
             cid = call("POST", f"{GRAPH}/{uid}/media", tok, params={
-                "media_type": "REELS", "video_url": RAW.format(id=vid, f="video.mp4"), "caption": caption,
+                "media_type": "REELS", "video_url": raw_video(vid), "caption": caption,
                 "share_to_feed": "true"})["id"]
             return ig_publish(cid, uid, tok)
         except RuntimeError as e:
