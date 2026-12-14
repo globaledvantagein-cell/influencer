@@ -11,6 +11,7 @@ Locally without Remotion's browser: REMOTION_BROWSER=/path/to/chrome-headless-sh
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -117,6 +118,15 @@ CITY_EN = {"München": "Munich", "Köln": "Cologne", "Nürnberg": "Nuremberg", "
            "Frankfurt am Main": "Frankfurt", "Düsseldorf": "Dusseldorf"}  # one spelling per city in chips
 
 
+def safe_level(job):
+    """The ad's level, unless it contradicts the title (e.g. "Senior ..." tagged Entry): then none ("See ad")."""
+    level = job.get("experience") if job.get("experience") not in EMPTY else ("Entry level" if job.get("entry_level") else None)
+    senior_title = re.search(r"\b(senior|staff|lead|principal|head|director)\b", (job.get("title") or "").lower())
+    if senior_title and level and level.lower().startswith(("entry", "junior")):
+        return None
+    return level
+
+
 def score_job(job):
     """What makes a job worth featuring for our audience (abroad + in Germany)."""
     return (3 * (job.get("visa_sponsorship") == "available") + 2 * (job.get("relocation_support") == "available")
@@ -153,7 +163,7 @@ def build_jobs_spec(snapshot_path, max_jobs=5):
         slides.append({"type": "job", "label": "New this week", "job": {
             "role": clean_title(job.get("title", "")), "company": job.get("company"), "city": CITY_EN.get(clean_city(job.get("city")), clean_city(job.get("city"))), "salary": salary,
             "workplace": job.get("workplace") if job.get("workplace") not in EMPTY else ("Remote" if job.get("remote") else None),
-            "level": job.get("experience") if job.get("experience") not in EMPTY else ("Entry level" if job.get("entry_level") else None),
+            "level": safe_level(job),
             "category": safe_category(job),
             "hasVisa": job.get("visa_sponsorship") == "available",
             "hasRelocation": job.get("relocation_support") == "available",

@@ -24,7 +24,7 @@
     "city": "Berlin",
     "salary": null,
     "workplace": null,
-    "level": "Entry",
+    "level": null,
     "category": null,
     "hasVisa": true,
     "hasRelocation": true,
