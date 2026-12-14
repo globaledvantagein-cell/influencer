@@ -82,8 +82,15 @@ def is_postable(job):
     abroad = re.search(r"relocate to|\bbased\)|\b(greece|spain|portugal|cyprus|malta|poland|madrid|lisbon|athens|"
                        r"barcelona|london|dubai|amsterdam|prague|warsaw)\b", title)  # the job itself is not in Germany
     german_ad = re.search(r"willkommen|fahrer|mitarbeiter|\w+/in\b|\bfür\b|\bund\b", title)  # German-language ad title
+    stale = False
+    try:  # an ad first posted long ago is likely filled or stale: show only fresh ads
+        from datetime import datetime, timedelta, timezone
+        posted = datetime.fromisoformat(str(job.get("posted"))[:19])
+        stale = posted < datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=60)
+    except ValueError:
+        pass
     return (bool(title) and not any(x in title for x in NOT_A_JOB) and not other_language and not abroad
-            and not german_ad
+            and not german_ad and not stale
             and (city in GERMAN_CITIES - {"remote"} or (job.get("remote") is True
                  and (job.get("salary_currency") or "EUR").upper() == "EUR")))
 
