@@ -576,6 +576,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-14T10:45:00+00:00"
+  },
+  {
+   "id": "eg010-news-chancenkarte-points",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg010-news-chancenkarte-points",
+   "platform_post_id": "17983939215158179",
+   "url": "https://www.instagram.com/reel/Dg72ssChvpG/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-14T16:13:37+00:00"
+  },
+  {
+   "id": "eg010-news-chancenkarte-points",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg010-news-chancenkarte-points",
+   "platform_post_id": "1752356426221047",
+   "url": "https://www.facebook.com/1752356426221047",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-14T16:13:42+00:00"
   }
  ]
 }
