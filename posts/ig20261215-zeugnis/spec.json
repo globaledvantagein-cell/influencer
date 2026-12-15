@@ -1,0 +1,11 @@
+{"series": "Career Tuesday", "source": "gesetze-im-internet.de (§109 GewO) · ihk.de · arbeitsagentur.de",
+ "slides": [
+  {"type": "cover", "kicker": "Career Tuesday", "headline": "The German job reference: your *Arbeitszeugnis*", "sub": "What you can ask for when you leave a job. Rules can change, not legal advice.", "chips": ["Arbeitszeugnis", "§109 GewO", "Applications"]},
+  {"type": "checklist", "title": "Know your rights", "steps": [
+    {"text": "You can ask for one", "sub": "When a job ends, you have a right to a written reference."},
+    {"text": "Simple reference", "sub": "Says what job you did and for how long."},
+    {"text": "Qualified reference", "sub": "Also rates your performance and conduct. You choose it on request."},
+    {"text": "Clear words only", "sub": "It must be clear and must not hide a different message."},
+    {"text": "Use it to apply", "sub": "Add relevant references to applications, as copies."}]},
+  {"type": "mythfact", "title": "Myth or fact?", "myth": "My employer can hide secret codes in my reference.", "fact": "No. By law, a reference must be clear and must not hide a different meaning."},
+  {"type": "cta", "line": "Ready for the next job?"}]}
