@@ -644,6 +644,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-15T16:13:37+00:00"
+  },
+  {
+   "id": "ig20261216-bluecard-pr",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18114358583352884",
+   "url": "https://www.instagram.com/p/DhAa1LdjxdI/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-16T10:45:28+00:00"
+  },
+  {
+   "id": "ig20261216-bluecard-pr",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122108581233574378",
+   "url": "https://www.facebook.com/1397216923483239_122108581233574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-16T10:45:40+00:00"
   }
  ]
 }
