@@ -1,0 +1,124 @@
+{
+ "id": "eg014-role-spotlight-electrical-engineer",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "What does an",
+   "kicker": "What It Pays",
+   "headline": "Electrical engineer pay in *Germany*",
+   "flap": "SALARY",
+   "icon": "euro"
+  },
+  {
+   "type": "quote",
+   "on": "Salary sites all",
+   "text": "Salary sites all guess differently",
+   "by": "So we checked the official data",
+   "icon": "search"
+  },
+  {
+   "type": "stat",
+   "on": "the middle salary",
+   "value": "€7,238",
+   "label": "middle salary a month",
+   "sub": "Gross, full time · Federal Employment Agency",
+   "icon": "euro"
+  },
+  {
+   "type": "salary",
+   "on": "Only a quarter",
+   "kicker": "Electrical engineers",
+   "title": "A quarter earn *under*",
+   "min": 5871,
+   "max": 7238,
+   "axisMin": 4000,
+   "axisMax": 8000,
+   "unit": " / month",
+   "labels": [
+    "LOWER QUARTER",
+    "MIDDLE"
+   ],
+   "note": "Gross per month, full time, degree-level roles"
+  },
+  {
+   "type": "bars",
+   "on": "the city matters",
+   "title": "Middle salary by *city*",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Hamburg",
+     "value": 7918,
+     "display": "€7,918",
+     "highlight": true,
+     "on": "Hamburg, about"
+    },
+    {
+     "label": "Munich",
+     "value": 7836,
+     "display": "€7,836",
+     "on": "Munich, about"
+    },
+    {
+     "label": "Berlin",
+     "value": 6598,
+     "display": "€6,598",
+     "on": "Berlin, about"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "Good news. Even",
+   "value": "€5,871",
+   "label": "lower quarter, a month",
+   "sub": "× 12 = €70,452 a year: above the Blue Card line",
+   "icon": "check"
+  },
+  {
+   "type": "stat",
+   "on": "That's 50,700 euros",
+   "value": "€50,700",
+   "label": "Blue Card salary line, per year",
+   "sub": "Regular EU Blue Card · 2026",
+   "icon": "card"
+  },
+  {
+   "type": "list",
+   "on": "set to rise in",
+   "title": "Before you *apply*",
+   "items": [
+    {
+     "text": "The line rises in January",
+     "on": "set to rise in",
+     "icon": "check"
+    },
+    {
+     "text": "Rules can change: check the official page",
+     "on": "Rules can change",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking engineering",
+   "line": "Find English-speaking engineering jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "3,389 technical jobs · 335 with visa sponsorship"
+  },
+  {
+   "type": "quote",
+   "on": "So, which city",
+   "text": "Which city would you pick?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "€7,238",
+  "accent": "Engineer pay · official",
+  "icon": "euro"
+ }
+}
