@@ -1,0 +1,13 @@
+{"series": "Visa & News", "source": "service.berlin.de · verwaltung.bund.de · europa.eu · bmas.de",
+ "slides": [
+  {"type": "cover", "kicker": "Visa explained", "headline": "Blue Card: your fast track to *staying*", "sub": "Permanent residence for EU Blue Card holders. Rules can change.", "chips": ["EU Blue Card", "Settlement permit", "German B1"]},
+  {"type": "news", "kicker": "The fast track", "headline": "Permanent stay after *21* months", "points": [
+    {"icon": "shield", "label": "What you get", "text": "A settlement permit: the right to stay in Germany without a time limit."},
+    {"icon": "check", "label": "Fast route", "text": "21 months working on your Blue Card, paying into the state pension, with German at B1."},
+    {"icon": "users", "label": "Basic German only?", "text": "It takes longer. Ask your local immigration office for your exact date."}]},
+  {"type": "numbers", "title": "Blue Card in numbers", "tiles": [
+    {"value": "21", "label": "Months to permanent stay with German B1", "icon": "calendar"},
+    {"value": "B1", "label": "German level for the fast route", "icon": "users"},
+    {"value": "€53,100", "label": "Standard salary minimum from 1 Jan 2027", "icon": "euro"},
+    {"value": "€48,109", "label": "Shortage jobs & recent grads from 2027", "icon": "trend"}]},
+  {"type": "cta", "line": "Find visa sponsorship jobs"}]}
