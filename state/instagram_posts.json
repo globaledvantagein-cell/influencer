@@ -666,6 +666,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-16T10:45:40+00:00"
+  },
+  {
+   "id": "eg012-study-job-search-permit",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg012-study-job-search-permit",
+   "platform_post_id": "18222012619359907",
+   "url": "https://www.instagram.com/reel/DhBAdW2Qxa6/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-16T16:14:50+00:00"
+  },
+  {
+   "id": "eg012-study-job-search-permit",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg012-study-job-search-permit",
+   "platform_post_id": "1721617442792405",
+   "url": "https://www.facebook.com/1721617442792405",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-16T16:14:56+00:00"
   }
  ]
 }
