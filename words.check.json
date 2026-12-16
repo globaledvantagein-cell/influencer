@@ -1,0 +1,50 @@
+{
+ "ratio": 0.8906,
+ "misheard": [
+  {
+   "said": "honestly",
+   "heard": "gauntably",
+   "at": 3.32
+  },
+  {
+   "said": "checked",
+   "heard": "check",
+   "at": 7.18
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 11.06
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 15.98
+  },
+  {
+   "said": "thousand eight",
+   "heard": "",
+   "at": 21.76
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 24.02
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 26.62
+  },
+  {
+   "said": "fifty thousand",
+   "heard": "five",
+   "at": 30.28
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 38.8
+  }
+ ]
+}
