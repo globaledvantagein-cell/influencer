@@ -48,31 +48,29 @@
    }
   },
   {
-   "type": "bars",
+   "type": "stat",
    "on": "Now the catch",
-   "title": "Tuition for *non-EU* students",
-   "unit": "€ per semester",
-   "bars": [
-    {
-     "label": "Most public universities",
-     "value": 0,
-     "display": "€0",
-     "on": "Now the catch"
-    },
-    {
-     "label": "Baden-Württemberg",
-     "value": 1500,
-     "display": "€1,500",
-     "highlight": true,
-     "on": "Baden-Württemberg charges"
-    },
-    {
-     "label": "TUM Munich (from)",
-     "value": 2000,
-     "display": "€2,000",
-     "on": "At TUM in"
-    }
-   ]
+   "value": "€1,500",
+   "label": "per semester for non-EU students",
+   "sub": "Baden-Württemberg",
+   "icon": "euro",
+   "tone": "warn"
+  },
+  {
+   "type": "quote",
+   "on": "Bavarian universities can",
+   "text": "Bavaria: unis *can charge* non-EU students",
+   "by": "Each university decides",
+   "icon": "pin"
+  },
+  {
+   "type": "stat",
+   "on": "At TUM in",
+   "value": "€2,000",
+   "label": "per semester at TUM, from",
+   "sub": "Non-EU students, Munich",
+   "icon": "cap",
+   "tone": "warn"
   },
   {
    "type": "quote",
