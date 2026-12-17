@@ -1,0 +1,145 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9274,
+   "misheard": [
+    {
+     "said": "mostly",
+     "heard": "spley",
+     "at": 2.04
+    },
+    {
+     "said": "careful",
+     "heard": "calfal",
+     "at": 4.12
+    },
+    {
+     "said": "programmes",
+     "heard": "programs",
+     "at": 14.42
+    },
+    {
+     "said": "one thousand",
+     "heard": "",
+     "at": 24.84
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 41.38
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9435,
+   "misheard": [
+    {
+     "said": "programmes",
+     "heard": "programs",
+     "at": 15.4
+    },
+    {
+     "said": "one thousand",
+     "heard": "",
+     "at": 25.46
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsdarmony",
+     "at": 42.32
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9355,
+   "misheard": [
+    {
+     "said": "programmes",
+     "heard": "programs",
+     "at": 14.22
+    },
+    {
+     "said": "one thousand",
+     "heard": "",
+     "at": 24.66
+    },
+    {
+     "said": "in",
+     "heard": "and",
+     "at": 30.18
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgerminny",
+     "at": 42.36
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9194,
+   "misheard": [
+    {
+     "said": "programmes",
+     "heard": "programs",
+     "at": 15.04
+    },
+    {
+     "said": "w\u00fcrttemberg",
+     "heard": "wuertemberg",
+     "at": 23.42
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 26.38
+    },
+    {
+     "said": "tum in",
+     "heard": "tom and",
+     "at": 31.54
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 33.36
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 43.54
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "programmes",
+   "heard": "programs",
+   "at": 15.4
+  },
+  {
+   "said": "one thousand",
+   "heard": "",
+   "at": 25.46
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsdarmony",
+   "at": 42.32
+  }
+ ],
+ "seconds": 47.22
+}
