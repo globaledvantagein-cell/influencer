@@ -193,6 +193,16 @@
    "updated": "2026-12-17T16:11:45+00:00",
    "comment_id": "UgwmC6MbqvWW4jsk5jJ4AaABAg",
    "live_at": "2026-12-17T16:11:45+00:00"
+  },
+  {
+   "id": "eg015-study-tuition-fees",
+   "slot": "study",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "lpoGFlmBdAo",
+   "publish_at": "2026-12-18T04:30:00Z",
+   "url": "https://youtube.com/watch?v=lpoGFlmBdAo",
+   "updated": "2026-12-17T18:33:24+00:00"
   }
  ]
 }
