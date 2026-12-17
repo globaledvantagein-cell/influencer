@@ -186,11 +186,13 @@
    "id": "eg014-role-spotlight-electrical-engineer",
    "slot": "role-spotlight",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "X-ioy_E682Q",
    "publish_at": "2026-12-17T04:30:00Z",
    "url": "https://youtube.com/watch?v=X-ioy_E682Q",
-   "updated": "2026-12-16T18:23:18+00:00"
+   "updated": "2026-12-17T16:11:45+00:00",
+   "comment_id": "UgwmC6MbqvWW4jsk5jJ4AaABAg",
+   "live_at": "2026-12-17T16:11:45+00:00"
   }
  ]
 }
