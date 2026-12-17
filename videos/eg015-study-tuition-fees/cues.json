@@ -1,0 +1,111 @@
+{
+ "id": "eg015-study-tuition-fees",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Studying in Germany",
+   "kicker": "Study & First Job",
+   "headline": "Studying in Germany is free. *Mostly.*",
+   "flap": "FREE?",
+   "icon": "cap"
+  },
+  {
+   "type": "quote",
+   "on": "Careful here. Free",
+   "text": "Free tuition ≠ *zero cost*",
+   "by": "What nobody tells you",
+   "icon": "euro"
+  },
+  {
+   "type": "quote",
+   "on": "And some places",
+   "text": "Some places charge *non-EU students*",
+   "by": "Depends on the state and the university",
+   "icon": "pin"
+  },
+  {
+   "type": "stat",
+   "on": "Good news first",
+   "value": "€0",
+   "label": "tuition at most public universities",
+   "sub": "Most bachelor's and master's programmes",
+   "icon": "cap"
+  },
+  {
+   "type": "compare",
+   "on": "But every semester",
+   "title": "Every semester you *still pay*",
+   "left": {
+    "label": "Tuition",
+    "value": "€0",
+    "note": "most public universities"
+   },
+   "right": {
+    "label": "Semester contribution",
+    "value": "€70–430",
+    "note": "every semester, varies by uni"
+   }
+  },
+  {
+   "type": "bars",
+   "on": "Now the catch",
+   "title": "Tuition for *non-EU* students",
+   "unit": "€ per semester",
+   "bars": [
+    {
+     "label": "Most public universities",
+     "value": 0,
+     "display": "€0",
+     "on": "Now the catch"
+    },
+    {
+     "label": "Baden-Württemberg",
+     "value": 1500,
+     "display": "€1,500",
+     "highlight": true,
+     "on": "Baden-Württemberg charges"
+    },
+    {
+     "label": "TUM Munich (from)",
+     "value": 2000,
+     "display": "€2,000",
+     "on": "At TUM in"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "on": "And private universities",
+   "text": "Private universities: usually *more*",
+   "by": "Fees set by each university",
+   "icon": "building"
+  },
+  {
+   "type": "quote",
+   "on": "Fees can change",
+   "text": "Fees can change",
+   "by": "Check your university's own fees page",
+   "icon": "shield"
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking entry-level",
+   "line": "Find entry-level jobs in English",
+   "url": "englishjobsgermany.com",
+   "sub": "414 entry-level jobs on the site"
+  },
+  {
+   "type": "quote",
+   "on": "So, where do",
+   "text": "Where do you want to study?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "FREE?",
+  "accent": "Uni fees in Germany",
+  "icon": "cap"
+ }
+}
