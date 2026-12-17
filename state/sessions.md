@@ -1,4 +1,3 @@
-| Short cross-post | `10 17 * * *` | Social | `DISPATCH social-short` | trig_017WGkdo9P17tjS6MnXB4naX |
 | Safety net | `10 21 * * *` | Social | `DISPATCH social-safety-net` | trig_018dE3yrCQEe3dFuz1PU25jQ |
 | Weekly oversight | `40 20 * * 0` | Mind | check Research's changes | trig_01Atn8gc5PicPmKDtgGQk7jn |
 | Video check for tomorrow (safety net) | `40 22 * * *` | Dispatcher | `DISPATCH video-check` | trig_01CgPtk47aUf9rfNgf53FPqj |
@@ -28,3 +27,4 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-12-11 backlog: eg008 public 11 Dec; eg009 12th, eg010 14th, eg011 15th, eg012 16th scheduled (overrides)
 - 2026-12-12 16:10 video-long (for 2026-12-13) → session_01G6gkTX5yLJ3fiEzCCpB3d5 · EJG · video-long · 2026-12-13 product
 - 2026-12-16 18:40 video-short (for 2026-12-17) → session_01G6gkTXei5QJmaRDbwopsEw · EJG · video-short · 2026-12-17 role-spotlight
+- 2026-12-17 18:40 video-short (for 2026-12-18) → session_01G6gkTW6N7feXtVpbD7bMQ8 · EJG · video-short · 2026-12-18 study
