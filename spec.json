@@ -1,0 +1,13 @@
+{"series": "What It Pays", "source": "Entgeltatlas, Federal Employment Agency (arbeitsagentur.de)",
+ "slides": [
+  {"type": "cover", "kicker": "What it pays", "headline": "Electrical engineer in Germany: what it *pays*", "sub": "Official pay data, degree-level roles, full time.", "chips": ["Elektrotechnik", "Salary", "Blue Card"]},
+  {"type": "numbers", "title": "Gross pay a month, full time", "tiles": [
+    {"value": "€7,238", "label": "Median, Germany", "icon": "euro"},
+    {"value": "€5,871", "label": "A quarter earn less", "icon": "users"},
+    {"value": "€7,918", "label": "Median, Hamburg", "icon": "pin"},
+    {"value": "€6,598", "label": "Median, Berlin", "icon": "pin"}]},
+  {"type": "news", "kicker": "Visa check", "headline": "Above the *Blue Card* line", "points": [
+    {"icon": "euro", "label": "The line", "text": "The regular EU Blue Card minimum is €50,700 a year in 2026, and €53,100 from January 2027."},
+    {"icon": "check", "label": "This job", "text": "Even the lower quarter (€5,871 × 12 = €70,452) is above both."},
+    {"icon": "shield", "label": "Heads-up", "text": "Rules can change: check the official page before you apply."}]},
+  {"type": "cta", "line": "Find English-speaking engineering jobs"}]}
