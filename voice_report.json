@@ -1,0 +1,85 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9528,
+   "misheard": [
+    {
+     "said": "step",
+     "heard": "that",
+     "at": 6.46
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 34.56
+    },
+    {
+     "said": "a",
+     "heard": "to",
+     "at": 38.24
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9685,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 34.82
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9528,
+   "misheard": [
+    {
+     "said": "step",
+     "heard": "get",
+     "at": 7.72
+    },
+    {
+     "said": "check",
+     "heard": "shed",
+     "at": 32.2
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsdirmony",
+     "at": 35.32
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9685,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 35.76
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 34.82
+  }
+ ],
+ "seconds": 40.3
+}
