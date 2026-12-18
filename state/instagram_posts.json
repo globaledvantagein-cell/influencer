@@ -756,6 +756,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-18T10:43:17+00:00"
+  },
+  {
+   "id": "eg015-study-tuition-fees",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg015-study-tuition-fees",
+   "platform_post_id": "17913853221606022",
+   "url": "https://www.instagram.com/reel/DhGJ9p9tepd/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-18T16:14:10+00:00"
+  },
+  {
+   "id": "eg015-study-tuition-fees",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg015-study-tuition-fees",
+   "platform_post_id": "1450726767134754",
+   "url": "https://www.facebook.com/1450726767134754",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-18T16:14:14+00:00"
   }
  ]
 }
