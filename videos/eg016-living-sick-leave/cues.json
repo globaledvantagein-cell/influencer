@@ -21,14 +21,14 @@
    "type": "quote",
    "on": "Step 1. Tell",
    "text": "Step 1: tell your employer *right away*",
-   "by": "At the start of your first sick day",
+   "by": "On your first sick day",
    "icon": "phone"
   },
   {
    "type": "stat",
    "on": "Step 2. Sick",
    "value": "3",
-   "label": "days sick? Then a doctor's note",
+   "label": "days sick, then you need a doctor's note",
    "sub": "More than 3 days: due the next working day",
    "icon": "doc"
   },
@@ -90,8 +90,8 @@
   {
    "type": "quote",
    "on": "So, does your",
-   "text": "Does your employer want a note on *day 1*?",
-   "by": "Tell us in the comments",
+   "text": "A sick note on *day 1*?",
+   "by": "Does your employer want one? Tell us",
    "icon": "chat"
   }
  ],
