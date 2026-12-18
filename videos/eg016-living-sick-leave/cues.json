@@ -1,0 +1,103 @@
+{
+ "id": "eg016-living-sick-leave",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "You wake up",
+   "kicker": "Life & Work in Germany",
+   "headline": "Sick in Germany? Your *day 1* rules",
+   "flap": "SICK?",
+   "icon": "phone"
+  },
+  {
+   "type": "quote",
+   "on": "Careful here. Sick",
+   "text": "Sick leave rules are *in the law*",
+   "by": "German law (EntgFG)",
+   "icon": "doc"
+  },
+  {
+   "type": "quote",
+   "on": "Step 1. Tell",
+   "text": "Step 1: tell your employer *right away*",
+   "by": "At the start of your first sick day",
+   "icon": "phone"
+  },
+  {
+   "type": "stat",
+   "on": "Step 2. Sick",
+   "value": "3",
+   "label": "days sick? Then a doctor's note",
+   "sub": "More than 3 days: due the next working day",
+   "icon": "doc"
+  },
+  {
+   "type": "quote",
+   "on": "Your employer can",
+   "text": "Your employer can ask *sooner*",
+   "by": "Check what your employer wants",
+   "icon": "clock"
+  },
+  {
+   "type": "list",
+   "on": "Step 3. With",
+   "title": "Step 3: public health insurance",
+   "items": [
+    {
+     "text": "The doctor sends your note electronically",
+     "on": "the doctor sends",
+     "icon": "check"
+    },
+    {
+     "text": "You still tell your employer yourself",
+     "on": "You still tell",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "Good news. Your",
+   "value": "6",
+   "label": "weeks of pay while you're sick",
+   "sub": "Your employer keeps paying you",
+   "icon": "payslip"
+  },
+  {
+   "type": "stat",
+   "on": "In a brand-new",
+   "value": "4",
+   "label": "weeks in a new job first",
+   "sub": "Then employer sick pay starts",
+   "icon": "calendar",
+   "tone": "warn"
+  },
+  {
+   "type": "quote",
+   "on": "Rules can change",
+   "text": "Rules can change",
+   "by": "Check your contract and the official page",
+   "icon": "shield"
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking jobs",
+   "line": "Find English-speaking jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "5,523 jobs on the site"
+  },
+  {
+   "type": "quote",
+   "on": "So, does your",
+   "text": "Does your employer want a note on *day 1*?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "SICK?",
+  "accent": "Day 1 rules in Germany",
+  "icon": "phone"
+ }
+}
