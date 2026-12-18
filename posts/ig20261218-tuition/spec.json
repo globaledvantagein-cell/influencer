@@ -1,0 +1,14 @@
+{"series": "Student & entry-level", "source": "daad.de · mwk.baden-wuerttemberg.de · tum.de",
+ "slides": [
+  {"type": "cover", "kicker": "Studying in Germany", "headline": "Is studying in Germany really *free*?", "sub": "Tuition at state universities, explained. Fees can change.", "chips": ["Tuition fees", "Semester fee", "Non-EU students"]},
+  {"type": "mythfact", "title": "Myth or fact?", "myth": "Studying in Germany costs nothing at all.", "fact": "State universities mostly charge no tuition, but every student pays a semester contribution of 70 to 430 euros."},
+  {"type": "numbers", "title": "What you may pay per semester", "tiles": [
+    {"value": "€70–430", "label": "Semester contribution, every student", "icon": "euro"},
+    {"value": "€1,500", "label": "Baden-Württemberg, non-EU/EEA students", "icon": "pin"},
+    {"value": "€2,000+", "label": "TUM bachelor's, non-EU (new since 2024/25)", "icon": "star"},
+    {"value": "More", "label": "Private universities can cost much more", "icon": "shield"}]},
+  {"type": "checklist", "title": "Before you apply", "steps": [
+    {"text": "Check your state", "sub": "Baden-Württemberg charges non-EU/EEA students. In Bavaria, each university decides."},
+    {"text": "Check your university", "sub": "Fees are on the university's own website."},
+    {"text": "Look for the semester ticket", "sub": "At many universities the semester fee includes local transport."}]},
+  {"type": "cta", "line": "Find student and entry-level jobs"}]}
