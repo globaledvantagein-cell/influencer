@@ -1,0 +1,108 @@
+{
+ "id": "eg017-product-companies-directory-teaser",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 5.6s (aim ≤ 4)",
+  "only 2 numbers on screen (aim ≥ 3)"
+ ],
+ "info": {
+  "duration": 35.01,
+  "size_mb": 8.62,
+  "lufs": -14.3,
+  "true_peak": -3.0,
+  "numbers_on_screen": 2
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.95,
+    "misheard": [
+     {
+      "said": "companies",
+      "heard": "companys",
+      "at": 10.28
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsdramony",
+      "at": 29.5
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.93,
+    "misheard": [
+     {
+      "said": "hit",
+      "heard": "get",
+      "at": 6.2
+     },
+     {
+      "said": "companies",
+      "heard": "companys",
+      "at": 9.96
+     },
+     {
+      "said": "roles",
+      "heard": "rules",
+      "at": 18.36
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 29.58
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.95,
+    "misheard": [
+     {
+      "said": "companies",
+      "heard": "companys",
+      "at": 10.68
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 30.3
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.94,
+    "misheard": [
+     {
+      "said": "companies",
+      "heard": "companys",
+      "at": 9.54
+     },
+     {
+      "said": "sort",
+      "heard": "start",
+      "at": 17.6
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 29.82
+     }
+    ]
+   }
+  ]
+ }
+}

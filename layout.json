@@ -1,0 +1,255 @@
+{
+ "id": "eg017-product-companies-directory",
+ "format": "long",
+ "renderer": "remotion",
+ "W": 1920,
+ "H": 1080,
+ "duration": 144.7,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 4.966666666666667,
+   "events": [],
+   "texts": [
+    "Which companies hire *English speakers*?",
+    "This week on English Jobs Germany",
+    "HIRING",
+    "One page answers it"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 4.5,
+   "t1": 12.833333333333334,
+   "events": [
+    4.766666666666667,
+    8.133333333333333
+   ],
+   "texts": [
+    "In this video",
+    "The Companies page",
+    "Our week in numbers"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 12.366666666666667,
+   "t1": 17.866666666666667,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "2,300",
+    "new English-speaking jobs in 7 days"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 17.4,
+   "t1": 21.8,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "5,445",
+    "jobs live right now"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 21.333333333333332,
+   "t1": 30.766666666666666,
+   "events": [
+    21.6,
+    25.333333333333332,
+    27.566666666666666
+   ],
+   "texts": [
+    "New jobs this week",
+    "Berlin",
+    "533",
+    "Munich",
+    "427",
+    "Hamburg",
+    "142"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 30.3,
+   "t1": 42.86666666666667,
+   "events": [
+    33.766666666666666,
+    36.9,
+    39.233333333333334
+   ],
+   "texts": [
+    "Jobs that help you *move*",
+    "301 with visa sponsorship",
+    "51 of them new this week",
+    "586 with relocation support"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 42.4,
+   "t1": 48.56666666666667,
+   "events": [
+    42.666666666666664,
+    44.86666666666667
+   ],
+   "texts": [
+    "More ways in",
+    "564 remote",
+    "412 entry level"
+   ]
+  },
+  {
+   "type": "hook",
+   "t0": 48.1,
+   "t1": 53.06666666666667,
+   "events": [],
+   "texts": [
+    "The *Companies* page",
+    "On the site",
+    "COMPANIES"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 52.6,
+   "t1": 57.46666666666667,
+   "events": [],
+   "texts": [
+    "Two ways to search",
+    "Job title",
+    "Role",
+    "What most people do",
+    "Company",
+    "Employer",
+    "Start with who hires"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 57.0,
+   "t1": 62.86666666666667,
+   "events": [],
+   "texts": [
+    "Who hires people *without German*?",
+    "The Companies page lists them"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 62.4,
+   "t1": 73.0,
+   "events": [
+    62.666666666666664,
+    65.56666666666666,
+    67.66666666666667,
+    70.93333333333334
+   ],
+   "texts": [
+    "Every company on the page",
+    "Open roles we checked",
+    "The ad doesn't ask for German",
+    "Number of open roles",
+    "The cities"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 72.53333333333333,
+   "t1": 86.66666666666667,
+   "events": [
+    76.3,
+    80.7,
+    83.4
+   ],
+   "texts": [
+    "New jobs added on Saturday",
+    "Reflex Aerospace · Berlin",
+    "13+",
+    "ABOUT YOU · Hamburg, Berlin",
+    "12+",
+    "Döhler · Darmstadt",
+    "6+"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 86.2,
+   "t1": 92.26666666666667,
+   "events": [],
+   "texts": [
+    "Always read the *job ad*",
+    "Language needs differ by team"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 91.8,
+   "t1": 118.66666666666667,
+   "events": [
+    94.93333333333334,
+    100.2,
+    107.5,
+    114.63333333333334
+   ],
+   "texts": [
+    "Use the Companies page",
+    "Open Companies in the menu",
+    "Pick your city",
+    "Sort: most roles or A–Z",
+    "Click a company, see its jobs"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 118.2,
+   "t1": 124.96666666666667,
+   "events": [],
+   "texts": [
+    "Apply now: straight to the *employer*",
+    "Free account to apply"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 124.5,
+   "t1": 135.8,
+   "events": [
+    124.76666666666667,
+    128.8,
+    131.76666666666668
+   ],
+   "texts": [
+    "Good to know",
+    "Not a job or visa promise",
+    "Shows where English is wanted",
+    "Check the official pages"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 135.33333333333334,
+   "t1": 140.0,
+   "events": [],
+   "texts": [
+    "Companies · pick your city · apply",
+    "Find companies hiring English speakers",
+    "englishjobsgermany.com/directory"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 139.53333333333333,
+   "t1": 144.7,
+   "events": [],
+   "texts": [
+    "Which company would you apply to *first*?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
