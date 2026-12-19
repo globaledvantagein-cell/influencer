@@ -779,6 +779,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-18T16:14:14+00:00"
+  },
+  {
+   "id": "ig20261219-sick-leave",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18010736774793669",
+   "url": "https://www.instagram.com/p/DhIJKPoj3wY/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-19T10:44:54+00:00"
+  },
+  {
+   "id": "ig20261219-sick-leave",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122109925953574378",
+   "url": "https://www.facebook.com/1397216923483239_122109925953574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-19T10:45:02+00:00"
   }
  ]
 }
