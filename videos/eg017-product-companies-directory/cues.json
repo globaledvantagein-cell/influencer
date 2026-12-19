@@ -1,0 +1,57 @@
+{
+ "id": "eg017-product-companies-directory",
+ "format": "long",
+ "scenes": [
+  {"type": "hook", "on": "Jobs in Germany without", "kicker": "This week on English Jobs Germany", "headline": "Which companies hire *English speakers*?", "flap": "HIRING", "sub": "One page answers it", "icon": "building"},
+  {"type": "list", "on": "Today, a page", "title": "In this video", "items": [
+    {"text": "The Companies page", "on": "Today, a page", "icon": "check"},
+    {"text": "Our week in numbers", "on": "Plus our week", "icon": "check"}
+  ]},
+  {"type": "stat", "on": "2,300 new English-speaking", "value": "2,300", "label": "new English-speaking jobs in 7 days", "sub": "On englishjobsgermany.com", "icon": "briefcase"},
+  {"type": "stat", "on": "5,445 jobs are", "value": "5,445", "label": "jobs live right now", "sub": "On englishjobsgermany.com", "icon": "trend"},
+  {"type": "bars", "on": "Berlin added the", "title": "New jobs this week", "bars": [
+    {"label": "Berlin", "value": 533, "highlight": true, "on": "Berlin added the"},
+    {"label": "Munich", "value": 427, "on": "Munich came second"},
+    {"label": "Hamburg", "value": 142, "on": "Then Hamburg"}
+  ]},
+  {"type": "list", "on": "Moving from abroad", "title": "Jobs that help you *move*", "items": [
+    {"text": "301 with visa sponsorship", "on": "301 jobs offer", "icon": "check"},
+    {"text": "51 of them new this week", "on": "51 of them", "icon": "check"},
+    {"text": "586 with relocation support", "on": "586 jobs offer", "icon": "check"}
+  ]},
+  {"type": "list", "on": "564 jobs are", "title": "More ways in", "items": [
+    {"text": "564 remote", "on": "564 jobs are", "icon": "check"},
+    {"text": "412 entry level", "on": "And 412 are", "icon": "check"}
+  ]},
+  {"type": "hook", "on": "Now, the page", "kicker": "On the site", "headline": "The *Companies* page", "flap": "COMPANIES", "icon": "building"},
+  {"type": "compare", "on": "Most people search", "title": "Two ways to search", "left": {"label": "Job title", "value": "Role", "note": "What most people do"}, "right": {"label": "Company", "value": "Employer", "note": "Start with who hires"}},
+  {"type": "quote", "on": "Which employers in", "text": "Who hires people *without German*?", "by": "The Companies page lists them", "icon": "question"},
+  {"type": "list", "on": "Every company there", "title": "Every company on the page", "items": [
+    {"text": "Open roles we checked", "on": "Every company there", "icon": "check"},
+    {"text": "The ad doesn't ask for German", "on": "The job ad", "icon": "check"},
+    {"text": "Number of open roles", "on": "Each company card", "icon": "check"},
+    {"text": "The cities", "on": "And the cities", "icon": "check"}
+  ]},
+  {"type": "bars", "on": "Some companies hire", "title": "New jobs added on Saturday", "bars": [
+    {"label": "Reflex Aerospace · Berlin", "value": 13, "display": "13+", "highlight": true, "on": "Reflex Aerospace added"},
+    {"label": "ABOUT YOU · Hamburg, Berlin", "value": 12, "display": "12+", "on": "ABOUT YOU added"},
+    {"label": "Döhler · Darmstadt", "value": 6, "display": "6+", "on": "And Döhler added"}
+  ]},
+  {"type": "quote", "on": "Careful here. Language", "text": "Always read the *job ad*", "by": "Language needs differ by team", "icon": "doc"},
+  {"type": "steps", "on": "So how do", "title": "Use the Companies page", "items": [
+    {"text": "Open Companies in the menu", "on": "Step one"},
+    {"text": "Pick your city", "on": "Step two"},
+    {"text": "Sort: most roles or A–Z", "on": "Step three"},
+    {"text": "Click a company, see its jobs", "on": "Step four"}
+  ]},
+  {"type": "quote", "on": "Then open a", "text": "Apply now: straight to the *employer*", "by": "Free account to apply", "icon": "mail"},
+  {"type": "list", "on": "Honestly? A company", "title": "Good to know", "items": [
+    {"text": "Not a job or visa promise", "on": "Honestly? A company", "icon": "cross"},
+    {"text": "Shows where English is wanted", "on": "But it shows", "icon": "check"},
+    {"text": "Check the official pages", "on": "Visa rules can", "icon": "check"}
+  ]},
+  {"type": "cta", "on": "Find companies hiring", "line": "Find companies hiring English speakers", "url": "englishjobsgermany.com/directory", "sub": "Companies · pick your city · apply"},
+  {"type": "quote", "on": "So, which company", "text": "Which company would you apply to *first*?", "by": "Tell us in the comments", "icon": "chat"}
+ ],
+ "thumbnail": {"words": "WHO HIRES", "accent": "English speakers in Germany", "icon": "building"}
+}

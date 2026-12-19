@@ -1,0 +1,21 @@
+{
+ "id": "eg017-product-companies-directory-teaser",
+ "format": "short",
+ "scenes": [
+  {"type": "hook", "on": "Jobs in Germany", "kicker": "Jobs in Germany", "headline": "Which companies hire *English speakers*?", "flap": "HIRING", "icon": "building"},
+  {"type": "quote", "on": "Most people search", "text": "A great job… then it wants *German*", "by": "Sound familiar?", "icon": "doc"},
+  {"type": "steps", "on": "So start with", "title": "Start with the company", "items": [
+    {"text": "Open the Companies page", "on": "Our Companies page"},
+    {"text": "Pick your city", "on": "Pick your city"},
+    {"text": "Sort by most roles", "on": "Sort by most"}
+  ]},
+  {"type": "bars", "on": "On Saturday alone", "title": "New jobs on Saturday", "bars": [
+    {"label": "Reflex Aerospace", "value": 13, "display": "13+", "highlight": true, "on": "Reflex Aerospace added"},
+    {"label": "ABOUT YOU", "value": 12, "display": "12+", "on": "ABOUT YOU added"}
+  ]},
+  {"type": "quote", "on": "Click a company", "text": "One click: *all its jobs*", "by": "On englishjobsgermany.com", "icon": "building"},
+  {"type": "cta", "on": "Find companies hiring", "line": "Find companies hiring English speakers", "url": "englishjobsgermany.com", "sub": "Full update on the channel"},
+  {"type": "quote", "on": "So, which company", "text": "Which company would you apply to *first*?", "by": "Tell us in the comments", "icon": "chat"}
+ ],
+ "thumbnail": {"words": "WHO HIRES", "accent": "No German needed", "icon": "building"}
+}
