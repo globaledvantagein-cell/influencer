@@ -1,0 +1,15 @@
+{"series": "Life & Work in Germany", "source": "gesetze-im-internet.de (EntgFG §3, §5) · gesund.bund.de · handbookgermany.de",
+ "slides": [
+  {"type": "cover", "kicker": "Life & work", "headline": "Sick in Germany? Your *5* steps", "sub": "Sick leave for employees. Save this. Rules can change, not legal advice.", "chips": ["Krankmeldung", "eAU", "Sick pay"]},
+  {"type": "checklist", "title": "When you get sick", "steps": [
+    {"text": "Tell your employer right away", "sub": "Say you can't work and for how long you expect it."},
+    {"text": "Sick for more than 3 days?", "sub": "You need a doctor's note by the next working day."},
+    {"text": "Your boss may ask earlier", "sub": "Some employers want a note from day one."},
+    {"text": "Public insurance? No paper", "sub": "The doctor sends the sick note electronically (eAU)."},
+    {"text": "You still call in yourself", "sub": "The eAU does not tell your employer for you."}]},
+  {"type": "numbers", "title": "Sick pay in numbers", "tiles": [
+    {"value": "6 weeks", "label": "Your employer keeps paying your wage", "icon": "euro"},
+    {"value": "4 weeks", "label": "On the job before this starts", "icon": "calendar"},
+    {"value": "3 days", "label": "Longer than this: doctor's note", "icon": "check"},
+    {"value": "2023", "label": "Electronic sick note (eAU) since", "icon": "shield"}]},
+  {"type": "cta", "line": "Settled in? Find English-speaking jobs"}]}
