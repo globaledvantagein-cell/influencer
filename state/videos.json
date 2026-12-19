@@ -210,11 +210,13 @@
    "id": "eg016-living-sick-leave",
    "slot": "living",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "gGnyYWJ1gqY",
    "publish_at": "2026-12-19T04:30:00Z",
    "url": "https://youtube.com/watch?v=gGnyYWJ1gqY",
-   "updated": "2026-12-18T18:11:44+00:00"
+   "updated": "2026-12-19T16:11:15+00:00",
+   "comment_id": "UgzZrnYTRR9IVCtsIrV4AaABAg",
+   "live_at": "2026-12-19T16:11:15+00:00"
   }
  ]
 }
