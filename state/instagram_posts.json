@@ -824,6 +824,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-19T16:13:24+00:00"
+  },
+  {
+   "id": "ig20261220-numbers",
+   "type": "image",
+   "platform": "instagram",
+   "platform_post_id": "18131782619007851",
+   "url": "https://www.instagram.com/p/DhKtt6qlVNi/",
+   "slides": 1,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-20T10:42:43+00:00"
+  },
+  {
+   "id": "ig20261220-numbers",
+   "type": "image",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122110316391574378",
+   "url": "https://www.facebook.com/1397216923483239_122110316391574378",
+   "slides": 1,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-20T10:42:47+00:00"
   }
  ]
 }
