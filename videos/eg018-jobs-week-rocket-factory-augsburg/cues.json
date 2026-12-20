@@ -1,0 +1,22 @@
+{
+  "id": "eg018-jobs-week-rocket-factory-augsburg",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Jobs in Germany", "kicker": "Jobs of the week", "headline": "Jobs in Germany *without German*", "flap": "ROCKETS", "sub": "One company, 40+ new jobs", "icon": "rocket"},
+    {"type": "list", "on": "Dream of working", "title": "Working in *space*?", "items": [
+      {"text": "Needs fluent German?", "on": "You'd think", "icon": "cross"},
+      {"text": "So you never look", "on": "never even look", "icon": "cross"}
+    ]},
+    {"type": "stat", "on": "at least 40", "value": "40+", "label": "new jobs at Rocket Factory Augsburg", "sub": "no fluent German asked · englishjobsgermany.com", "icon": "rocket"},
+    {"type": "jobs", "on": "Here are four", "title": "Rocket Factory Augsburg", "jobs": [
+      {"role": "Propulsion Test Engineer", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["No German"], "on": "propulsion test engineer"},
+      {"role": "Engine Assembly Technician", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Rocket engines"], "on": "engine assembly"},
+      {"role": "Welder", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Apprenticeship"], "on": "A welder"},
+      {"role": "Intern, Propulsion Engineering", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Entry level"], "on": "And an intern"}
+    ]},
+    {"type": "stat", "on": "18 of the", "value": "18", "label": "of the 40 are internships", "sub": "all in Augsburg", "icon": "cap"},
+    {"type": "cta", "on": "Find them all", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "New jobs every day"},
+    {"type": "quote", "on": "Would you build", "text": "Build the rockets, or *test* them?", "by": "Tell us below", "icon": "question"}
+  ],
+  "thumbnail": {"words": "40+ JOBS", "accent": "No fluent German", "icon": "rocket"}
+}
