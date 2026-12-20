@@ -1,0 +1,15 @@
+{
+ "ratio": 0.9431,
+ "misheard": [
+  {
+   "said": "jobs germany dot",
+   "heard": "jobsgermany",
+   "at": 14.58
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 35.08
+  }
+ ]
+}
