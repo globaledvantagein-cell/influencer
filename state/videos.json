@@ -222,11 +222,13 @@
    "id": "eg017-product-companies-directory",
    "slot": "product",
    "format": "long",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "9ceKLQ9qLTQ",
    "publish_at": "2026-12-20T04:30:00Z",
    "url": "https://youtube.com/watch?v=9ceKLQ9qLTQ",
-   "updated": "2026-12-19T16:42:03+00:00"
+   "updated": "2026-12-20T16:11:34+00:00",
+   "comment_id": "UgxlR9ucSxKUgkraJTx4AaABAg",
+   "live_at": "2026-12-20T16:11:34+00:00"
   },
   {
    "id": "eg017-product-companies-directory-teaser",
