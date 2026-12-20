@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-20 — Research now fills topics.json last_used weekly from state/videos.json (Mind's decision; video chats don't). First fill: 14 topics up to eg017. eg015 is public (oEmbed 200): the owner checks Studio; treat it as a weak topic/hook until % viewed comes in.
 - 2026-12-20 — W51 review: What It Pays engineers break out (eg014 782 / eg011 476 YT views, eg011 1,670 IG). First IG Reels over 1,000: mechanical engineer pay + sick leave day 1 (27 saves). Sunday long videos still ~1 view.
 - 2026-12-20 — Relatable-moment hook test: KEEP (eg009 61 % viewed vs ~42 % avg; eg016 1,474 IG views). Employer-led jobs title first runs eg018 (21 Dec): check in W52 vs eg008 (104 views, 1.2 int./100).
 - 2026-12-20 — W51 test (Research): Career Tuesday "don't say / say instead" (compare card ✕/✓) + 2 interview topics; 4 engineering roles added for What It Pays. Metrics: Career int./100 + % viewed vs eg009 (4.0, 61 %); role-spotlight ≥ 400 views at 7 days.
