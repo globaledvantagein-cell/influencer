@@ -234,11 +234,13 @@
    "id": "eg017-product-companies-directory-teaser",
    "slot": "product",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "CfQwLobYCw0",
    "publish_at": "2026-12-20T04:30:00Z",
    "url": "https://youtube.com/watch?v=CfQwLobYCw0",
-   "updated": "2026-12-19T16:43:57+00:00"
+   "updated": "2026-12-20T16:12:41+00:00",
+   "comment_id": "Ugz0raGJ_bj0HYqQ7Z94AaABAg",
+   "live_at": "2026-12-20T16:12:41+00:00"
   }
  ]
 }
