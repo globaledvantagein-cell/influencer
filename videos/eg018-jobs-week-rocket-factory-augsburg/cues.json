@@ -12,7 +12,7 @@
       {"role": "Propulsion Test Engineer", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["No German"], "on": "propulsion test engineer"},
       {"role": "Engine Assembly Technician", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Rocket engines"], "on": "engine assembly"},
       {"role": "Welder", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Apprenticeship"], "on": "A welder"},
-      {"role": "Intern, Propulsion Engineering", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Entry level"], "on": "And an intern"}
+      {"role": "Propulsion Intern", "company": "Rocket Factory Augsburg", "city": "Augsburg", "tags": ["Entry level"], "on": "And an intern"}
     ]},
     {"type": "stat", "on": "18 of the", "value": "18", "label": "of the 40 are internships", "sub": "all in Augsburg", "icon": "cap"},
     {"type": "cta", "on": "Find them all", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "New jobs every day"},
