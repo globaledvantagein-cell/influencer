@@ -45,6 +45,7 @@ Honest: say what the site doesn't do yet. Never invent features or numbers.
 - `jobs-week`: real roles only, from `state/data/latest.json`. Say city + role + one detail. No recruiter names.
 - `news`: what happened, when, who decided, **what it means for you**, where to check. Rules can change — say it.
 - `role-spotlight`: salary ranges from official sources, the open-job count from our DB.
+- `career-guide` (test from W52): the **don't say / say instead** format for interview and salary-talk topics: one real interview question, the weak answer (the `compare` card marked ✕), then a better answer in our own words (✓) and why it works in Germany. Advice must come from the 2 sources, not from another creator's script.
 - `study`: name the university and programme exactly as the university writes it.
 - `living`: steps in order, with the office name and what to bring.
 
