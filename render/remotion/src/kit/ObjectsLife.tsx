@@ -198,4 +198,77 @@ const TrainObject: Draw = ({ t }) => {
   );
 };
 
-export const LIFE_OBJECTS: Record<string, Draw> = { suitcase: SuitcaseObject, train: TrainObject };
+
+/** Rocket: a small launcher stands up on its pad (stage, fins, nose cone assemble), the engine lights with a flickering
+ *  flame and smoke puffs, then it lifts a little and hovers. Drawn generic: no company markings. */
+const RocketObject: Draw = ({ t }) => {
+  const stand = back(t, 0, 16);
+  const fins = back(t, 8, 22);
+  const nose = back(t, 12, 26);
+  const window_ = back(t, 18, 30);
+  const ignite = ease(t, 30, 40);
+  const lift = ease(t, 40, 70);
+  const live = ease(t, 52, 64);
+  const y = -14 * lift + Math.sin(t / 6) * 1.4 * live;
+  const flick = 1 + Math.sin(t * 1.7) * 0.12 + Math.sin(t * 2.9) * 0.07;
+  const flameLen = 30 * ignite * flick;
+  const puff = (i: number) => {
+    const p = ((t - 34 + i * 9) % 27) / 27;
+    const on = t > 34 + i * 3 ? 1 : 0;
+    const dir = i % 2 === 0 ? -1 : 1;
+    return (
+      <circle key={i} cx={100 + dir * (14 + p * 46)} cy={182 - p * 10} r={6 + p * 9} fill={PAPER} stroke={INK} strokeWidth="2.5" opacity={on * (1 - p) * ignite} />
+    );
+  };
+  return (
+    <>
+      {/* launch pad */}
+      <path d="M30 188 H170" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={Math.min(1, stand * 2)} />
+      <rect x="70" y="176" width="60" height="10" rx="2" fill={GREY} {...d} opacity={Math.min(1, stand * 2)} />
+      {[0, 1, 2, 3].map((i) => puff(i))}
+      <g transform={`translate(0 ${y})`}>
+        {/* flame */}
+        <g opacity={ignite}>
+          <path d={`M88 160 Q100 ${160 + flameLen * 1.25} 112 160 Z`} fill={RED} {...o} strokeWidth={3} />
+          <path d={`M93 160 Q100 ${160 + flameLen * 0.85} 107 160 Z`} fill={YELLOW} {...none} />
+          <path d={`M97 160 Q100 ${160 + flameLen * 0.45} 103 160 Z`} fill={PAPER} {...none} />
+        </g>
+        <g transform={`translate(100 160) scale(1 ${stand}) translate(-100 -160)`}>
+          {/* nozzle */}
+          <path d="M90 150 H110 L114 162 H86 Z" fill={GREY} {...o} strokeWidth={4} />
+          <path d="M106 150 L110 162 H114 L110 150 Z" fill={INK} opacity="0.25" {...none} />
+          {/* fins */}
+          <g opacity={Math.min(1, fins * 2)}>
+            <path d={`M82 ${120 + (1 - fins) * 20} L62 152 L62 160 L82 150 Z`} fill={RED} {...o} />
+            <path d={`M118 ${120 + (1 - fins) * 20} L138 152 L138 160 L118 150 Z`} fill={RED_D} {...o} />
+          </g>
+          {/* body */}
+          <rect x="80" y="62" width="40" height="92" rx="4" fill={PAPER} {...o} />
+          <rect x="108" y="64" width="10" height="88" fill={PAPER_D} {...none} />
+          <path d="M86 70 V146" stroke={PAPER} strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+          {/* stage band and flag-colour stripe */}
+          <path d="M80 118 H120" stroke={INK} strokeWidth="3" />
+          <rect x="80" y="128" width="40" height="5" fill={INK} {...none} />
+          <rect x="80" y="133" width="40" height="5" fill={RED} {...none} />
+          <rect x="80" y="138" width="40" height="5" fill={YELLOW} {...none} />
+          <rect x="80" y="62" width="40" height="92" rx="4" fill="none" {...o} />
+          {/* window */}
+          <g transform={`translate(100 92) scale(${window_})`}>
+            <circle r="10" fill={BLUE} {...o} strokeWidth={4} />
+            <circle r="6" fill={BLUE_D} {...none} />
+            <path d="M-4 -4 Q-1 -7 3 -6" stroke={BLUE_L} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          </g>
+        </g>
+        {/* nose cone drops on */}
+        <g transform={`translate(0 ${(1 - nose) * -30})`} opacity={Math.min(1, nose * 2)}>
+          <path d="M80 64 Q82 34 100 16 Q118 34 120 64 Z" fill={BLUE} {...o} />
+          <path d="M104 22 Q114 36 116 62 H120 Q118 34 104 22 Z" fill={BLUE_D} {...none} />
+          <path d="M80 64 Q82 34 100 16 Q118 34 120 64 Z" fill="none" {...o} />
+          <path d="M91 52 Q92 40 98 30" stroke={BLUE_L} strokeWidth="3" strokeLinecap="round" fill="none" />
+        </g>
+      </g>
+    </>
+  );
+};
+
+export const LIFE_OBJECTS: Record<string, Draw> = { suitcase: SuitcaseObject, train: TrainObject, rocket: RocketObject };

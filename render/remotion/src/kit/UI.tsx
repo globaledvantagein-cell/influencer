@@ -24,6 +24,7 @@ import {
   HelpCircle,
   ShieldCheck,
   Languages,
+  Rocket,
 } from "lucide-react";
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
@@ -56,6 +57,7 @@ export const ICONS: Record<string, LucideIcon> = {
   shield: ShieldCheck,
   language: Languages,
   arrow: ArrowRight,
+  rocket: Rocket,
 };
 
 /**
