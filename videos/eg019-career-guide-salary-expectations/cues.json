@@ -1,0 +1,24 @@
+{
+  "id": "eg019-career-guide-salary-expectations",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Your German interviewer", "kicker": "Career Tuesday", "headline": "\"What salary do you *expect*?\"", "flap": "SALARY", "sub": "Don't freeze. Say this.", "icon": "chat"},
+    {"type": "quote", "on": "Here's the thing", "text": "\"Whatever you offer is *fine*\"", "by": "What many newcomers say", "icon": "question"},
+    {"type": "compare", "on": "Don't say that", "title": "Don't say / *say instead*", "left": {"label": "Don't say", "value": "Whatever", "note": "or a monthly net number"}, "right": {"label": "Say instead", "value": "1 number", "note": "Gross, per year"}},
+    {"type": "list", "on": "In Germany, that's", "title": "Salary talk in *Germany*", "items": [
+      {"text": "Gross per year", "on": "In Germany, that's", "icon": "check"},
+      {"text": "Not net", "on": "Not net", "icon": "cross"},
+      {"text": "Not monthly", "on": "not monthly", "icon": "cross"}
+    ]},
+    {"type": "stat", "on": "Gross isn't what", "value": "Gross ≠ net", "label": "Gross isn't your take-home pay", "sub": "Check your net with a calculator", "icon": "payslip"},
+    {"type": "steps", "on": "Where does your", "title": "Find *your* number", "items": [
+      {"text": "Research before the interview", "on": "Research it first"},
+      {"text": "Entgeltatlas: official salary atlas", "on": "The Entgeltatlas is"},
+      {"text": "Pay for every profession (German only)", "on": "It shows pay"}
+    ]},
+    {"type": "quote", "on": "Careful here", "text": "Don't raise salary *first*", "by": "Let them ask", "icon": "clock"},
+    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "5,620 jobs on the site"},
+    {"type": "quote", "on": "So, what number", "text": "What number would *you* say?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "SAY THIS", "accent": "Salary question in Germany", "icon": "chat"}
+}
