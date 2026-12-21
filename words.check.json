@@ -1,0 +1,20 @@
+{
+ "ratio": 0.9524,
+ "misheard": [
+  {
+   "said": "it",
+   "heard": "at",
+   "at": 23.38
+  },
+  {
+   "said": "entgeltatlas",
+   "heard": "enkel tatlas",
+   "at": 24.54
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 37.5
+  }
+ ]
+}

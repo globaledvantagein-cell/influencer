@@ -1,0 +1,130 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9524,
+   "misheard": [
+    {
+     "said": "it",
+     "heard": "at",
+     "at": 23.38
+    },
+    {
+     "said": "entgeltatlas",
+     "heard": "enkel tatlas",
+     "at": 24.54
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 37.5
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9365,
+   "misheard": [
+    {
+     "said": "gross",
+     "heard": "grows",
+     "at": 12.86
+    },
+    {
+     "said": "it",
+     "heard": "at",
+     "at": 24.62
+    },
+    {
+     "said": "entgeltatlas",
+     "heard": "angled hatless",
+     "at": 25.78
+    },
+    {
+     "said": "atlas",
+     "heard": "atless",
+     "at": 27.64
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.62
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9524,
+   "misheard": [
+    {
+     "said": "gross",
+     "heard": "grows",
+     "at": 14.12
+    },
+    {
+     "said": "entgeltatlas",
+     "heard": "enkel tutlas",
+     "at": 27.52
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 40.74
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9297,
+   "misheard": [
+    {
+     "said": "freeze",
+     "heard": "phrase",
+     "at": 3.66
+    },
+    {
+     "said": "it",
+     "heard": "at",
+     "at": 23.58
+    },
+    {
+     "said": "ent gelt atlas",
+     "heard": "end gel tatless",
+     "at": 24.9
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.74
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "it",
+   "heard": "at",
+   "at": 23.38
+  },
+  {
+   "said": "entgeltatlas",
+   "heard": "enkel tatlas",
+   "at": 24.54
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 37.5
+  }
+ ],
+ "seconds": 42.32
+}
