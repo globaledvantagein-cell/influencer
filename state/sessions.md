@@ -1,4 +1,3 @@
-
 The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 
 ## Dispatcher log (last 30)
@@ -28,3 +27,4 @@ The DB snapshot (05:10) runs in GitHub Actions (`data.yml`), not as a chat.
 - 2026-12-18 18:40 video-short (for 2026-12-19) → session_01G6gkTWH7XuGLf5Qoa9p3pP · EJG · video-short · 2026-12-19 living
 - 2026-12-19 16:10 video-long (for 2026-12-20) → session_01G6gkTVPKZkfaKKZSNjL7jn · EJG · video-long · 2026-12-20 product
 - 2026-12-20 18:40 video-short (for 2026-12-21) → session_01G6gkTUL26ZL5HgkywfxzxG · EJG · video-short · 2026-12-21 jobs-week
+- 2026-12-21 18:40 video-short (for 2026-12-22) → session_01G6gkTVXM1gMVSm8A6PVKpb · EJG · video-short · 2026-12-22 career-guide
