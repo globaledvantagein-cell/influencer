@@ -10,7 +10,7 @@
       {"text": "Not net", "on": "Not net", "icon": "cross"},
       {"text": "Not monthly", "on": "not monthly", "icon": "cross"}
     ]},
-    {"type": "stat", "on": "Gross isn't what", "value": "Gross ≠ net", "label": "Gross isn't your take-home pay", "sub": "Check your net with a calculator", "icon": "payslip"},
+    {"type": "stat", "on": "Gross isn't what", "value": "Gross > net", "label": "Gross isn't your take-home pay", "sub": "Check your net with a calculator", "icon": "payslip"},
     {"type": "steps", "on": "Where does your", "title": "Find *your* number", "items": [
       {"text": "Research before the interview", "on": "Research it first"},
       {"text": "Entgeltatlas: official salary atlas", "on": "The Entgeltatlas is"},
