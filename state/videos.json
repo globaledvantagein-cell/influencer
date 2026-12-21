@@ -246,11 +246,13 @@
    "id": "eg018-jobs-week-rocket-factory-augsburg",
    "slot": "jobs-week",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "jmCJXvY1Dng",
    "publish_at": "2026-12-21T04:30:00Z",
    "url": "https://youtube.com/watch?v=jmCJXvY1Dng",
-   "updated": "2026-12-20T18:32:40+00:00"
+   "updated": "2026-12-21T16:11:11+00:00",
+   "comment_id": "UgwK6bZdwW_JXGZZ23Z4AaABAg",
+   "live_at": "2026-12-21T16:11:11+00:00"
   }
  ]
 }
