@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-21 — eg019 (Tue 22 Dec, Career Tuesday: "What salary do you expect?" first don't say / say instead with the compare ✕/✓ card) scheduled 10:00 IST, YouTube fk9bZaCXDwM. make-it-in-germany.com now sits behind a Radware bot wall (curl and Playwright both blocked): use KIT/uni-kassel career-service pages (count as official) + arbeitsagentur.de; web.arbeitsagentur.de vs www.arbeitsagentur.de pass as 2 sites. Voice ~40 min. `*word*` highlight inside quote marks or after '/' didn't render in the hook/compare title: put the asterisks on a plain word. Advice topics carry few numbers: QA warns <3 numbers, fine.
 - 2026-12-20 — Research now fills topics.json last_used weekly from state/videos.json (Mind's decision; video chats don't). First fill: 14 topics up to eg017. eg015 is public (oEmbed 200): the owner checks Studio; treat it as a weak topic/hook until % viewed comes in.
 - 2026-12-20 — W51 review: What It Pays engineers break out (eg014 782 / eg011 476 YT views, eg011 1,670 IG). First IG Reels over 1,000: mechanical engineer pay + sick leave day 1 (27 saves). Sunday long videos still ~1 view.
 - 2026-12-20 — Relatable-moment hook test: KEEP (eg009 61 % viewed vs ~42 % avg; eg016 1,474 IG views). Employer-led jobs title first runs eg018 (21 Dec): check in W52 vs eg008 (104 views, 1.2 int./100).
