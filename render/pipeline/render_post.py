@@ -82,7 +82,7 @@ def is_postable(job):
     other_language = re.search(r"\b(?!english)([a-z]+)[- ]speaking\b", title)  # e.g. "Danish-speaking"
     abroad = re.search(r"relocate to|\bbased\)|\b(greece|spain|portugal|cyprus|malta|poland|madrid|lisbon|athens|"
                        r"barcelona|london|dubai|amsterdam|prague|warsaw)\b", title)  # the job itself is not in Germany
-    german_ad = re.search(r"willkommen|fahrer|mitarbeiter|\w+/in\b|\bfür\b|\bund\b", title)  # German-language ad title
+    german_ad = re.search(r"willkommen|fahrer|mitarbeiter|teilzeit|vollzeit|minijob|reinigung|\w+kraft\b|\w+/in\b|\bfür\b|\bund\b", title)  # German-language ad title
     stale = False
     try:  # an ad first posted long ago is likely filled or stale: show only fresh ads
         from datetime import datetime, timedelta, timezone
@@ -90,8 +90,10 @@ def is_postable(job):
         stale = posted < datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(days=60)
     except ValueError:
         pass
+    company = (job.get("company") or "").strip()
+    slug_name = " " not in company and (len(company) >= 12 or re.search(r"[a-z](gmbh|cokg|labs|ag|se)$", company))
     return (bool(title) and not any(x in title for x in NOT_A_JOB) and not other_language and not abroad
-            and not german_ad and not stale
+            and not german_ad and not stale and not slug_name
             and (city in GERMAN_CITIES - {"remote"} or (job.get("remote") is True
                  and (job.get("salary_currency") or "EUR").upper() == "EUR")))
 
@@ -108,6 +110,8 @@ JOB_AREA_WORDS = ("engineer", "product", "sales", "operation", "research", "r&d"
 def safe_category(job):
     for c in (job.get("subcategory"), job.get("category")):
         if c in EMPTY or c in ("Technical", "Non-Technical", "Volunteer"):
+            continue
+        if re.search(r"/in\b|\bund\b|ä|ö|ü|ß", c.lower()):  # German occupation names (e.g. "Techniker/in - ...")
             continue
         if any(w in c.lower() for w in JOB_AREA_WORDS):
             return c

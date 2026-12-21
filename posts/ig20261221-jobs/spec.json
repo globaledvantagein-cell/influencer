@@ -1,0 +1,103 @@
+{
+ "series": "Jobs of the Week",
+ "source": "englishjobsgermany.com",
+ "slides": [
+  {
+   "type": "cover",
+   "kicker": "This week",
+   "headline": "2,460 new English-speaking jobs in",
+   "flap": "GERMANY",
+   "sub": "No German needed. Swipe for a few.",
+   "chips": [
+    "Berlin",
+    "Munich",
+    "Hamburg",
+    "Frankfurt"
+   ]
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Enterprise Account Executive, Digital Native Business - Munich",
+    "company": "Anthropic",
+    "city": "Munich",
+    "salary": "€205k–255k",
+    "workplace": null,
+    "level": "Mid",
+    "category": "Sales",
+    "hasVisa": true,
+    "hasRelocation": false,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Founder Associate, Operations",
+    "company": "Clera",
+    "city": "Munich",
+    "salary": "€55k–75k",
+    "workplace": "Onsite",
+    "level": "Mid",
+    "category": "Engineering",
+    "hasVisa": false,
+    "hasRelocation": true,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Style Advisor m/w/d",
+    "company": "Suitsupply",
+    "city": "Berlin",
+    "salary": "€2,800–3,400/month",
+    "workplace": null,
+    "level": "Mid",
+    "category": "Sales",
+    "hasVisa": false,
+    "hasRelocation": false,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "Senior FP&A Manager",
+    "company": "Zalando SE",
+    "city": "Berlin",
+    "salary": null,
+    "workplace": null,
+    "level": "Senior",
+    "category": null,
+    "hasVisa": false,
+    "hasRelocation": true,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "job",
+   "label": "New this week",
+   "job": {
+    "role": "PCB Layout Engineer",
+    "company": "Siemens AG",
+    "city": "Germany",
+    "salary": "€60k–97k",
+    "workplace": null,
+    "level": "Mid",
+    "category": null,
+    "hasVisa": false,
+    "hasRelocation": false,
+    "isEntry": false
+   }
+  },
+  {
+   "type": "cta",
+   "line": "See every job, every day"
+  }
+ ]
+}
