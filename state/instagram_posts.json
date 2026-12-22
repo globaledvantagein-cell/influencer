@@ -914,6 +914,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-21T16:13:21+00:00"
+  },
+  {
+   "id": "ig20261222-salary-expectations",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18135304039700341",
+   "url": "https://www.instagram.com/p/DhP3Vm9FStj/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-22T10:43:01+00:00"
+  },
+  {
+   "id": "ig20261222-salary-expectations",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122111075019574378",
+   "url": "https://www.facebook.com/1397216923483239_122111075019574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-22T10:43:09+00:00"
   }
  ]
 }
