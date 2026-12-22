@@ -1,0 +1,19 @@
+{
+  "id": "eg020-news-minimum-wage-2027",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Germany's minimum wage", "kicker": "Visa & News", "headline": "Germany's *minimum* wage goes up", "flap": "€14.60", "sub": "From 1 January 2027", "icon": "euro"},
+    {"type": "quote", "on": "Here's the thing", "text": "Student job or *Minijob*? You feel it first", "by": "Where many newcomers start", "icon": "payslip"},
+    {"type": "compare", "on": "Right now, it's", "title": "Per hour, *before* tax", "left": {"label": "Now", "value": "€13.90", "note": "Since Jan 2026"}, "right": {"label": "From 1 Jan 2027", "value": "€14.60", "note": "New minimum wage"}},
+    {"type": "stat", "on": "The Minijob limit", "value": "€633", "label": "Minijob limit per month", "sub": "Up from €603", "icon": "calendar"},
+    {"type": "list", "on": "That's because the", "title": "What it *means*", "items": [
+      {"text": "Minijob limit tied to the minimum wage", "on": "That's because the", "icon": "check"},
+      {"text": "Any number of hours", "on": "And the new", "icon": "check"},
+      {"text": "Part-time and Minijobs included", "on": "Part-time jobs and", "icon": "check"}
+    ]},
+    {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check bundesregierung.de", "icon": "shield"},
+    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "12,055 jobs on the site"},
+    {"type": "quote", "on": "So, will", "text": "Will €14.60 change *your* plans?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "€14.60", "accent": "Minimum wage from 1 Jan 2027", "icon": "euro"}
+}
