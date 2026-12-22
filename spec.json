@@ -1,0 +1,11 @@
+{"series": "Career Tuesday", "source": "uni-kassel.de · careerservice.kit.edu · arbeitsagentur.de",
+ "slides": [
+  {"type": "cover", "kicker": "Career Tuesday", "headline": "\"Your salary expectations?\" How to *answer* in Germany", "sub": "Save this before your next application.", "chips": ["Gehaltsvorstellung", "Gross", "Annual"]},
+  {"type": "checklist", "title": "Say it the German way", "steps": [
+    {"text": "Gross, per year", "sub": "Not net, not per month."},
+    {"text": "One clear number", "sub": "Or a narrow range."},
+    {"text": "Do your research first", "sub": "Check typical pay for the role, e.g. in the Entgeltatlas."},
+    {"text": "Gross is not net", "sub": "Use a gross-net calculator to see what you'd take home."},
+    {"text": "Let them bring it up", "sub": "Don't raise pay yourself in the first interview."}]},
+  {"type": "mythfact", "title": "Myth or fact?", "myth": "Say \"whatever you offer\" to look flexible.", "fact": "Career services advise one clear gross annual figure instead."},
+  {"type": "cta", "line": "Find English-speaking jobs"}]}
