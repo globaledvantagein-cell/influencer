@@ -1,0 +1,175 @@
+{
+ "engine": "kokoro",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9365,
+   "misheard": [
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 8.0
+    },
+    {
+     "said": "minijob",
+     "heard": "mini hop",
+     "at": 18.82
+    },
+    {
+     "said": "three",
+     "heard": "",
+     "at": 21.92
+    },
+    {
+     "said": "minijobs",
+     "heard": "mini jobs",
+     "at": 30.44
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsdermony",
+     "at": 35.98
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.8968,
+   "misheard": [
+    {
+     "said": "sixty an",
+     "heard": "sixteen",
+     "at": 3.9
+    },
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 7.82
+    },
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 17.68
+    },
+    {
+     "said": "hundred",
+     "heard": "",
+     "at": 19.98
+    },
+    {
+     "said": "hundred",
+     "heard": "",
+     "at": 20.66
+    },
+    {
+     "said": "part",
+     "heard": "our",
+     "at": 27.22
+    },
+    {
+     "said": "minijobs included",
+     "heard": "mini jobs include it",
+     "at": 28.8
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 34.36
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9286,
+   "misheard": [
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 8.08
+    },
+    {
+     "said": "minijob",
+     "heard": "mini job",
+     "at": 17.8
+    },
+    {
+     "said": "hundred",
+     "heard": "",
+     "at": 20.48
+    },
+    {
+     "said": "hundred",
+     "heard": "",
+     "at": 21.4
+    },
+    {
+     "said": "minijobs",
+     "heard": "mini jobs",
+     "at": 29.5
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 35.42
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9444,
+   "misheard": [
+    {
+     "said": "minijob",
+     "heard": "minajob",
+     "at": 8.92
+    },
+    {
+     "said": "minijob",
+     "heard": "minajob",
+     "at": 19.22
+    },
+    {
+     "said": "minijobs",
+     "heard": "minajobs",
+     "at": 32.16
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.12
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "minijob",
+   "heard": "minajob",
+   "at": 8.92
+  },
+  {
+   "said": "minijob",
+   "heard": "minajob",
+   "at": 19.22
+  },
+  {
+   "said": "minijobs",
+   "heard": "minajobs",
+   "at": 32.16
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 38.12
+  }
+ ],
+ "seconds": 43.58
+}

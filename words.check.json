@@ -1,0 +1,25 @@
+{
+ "ratio": 0.9444,
+ "misheard": [
+  {
+   "said": "minijob",
+   "heard": "minajob",
+   "at": 8.92
+  },
+  {
+   "said": "minijob",
+   "heard": "minajob",
+   "at": 19.22
+  },
+  {
+   "said": "minijobs",
+   "heard": "minajobs",
+   "at": 32.16
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 38.12
+  }
+ ]
+}
