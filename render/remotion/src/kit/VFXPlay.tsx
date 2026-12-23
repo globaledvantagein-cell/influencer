@@ -4,7 +4,7 @@ import { TONES } from "./objectShape";
 import { CENTRE, prismAt, SIDE, SWEEP } from "./prismMotion";
 import { ballAt, type Cell, CLAMPS, cells, cracks, FRAMES as GLASS_FRAMES, HIT, PANE, paneSeen, type Piece, piecesAt, RIM, splintersAt, T_FALL, T_HIT } from "./shatterMotion";
 import { COLORS } from "./theme";
-import { cordAt, FRAMES as SILK_FRAMES, PULL, type SilkHalf, silkHalves, silkOf, TILT } from "./silkMotion";
+import { cordAt, COVERED, FRAMES as SILK_FRAMES, PULL, type SilkHalf, silkHalves, silkOf, TILT } from "./silkMotion";
 import { settle } from "./objectStyle";
 import { floatAt, type Fleck, foamAt, FOOT, FRAMES as WAVE_FRAMES, sandAt, waterAt } from "./waveMotion";
 import { INK, mix, type ObjectFx, OnObject, pick, ramp, range, useFx } from "./vfxTools";
@@ -37,7 +37,7 @@ export const SilkReveal: React.FC<PlayFx> = ({ size, name, children, ...fx }) =>
   if (now >= SILK_FRAMES) return children;
   const { at, knot } = silkOf(name);
   const p = at[Math.floor(now)];
-  const { back, front } = silkHalves(p);
+  const { back, front } = silkHalves(p, now < COVERED);
   const [kx, ky, kz] = cordAt(now, knot);
   const end = [kx, ky + TILT * kz];
   // slack at first, straight once it pulls; it runs up to the right, out of the picture
@@ -49,7 +49,7 @@ export const SilkReveal: React.FC<PlayFx> = ({ size, name, children, ...fx }) =>
   for (let i = 0; i < p.length; i += 3) if (p[i + 1] > 170) { left = Math.min(left, p[i]); right = Math.max(right, p[i]); }
   const cloth = ({ layers, edge, hem, fringe }: SilkHalf) => (
     <g fill="none">
-      {!isLite && [[1.8, GOLD[0]], [0.9, GOLD[1]]].map(([w, c]) => <path key={w} d={fringe} stroke={String(c)} strokeWidth={w} />)}
+      {!isLite && <path d={fringe} stroke="#BD8213" strokeWidth="1.6" strokeLinecap="butt" />}
       {layers.map(({ tones, woven }, i) => (
         <g key={i}>
           {/* without smoothing neighbours meet without a seam; the rim gets its smooth line afterwards */}
@@ -401,21 +401,23 @@ const Foam: React.FC<{ flecks: Fleck[]; dx?: number; dy?: number; rim: string; s
   );
 };
 const BEACH = range(97).map((i): Corner => { const x = -720 + i * 17; return [x, sandAt(x)]; });
-const SPLASH = 30; // the jet hits the shallow water in front of the object
-/** Drops of the splash fly in arcs; later the object drips. */
+const SPLASH = 33; // the jet hits the shallow water in front of the object
+/** Drops of the splash fly in arcs, from where the second jet jumps up; later the object drips. Big and small ones. */
 const drops = (t: number) => {
-  let d = "";
-  for (let i = 0; i < 44; i++) {
-    const age = t - SPLASH - 16 * pick(i, "when");
-    if (age < 0) continue;
-    const x = mix(2, 150, pick(i, "from")) + (1.2 + 3.6 * pick(i, "far")) * age;
-    const y = 172 - (3.4 + 6.2 * pick(i, "high")) * age + (0.45 * age * age) / 2;
-    if (y < 184) d += `M${x.toFixed(1)} ${y.toFixed(1)}l${(1.2 + 3.6 * pick(i, "far")).toFixed(1)} ${(0.45 * age - 3.4 - 6.2 * pick(i, "high")).toFixed(1)}`;
+  const d = ["", ""];
+  for (let i = 0; i < 52; i++) {
+    const wait = 20 * pick(i, "when");
+    const age = t - SPLASH - wait;
+    const vx = 0.6 + 4.2 * pick(i, "far") ** 1.4;
+    const vy = 3 + 6.4 * pick(i, "high") ** 1.3;
+    const x = 34 + 5.6 * wait + 22 * (pick(i, "from") - 0.5) + vx * age;
+    const y = 170 - vy * age + (0.45 * age * age) / 2;
+    if (age > 0 && y < 184) d[i % 3 ? 1 : 0] += `M${x.toFixed(1)} ${y.toFixed(1)}l${(vx * 0.6).toFixed(1)} ${((0.45 * age - vy) * 0.6).toFixed(1)}`;
   }
   for (let i = 0; i < 16; i++) {
     const age = t - 76 - 74 * pick(i, "drip") ** 1.4;
     const y = 158 + 12 * pick(i, "edge") + (0.45 * Math.max(0, age - 6) ** 2) / 2;
-    if (age > 0 && y < 186) d += `M${mix(40, 160, pick(i, "side")).toFixed(1)} ${y.toFixed(1)}v${(1 + Math.max(0, age - 6) * 0.5).toFixed(1)}`;
+    if (age > 0 && y < 186) d[1] += `M${mix(40, 160, pick(i, "side")).toFixed(1)} ${y.toFixed(1)}v${(1 + Math.max(0, age - 6) * 0.5).toFixed(1)}`;
   }
   return d;
 };
@@ -465,7 +467,7 @@ export const WaveBreak: React.FC<PlayFx> = ({ size, children, ...fx }) => {
           <path d={water} fill="none" stroke={INK} strokeWidth="3.2" />
           <Foam flecks={flecks} rim={INK} share={isLite ? 0.5 : 1} />
         </g>
-        {[[INK, 5.2], [SEA.light, 2.8]].map(([c, w]) => <path key={c} d={spray} stroke={String(c)} strokeWidth={w} fill="none" />)}
+        {spray.flatMap((d, i) => [[INK, 6.4 - i * 2.2], [SEA.light, 3.8 - i * 1.8]].map(([c, w]) => <path key={`${c}${i}`} d={d} stroke={String(c)} strokeWidth={w} fill="none" />))}
         <path d={`${ground}V440H-720Z`} fill={`url(#${id}s)`} />
         <path d={ground} transform="translate(0 4.5)" stroke={SAND.wet} strokeWidth="7" opacity="0.5" fill="none" />
         <path d={ground} stroke={INK} strokeWidth="3.2" fill="none" />

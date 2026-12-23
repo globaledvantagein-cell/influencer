@@ -187,8 +187,9 @@ export const silkOf = (name: string) => (runs[name] ??= compute(name));
 
 /* ------------------------------------------------------------------ from points to a drawing */
 const FINE = 2; // every patch is drawn as FINE × FINE smaller ones on a smooth surface through the points
-const LAYERS = 18; // from the farthest folds to the nearest
-const BEHIND = 12; // from this depth on the cloth is hidden by the object
+const LAYERS = 10; // from the farthest folds to the nearest
+const BEHIND = 12; // from this depth on the object hides the cloth
+export const COVERED = 52; // up to this frame nothing of the object may show, so all of the cloth is in front of it
 const WIDE = 512; // spots side by side
 const SPOT = 4.5; // how finely it is looked up which fold hides which line
 export const TILT = 0.2; // the eye is a little above: what is nearer lies lower in the picture
@@ -233,8 +234,9 @@ export type SilkHalf = { layers: SilkLayer[]; edge: string; hem: string; fringe:
  * tone only what is brighter: satin shines where it faces the light. `woven` = the gold pattern, dull and shining
  * threads apart. `edge` = where the surface turns away from the eye, and the rim, as far as no nearer fold hides them.
  */
-export const silkHalves = (p: ArrayLike<number>): { back: SilkHalf; front: SilkHalf } => {
+export const silkHalves = (p: ArrayLike<number>, isCovered: boolean): { back: SilkHalf; front: SilkHalf } => {
   const { out: v, w, h } = refine(p);
+  const behind = isCovered ? 1e4 : BEHIND;
   const n = w * h;
   const normal = new Float64Array(n * 3);
   const X = new Float64Array(n), Y = new Float64Array(n), far = new Float64Array(n);
@@ -275,16 +277,22 @@ export const silkHalves = (p: ArrayLike<number>): { back: SilkHalf; front: SilkH
   const isHidden = (i: number) => nearestAt[spot(X[i], Y[i])] > far[i] + 14;
   const halves: SilkHalf[] = [0, 1].map(() => ({ layers: Array.from({ length: LAYERS }, () => ({ tones: ["", ...LIGHTS.map(() => "")], woven: ["", ""] })), edge: "", hem: "", fringe: "" }));
   const layers = halves.flatMap((q) => q.layers);
-  const halfOf = (i: number) => halves[v[i * 3 + 2] < -BEHIND ? 0 : 1];
+  const halfOf = (i: number) => halves[v[i * 3 + 2] < -behind ? 0 : 1];
   const layerOf = (i: number) => {
     const k = Math.min(LAYERS - 1, Math.floor((((far[i] + far[i + 1] + far[i + w] + far[i + w + 1]) / 4 - farthest) / (nearest - farthest + 1e-6)) * LAYERS));
-    return v[i * 3 + 2] + v[(i + w + 1) * 3 + 2] < -2 * BEHIND ? k : k + LAYERS;
+    return v[i * 3 + 2] + v[(i + w + 1) * 3 + 2] < -2 * behind ? k : k + LAYERS;
   };
   // tones are written in tenths of a unit, step by step: a third of the text, which the browser has to read every frame
   const [gx, gy] = [Int32Array.from(X, (q) => Math.round(q * 10)), Int32Array.from(Y, (q) => Math.round(q * 10))];
   const ring10 = (spots: number[]) => {
-    let d = `M${spots[0]} ${spots[1]}l`;
-    for (let q = 2; q < spots.length; q += 2) d += `${q > 2 ? " " : ""}${spots[q] - spots[q - 2]} ${spots[q + 1] - spots[q - 1]}`;
+    const n = spots.length;
+    let area = 0;
+    for (let q = 0; q < n; q += 2) area += spots[q] * spots[(q + 3) % n] - spots[(q + 2) % n] * spots[q + 1];
+    // all pieces run round the same way: a front and a back lying on each other would cut a hole into the path
+    const by = area < 0 ? -2 : 2;
+    let i = by > 0 ? 0 : n - 2;
+    let d = `M${spots[i]} ${spots[i + 1]}l`;
+    for (let q = 2; q < n; q += 2, i += by) d += `${q > 2 ? " " : ""}${spots[i + by] - spots[i]} ${spots[i + by + 1] - spots[i + 1]}`;
     return `${d}z`;
   };
   const point = (i: number) => `${X[i].toFixed(1)} ${Y[i].toFixed(1)}`;
@@ -306,7 +314,7 @@ export const silkHalves = (p: ArrayLike<number>): { back: SilkHalf; front: SilkH
       };
       for (let x = 0; x < w - 1; x++) {
         const i = y * w + x;
-        if (from >= 0 && own[x] !== own[from]) close(x);
+        if (from >= 0 && (own[x] !== own[from] || faces[i] >= 0 !== faces[y * w + from] >= 0)) close(x);
         const bright = (shine[i] >= s ? 1 : 0) + (shine[i + 1] >= s ? 1 : 0) + (shine[i + w + 1] >= s ? 1 : 0) + (shine[i + w] >= s ? 1 : 0);
         if (bright === 4) { if (from < 0) from = x; continue; }
         close(x);
