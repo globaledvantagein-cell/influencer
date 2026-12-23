@@ -2,6 +2,7 @@ import React from "react";
 import { interpolate } from "remotion";
 import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
+import { ElevatorObject } from "./ObjectElevator";
 import { FlagObject } from "./ObjectFlag";
 import { CandleObject } from "./ObjectCandle";
 import { CoinObject } from "./ObjectCoin";
@@ -1128,6 +1129,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   thunderstorm: StormObject,
   daynight: DayTownObject,
   scale: ScaleObject,
+  elevator: ElevatorObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
