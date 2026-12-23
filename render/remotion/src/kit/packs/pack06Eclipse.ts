@@ -59,7 +59,7 @@ export const crescentPath = (t: number, r: number, isImage = false) => {
 
 /** Height of the moon's edge: mountains and valleys, made larger so that beads of light show. */
 const RIM = 132;
-const rim = Array.from({ length: RIM }, (_, i) => MOON - 0.5 + (pick(i, "ecr") - 0.5) * 1.5 + 0.35 * Math.sin(i * 0.9));
+const rim = Array.from({ length: RIM }, (_, i) => MOON - 0.5 + (pick(i, "ecr") - 0.5) * 1.1 + 0.15 * Math.sin(i * 0.4));
 export const MOON_SHAPE = rim.map((r, i) => { const a = (i / RIM) * Math.PI * 2; return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`; }).join("L");
 /** Baily's beads: the valleys at the moon's edge through which the sun still shines, and the brightest of them. */
 export const beadsAt = (t: number) => {
