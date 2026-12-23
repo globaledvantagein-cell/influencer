@@ -4,6 +4,7 @@ import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
 import { CoinObject } from "./ObjectCoin";
+import { DropObject } from "./ObjectDrop";
 import { GlassObject } from "./ObjectGlass";
 import { HourglassObject } from "./ObjectHourglass";
 import { WatchObject } from "./ObjectWatch";
@@ -1089,6 +1090,7 @@ const RocketObject: Draw = ({ t }) => {
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
   coin: CoinObject,
+  drop: DropObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
