@@ -18,6 +18,7 @@ import { MarblesObject } from "./ObjectMarbles";
 import { LockObject } from "./ObjectLock";
 import { PaperPlaneObject } from "./ObjectPaperPlane";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
+import { StormObject } from "./ObjectStorm";
 import { SunflowerObject } from "./ObjectSunflower";
 import { TypewriterObject } from "./ObjectTypewriter";
 import { WaterLockObject } from "./ObjectWaterLock";
@@ -1122,6 +1123,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   soapbubble: BubbleObject,
   candle: CandleObject,
   marblerun: MarblesObject,
+  thunderstorm: StormObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
