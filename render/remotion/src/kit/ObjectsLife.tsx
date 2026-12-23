@@ -15,6 +15,7 @@ import { LockObject } from "./ObjectLock";
 import { PaperPlaneObject } from "./ObjectPaperPlane";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
 import { SunflowerObject } from "./ObjectSunflower";
+import { TypewriterObject } from "./ObjectTypewriter";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
 
@@ -1096,7 +1097,7 @@ const RocketObject: Draw = ({ t }) => {
 };
 
 /** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230 };
+export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230, ferriswheel: 215, typewriter: 285 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
@@ -1110,6 +1111,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   lock: LockObject,
   paperplane: PaperPlaneObject,
   ferriswheel: FerrisObject,
+  typewriter: TypewriterObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
