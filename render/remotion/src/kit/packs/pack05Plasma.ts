@@ -48,11 +48,11 @@ const ball = simulate(300, [FAR, 0], (s, time, dt) => {
   const lean = s[0] + BALL_AT.x - pivotAt(time);
   s[1] += (-(3.6 / BALL.long) * lean - 0.012 * s[1]) * dt;
   s[0] += s[1] * dt;
-  if (s[0] < 0) { s[0] = 0; s[1] *= -0.34; }
+  if (s[0] < 0) { s[0] = 0; s[1] *= -0.2; }
 });
 export const ballAt = (t: number) => ({ x: BALL_AT.x + stateAt(ball, 0, t), y: BALL_AT.y - 300 * (1 - EASE.out(ramp(t, 34, 66)) + EASE.in(ramp(t, 226, 256))), pivotX: pivotAt(Math.min(t, 300)) });
 /** 0-1: how much of the current goes to the ball. It jumps the last few millimetres of air as well. */
-export const pullAt = (t: number) => 1 - ramp(stateAt(ball, 0, t), 1, 15);
+export const pullAt = (t: number) => range(8).reduce((sum, i) => sum + 1 - ramp(stateAt(ball, 0, t - i), 1, 15), 0) / 8; // it takes a moment to build up
 
 type Point = readonly [number, number];
 export type Filament = { trunk: Point[]; twigs: Point[][]; foot: Point; seen: number; depth: number; isPulled: boolean };

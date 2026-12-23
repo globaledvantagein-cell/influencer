@@ -90,8 +90,8 @@ export const landings = (most: number) => { const v = Math.sqrt(2 * G * most); r
 
 const COILS = 8;
 /** The mainspring as points round 0 0: coil after coil leaves the wall (`wall`) for the arbor. */
-export const mainspringOf = (wound: number, wall: number, turn: number) => range(COILS * 30 + 1).map((i) => {
-  const q = i / 30;
+export const mainspringOf = (wound: number, wall: number, turn: number) => range(COILS * 44 + 1).map((i) => {
+  const q = i / 44;
   const isIn = EASE.inOut(ramp(wound * (COILS + 1.6) - q, 0, 1.6));
   const r = mix(wall - (COILS - q) * 3.1, 44 + q * 3.4, isIn);
   const angle = q * Math.PI * 2 + turn;

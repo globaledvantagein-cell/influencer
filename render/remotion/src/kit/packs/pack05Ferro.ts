@@ -86,7 +86,7 @@ export const heightsAt = (t: number) => { const f = Math.max(0, Math.round(t)); 
  * Small steel parts that lie outside are pulled in. The pull grows with 1/r², so a part starts slowly and arrives fast: the
  * exact way of such a fall is r = r0 (1 - s)^(2/3), s = share of the time. It hits the cone, tips over and trembles to rest.
  */
-export const PARTS = ([["nut", -1, 0.8, 0], ["clip", 1, 0.66, 13], ["key", -1, 0.47, 30], ["screw", 1, 0.36, 44], ["washer", -1, 0.2, 60], ["nut", 1, 0.86, 74]] as const).map(([kind, side, up, late], i) => ({ kind, side, up, from: FIELD_ON + 14 + late, i }));
+export const PARTS = ([["nut", -1, 0.8, 0], ["clip", 1, 0.64, 13], ["key", -1, 0.5, 30], ["screw", 1, 0.24, 44], ["washer", -1, 0.24, 60], ["nut", 1, 0.43, 74]] as const).map(([kind, side, up, late], i) => ({ kind, side, up, from: FIELD_ON + 14 + late, i }));
 const FALL = 34;
 export const partAt = ({ side, up, from, i }: (typeof PARTS)[number], t: number) => {
   const s = ramp(t, from, from + FALL);

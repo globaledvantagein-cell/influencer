@@ -43,7 +43,7 @@ const SPARE = 30; // ground goes on past the edges, for the slow push of the cam
 const standsOf = ({ isShort, words, foot, left, right }: Board, wide: number, tall: number, below: number) => {
   if (isShort) return { x: [100], ground: foot - below, k: Math.min(1.150, (foot - below - words.bottom - 4) / tall, (right - left - 8) / wide) };
   const beside = -24 - left; // free width up to the foot of the object
-  return { x: [left + beside / 2, right - beside / 2], ground: words.top - 7, k: Math.min(1.100, (beside - 24) / wide, (words.top + 30) / tall) };
+  return { x: [left + beside / 2, right - beside / 2], ground: words.top - 7, k: Math.min(1.100, (beside - 34) / wide, (words.top + 30) / tall) };
 };
 
 /* ------------------------------------------------------------------ PlasmaDome */
@@ -551,7 +551,7 @@ const FerroTower: React.FC<{ id: string; t: number; lamps: number; isLite: boole
         return at && (
           <g key={part.i} transform={`translate(${n1(at.x)} ${n1(at.y)})`} stroke={INK} strokeWidth="1.900" opacity={at.seen}>
             {at.hit > 0.1 && <path d={range(5).map((q) => { const a = q * 0.6 - 1.200 + (part.side < 0 ? Math.PI : 0); return `M${n1(Math.cos(a) * 12)} ${n1(Math.sin(a) * 12)}L${n1(Math.cos(a) * (13 + 8 * at.hit))} ${n1(Math.sin(a) * (13 + 8 * at.hit))}`; }).join("")} stroke={COLORS.red} strokeWidth="2.400" />}
-            <g transform={`rotate(${n1(at.turn)}) scale(1.250)`}>{PART_SHAPES[part.kind]}</g>
+            <g transform={`rotate(${n1(at.turn)}) scale(1.100)`}>{PART_SHAPES[part.kind]}</g>
           </g>
         );
       })}
@@ -566,9 +566,9 @@ const FerroBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort } = board;
-  const stands = standsOf(board, 326, 214, 8);
+  const stands = standsOf(board, 326, 228, 4);
   const k = stands.k;
-  const ground = stands.ground - 80 * k;
+  const ground = stands.ground - 94 * k;
   const come = EASE.out(ramp(t, 0, 20));
   const crown = rowsOf(crownSpikes, heightsAt(t).crown, CROWN, 12, (s) => s.d >= 0).slice(0, 7);
   return (
@@ -579,7 +579,7 @@ const FerroBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <linearGradient id={`${id}iron`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#47546F" /><stop offset="0.34" stopColor="#DDE5F4" /><stop offset="0.6" stopColor="#8794B2" /><stop offset="1" stopColor="#36415C" /></linearGradient>
       </defs>
       <g transform={board.place}>
-        {stands.x.map((x, i) => <g key={x} transform={`translate(${n1(x + (isShort ? 0 : (i ? 1 : -1) * (1 - come) * 320))} ${n1(ground + (isShort ? (1 - come) * 210 : 0))}) scale(${k.toFixed(3)})`}><FerroTower id={id} t={t} lamps={come} isLite={isLite} rows={isShort ? 15 : 10} /></g>)}
+        {stands.x.map((x, i) => <g key={x} transform={`translate(${n1(x + (isShort ? 0 : (i ? 1 : -1) * (1 - come) * 320))} ${n1(ground + (isShort ? (1 - come) * 210 : 0))}) scale(${k.toFixed(3)})`}><FerroTower id={id} t={t} lamps={come} isLite={isLite} rows={isShort ? 15 : 8} /></g>)}
         <g transform="translate(100 193)" opacity={ramp(t, 0, 10)}>
           <OilPool id={id} half={CROWN.half} tilt={CROWN.tilt} t={t + 40} calm={1 - fieldAt(t)} />
           {crown.map((horns, i) => <Horns key={i} horns={horns} id={id} />)}
@@ -672,7 +672,7 @@ const HoloBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort, room } = board;
-  const stands = standsOf(board, 306, 220, 6);
+  const stands = standsOf(board, isShort ? 306 : 340, 220, 6);
   const k = stands.k;
   const come = EASE.out(ramp(t, 0, 20));
   const ground = stands.ground - 92 * k + (isShort ? (1 - come) * 230 : 0);
@@ -882,16 +882,16 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const hits = clickAt(a);
   const mainspring = open(mainspringOf(wound, BARREL.r - 14, (barrel * Math.PI) / 180));
   // the floor the toys run on
-  const floor = foot - (isShort ? 76 : 40);
-  const k = Math.min(1.250, (floor - words.bottom + 12) / 68);
+  const floor = foot - (isShort ? 76 : 33);
+  const k = Math.min(1.250, (floor - words.bottom + 3) / 74);
   const drop = (1 - come) * (isShort ? 190 : 110);
   const side = n % 2 ? -1 : 1; // every second round they run back
   const face = n && a < 18 ? -Math.cos((a / 18) * Math.PI) : 1;
   const span = right - left;
+  const placeOf = ({ from, to }: { from: number; to: number }, way: number) => left + span * (side > 0 ? mix(from, to, way) : mix(to, from, way));
   const toys = [{ late: 0, from: 0.13, to: 0.56, down: 8, kind: "chick" }, { late: 3, from: 0.42, to: 0.82, down: 12, kind: "frog" }, { late: 6, from: 0.17, to: 0.74, down: 50, kind: "mouse" }].map((toy) => {
     const way = toy.kind === "frog" ? frogAt(a).way : wayAt(a, toy.late);
-    const along = mix(toy.from, toy.to, way);
-    return { ...toy, x: side > 0 ? left + along * span : right - along * span, y: floor + toy.down * (isShort ? 1 : 0.45), run: (toy.to - toy.from) * span * way, way };
+    return { ...toy, x: placeOf(toy, way), y: floor + toy.down * (isShort ? 1 : 0.32), run: (toy.to - toy.from) * span * way, way };
   });
   const shiver = (a < RELEASE ? hits * 1.200 + 0.6 * ramp(a, RELEASE - 12, RELEASE) * Math.sin(a * 2.600) : 0);
   const puffs = HOPS.filter(({ up, air }) => a > up + air && a < up + air + 13);
@@ -945,7 +945,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <rect x={left - SPARE} y={foot - 15} width={span + SPARE * 2} height="60" fill="#F3C876" stroke={INK} strokeWidth="2.600" /><path d={`M${n1(left - SPARE)} ${n1(foot - 12.500)}H${n1(right + SPARE)}`} stroke="#FFE7B5" strokeWidth="2" />
           <path d={range(Math.ceil(span / 6) + 4).map((i) => `M${n1(left + i * 6)} ${n1(foot - 14)}v${i % 5 ? 4 : 8}`).join("")} stroke={INK} strokeWidth="1.300" />
           {range(Math.ceil(span / 30)).map((i) => <text key={i} x={n1(left + 30 * i + 32.500)} y={n1(foot - 1.500)} fontFamily={FONT.display} fontWeight="600" fontSize="9" fill={INK}>{i + 1}</text>)}
-          {puffs.map(({ up, air, end }) => { const age = a - up - air; const toy = toys[1]; const along = mix(toy.from, toy.to, end); const x = side > 0 ? left + along * span : right - along * span; return <path key={up} d={range(6).map((i) => ellipse(x + (i - 2.500) * (5 + age * 1.300) * k * 0.6, toy.y - age * 0.4 - (i % 2) * 2, (2.200 + age * 0.2) * (1 - age / 14) * k)).join("")} fill="#DDF7F1" opacity="0.8" />; })}
+          {puffs.map(({ up, air, end }) => { const age = a - up - air; const toy = toys[1]; const x = placeOf(toy, end); return <path key={up} d={range(6).map((i) => ellipse(x + (i - 2.500) * (5 + age * 1.300) * k * 0.6, toy.y - age * 0.4 - (i % 2) * 2, (2.200 + age * 0.2) * (1 - age / 14) * k)).join("")} fill="#DDF7F1" opacity="0.8" />; })}
           {toys.map(({ kind, x, y, run, late, way }) => {
             const high = kind === "frog" ? frogAt(a).high : 0;
             const turned = angle * 1.500 + late * 30;
