@@ -25,7 +25,7 @@ export const worldAt = (t: number) => {
 export type Mode = "play" | "pause" | "back";
 export const modeAt = (t: number): Mode => (t < STOP.first - 8 ? "play" : t < STOP.back ? "pause" : t < STOP.again ? "back" : t < STOP.last - 8 ? "play" : "pause");
 /** Where we stand on our walk round the cloud (radians). */
-export const viewAt = (t: number) => 2.5 * EASE.camera(ramp(t, STOP.first - 6, STOP.back + 4)) + 0.011 * Math.max(0, t - STOP.last) * ramp(t, STOP.last, STOP.last + 40);
+export const viewAt = (t: number) => 1.45 * EASE.camera(ramp(t, STOP.first - 6, STOP.back + 4)) + 0.009 * Math.max(0, t - STOP.last) * ramp(t, STOP.last, STOP.last + 40);
 
 /** The fuse: share that is burnt. */
 export const fuseAt = (world: number) => ramp(world, 8, FIRE - 1);
@@ -56,7 +56,7 @@ const PIECES = range(COUNT).map((i) => {
   return {
     x: Math.cos(round) * flat * r, y: -up * r, z: Math.sin(round) * flat * r,
     late: pick(i, "cnl") * 6, side: (pick(i, "cns") - 0.5) * 2, size: mix(15, 33, pick(i, "cnz") ** 1.4), tone: i % TONES.length, kind: KINDS[(i * 5) % KINDS.length],
-    spin: (pick(i, "cna") - 0.5) * 0.9, tumble: 0.25 + pick(i, "cnb") * 0.5, a0: pick(i, "cnc") * 6.28, b0: pick(i, "cnd") * 6.28,
+    spin: (pick(i, "cna") - 0.5) * 0.7, tumble: 0.25 + pick(i, "cnb") * 0.5, a0: pick(i, "cnc") * 6.28, b0: pick(i, "cnd") * 6.28,
   };
 });
 export type Scrap = { d: string; tone: number; shade: 0 | 1 | 2; isNear: boolean; isInJet: boolean; isCurl: boolean };
@@ -77,11 +77,11 @@ export const scrapsAt = (world: number, view: number, field: Field, share = 1): 
     const y = mix(field.mouth, endY, far);
     const open = Math.max(0, Math.min(1, (field.opens - y) / Math.max(1, field.opens - endY))) ** 1.4;
     const climb = Math.min(1, (field.mouth - y) / 190);
-    const x = mix(mix(field.from, field.col, climb) + p.side * mix(14, 26, climb), field.x + goal[0] * depth, open);
-    const k = p.size * mix(0.55, depth, open);
+    const x = mix(mix(field.from, field.col, climb) + p.side * mix(14, 15, climb), field.x + goal[0] * depth, open);
+    const k = p.size * mix(0.5, depth, open);
     // its own frame: two axes in the paper
     const spin = p.a0 + p.spin * age + view * 0.2;
-    const roll = p.b0 + p.tumble * age;
+    const roll = p.b0 + p.tumble * age * 0.75;
     const a: Vec = turnY([Math.cos(spin), Math.sin(spin) * 0.8, Math.sin(spin) * 0.6], view * open);
     const b0: Vec = [-Math.sin(spin) * Math.cos(roll), Math.cos(spin) * Math.cos(roll), Math.sin(roll)];
     const b = turnY(b0, view * open);
@@ -104,7 +104,7 @@ export const scrapsAt = (world: number, view: number, field: Field, share = 1): 
 };
 
 /** Smoke of the shot: balls of smoke that shoot out, stop in the air and swell. Radius 1 = the mouth of the barrel. */
-const SMOKE = range(20).map((i) => ({ long: mix(0.4, 4.6, pick(i, "csl")), side: (pick(i, "css") - 0.5) * 2, r: mix(0.4, 0.85, pick(i, "csr")), late: pick(i, "cst") * 2.5 }));
+const SMOKE = range(20).map((i) => ({ long: mix(0.3, 2.2, pick(i, "csl")), side: (pick(i, "css") - 0.5) * 2, r: mix(0.35, 0.72, pick(i, "csr")), late: pick(i, "cst") * 2.5 }));
 export const smokeAt = (world: number) => SMOKE.map((s) => {
   const age = world - FIRE - s.late;
   if (age <= 0) return null;

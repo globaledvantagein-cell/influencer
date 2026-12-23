@@ -234,15 +234,15 @@ const courseOf = (page: Page) => {
   const { isShort, W, H, near } = page;
   const desk = isShort ? { back: H - 330, front: H - 62 } : { back: Math.max(near + 34, H - 186), front: H - 34 };
   const foot = isShort ? H - 112 : H - 48; // where the tub stands
-  const lean = isShort ? 0.21 : 0.36;
-  const m = Math.min(1.9, isShort ? (foot - 24 - near - 34) / (300 * Math.cos(lean)) : 1.46); // pixels per mm
-  const mouth = { x: Math.max(66, page.wordsLeft * (isShort ? 0.86 : 0.55)), y: foot - 24 - 292 * m * Math.cos(lean) };
+  const lean = isShort ? 0.21 : 0.27;
+  const m = Math.min(1.9, isShort ? (foot - 24 - near - 34) / (300 * Math.cos(lean)) : 1.32); // pixels per mm
+  const mouth = { x: Math.max(66, page.wordsLeft * (isShort ? 0.86 : 0.42)), y: foot - 24 - 292 * m * Math.cos(lean) };
   const wallX = 15 * m;
-  const wall = { x: wallX, y: Math.max(page.ceiling + 190, mouth.y - (mouth.x - wallX) / Math.tan(lean)) };
+  const wall = { x: wallX, y: Math.max(page.ceiling + 190, Math.min(page.wordsTop - 24, mouth.y - (mouth.x - wallX) / Math.tan(lean))) }; // above the words, or it would fly through them
   const tubX = mouth.x + Math.sin(lean) * 292 * m;
   const bellX = Math.min(W - 74, Math.max(page.wordsRight + 34, W - 170));
   const bellY = desk.back + (desk.front - desk.back) * 0.42;
-  const course: Course = { mouth, lean, wall, top: page.ceiling + 44, bell: { x: bellX, y: bellY - 108 - 24 * m }, floor: desk.front - 24 - 13 * m, rest: tubX + (isShort ? 300 : 420), hop: isShort ? 1 : 0.3 };
+  const course: Course = { mouth, lean, wall, top: page.ceiling + 44, bell: { x: bellX, y: bellY - 108 - 24 * m }, floor: desk.front - 24 - 13 * m, rest: tubX + (isShort ? 300 : 540), hop: isShort ? 1 : 0.3 };
   return { desk, foot, m, lean, tubX, bellY, course, k: isShort ? 1 : 0.92 };
 };
 /** A bottle in a tub of ice is opened: the wire, the cork that creeps, the pop; the cork goes round the page and rings a bell. */
@@ -255,7 +255,7 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const flight = flightOf(course);
   const cork = flight.at(t);
   const isOut = t > BEAT.pop;
-  const up = (1 - EASE.out(ramp(t, -4, 18))) * (H - page.near);
+  const up = (1 - EASE.out(ramp(t, -5, 28))) * (H - page.near);
   const kick = ring(t, BEAT.pop, 0.55, 12);
   const tremble = t > BEAT.creep && !isOut ? Math.sin(t * 2.3) * 0.22 * ramp(t, BEAT.creep, BEAT.pop) : 0;
   const degrees = (-lean * 180) / Math.PI + tremble + kick * 1.1;
@@ -266,7 +266,8 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const level = 60 + 22 * ramp(t, BEAT.pop, BEAT.drain); // some of it is lost as foam
   const bubbles = trainsAt(t, bottleHalf, level);
   const drops = dropsAt(t, Math.min(520, course.mouth.y - page.object.y));
-  const capTo = { x: page.isShort ? W * 0.5 : W * 0.46, y: desk.front - 46 * k };
+  const capTo = page.isShort ? { x: W * 0.5, y: desk.front - 46 } : { x: tubX + 96, y: desk.front - 16 }; // on 16:9 straight down, or it would cross the words
+  const wireTo = capTo.x + (page.isShort ? 118 : 84);
   const capFrom = { x: course.mouth.x - Math.sin(lean) * 26 * m, y: course.mouth.y - 26 * m };
   const cap = capAt(t, capFrom, capTo);
   const cageGo = ramp(t, BEAT.off, BEAT.off + 24);
@@ -299,7 +300,7 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           {puddle > 0 && <g transform={`translate(${n1(tubX + 40 * k)} ${n1(foot + 14)}) scale(${n1(puddle * 100)} ${n1(puddle * 100)}) scale(.01)`}><path d="M-190 4C-196 -16 -120 -26 -40 -24C60 -32 180 -26 196 -4C214 10 180 24 130 22C100 34 50 26 0 30C-60 38 -90 24 -130 26C-170 24 -186 16 -190 4Z" fill="#5E8FE0" opacity="0.5" /><path d="M-150 14Q-60 28 40 20" stroke="#FFFFFF" strokeWidth="5" fill="none" opacity="0.8" /></g>}
           {/* flowers, card and bell */}
           <g transform={`translate(${n1(page.isShort ? W * 0.7 : W - 78)} ${n1(desk.back + (page.isShort ? 60 : 44))}) scale(${page.isShort ? Math.min(1, (desk.back + 60 - page.near - 6) / 388).toFixed(3) : 0.8})`}>{shadow(34, 2, 84, 15)}<Bunch id={id} t={t} push={air} /></g>
-          <g transform={`translate(${n1(page.isShort ? W * 0.475 : W * 0.36)} ${n1(desk.back + (page.isShort ? 104 : 96))}) rotate(-3) scale(${page.isShort ? 1.12 : 0.84})`}>{shadow(16, 4, 104, 14)}<SignedCard /></g>
+          <g transform={`translate(${n1(page.isShort ? W * 0.475 : W * 0.29)} ${n1(desk.back + (page.isShort ? 104 : 96))}) rotate(-3) scale(${page.isShort ? 1.12 : 0.84})`}>{shadow(16, 4, 104, 14)}<SignedCard /></g>
           <g transform={`translate(${n1(course.bell.x)} ${n1(bellY)})`}>{shadow(18, -2, 82, 17)}<DeskBell id={id} t={t} ding={flight.ding} /></g>
         </g>
         {/* the tub, the bottle in it and its ice */}
@@ -332,7 +333,7 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         {/* cap and wire */}
         {t >= BEAT.off && <>
           {t > CAP.land - 4 && shadow(cap.x + 6, capTo.y + 16 * k, 30 * k, 9 * k)}
-          <g transform={`translate(${n1(mix(capFrom.x, capTo.x + 118 * k, cageGo))} ${n1(mix(capFrom.y + 20, capTo.y - 4, cageGo) - 330 * cageGo * (1 - cageGo))}) rotate(${n1(EASE.out(cageGo) * 462)}) scale(${(m * 1.02).toFixed(2)})`}><Cage turns={6} isOff /></g>
+          <g transform={`translate(${n1(mix(capFrom.x, wireTo, cageGo))} ${n1(mix(capFrom.y + 20, capTo.y - 4, cageGo) - 330 * cageGo * (1 - cageGo))}) rotate(${n1(EASE.out(cageGo) * 462)}) scale(${(m * 1.02).toFixed(2)})`}><Cage turns={6} isOff /></g>
           <CrownCap x={cap.x} y={cap.y} r={26 * k * (m / 1.55)} normal={cap.normal} />
           {cap.ring > 0 && cap.ring < 0.99 && <path d={[-1, 1].map((s) => `M${n1(cap.x + s * 40)} ${n1(cap.y - 14)}q${s * 9} 12 0 24`).join("")} stroke="#E08A12" strokeWidth="4" fill="none" opacity={((0.5 + 0.5 * Math.sin(t * 0.9)) * cap.ring).toFixed(2)} />}
         </>}
@@ -628,7 +629,7 @@ const fieldOf = (W: number, H: number, object: { y: number; size: number }): Fie
   const isShort = H > W;
   const middle = object.y + object.size * 0.47;
   const words = object.y + object.size * 1.04 + 14;
-  return { col: isShort ? 40 : 130, from: isShort ? 150 : 190, mouth: isShort ? H - 500 : H - 420, opens: words, x: W / 2, y: middle, wide: isShort ? W * 0.45 : W * 0.3, up: middle - (isShort ? 300 : 60), down: words - middle - 34 };
+  return { col: isShort ? 30 : 130, from: isShort ? 150 : 190, mouth: isShort ? H - 500 : H - 420, opens: words, x: W / 2, y: middle, wide: isShort ? W * 0.45 : W * 0.3, up: middle - (isShort ? 300 : 60), down: words - middle - 34 };
 };
 const Scraps: React.FC<{ list: Scrap[] }> = ({ list }) => (
   <g stroke={INK} strokeWidth="2.600">
@@ -687,7 +688,7 @@ const StopWatch: React.FC<{ id: string; world: number; t: number; mode: Mode }> 
       {[-1, 1].map((s) => <path key={s} d="M-8 -126h16v26h-16Z" transform={`rotate(${s * 42})`} fill="#A9B6CE" />)}
       <path d={ellipse(0, 0, 108)} fill={`url(#${id}steel)`} /><path d={ellipse(0, 0, 90)} fill="#FFFFFF" /><path d="M-79 34A86 86 0 0 1 34 -79A96 96 0 0 0 -79 34Z" fill="#C9D4E8" stroke="none" />
       <path d={range(60).map((i) => { const q = (i / 60) * Math.PI * 2; const r = i % 5 ? 78 : 70; return `M${n1(Math.sin(q) * 84)} ${n1(-Math.cos(q) * 84)}L${n1(Math.sin(q) * r)} ${n1(-Math.cos(q) * r)}`; }).join("")} strokeWidth="2.400" />
-      <g fill={INK} fontSize="24" {...LETTERS}>{[60, 15, 30, 45].map((v, i) => <text key={v} x={n1(Math.sin((i * Math.PI) / 2) * 55)} y={n1(-Math.cos((i * Math.PI) / 2) * 55 + 8)}>{v}</text>)}</g>
+      <g fill={INK} fontSize="24" {...LETTERS}>{[60, 15, 30, 45].map((v, i) => <text key={v} x={n1(Math.sin((i * Math.PI) / 2) * 50)} y={n1(-Math.cos((i * Math.PI) / 2) * 53 + 8)}>{v}</text>)}</g>
       {/* window: running, stopped, backwards */}
       <path d="M-25 14h50q6 0 6 6v18q0 6 -6 6h-50q-6 0 -6 -6v-18q0 -6 6 -6Z" fill={mode === "pause" ? "#1F6FEB" : mode === "back" ? "#DD1F26" : "#22A05A"} strokeWidth="3.500" />
       <path d={mode === "pause" ? "M-9 20h6v18h-6ZM3 20h6v18h-6Z" : mode === "back" ? "M-1 20v18l-13 -9ZM13 20v18l-13 -9Z" : "M-7 19v20l16 -10Z"} fill="#FFFFFF" stroke="none" />
@@ -804,7 +805,7 @@ export const CannonRing: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <g transform="translate(0 22)"><CannonWheel turn={(roll / k) * 0.55} /></g>
         </g>
         {/* the blow whirls up sawdust behind the wheels */}
-        {dust > 0.02 && <><path d={range(9).map((i) => ellipse(pivot.x + (i % 2 ? 1 : -0.6) * (70 + 90 * dust * (0.4 + pick(i, "cdx"))) * k, ground - 8 - 46 * dust * pick(i, "cdy"), 26 * k * dust * (0.5 + pick(i, "cdr")))).join("")} fill="#F7E2BC" stroke="#B97A3E" strokeWidth="3.500" /></>}
+        {dust > 0.02 && (() => { const whirl = range(11).map((i) => ({ x: pivot.x + (i % 2 ? 1 : -0.6) * (70 + 90 * dust * (0.4 + pick(i, "cdx"))) * k, y: ground - 8 - 46 * dust * pick(i, "cdy"), r: 30 * k * dust * (0.5 + pick(i, "cdr")) })); return <><path d={balls(whirl)} fill="#F7E2BC" stroke="#B97A3E" strokeWidth="6" /><path d={balls(whirl)} fill="#EFD3A2" /><path d={balls(whirl, -2, -0.14, -0.18)} fill="#FBEBCB" /></>; })()}
       </g>
       <Scraps list={scraps} />
     </Full>
@@ -849,7 +850,7 @@ const LanternDrawing: React.FC<{ id: string; lantern: Lantern; t: number; wide: 
       <path d={paperPath(fill, seed)} fill={`url(#${id}paper)`} strokeWidth="5" />
       <path d={paperPath(fill, seed)} fill={`url(#${id}fire)`} stroke="none" opacity={Math.min(1, glow * 0.95).toFixed(2)} />
       <path d={`${seamPath(fill, -0.62, seed)}${seamPath(fill, -0.16, seed)}${seamPath(fill, 0.36, seed)}${seamPath(fill, 0.76, seed)}`} fill="none" stroke="#B4461A" strokeWidth="2.200" opacity="0.7" />
-      <path d={`M${n1(-38 * mix(0.78, 1, fill))} ${n1(-92 * mix(0.4, 1, fill))}Q-36 -112 -14 ${n1(-117 * mix(0.4, 1, fill))}`} stroke="#FFF3C4" strokeWidth="5" fill="none" opacity={fill.toFixed(2)} />
+      <path d={`M${n1(-38 * mix(0.78, 1, fill))} ${n1(-92 * mix(0.4, 1, fill))}Q-36 ${n1(-112 * mix(0.4, 1, fill))} -14 ${n1(-117 * mix(0.4, 1, fill))}`} stroke="#FFF3C4" strokeWidth="5" fill="none" opacity={(fill ** 3).toFixed(2)} />
       {/* mouth: hoop, wires, fire */}
       <path d={ellipse(0, 1, 30 * mix(0.78, 1, fill), 6.500)} fill="#7A2A10" strokeWidth="4" />
       {glow > 0.05 && <g transform={`translate(0 5) scale(${n1(glow)} ${(glow * (1 + 0.12 * Math.sin(t * 0.4 + seed))).toFixed(2)})`}><path d={FLAME} fill="#FFF6C8" stroke="#F58A1F" strokeWidth="4" /></g>}
@@ -888,7 +889,7 @@ export const LanternLake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const dusk = EASE.inOut(ramp(t, 10, 96));
   const high = H - near;
   const shore = near + high * (isShort ? 0.43 : 0.5);
-  const spots = isShort ? [{ x: W * 0.235, y: H - 152 }, { x: W * 0.8, y: H - 176 }, { x: W * 0.575, y: H - 132 }] : [{ x: W * 0.13, y: H - 74 }, { x: W * 0.9, y: H - 92 }, { x: W * 0.8, y: H - 70 }];
+  const spots = isShort ? [{ x: W * 0.235, y: H - 152 }, { x: W * 0.8, y: H - 176 }, { x: W * 0.575, y: H - 132 }] : [{ x: W * 0.13, y: H - 74 }, { x: W * 0.945, y: H - 92 }, { x: W * 0.875, y: H - 70 }];
   const lake: Lake = { W, spots, shore: shore - 6, near, wordsTop: page.wordsTop, wordsLeft: page.wordsLeft, wordsRight: page.wordsRight, sky: isShort ? page.ceiling + 14 : 34 };
   const big = bigAt(t, lake);
   const far = farAt(t, lake, isLite ? 9 : undefined);

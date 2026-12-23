@@ -13,6 +13,7 @@ import type { Vec } from "./pack11Disc";
 export const BEAT = { twist: 12, off: 38, creep: 42, pop: 64, wall: 76, foam: 66, drain: 128 };
 const G = 2.9; // px per frame², gravity on this page
 const DRAG = 0.072; // per frame: falls at 40 px per frame at most
+const SIDE_DRAG = 0.11; // it tumbles broadside to its way, so it loses its speed to the side sooner
 export type Spot = { x: number; y: number };
 export type Course = { mouth: Spot; lean: number; wall: Spot; top: number; bell: Spot; floor: number; rest: number; hop: number }; // hop = how high it jumps on the table, 1 = as written below
 
@@ -32,7 +33,7 @@ export const flightOf = (c: Course): Flight => {
   let fall = Math.log(1 + (low * DRAG) / G) / DRAG;
   while (heightAt(low, fall) > c.wall.y - c.bell.y) fall += 0.05;
   const ding = BEAT.wall + fall;
-  const wide = (c.bell.x - c.wall.x) / (1 - Math.exp(-DRAG * fall));
+  const wide = (c.bell.x - c.wall.x) / (1 - Math.exp(-SIDE_DRAG * fall));
   // off the bell: hops that get lower, then it rolls
   const legs: { from: number; to: number; x0: number; x1: number; y0: number; y1: number; up: number }[] = [];
   let [time, x, y] = [ding, c.bell.x, c.bell.y];
@@ -50,7 +51,7 @@ export const flightOf = (c: Course): Flight => {
   const placeAt = (t: number): Spot => {
     if (t <= BEAT.pop) { const out = creepAt(t); return { x: c.mouth.x - Math.sin(c.lean) * out, y: c.mouth.y - Math.cos(c.lean) * out }; }
     if (t < BEAT.wall) { const s = (1 - Math.exp(-0.05 * (t - BEAT.pop))) / (1 - Math.exp(-0.05 * (BEAT.wall - BEAT.pop))); const from = creepAt(BEAT.pop); return { x: mix(c.mouth.x - Math.sin(c.lean) * from, c.wall.x, s), y: mix(c.mouth.y - Math.cos(c.lean) * from, c.wall.y, s) }; }
-    if (t < ding) return { x: c.wall.x + wide * (1 - Math.exp(-DRAG * (t - BEAT.wall))), y: c.wall.y - heightAt(low, t - BEAT.wall) };
+    if (t < ding) return { x: c.wall.x + wide * (1 - Math.exp(-SIDE_DRAG * (t - BEAT.wall))), y: c.wall.y - heightAt(low, t - BEAT.wall) };
     const leg = legs.find((l) => t < l.to);
     if (leg) { const s = t - leg.from; return { x: mix(leg.x0, leg.x1, s / (leg.to - leg.from)), y: leg.y0 - leg.up * s + (G * 0.5 * s * s) / 2 }; }
     const s = 1 - ramp(t, time, still); // rolling friction: the speed falls evenly
@@ -102,7 +103,7 @@ export const fogAt = (t: number): Puff[] => FOG.map((f) => {
   const age = t - BEAT.pop - f.late;
   if (age <= 0 || age >= f.life) return null;
   const far = 1 - Math.exp(-age / 6);
-  return { x: f.side * (0.25 + 0.9 * far), y: f.long * far + age * 0.02, r: f.r * (0.5 + 1.1 * Math.sqrt(age / f.life)), thick: 1 - (age / f.life) ** 1.6 };
+  return { x: f.side * (0.2 + 0.45 * far), y: f.long * far + age * 0.02, r: f.r * (0.5 + 1.1 * Math.sqrt(age / f.life)), thick: 1 - (age / f.life) ** 1.6 };
 }).filter((p) => p !== null);
 
 /** Foam: lumps that well up out of the mouth, run down the glass on three tracks and drain away. Units: mm along the bottle, 0 = mouth. */
@@ -110,7 +111,7 @@ export type Lump = { x: number; y: number; r: number };
 const TRACKS = [{ side: -1, speed: 3.1, long: 215 }, { side: 0.12, speed: 2.4, long: 160 }, { side: 1, speed: 3.6, long: 230 }];
 const FLOW_LUMPS = 30;
 /** Frame in which the cork meets the bell, as the object part must know it without the words. */
-export const DING = { short: 128, long: 128 };
+export const DING = { short: 137, long: 117 };
 export const foamAt = (t: number, halfOf: (y: number) => number): Lump[] => {
   const age = t - BEAT.foam;
   if (age <= 0) return [];
