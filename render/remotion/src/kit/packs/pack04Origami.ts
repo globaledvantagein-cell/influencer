@@ -14,8 +14,8 @@ import { mix, ramp } from "../vfxTools";
  */
 export type Vec = readonly [number, number, number];
 export type Spot = readonly [number, number];
-/** A flat piece of the folded paper: corners in space, the same corners on the open sheet, `lift` = order among pieces that touch. */
-export type Facet = { at: Vec[]; sheet: Spot[]; lift: number };
+/** A flat piece of the folded paper: corners in space, the same corners on the open sheet, `lift` = order among pieces that touch, `isDouble` = two layers, so no white side shows, `part` = pieces that belong together. */
+export type Facet = { at: Vec[]; sheet: Spot[]; lift: number; isDouble?: boolean; part?: string };
 export const FOLD = { fall: 0, collapse: 20, petal: 46, petalBack: 53, narrow: 72, legs: 88, head: 104, wings: 110, fly: 128 };
 const soft = (k: number) => k * k * k * (10 - 15 * k + 6 * k * k);
 export const during = (t: number, from: number, long: number) => soft(ramp(t, from, from + long));
@@ -30,7 +30,7 @@ const flat = ([x, y]: Spot, z = 0): Vec => [x, y, z];
 const mirror = (facet: Facet): Facet => ({ ...facet, at: facet.at.map(([x, y, z]) => [-x, y, z] as const), sheet: facet.sheet.map(([x, y]) => [-x, y] as const) });
 const both = (facet: Facet) => [facet, mirror(facet)];
 /** Turn round the back: the sheet's upper half is the back of the model. */
-const behind = (facet: Facet): Facet => ({ at: facet.at.map(([x, y, z]) => [x, y, -z] as const), sheet: facet.sheet.map(([x, y]) => [x, -y] as const), lift: -facet.lift });
+const behind = (facet: Facet): Facet => ({ at: facet.at.map(([x, y, z]) => [x, y, -z] as const), sheet: facet.sheet.map(([x, y]) => [x, -y] as const), lift: -facet.lift, isDouble: facet.isDouble, part: facet.part && `${facet.part} behind` });
 
 /** Flat sheet → preliminary base, `turn` = 0 … π. */
 const collapsed = (turn: number): Facet[] => {
@@ -67,7 +67,7 @@ const LEAN = Math.tan(Math.PI / 16);
 const on = (y: number): Spot => [LEAN * (y + R2), y];
 const K = on(((T - T * T) - LEAN * R2) / (LEAN + T)); // where the crease leaves the edge of the wing
 const HINGE = on(-T);
-const ROOT = on(-0.2); // wing folds down here
+const ROOT = on(-0.27); // wing folds down here
 const TIP: Spot = [0, 1 - T];
 const FOOT: Spot = [0, -R2];
 const BELLY: Spot = [0, -0.64];
@@ -100,9 +100,9 @@ const crane = ({ corner, legs, head, wing, bend, puff, sway }: Pose): Facet[] =>
   // body: hump, breast and belly, blown up a little at the end
   const heart: Vec = [0, -0.4, 0.17 * puff];
   const bodyLift = 5;
-  front.push(...both({ at: [flat(ROOT), flat(HINGE), heart], sheet: [ROOT, HINGE, [0, -0.4] as const].map(wingSheet), lift: bodyLift }));
-  front.push({ at: [flat([-ROOT[0], ROOT[1]]), flat(ROOT), heart], sheet: [M2, M1, P1], lift: bodyLift });
-  if (legs > 0) front.push(...both({ at: [flat(HINGE), flat(BELLY), heart], sheet: [HINGE, BELLY, [0, -0.4] as const].map(legSheet), lift: bodyLift }));
+  front.push(...both({ at: [flat(ROOT), flat(HINGE), heart], sheet: [ROOT, HINGE, [0, -0.4] as const].map(wingSheet), lift: bodyLift, part: "body" }));
+  front.push({ at: [flat([-ROOT[0], ROOT[1]]), flat(ROOT), heart], sheet: [M2, M1, P1], lift: bodyLift, part: "body" });
+  if (legs > 0) front.push(...both({ at: [flat(HINGE), flat(BELLY), heart], sheet: [HINGE, BELLY, [0, -0.4] as const].map(legSheet), lift: bodyLift, part: "body" }));
   // wing: inner and outer half
   const half = 0.52;
   const turned = ([x, y]: Spot): Vec => {
@@ -115,7 +115,7 @@ const crane = ({ corner, legs, head, wing, bend, puff, sway }: Pose): Facet[] =>
   const kneeY = mix(ROOT[1], TIP[1], half);
   const edgeAt = (y: number): Spot => [mix(K[0], 0, (y - K[1]) / (TIP[1] - K[1])), y];
   const wingPieces: Spot[][] = [[[0, ROOT[1]], ROOT, K, edgeAt(kneeY), [0, kneeY]], [[0, kneeY], edgeAt(kneeY), TIP]];
-  wingPieces.forEach((corners) => front.push(...both({ at: corners.map(turned), sheet: corners.map(wingSheet), lift: 9 })));
+  wingPieces.forEach((corners) => front.push(...both({ at: corners.map(turned), sheet: corners.map(wingSheet), lift: 9, part: "wing" })));
   const model = [...front, ...front.map(behind)];
   // hump between the wings
   model.push({ at: [flat([-0.235, -0.235]), flat([0, 0.02 + 0.03 * puff]), flat([0.235, -0.235])], sheet: [P2, O, P1], lift: 0 });
@@ -125,28 +125,31 @@ const crane = ({ corner, legs, head, wing, bend, puff, sway }: Pose): Facet[] =>
     const [c, s] = [Math.cos(angle * side), Math.sin(angle * side)];
     const turn = ([x, y]: Spot): Spot => [pivot[0] + (x - pivot[0]) * c - (y - pivot[1]) * s, pivot[1] + (x - pivot[0]) * s + (y - pivot[1]) * c];
     const upper: Spot = [0, mix(-T, -0.3, Math.min(1, legs * 2))];
-    const outer: Spot = [mix(HINGE[0], 0.17, Math.min(1, legs * 2)) * side, HINGE[1]];
+    const outer: Spot = [mix(HINGE[0], 0.2, Math.min(1, legs * 2)) * side, HINGE[1]];
     const sheetOf = (p: Spot) => legSheet([Math.abs(p[0]), p[1]]);
     const spine: Spot = [mix(upper[0], outer[0], 0.5), mix(upper[1], outer[1], 0.5)];
     const cut = side < 0 && head > 0 ? 0.76 : 1;
     const toFoot = (p: Spot, k: number): Spot => [mix(p[0], FOOT[0], k), mix(p[1], FOOT[1], k)];
     const parts: Facet[] = [];
-    for (const [edge, lift, z] of [[upper, 2, 0.012], [outer, 2, 0.012]] as const) {
-      const corners = cut < 1 ? [edge, spine, toFoot(spine, cut), toFoot(edge, cut)] : [edge, spine, FOOT];
-      parts.push({ at: corners.map((p) => flat(turn(p), z)), sheet: corners.map(sheetOf), lift }, { at: corners.map((p) => flat(turn(p), -z)), sheet: corners.map(sheetOf), lift: -lift });
-      if (cut < 1) {
-        // the tip is pushed in and points forward: the head with its beak
-        const neck = turn(toFoot(spine, cut));
-        const beak = -1.95 * head;
-        const tip = [toFoot(edge, cut), toFoot(spine, cut), FOOT];
-        const bow = ([x, y]: Spot): Spot => [neck[0] + (x - neck[0]) * Math.cos(-beak) - (y - neck[1]) * Math.sin(-beak), neck[1] + (x - neck[0]) * Math.sin(-beak) + (y - neck[1]) * Math.cos(-beak)];
-        parts.push({ at: tip.map((p) => flat(bow(turn(p)), z * 1.5)), sheet: tip.map(sheetOf), lift: lift + 1 }, { at: tip.map((p) => flat(bow(turn(p)), -z * 1.5)), sheet: tip.map(sheetOf), lift: -lift - 1 });
-      }
+    const lift = 2;
+    const thick = 0.045; // the middle line stands out to both sides, so the leg is a slim body and no sheet seen on edge
+    const narrow = thick * (1 - cut);
+    const add = (corners: Spot[], place: (p: Spot) => Spot, deep: number[], order: number) => {
+      for (const face of [1, -1]) parts.push({ at: corners.map((p, i) => flat(place(p), deep[i] * face)), sheet: corners.map(sheetOf), lift: order * face, part: side > 0 ? "tail" : "neck" });
+    };
+    for (const edge of [upper, outer]) {
+      if (cut === 1) { add([edge, spine, FOOT], turn, [0, thick, 0], lift); continue; }
+      add([edge, spine, toFoot(spine, cut), toFoot(edge, cut)], turn, [0, thick, narrow, 0], lift);
+      // the tip is pushed in and points forward: the head with its beak
+      const neck = turn(toFoot(spine, cut));
+      const [bc, bs] = [Math.cos(1.95 * head), Math.sin(1.95 * head)];
+      const bow = (p: Spot): Spot => { const [x, y] = turn(p); return [neck[0] + (x - neck[0]) * bc - (y - neck[1]) * bs, neck[1] + (x - neck[0]) * bs + (y - neck[1]) * bc]; };
+      add([toFoot(edge, cut), toFoot(spine, cut), FOOT], bow, [0, narrow * 1.8, 0], lift + 1);
     }
     return parts;
   };
   model.push(...limb(1, legs * (2.18 + sway)), ...limb(-1, legs * (2.42 - sway)));
-  return model;
+  return model.map((facet) => ({ ...facet, isDouble: true }));
 };
 
 export type View = { yaw: number; pitch: number; roll: number };
@@ -189,6 +192,11 @@ export const turnInto = ({ yaw, pitch, roll }: View) => {
     return [x1 * cr - y2 * sr, x1 * sr + y2 * cr, z2];
   };
 };
+/** What is drawn later. Pieces of one flat layer differ in depth only by their place in it, so depth is taken from the layer (z, lift) first. */
+export const orderOf = ({ at, lift }: Facet, { yaw, pitch }: View) => {
+  const mean = (axis: 0 | 2) => at.reduce((sum, p) => sum + p[axis], 0) / at.length;
+  return (mean(2) * Math.cos(pitch) + lift * 0.04) * Math.cos(yaw) - mean(0) * Math.sin(yaw) * 0.25;
+};
 /** Cut a shape on the sheet with the piece it lies on, then carry it to the piece's place in the picture. */
 export const printOn = (shape: Spot[], sheet: Spot[], place: Spot[]): Spot[] => {
   let left = shape;
@@ -220,14 +228,14 @@ export const wayAt = (age: number, start: Spot, edge: number, from: number) => {
   if (age < climb) {
     const k = ramp(age, 0, climb);
     const e = k * k * (1.6 - 0.6 * k); // speeds up from rest, joins at the speed of the round
-    const spots: Spot[] = [start, [mix(start[0], edge, 0.75), start[1] - 14], [edge, mix(start[1], ORBIT.y, 0.55)], [ORBIT.x - ORBIT.wide, ORBIT.y + 24], [ORBIT.x - ORBIT.wide, ORBIT.y]];
+    const spots: Spot[] = [start, [mix(start[0], edge, 0.9), start[1] + 4], [edge - 12, mix(start[1], ORBIT.y, 0.5)], [ORBIT.x - ORBIT.wide, ORBIT.y + 24], [ORBIT.x - ORBIT.wide, ORBIT.y]];
     const n = spots.length - 1;
     const binomial = [1, 4, 6, 4, 1];
     let [x, y] = [0, 0];
     spots.forEach(([px, py], i) => { const w = binomial[i] * e ** i * (1 - e) ** (n - i); x += px * w; y += py * w; });
-    return { x, y, z: 0, yaw: mix(from, -Math.PI / 2, soft(ramp(age, 20, climb))), size: mix(1, 0.46, soft(ramp(age, 0, 44))), isFront: false };
+    return { x, y, z: 0, yaw: mix(from, -Math.PI / 2, soft(ramp(age, 20, climb))), size: mix(1, 0.62, soft(ramp(age, 0, 44))), isFront: false };
   }
   const angle = enter - ((age - climb) / ORBIT.every) * Math.PI * 2;
   const z = -Math.sin(angle);
-  return { x: ORBIT.x + ORBIT.wide * Math.cos(angle), y: ORBIT.y + ORBIT.deep * z, z, yaw: -Math.PI / 2 - ((age - climb) / ORBIT.every) * Math.PI * 2, size: 0.46 * (1 + 0.16 * z), isFront: z > 0 };
+  return { x: ORBIT.x + ORBIT.wide * Math.cos(angle), y: ORBIT.y + ORBIT.deep * z, z, yaw: -Math.PI / 2 - ((age - climb) / ORBIT.every) * Math.PI * 2, size: 0.62 * (1 + 0.16 * z), isFront: z > 0 };
 };

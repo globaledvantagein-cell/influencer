@@ -40,16 +40,16 @@ const heightAt = (turn: number) => {
 const RING_STEPS = 104;
 const LEAD_STEPS = 60;
 
-export type Way = { start: readonly [number, number]; side: number };
+/** Where the ribbon goes: off the spool at `start`, up along x = `side` to `turnY`, from there in a bow of height `rise` to the ring. */
+export type Way = { start: readonly [number, number]; side: number; turnY: number; rise: number };
 /** The whole ribbon from the spool to the end of the second turn, as it lies at frame `t`. */
-export const ribbonAt = (t: number, { start, side }: Way): Slice[] => {
+export const ribbonAt = (t: number, { start, side, turnY, rise }: Way): Slice[] => {
   const wide = mix(LOOSE, TIGHT, springTo(t - RIBBON.tie, 26, 0.38));
   const loose = 1 - ramp(t, RIBBON.tie, RIBBON.tie + 34);
   const slices: Slice[] = [];
   const joinX = MID.x - wide;
   const joinY = MID.y - MID.tilt;
   // up from the spool along the side of the page, then across to the ring, which it meets from below
-  const turnY = 236;
   const points = range(LEAD_STEPS + 1).map((i) => {
     const k = i / LEAD_STEPS;
     if (k < 0.45) {
@@ -59,7 +59,7 @@ export const ribbonAt = (t: number, { start, side }: Way): Slice[] => {
     const b = (k - 0.45) / 0.55;
     const [p, q, r, s] = [(1 - b) ** 3, 3 * b * (1 - b) ** 2, 3 * b * b * (1 - b), b ** 3];
     const sway = Math.sin(b * Math.PI) * Math.sin(t * 0.08 + 1) * 2;
-    return [p * side + q * side + r * joinX + s * joinX + sway, p * turnY + q * (turnY - 62) + r * (joinY + 46) + s * joinY] as const;
+    return [p * side + q * side + r * joinX + s * joinX + sway, p * turnY + q * (turnY - rise) + r * (joinY + 46) + s * joinY] as const;
   });
   points.forEach(([x, y], i) => {
     const [ax, ay] = points[Math.max(0, i - 1)];
@@ -132,7 +132,7 @@ export const tagAt = (t: number) => {
 
 /** What stays on the spool after the cut: let go, it curls up to its own curvature (it was wound), springing a few times. */
 export const stubAt = (t: number, long: number, { start }: Pick<Way, "start">): Slice[] => {
-  const curl = springTo(t - RIBBON.cut, 22, 0.25) * 0.062;
+  const curl = springTo(t - RIBBON.cut, 22, 0.25) * 0.03;
   let [x, y] = start;
   return range(25).map((i) => {
     const s = (i / 24) * long;
