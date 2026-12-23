@@ -12,7 +12,7 @@ import { mix, ramp } from "../vfxTools";
  *  - In the air a wing beats once in 24 frames. The outer half follows a quarter beat later (it is pushed by the air), the body rises while the
  *    wings go down. Between the beats it glides.
  */
-export type Vec = readonly [number, number, number];
+type Vec = readonly [number, number, number];
 export type Spot = readonly [number, number];
 /** A flat piece of the folded paper: corners in space, the same corners on the open sheet, `lift` = order among pieces that touch, `isDouble` = two layers, so no white side shows, `part` = pieces that belong together. */
 export type Facet = { at: Vec[]; sheet: Spot[]; lift: number; isDouble?: boolean; part?: string };
@@ -90,7 +90,7 @@ const roundCrease = ([x, y]: Spot, turn: number): Vec => {
   return [fx + (x - fx) * Math.cos(turn), fy + (y - fy) * Math.cos(turn), Math.hypot(x - fx, y - fy) * Math.sin(turn)];
 };
 
-export type Pose = { corner: number; legs: number; head: number; wing: number; bend: number; puff: number; sway: number };
+type Pose = { corner: number; legs: number; head: number; wing: number; bend: number; puff: number; sway: number };
 /** Everything from the bird base on; all angles 0 … their end. `wing` = turn of the wing from upright (90° = level), `bend` = its outer half more. */
 const crane = ({ corner, legs, head, wing, bend, puff, sway }: Pose): Facet[] => {
   const front: Facet[] = [];
@@ -221,7 +221,7 @@ export const printOn = (shape: Spot[], sheet: Spot[], place: Spot[]): Spot[] => 
 };
 
 /** Way of a crane: off its place, out along the edge of the page and up, then round and round the object. */
-export const ORBIT = { x: 100, y: 108, wide: 122, deep: 48, every: 170 };
+const ORBIT = { x: 100, y: 108, wide: 122, deep: 48, every: 170 };
 export const wayAt = (age: number, start: Spot, edge: number, from: number) => {
   const climb = 62;
   const enter = Math.PI; // joins the round at its left end, going behind the object

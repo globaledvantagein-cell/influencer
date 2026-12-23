@@ -18,7 +18,7 @@ const FULLNESS = 1.6;
 const STEPS = 16; // small steps per frame, needed by the stiff top of the chain
 
 /** Where the runner on the rail is, 0 = closed, 1 = open: two pulls of the rope, each speeding up and braking. */
-export const pullAt = (t: number) => {
+const pullAt = (t: number) => {
   const soft = (k: number) => k * k * k * (10 - 15 * k + 6 * k * k);
   return 0.24 * soft(ramp(t, CURTAIN.open, CURTAIN.open + 20)) + 0.76 * soft(ramp(t, CURTAIN.open + 15, CURTAIN.opened));
 };

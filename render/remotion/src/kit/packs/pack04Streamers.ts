@@ -12,7 +12,7 @@ import { type Slice, springTo } from "./pack04Ribbon";
  *    with 9 units per frame; each turn springs to its radius (damping ratio 0.3).
  *  - The free ends hang like pendulums, T = 2π√(L/g): 190 units long gives 110 frames.
  */
-export const GRAVITY = 0.62;
+const GRAVITY = 0.62;
 const YOYO = (GRAVITY * 2) / 3;
 const FULL = 15;
 const CORE = 5;
@@ -24,7 +24,7 @@ const radiusLeft = (length: number, total: number) => Math.sqrt(mix(FULL * FULL,
 
 export const landAt = (drop: Drop) => drop.from + Math.sqrt((2 * (drop.bottom - drop.top)) / YOYO);
 /** The roll of a falling streamer: place, radius, turn in degrees and how hard it just hit the floor. */
-export const rollAt = (t: number, drop: Drop) => {
+const rollAt = (t: number, drop: Drop) => {
   const land = landAt(drop);
   const fall = drop.bottom - drop.top;
   const total = drop.long ? fall * 1.35 + drop.roll : fall * 1.1;
@@ -105,7 +105,7 @@ export const hangingAt = (t: number, drop: Drop) => {
   return { ...curlOf({ half: drop.half, lead, length: down, radius: curlRadius(t, land, down, drop.long ? 6 : 6.6), pitch: 19, phase: drop.x }), roll, foot: lead(down) };
 };
 
-export type Throw = { from: readonly [number, number]; to: readonly [number, number]; apex: number; sag: number; start: number; long: number; half: number };
+type Throw = { from: readonly [number, number]; to: readonly [number, number]; apex: number; sag: number; start: number; long: number; half: number };
 /** A roll is thrown across (parabola through `apex`); its paper hangs in the air for a moment, sinks and comes to rest as a garland. */
 export const thrownAt = (t: number, { from, to, apex, sag, start, long, half }: Throw) => {
   const k = ramp(t, start, start + long);
