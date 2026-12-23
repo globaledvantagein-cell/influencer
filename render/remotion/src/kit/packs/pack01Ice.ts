@@ -19,8 +19,9 @@ const POINTS = 104;
 export type Spot = [number, number];
 type Outline = Spot[];
 /** A corner that breaks off: when, and the crack = a line; everything on its left hand side leaves. */
-const BREAKS = [{ at: 62, from: [131, -30], to: [215, 62], way: 1 }, { at: 88, from: [-10, 88], to: [66, -20], way: -1 }] as const;
-export type Piece = { at: number; way: 1 | -1; x: number; y: number; shape: Outline; size: number };
+const BREAKS = [{ at: 50, from: [114, -20], to: [214, 88], way: 1 }, { at: 68, from: [-12, 124], to: [96, -20], way: -1 }] as const;
+/** `flat` = the turn that puts its broken face on the floor. */
+export type Piece = { at: number; way: 1 | -1; x: number; y: number; shape: Outline; size: number; flat: number };
 
 const areaOf = (o: Outline) => Math.abs(o.reduce((sum, [x, y], i) => { const [nx, ny] = o[(i + 1) % o.length]; return sum + x * ny - nx * y; }, 0)) / 2;
 /** The same outline with its points at even distances. */
@@ -49,16 +50,13 @@ const cut = (o: Outline, from: readonly [number, number], to: readonly [number, 
   });
   return parts;
 };
-const block = (): Outline => {
-  const [half, top, r] = [97, -6, 15];
-  const corners = [[100 + half - 3, top, -90], [100 + half, GROUND, 0], [100 - half, GROUND, 90], [100 - half + 4, top + 2, 180]] as const;
-  // a little out of true, as ice from a mould is
-  return corners.flatMap(([x, y, turn], c) => range(7).map((i): Spot => {
-    const a = ((turn + (i / 6) * 90) * Math.PI) / 180;
-    const [cx, cy] = [x + (c < 2 ? -r : r), y + (c === 0 || c === 3 ? r : -r)];
-    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-  }));
-};
+/** A lump hewn from a bigger one: out of true, with chipped corners. */
+const HEWN: Spot[] = [[22, 12], [58, -7], [121, -2], [170, -9], [193, 22], [189, 74], [198, 128], [194, GROUND], [4, GROUND], [8, 142], [1, 92], [11, 48]];
+const block = (): Outline => HEWN.flatMap((p, i) => {
+  const [a, b] = [HEWN[(i + HEWN.length - 1) % HEWN.length], HEWN[(i + 1) % HEWN.length]];
+  const towards = (q: Spot): Spot => { const k = 5 / Math.hypot(q[0] - p[0], q[1] - p[1]); return [mix(p[0], q[0], k), mix(p[1], q[1], k)]; };
+  return [towards(a), towards(b)];
+});
 let melted: { outlines: Outline[]; water: number[]; pieces: Piece[] } | null = null;
 /** The outline of the ice in every frame after MELT_AT, how much of it is water by then (0 to 1), and the broken pieces. */
 export const iceOf = () => {
@@ -80,10 +78,10 @@ export const iceOf = () => {
       const [rest, piece] = areaOf(stays) > areaOf(leaves) ? [stays, leaves] : [leaves, stays];
       const middle = piece.reduce(([a, b], [x, y]) => [a + x / piece.length, b + y / piece.length], [0, 0]);
       lost += areaOf(piece);
-      pieces.push({ at: crack.at, way: crack.way, x: middle[0], y: middle[1], shape: evenly(piece, 26).map(([x, y]) => [x - middle[0], y - middle[1]]), size: Math.sqrt(areaOf(piece)) });
+      pieces.push({ at: crack.at, way: crack.way, x: middle[0], y: middle[1], shape: evenly(piece, 26).map(([x, y]) => [x - middle[0], y - middle[1]]), size: Math.sqrt(areaOf(piece)), flat: crack.way * -Math.abs(90 - (Math.atan2(crack.to[0] - crack.from[0], Math.abs(crack.to[1] - crack.from[1])) * 180) / Math.PI) });
       o = evenly(rest, POINTS);
     }
-    const warm = 0.94 * ramp(f, 0, 26) / 4;
+    const warm = (1.15 * ramp(f, 0, 26) * (1 + ramp(f, 40, 115))) / 4; // the smaller the lump, the more air blows round it
     for (let k = 0; k < 4; k++) {
       const n = o.length;
       o = evenly(o.map(([x, y], i): Spot => {
@@ -92,7 +90,7 @@ export const iceOf = () => {
         const long = Math.hypot(tx, ty) || 1;
         const [nx, ny] = [ty / long, -tx / long];
         const bend = Math.max(0, Math.min(0.2, (4 * ((x - (ax + bx) / 2) * nx + (y - (ay + by) / 2) * ny)) / (long * long) * 2));
-        const speed = warm * (0.5 + 7 * bend) * (ny > 0.6 ? 0.1 : 1 - 0.45 * ny);
+        const speed = warm * (0.44 + 6 * bend) * (ny > 0.6 ? 0.1 : 1 - 0.95 * ny);
         return [x - nx * speed, Math.min(GROUND, y - ny * speed)];
       }), POINTS);
     }
@@ -102,25 +100,44 @@ export const iceOf = () => {
 };
 
 const FRICTION = 0.03;
-/** How long a piece still slides after `flown` frames of flight, where it is and how it is turned. `drop` = down to its floor. */
-export const pieceAt = (piece: Piece, age: number, floor: number, side: number) => {
-  const drop = floor - piece.y - piece.size * 0.42;
-  const falls = Math.sqrt((2 * drop) / GRAVITY);
-  const over = side - piece.x; // it has to pass the words beside the page's edge
-  if (age <= falls) return { x: piece.x + (over * age) / falls, y: piece.y + (GRAVITY / 2) * age * age, turn: piece.way * 126 * (age / falls), isDown: false, slid: 0, landed: falls };
-  // two low hops, then it slides on the wet floor and turns more and more slowly
-  const a = age - falls;
-  const hops = [[0, 1.9], [15.2, 0.9]] as const;
-  const hop = hops.reduce((high, [from, up]) => { const h = a - from; const lasts = (2 * up) / GRAVITY; return h > 0 && h < lasts ? up * h - (GRAVITY / 2) * h * h : high; }, 0);
-  const speed = 1.02 - 0.12 * piece.way;
-  const slides = speed / (FRICTION * GRAVITY);
-  const s = Math.min(a, slides);
+/** An outline turned by `turn` degrees and rounded off by `round` (0 to 1), as it gets when it melts; `size` 1 = as broken off. */
+export const turned = (shape: Outline, turn: number, round: number, size: number): Outline => {
+  const [c, s] = [Math.cos((turn * Math.PI) / 180) * size, Math.sin((turn * Math.PI) / 180) * size];
+  const mean = shape.reduce((sum, [x, y]) => sum + Math.hypot(x, y), 0) / shape.length;
+  return shape.map(([x, y]) => { const k = mix(1, mean / (Math.hypot(x, y) || 1), round); return [(x * c - y * s) * k, (x * s + y * c) * k]; });
+};
+const lowest = (shape: Outline) => Math.max(...shape.map(([, y]) => y));
+/** A broken piece `age` frames after it left: it slides off, falls to `floor` beside the words, hops, rocks and slides on. */
+export const pieceAt = (piece: Piece, age: number, floor: number, side: number, inwards: 1 | -1) => {
+  const tipped = piece.flat * 1.3;
+  const falls = Math.sqrt((2 * (floor - piece.y - lowest(turned(piece.shape, tipped, 0, 1)))) / GRAVITY);
+  if (age <= falls) return { x: mix(piece.x, side, age / falls), y: piece.y + (GRAVITY / 2) * age * age, shape: turned(piece.shape, (tipped * age) / falls, 0, 1), slid: 0, down: 0 };
+  const down = age - falls;
+  const hop = [[0, 1.7], [13.6, 0.8]].reduce((high, [from, up]) => { const h = down - from; return h > 0 && h < (2 * up) / GRAVITY ? up * h - (GRAVITY / 2) * h * h : high; }, 0);
+  const speed = 1.34 - 0.06 * piece.way;
+  const s = Math.min(down, speed / (FRICTION * GRAVITY));
   const slid = speed * s - (FRICTION * GRAVITY * s * s) / 2;
-  return { x: side, y: floor - piece.size * 0.42 - hop, turn: piece.way * (126 + 54 * (1 - (1 - s / slides) ** 2)), isDown: true, slid, landed: falls };
+  const melts = Math.min(1, down / 260);
+  const shape = turned(piece.shape, piece.flat * (1 + 0.3 * Math.exp(-down / 9) * Math.cos(down * 0.42)), melts ** 0.6 * 0.75, Math.sqrt(1 - 0.72 * melts));
+  return { x: side - piece.way * inwards * slid, y: floor - lowest(shape) - hop, shape, slid, down };
 };
 
+const CHIPS_PER_CRACK = 9;
+/** Splinters that jump out of a crack when it goes through, `age` frames ago: flat bits that turn and fall. */
+export const chipsAt = (piece: Piece, age: number) => range(CHIPS_PER_CRACK).flatMap((i) => {
+  const seed = i + piece.at * 10;
+  const { from, to } = BREAKS[piece.way > 0 ? 0 : 1];
+  const k = mix(0.22, 0.86, pick(seed, "chip-k"));
+  const [vx, vy] = [piece.way * mix(-0.7, 2.1, pick(seed, "chip-x")), -mix(1, 4, pick(seed, "chip-y"))];
+  const [x, y] = [mix(from[0], to[0], k) + vx * age, mix(from[1], to[1], k) + vy * age + (GRAVITY / 2) * age * age];
+  if (age < 0 || y > GROUND + 6) return [];
+  const size = mix(2.4, 5.6, pick(seed, "chip-size"));
+  const turn = pick(seed, "chip-turn") * 6.3 + age * mix(-0.25, 0.25, pick(seed, "chip-spin"));
+  return [range(4).map((c): Spot => { const a = turn + c * 1.57; const r = size * (c % 2 ? 0.55 : 1); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; })];
+});
+
 /** Cracks: jagged lines that run in from the edge in a few frames; each grows from its first point. */
-export const CRACKS: { at: number; line: Spot[] }[] = [[131, -30, 215, 62, 46, 0.16], [66, -20, -10, 88, 68, 0.1], [30, 188, 84, 96, 52, 0], [178, 130, 118, 74, 74, 0], [100, -6, 88, 60, 90, 0]].map(([ax, ay, bx, by, at, from], c) => ({
+export const CRACKS: { at: number; line: Spot[] }[] = [[114, -20, 214, 88, 36, 0.12], [96, -20, -12, 124, 52, 0.08], [30, 188, 84, 96, 52, 0], [178, 130, 118, 74, 74, 0], [100, -6, 88, 60, 90, 0]].map(([ax, ay, bx, by, at, from], c) => ({
   at,
   line: range(9).map((i): Spot => { const k = from + (i / 8) * (1 - from); const off = i % 8 === 0 ? 0 : (pick(i + c * 9, "ice-crack") - 0.5) * 9; const long = Math.hypot(bx - ax, by - ay); return [mix(ax, bx, k) - ((by - ay) / long) * off, mix(ay, by, k) + ((bx - ax) / long) * off]; }),
 }));
@@ -148,7 +165,8 @@ export const runnersAt = (t: number, top: (x: number) => number): Runner[] => ra
   return [{ id: seed, x: path[0][0], y: path[0][1], age, path, r: mix(2.2, 3.4, pick(seed, "ice-size")) * Math.min(1, 0.4 + age / 10), isDown: path[0][1] > GROUND - 3 }];
 });
 
-/** Snowdrops, the first flowers after the thaw: place (-1 to 1 across the page), height, lean and when each comes up. */
-export const SNOWDROPS = [{ x: -0.8, high: 52, lean: -1, at: 122 }, { x: -0.62, high: 64, lean: 1, at: 112 }, { x: -0.47, high: 44, lean: 1, at: 134 }, { x: 0.52, high: 50, lean: -1, at: 128 }, { x: 0.68, high: 66, lean: -1, at: 118 }, { x: 0.83, high: 46, lean: 1, at: 138 }] as const;
+/** Snowdrops, the first flowers after the thaw: place on their bank, height, lean and when each comes up. */
+export const SNOWDROPS = [{ x: -52, high: 50, lean: -1, at: 128 }, { x: -33, high: 66, lean: -1, at: 110 }, { x: -13, high: 54, lean: 1, at: 121 }, { x: 11, high: 74, lean: 1, at: 104 }, { x: 31, high: 58, lean: -1, at: 116 }, { x: 50, high: 47, lean: 1, at: 134 }] as const;
+export const BANK_AT = 92;
 /** Growth starts slowly, is fastest in the middle and ends slowly (logistic): 0 to 1 in about 60 frames. */
 export const grownAt = (age: number) => (age <= 0 ? 0 : (1 / (1 + Math.exp(-(age - 26) / 7)) - 0.0238) / 0.9762);
