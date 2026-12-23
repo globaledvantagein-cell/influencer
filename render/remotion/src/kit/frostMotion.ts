@@ -7,7 +7,7 @@ import { random } from "remotion";
  * another crystal has already taken the water. The film of water is used up on the way, so all of them get slower
  * together (`waterUsed`). Here: a race of all tips on one map of the window, solved once.
  */
-export type Twig = { x: number; y: number; ux: number; uy: number; long: number; born: number; speed: number; level: number };
+export type Twig = { x: number; y: number; ux: number; uy: number; long: number; born: number; speed: number; level: number; crystal: number };
 const CELL = 7;
 const FILM = 72;
 /** The clock of the frost: runs like ours at first and stands still when the water is gone. */
@@ -29,7 +29,7 @@ const solve = (W: number, H: number, u: number, name: string) => {
     const [dx, dy] = [(x / W - 0.5) / (a * wide), (y / H - 0.46) / (b * wide)];
     return Math.abs(dx) ** 3 + Math.abs(dy) ** 3 < 1;
   };
-  type Tip = Twig & { id: number; crystal: number; turn: number; reach: number; next: number; side: number; isAlive: boolean };
+  type Tip = Twig & { id: number; turn: number; reach: number; next: number; side: number; isAlive: boolean };
   const tips: Tip[] = [];
   let ids = 0;
   const add = (x: number, y: number, turn: number, crystal: number, level: number, born: number, speed: number, reach: number) => {
@@ -74,7 +74,7 @@ const solve = (W: number, H: number, u: number, name: string) => {
       }
     }
   }
-  return tips.filter((q) => q.long > 3 * u).map(({ x, y, ux, uy, long, born, speed, level }) => ({ x, y, ux, uy, long, born, speed, level }));
+  return tips.filter((q) => q.long > 3 * u).map(({ x, y, ux, uy, long, born, speed, level, crystal }) => ({ x, y, ux, uy, long, born, speed, level, crystal }));
 };
 const panes = new Map<string, Twig[]>();
 export const frostOn = (W: number, H: number, name = "frost") => {

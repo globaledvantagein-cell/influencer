@@ -57,7 +57,7 @@ export const InkWater: React.FC<SceneFx & { color?: string; dark?: string; floor
   return (
     <Full opacity={seen}>
       <defs>
-        <linearGradient id={`${id}-w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8DBBF5" stopOpacity="0.42" /><stop offset="0.45" stopColor="#A9CBF7" stopOpacity="0.2" /><stop offset="1" stopColor="#C6DCFA" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`${id}-w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9CBF7" stopOpacity="0.17" /><stop offset={isWide ? 0.12 : 0.16} stopColor="#A9CBF7" stopOpacity="0.17" /><stop offset="0.36" stopColor="#8DBBF5" stopOpacity="0.32" /><stop offset="0.6" stopColor="#A9CBF7" stopOpacity="0.14" /><stop offset="1" stopColor="#C6DCFA" stopOpacity="0" /></linearGradient>
         <radialGradient id={`${id}-c`}><stop offset="0" stopColor={color} stopOpacity="0.34" /><stop offset="0.5" stopColor={color} stopOpacity="0.17" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>
         <clipPath id={`${id}-in`}><path d={`M${line(surface)}L${W + 20} ${end}L-20 ${end}Z`} /></clipPath>
       </defs>
@@ -208,10 +208,15 @@ export const Frost: React.FC<SceneFx> = (fx) => {
   const id = `frost-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const twigs = frostOn(W, H);
-  const levels = [0, 1, 2].map((level) => twigs.filter((q) => q.level === level).map((q) => {
+  // neighbours share a path: a few middle-sized paths are painted far faster than one with thousands of lines
+  const beds: string[][] = [[], [], []];
+  for (const q of twigs) {
     const long = lengthAt(q, t * (0.7 + 0.3 * power));
-    return long < 1.5 * u ? "" : `M${q.x.toFixed(0)} ${q.y.toFixed(0)}l${(q.ux * long).toFixed(1)} ${(q.uy * long).toFixed(1)}`;
-  }).join(""));
+    if (long < 1.5 * u || (isLite && q.level === 2)) continue;
+    const bed = Math.floor(q.crystal / 2);
+    beds[q.level][bed] = `${beds[q.level][bed] ?? ""}M${q.x.toFixed(0)} ${q.y.toFixed(0)}l${(q.ux * long).toFixed(1)} ${(q.uy * long).toFixed(1)}`;
+  }
+  const layer = (level: number, stroke: string, width: number, strokeLinecap: "butt" | "round" = "round") => beds[level].map((d, bed) => <path key={`${level}${stroke}${bed}`} d={d} stroke={stroke} strokeWidth={width * u} strokeLinecap={strokeLinecap} />);
   const cold = EASE.inOut(ramp(t, 0, 80));
   const rims = [[0, 0, W, H * 0.085, "y"], [0, H * 0.84, W, H * 0.16, "yr"], [0, 0, W * 0.13, H, "x"], [W * 0.87, 0, W * 0.13, H, "xr"]] as const;
   return (
@@ -222,11 +227,11 @@ export const Frost: React.FC<SceneFx> = (fx) => {
       {/* breath on the glass: it goes milky before the first needles appear */}
       {rims.map(([x, y, w, h, way]) => <rect key={way} x={x} y={y} width={w} height={h} fill={`url(#${id}${way})`} opacity={cold} />)}
       <g fill="none">
-        {!isLite && <path d={levels[2]} stroke="#8FB7EA" strokeWidth={3.2 * u} />}
-        <path d={levels[1]} stroke="#5E92D8" strokeWidth={7.6 * u} />
-        <path d={levels[0]} stroke="#3F74C2" strokeWidth={12 * u} />
-        <path d={levels[1]} stroke="#F3F8FF" strokeWidth={3.4 * u} />
-        <path d={levels[0]} stroke="#FFFFFF" strokeWidth={6.4 * u} />
+        {layer(2, "#8FB7EA", 3.2, "butt")}
+        {layer(1, "#5E92D8", 7.6)}
+        {layer(0, "#3F74C2", 12)}
+        {layer(1, "#F3F8FF", 3.4)}
+        {layer(0, "#FFFFFF", 6.4)}
       </g>
       {/* flat faces of the ice catch the light one after the other */}
       {!isLite && range(16).map((i) => {
