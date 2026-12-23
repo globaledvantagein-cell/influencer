@@ -26,4 +26,5 @@ export { Blueprint, ClockSpin, GearWorks, GrowArrow, MarkerArrows, MarkerCircle,
 export { Alps, Autobahn, Bunting, ChristmasMarket, FairyLights, Forest, Harbour, Sky, Skyline, TrainView } from "./VFXScenery";
 export { Frost, GrinderSparks, InkWater, PaperBurn, PaperCrumple, PaperOpen } from "./VFXNatureA";
 export { Chladni, IronFilings, Ripples, SmokeRing, Whirlwind } from "./VFXNatureB";
+export { GlassShatter, ParticleForm, Prism, SilkReveal, WaveBreak } from "./VFXPlay";
 export { Card, Chip, Cursor, ICONS, IconBadge, JobCard, LiveDot, SearchBar } from "./UI";

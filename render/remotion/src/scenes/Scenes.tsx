@@ -33,6 +33,7 @@ import {
   Forest,
   Frost,
   GearWorks,
+  GlassShatter,
   Glow,
   GodRays,
   Grain,
@@ -60,8 +61,10 @@ import {
   PaperBurn,
   PaperCrumple,
   PaperOpen,
+  ParticleForm,
   type ParticlePreset,
   Particles,
+  Prism,
   QuestionMarks,
   Radar,
   RADIUS,
@@ -75,6 +78,7 @@ import {
   ShieldDome,
   Shine,
   Shockwave,
+  SilkReveal,
   Sky,
   Skyline,
   SmokePuff,
@@ -86,6 +90,7 @@ import {
   TrainView,
   Viewfinder,
   Vignette,
+  WaveBreak,
   Whirlwind,
   WindGust,
 } from "../kit";
@@ -103,10 +108,12 @@ const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 
 /** Effects a scene can ask for in cues.json (`"vfx": "confetti"`); "none" switches off the ones it has by itself. */
-export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | "reflection" | "none";
+export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | keyof typeof PLAY_FX | "reflection" | "none";
 /** Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears. */
 const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights, inkWater: InkWater, frost: Frost, chladni: Chladni, whirlwind: Whirlwind, ripples: Ripples };
 const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22], paperBurn: [PaperBurn, 2], paperCrumple: [PaperCrumple, 0], paperOpen: [PaperOpen, 0], grinderSparks: [GrinderSparks, 4], ironFilings: [IronFilings, 0], smokeRing: [SmokeRing, 6] } as const;
+/** Effects the object takes part in: they get it as their child. The number = frames the object appears after the effect starts. */
+const PLAY_FX = { silkReveal: [SilkReveal, 14], glassShatter: [GlassShatter, 0], particleForm: [ParticleForm, 6], prism: [Prism, -20], waveBreak: [WaveBreak, -20] } as const;
 const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
 const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
 const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
@@ -202,6 +209,15 @@ const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; 
       <div style={{ position: "relative", isolation: "isolate", ...box }}>
         {hero}
         <Effect start={start + late} size={size} />
+      </div>
+    );
+  }
+  if (isKeyOf(PLAY_FX, vfx)) {
+    const [Effect, late] = PLAY_FX[vfx];
+    return (
+      // the sea needs the lower edge of the picture: there the object stands below the words
+      <div style={{ position: "relative", isolation: "isolate", order: vfx === "waveBreak" ? 1 : undefined, ...box }}>
+        <Effect name={name} start={start} size={size}><SceneObject name={name} start={start + late} size={size} {...story} /></Effect>
       </div>
     );
   }
