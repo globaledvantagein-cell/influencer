@@ -300,6 +300,16 @@
    "thumbnail_updated": "2026-12-23T09:51:03+00:00",
    "comment_id": "UgwUIh646yry2XYGVX54AaABAg",
    "live_at": "2026-12-23T16:11:13+00:00"
+  },
+  {
+   "id": "eg021-role-spotlight-civil-engineer",
+   "slot": "role-spotlight",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "_6o39p9MTks",
+   "publish_at": "2026-12-24T13:10:00Z",
+   "url": "https://youtube.com/watch?v=_6o39p9MTks",
+   "updated": "2026-12-23T18:11:55+00:00"
   }
  ]
 }
