@@ -8,7 +8,7 @@ import { mix, pick, ramp, range } from "../vfxTools";
  *   of the page, so they fall past the words, and they pile up below.
  * - Melting takes the same thickness from every stone per second, so small ones are gone first.
  */
-export type HailRoom = { isShort: boolean; left: number; right: number; foot: number };
+export type HailRoom = { isShort: boolean; left: number; right: number; foot: number; top: number }; // top = of the open canopy
 export const FRAMES = 330;
 export const FIELDS = 3; // x, y, turn
 const GRAVITY = 0.52;
@@ -41,6 +41,7 @@ const simulate = (room: HailRoom): Hail => {
   const count = isShort ? 215 : 240;
   const { floor, potX, potScale } = groundOf(room);
   const pot = { half: POT.half * potScale, tall: POT.tall * potScale };
+  const canopyTop = room.top;
   const wind = 0.35;
   const giant = count;
   const size = [...range(count).map((i) => (isShort ? 3.3 : 3) + 4.4 * pick(i, "hsr") ** 2), GIANT.r];
@@ -83,12 +84,12 @@ const simulate = (room: HailRoom): Hail => {
         turn[i] += (vx[i] / r[i]) * h;
         // canopy
         const across = (x[i] - CANOPY.x) / (CANOPY.half * canopyOpen);
-        if (Math.abs(across) < 1 && y[i] < CANOPY.top + CANOPY.sag + 8) {
+        if (Math.abs(across) < 1 && y[i] < canopyTop + CANOPY.sag + 8) {
           const slope = (canopyDrop(Math.abs(across) + 0.02) - canopyDrop(Math.max(0, Math.abs(across) - 0.02))) / 0.04;
           const steep = Math.min(2.2, (slope * CANOPY.sag) / CANOPY.half) * Math.sign(across);
           const long = Math.hypot(1, steep);
           const [nx, ny] = [steep / long, -1 / long];
-          const deep = (y[i] + r[i] * 0.9 - (CANOPY.top + CANOPY.sag * canopyDrop(Math.abs(across)))) / long;
+          const deep = (y[i] + r[i] * 0.9 - (canopyTop + CANOPY.sag * canopyDrop(Math.abs(across)))) / long;
           if (deep > 0) {
             x[i] += nx * deep;
             y[i] += ny * deep;
@@ -166,7 +167,7 @@ const simulate = (room: HailRoom): Hail => {
   return { at, size, born, hits, giant };
 };
 export const hailOf = (room: HailRoom): Hail => {
-  const key = `${room.isShort}-${Math.round(room.foot)}-${Math.round(room.right)}`;
+  const key = `${room.isShort}-${Math.round(room.foot)}-${Math.round(room.right)}-${Math.round(room.top)}`;
   let hail = cache.get(key);
   if (!hail) cache.set(key, (hail = simulate(room)));
   return hail;

@@ -7,7 +7,7 @@ import { type Curtain, hemAt, lightAt, rayHeight, stormAt, ZENITH } from "./pack
 import { CANOPY, canopyDrop, dentAt, FRAMES as HAIL_FRAMES, GIANT, groundOf, hailOf, type Hit, kickAt, LAWN_HALF, meltedSize, MELTS, openedAt, POT, sunAfterHail } from "./pack02Hail";
 import { BOW, bowAt, COLORS_OF_LIGHT, glintsAt, GROUND, onBow, openAt, pondRingsAt, rainAt, roughAt, SECOND, SLANT, splashesAt } from "./pack02Rainbow";
 import { discPath, glitterAt, gullAt, HORIZON, SUN, sunAt, type Swell, swellAt } from "./pack02Sunrise";
-import { fieldAt, funnelAt, gustAt, type Kind, type Piece, PIECES, piecesAt, powerAt, TILT, tipAt, TOP, turnAt } from "./pack02Tornado";
+import { fieldAt, funnelAt, gustAt, type Kind, type Piece, PIECES, piecesAt, powerAt, TILT, tipAt, turnAt } from "./pack02Tornado";
 
 /**
  * The sky. Laws and numbers are in the motion file of each effect; here they are only drawn.
@@ -17,16 +17,18 @@ const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} $
 
 /**
  * The page in units of the object's board. A scene centres object and text in a box and scales both to fit, so the edges
- * depend on the text: `left` and `right` are the edges every scene shows, `near` lies under a headline of three lines, `foot`
- * is a height that is always in the picture. Ground must go on by SPARE to the sides and downwards.
+ * depend on the text: the longer it is, the smaller the object and the more lines on a Short. `ceiling` lies just under the
+ * line at the top of the page, `near` under the headline, `foot` is a height that is always in the picture, `left` and
+ * `right` are edges every scene shows. Ground must go on by SPARE to the sides and downwards.
  */
 const roomOf = (size: number, W: number, H: number) => {
   const isShort = H > W;
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
-  const top = isShort ? 812 - (size * 1.04 + mix(400, 250, ramp(size, 360, 600))) / 2 : 195;
   const half = W / 2 / unit;
-  const highest = 812 - (size * 1.04 + 430) / 2; // top of the object on a Short with three lines of text
-  return { isShort, half, left: 100 - half, right: 100 + half, foot: (H - top) / unit, near: isShort ? (1385 - highest) / unit : 300 };
+  const letters = 72 - ((size - 360) / 240) * 43.2;
+  const tall = Math.min(1060, size * 1.04 + 36 + (letters < 34.5 ? 250 : letters < 52 ? 385 : 515));
+  const top = isShort ? 812 - tall / 2 : 195;
+  return { isShort, half, left: 100 - half, right: 100 + half, foot: (H - top) / unit - (letters < 34.5 ? 8 : 18), ceiling: isShort ? (262 - top) / unit : -58, near: isShort ? (Math.max(1385, 812 + tall / 2 + 62) - top) / unit : 308 };
 };
 const SPARE = 190;
 
@@ -38,6 +40,18 @@ const puffsOf = (seed: string, wide: number, tall: number, count: number): Puff[
     const r = tall * 0.5 * mix(0.42, 1, Math.sin(Math.PI * across) ** 0.8) * mix(0.82, 1.12, pick(i, seed));
     return [(across - 0.5) * (wide - tall * 0.5), -r, r] as const;
   });
+/** Puffs of a long, low bank of cloud: they stand as close as their size asks for. */
+const bankOf = (seed: string, wide: number, tall: number): Puff[] => {
+  const puffs: Puff[] = [];
+  let x = -wide / 2;
+  while (x < wide / 2) {
+    const across = (x + wide / 2) / wide;
+    const r = tall * 0.5 * mix(0.5, 1, Math.sin(Math.PI * Math.min(0.98, across + 0.02)) ** 0.6) * mix(0.68, 1.12, pick(puffs.length, seed));
+    puffs.push([x, -r, r]);
+    x += r * 0.98;
+  }
+  return puffs;
+};
 type CloudColors = { light: string; mid: string; dark: string; line?: string };
 /** A cloud in three tones: dark flat base, body, and tops lit from (`dx`, `dy`), the way to the light. */
 const Cloud: React.FC<{ puffs: Puff[]; x: number; y: number; k?: number; colors: CloudColors; dx?: number; dy?: number; stretch?: number; opacity?: number; line?: number }> = ({ puffs, x, y, k = 1, colors, dx = -0.12, dy = -0.16, stretch = 1, opacity, line = 2.2 }) => {
@@ -60,14 +74,14 @@ const DAWN = [0, 0.45, 1];
 const SKY = { sun: ["#F0503F", "#FF8B2E", "#FFC933"], core: ["#FF7A52", "#FFAE45", "#FFE07A"], rim: ["#B92D3A", "#D9591B", "#E79A00"], glow: ["#F08AA0", "#FFA36B", "#FFCF6B"], ring: ["#F4A0B4", "#FFB98A", "#FFDF9A"] };
 const SEA = [["#F2A7B5", "#F7B08A", "#BFE0F5"], ["#D98AAE", "#EE9A86", "#8FC6EE"], ["#A877B4", "#C887A0", "#62A8E6"], ["#7A62A8", "#9A74A8", "#3E86D8"], ["#544C90", "#6A5CA0", "#2767C2"], ["#383A78", "#46478C", "#1A4DA3"]];
 const CLOUDS = [
-  { x: -36, y: 100, wide: 96, tall: 21, n: 5, isFront: false }, { x: 226, y: 70, wide: 104, tall: 24, n: 5, isFront: false }, { x: 22, y: 137, wide: 116, tall: 15, n: 6, isFront: true },
-  { x: 206, y: 126, wide: 118, tall: 17, n: 6, isFront: true }, { x: -58, y: 40, wide: 66, tall: 15, n: 4, isFront: false }, { x: 262, y: 24, wide: 60, tall: 14, n: 4, isFront: false },
-  { x: -190, y: 84, wide: 130, tall: 26, n: 6, isFront: false }, { x: 385, y: 108, wide: 140, tall: 24, n: 6, isFront: false }, { x: -270, y: 134, wide: 110, tall: 15, n: 5, isFront: false }, { x: 470, y: 60, wide: 90, tall: 18, n: 5, isFront: false },
-].map((c, i) => ({ ...c, puffs: puffsOf(`sunCloud${i}`, c.wide, c.tall, c.n) }));
+  { x: -36, y: 100, wide: 96, tall: 21, isFront: false }, { x: 226, y: 70, wide: 104, tall: 24, isFront: false }, { x: 22, y: 137, wide: 116, tall: 15, isFront: true },
+  { x: 206, y: 126, wide: 118, tall: 17, isFront: true }, { x: -58, y: 40, wide: 66, tall: 15, isFront: false }, { x: 262, y: 24, wide: 60, tall: 14, isFront: false },
+  { x: -190, y: 84, wide: 130, tall: 26, isFront: false }, { x: 385, y: 108, wide: 140, tall: 24, isFront: false }, { x: -270, y: 134, wide: 110, tall: 15, isFront: false }, { x: 470, y: 60, wide: 90, tall: 18, isFront: false },
+].map((c, i) => ({ ...c, puffs: bankOf(`sunCloud${i}`, c.wide * 0.88, c.tall) }));
 const BLADES = range(26).map((i) => ({ x: (i % 2 ? 1 : -1) * mix(66, 104, pick(i, "sbx")), long: mix(8, 21, pick(i, "sbl")), lean: mix(-7, 7, pick(i, "sbn")) }));
 
 const SailingBoat: React.FC<{ x: number; y: number; k: number; lean: number; t: number; lit: string }> = ({ x, y, k, lean, t, lit }) => {
-  const flag = range(5).map((i) => `${n1(-i * 4)} ${n1(-73 + Math.sin(t * 0.35 - i * 1.1) * i * 0.7)}`);
+  const flag = range(5).map((i) => `${n1(-i * 4)} ${n1(-73 + Math.sin(t * 0.35 - i * 0.8) * i * 0.4)}`);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`}>
       <path d={range(7).map((i) => `M${n1(-22 + i * 3.4 + Math.sin(t * 0.16 + i * 1.8) * 4)} ${9 + i * 5.2}h${n1(40 - i * 5)}`).join("")} stroke="#fff" strokeWidth="2.4" opacity="0.4" />
@@ -91,7 +105,7 @@ export const SunriseGlow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, left, right, foot, near } = roomOf(size, W, H);
+  const { isShort, half, left, right, foot, near, ceiling } = roomOf(size, W, H);
   const { x, y, high, day } = sunAt(t);
   const at = (colors: readonly string[]) => interpolateColors(day, DAWN, colors as string[]);
   const come = EASE.out(ramp(t, 0, 26));
@@ -103,7 +117,7 @@ export const SunriseGlow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const wide = mix(0.035, 0.085, pick(i, "srw")) * (1 + 0.2 * Math.sin(t * 0.05 + i * 2));
     const from = SUN + 13;
     const wish = mix(130, isShort ? 210 : 290, i % 2 ? pick(i, "srl") : 1);
-    const reach = Math.max(from, Math.min(wish, Math.sin(a) < -0.05 ? (y + 26) / -Math.sin(a) : wish));
+    const reach = Math.max(from, Math.min(wish, Math.sin(a) < -0.05 ? (y - ceiling - 12) / -Math.sin(a) : wish));
     const spot = (r: number, w: number) => `${n1(x + Math.cos(a + w) * r)} ${n1(y + Math.sin(a + w) * r)}`;
     return `M${spot(from, -wide * 0.6)}L${spot(reach, -wide)}L${spot(reach, wide)}L${spot(from, wide * 0.6)}Z`;
   }).join("");
@@ -201,7 +215,7 @@ export const SunriseGlow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       <OnObject size={size} opacity={seen}>
         {/* beach grass, bending in the morning breeze */}
         <g opacity={ramp(t, 6, 16)}>
-          {[0, 1].map((tone) => <path key={tone} d={BLADES.filter((_, i) => (i >> 1) % 2 === tone).map(({ x: bx, long, lean: bend }, i) => { const sway = bend + Math.sin(t * 0.07 + bx * 0.05) * 2.4; const grown = long * EASE.outBack(ramp(t, 6 + i, 24 + i)); return `M${n1(100 + bx - 1.3)} 188Q${n1(100 + bx + sway * 0.2)} ${n1(188 - grown * 0.6)} ${n1(100 + bx + sway)} ${n1(188 - grown)}Q${n1(100 + bx + 1.8 + sway * 0.3)} ${n1(188 - grown * 0.5)} ${n1(100 + bx + 1.7)} 188Z`; }).join("")} fill={tone ? "#4C9A56" : "#7DBB5A"} stroke={INK} strokeWidth="1.2" />)}
+          {[0, 1].map((tone) => <path key={tone} d={BLADES.filter((_, i) => (i >> 1) % 2 === tone).map(({ x: bx, long, lean: bend }, i) => { const sway = bend + Math.sin(t * 0.07 + bx * 0.05) * 2.4; const grown = long * EASE.outBack(ramp(t, 6 + i, 24 + i)); return `M${n1(100 + bx - 2.4)} 188Q${n1(100 + bx + sway * 0.2)} ${n1(188 - grown * 0.6)} ${n1(100 + bx + sway)} ${n1(188 - grown)}Q${n1(100 + bx + 2.6 + sway * 0.3)} ${n1(188 - grown * 0.5)} ${n1(100 + bx + 2.6)} 188Z`; }).join("")} fill={tone ? "#4C9A56" : "#7DBB5A"} stroke={INK} strokeWidth="1" />)}
           <path d="M170 190l2.200 -4.600 2.200 4.600 5 .3 -3.900 3 1.500 4.700 -4.800 -2.700 -4.800 2.700 1.500 -4.700 -3.900 -3z" fill="#F0664E" stroke={INK} strokeWidth="1.500" transform="translate(0 -3)" />
         </g>
       </OnObject>
@@ -249,8 +263,8 @@ const Reeds: React.FC<{ x: number; y: number; t: number; k: number }> = ({ x, y,
   return (
     <g stroke={INK} strokeWidth="1.8">
       {[-13, -2, 9, 19].map((dx, i) => { const h = (52 + ((i * 17) % 23)) * k; const lean = sway(x + dx) + dx * 0.16; return <g key={dx}><path d={`M${n1(x + dx)} ${n1(y)}Q${n1(x + dx)} ${n1(y - h * 0.5)} ${n1(x + dx + lean)} ${n1(y - h)}`} fill="none" stroke="#3E7F45" strokeWidth="2.6" /><path d={`M${n1(x + dx + lean)} ${n1(y - h - 5)}v-6`} strokeWidth="1.6" /><rect x={n1(x + dx + lean - 3)} y={n1(y - h - 6)} width="6" height={n1(17 * k)} rx="3" fill="#8A5530" transform={`rotate(${n1(lean)} ${n1(x + dx + lean)} ${n1(y - h)})`} /></g>; })}
-      <path d={bladesPath(x + 2, y + 2, 13, 50, 46 * k, 700, sway)} fill="#5DAE58" strokeWidth="1.5" />
-      <path d={bladesPath(x + 4, y + 3, 9, 54, 28 * k, 760, sway)} fill="#86C85F" strokeWidth="1.5" />
+      <path d={bladesPath(x + 2, y + 2, 13, 50, 46 * k, 700, sway)} fill="#5DAE58" strokeWidth="1.1" />
+      <path d={bladesPath(x + 4, y + 3, 9, 54, 28 * k, 760, sway)} fill="#86C85F" strokeWidth="1.1" />
     </g>
   );
 };
@@ -259,7 +273,7 @@ export const RainbowArc: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, left, right, foot, near } = roomOf(size, W, H);
+  const { isShort, half, left, right, foot, near, ceiling } = roomOf(size, W, H);
   const open = openAt(t);
   const bow = bowAt(t);
   const sun = EASE.inOut(ramp(t, 52, 100));
@@ -271,13 +285,13 @@ export const RainbowArc: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const come = EASE.out(ramp(t, 0, 20));
     const down = ramp(open, 0.4, 1.65);
     const heavy = 1 + 0.02 * Math.sin(t * 0.09 + side);
-    return { side, x: spot.x + side * (1 - come) * (half + 40), y: spot.y + mix(17, 24, down), k: mix(1, 0.86, down) * heavy };
+    return { side, x: spot.x + side * (1 - come) * (half + 40), y: Math.max(ceiling + 54, spot.y + mix(17, 24, down)), k: mix(1, 0.86, down) * heavy };
   });
   const tone = (key: "light" | "mid" | "dark") => interpolateColors(sun, [0, 1], [FOOT_COLORS.rain[key], FOOT_COLORS.sun[key]]);
   const cloudColors: CloudColors = { light: tone("light"), mid: tone("mid"), dark: tone("dark"), line: INK };
   const rain = [30, 30, 26].map((count, layer) => rainAt(t, layer, Math.round(count * share), -22, 246).map(({ x, y, long }) => `M${n1(x)} ${n1(Math.min(GROUND, y))}L${n1(x - long * SLANT)} ${n1(y - long)}`).join(""));
   const splash = splashesAt(t, -20, 220);
-  const drops = glintsAt(t, Math.round(26 * share), half);
+  const drops = glintsAt(t, Math.round(26 * share), half, ceiling + 10);
   // the pond in the empty part under the words, and the bow standing on its head in it
   const zone = foot - near;
   const pond = isShort ? { x: 100, y: near + zone * 0.46, rx: half * 0.94, ry: zone * 0.37 } : { x: 100, y: near + zone * 0.5, rx: half * 0.86, ry: zone * 0.36 };
@@ -293,13 +307,13 @@ export const RainbowArc: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const wet = ramp(t, 24, 70);
   const wideRow = half * 2 + (isShort ? 10 : SPARE * 1.6);
   const flowers = range(isShort ? 9 : 15).map((i) => { const count = isShort ? 9 : 15; return { i, x: mix(left + 12, right - 60, i / (count - 1)), h: mix(15, 30, pick(i, "rfh")), open: EASE.outBack(ramp(t, 84 + i * 4, 108 + i * 4)) }; });
-  const ducks = [0, 1, 2, 3].map((i) => ({ i, x: (isShort ? 247 : 432) - Math.max(0, t - 72 - i * 19) * (isShort ? 0.78 : 1.25), y: pond.y + pond.ry * (i ? 0.2 : 0.12) + (i % 2) * 5 }));
+  const ducks = [0, 1, 2, 3].map((i) => ({ i, x: (isShort ? 247 : 432) - Math.max(0, t - 66 - i * 25) * (isShort ? 0.78 : 1.25), y: pond.y + pond.ry * (i ? 0.2 : 0.12) + (i % 2) * 5 }));
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
         <defs>
-          {[...COLORS_OF_LIGHT].reverse().map((c, i) => <linearGradient key={c} id={`${id}t${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-30" y2="70"><stop offset="0" stopColor={c} stopOpacity="0" /><stop offset="0.5" stopColor={c} stopOpacity="0.34" /><stop offset="1" stopColor={c} stopOpacity="0.4" /></linearGradient>)}
-          <linearGradient id={`${id}a`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-30" y2="60"><stop offset="0" stopColor="#5B6E9C" stopOpacity="0" /><stop offset="1" stopColor="#5B6E9C" stopOpacity="0.2" /></linearGradient>
+          {[...COLORS_OF_LIGHT].reverse().map((c, i) => <linearGradient key={c} id={`${id}t${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={ceiling + 6} y2={ceiling + 106}><stop offset="0" stopColor={c} stopOpacity="0" /><stop offset="0.5" stopColor={c} stopOpacity="0.34" /><stop offset="1" stopColor={c} stopOpacity="0.4" /></linearGradient>)}
+          <linearGradient id={`${id}a`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={ceiling + 6} y2={ceiling + 96}><stop offset="0" stopColor="#5B6E9C" stopOpacity="0" /><stop offset="1" stopColor="#5B6E9C" stopOpacity="0.14" /></linearGradient>
           <radialGradient id={`${id}i`} gradientUnits="userSpaceOnUse" cx={BOW.x} cy={BOW.y} r={BOW.outer - BOW.wide}><stop offset="0.45" stopColor="#FFF3C4" stopOpacity="0" /><stop offset="1" stopColor="#FFF0B8" stopOpacity="0.95" /></radialGradient>
           <linearGradient id={`${id}w`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={interpolateColors(sun, [0, 1], ["#8FA3C9", "#BFE0FB"])} /><stop offset="1" stopColor={interpolateColors(sun, [0, 1], ["#5F7BB4", "#5BA6EE"])} /></linearGradient>
           <clipPath id={`${id}p`}><path d={shore(1, 2)} /></clipPath>
@@ -351,7 +365,17 @@ export const RainbowArc: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           {flowers.map(({ i, x, h, open: wide }) => {
             const lean = mix(9, 0, wide) + blow(x) * 0.7;
             const [hx, hy] = [x + lean, foot + 4 - h + mix(5, 0, wide)];
-            return <g key={i} stroke={INK} strokeWidth={mix(0.8, 1.5, wide)}><path d={`M${n1(x)} ${n1(foot + 8)}Q${n1(x)} ${n1(hy + 4)} ${n1(hx)} ${n1(hy)}`} fill="none" stroke="#2F7A3C" strokeWidth="2.6" /><g transform={`translate(${n1(hx)} ${n1(hy)}) rotate(${n1((1 - wide) * 80 + lean * 2)}) scale(${n1(1.25 - pick(i, "rfk") * 0.3)})`}><path d={range(8).map((p) => { const a = (p / 8) * Math.PI * 2; const r = mix(2.4, 6.4, wide); return ellipse(Math.cos(a) * r, Math.sin(a) * r * mix(0.5, 1, wide), 3.2, 3.2); }).join("")} fill={PETALS[i % PETALS.length]} />{wide > 0.3 ? <circle r={mix(1, 3.6, wide)} fill={i % 5 === 1 ? "#A0622D" : "#FFB81F"} /> : <path d="M-3 5Q0 1 3 5Q2 9 0 9Q-2 9 -3 5Z" fill="#58AC55" />}</g></g>;
+            const color = PETALS[i % PETALS.length];
+            return (
+              <g key={i} stroke={INK} strokeWidth="1.5">
+                <path d={`M${n1(x)} ${n1(foot + 8)}Q${n1(x)} ${n1(hy + 4)} ${n1(hx)} ${n1(hy)}`} fill="none" stroke="#2F7A3C" strokeWidth="2.8" />
+                <g transform={`translate(${n1(hx)} ${n1(hy)}) rotate(${n1((1 - wide) * 80 + lean * 2)}) scale(${n1(1.25 - pick(i, "rfk") * 0.3)})`}>
+                  {wide > 0.12
+                    ? <><path d={range(8).map((p) => { const a = (p / 8) * Math.PI * 2; const r = mix(2.4, 6.4, wide); return ellipse(Math.cos(a) * r, Math.sin(a) * r * mix(0.5, 1, wide), 3.2); }).join("")} fill={color} strokeWidth={mix(0.7, 1.5, wide)} /><circle r={mix(2, 3.6, wide)} fill={i % 5 === 1 ? "#A0622D" : "#FFB81F"} /></>
+                    : <><path d="M0 -9Q-5.500 -3 -3.500 3H3.500Q5.500 -3 0 -9Z" fill={color} /><path d="M-4 0Q0 -4 4 0Q4 6 0 6Q-4 6 -4 0Z" fill="#58AC55" /></>}
+                </g>
+              </g>
+            );
           })}
           <path d={bladesPath(100, foot + 9, isShort ? 40 : 120, wideRow, 14, 1200, blow)} fill="#7CC25A" stroke={INK} strokeWidth="1.4" />
         </g>
@@ -374,7 +398,7 @@ const PANELS = ["#1F6FEB", "#FFFFFF", "#1F6FEB", "#FFFFFF", "#1F6FEB"];
 const TULIPS = [["#E8343B", -13, 41, -0.14], ["#FFCB1F", 1, 52, 0.02], ["#E8343B", 13, 38, 0.17], ["#F07BA8", -5, 33, -0.05], ["#F07BA8", 7, 30, 0.1]] as const;
 
 /** The umbrella: cloth between ribs of a fixed length, so the rim sinks as it folds. Every hit dents the cloth. */
-const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string }> = ({ t, hits, id }) => {
+const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string; top: number }> = ({ t, hits, id, top }) => {
   const open = openedAt(t);
   const { down, lean } = kickAt(hits, t);
   const half = CANOPY.half * open;
@@ -382,7 +406,7 @@ const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string }> = ({ t, hits, i
   const rise = (1 - EASE.out(ramp(t, 0, 12))) * 150;
   const spot = (across: number, front: number, s: number): readonly [number, number] => {
     const x = across * half * s;
-    return [x, CANOPY.top + sag * canopyDrop(s) + front * 9 * s ** 2 + dentAt(hits, CANOPY.x + x, t) * Math.sin(Math.PI * Math.min(1, s * 0.9 + 0.08))];
+    return [x, top + sag * canopyDrop(s) + front * 9 * s ** 2 + dentAt(hits, CANOPY.x + x, t) * Math.sin(Math.PI * Math.min(1, s * 0.9 + 0.08))];
   };
   const xy = ([x, y]: readonly [number, number]) => `${n1(x)} ${n1(y)}`;
   const seams = RIBS.map(({ across, front }) => range(13).map((i) => spot(across, front, i / 12)));
@@ -392,7 +416,7 @@ const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string }> = ({ t, hits, i
   const front = `M${xy(rim[0])}${range(5).map((i) => scallop(i)).join("")}`;
   return (
     <g transform={`translate(100 ${n1(rise + down)}) rotate(${lean.toFixed(2)} 0 90)`} stroke={INK} strokeWidth="2.6">
-      <path d="M0 -40V178" strokeWidth="7" /><path d="M0 -40V178" stroke="#B9C6DC" strokeWidth="3" /><path d="M-0.900 -20V178" stroke="#fff" strokeWidth="0.9" />
+      <path d={`M0 ${top - 4}V178`} strokeWidth="7" /><path d={`M0 ${top - 4}V178`} stroke="#B9C6DC" strokeWidth="3" /><path d={`M-0.900 ${top + 12}V178`} stroke="#fff" strokeWidth="0.9" />
       {/* the dark inside, seen under the front edge, with its ribs */}
       <path d={`M${xy(rim[0])}Q0 ${n1(rim[0][1] - 9)} ${xy(rim[5])}${range(5).map((i) => { const j = 4 - i; const [a, b] = [rim[j], rim[j + 1]]; return `Q${n1((a[0] + b[0]) / 2)} ${n1((a[1] + b[1]) / 2 - 8.5)} ${xy(a)}`; }).join("")}Z`} fill="#16305F" />
       {seams.slice(0, 5).map((seam, i) => (
@@ -404,7 +428,7 @@ const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string }> = ({ t, hits, i
       <path d={front} fill="none" stroke="#0E47A8" strokeWidth="1.4" strokeDasharray="3 3" transform="translate(0 -4.500)" opacity="0.6" />
       <path d={`${crown}`} fill="none" /><path d={front} fill="none" />
       <path d={rim.map(([x, y]) => ellipse(x, y + 1.5, 2.6)).join("")} fill="#FFCB1F" strokeWidth="1.5" />
-      <path d={`M-4 ${CANOPY.top + 1}Q0 ${CANOPY.top - 4} 4 ${CANOPY.top + 1}M0 ${CANOPY.top - 2}v-4`} strokeWidth="3.4" fill="#FFCB1F" />
+      <path d={`M-4 ${top + 1}Q0 ${top - 4} 4 ${top + 1}M0 ${top - 2}v-4`} strokeWidth="3.4" fill="#FFCB1F" />
     </g>
   );
 };
@@ -461,8 +485,9 @@ export const Hailstorm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, left, right, foot } = roomOf(size, W, H);
-  const room = { isShort, left, right, foot };
+  const { isShort, half, left, right, foot, ceiling } = roomOf(size, W, H);
+  const top = Math.max(CANOPY.top, ceiling + 15);
+  const room = { isShort, left, right, foot, top };
   const { at, size: sizes, born, hits: allHits, giant } = hailOf(room);
   const f = Math.min(HAIL_FRAMES - 1, Math.max(1, Math.round(t)));
   const [now, before] = [at[f], at[f - 1]];
@@ -472,13 +497,15 @@ export const Hailstorm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const storm = ramp(t, 4, 24) * (1 - sun);
   const lawnHalf = isShort ? half + 10 : LAWN_HALF;
   const share = Math.min(1, power) * (isLite ? 0.6 : 1);
-  const marks = range(2).map(() => ({ body: "", shade: "", core: "", streak: "" })); // 1 = beside the words of a Short: paler
+  // stones that overlap lie in different layers, so one covers the other; the last layer is beside the words of a Short and paler
+  const LAYERS = 7;
+  const marks = range(LAYERS + 1).map(() => ({ body: "", shade: "", core: "", streak: "" }));
   for (let i = 0; i < giant * share; i++) {
     if (t < born[i]) continue;
     const r = meltedSize(sizes[i], t);
     const [x, y, turn] = [now[i * 3], now[i * 3 + 1], now[i * 3 + 2]];
-    if (r < 0.7 || y < (isShort ? -78 : -66)) continue; // melted, or still in the cloud
-    const mark = marks[isShort && y > 196 && y < 350 ? 1 : 0];
+    if (r < 0.7 || y < (isShort ? ceiling - 39 : -66)) continue; // melted, or still in the cloud
+    const mark = marks[isShort && y > 196 && y < 350 ? LAYERS : i % LAYERS];
     mark.body += ellipse(x, y, r);
     mark.shade += `M${n1(x + r * 0.62)} ${n1(y - r * 0.05)}A${n1(r * 0.63)} ${n1(r * 0.63)} 0 0 1 ${n1(x - r * 0.05)} ${n1(y + r * 0.62)}`;
     mark.core += ellipse(x + Math.cos(turn - 2.2) * r * 0.32, y + Math.sin(turn - 2.2) * r * 0.32, r * 0.36, r * 0.32);
@@ -498,13 +525,13 @@ export const Hailstorm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const tone = (storm_: string, calm: string) => interpolateColors(sun, [0, 1], [storm_, calm]);
   // hail clouds look greenish: the light has to pass a lot of ice and water
   const cloudColors: CloudColors = { light: tone("#8FA8A6", "#FFFFFF"), mid: tone("#66808A", "#E3ECFA"), dark: tone("#435A6B", "#B4C6E4"), line: INK };
-  const clouds = isShort ? [{ x: -42, y: -66, k: 0.76 }, { x: 246, y: -66, k: 0.76 }] : [{ x: -222, y: -50, k: 0.98 }, { x: 246, y: -51, k: 0.98 }, { x: 118, y: -56, k: 0.9 }, { x: -96, y: -54, k: 0.95 }, { x: 6, y: -48, k: 1.02 }];
+  const clouds = isShort ? [{ x: -50, y: ceiling - 29, k: 0.76 }, { x: 254, y: ceiling - 29, k: 0.76 }] : [{ x: -222, y: -50, k: 0.98 }, { x: 246, y: -51, k: 0.98 }, { x: 118, y: -56, k: 0.9 }, { x: -96, y: -54, k: 0.95 }, { x: 6, y: -48, k: 1.02 }];
   const come = EASE.out(ramp(t, 0, 22));
   const drips = t > MELTS - 26 ? RIBS.flatMap(({ across, front }, i) => {
     const every = 30 + i * 3;
     const age = (t - MELTS + 26 + i * 11) % every;
     const x = 100 + across * CANOPY.half;
-    const y = CANOPY.top + CANOPY.sag + 11 + front * 9;
+    const y = top + CANOPY.sag + 11 + front * 9;
     const grows = Math.min(1, age / 14);
     const fall = age > 14 ? 0.26 * (age - 14) ** 2 : 0;
     const end = Math.abs(x - 100) < 112 ? 184 : 196;
@@ -515,7 +542,7 @@ export const Hailstorm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       <defs>
         <linearGradient id={`${id}cloth`} gradientUnits="userSpaceOnUse" x1="-110" x2="122" y1="-20" y2="14"><stop offset="0" stopColor="#fff" stopOpacity="0.22" /><stop offset="0.42" stopColor="#fff" stopOpacity="0" /><stop offset="0.6" stopColor="#0A2350" stopOpacity="0.08" /><stop offset="1" stopColor="#0A2350" stopOpacity="0.4" /></linearGradient>
       </defs>
-      <Umbrella t={t} hits={hits} id={id} />
+      <Umbrella t={t} hits={hits} id={id} top={top} />
       {drips.length > 0 && <path d={drips.map(({ x, y, r }) => `M${n1(x)} ${n1(y - r * 1.8)}Q${n1(x + r)} ${n1(y - r * 0.3)} ${n1(x + r)} ${n1(y + r * 0.3)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(x - r)} ${n1(y + r * 0.3)}Q${n1(x - r)} ${n1(y - r * 0.3)} ${n1(x)} ${n1(y - r * 1.8)}Z`).join("")} fill="#8DC0F8" stroke={INK} strokeWidth="1.3" />}
       <g transform={isShort ? `translate(0 ${n1((1 - EASE.out(ramp(t, 2, 24))) * 130)})` : undefined} opacity={isShort ? 1 : ramp(t, 0, 10)}>
         <path d={bladesPath(100, floor + 5, isShort ? 44 : 96, lawnHalf * 2 - 14, isShort ? 17 : 13, 2000, (x) => Math.sin(t * 0.2 + x * 0.06) * 3 * storm - 4 * storm + Math.sin(t * 0.05 + x) * 1.2)} fill="#4E9E50" stroke={INK} strokeWidth="1.4" />
@@ -534,12 +561,12 @@ export const Hailstorm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <path d="M22 180.500L36 193M70 178L66 195.500M130 178L134 195.500M178 180.500L164 193M-8 185.500H208" fill="none" stroke="#93A1BC" strokeWidth="1.5" />
         <ellipse cx="100" cy="186" rx={mix(50, 78, openedAt(t))} ry="5.500" fill={INK} opacity="0.24" />
       </g>
-      {marks.map(({ streak }, q) => <path key={q} d={streak} fill="none" stroke="#7FA6DD" strokeWidth="1.7" opacity={q ? 0.2 : 0.75} />)}
+      {marks.map(({ streak }, q) => <path key={q} d={streak} fill="none" stroke="#7FA6DD" strokeWidth="1.7" opacity={q === LAYERS ? 0.2 : 0.75} />)}
       {/* melt water spreads between the stones */}
       {melted > 0 && <g><path d={[-1, 1].map((side) => ellipse(100 + side * lawnHalf * (isShort ? 0.62 : 0.66), floor + 3, lawnHalf * 0.27 * Math.sqrt(melted), (isShort ? 7 : 4) * Math.sqrt(melted))).join("")} fill="#8CC6F7" stroke={INK} strokeWidth="1.8" /></g>}
       {marks.map(({ body, shade, core }, q) => (
-        <g key={q} opacity={q ? 0.6 : 1}>
-          <path d={body} fill={ICE.body} stroke={q ? ICE.deep : INK} strokeWidth="1.5" />
+        <g key={q} opacity={q === LAYERS ? 0.6 : 1}>
+          <path d={body} fill={ICE.body} stroke={q === LAYERS ? ICE.deep : INK} strokeWidth="1.5" />
           <path d={shade} fill="none" stroke={ICE.shade} strokeWidth="1.7" />
           <path d={core} fill={ICE.core} />
         </g>
@@ -567,20 +594,22 @@ const AuroraCurtain: React.FC<{ curtain: Curtain; t: number; strips: number; id:
   const sheets = hem.slice(0, -1).map((a, i) => {
     const b = hem[i + 1];
     const s = (i + 0.5) / strips;
-    const light = lightAt(curtain, s, t);
+    const light = lightAt(curtain, s, t) * ramp(s, 0, 0.13) * (1 - ramp(s, 0.87, 1));
     const dense = Math.min(1.5, (step * 1.25) / (Math.abs(b.x - a.x) + step * 0.35));
     const [ha, hb] = [rayHeight(curtain, i / strips, t), rayHeight(curtain, (i + 1) / strips, t)];
     const [ta, tb] = [up(a, ha), up(b, hb)];
     if (i % 2 === 0) { const m = up(a, ha * mix(0.35, 0.8, light)); threads += `M${n1(a.x)} ${n1(a.y - 3)}L${n1(m[0])} ${n1(m[1])}`; }
     if (Math.abs(b.x - a.x) < step * 0.4) folds += `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}`;
-    return { near: a.near, d: `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}L${n1(tb[0])} ${n1(tb[1])}L${n1(ta[0])} ${n1(ta[1])}Z`, opacity: Math.min(0.97, (0.12 + light) * dense * strength) };
+    return { near: a.near, hot: ramp(light * strength * dense, 0.42, 0.95), d: `M${n1(a.x)} ${n1(a.y)}L${n1(b.x)} ${n1(b.y)}L${n1(tb[0])} ${n1(tb[1])}L${n1(ta[0])} ${n1(ta[1])}Z`, opacity: Math.min(0.97, (0.12 * Math.min(1, light * 6) + light) * dense * strength) };
   }).sort((a, b) => a.near - b.near);
   const line = `M${hem.map(({ x, y }) => `${n1(x)} ${n1(y)}`).join("L")}`;
+  const ends = `${id}hem${curtain.y}`;
   return (
     <g>
-      {sheets.map(({ d, opacity }, i) => <path key={i} d={d} fill={`url(#${id}${opacity > 0.62 ? "storm" : "calm"})`} opacity={opacity.toFixed(3)} />)}
+      <linearGradient id={ends} gradientUnits="userSpaceOnUse" y1="0" y2="0" x1={100 - curtain.long / 2} x2={100 + curtain.long / 2}><stop offset="0.04" stopColor="#0B8E63" stopOpacity="0" /><stop offset="0.16" stopColor="#0B8E63" /><stop offset="0.84" stopColor="#0B8E63" /><stop offset="0.96" stopColor="#0B8E63" stopOpacity="0" /></linearGradient>
+      {sheets.map(({ d, opacity, hot }, i) => <React.Fragment key={i}><path d={d} fill={`url(#${id}calm)`} opacity={(opacity * (1 - hot * 0.5)).toFixed(3)} />{hot > 0.04 && <path d={d} fill={`url(#${id}storm)`} opacity={(opacity * hot).toFixed(3)} />}</React.Fragment>)}
       <path d={threads} stroke="#EFFFF6" strokeWidth="0.9" opacity={(0.5 * strength).toFixed(3)} fill="none" />
-      <path d={line} fill="none" stroke="#0B8E63" strokeWidth="2" opacity={(0.8 * strength ** 2).toFixed(3)} />
+      <path d={line} fill="none" stroke={`url(#${ends})`} strokeWidth="2" opacity={(0.8 * strength ** 2).toFixed(3)} />
       <path d={folds} fill="none" stroke="#D93A9A" strokeWidth="2.6" opacity={(0.9 * strength * stormAt(t)).toFixed(3)} />
     </g>
   );
@@ -618,7 +647,7 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, foot, near, ...room } = roomOf(size, W, H);
+  const { isShort, foot, near, ceiling, ...room } = roomOf(size, W, H);
   const half = room.half * (isShort ? 1 : 1.36); // 16:9 may show more to the sides
   const [left, right] = [100 - half, 100 + half];
   const zone = foot - near;
@@ -626,8 +655,8 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const storm = stormAt(t);
   const come = ramp(t, 8, 44) * Math.min(1, power);
   const rise = (late: number) => (1 - EASE.out(ramp(t, late, late + 26))) * (zone + 20);
-  const wide = isShort ? 1 : 1.75;
-  const main = { ...MAIN_CURTAIN, long: MAIN_CURTAIN.long * (isShort ? 1 : 1.3), swing: MAIN_CURTAIN.swing * (isShort ? 1 : 1.2) };
+  const wide = isShort ? 1.2 : 2.1;
+  const main = { ...MAIN_CURTAIN, long: MAIN_CURTAIN.long * (isShort ? 1.18 : 1.7), swing: MAIN_CURTAIN.swing * (isShort ? 1 : 1.2) };
   const far = { ...FAR_CURTAIN, long: FAR_CURTAIN.long * wide };
   const glow = interpolateColors(storm * come, [0, 1], [NIGHT.snow, "#B9F7DA"]);
   const shade = interpolateColors(storm * come, [0, 1], [NIGHT.snowShade, "#74CFC0"]);
@@ -642,7 +671,7 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const front = mountains(ridge("auF", isShort ? 4 : 9, 0.44, 0.27), 0.44);
   const water = down(0.43);
   const lakeEnd = down(0.86);
-  const mirrorStrips = isLite ? 24 : 46;
+  const mirrorStrips = isLite ? 20 : 36;
   const mirror = range(mirrorStrips).map((i) => {
     const s = (i + 0.5) / mirrorStrips;
     const light = lightAt(main, s, t);
@@ -654,7 +683,7 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const shore = `M${n1(left - 10)} ${n1(down(0.68))}Q${n1(left + half * 0.32)} ${n1(down(0.64))} ${n1(left + half * 0.66)} ${n1(down(0.8))}T${n1(100 + half * 0.36)} ${n1(down(0.86))}Q${n1(right - half * 0.25)} ${n1(down(0.83))} ${n1(right + 10)} ${n1(down(0.7))}V${n1(foot + SPARE)}H${n1(left - 10)}Z`;
   const trees = isShort ? [[-66, 0.79, 62], [-41, 0.86, 44], [262, 0.82, 74], [236, 0.9, 50], [212, 0.93, 34]] : [[-318, 0.8, 58], [-284, 0.88, 44], [-196, 0.9, 32], [512, 0.8, 62], [474, 0.88, 46], [440, 0.92, 30]];
   const flakes = range(isLite ? 10 : 24).map((i) => { const k = (pick(i, "afp") + t * mix(0.0022, 0.0042, pick(i, "afv"))) % 1; const x = mix(left, right, pick(i, "afx")) + Math.sin(t * 0.03 + i * 2) * 9; return ellipse(x, mix(near + 4, foot, k), mix(0.8, 1.8, pick(i, "afr"))); });
-  const stars = range(isShort ? 17 : 30).map((i) => ({ x: mix(left + 6, right - 6, (i + pick(i, "asx") * 0.8) / (isShort ? 17 : 30)), y: mix(-30, 150, pick(i, "asy")), r: mix(2, 5, pick(i, "asr") ** 2) * (0.78 + 0.22 * Math.sin(t * 0.06 + i * 1.9)) * EASE.outBack(ramp(t, 4 + i, 18 + i)) })).filter(({ x }) => Math.abs(x - 100) > 66);
+  const stars = range(isShort ? 17 : 30).map((i) => ({ x: mix(left + 6, right - 6, (i + pick(i, "asx") * 0.8) / (isShort ? 17 : 30)), y: mix(ceiling + 10, 150, pick(i, "asy")), r: mix(2, 5, pick(i, "asr") ** 2) * (0.78 + 0.22 * Math.sin(t * 0.06 + i * 1.9)) * EASE.outBack(ramp(t, 4 + i, 18 + i)) })).filter(({ x }) => Math.abs(x - 100) > 66);
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
@@ -667,8 +696,8 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <clipPath id={`${id}l`}><rect x={left - 10} width={half * 2 + 20} y={water} height={lakeEnd - water + 12} /></clipPath>
         </defs>
         <path d={stars.map(({ x, y, r }) => `M${n1(x)} ${n1(y - r)}Q${n1(x)} ${n1(y)} ${n1(x + r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y + r)}Q${n1(x)} ${n1(y)} ${n1(x - r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y - r)}Z`).join("")} fill="#2C3F86" />
-        <AuroraCurtain curtain={far} t={t} strips={isLite ? 26 : 48} id={id} strength={0.62 * come} top={-34} />
-        <AuroraCurtain curtain={main} t={t} strips={isLite ? 44 : 92} id={id} strength={1.12 * come} top={-37} />
+        <AuroraCurtain curtain={far} t={t} strips={isLite ? 22 : 40} id={id} strength={0.62 * come} top={ceiling + 4} />
+        <AuroraCurtain curtain={main} t={t} strips={isLite ? 40 : 80} id={id} strength={1.12 * come} top={ceiling + 3} />
         {/* the snow the object stands on takes the colour of the sky */}
         <g opacity={ramp(t, 0, 10)}>
           <path d="M-22 190Q-12 177 24 179Q100 172 176 179Q212 177 222 190Q214 200 100 200.500Q-14 200 -22 190Z" fill={shade} stroke={INK} strokeWidth="2.4" />
@@ -704,16 +733,16 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       </OnObject>
       {/* fine ice floats in the cold air in front of the object and glints */}
       <OnObject size={size} opacity={seen * ramp(t, 24, 50)}>
-        <path d={range(isLite ? 8 : 18).map((i) => { const k = (pick(i, "adp") + t * mix(0.003, 0.0055, pick(i, "adv"))) % 1; const x = mix(-46, 246, pick(i, "adx")) + Math.sin(t * 0.035 + i) * 8; const y = mix(20, 186, k); const r = mix(2.4, 5, pick(i, "adr")) * Math.max(0, Math.sin(t * 0.06 + i * 2.2)) * Math.min(1, k * 8, (1 - k) * 8); return r < 0.4 ? "" : `M${n1(x)} ${n1(y - r)}L${n1(x + r * 0.24)} ${n1(y - r * 0.24)}L${n1(x + r)} ${n1(y)}L${n1(x + r * 0.24)} ${n1(y + r * 0.24)}L${n1(x)} ${n1(y + r)}L${n1(x - r * 0.24)} ${n1(y + r * 0.24)}L${n1(x - r)} ${n1(y)}L${n1(x - r * 0.24)} ${n1(y - r * 0.24)}Z`; }).join("")} fill="#fff" stroke="#2C3F86" strokeWidth="0.8" />
+        <path d={range(isLite ? 8 : 18).map((i) => { const k = (pick(i, "adp") + t * mix(0.003, 0.0055, pick(i, "adv"))) % 1; const x = 100 + (i % 2 ? 1 : -1) * mix(76, 150, pick(i, "adx")) + Math.sin(t * 0.035 + i) * 8; const y = mix(20, 186, k); const r = mix(2.4, 5, pick(i, "adr")) * Math.max(0, Math.sin(t * 0.06 + i * 2.2)) * Math.min(1, k * 8, (1 - k) * 8); return r < 0.4 ? "" : `M${n1(x)} ${n1(y - r)}L${n1(x + r * 0.24)} ${n1(y - r * 0.24)}L${n1(x + r)} ${n1(y)}L${n1(x + r * 0.24)} ${n1(y + r * 0.24)}L${n1(x)} ${n1(y + r)}L${n1(x - r * 0.24)} ${n1(y + r * 0.24)}L${n1(x - r)} ${n1(y)}L${n1(x - r * 0.24)} ${n1(y - r * 0.24)}Z`; }).join("")} fill="#fff" stroke="#2C3F86" strokeWidth="0.8" />
       </OnObject>
     </>
   );
 };
 
 /* ------------------------------------------------------------------ Tornado */
-const STORM_CLOUD = puffsOf("tornadoCloud", 262, 34, 11);
+const STORM_CLOUD = bankOf("tornadoCloud", 258, 30);
 const AIRS = { pale: "#C5CEE0", mid: "#8E9BB8", dark: "#5F6D8E" };
-const DUST = { light: "#EAD6AE", mid: "#D3B682", dark: "#A98553" };
+const DUST = { light: "#F6E8CB", mid: "#E6CFA0", dark: "#C9A772" };
 /** Loose things, about 24 wide, middle at 0/0, standing or lying as they would on the ground. */
 const THINGS: Record<Kind, React.ReactNode> = {
   sheet: <><path d="M-8 -11H4L9 -6V11H-8Z" fill="#fff" /><path d="M4 -11V-6H9" fill="#D5DEEE" strokeWidth="1.3" /><path d="M-5 -5H1M-5 -1H6M-5 3H6M-5 7H2" strokeWidth="1.2" stroke="#7C8AA8" /></>,
@@ -727,8 +756,8 @@ const THINGS: Record<Kind, React.ReactNode> = {
   chair: <><path d="M-7 -15V13M-7 2H8V13M-7 2L-9 13M6 2L10 13" fill="none" strokeWidth="2.6" /><path d="M-9 -16H-4V-5H-9Z" fill="#E8343B" /><path d="M-9 -1H9V3H-9Z" fill="#E8343B" /></>,
   bucket: <><path d="M-8 -7H8L6 9H-6Z" fill="#A9B4CA" /><path d="M-8 -7Q0 -4 8 -7Q0 -11 -8 -7Z" fill="#5F6D8E" strokeWidth="1.4" /><path d="M-8 -6Q0 -21 8 -6" fill="none" strokeWidth="1.4" /></>,
 };
-const Thing: React.FC<{ piece: Piece }> = ({ piece: { kind, x, y, deep, high, turn, face } }) => {
-  const k = 0.92 * (1 + deep / 520);
+const Thing: React.FC<{ piece: Piece; grown: number }> = ({ piece: { kind, x, y, deep, high, turn, face }, grown }) => {
+  const k = 0.92 * (1 + deep / 520) * grown;
   const air = Math.min(1, high / 18);
   // flat things tumble and show their edge, on the ground they lie flat
   const isFlat = kind === "sheet" || kind === "envelope" || kind === "leaf" || kind === "folder" || kind === "tile" || kind === "plank";
@@ -737,7 +766,7 @@ const Thing: React.FC<{ piece: Piece }> = ({ piece: { kind, x, y, deep, high, tu
   return <g transform={`translate(${n1(x)} ${n1(y - (isFlat ? 0 : 11 * k * (1 - air)))}) scale(1 ${flat.toFixed(3)}) rotate(${n1(turn)}) scale(${(k * wide).toFixed(3)} ${k.toFixed(3)})`} stroke={INK} strokeWidth="2">{THINGS[kind]}</g>;
 };
 /** A band of air on the funnel, thick in its middle, thin at both ends; only the half behind or in front of the axis. */
-const bandPath = (t: number, h: number, start: number, long: number, thick: number, isFront: boolean, climb: number, out = 0) => {
+const bandPath = (t: number, top: number, h: number, start: number, long: number, thick: number, isFront: boolean, climb: number, out = 0) => {
   const edge: string[] = [];
   const back: string[] = [];
   let d = "";
@@ -747,7 +776,7 @@ const bandPath = (t: number, h: number, start: number, long: number, thick: numb
     const a = start - k * long;
     if ((Math.sin(a) >= 0) !== isFront) { close(); return; }
     const level = Math.min(1, h + climb * k);
-    const { x, y, r } = funnelAt(level, t);
+    const { x, y, r } = funnelAt(level, t, top);
     const [px, py] = [x + Math.cos(a) * (r + out), y + Math.sin(a) * (r + out) * TILT];
     const half = thick * Math.sin(Math.PI * Math.min(1, k * 0.96 + 0.02)) ** 0.7 * (isFront ? 1 : 0.8) * Math.min(1, r / 34);
     edge.push(`${n1(px)} ${n1(py - half)}`);
@@ -763,8 +792,8 @@ const StormField: React.FC<{ t: number; left: number; half: number; near: number
   const k = isShort ? 1 : 0.62;
   const line = isShort ? near + (foot - near) * 0.63 : near + 66;
   const hill = (x: number) => line + 6 * Math.sin((x - left) / 74) * k - (isShort ? 5 : 2) * Math.sin((x - left) / 31);
-  const [treeX, sockX, barnX] = isShort ? [left + 47, right - 34, 116] : [left + 150, right - 170, 40];
-  const lean = tree * 46;
+  const [treeX, sockX, barnX] = isShort ? [left + 47, right - 60, 108] : [left + 150, right - 170, 40];
+  const lean = tree * 62;
   // trunk: a rod fixed in the ground bends most at its thin top
   const trunk = (h: number) => ({ x: lean * (h / 60) ** 1.8, y: -h * (1 - tree * 0.14) });
   const top = trunk(60);
@@ -809,7 +838,7 @@ const StormField: React.FC<{ t: number; left: number; half: number; near: number
       {flying.length > 0 && <path d={flying.join("")} fill="#62B053" stroke={INK} strokeWidth="1.1" />}
       <g transform={`translate(${n1(sockX)} ${n1(hill(sockX) + 2)}) scale(${k})`} stroke={INK} strokeWidth="2.2">
         <g transform={`rotate(${n1(wind * 3)})`}><path d="M0 0V-78" strokeWidth="5.4" /><path d="M0 -1V-77" stroke="#C7D0E2" strokeWidth="2" />
-          <g transform={`translate(0 -73) scale(${isShort ? -1 : 1} 1)`}>{sockParts.map((d, i) => <path key={i} d={d} fill={i % 2 ? "#fff" : "#E8343B"} strokeWidth="1.9" />)}<ellipse rx="2.600" ry="7.800" transform={`rotate(${n1((sock * 180) / Math.PI)})`} fill="#8E1F28" /></g>
+          <g transform={`translate(0 -73) scale(1)`}>{sockParts.map((d, i) => <path key={i} d={d} fill={i % 2 ? "#fff" : "#E8343B"} strokeWidth="1.9" />)}<ellipse rx="2.600" ry="7.800" transform={`rotate(${n1((sock * 180) / Math.PI)})`} fill="#8E1F28" /></g>
           <circle cy="-80" r="3" fill="#FFCB1F" /></g>
       </g>
       <g stroke={INK} strokeWidth="1.8">
@@ -835,21 +864,23 @@ export const Tornado: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power: strength } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, left, foot, near } = roomOf(size, W, H);
+  const { isShort, half, left, foot, near, ceiling } = roomOf(size, W, H);
+  const base = Math.max(-6, ceiling + 33); // of the cloud
+  const top = base - 14;
   const power = powerAt(t);
   const tip = tipAt(t);
   const pieces = piecesAt(t).slice(0, Math.round(PIECES * Math.min(1, strength) * (isLite ? 0.6 : 1))).sort((a, b) => a.deep - b.deep);
   const bands = range(isLite ? 9 : 17).map((i) => {
     const h = (pick(i, "tbh") * 0.4 + i / 17 + t * 0.0032) % 1;
     const start = turnAt(h, t) + i * 2.4;
-    const see = Math.min(1, h * 9, (1 - h) * 7) * ramp(h, tip + 0.02, tip + 0.16);
+    const see = Math.min(1, h * 9) * (1 - ramp(h, 0.84, 0.95)) * ramp(h, tip + 0.02, tip + 0.16);
     return { i, h, start, see, long: mix(2.6, 4.4, pick(i, "tbl")), thick: mix(2.6, 6.4, pick(i, "tbt")) * mix(0.8, 1.35, h) };
   }).filter(({ see }) => see > 0.03);
-  const side = (s: number) => range(23).map((i) => { const h = mix(tip, 1, i / 22); const f = funnelAt(h, t); return `${n1(f.x + s * (f.r + Math.sin(h * 26 - t * 0.4 * s) * 2.2))} ${n1(f.y)}`; });
+  const side = (s: number) => range(23).map((i) => { const h = mix(tip, 1, i / 22); const f = funnelAt(h, t, top); return `${n1(f.x + s * (f.r + Math.sin(h * 26 - t * 0.4 * s) * 2.2))} ${n1(f.y)}`; });
   const body = `M${side(-1).join("L")}L${side(1).reverse().join("L")}Z`;
   const isUp = tip < 0.97;
   // dust thrown up where the air races in along the ground
-  const skirt = range(isLite ? 14 : 26).map((i) => { const a = turnAt(0, t) * 0.9 + i * 2.4; const grown = power * mix(0.55, 1, pick(i, "tdg")); const r = 82 + 30 * pick(i, "tdr") + Math.sin(t * 0.13 + i) * 5; return { isFront: Math.sin(a) > 0, x: 100 + Math.cos(a) * r, y: GROUND + 3 + Math.sin(a) * r * TILT - (2 + 13 * pick(i, "tdh")) * grown, r: (4 + 8.5 * pick(i, "tdz")) * grown }; }).filter(({ r }) => r > 0.8);
+  const skirt = range(isLite ? 18 : 36).map((i) => { const a = turnAt(0, t) * 0.9 + ((i + pick(i, "tda") * 0.7) / (isLite ? 18 : 36)) * Math.PI * 2; const grown = power * mix(0.6, 1, pick(i, "tdg")) * (1 + 0.12 * Math.sin(t * 0.17 + i * 2)); const r = 92 + 13 * pick(i, "tdr") + Math.sin(t * 0.13 + i) * 4; return { isFront: Math.sin(a) > 0, x: 100 + Math.cos(a) * r, y: GROUND + 3 + Math.sin(a) * r * TILT - (3 + 7 * pick(i, "tdh")) * grown, r: (7 + 8 * pick(i, "tdz") ** 1.4) * grown }; }).filter(({ r }) => r > 0.8);
   const dust = (isFront: boolean) => { const mine = skirt.filter((p) => p.isFront === isFront); const all = (k: number, dx: number, dy: number) => mine.map(({ x, y, r }) => ellipse(x + r * dx, y + r * dy, r * k, r * k * 0.86)).join(""); return mine.length ? <g><path d={all(1, 0, 0)} fill={DUST.dark} stroke={INK} strokeWidth="3" /><path d={all(1, 0, 0)} fill={DUST.dark} /><path d={all(0.84, -0.06, -0.12)} fill={DUST.mid} /><path d={all(0.5, -0.2, -0.34)} fill={DUST.light} /></g> : null; };
   const calm = EASE.inOut(ramp(t, 142, 176));
   const tone = (a: string, b: string) => interpolateColors(calm, [0, 1], [a, b]);
@@ -859,7 +890,7 @@ export const Tornado: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const band = (isFront: boolean) => bands.map(({ i, h, start, see, long, thick }) => {
     // in front of the object the bands are thin veils, so it can always be seen
     const veil = isFront ? mix(0.62, 0.34, Math.sin(Math.PI * Math.min(1, h * 1.1))) : 1;
-    const d = bandPath(t, h, start, long, thick * (isFront ? 0.72 : 1), isFront, 0.06, isFront ? 3 : 0);
+    const d = bandPath(t, top, h, start, long, thick * (isFront ? 0.72 : 1), isFront, 0.06, isFront ? 3 : 0);
     return d ? <path key={i} d={d} fill={isFront ? AIRS.pale : i % 3 ? AIRS.mid : AIRS.pale} stroke={INK} strokeWidth={isFront ? 1.5 : 1.7} opacity={(see * veil).toFixed(3)} /> : null;
   });
   return (
@@ -880,15 +911,15 @@ export const Tornado: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         {isUp && <path d={`M${side(-1).join("L")}M${side(1).join("L")}`} fill="none" stroke={INK} strokeWidth="2.2" opacity={1 - ramp(tip, 0.8, 0.97)} />}
         {dust(false)}
         {isUp && <g>{band(false)}</g>}
-        {pieces.filter(({ deep }) => deep < 0).map((piece, i) => <Thing key={i} piece={piece} />)}
-        <Cloud puffs={STORM_CLOUD} x={100 + Math.sin(t * 0.04) * 3} y={TOP + 14} k={mix(0.55, 1, come) * mix(1, 0.86, calm)} colors={cloudColors} line={2.4} opacity={come} />
+        {pieces.filter(({ deep }) => deep < 0).map((piece, i) => <Thing key={i} piece={piece} grown={EASE.outBack(ramp(t, 2 + (i % 9), 14 + (i % 9)))} />)}
+        <Cloud puffs={STORM_CLOUD} x={100 + Math.sin(t * 0.04) * 3} y={base} k={mix(0.55, 1, come) * mix(1, 0.86, calm)} colors={cloudColors} line={2.4} opacity={come} />
         <g opacity={ramp(t, 0, 12)} transform={isShort ? `translate(0 ${n1((1 - EASE.out(ramp(t, 2, 26))) * 170)})` : undefined}>
           <StormField t={t} left={left} half={half} near={near} foot={foot} isShort={isShort} />
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen}>
         {isUp && <g>{band(true)}</g>}
-        {pieces.filter(({ deep }) => deep >= 0).map((piece, i) => <Thing key={i} piece={piece} />)}
+        {pieces.filter(({ deep }) => deep >= 0).map((piece, i) => <Thing key={i} piece={piece} grown={EASE.outBack(ramp(t, 2 + (i % 9), 14 + (i % 9)))} />)}
         {dust(true)}
       </OnObject>
     </>

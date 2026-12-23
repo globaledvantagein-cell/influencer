@@ -11,9 +11,7 @@ import { mix, pick, ramp, range } from "../vfxTools";
  * - It grows from the cloud down and from the ground up, and dies as a rope: thin, winding, pulled back into the cloud.
  */
 export const GROUND = 184;
-export const TOP = -22;
 export const TILT = 0.16; // the ground is seen from a little above
-const TALL = GROUND - TOP;
 const CORE = 74;
 const DIES = 122;
 export const FRAMES = 330;
@@ -22,14 +20,14 @@ export const powerAt = (t: number) => EASE.camera(ramp(t, 18, 58)) * (1 - EASE.c
 /** Lower end of the funnel as a share of its height: 1 = still in the cloud, 0 = on the ground. */
 export const tipAt = (t: number) => (t < DIES ? 1 - EASE.inOut(ramp(t, 12, 50)) : EASE.in(ramp(t, DIES + 4, DIES + 44)));
 export const ropeAt = (t: number) => ramp(t, DIES - 4, DIES + 34);
-/** Middle and radius of the funnel at height `h` (0 = ground, 1 = cloud). */
-export const funnelAt = (h: number, t: number) => {
+/** Middle and radius of the funnel at height `h` (0 = ground, 1 = cloud, whose base lies at `top`). */
+export const funnelAt = (h: number, t: number, top: number) => {
   const rope = ropeAt(t);
   const tip = tipAt(t);
   const wide = mix(70, 128, h ** 1.5) * mix(1, 0.4, rope * (1 - h * 0.6));
   const closed = tip > 0.001 ? Math.min(1, Math.max(0, (h - tip) / 0.42)) ** 0.7 : 1;
   const wind = mix(3, 24, rope) * (1 - h);
-  return { x: 100 + Math.sin(h * 4.4 + t * 0.075) * wind + Math.sin(t * 0.05) * 4 * (1 - h), y: GROUND - h * TALL, r: Math.max(1.5, wide * closed) };
+  return { x: 100 + Math.sin(h * 4.4 + t * 0.075) * wind + Math.sin(t * 0.05) * 4 * (1 - h), y: GROUND - h * (GROUND - top), r: Math.max(1.5, wide * closed) };
 };
 /** Angle of the air after `t` frames at height `h`: quick at the narrow foot, slow under the cloud. */
 export const turnAt = (h: number, t: number) => -t * mix(0.15, 0.085, h);
@@ -51,7 +49,7 @@ const fly = () => {
   range(PIECES).forEach((i) => {
     const a = (i / PIECES) * Math.PI * 2 + pick(i, "tpa");
     const r = mix(96, 158, pick(i, "tpr"));
-    x[i] = Math.cos(a) * r; z[i] = Math.sin(a) * r * 0.42;
+    x[i] = Math.cos(a) * r; z[i] = Math.sin(a) * r * 0.34;
     turn[i] = (pick(i, "tpt") - 0.5) * 60;
   });
   const STEPS = 4;
@@ -63,7 +61,7 @@ const fly = () => {
       const r = Math.hypot(x[i], z[i]) || 1;
       const round = (11.5 * power * (1 - Math.exp(-((r / CORE) ** 2))) * CORE) / r;
       const up = power * 5.6 * Math.exp(-(((r - 92) / 44) ** 2)) * Math.max(-0.2, 1 - h[i] / 178) * (0.78 + 0.5 * Math.sin(t * 0.09 + i * 1.7));
-      const inward = power * (h[i] < 34 ? -2.1 : h[i] > 130 ? 1.3 : -0.35) + (r > 150 ? -(r - 150) * 0.12 * power : 0) + (r < 78 ? (78 - r) * 0.14 : 0);
+      const inward = power * (h[i] < 34 ? -2.1 : h[i] > 130 ? 1.3 : -0.35) + (r > 150 ? -(r - 150) * 0.12 * power : 0) + (r < 96 ? (96 - r) * 0.2 * Math.min(1, power * 3) : 0);
       // seen from above against the clock; depth counts towards the eye
       const [wx, wz] = [(z[i] / r) * round + (x[i] / r) * inward, (-x[i] / r) * round + (z[i] / r) * inward];
       const light = LIGHTNESS[kind];
@@ -75,6 +73,11 @@ const fly = () => {
       if (Math.abs(x[i]) > 168) { x[i] = Math.sign(x[i]) * 168; vx[i] *= -0.3; }
       spin[i] += ((vx[i] * 1.9 + flutter * 14) * Math.min(1, h[i] / 10) - spin[i]) * 0.07 * dt;
       roll[i] += (Math.hypot(vx[i], vz[i], vh[i]) * 0.045 * Math.min(1, h[i] / 12) - roll[i]) * 0.1 * dt;
+      if (h[i] < 26) {
+        // near the ground everything stays over the patch of earth
+        const over = Math.hypot(x[i] / 158, z[i] / 58);
+        if (over > 1) { x[i] *= 1 + (1 / over - 1) * 0.12 * dt * 4; z[i] *= 1 + (1 / over - 1) * 0.12 * dt * 4; }
+      }
       if (h[i] < 0) {
         h[i] = 0;
         vh[i] = vh[i] < -0.8 ? vh[i] * -(FLAT[kind] ? 0.12 : 0.42) : 0;

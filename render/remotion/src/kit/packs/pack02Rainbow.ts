@@ -59,14 +59,14 @@ export const splashesAt = (t: number, from: number, to: number) => range(26).fla
 });
 
 /** The last big drops of the shower: they fall slowly enough to see how each one changes its colour on its way through the bow. */
-export const glintsAt = (t: number, count: number, half: number) => range(count).flatMap((i) => {
+export const glintsAt = (t: number, count: number, half: number, top: number) => range(count).flatMap((i) => {
   const cycle = mix(62, 84, pick(i, "rgc"));
   const run = (t - 78) / cycle + pick(i, "rgp");
   const lap = Math.floor(run);
   if (78 + (lap - pick(i, "rgp")) * cycle < 78) return [];
   const k = run - lap;
   const x = BOW.x + (pick(i * 7 + lap, "rgx") * 2 - 1) * Math.min(half - 6, 205);
-  const y = mix(-30, GROUND - 4, k);
+  const y = mix(top, GROUND - 4, k);
   const deep = (BOW.outer - Math.hypot(x - BOW.x, y - BOW.y)) / BOW.wide;
   return [{ x, y, r: mix(2.4, 4, pick(i, "rgr")), seen: Math.min(1, k * 7, (1 - k) * 12), band: deep >= 0 && deep < 1 ? Math.floor(deep * COLORS_OF_LIGHT.length) : -1 }];
 });
