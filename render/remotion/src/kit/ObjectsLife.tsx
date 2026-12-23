@@ -5,6 +5,7 @@ import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
 import { CandleObject } from "./ObjectCandle";
 import { CoinObject } from "./ObjectCoin";
+import { DayTownObject } from "./ObjectDayTown";
 import { DominoObject } from "./ObjectDomino";
 import { CuckooObject } from "./ObjectCuckoo";
 import { BubbleObject } from "./ObjectBubble";
@@ -1124,6 +1125,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   candle: CandleObject,
   marblerun: MarblesObject,
   thunderstorm: StormObject,
+  daynight: DayTownObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
