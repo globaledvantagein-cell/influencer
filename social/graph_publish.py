@@ -300,4 +300,4 @@ if __name__ == "__main__":
     ap.add_argument("id")
     ap.add_argument("--dir", default="handoff")
     a = ap.parse_args()
-    (fb_diagnose() if a.id == "fb-diagnose" else audit()) if a.kind == "audit" else (post if a.kind == "post" else short)(a.id, a.dir)
+    (fb_diagnose() if a.id.endswith("fb-diagnose") else audit()) if a.kind == "audit" else (post if a.kind == "post" else short)(a.id, a.dir)
