@@ -25,4 +25,5 @@ export { ComicBurst, Fireworks, Flames, Fog, GodRays, InkSplash, Lightning, Orbi
 export { Blueprint, ClockSpin, GearWorks, GrowArrow, MarkerArrows, MarkerCircle, MarkerRays, NewSticker, NotificationPop, QuestionMarks, ShieldDome, Steam } from "./VFXMarks";
 export { Alps, Autobahn, Bunting, ChristmasMarket, FairyLights, Forest, Harbour, Sky, Skyline, TrainView } from "./VFXScenery";
 export { Frost, GrinderSparks, InkWater, PaperBurn, PaperCrumple, PaperOpen } from "./VFXNatureA";
+export { Chladni, IronFilings, Ripples, SmokeRing, Whirlwind } from "./VFXNatureB";
 export { Card, Chip, Cursor, ICONS, IconBadge, JobCard, LiveDot, SearchBar } from "./UI";
