@@ -395,13 +395,13 @@ const Swallow: React.FC<{ x: number; y: number; k: number; faces: 1 | -1; isFlyi
   </g>
 );
 /** The yellow phone box at the end of the line: its light goes on and its bell rings when the message is there. */
-const PhoneBox: React.FC<{ at: Spot; k: number; t: number; rings: number }> = ({ at: [x, y], k, t, rings }) => {
+const PhoneBox: React.FC<{ at: Spot; k: number; fall: number; t: number; rings: number }> = ({ at: [x, y], k, fall, t, rings }) => {
   const { lift, lean } = plantedAt(t - 64, 150);
   if (t < 64) return null;
   const shake = rings * Math.sin(t * 2.4) * 0.9;
   const glass = rings > 0.02 ? "#FFF0A8" : "#CFE6F5";
   return (
-    <g transform={`translate(${n1(x)} ${n1(y - lift)}) scale(${k}) rotate(${(lean + shake).toFixed(2)})`}>
+    <g transform={`translate(${n1(x)} ${n1(y - lift * fall)}) scale(${k}) rotate(${(lean + shake).toFixed(2)})`}>
       <path d="M-22 1H50L34 -5H22Z" fill={INK} opacity="0.16" />
       <path d="M-22 0V-98H22V0Z" fill="#FFC53D" stroke={INK} strokeWidth="2.400" /><path d="M14 -1V-97H20.700V-1Z" fill="#E0A211" />
       <path d="M-25 -97H25V-111Q25 -114 22 -114H-22Q-25 -114 -25 -111Z" fill="#FFD66B" stroke={INK} strokeWidth="2.400" /><path d="M-22.500 -111H20" stroke="#FFF0C4" strokeWidth="1.600" />
@@ -482,7 +482,7 @@ export const NetworkPulse: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         </g>
         <NearPole scene={scene} index={0} t={t} />
         <NearPole scene={scene} index={1} t={t} />
-        <PhoneBox at={box} k={isShort ? 1.1 : 0.86} t={t} rings={bell} />
+        <PhoneBox at={box} k={isShort ? 1.1 : 0.86} fall={isShort ? 1 : 0.2} t={t} rings={bell} />
         {birds.map((bird, i) => {
           const flight = flightAt(bird, i, t);
           if (t < bird.lands - 34) return null;

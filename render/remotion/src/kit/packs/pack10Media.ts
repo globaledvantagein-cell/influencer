@@ -36,7 +36,7 @@ const build = (page: Page): Heap => {
   const ceiling = isShort ? -150 : -120;
   // the words keep the middle free: what has to go further down passes at the edge of the page
   const edge = isShort ? 160 : 372;
-  const words = isShort ? [page.y(196), 330] : [200, 300];
+  const words = isShort ? [page.y(196), 330] : [200, 322];
   const foot = page.y(190);
   const lots: Lot[] = isShort
     ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 26, every: 3.7, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 34, every: 14, isLow: false, dish: 1 }]
