@@ -7,19 +7,20 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | | Finished and checked | Being built |
 |---|---|---|
-| New effects since the evening of 23 December | 41 | 25 |
+| New effects since the evening of 23 December | 46 | 25 |
 | Objects freed from the square | 30 | 0 |
 
 ## Log
 
 | Time | What |
 |---|---|
+| 03:59 | Effect pack 07, thick liquids, accepted: honey and bees, lava lamp, liquid metal signs, oil colours on a puddle, marbled paint |
 | 03:44 | Effect pack 06, space, accepted: solar eclipse, planet rings, star warp with a cockpit, meteor shower over Europe, constellation |
 | 03:35 | Effect pack 04, cloth and paper, accepted: gift ribbon, theatre curtain, wax seal, origami crane, paper streamers. Known: the curtain renders 37 % slower in 16:9 |
 | 03:10 | Effect pack 03, light, accepted: neon sign mirrored in a puddle, rose window, light trails of night traffic, light net in a pool, mirror ball |
 | 03:01 | Effect pack 02, sky, accepted: northern lights, hailstorm under an umbrella, rainbow, sunrise over the sea, tornado |
 | 02:50 | Effect pack 01, water, accepted: splash crown, melting ice, rain on the window, waterfall, bubble column |
-| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 41 | 25 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
+| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 46 | 25 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
 | 01:46 | Freed from the square: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town. That was the last group |
 | 01:22 | Freed from the square: orrery, printing press, parcel sorter, record player, candle, soap bubble, thunderstorm, wind turbine, paper plane |
 | 01:15 | Freed from the square: airport, bread oven. Softer changes between the stages of letter's journey and tower crane |
