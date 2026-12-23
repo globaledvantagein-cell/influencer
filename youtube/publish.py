@@ -118,7 +118,9 @@ def cmd_upload(vid, d):
                 url=f"https://youtube.com/watch?v={yid}")
     notes = []
     try:
-        client.set_thumbnail(yid, d / "thumbnail.jpg")
+        # Shorts: YouTube shows a vertical crop of the thumbnail, so a Short gets the 9:16 cover, a long video the 16:9 one
+        thumb = d / "cover.jpg" if meta["format"] == "short" and (d / "cover.jpg").exists() else d / "thumbnail.jpg"
+        client.set_thumbnail(yid, thumb)
     except Exception as e:  # custom thumbnails need a phone-verified channel; Shorts may ignore them
         notes.append(f"thumbnail not set ({type(e).__name__})")
     pl = ROOT / "config" / "playlists.json"
