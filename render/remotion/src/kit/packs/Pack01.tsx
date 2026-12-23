@@ -527,7 +527,8 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 /* ------------------------------------------------------------------ RainWindow */
 const MIST = { deep: "#7E9BC4", pale: "#B4C6DF" };
 /** Tiny drops the mist is made of, as one tile: place and size. */
-const DEW = range(26).map((i) => ({ x: pick(i, "dew-x") * 30, y: pick(i, "dew-y") * 30, r: mix(0.25, 0.75, pick(i, "dew-r")) }));
+const DEW_TILE = 74;
+const DEW = range(120).map((i) => ({ x: pick(i, "dew-x") * DEW_TILE, y: pick(i, "dew-y") * DEW_TILE, r: mix(0.25, 0.75, pick(i, "dew-r")) }));
 /** Running drops are drawn out behind, resting ones hang a little: heavier below than above. */
 const beadPath = ({ x, y, r, speed }: Bead) => {
   const tail = r * (1.12 + Math.min(1.1, speed * 0.17));
@@ -571,7 +572,7 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <linearGradient id={`${id}t`} gradientUnits="userSpaceOnUse" x1="0" y1="-28" x2="0" y2="22"><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
         <radialGradient id={`${id}w`}><stop offset="0.6" stopColor="#000" /><stop offset="0.8" stopColor="#000" stopOpacity="0.62" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={MIST.pale} /><stop offset="1" stopColor={MIST.deep} /></linearGradient>
-        <pattern id={`${id}p`} width="30" height="30" patternUnits="userSpaceOnUse"><path d={DEW.map(({ x, y, r }) => ellipse(x, y, r, r)).join("")} fill="#fff" opacity="0.75" /><path d={DEW.map(({ x, y, r }) => ellipse(x + 14, y + 0.5, r * 0.8, r * 0.8)).join("")} fill="#5B7BAA" opacity="0.4" /></pattern>
+        <pattern id={`${id}p`} width={DEW_TILE} height={DEW_TILE} patternUnits="userSpaceOnUse"><path d={DEW.map(({ x, y, r }) => ellipse(x, y, r, r)).join("")} fill="#fff" opacity="0.75" /><path d={DEW.map(({ x, y, r }) => ellipse(DEW_TILE - x, y, r * 0.8, r * 0.8)).join("")} fill="#5B7BAA" opacity="0.4" /></pattern>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" {...page}>
           <rect {...page} fill={`url(#${id}t)`} />
           {warm > 0 && <ellipse cx="100" cy="98" rx={n1(warm)} ry={n1(warm * 0.98)} fill={`url(#${id}w)`} />}
