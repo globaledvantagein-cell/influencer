@@ -13,7 +13,7 @@ const TOWARDS_SUN = { x: -0.56, y: 0.83 };
 export type Lane = { from: number; to: number };
 export const cometAt = (t: number, { from, to }: Lane) => {
   const k = 1 - Math.exp(-Math.max(0, t) / 44);
-  return { x: mix(from, to, k) - t * 0.02, y: mix(84, 156, k) + t * 0.012, vx: ((to - from) / 44) * (1 - k) - 0.5, vy: 1.640 * (1 - k) + 0.012 };
+  return { x: mix(from, to, k) - t * 0.02, y: mix(84, 156, k) + t * 0.012, vx: ((to - from) / 44) * (1 - k) - 0.5, vy: 1.64 * (1 - k) + 0.012 };
 };
 /** Edge points of the dust tail for one size of dust (`push`, 0.1 coarse to 1 fine), from the head outwards. */
 export const dustTail = (t: number, lane: Lane, push: number, points = 15) => {
@@ -22,7 +22,7 @@ export const dustTail = (t: number, lane: Lane, push: number, points = 15) => {
   return Array.from({ length: points }, (_, i) => {
     const s = (i / (points - 1)) * 25;
     const away = 0.5 * push * s * s;
-    const lag = Math.min(4.2, slow * 0.5 + 2.900) * s;
+    const lag = Math.min(4.2, slow * 0.5 + 2.9) * s;
     return [c.x - TOWARDS_SUN.x * away + lag * 0.86, c.y - TOWARDS_SUN.y * away * 1.05 - lag * 0.03] as const;
   });
 };
@@ -31,7 +31,7 @@ export const gasRay = (t: number, lane: Lane, i: number, long: number) => {
   const c = cometAt(t, lane);
   const turn = (i - 2) * 0.05 + 0.02 * Math.sin(t * 0.05 + i);
   const [dx, dy] = [-TOWARDS_SUN.x * Math.cos(turn) + TOWARDS_SUN.y * Math.sin(turn), -TOWARDS_SUN.y * Math.cos(turn) - TOWARDS_SUN.x * Math.sin(turn)];
-  return Array.from({ length: 13 }, (_, q) => { const s = (q / 12) * long * mix(0.6, 1, pick(i, "mgl")); const bend = Math.sin(s * 0.07 - t * 0.2 + i) * 1.700 * (q / 12); return [c.x + dx * s - dy * bend, c.y + dy * s + dx * bend] as const; });
+  return Array.from({ length: 13 }, (_, q) => { const s = (q / 12) * long * mix(0.6, 1, pick(i, "mgl")); const bend = Math.sin(s * 0.07 - t * 0.2 + i) * 1.7 * (q / 12); return [c.x + dx * s - dy * bend, c.y + dy * s + dx * bend] as const; });
 };
 /** Stones on their way from the comet down to the earth, tumbling: `isNear` = passes in front of the object. */
 export const STONES = 24;
@@ -40,7 +40,7 @@ export const stoneAt = (i: number, t: number, page: { left: number; right: numbe
   const age = (t - born) / mix(62, 100, pick(i, "msa"));
   const x0 = mix(page.left + 30, page.right + 70, pick(i, "msx"));
   const k = age * (0.75 + 0.25 * age);
-  return { isSeen: age > 0 && age < 1, x: x0 - 84 * k, y: mix(-34 + pick(i, "msy") * 60, page.down + 14, k), r: mix(1.900, 7.200, pick(i, "msr") ** 1.800), turn: t * mix(-0.09, 0.09, pick(i, "mst")) + i, light: ramp(age, 0, 0.12) * (1 - ramp(age, 0.9, 1)), isNear: i % 3 === 0 };
+  return { isSeen: age > 0 && age < 1, x: x0 - 84 * k, y: mix(-34 + pick(i, "msy") * 60, page.down + 14, k), r: mix(1.9, 7.2, pick(i, "msr") ** 1.8), turn: t * mix(-0.09, 0.09, pick(i, "mst")) + i, light: ramp(age, 0, 0.12) * (1 - ramp(age, 0.9, 1)), isNear: i % 3 === 0 };
 };
 
 /* The earth: a ball so big that only its upper edge fits the page. */
@@ -102,7 +102,7 @@ const burn = (start: number, big: boolean) => {
   for (let i = 0; i < FLIGHT * 2; i++) {
     let sum = 0;
     for (let q = 0; q < 8; q++) {
-      const rho = Math.exp((92 - height) / 7.200) * 0.05;
+      const rho = Math.exp((92 - height) / 7.2) * 0.05;
       const dm = Math.min(m, rho * v ** 3 * m ** (2 / 3) * 0.62);
       m -= dm;
       sum += dm * v * v;
@@ -110,7 +110,7 @@ const burn = (start: number, big: boolean) => {
       s += v; height -= v * (big ? 0.19 : 0.24);
     }
     // a fireball breaks twice: more surface, a flare each time
-    light[i] = sum * (big ? 1 + 1.300 * Math.exp(-(((i - 19) / 2.200) ** 2)) + 1.700 * Math.exp(-(((i - 29) / 2.400) ** 2)) : 1);
+    light[i] = sum * (big ? 1 + 1.3 * Math.exp(-(((i - 19) / 2.2) ** 2)) + 1.7 * Math.exp(-(((i - 29) / 2.4) ** 2)) : 1);
     way[i] = s;
     best = Math.max(best, light[i]);
   }
@@ -123,11 +123,11 @@ export const tracksOf = () => {
   tracks = Array.from({ length: METEORS }, (_, i): Track => {
     const k = (i + 0.5) / METEORS;
     const spread = 0.5 + 0.5 * Math.sign(k - 0.5) * Math.abs(2 * k - 1) ** 1.35;
-    return { at: 52 + spread * 172, x: pick(i, "mtx"), y: pick(i, "mty"), long: mix(30, 78, pick(i, "mtl")), tone: i % 4, big: false, ...burn(mix(0.5, 2.200, pick(i, "mtm")), false) };
+    return { at: 52 + spread * 172, x: pick(i, "mtx"), y: pick(i, "mty"), long: mix(30, 78, pick(i, "mtl")), tone: i % 4, big: false, ...burn(mix(0.5, 2.2, pick(i, "mtm")), false) };
   });
   tracks.push({ at: BOLIDE, x: 0.5, y: 0.5, long: 190, tone: 0, big: true, ...burn(9, true) });
   return tracks;
 };
 export const FRAMES_OF_LIGHT = FLIGHT * 2;
 /** Sideways drift of the glowing train at `s` (0..1 of its length) after `age` frames: every height has its own wind. */
-export const windAt = (s: number, age: number, seed: number) => (Math.sin(s * 7 + seed) * 0.6 + Math.sin(s * 15 + seed * 2.300) * 0.4) * age * 0.12;
+export const windAt = (s: number, age: number, seed: number) => (Math.sin(s * 7 + seed) * 0.6 + Math.sin(s * 15 + seed * 2.3) * 0.4) * age * 0.12;

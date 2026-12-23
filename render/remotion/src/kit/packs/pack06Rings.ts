@@ -48,7 +48,7 @@ export const BANDS: Band[] = [
   { a: 114, wide: 9, tone: 1, strength: 0.95, late: 20 }, { a: 122, wide: 5, tone: 0, strength: 1, late: 16 }, { a: 129, wide: 8, tone: 1, strength: 1, late: 10 }, { a: 136, wide: 5, tone: 0, strength: 1, late: 6 }, { a: 142, wide: 5, tone: 1, strength: 1, late: 0 },
   { a: 156, wide: 8, tone: 1, strength: 0.95, late: 8 }, { a: 163, wide: 5, tone: 0, strength: 0.9, late: 14 }, { a: 173, wide: 6, tone: 2, strength: 0.85, late: 24 },
 ];
-export const GAP = { a: 168, inner: 165.5, outer: 170.200 };
+export const GAP = { a: 168, inner: 165.5, outer: 170.2 };
 /** Half of the arc (radians) that a band fills already, and the middle of it. */
 export const spreadAt = ({ a, late }: Band, t: number) => {
   const age = t - BREAK - late * 0.6;

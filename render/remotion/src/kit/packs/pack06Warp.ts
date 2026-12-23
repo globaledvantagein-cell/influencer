@@ -13,7 +13,7 @@ export const GO = 62;
 export const FULL = 112;
 export const BRAKE = 172;
 export const STOP = 206;
-const TOP_RAPIDITY = 1.1; // tanh = 0.80
+const TOP_RAPIDITY = 1.1; // tanh = 0.8
 const DEEP = 460; // length of the piece of sky that repeats
 const LENS = 108;
 const STARS = 190;

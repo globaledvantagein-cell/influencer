@@ -79,19 +79,19 @@ export const RING = Array.from({ length: FLYERS }, (_, i) => {
   const r = box * mix(94, 103, pick(i, "ats"));
   return { x: 100 + Math.cos(a) * r * 1.03, y: 97 + Math.sin(a) * r };
 });
-const LEAVE = 78;
+const LEAVE = 84;
 /** Each flyer goes to the free place that is next on its own side of the page. */
 const PLACE_OF = (() => {
   const sides = [-1, 1].map((side) => RING.map((p, i) => ({ i, y: p.y, x: p.x })).filter((p) => (p.x - 100) * side > 0).sort((a, b) => a.y - b.y).map((p) => p.i));
   return LEAVING.map(([page], i) => sides[page][Math.floor(i / 2)]);
 })();
 export type Flight = { index: number; place: number; page: 0 | 1; from: Star; leaves: number; lands: number; magnitude: number };
-export const FLIGHTS: Flight[] = LEAVING.map(([page, figure, star], index) => { const from = (page ? WINTER : NORTH)[figure].stars[star]; const leaves = LEAVE + index * 5.500; return { index, page, from, place: PLACE_OF[index], leaves, lands: leaves + 46, magnitude: from[2] }; });
+export const FLIGHTS: Flight[] = LEAVING.map(([page, figure, star], index) => { const from = (page ? WINTER : NORTH)[figure].stars[star]; const leaves = LEAVE + index * 4.2; return { index, page, from, place: PLACE_OF[index], leaves, lands: leaves + 42, magnitude: from[2] }; });
 /** Time at which the star at place `i` of the ring has landed. */
 export const landedAt = (place: number) => FLIGHTS.find((f) => f.place === place)?.lands ?? 0;
-export const JOINED = 178;
-/** The line round the object: when piece `i` (from star i to star i + 1) is drawn. */
-export const lineAt = (i: number, t: number) => smooth(ramp(t, 142 + i * 2.6, 152 + i * 2.6));
+export const JOINED = 196;
+/** The line round the object: piece `i` runs from star i to star i + 1 as soon as both are there. */
+export const lineAt = (i: number, t: number) => { const start = Math.max(landedAt(i), landedAt((i + 1) % FLYERS)); return smooth(ramp(t, start, start + 13)); };
 type Point = readonly [number, number];
 const bend = (a: Point, b: Point, c: Point, d: Point, k: number): Point => {
   const w = [(1 - k) ** 3, 3 * k * (1 - k) ** 2, 3 * k * k * (1 - k), k ** 3];
@@ -105,5 +105,5 @@ export const riseAt = (from: Point, gate: Point, k: number): Point => bend(from,
 export const settleAt = (gate: Point, place: number, age: number): Point => {
   const { x, y } = RING[place];
   const k = 1 - Math.exp(-age * 0.13) * (Math.cos(age * 0.17) + 0.7 * Math.sin(age * 0.17));
-  return [gate[0] + (x - gate[0]) * k, gate[1] + (y - gate[1]) * (1 - (1 - Math.min(1, age / 30)) ** 2.200)];
+  return [gate[0] + (x - gate[0]) * k, gate[1] + (y - gate[1]) * (1 - (1 - Math.min(1, age / 30)) ** 2.2)];
 };
