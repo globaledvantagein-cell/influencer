@@ -7,13 +7,14 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | | Finished and checked | Being built |
 |---|---|---|
-| New effects since the evening of 23 December | 11 | 10 |
-| Objects freed from the square | 12 | 18 |
+| New effects since the evening of 23 December | 11 | 15 |
+| Objects freed from the square | 21 | 9 |
 
 ## Log
 
 | Time | What |
 |---|---|
+| 01:22 | Freed from the square: orrery, printing press, parcel sorter, record player, candle, soap bubble, thunderstorm, wind turbine, paper plane |
 | 01:15 | Freed from the square: airport, bread oven. Softer changes between the stages of letter's journey and tower crane |
 | 00:57 | Freed from the square: aquarium, beehive. Second look at vending machine, safe, letter's journey, tower crane: accepted |
 | 00:50 | Rules for effects raised: at least 12 real details for each one, before drawing |
@@ -25,5 +26,5 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 ## Still open
 
-- Squares left: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town, orrery, printing press, parcel sorter, record player, wind turbine, candle, soap bubble, thunderstorm, paper plane
+- Squares left: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town
 - No test with voice yet
