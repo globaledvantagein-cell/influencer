@@ -292,12 +292,14 @@
    "id": "eg020-news-minimum-wage-2027",
    "slot": "news",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "HRWD6vAIRoc",
    "publish_at": "2026-12-23T04:30:00Z",
    "url": "https://youtube.com/watch?v=HRWD6vAIRoc",
-   "updated": "2026-12-23T09:51:03+00:00",
-   "thumbnail_updated": "2026-12-23T09:51:03+00:00"
+   "updated": "2026-12-23T16:11:13+00:00",
+   "thumbnail_updated": "2026-12-23T09:51:03+00:00",
+   "comment_id": "UgwUIh646yry2XYGVX54AaABAg",
+   "live_at": "2026-12-23T16:11:13+00:00"
   }
  ]
 }
