@@ -261,10 +261,43 @@ def audit():
             print("   ", r.get("created_time"), r.get("permalink_url"), r.get("is_published", r.get("published")), (r.get("message") or r.get("description") or "")[:60].replace("\n", " "))
 
 
+def fb_diagnose():
+    """Read-only: why do our Facebook posts show 0? Page visibility, each of our last 10 FB posts/videos
+    (published? public? on the feed?) and their insights. Meta errors are printed, never the token."""
+    pid, ptok = sec("FB_PAGE_ID"), sec("FB_PAGE_TOKEN")
+
+    def get(path, **params):
+        try:
+            return call("GET", f"{GRAPH}/{path}", ptok, params=params)
+        except RuntimeError as e:
+            return {"ERROR": str(e)[:300]}
+
+    print("PAGE", json.dumps(get(pid, fields="name,is_published,fan_count,followers_count,country_page_likes,"
+                                          "restrictions,verification_status,link,category")))
+    rows = [x for x in json.loads(LOG.read_text())]
+    rows = rows if isinstance(rows, list) else rows.get("posts", [])
+    fb = [x for x in rows if x.get("platform") == "facebook" and x.get("platform_post_id")][-10:]
+    for x in fb:
+        oid = x["platform_post_id"]
+        print("\n==", x["id"], x.get("type"), oid)
+        if x.get("type") == "video":
+            print("  video", json.dumps(get(oid, fields="published,status,privacy,permalink_url,created_time,"
+                                                         "is_crossposting_eligible,post_id")))
+            print("  vinsights", json.dumps(get(f"{oid}/video_insights", metric="total_video_views,"
+                                                "total_video_impressions,total_video_impressions_unique")))
+        else:
+            print("  post", json.dumps(get(oid, fields="is_published,privacy,status_type,permalink_url,created_time,"
+                                                        "is_hidden,timeline_visibility")))
+            print("  insights", json.dumps(get(f"{oid}/insights", metric="post_impressions,post_impressions_unique,"
+                                               "post_clicks")))
+    print("\nPAGE_INSIGHTS", json.dumps(get(f"{pid}/insights", metric="page_impressions,page_impressions_unique,"
+                                              "page_post_engagements", period="week")))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("kind", choices=["post", "short", "audit"])
     ap.add_argument("id")
     ap.add_argument("--dir", default="handoff")
     a = ap.parse_args()
-    audit() if a.kind == "audit" else (post if a.kind == "post" else short)(a.id, a.dir)
+    (fb_diagnose() if a.id == "fb-diagnose" else audit()) if a.kind == "audit" else (post if a.kind == "post" else short)(a.id, a.dir)
