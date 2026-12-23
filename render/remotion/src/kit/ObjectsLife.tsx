@@ -4,6 +4,7 @@ import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
 import { ElevatorObject } from "./ObjectElevator";
 import { FlagObject } from "./ObjectFlag";
+import { CableCarObject } from "./ObjectCableCar";
 import { CandleObject } from "./ObjectCandle";
 import { CoinObject } from "./ObjectCoin";
 import { DayTownObject } from "./ObjectDayTown";
@@ -12,6 +13,7 @@ import { CuckooObject } from "./ObjectCuckoo";
 import { BalloonObject } from "./ObjectBalloon";
 import { BubbleObject } from "./ObjectBubble";
 import { CraneObject } from "./ObjectCrane";
+import { DrawbridgeObject } from "./ObjectDrawbridge";
 import { DropObject } from "./ObjectDrop";
 import { FerrisObject } from "./ObjectFerris";
 import { FlockObject } from "./ObjectFlock";
@@ -24,16 +26,20 @@ import { SorterObject } from "./ObjectSorter";
 import { PressObject } from "./ObjectPress";
 import { MokaObject } from "./ObjectMoka";
 import { OrreryObject } from "./ObjectOrrery";
+import { RecordObject } from "./ObjectRecord";
+import { TurbineObject } from "./ObjectTurbine";
 import { LocoObject } from "./ObjectLoco";
 import { MarblesObject } from "./ObjectMarbles";
 import { LockObject } from "./ObjectLock";
 import { PaperPlaneObject } from "./ObjectPaperPlane";
 import { PopupObject } from "./ObjectPopup";
+import { SafeObject } from "./ObjectSafe";
 import { ScaleObject } from "./ObjectScale";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
 import { StormObject } from "./ObjectStorm";
 import { SunflowerObject } from "./ObjectSunflower";
 import { TypewriterObject } from "./ObjectTypewriter";
+import { VendingObject } from "./ObjectVending";
 import { WaterLockObject } from "./ObjectWaterLock";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
@@ -1116,11 +1122,13 @@ const RocketObject: Draw = ({ t }) => {
 };
 
 /** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230, ferriswheel: 215, typewriter: 285, harbour: 160, canallock: 240, soapbubble: 180, candle: 240, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92 };
+export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230, ferriswheel: 215, typewriter: 285, harbour: 160, canallock: 240, soapbubble: 180, candle: 240, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92, windturbine: 436, recordplayer: 174, vendingmachine: 230, safe: 420, cablecar: 118, drawbridge: 268 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
+  cablecar: CableCarObject,
   cradle: CradleObject,
   coin: CoinObject,
+  drawbridge: DrawbridgeObject,
   drop: DropObject,
   snowglobe: SnowGlobeObject,
   flock: FlockObject,
@@ -1146,10 +1154,14 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   lighthouse: LighthouseObject,
   musicbox: MusicBoxObject,
   pinball: PinballObject,
+  vendingmachine: VendingObject,
+  safe: SafeObject,
   parcelsorter: SorterObject,
   printingpress: PressObject,
   mokapot: MokaObject,
   orrery: OrreryObject,
+  windturbine: TurbineObject,
+  recordplayer: RecordObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
