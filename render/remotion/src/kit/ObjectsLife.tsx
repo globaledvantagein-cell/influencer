@@ -6,6 +6,7 @@ import { FlagObject } from "./ObjectFlag";
 import { CoinObject } from "./ObjectCoin";
 import { DominoObject } from "./ObjectDomino";
 import { CuckooObject } from "./ObjectCuckoo";
+import { BubbleObject } from "./ObjectBubble";
 import { CraneObject } from "./ObjectCrane";
 import { DropObject } from "./ObjectDrop";
 import { FerrisObject } from "./ObjectFerris";
@@ -1116,6 +1117,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   typewriter: TypewriterObject,
   harbour: CraneObject,
   canallock: WaterLockObject,
+  soapbubble: BubbleObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
