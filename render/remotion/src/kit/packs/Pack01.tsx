@@ -526,9 +526,8 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 
 /* ------------------------------------------------------------------ RainWindow */
 const MIST = { deep: "#7E9BC4", pale: "#B4C6DF" };
-/** Tiny drops the mist is made of, as one tile: place and size. */
-const DEW_TILE = 74;
-const DEW = range(120).map((i) => ({ x: pick(i, "dew-x") * DEW_TILE, y: pick(i, "dew-y") * DEW_TILE, r: mix(0.25, 0.75, pick(i, "dew-r")) }));
+/** Tiny drops the mist is made of: place on the page (0 to 1) and size. */
+const DEW = range(420).map((i) => ({ x: pick(i, "dew-x"), y: pick(i, "dew-y"), r: mix(0.3, 0.85, pick(i, "dew-r")) }));
 /** Running drops are drawn out behind, resting ones hang a little: heavier below than above. */
 const beadPath = ({ x, y, r, speed }: Bead) => {
   const tail = r * (1.12 + Math.min(1.1, speed * 0.17));
@@ -565,6 +564,7 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const drawn = strokes.filter(({ isWipe }) => !isWipe);
   const ways = TRACK_AGES.map(([from, to]) => [0, 1].map((big) => tracks.filter((track) => (track[0].r > 4.4 ? 1 : 0) === big).map((track) => strokeOf(track.filter(({ at }) => t - at >= from && t - at <= to + 1).map(({ x, y }) => [x, y] as const))).join("")));
   const page = { x: glass.left - 4, y: glass.top - 4, width: glass.right - glass.left + 8, height: glass.bottom - glass.top + 8 };
+  const dew = isLite ? "" : DEW.map(({ x, y, r }) => `M${n1(page.x + x * page.width)} ${n1(page.y + y * page.height)}h${n1(r)}`).join("");
   const warm = 156 * Math.sqrt(ramp(t, 14, 92)); // warmth spreads as the root of the time
   return (
     <OnObject size={size} opacity={seen}>
@@ -572,7 +572,6 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <linearGradient id={`${id}t`} gradientUnits="userSpaceOnUse" x1="0" y1="-28" x2="0" y2="22"><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
         <radialGradient id={`${id}w`}><stop offset="0.6" stopColor="#000" /><stop offset="0.8" stopColor="#000" stopOpacity="0.62" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={MIST.pale} /><stop offset="1" stopColor={MIST.deep} /></linearGradient>
-        <pattern id={`${id}p`} width={DEW_TILE} height={DEW_TILE} patternUnits="userSpaceOnUse"><path d={DEW.map(({ x, y, r }) => ellipse(x, y, r, r)).join("")} fill="#fff" opacity="0.75" /><path d={DEW.map(({ x, y, r }) => ellipse(DEW_TILE - x, y, r * 0.8, r * 0.8)).join("")} fill="#5B7BAA" opacity="0.4" /></pattern>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" {...page}>
           <rect {...page} fill={`url(#${id}t)`} />
           {warm > 0 && <ellipse cx="100" cy="98" rx={n1(warm)} ry={n1(warm * 0.98)} fill={`url(#${id}w)`} />}
@@ -580,7 +579,7 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           {strokes.map(({ d, wide, from }) => <path key={`${from}${d.slice(0, 9)}`} d={d} fill="none" stroke="#000" strokeWidth={n1(wide)} />)}
         </mask>
       </defs>
-      <g mask={`url(#${id}m)`} opacity={(0.86 * EASE.out(ramp(t, 0, 16))).toFixed(2)}><rect {...page} fill={`url(#${id}c)`} />{!isLite && <rect {...page} fill={`url(#${id}p)`} />}</g>
+      <g mask={`url(#${id}m)`} opacity={(0.86 * EASE.out(ramp(t, 0, 16))).toFixed(2)}><rect {...page} fill={`url(#${id}c)`} />{dew && <path d={dew} stroke="#fff" strokeWidth="1.1" opacity="0.6" />}</g>
       {/* each stroke of the finger is a shallow groove: its shaded rim, and the wet glass */}
       {drawn.length > 0 && <path d={drawn.map(({ d }) => d).join("")} transform="translate(-0.7 -1.3)" fill="none" stroke="#5F80B4" strokeWidth="9.4" />}
       {drawn.length > 0 && <path d={drawn.map(({ d }) => d).join("")} fill="none" stroke="#F6F9FF" strokeWidth="8.4" />}
