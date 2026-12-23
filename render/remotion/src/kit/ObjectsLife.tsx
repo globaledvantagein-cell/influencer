@@ -4,6 +4,8 @@ import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
 import { CoinObject } from "./ObjectCoin";
+import { DominoObject } from "./ObjectDomino";
+import { CuckooObject } from "./ObjectCuckoo";
 import { DropObject } from "./ObjectDrop";
 import { FlockObject } from "./ObjectFlock";
 import { GlassObject } from "./ObjectGlass";
@@ -1100,6 +1102,8 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   snowglobe: SnowGlobeObject,
   flock: FlockObject,
   sunflower: SunflowerObject,
+  domino: DominoObject,
+  cuckoo: CuckooObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
