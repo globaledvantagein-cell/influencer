@@ -19,4 +19,5 @@ export { Counter, Kinetic, Line } from "./Text";
 export { COLORS, EDGE, FONT, RADIUS, SHADOW } from "./theme";
 export { getPresentation, isTransitionName, PRESENTATIONS, type TransitionName } from "./transitions";
 export { type MaskShape, maskReveal, SEAMLESS, SEAMLESS_LEAD, whipPan } from "./transitions-seamless";
+export { CameraShake, DepthBlur, Glow, Grain, HandheldDrift, ImpactFlash, LensStreak, MotionTrail, type ParticlePreset, Particles, Shine, Shockwave, VfxLite, Vignette } from "./VFX";
 export { Card, Chip, Cursor, ICONS, IconBadge, JobCard, LiveDot, SearchBar } from "./UI";

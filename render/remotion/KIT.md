@@ -154,6 +154,43 @@ How they work, and what to keep when adding one:
 - `matchMorph` finds the objects through `data-scene-object` (set by `SceneObject`). A scene without one lets the other
   object grow out of, or shrink into, the middle.
 
+## VFX (`src/kit/VFX.tsx`)
+
+Effects made in code only: no footage, no overlays. Every one takes `start` (frame of the scene), `intensity` (1 = as
+designed, 0 = off) and `lite` (the cheap version). `"vfx": "full" | "lite" | "off"` in the video props switches the whole video.
+
+| Effect | Own props | When to use |
+|---|---|---|
+| `MotionTrail` | `width`, `height`, `kind` (`blur` / `trail`), `duration` (12), `samples` (5) | ONE object that flies in fast. Draws it `samples` + 1 times, so only while it moves. The object inside must read the frame itself |
+| `Particles` | `preset`, `duration`, `count`, `seed`, `origin` | `coins` money, `confetti` something achieved, `paper` offices, `rain` `snow` weather and seasons, `dust` old or quiet things |
+| `Glow` | `size`, `color` | a soft light behind one important object |
+| `LensStreak` | `width`, `color` | one horizontal flare when something is revealed |
+| `Shine` | `duration`, `repeatEvery` (at least 90), `radius`, `color` | a glint over a card or badge; put it last inside the card |
+| `CameraShake` | `direction` (90 = downwards) | something heavy lands: a stamp, a sign. Once per second at most |
+| `HandheldDrift` | `seed` | a quiet scene that should feel filmed. Not together with a shake |
+| `DepthBlur` | - | a back layer goes soft and pale, so the object in front stands out |
+| `Grain`, `Vignette` | - | on in every video, on the background only |
+| `Shockwave` | `size`, `color`, `children` (the object, for the bent air) | a ring that races away from a hit |
+| `ImpactFlash` | `color` | one soft flash, never above 20 %. On the light background use a colour: white cannot be seen |
+
+**On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
+with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
+
+**On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
+snow dust paper glow streak shake handheld depthBlur shockwave flash motionBlur trail grain vignette`, plus `shine` on a
+`quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
+`berlin`). `"none"` switches off the scene's own effects. Demos: the last 18 scenes of `src/demo-props.json`.
+
+Rules when adding one:
+
+- **Text is never blurred or covered.** Particles, glows, flashes and grain lie before the text in the page, so text is
+  drawn over them. Only `Shine` crosses text, and never stronger than 40 % (contrast stays at 4.8 : 1).
+- The background is almost white and light cannot be added to white: glows and flares are tinted, in normal blending.
+- Nothing flashes more than once a second.
+- Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.
+- Movement is real: free fall for coins, air drag and tumbling for paper, streaks as long as the shutter is open.
+- Expensive, so don't: `backdrop-filter`, live `feTurbulence`, one filter per particle.
+
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
 
 | type | Built from | Fields |

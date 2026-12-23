@@ -2,7 +2,7 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import { Background, Camera, Captions, getPresentation, isTransitionName, SEAMLESS, SEAMLESS_LEAD, type TransitionName, Watermark } from "./kit";
+import { Background, Camera, Captions, getPresentation, Grain, isTransitionName, SEAMLESS, SEAMLESS_LEAD, type TransitionName, VfxLite, Vignette, Watermark } from "./kit";
 import "./kit/fonts"; // loads the brand fonts before the first frame
 import { SCENES } from "./scenes";
 import type { SceneBase, VideoProps } from "./types";
@@ -44,12 +44,22 @@ const LiveBackground: React.FC<{ scenes: SceneBase[] }> = ({ scenes }) => {
   return <Background accent={idx} />;
 };
 
+const GRAIN = 0.6; // very light; the background has a still grain of its own already
+
 export const Video: React.FC<VideoProps> = (p) => {
+  const vfx = p.vfx ?? "full";
   const transitions = pickTransitions(p.scenes);
   const hasHiddenCut = transitions.some((name) => name in SEAMLESS);
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff" }}>
       <LiveBackground scenes={p.scenes} />
+      {/* the film look lies on the background only: text and objects keep their clean edges */}
+      {vfx !== "off" && (
+        <>
+          <Vignette />
+          <Grain lite={vfx === "lite"} intensity={GRAIN} />
+        </>
+      )}
       {/* hidden cuts stack things in front of a scene: with a layer of their own the brand mark still stays on top */}
       <TransitionSeries style={hasHiddenCut ? { isolation: "isolate" } : undefined}>
         {p.scenes.flatMap((sc, i) => {
@@ -68,7 +78,9 @@ export const Video: React.FC<VideoProps> = (p) => {
             <TransitionSeries.Sequence key={`s${i}`} name={`${i + 1}. ${sc.type}`} durationInFrames={sc.dur}>
               {/* the first scene has no landing move: frame 0 is the thumbnail and must be at rest */}
               <Camera seed={`c${i}`} push={sc.type === "stat" ? 0.05 : 0.03} hasLanding={i > 0}>
-                <Scene s={withLead(sc, transitions[i], i)} format={p.format} />
+                <VfxLite.Provider value={vfx === "lite"}>
+                  <Scene s={vfx === "off" ? { ...withLead(sc, transitions[i], i), vfx: "none" } : withLead(sc, transitions[i], i)} format={p.format} />
+                </VfxLite.Provider>
               </Camera>
             </TransitionSeries.Sequence>,
           );

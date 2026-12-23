@@ -12,6 +12,7 @@ export type SceneBase = {
   enter: number; // frame (relative) when the transition into this scene has finished
   transition_in?: string; // asks for one transition by name; without it Video.tsx picks one
   transition_shape?: MaskShape; // the opening of `maskReveal`
+  vfx?: string; // asks for one effect by name (see VfxName in scenes/Scenes.tsx)
   // the cues.json fields for this scene type:
   [key: string]: unknown;
 };
@@ -33,4 +34,5 @@ export type VideoProps = {
   pages: CaptionPage[]; // grouped for display
   showCaptions?: boolean; // burned-in subtitles; off by default (owner's decision)
   words: Word[];
+  vfx?: "full" | "lite" | "off"; // film look and effects of the scenes; "full" by default
 };

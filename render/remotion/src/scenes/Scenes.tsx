@@ -3,30 +3,44 @@ import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, us
 import {
   Bars,
   COLORS,
+  CameraShake,
   Card,
   Chip,
   Counter,
   Cursor,
   DepartureBoard,
+  DepthBlur,
   DrawMark,
   EASE,
   EDGE,
   FONT,
   FitBox,
   FlagStripe,
+  Glow,
+  Grain,
+  HandheldDrift,
+  ImpactFlash,
   JobCard,
   Kinetic,
+  LensStreak,
   Line,
   LogoReveal,
+  MotionTrail,
+  type ParticlePreset,
+  Particles,
   RADIUS,
   Ruler,
   SalaryRange,
   SceneObject,
   SearchBar,
+  Shine,
+  Shockwave,
   SplitFlap,
+  Vignette,
   clamp,
   fitFlapSize,
 } from "../kit";
+import { TOUCH as ANMELDUNG_TOUCH } from "../kit/anmeldungMotion";
 import type { SceneBase } from "../types";
 
 /**
@@ -39,9 +53,34 @@ type Props = { s: SceneBase; format: "short" | "long" };
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 
-const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap?: number }> = ({ format, children, gap = 48 }) => {
+/** Effects a scene can ask for in cues.json (`"vfx": "confetti"`); "none" switches off the ones it has by itself. */
+export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | "none";
+const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper"];
+const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) => name === v);
+/** Frame of an object's own story in which something heavy lands. The picture shakes with it. */
+const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
+const isMoney = (s: SceneBase) => s.icon === "euro" || /€/.test(str(s.value));
+
+/** Layers behind the content of a scene; nothing here can lie over text. */
+const SceneBack: React.FC<{ s: SceneBase; at: number }> = ({ s, at }) => {
+  if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={["rain", "snow", "dust"].includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
+  if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
+  if (s.vfx === "grain") return <Grain intensity={3} />;
+  if (s.vfx === "vignette") return <Vignette intensity={2} />;
+  if (s.vfx === "depthBlur") return (
+    // soft from the first word on: sharp lines behind text make it hard to read
+    <DepthBlur start={at - 22}>
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end" }}>
+        <SceneObject name={str(s.vfx_back, "berlin")} start={s.enter - 40} size={1080} />
+      </AbsoluteFill>
+    </DepthBlur>
+  );
+  return null;
+};
+
+const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap?: number; back?: React.ReactNode; shakeAt?: number; isHandheld?: boolean }> = ({ format, children, gap = 48, back, shakeAt, isHandheld }) => {
   const isShort = format === "short";
-  return (
+  const page = (
     <AbsoluteFill
       style={{
         paddingTop: isShort ? 300 : 150,
@@ -60,6 +99,51 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
       </FitBox>
     </AbsoluteFill>
   );
+  const held = isHandheld ? <HandheldDrift>{page}</HandheldDrift> : shakeAt === undefined ? page : <CameraShake start={shakeAt}>{page}</CameraShake>;
+  return back ? (
+    <>
+      {back}
+      {held}
+    </>
+  ) : (
+    held
+  );
+};
+
+/** Flies in from the left and stands still after `FLIGHT` frames. Reads the frame itself, so motion blur can sample it. */
+const FLIGHT = 14;
+const FlyIn: React.FC<{ start: number; children: React.ReactNode }> = ({ start, children }) => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [start, start + FLIGHT], [0, 1], { ...clamp, easing: EASE.out });
+  return <AbsoluteFill style={{ translate: `${((1 - p) * -900).toFixed(1)}px 0px`, rotate: `${((1 - p) * -7).toFixed(2)}deg` }}>{children}</AbsoluteFill>;
+};
+/** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
+const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string }> = ({ name, start, size, vfx }) => {
+  const hero = <SceneObject name={name} start={start} size={size} />;
+  const box = { width: size, height: size * 1.04 };
+  if (vfx === "motionBlur" || vfx === "trail") return (
+    <MotionTrail kind={vfx === "trail" ? "trail" : "blur"} start={start} duration={FLIGHT + 2} {...box}>
+      <FlyIn start={start}>
+        <SceneObject name={name} start={start - 20} size={size} />
+      </FlyIn>
+    </MotionTrail>
+  );
+  if (vfx !== "glow" && vfx !== "streak" && vfx !== "shockwave") return hero;
+  return (
+    <div style={{ position: "relative", isolation: "isolate", ...box }}>
+      {vfx === "glow" && <Glow start={start} size={size * 1.8} />}
+      {vfx === "streak" && <LensStreak start={start + 6} width={size * 2} />}
+      {hero}
+      {vfx === "shockwave" && <Shockwave start={start + 12} size={size * 2.2}>{hero}</Shockwave>}
+    </div>
+  );
+};
+/** When the picture shakes: on request, or by itself when the scene's object stamps something. */
+const shakeOf = (s: SceneBase, objectStart: number): number | undefined => {
+  if (s.vfx === "none") return undefined;
+  if (s.vfx === "shake") return objectStart + 12;
+  const lands = LANDS_AT[str(s.icon)];
+  return lands === undefined ? undefined : objectStart + lands;
 };
 
 // 16:9 scenes are the Shorts scenes scaled down; 0.82 keeps type readable on a TV or laptop (FitBox still guards the frame)
@@ -93,8 +177,8 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
   const isShort = format === "short";
   const W = isShort ? 920 : 1500;
   return (
-    <Stage format={format} gap={36}>
-      {str(s.icon) && <SceneObject name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
+    <Stage format={format} gap={36} back={<SceneBack s={s} at={Math.max(0, e + 10)} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
+      {str(s.icon) && <Hero vfx={s.vfx} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
       <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 126 : 150) * k} maxWidth={W} />
       <FlagStripe start={e + 18} width={200 * k} height={14 * k} isSettled={isOpening} />
@@ -127,8 +211,15 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
   // the number is the picture: as big as the frame allows, smaller only when the value is long
   const numSize = Math.min(400, Math.floor((format === "short" ? 1900 : 2800) / Math.max(3, value.length))) * k;
   return (
-    <Stage format={format} gap={26}>
-      {str(s.icon) && <SceneObject name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
+    <Stage
+      format={format}
+      gap={26}
+      // money: when the number stands, coins jump up behind it
+      back={isMoney(s) && !s.vfx ? <Particles preset="coins" start={e + 24} seed={`v${s.from}`} origin={{ x: 0.5, y: 0.5 }} /> : <SceneBack s={s} at={e + 10} />}
+      shakeAt={shakeOf(s, e)}
+      isHandheld={s.vfx === "handheld"}
+    >
+      {str(s.icon) && <Hero vfx={s.vfx} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
         <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={7} cycle={2} stagger={3} />
@@ -361,7 +452,7 @@ export const SalaryScene: React.FC<Props> = ({ s, format }) => {
   const m = s.marker as Marker | undefined;
   const labels = arr<string>(s.labels);
   return (
-    <Stage format={format} gap={44}>
+    <Stage format={format} gap={44} back={s.vfx ? <SceneBack s={s} at={e + 10} /> : <Particles preset="coins" start={e + 34} count={12} seed={`v${s.from}`} origin={{ x: 0.5, y: 0.5 }} />}>
       {str(s.kicker) && <Chip label={str(s.kicker)} variant="dark" size={40 * k} icon="euro" start={e} />}
       {str(s.title) && <Kinetic text={str(s.title)} start={e + 4} size={96 * k} maxWidth={W} />}
       <div style={{ width: W, opacity: interpolate(frame, [e + 8, e + 18], [0, 1], clamp) }}>
@@ -422,10 +513,15 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const e = s.enter;
   const dots = Math.floor((frame - e) / 6) % 4;
   return (
-    <Stage format={format} gap={36}>
-      <SceneObject name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
+    <Stage format={format} gap={36} back={<SceneBack s={s} at={e + 10} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
+      <Hero vfx={s.vfx} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
-      {str(s.by) && <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 22} size={40 * k} variant="yellow" icon="chat" />}
+      {str(s.by) && (
+        <div style={{ position: "relative" }}>
+          <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 22} size={40 * k} variant="yellow" icon="chat" />
+          {s.vfx === "shine" && <Shine start={e + 40} repeatEvery={90} radius={8} />}
+        </div>
+      )}
     </Stage>
   );
 };
