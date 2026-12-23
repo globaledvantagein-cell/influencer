@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-23: owner — "check the official page" made viewers feel lost. Sensitive videos now say the official site by name (spoken form), show it on screen and link the exact page in the "Rules can change" line; third-party sources only in the description (check_package.py enforces).
 - 2026-12-23: YouTube shows a Short's custom thumbnail as a vertical centre crop: a 16:9 thumbnail on a Short shows only "?" or "38". Shorts get cover.jpg (9:16), long videos thumbnail.jpg (publish.py). All 23 uploaded videos refreshed with kit thumbnails via yt-thumbnail batches.
 - 2026-12-23: thumbnails + covers now come from the kit (render/remotion/src/thumbs, rendered by render/images/poster.py); old PIL images are only the fallback. New SceneObjects show up in thumbnails via cues thumbnail.icon.
 - 2026-12-23: owner said yes to 3 tests (W52-W53): What It Pays 18:40 IST (channel.json slot_publish_times), Sunday teaser Short = main video, daily IG post as a slide Reel (social/slide_reel.py, carousel fallback). Research measures and keeps or rolls back.

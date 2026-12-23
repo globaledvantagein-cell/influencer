@@ -22,11 +22,11 @@ e.g. `Jobs in Germany without German: 4 new this week` · `How to get a job in G
 
 👉 Find English-speaking jobs in Germany: <tracked link>
 
-Sources:
-- <source 1>
-- <source 2>
+Sources:                 ← every source with its full link (official AND third-party)
+- <name>: <link>
+- <name>: <link>
 
-Rules can change — always check the official page before you apply.   ← visa/tax/legal videos only
+Rules can change — check the official page before you apply: <official URL, the exact page>   ← visa/tax/legal videos only
 Not legal or tax advice.                                              ← visa/tax/legal videos only
 
 #jobsingermany #workingermany #englishjobsgermany

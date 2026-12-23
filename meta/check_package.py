@@ -114,6 +114,42 @@ def check_script(pkg, fmt, limits):
     return text
 
 
+DOMAIN_RE = re.compile(r"\b((?:[a-z0-9-]+\.)+(?:de|com|eu|org|gov|net))\b")
+
+
+def spoken_domains(text):
+    """Domains written in a text ("bamf.de")."""
+    return {d.removeprefix("www.") for d in DOMAIN_RE.findall(text.lower())}
+
+
+def official_named(text):
+    """Official sites a script names, written ("make-it-in-germany.com") or spoken ("make it in germany dot com")."""
+    flat = re.sub(r"[\s-]+", "", re.sub(r"\s+dot\s+", ".", text.lower()))
+    found = {o for o in OFFICIAL if o.replace("-", "") in flat}
+    return found | {d for d in spoken_domains(text) if is_official(d)}
+
+
+def check_official_pointer(pkg, m, script_text):
+    """Visa/tax/legal videos: don't just say "check the official page" — name it (owner, 2026-12-23).
+    The script says the official site by name, the video shows it on screen, and the description's
+    "Rules can change" line links it. Third-party sources are listed only in the description."""
+    named = spoken_domains(script_text)
+    official_said = official_named(script_text)
+    if m["sensitive"]:
+        if not official_said:
+            err("script.md: sensitive video must name the official site to check, e.g. 'check make-it-in-germany.com' "
+                "(only government/official sites are said in the script)")
+        cues = (pkg / "cues.json").read_text().lower()
+        if official_said and not any(d in cues or d.replace("-", "") in cues.replace("-", "") for d in official_said):
+            err(f"cues.json: show the official site on screen too ({', '.join(sorted(official_said))})")
+        line = next((x for x in m["description"].splitlines() if "rules can change" in x.lower()), "")
+        if not any(is_official(d) for d in spoken_domains(line)):
+            err("metadata.json: the 'Rules can change' line must link the official page, e.g. "
+                "'Rules can change — check the official page before you apply: https://www.make-it-in-germany.com/…'")
+    for d in sorted(named - official_said - {"englishjobsgermany.com"}):
+        err(f"script.md: '{d}' is not an official site — put third-party sources in the description only")
+
+
 def check_factsheet(pkg):
     p = pkg / "factsheet.md"
     rows, text = [], p.read_text()
@@ -306,6 +342,7 @@ def main():
         if fmt not in ch["formats"]:
             fmt = "short"
         script_text = check_script(pkg, fmt, ch["formats"][fmt])
+        check_official_pointer(pkg, m, script_text)
         fact_text = check_factsheet(pkg)
         check_cues(pkg, fmt, script_text, fact_text)
         check_privacy(pkg)

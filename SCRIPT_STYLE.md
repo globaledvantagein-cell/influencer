@@ -55,3 +55,14 @@ Before: "Today we're going to talk about the incredibly important Anmeldung proc
 
 After: "[HOOK] You moved to Germany. Now you can't even open a bank account. [PROBLEM] Here's the thing. Almost
 everything needs your Anmeldung — your address registration. ..."
+
+## Name the official page (owner, 2026-12-23)
+
+Never just say "check the official page" — viewers don't know which one. In visa/tax/legal videos (`sensitive: true`):
+- The script **names the official site** the viewer should check, as spoken words: "Check make it in germany dot com
+  before you apply." Only government/official sites are said out loud (the list in `CLAUDE.md` §2 + `meta/check_package.py`).
+- The same scene **shows the domain on screen** (e.g. a `cta`/`quote` line or a chip: `make-it-in-germany.com`).
+- The description's "Rules can change" line **links the exact official page**.
+- **Third-party sources** (Handbook Germany, news sites, blogs) are never said in the script: they go in the
+  description's Sources list, each with its link. Every source in the description gets its full link.
+`check_package.py` fails a package that breaks this.
