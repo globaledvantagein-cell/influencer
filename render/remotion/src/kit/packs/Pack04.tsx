@@ -360,7 +360,7 @@ const CurtainHalf: React.FC<{ t: number; outer: number; reach: number; folds: nu
       {paths.map((d, i) => <path key={i} d={d} fill={VELVET[i]} stroke={VELVET[i]} strokeWidth="0.35" />)}
       {/* lines in the valleys, not all the way: velvet has soft folds */}
       <path d={range(folds).map((q) => line((q + 0.76) / folds, q % 2 ? 3 : 0)).join("")} fill="none" stroke={INK} strokeWidth="1.3" strokeOpacity="0.55" />
-      <path d={range(folds).map((q) => `M${rows.slice(1 + (q % 3), 9 + (q % 4)).map((i) => at(...spot((q + 0.27) / folds, i))).join("L")}`).join("")} fill="none" stroke="#FFA59C" strokeWidth="1.2" strokeOpacity="0.6" />
+      <path d={range(folds).map((q) => `M${rows.slice(2 + (q % 3), 12 + (q % 5)).map((i) => at(...spot((q + 0.27) / folds, i))).join("L")}`).join("")} fill="none" stroke="#FFA59C" strokeWidth="1.2" strokeOpacity="0.6" />
       {/* the stage light falls on the edge that faces it */}
       <path d={line(0.992)} fill="none" stroke={GOLD.light} strokeWidth="3.2" strokeOpacity={(0.85 * glow).toFixed(2)} />
       <path d={band(15, 5)} fill={GOLD.mid} stroke={INK} strokeWidth="1.4" />
