@@ -576,10 +576,10 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
   const stripe = [-0.21, 0.21].map((z) => range(40).map((i): Point => [mix(-long * 0.74, long * 0.74, i / 39), z]));
   const mosaic = toPath([...stripe[0], ...stripe[1].reverse()].map(([x, z]) => at(...seenAt(x, z, t, strong, splash))), true);
   // the second net, thrown up on the wall round the object
-  const wall = isShort ? { x: 0.5 * W, y: 655 * u, rx: 505 * u, ry: 385 * u } : { x: 0.5 * W, y: 400 * u, rx: 700 * u, ry: 330 * u };
+  const wall = isShort ? { x: 0.5 * W, y: 662 * u, rx: 505 * u, ry: 368 * u } : { x: 0.5 * W, y: 400 * u, rx: 700 * u, ry: 330 * u };
   const shown = EASE.inOut(ramp(t, 34, 76));
   const side = isShort ? 1.9 : 2.5;
-  const wallNet = shown > 0 && !isLite ? netOf({ x0: -side, x1: side, z0: -side * (wall.ry / wall.rx), z1: side * (wall.ry / wall.rx), w: 96, h: Math.round((96 * wall.ry) / wall.rx) }, t * 0.8 + 400, strong, WALL_LEVELS, undefined, (x, z) => 1.3 - 1.1 * Math.min(1, Math.hypot(x / side, (z * wall.rx) / (side * wall.ry))) ** 4).net : [];
+  const wallNet = shown > 0 && !isLite ? netOf({ x0: -side, x1: side, z0: -side * (wall.ry / wall.rx), z1: side * (wall.ry / wall.rx), w: 96, h: Math.round((96 * wall.ry) / wall.rx) }, t * 0.8 + 400, strong, WALL_LEVELS, undefined, (x, z) => 1.3 - 1.3 * Math.min(1, Math.hypot(x / side, (z * wall.rx) / (side * wall.ry))) ** 4).net : [];
   const stones = poolEdge(1.045, 40);
   const float = ring && { ...ring, water: t < DROP_IN ? 0 : waterAt(ring.x, ring.z, t, strong).h };
   const m = float ? sizeAt(float.z) : 0;
