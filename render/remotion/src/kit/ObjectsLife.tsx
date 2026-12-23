@@ -9,6 +9,7 @@ import { CoinObject } from "./ObjectCoin";
 import { DayTownObject } from "./ObjectDayTown";
 import { DominoObject } from "./ObjectDomino";
 import { CuckooObject } from "./ObjectCuckoo";
+import { BalloonObject } from "./ObjectBalloon";
 import { BubbleObject } from "./ObjectBubble";
 import { CraneObject } from "./ObjectCrane";
 import { DropObject } from "./ObjectDrop";
@@ -1132,6 +1133,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   scale: ScaleObject,
   elevator: ElevatorObject,
   popupbook: PopupObject,
+  hotairballoon: BalloonObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
