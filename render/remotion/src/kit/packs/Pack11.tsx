@@ -515,7 +515,7 @@ const mintOf = (page: Page) => {
   const x = isShort ? W * 0.36 : W - 176;
   const die = { x, y: foot + (PRESS.die - 6) * k };
   const top = { x: W / 2, y: isShort ? page.ceiling + 27 * unit : object.y - 26 * unit };
-  const way: Way = { die, pad: isShort ? { x: W - 150, y: H - 252 } : null, wall: isShort ? W - 42 : null, top };
+  const way: Way = { die, pad: isShort ? { x: Math.min(W - 58, Math.max(W - 150, page.wordsRight + 22)), y: H - 252 } : null, wall: isShort ? W - 36 : null, top };
   return { unit, bench, foot, k, x, way };
 };
 /** An old press strikes a medal: the arm whirls down, the blow, a spring throws it past the words up to the object. */
