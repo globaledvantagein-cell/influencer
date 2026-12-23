@@ -3,6 +3,8 @@ import { interpolate } from "remotion";
 import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
+import { CoinObject } from "./ObjectCoin";
+import { GlassObject } from "./ObjectGlass";
 import { HourglassObject } from "./ObjectHourglass";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
@@ -1086,6 +1088,8 @@ const RocketObject: Draw = ({ t }) => {
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
+  coin: CoinObject,
+  glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
   suitcase: SuitcaseObject,
