@@ -8,6 +8,7 @@ import { DAILY_OBJECTS } from "./ObjectsDaily";
 import { LIFE_OBJECTS } from "./ObjectsLife";
 import { JOB_OBJECTS } from "./ObjectsJobs";
 import { TOWN_OBJECTS } from "./ObjectsTown";
+import { PinObject } from "./ObjectPin";
 import { WORK_OBJECTS } from "./ObjectsWork";
 import { Globe3D } from "./Globe3D";
 import { COLORS } from "./theme";
@@ -313,34 +314,6 @@ const DocObject: Draw = ({ t }) => {
 
 /** Globe: the real 3-D dotted globe (Globe3D.tsx) with routes from our viewers' countries landing on Germany. */
 const GlobeObject: Draw = ({ t }) => <Globe3D t={t} radius={84} />;
-
-/** Map pin: drops onto a folded street map and bounces; rings spread from where it lands. */
-const PinObject: Draw = ({ t }) => {
-  const p = back(t, 6, 20);
-  const ring = (delay: number) => {
-    const r = ease(t, 18 + delay, 44 + delay);
-    return <ellipse cx="100" cy="150" rx={10 + r * 40} ry={4 + r * 14} fill="none" stroke={RED} strokeWidth="4" opacity={r > 0 ? 1 - r : 0} />;
-  };
-  return (
-    <>
-      <path d="M18 120 L68 104 L130 122 L182 104 V166 L130 184 L68 166 L18 182 Z" fill={PAPER} {...o} />
-      <path d="M130 122 L182 104 V166 L130 184 Z" fill={PAPER_D} {...none} />
-      <path d="M68 104 V166 M130 122 V184" {...d} />
-      <path d="M26 150 Q60 126 100 150 T174 132" fill="none" stroke={YELLOW} strokeWidth="8" strokeLinecap="round" />
-      <path d="M84 110 Q96 140 84 170 M142 126 L160 176" fill="none" stroke={GREY} strokeWidth="4" strokeLinecap="round" />
-      <rect x="32" y="126" width="22" height="14" rx="3" fill={GREEN} opacity="0.8" transform="rotate(-18 43 133)" />
-      <path d="M18 120 L68 104 L130 122 L182 104 V166 L130 184 L68 166 L18 182 Z" fill="none" {...o} />
-      {ring(0)}
-      {ring(8)}
-      <g transform={`translate(0 ${(1 - p) * -120})`}>
-        <path d="M100 150 Q56 96 56 66 Q56 22 100 22 Q144 22 144 66 Q144 96 100 150 Z" fill={RED} {...o} />
-        <path d="M100 150 Q144 96 144 66 Q144 34 118 26 Q128 44 126 70 Q124 104 100 150 Z" fill={RED_D} {...none} />
-        <path d="M70 52 Q76 36 92 32" fill="none" stroke="#FF8A8F" strokeWidth="6" strokeLinecap="round" />
-        <circle cx="100" cy="66" r="18" fill={PAPER} {...o} strokeWidth={4} />
-      </g>
-    </>
-  );
-};
 
 /** Alarm clock: the hands sweep to their time, then the bells and hammer give one sharp ring. */
 const ClockObject: Draw = ({ t }) => {
