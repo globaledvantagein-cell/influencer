@@ -10,18 +10,18 @@ import { mix, pick, ramp, range } from "../vfxTools";
  *   comes back with a third of its speed. On a slope it rolls.
  * Lengths are units of the object's board at the depth of the object, time in frames (30 per second).
  */
-export type Net = { cell: number; half: number; from: number; to: number };
+type Net = { cell: number; half: number; from: number; to: number };
 export const EYE = 600; // from the eye to the object
-export const NETS: Record<"short" | "long", Net> = { short: { cell: 13, half: 312, from: 156, to: 1010 }, long: { cell: 15, half: 660, from: 210, to: 900 } };
+const NETS: Record<"short" | "long", Net> = { short: { cell: 13, half: 312, from: 156, to: 1010 }, long: { cell: 15, half: 660, from: 210, to: 900 } };
 export const HUB = 72; // radius of the coil under the object
 export const RING = 16; // width of the iron ring round it, which the coil throws up
-const C = 7.6;
+const C = 6.8; // units per frame
 const DRAG = 0.004;
 const GRAVITY = 1;
-export const PULSES = [{ at: 44, high: 22 }, { at: 84, high: 38 }, { at: 132, high: 56 }];
-export const EVERY = 78; // after the third pulse they go on for ever
+const PULSES = [{ at: 44, high: 22 }, { at: 98, high: 38 }, { at: 154, high: 56 }];
+const EVERY = 88; // after the third pulse they go on for ever
 const LAST = PULSES[2].at;
-export const FRAMES = LAST + EVERY * 3;
+const FRAMES = LAST + EVERY * 3;
 /** Lift of the plate: drawn down slowly by the charge, thrown up, back with one swing. */
 export const plateAt = (t: number) => {
   let sum = 0;
@@ -29,7 +29,7 @@ export const plateAt = (t: number) => {
   for (const { at, high } of all) {
     const age = t - at;
     if (age < -20 || age > 40) continue;
-    sum += age < 0 ? -high * 0.28 * EASE.inOut(ramp(age, -20, -3)) : high * (1.16 * Math.sin(Math.min(age, 40) * 0.42 - 0.24) * Math.exp(-age / 6.5));
+    sum += age < 0 ? -high * 0.28 * EASE.inOut(ramp(age, -20, -3)) : high * (1.35 * Math.sin(age * 0.3 - 0.2) * Math.exp(-age / 5.5));
   }
   return sum;
 };

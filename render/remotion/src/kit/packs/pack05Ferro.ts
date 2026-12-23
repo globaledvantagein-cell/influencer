@@ -16,10 +16,10 @@ import { mix, pick, ramp, range } from "../vfxTools";
  * Lengths are units of the object's board, time in frames (30 per second).
  */
 export const FIELD_ON = 20;
-export const ROUND = 72; // frames for one turn of the wave
+const ROUND = 72; // frames for one turn of the wave
 const CRITICAL = 0.42;
 const SETTLED = FIELD_ON + 190;
-export const FRAMES = SETTLED + ROUND;
+const FRAMES = SETTLED + ROUND;
 /** Strength of the field: the current is turned up in two goes. */
 export const fieldAt = (t: number) => 0.62 * EASE.inOut(ramp(t, FIELD_ON, FIELD_ON + 26)) + 0.38 * EASE.inOut(ramp(t, FIELD_ON + 46, FIELD_ON + 90));
 const waveAt = (t: number, angle: number) => 1 + 0.34 * ramp(t, FIELD_ON + 100, FIELD_ON + 150) * Math.cos(angle - (t / ROUND) * Math.PI * 2);

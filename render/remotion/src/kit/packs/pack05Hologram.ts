@@ -13,7 +13,7 @@ import { mix, pick, ramp, range } from "../vfxTools";
 export const LAYERS = 44;
 export const BUILD = { from: 9, to: 78 };
 export const SOLID = { from: 116, to: 164 };
-export const GLITCH = { from: 92, to: 99 };
+const GLITCH = { from: 92, to: 99 };
 export const TILT = 0.22;
 /** 0-1: how much is written. */
 export const writtenAt = (t: number) => {
@@ -61,7 +61,7 @@ const house = (x: number, z: number, w: number, d: number, h: number, i: number)
 const block = (x: number, z: number, w: number, d: number, h: number, i: number) => at(x, z, prism(4, w, d, 0, h, WALLS[i % 5]), windows(w, d, Math.round(h / 7), 3, 2, h - 1), prism(4, w * 0.5, d * 0.5, h, h + 4, "#9FB0CF"));
 const tree = (x: number, z: number, h: number) => at(x, z, prism(5, 1.1, 1.1, 0, h * 0.3, "#8A5A33"), prism(7, h * 0.32, h * 0.32, h * 0.25, h, "#2FAE55", 0.05));
 /** A town in a circle of 112: television tower and church in the middle, office blocks, houses, trees. */
-export const TOWN: Solid[] = [
+const TOWN: Solid[] = [
   at(-6, -8, prism(8, 6, 6, 0, 7, "#D7DEEB", 0.6), prism(8, 3, 3, 7, 66, "#EEF2FA", 0.65), prism(10, 5, 5, 64, 70, "#8FA2C6", 1.9), prism(10, 9.500, 9.500, 70, 78, "#C9D5EA", 0.55), prism(8, 1.500, 1.500, 78, 104, "#E0402F", 0.3)),
   at(40, 10, prism(4, 7, 7, 0, 40, "#FFE7BF"), windows(7, 7, 4, 1, 4, 38), prism(4, 8, 8, 40, 68, "#2E9A78", 0.03)), at(58, 10, prism(4, 12, 6.500, 0, 17, "#FFE7BF"), windows(12, 6.500, 1, 4, 3, 16), saddle(12.500, 7.500, 17, 27, "#C23A26")),
   block(-48, -34, 11, 10, 46, 2), block(-72, 4, 10, 9, 34, 4), block(14, -58, 13, 9, 54, 1), block(48, -44, 10, 10, 38, 0),
@@ -70,8 +70,8 @@ export const TOWN: Solid[] = [
 ];
 export const TOWN_TOP = 106;
 const LAMP: Vec3 = [-0.52, 0.62, 0.59];
-export type SeenFace = { d: string; light: number; paint: string; isWindow: boolean };
-export type SeenSolid = { key: number; far: number; near: number; faces: SeenFace[] };
+type SeenFace = { d: string; light: number; paint: string; isWindow: boolean };
+type SeenSolid = { key: number; far: number; near: number; faces: SeenFace[] };
 /** The town turned by `turn`, written up to the height `top`: solids from back to front with the faces that can be seen. */
 export const townAt = (turn: number, top: number): SeenSolid[] => {
   const [c, s] = [Math.cos(turn), Math.sin(turn)];

@@ -27,7 +27,7 @@ const boardOf = (zone: SceneZone | undefined, W: number, H: number) => {
   const k = object.size / 200;
   const [x, y] = [(px: number) => (px - object.x) / k, (px: number) => (px - object.y) / k];
   return {
-    isShort, k, left: x(0), right: x(W), top: y(0), foot: y(H), half: W / 2 / k,
+    isShort, left: x(0), right: x(W), foot: y(H),
     words: { left: x(W / 2 - text.half), right: x(W / 2 + text.half), top: y(text.top), bottom: y(text.bottom) },
     room: isShort ? Math.max(6, (object.y - 268) / k) : ROOM_ON_LONG,
     place: `translate(${n1(object.x)} ${n1(object.y)}) scale(${k.toFixed(4)})`,
@@ -288,8 +288,8 @@ const PlasmaFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
 /* ------------------------------------------------------------------ GridShock */
 /** Height of a knot as colour: valleys deep blue, rest pale, crests yellow to red. */
 const WIRE = "#0E3180";
-const HEAT = ["#1F55C4", "#3A78E2", "#5E97F0", "#A3C6F8", "#E6EFFD", "#FFEFB8", "#FFD45C", "#FFA928", "#F2602B"];
-const HEAT_STEPS = [-9, -5.500, -2.800, -1, 1.200, 4, 8, 14];
+const HEAT = ["#3A74DE", "#5589EA", "#7BA7F3", "#A9C8FA", "#D6E5FC", "#FCE7AE", "#FFD25A", "#FFAC30", "#F4702F"];
+const HEAT_STEPS = [-10, -7, -4.500, -2.400, 3, 5.500, 9, 14];
 const HUB_Y = 193;
 const SIGHT = 150; // the eye is this much above the net
 /** Page point of a place on the net: `x` to the side, `d` from the eye, `z` up. */
@@ -402,7 +402,7 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       </defs>
       <g transform={board.place}><g mask={`url(#${id}words)`}>
         {/* power line behind the far edge; its lamps flare up when a ring arrives */}
-        <g fill="none" stroke={INK}>
+        <g fill="none" stroke={INK} opacity={ramp(t, 14, 24)}>
           {masts.map((m, i) => { const next = masts[i + 1]; return next && <path key={i} d={[-44, -55].map((h) => `M${n1(m.px)} ${n1(m.py + h * m.k * m.up)}Q${n1((m.px + next.px) / 2)} ${n1((m.py + next.py) / 2 + (h + 13) * m.k * Math.min(m.up, next.up))} ${n1(next.px)} ${n1(next.py + h * next.k * next.up)}`).join("")} strokeWidth="1" />; })}
           {masts.map(({ px, py, k, up }) => <path key={px} d={MAST} transform={`translate(${n1(px)} ${n1(py + 1)}) scale(${k.toFixed(3)} ${(k * Math.max(0.01, up)).toFixed(3)})`} strokeWidth="2" />)}
         </g>
@@ -615,7 +615,7 @@ const HoloTable: React.FC<{ id: string; t: number; turn: number; isLite: boolean
   const written = writtenAt(t);
   const solid = solidAt(t);
   const plane = written * TOWN_TOP;
-  const realFrom = mix(TOWN_TOP + 6, -6, solid);
+  const realFrom = mix(TOWN_TOP - 2, -6, solid);
   const town = townAt(turn, plane).filter(({ key }) => !isLite || key < 17);
   const on = ramp(t, 8, 20);
   const isWriting = t >= BUILD.from && written < 1;
@@ -672,7 +672,7 @@ const HoloBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort, room } = board;
-  const stands = standsOf(board, isShort ? 306 : 340, 220, 6);
+  const stands = standsOf(board, isShort ? 306 : 340, 228, 6);
   const k = stands.k;
   const come = EASE.out(ramp(t, 0, 20));
   const ground = stands.ground - 92 * k + (isShort ? (1 - come) * 230 : 0);

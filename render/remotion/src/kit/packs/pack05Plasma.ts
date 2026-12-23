@@ -40,7 +40,7 @@ export const voltsAt = (t: number) => EASE.inOut(ramp(t, POWER_ON, POWER_ON + 34
 /** The earthed brass ball: let down from above, then a pendulum on a pivot that is moved up to the glass and away again. */
 export const BALL = { r: 10, long: 230 };
 const reach = onGlass(TOUCH.up, 1);
-export const BALL_AT = { x: reach.x + BALL.r + 2.5, y: reach.y };
+const BALL_AT = { x: reach.x + BALL.r + 2.5, y: reach.y };
 const FAR = 52;
 const pivotAt = (t: number) => BALL_AT.x - 3 + FAR * (1 - EASE.inOut(ramp(t, 72, 100)) + EASE.inOut(ramp(t, 176, 208)));
 const ball = simulate(300, [FAR, 0], (s, time, dt) => {

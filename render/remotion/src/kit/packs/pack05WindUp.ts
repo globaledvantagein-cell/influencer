@@ -14,7 +14,7 @@ import { mix, ramp, range } from "../vfxTools";
  * Lengths are units of the object's board, time in frames (30 per second).
  */
 export const TEETH = { barrel: 72, pinion: 20 };
-export const MODULE = 3; // pitch diameter / number of teeth
+const MODULE = 3; // pitch diameter / number of teeth
 const WIND = 14;
 const CLICKS = 6;
 const EVERY = 13;
@@ -22,7 +22,7 @@ export const RELEASE = WIND + CLICKS * EVERY + 12;
 const TAU = 62;
 const STOP = 0.1;
 const RUN = Math.round(-TAU * Math.log(STOP));
-export const ROUND = RELEASE + RUN + 34; // then it is wound again and the toys come back
+const ROUND = RELEASE + RUN + 34; // then it is wound again and the toys come back
 /** Round of the story, and time in it. */
 export const roundOf = (t: number) => { const n = Math.floor(Math.max(0, t) / ROUND); return { n, a: t - n * ROUND }; };
 /** 0-1: how far the spring is wound; every half turn ends with a small slip back onto the pawl. */
