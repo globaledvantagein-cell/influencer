@@ -4,13 +4,14 @@ import { BAR, barAt, filingsOf, FILINGS, FRAMES } from "./filingsMotion";
 import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE } from "./motion";
 import { dropsAt, type Fallen, outlinesOf, ringHeight } from "./ripplesMotion";
+import { EVERY, type Flight, isSeen, LIFE, litTurn, type Ring, ringAt, seenAt, smokeAt } from "./smokeRingMotion";
 import { COLORS, FONT } from "./theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
 import { axisAt, coreAt, FRAMES as WHIRL_FRAMES, LEAF_COUNT, LEAF_FIELDS, leavesOf, type Room, whirlAt } from "./whirlwindMotion";
 
 /**
  * Effects taken from physics. The laws and numbers are in the motion file of each one; here they are only drawn.
- *   behind one object    IronFilings
+ *   behind one object    IronFilings, SmokeRing
  *   behind a whole scene  Chladni, Whirlwind, Ripples
  */
 const FILING_SHADES = ["#28334A", "#47536D", "#69758F"];
@@ -48,6 +49,75 @@ export const IronFilings: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <g fill={INK} stroke="none" fontFamily={FONT.display} fontWeight="700" fontSize="29" textAnchor="middle"><text x={-BAR.long / 2 + 20} y="13">N</text><text x={BAR.long / 2 - 20} y="13">S</text></g>
       </g>
       {marks.map((d, i) => <path key={i} d={d} fill="none" stroke={`url(#${id}f${i})`} strokeWidth={1.75 - i * 0.2} strokeLinecap="butt" />)}
+    </OnObject>
+  );
+};
+
+/* ------------------------------------------------------------------ SmokeRing */
+const SMOKE = { deep: "#6F82A6", mid: "#A3B1CB", pale: "#FFFFFF" };
+const ROUND = 72; // points round the ring
+/** One line of smoke all the way round: `turnAt` = where on the core it lies, `loose` = how far it has come off. */
+const thread = (flight: Flight, ring: Ring, deep: number, turnAt: (angle: number) => number, loose = 0, seed = 0, isFrontOnly = false) => {
+  let d = "";
+  let isDown = false;
+  for (let i = 0; i <= ROUND; i++) {
+    const a = (i / ROUND) * Math.PI * 2;
+    const turn = turnAt(a);
+    if (isFrontOnly && !isSeen(flight, a, turn)) { isDown = false; continue; }
+    const [x, y] = smokeAt(flight, ring, a, deep + loose * (Math.sin(3 * a + seed * 2.1) + 0.7 * Math.sin(5 * a - seed * 1.3)), turn);
+    d += `${isDown ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    isDown = true;
+  }
+  return d;
+};
+const OneRing: React.FC<{ flight: Flight; age: number; seed: number; isLite: boolean; id: string }> = ({ flight, age, seed, isLite, id }) => {
+  const ring = ringAt(age);
+  const comes = ramp(age, 0, 9);
+  const goes = ramp(age, 84, LIFE); // it gets thin, wide and pale
+  const [, , k] = seenAt(flight, ring.way, 0, 0);
+  const thick = ring.core * 2 * k * (1 + goes * 0.8);
+  const dense = comes * (1 - goes) ** 1.25;
+  const [px, py, pk] = seenAt(flight, 6, 0, 0);
+  const middle = thread(flight, ring, 0, () => 0);
+  const dark = thread(flight, ring, 0.46, (a) => litTurn(flight, a) + Math.PI);
+  const lit = thread(flight, ring, 0.5, (a) => litTurn(flight, a));
+  // the tail: smoke the ring could not carry along
+  const tail = `M${range(16).map((i) => { const b = i / 15; const [x, y] = seenAt(flight, mix(ring.way + 6, Math.max(0, ring.way - 230), b), 0, 0); return `${x.toFixed(1)} ${(y + Math.sin(b * 7 - age / 9 + seed) * b * 13).toFixed(1)}`; }).join("L")}`;
+  const soft = (d: string, color: keyof typeof SMOKE, widths: number[], each: number) => widths.map((w) => <path key={`${color}${w}`} d={d} stroke={`url(#${id}${color})`} strokeWidth={(thick * w).toFixed(1)} strokeOpacity={(dense * each).toFixed(3)} />);
+  return (
+    <g>
+      {age < 40 && range(9).map((i) => {
+        const grown = Math.sqrt(age + 1) * mix(4, 8, pick(i + seed * 9, "ps")) * pk;
+        const w = pick(i + seed * 9, "pa") * 6.28;
+        const out = Math.sqrt(age) * mix(2, 9, pick(i + seed * 9, "po"));
+        return <circle key={i} cx={px + Math.cos(w) * out} cy={py + Math.sin(w) * out - age * 0.3} r={grown} fill={`url(#${id}p)`} opacity={(0.75 * (1 - age / 40) * Math.min(1, (age + 2) / 4)).toFixed(3)} />;
+      })}
+      <g fill="none" strokeLinejoin="bevel">
+        {[10, 5].map((w) => <path key={w} d={tail} stroke={SMOKE.mid} strokeWidth={w * k} strokeLinecap="round" strokeOpacity={(0.13 * comes * (1 - ramp(age, 36, 84))).toFixed(3)} />)}
+        {/* a soft tube: smoke wide and thin outside, dense in the core; then its side away from the light, then the lit one */}
+        {soft(middle, "mid", isLite ? [1.6, 1.15, 0.8] : [1.9, 1.72, 1.55, 1.39, 1.23, 1.07, 0.9], isLite ? 0.3 : 0.15)}
+        {soft(dark, "deep", isLite ? [0.62, 0.3] : [0.9, 0.62, 0.34], isLite ? 0.24 : 0.17)}
+        {soft(lit, "pale", isLite ? [0.55, 0.26] : [0.78, 0.5, 0.24], isLite ? 0.36 : 0.26)}
+        {/* three broad folds wind round the tube: they show how it rolls, out at the front and back at the rim */}
+        {!isLite && range(3).map((i) => <path key={i} d={thread(flight, ring, 0.72, (a) => (i / 3) * Math.PI * 2 + ring.roll + 3 * a, goes * 0.5, i + seed, true)} stroke={`url(#${id}${i === 1 ? "pale" : "deep"})`} strokeWidth={((i === 1 ? 5 : 4) * k * (1 + goes)).toFixed(1)} strokeLinecap="round" strokeOpacity={(dense * (i === 1 ? 0.3 : 0.16)).toFixed(3)} />)}
+      </g>
+    </g>
+  );
+};
+/** Smoke rings fly up from behind and pass round the object: they widen, get wavy and dissolve. One from each side in turn. */
+export const SmokeRing: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const last = Math.floor(t / EVERY);
+  return (
+    <OnObject size={size} opacity={seen} isBehind>
+      <defs>
+        {/* fades above the object, so that the line at the top of the picture stays easy to read */}
+        {(Object.keys(SMOKE) as (keyof typeof SMOKE)[]).map((name) => <linearGradient key={name} id={`${id}${name}`} gradientUnits="userSpaceOnUse" x1="0" y1="-54" x2="0" y2="-22"><stop offset="0" stopColor={SMOKE[name]} stopOpacity="0.06" /><stop offset="1" stopColor={SMOKE[name]} /></linearGradient>)}
+        <radialGradient id={`${id}p`}><stop offset="0" stopColor={SMOKE.mid} stopOpacity="0.75" /><stop offset="0.6" stopColor={SMOKE.mid} stopOpacity="0.35" /><stop offset="1" stopColor={SMOKE.mid} stopOpacity="0" /></radialGradient>
+      </defs>
+      {[last - 1, last].filter((n) => n >= 0 && t - n * EVERY <= LIFE).map((n) => <g key={n} transform={n % 2 ? "translate(200 0) scale(-1 1)" : undefined}><OneRing flight={H > W ? "short" : "wide"} age={t - n * EVERY} seed={n + 1} isLite={isLite} id={id} /></g>)}
     </OnObject>
   );
 };
