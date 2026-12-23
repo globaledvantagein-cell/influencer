@@ -1,0 +1,13 @@
+{"series": "Visa & News", "source": "bundesregierung.de · dihk.de",
+ "slides": [
+  {"type": "cover", "kicker": "News", "headline": "Germany's minimum wage *rises* on 1 January", "sub": "What changes for your pay in 2027. Rules can change.", "chips": ["Mindestlohn", "Minijob", "2027"]},
+  {"type": "numbers", "title": "Minimum wage, gross per hour", "tiles": [
+    {"value": "€13.90", "label": "Since 1 Jan 2026", "icon": "euro"},
+    {"value": "€14.60", "label": "From 1 Jan 2027", "icon": "trend"},
+    {"value": "€603", "label": "Minijob limit a month, 2026", "icon": "euro"},
+    {"value": "€633", "label": "Minijob limit a month, 2027", "icon": "trend"}]},
+  {"type": "news", "kicker": "Explained", "headline": "What it *means* for you", "points": [
+    {"icon": "check", "label": "Every job", "text": "The minimum wage applies to full-time, part-time and Minijobs alike (some legal exceptions remain)."},
+    {"icon": "euro", "label": "Gross, not net", "text": "€14.60 is per hour before tax and social contributions."},
+    {"icon": "shield", "label": "Minijob limit", "text": "The monthly Minijob limit is tied to the minimum wage, so it rises too."}]},
+  {"type": "cta", "line": "Find English-speaking jobs"}]}

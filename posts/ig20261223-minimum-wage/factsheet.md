@@ -1,0 +1,13 @@
+# Factsheet — ig20261223-minimum-wage
+
+Same verified facts as videos/eg020-news-minimum-wage-2027/factsheet.md (bundesregierung.de FAQ updated 16 Dec 2026 + DIHK). Job count from state/data/latest.json (generated 2026-12-22).
+
+| id | fact | type | source 1 | source 2 |
+|---|---|---|---|---|
+| F1 | Germany's statutory minimum wage rises to €14.60 (14.60) gross per hour on 1 January 2027 (2027) | official | https://www.bundesregierung.de/breg-de/service/fragen-und-antworten/mindestlohn-faq-1688186 | https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616 |
+| F2 | Since 1 January 2026 the minimum wage is €13.90 (13.90) gross per hour | official | https://www.bundesregierung.de/breg-de/service/fragen-und-antworten/mindestlohn-faq-1688186 | https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616 |
+| F3 | The Minijob earnings limit rises from €603 (603) to €633 (633) a month in 2027 | official | https://www.bundesregierung.de/breg-de/service/fragen-und-antworten/mindestlohn-faq-1688186 | https://www.stuttgarter-zeitung.de/wirtschaft/mindestlohn-und-verdienstgrenze-steigen-was-sich-fuer-minijobber-ab-januar-2027-aendert-79869255.html |
+| F4 | The Minijob limit is tied (dynamically, since 2022) to the minimum wage | official | https://www.bundesregierung.de/breg-de/service/fragen-und-antworten/mindestlohn-faq-1688186 | https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616 |
+| F5 | The minimum wage applies regardless of working hours or size of the job, so to Minijobs and part-time jobs too (statutory exceptions remain) | official | https://www.bundesregierung.de/breg-de/service/fragen-und-antworten/mindestlohn-faq-1688186 | https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616 |
+| F6 | The minimum wage is a gross (before tax) hourly wage | official | https://www.bundesregierung.de/breg-de/service/fragen-und-antworten/mindestlohn-faq-1688186 | https://www.dihk.de/de/serviceportal/fuer-gewerbetreibende-unternehmer/recht-regeln-und-sicherheit/mindestlohn-und-minijobs-lohnabrechnung-ab-januar-anpassen--194616 |
+| F7 | 12,055 (12,055) active jobs on englishjobsgermany.com (jobs_active_total) | db | state/data/latest.json | jobs_active_total |
