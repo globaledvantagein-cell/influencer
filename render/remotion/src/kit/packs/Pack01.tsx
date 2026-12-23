@@ -4,6 +4,7 @@ import { INK, mix, type ObjectFx, OnObject, pick, ramp, range, useFx } from "../
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
 import { type Drop, dropsOf, FLAT, fallTime, type Finger, fingersOf, flightOf, GRAVITY, jetAt, type Point, RING_SPEED, ringsAt, tipAt, wallAt } from "./pack01Crown";
+import { bigAt, type Bubble, bubblesAt, openAt, wayOf } from "./pack01Bubbles";
 import { ageAt, type Fall, foamOf, LEAP, leapAt, LEAVES, LIP, type Lump, outlineOfFall, RUNS, SHELF, sprayOf, threadsOf } from "./pack01Fall";
 import { BANK_AT, BUBBLES, chipsAt, CRACKS, FREEZE, GROUND, grownAt, iceOf, MELT_AT, pieceAt, runnersAt, SNOWDROPS, type Spot } from "./pack01Ice";
 import { type Bead, edgeAt, type Glass, rainOn, strokeAt, strokesOf } from "./pack01Window";
@@ -460,7 +461,7 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
-        <g transform={room.isShort ? `translate(100 ${n1(low + 26)}) scale(1.15)` : `translate(100 ${n1(room.foot + 2)}) scale(0.9)`}><Bank t={t} /></g>
+        <g transform={room.isShort ? `translate(100 ${n1(low + 26)}) scale(1.15)` : `translate(100 ${n1(room.foot - 9)}) scale(0.9)`}><Bank t={t} /></g>
         <Pool id={`${id}u`} t={t} blobs={upper} thick={4.5}><ellipse cx="104" cy={FLOOR + 4} rx={n1(74 * wet + 20)} ry="10" fill={WATER.deep} opacity="0.4" /></Pool>
         {isThere && (
           <g transform={rise}>
@@ -558,12 +559,12 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const drawn = strokes.filter(({ isWipe }) => !isWipe);
   const ways = TRACK_AGES.map(([from, to]) => [0, 1].map((big) => tracks.filter((track) => (track[0].r > 4.4 ? 1 : 0) === big).map((track) => strokeOf(track.filter(({ at }) => t - at >= from && t - at <= to + 1).map(({ x, y }) => [x, y] as const))).join("")));
   const page = { x: glass.left - 4, y: glass.top - 4, width: glass.right - glass.left + 8, height: glass.bottom - glass.top + 8 };
-  const warm = 128 * Math.sqrt(ramp(t, 14, 86)); // warmth spreads as the root of the time
+  const warm = 156 * Math.sqrt(ramp(t, 14, 92)); // warmth spreads as the root of the time
   return (
     <OnObject size={size} opacity={seen}>
       <defs>
         <linearGradient id={`${id}t`} gradientUnits="userSpaceOnUse" x1="0" y1="-28" x2="0" y2="22"><stop offset="0" stopColor="#000" /><stop offset="1" stopColor="#fff" /></linearGradient>
-        <radialGradient id={`${id}w`}><stop offset="0.5" stopColor="#000" /><stop offset="0.8" stopColor="#000" stopOpacity="0.6" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}w`}><stop offset="0.6" stopColor="#000" /><stop offset="0.8" stopColor="#000" stopOpacity="0.62" /><stop offset="1" stopColor="#000" stopOpacity="0" /></radialGradient>
         <linearGradient id={`${id}c`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={MIST.pale} /><stop offset="1" stopColor={MIST.deep} /></linearGradient>
         <pattern id={`${id}p`} width="30" height="30" patternUnits="userSpaceOnUse"><path d={DEW.map(({ x, y, r }) => ellipse(x, y, r, r)).join("")} fill="#fff" opacity="0.75" /><path d={DEW.map(({ x, y, r }) => ellipse(x + 14, y + 0.5, r * 0.8, r * 0.8)).join("")} fill="#5B7BAA" opacity="0.4" /></pattern>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" {...page}>
@@ -753,5 +754,136 @@ export const Waterfall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   );
 };
 
+/* ------------------------------------------------------------------ BubbleColumn */
+const SEA = { top: "#CFE6FD", mid: "#DCECFE", low: "#7FB4F3" };
+const SURFACE = -13;
+/** Bubbles as shared paths: a clear ball with an outline, a bright rim where the light comes in, a glint, a shaded side. */
+const Bubbles: React.FC<{ bubbles: Bubble[]; line: number }> = ({ bubbles, line }) => {
+  if (!bubbles.length) return null;
+  const marks = { body: "", rim: "", shade: "", glint: "" };
+  for (const { x, y, r, flat, lean } of bubbles) {
+    const [c, s] = [Math.cos((lean * Math.PI) / 180), Math.sin((lean * Math.PI) / 180)];
+    const wide = r / Math.sqrt(flat); // as much air whether flat or round
+    const tall = wide * flat;
+    const at = (a: number, k: number) => { const [px, py] = [Math.cos(a) * wide * k, Math.sin(a) * tall * k]; return `${n1(x + px * c - py * s)} ${n1(y + px * s + py * c)}`; };
+    const arc = (from: number, to: number, k: number) => `M${at(from, k)}A${n1(wide * k)} ${n1(tall * k)} ${n1(lean)} 0 1 ${at(to, k)}`;
+    marks.body += `M${at(Math.PI, 1)}A${n1(wide)} ${n1(tall)} ${n1(lean)} 1 1 ${at(0, 1)}A${n1(wide)} ${n1(tall)} ${n1(lean)} 1 1 ${at(Math.PI, 1)}Z`;
+    marks.rim += arc(3.3, 4.6, 0.7);
+    if (r > 2.4) marks.shade += arc(0.15, 1.5, 0.72);
+    if (r > 3.4) marks.glint += ellipse(x + wide * 0.36, y - tall * 0.38, r * 0.12, r * 0.12);
+  }
+  return (
+    <g fill="none">
+      <path d={marks.body} fill="#F3F9FF" fillOpacity="0.62" stroke={INK} strokeWidth={line} />
+      <path d={marks.shade} stroke={WATER.mid} strokeWidth={line * 1.2} />
+      <path d={marks.rim} stroke="#fff" strokeWidth={line * 1.5} />
+      <path d={marks.glint} fill="#fff" />
+    </g>
+  );
+};
+const SHELL = { deep: "#D98A6A", mid: "#F2B592", light: "#FFDCC4", inside: "#FFEDE6" };
+/** A scallop on the ground: its upper half swings up round the hinge at the back and shows a pearl. */
+const Shell: React.FC<{ open: number; k: number }> = ({ open, k }) => {
+  const fan = (tall: number, wave: number) => `M-9 0C-20 ${n1(-tall * 0.1)} -33 ${n1(-tall * 0.4)} -34 ${n1(-tall * 0.68)}${range(6).map((i) => { const [a, b] = [-34 + i * 11.33, -34 + (i + 1) * 11.33]; const high = (x: number) => -tall * (0.68 + 0.32 * Math.sqrt(1 - (x / 40) ** 2) - 0.17); return `Q${n1((a + b) / 2)} ${n1(high((a + b) / 2) - wave)} ${n1(b)} ${n1(i === 5 ? -tall * 0.68 : high(b))}`; }).join("")}C33 ${n1(-tall * 0.4)} 20 ${n1(-tall * 0.1)} 9 0Z`;
+  const tall = mix(17, 47, open);
+  const ribs = (high: number) => [-23, -12, 0, 12, 23].map((x) => `M${n1(x * 0.28)} ${n1(-high * 0.12)}Q${n1(x * 0.8)} ${n1(-high * 0.45)} ${x} ${n1(-high * 0.84)}`).join("");
+  return (
+    <g transform={`scale(${k})`} stroke={INK} strokeWidth="2.6">
+      <ellipse cy="3" rx="40" ry="6" fill="#B98F4E" stroke="none" opacity="0.5" />
+      {/* the lid stands behind; open, it shows its pale inside, shut, its ribbed outside */}
+      <path d={fan(tall, 5)} fill={open > 0.3 ? SHELL.inside : SHELL.mid} />
+      <path d={ribs(tall)} fill="none" stroke={open > 0.3 ? SHELL.mid : SHELL.deep} strokeWidth="1.8" />
+      {open > 0.12 && (
+        <g>
+          <ellipse cy="-7" rx="28" ry={n1(3 + 5 * open)} fill={SHELL.deep} strokeWidth="1.6" />
+          <circle cy="-11" r="7" fill="#FBF7FF" strokeWidth="2" /><path d="M-3.8 -12.6A4.6 4.6 0 0 1 0 -15.4" fill="none" stroke="#fff" strokeWidth="2" /><path d="M4.6 -10A5 5 0 0 1 -1 -6" fill="none" stroke="#C9BEE0" strokeWidth="1.8" />
+        </g>
+      )}
+      <path d="M-34 -9Q-30 6 -9 7H9Q30 6 34 -9Q28 -4 22.6 -8Q17 -2 11.3 -6.4Q6 -1 0 -5.6Q-6 -1 -11.3 -6.4Q-17 -2 -22.6 -8Q-28 -4 -34 -9Z" fill={SHELL.mid} />
+      <path d="M-20 -3.4L-9 5M-10 -2L-4 6M0 -1.4V6M10 -2L4 6M20 -3.4L9 5" fill="none" stroke={SHELL.deep} strokeWidth="1.8" />
+      <path d="M-30.6 -5Q-26 3 -14 5" fill="none" stroke={SHELL.light} strokeWidth="2" />
+    </g>
+  );
+};
+/** Eelgrass that leans with the slow swell: the tip follows later than the foot. */
+const Eelgrass: React.FC<{ x: number; y: number; k: number; t: number; seed: number }> = ({ x, y, k, t, seed }) => {
+  const blades = range(4).map((i) => {
+    const [high, foot] = [mix(42, 78, pick(i + seed * 9, "eel-high")) * k, (i - 1.5) * 6.5 * k];
+    const bend = (up: number) => Math.sin(t / 21 - up * 1.5 + seed + i * 0.5) * 11 * up ** 1.5 * k + (i - 1.5) * 5 * up * k;
+    const spine = range(6).map((n) => [foot + bend(n / 5), (-high * n) / 5] as const);
+    const wide = (n: number) => (3.4 - n * 0.5) * k;
+    return `M${lineOf(spine.map(([px, py], n) => [px - wide(n), py] as const))}L${lineOf(spine.map(([px, py], n) => [px + wide(n), py] as const).reverse())}Z`;
+  });
+  return <g transform={`translate(${n1(x)} ${n1(y)})`} stroke={INK} strokeWidth="2">{blades.map((d, i) => <path key={i} d={d} fill={i % 2 ? "#3FAE7C" : "#2B8E68"} />)}</g>;
+};
+
+/** The page fills with water; a shell sends up bubbles, which part before the words, meet round the object and break up. */
+export const BubbleColumn: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H);
+  const ground = foot - (isShort ? 26 : 12);
+  const shells = isShort ? [100] : [100 - half + 62, 100 + half - 62];
+  const ways = [-1, 1].map((side, i) => wayOf(shells[i % shells.length], ground - 10, isShort ? half - 14 : half - 34, [208, wordsEnd], SURFACE, side));
+  const { rising, popped } = bubblesAt(t, ways, isLite ? 0.5 : 1);
+  const big = bigAt(t);
+  // it fills fast at first and slower and slower, and sloshes until the water is quiet
+  const level = SURFACE + (foot + 20 - SURFACE) * (1 - ramp(t, 0, 46)) ** 2;
+  const slosh = 1 + 5.5 * Math.exp(-t / 26);
+  const waterAt = (x: number) => level + slosh * (1.1 * Math.sin(x / 31 - t / 9) + 0.8 * Math.sin(x / 17 + t / 13) + (Math.exp(-t / 26) * 2 * (x - 100)) / half * Math.cos(t / 7));
+  const [left, right] = [94 - half, 106 + half];
+  const surface = `M${range(61).map((i) => { const x = mix(left, right, i / 60); return `${n1(x)} ${n1(waterAt(x))}`; }).join("L")}`;
+  const sand = ramp(t, 4, 26);
+  const sandAt = (x: number) => ground + 3 * Math.sin(x / 38 + 1) + 2 * Math.sin(x / 15) + (1 - EASE.out(sand)) * 60;
+  const [front, back] = [rising.filter((b) => b.isFront && b.y < 192), rising.filter((b) => !b.isFront || b.y >= 192)];
+  const swarm = (big?.swarm ?? []).filter(({ y, r }) => y > SURFACE + r);
+  const isWhole = big !== null && big.isWhole && big.r > 4;
+  const bigLine = isWhole ? `M${lineOf(big.outline)}Z` : "";
+  const film = (from: number, to: number, k: number) => (isWhole ? `M${lineOf(big.outline.slice(from, to).map(([x, y]) => [100 + (x - 100) * k, big.y + (y - big.y) * k] as const))}` : "");
+  return (
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+        <defs>
+          <linearGradient id={`${id}s`} gradientUnits="userSpaceOnUse" x1="0" y1={SURFACE} x2="0" y2={n1(foot)}><stop offset="0" stopColor="#8FC1F8" /><stop offset="0.14" stopColor={SEA.top} /><stop offset="0.42" stopColor={SEA.mid} /><stop offset="0.64" stopColor={SEA.mid} /><stop offset="1" stopColor={SEA.low} /></linearGradient>
+          <linearGradient id={`${id}r`} gradientUnits="userSpaceOnUse" x1="0" y1={SURFACE} x2="0" y2="190"><stop offset="0" stopColor="#fff" stopOpacity="0.75" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        </defs>
+        <path d={`${surface}V${n1(foot + 30)}H${n1(left)}Z`} fill={`url(#${id}s)`} opacity="0.93" />
+        {/* light falls in through the waves, in slowly wandering beams */}
+        {!isLite && <path d={range(6).map((i) => { const x = left + ((i + 0.5) / 6) * (right - left) + 13 * Math.sin(t / 47 + i * 2.1); const w = half * (0.05 + 0.03 * Math.sin(t / 31 + i)); return `M${n1(x)} ${n1(level + 5)}h${n1(w)}L${n1(x + w * 2.1 - 42)} 190H${n1(x - 42)}Z`; }).join("")} fill={`url(#${id}r)`} opacity={ramp(t, 40, 60).toFixed(2)} />}
+        <path d={surface} transform="translate(0 4.6)" fill="none" stroke="#fff" strokeWidth="3.4" />
+        <path d={surface} fill="none" stroke={INK} strokeWidth="3.2" />
+        {/* the ground: sand, stones, eelgrass and the shell */}
+        {(isShort ? [[-0.82, 1.1], [-0.6, 0.72], [0.66, 0.8], [0.86, 1.15]] : [[-0.66, 0.62], [-0.3, 0.5], [0.34, 0.55], [0.68, 0.66]]).map(([k, tall], i) => <Eelgrass key={k} x={100 + k * half} y={sandAt(100 + k * half) + 6} k={tall * EASE.outBack(ramp(t, 16 + i * 5, 44 + i * 5))} t={t} seed={i + 1} />)}
+        <path d={`M${range(41).map((i) => { const x = mix(left, right, i / 40); return `${n1(x)} ${n1(sandAt(x))}`; }).join("L")}V${n1(foot + 40)}H${n1(left)}Z`} fill="#F0D7A0" stroke={INK} strokeWidth="3" />
+        <path d={range(26).map((i) => { const x = mix(left, right, pick(i, "sand-x")); return `M${n1(x)} ${n1(sandAt(x) + mix(6, 20, pick(i, "sand-y")))}h${n1(mix(0.1, 7, pick(i, "sand-long") ** 2))}`; }).join("")} stroke="#C99F55" strokeWidth="2" />
+        {[[-0.4, 0.42], [0.36, 0.5], [0.5, 0.3]].map(([k, large]) => <g key={k} opacity={sand > 0 ? 1 : 0}><Boulder x={100 + k * half} y={sandAt(100 + k * half) + 1} k={large} /></g>)}
+        {shells.map((x) => <g key={x} transform={`translate(${n1(x)} ${n1(sandAt(x) + 1)})`}><Shell open={openAt(t)} k={isShort ? 1.12 : 0.72} /></g>)}
+        <Bubbles bubbles={back.filter(({ r }) => r <= 3)} line={0.9} />
+        <Bubbles bubbles={back.filter(({ r }) => r > 3)} line={1.6} />
+        <Bubbles bubbles={swarm.filter(({ isFront }) => !isFront)} line={1.8} />
+        {isWhole && <path d={bigLine} fill="#fff" opacity="0.5" />}
+        {/* at the surface they float a moment as small domes, then burst */}
+        <path d={popped.filter(({ age, r, id: n }) => age < 14 + 30 * pick(n, "dome") && r > 1.6).map(({ x, r }) => `M${n1(x - r)} ${n1(waterAt(x) + 0.5)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(x + r)} ${n1(waterAt(x) + 0.5)}Z`).join("")} fill="#F7FBFF" stroke={INK} strokeWidth="1.5" />
+      </OnObject>
+      <OnObject size={size} opacity={seen}>
+        <Bubbles bubbles={front.filter(({ r }) => r <= 3)} line={0.9} />
+        <Bubbles bubbles={front.filter(({ r }) => r > 3)} line={1.6} />
+        <Bubbles bubbles={swarm.filter(({ isFront }) => isFront)} line={1.8} />
+        {isWhole && (
+          <g fill="none">
+            <path d={bigLine} fill={WATER.light} fillOpacity="0.16" stroke={INK} strokeWidth="3.4" />
+            <path d={film(0, 60, 0.965)} stroke="#fff" strokeWidth="2.4" opacity="0.8" />
+            <path d={film(32, 42, 0.86)} stroke="#fff" strokeWidth="7" /><path d={film(43, 45, 0.86)} stroke="#fff" strokeWidth="7" />
+            <path d={film(3, 13, 0.9)} stroke={WATER.mid} strokeWidth="4" opacity="0.75" />
+            {/* the thin film shows colours, as oil on water does */}
+            <path d={film(46, 56, 0.91)} stroke="#F2A8D8" strokeWidth="3" opacity="0.7" /><path d={film(47, 55, 0.87)} stroke="#8FE0C4" strokeWidth="3" opacity="0.75" />
+          </g>
+        )}
+      </OnObject>
+    </>
+  );
+};
+
 /** Effects of pack 01: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
-export const pack01 = { scene: {}, object: { splashCrown: [SplashCrown, 6], meltingIce: [MeltingIce, 8], rainWindow: [RainWindow, 6], waterfall: [Waterfall, 6] } } satisfies Pack;
+export const pack01 = { scene: {}, object: { splashCrown: [SplashCrown, 6], meltingIce: [MeltingIce, 8], rainWindow: [RainWindow, 6], waterfall: [Waterfall, 6], bubbleColumn: [BubbleColumn, 6] } } satisfies Pack;
