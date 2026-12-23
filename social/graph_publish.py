@@ -273,8 +273,8 @@ def fb_diagnose():
             return {"ERROR": str(e)[:300]}
 
     print("PAGE", json.dumps(get(pid, fields="name,is_published,fan_count,followers_count,country_page_likes,"
-                                          "restrictions,verification_status,link,category")))
-    rows = [x for x in json.loads(LOG.read_text())]
+                                          "verification_status,link,category")))
+    rows = json.loads(LOG.read_text())
     rows = rows if isinstance(rows, list) else rows.get("posts", [])
     fb = [x for x in rows if x.get("platform") == "facebook" and x.get("platform_post_id")][-10:]
     for x in fb:
