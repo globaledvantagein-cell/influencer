@@ -3,6 +3,7 @@ import { FRAMES as SAND_FRAMES, GRAINS, sandOf, toneAt } from "./chladniMotion";
 import { BAR, barAt, filingsOf, FILINGS, FRAMES } from "./filingsMotion";
 import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE } from "./motion";
+import { dropsAt, type Fallen, outlinesOf, ringHeight } from "./ripplesMotion";
 import { COLORS, FONT } from "./theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
 import { axisAt, coreAt, FRAMES as WHIRL_FRAMES, LEAF_COUNT, LEAF_FIELDS, leavesOf, type Room, whirlAt } from "./whirlwindMotion";
@@ -10,7 +11,7 @@ import { axisAt, coreAt, FRAMES as WHIRL_FRAMES, LEAF_COUNT, LEAF_FIELDS, leaves
 /**
  * Effects taken from physics. The laws and numbers are in the motion file of each one; here they are only drawn.
  *   behind one object    IronFilings
- *   behind a whole scene  Chladni, Whirlwind
+ *   behind a whole scene  Chladni, Whirlwind, Ripples
  */
 const FILING_SHADES = ["#28334A", "#47536D", "#69758F"];
 /** Iron filings are strewn round the object, a bar magnet slides in behind it: they turn, are tapped into lines, follow. */
@@ -178,6 +179,86 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, ...fx }) => {
         {leaves.filter(isBack).map(leaf)}
         <g fill="none" stroke={AIR}>{threads.filter((p) => p.half === 1 && p.d).map((p) => <path key={p.key} d={p.d} strokeWidth={p.wide} opacity={(p.see * 0.9).toFixed(3)} />)}</g>
         {leaves.filter((l) => !isBack(l)).map(leaf)}
+      </g>
+    </Full>
+  );
+};
+
+/* ------------------------------------------------------------------ Ripples */
+const PX_PER_CM = 18; // at the front edge of the puddle
+/** Slope of the water against the light: from which value on, colour, strength. */
+const TONES: [number, string, number][] = [[0.0042, "#E4EFFF", 0.75], [0.016, "#FFFFFF", 0.95], [-0.0042, "#6D9DE6", 0.55], [-0.016, "#2F68C8", 0.6]];
+const PUDDLE = range(72).map((i) => { const a = (i / 72) * Math.PI * 2; const r = 0.95 + 0.03 * Math.sin(3 * a + 1.1) + 0.016 * Math.sin(5 * a - 0.6); const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.82; return [full(Math.cos(a)) * r, full(Math.sin(a)) * r] as const; });
+const Splash: React.FC<{ drop: Fallen; k: number }> = ({ drop: { id, age, size }, k }) => {
+  const cm = PX_PER_CM * k;
+  if (age < 0) {
+    // it fell from 29 cm: from rest to 2.4 m/s. A drop this small is a ball, only the eye draws it long
+    const n = -age;
+    const speed = 8 - 1.09 * n;
+    return <ellipse cy={-(8 * n - 0.545 * n * n) * cm} rx={8.5 * size * k} ry={(8.5 * size + speed * 2.2) * k} fill="#8DB9F5" stroke={INK} strokeWidth={3.4 * k} opacity={ramp(age, -8, -5)} />;
+  }
+  if (age > 11) return null;
+  // the crater closes and throws a thin column up, with a ball on top
+  const jet = age > 3 && age < 11 ? Math.sin((Math.PI * (age - 3)) / 8) * 3.8 * size * cm : 0;
+  return (
+    <g fill="#8DB9F5" stroke={INK} strokeWidth={3 * k}>
+      {age < 9 && range(7).map((i) => { const side = Math.cos(i * 0.9 + id) * (1.2 + 0.62 * age); const up = (1.5 - 0.17 * age) * age * mix(0.45, 0.8, pick(i + id * 7, "rc")); return up > 0 ? <circle key={i} cx={side * cm * size} cy={(-up * size + Math.sin(i * 0.9 + id) * (0.8 + 0.4 * age) * 0.6) * cm * 0.8} r={3.8 * k * mix(0.7, 1.2, pick(i, "rr"))} strokeWidth={2 * k} /> : null; })}
+      {jet > 0 && <path d={`M${-19 * k} 0 Q${-6 * k} ${-4 * k} ${-5 * k} ${-jet * 0.8} A${8.5 * k} ${8.5 * k} 0 1 1 ${5 * k} ${-jet * 0.8} Q${6 * k} ${-4 * k} ${19 * k} 0 Z`} />}
+    </g>
+  );
+};
+/** Drops fall into a puddle: their rings run apart as real water waves do, cross and add up. A paper boat rides them. */
+export const Ripples: React.FC<SceneFx> = ({ duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, u, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const isShort = H > W;
+  // half the width and the height of the puddle in px; cm along the water from the eye to its front edge; px from there
+  // up to where the water would end. A wide puddle needs an eye further away, or rings at its ends would look skewed
+  const [half, tall, eye, horizon] = isShort ? [505, 415, 110, 1300] : [800, 190, 190, 1710];
+  const drops = dropsAt(t).slice(isLite ? -3 : 0);
+  // from the picture to the water: y px above the front edge
+  const depthAt = (y: number) => eye * (1 / (1 - y / horizon) - 1);
+  const places = drops.map((d) => { const y = (1 - d.deep) * tall; const k = 1 - y / horizon; const x = (d.across * 2 - 1) * half * 0.9; return { ...d, x, y, k, wx: x / (k * PX_PER_CM), wz: depthAt(y) }; });
+  const heightAt = (wx: number, wz: number) => { let sum = 0; for (const p of places) if (p.age >= 0) sum += p.size * ringHeight(Math.hypot(wx - p.wx, wz - p.wz), p.age); return sum; };
+  const [cx, cy] = isLite ? [14, 8] : [7, 5];
+  const [w, h] = [Math.ceil((half * 2) / cx) + 1, Math.ceil(tall / cy) + 1];
+  const water = new Float32Array(w * h);
+  const slope = new Float32Array(w * h);
+  const rows = range(h).map((j) => { const y = tall - j * cy; return { z: depthAt(y), cm: (1 - y / horizon) * PX_PER_CM }; });
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) water[j * w + i] = heightAt((i * cx - half) / rows[j].cm, rows[j].z);
+  for (let j = 1; j < h - 1; j++) for (let i = 1; i < w - 1; i++) {
+    const at = j * w + i;
+    slope[at] = (water[at + w] - water[at - w]) / (rows[j - 1].z - rows[j + 1].z) + (0.45 * (water[at + 1] - water[at - 1]) * rows[j].cm) / (2 * cx);
+  }
+  const minus = slope.map((v) => -v);
+  const shine = TONES.map(([level]) => outlinesOf(level > 0 ? slope : minus, w, h, Math.abs(level)).map((l) => { let d = ""; for (let i = 0; i < l.length; i += 2) d += `${i ? "L" : "M"}${(l[i] * cx - half).toFixed(1)} ${(l[i + 1] * cy - tall).toFixed(1)}`; return `${d}Z`; }).join(""));
+  const shore = `M${PUDDLE.map(([x, y]) => `${(x * half).toFixed(1)} ${((y * tall) / 2 - tall / 2).toFixed(1)}`).join("L")}Z`;
+  const come = EASE.out(ramp(t, 0, 18));
+  const boat = { x: half * 0.64, y: tall * 0.66 };
+  const bk = (1 - boat.y / horizon) * 1.3;
+  const [bx, bz] = [boat.x / (bk * PX_PER_CM), depthAt(boat.y)];
+  const [lift, lean] = [heightAt(bx, bz) * 150, (heightAt(bx + 1.6, bz) - heightAt(bx - 1.6, bz)) * -170];
+  return (
+    <Full opacity={seen * ramp(t, 0, 8)}>
+      <defs>
+        <clipPath id={`${id}c`}><path d={shore} /></clipPath>
+        <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D3E4FD" /><stop offset="1" stopColor="#94BCF4" /></linearGradient>
+      </defs>
+      <g transform={`translate(${W / 2} ${H * (isShort ? 0.945 : 0.988)}) scale(${u})`}>
+        <g transform={`translate(0 ${-tall / 2}) scale(${(0.35 + 0.65 * come).toFixed(3)}) translate(0 ${tall / 2})`}>
+          <path d={shore} fill={`url(#${id}w)`} />
+          <g clipPath={`url(#${id}c)`}>
+            {shine.map((d, i) => <path key={i} d={d} fill={TONES[i][1]} fillRule="evenodd" opacity={TONES[i][2]} />)}
+            <path d={shore} fill="none" stroke="#5E8FDD" strokeWidth="24" opacity="0.35" />
+          </g>
+          <path d={shore} fill="none" stroke={INK} strokeWidth="5.5" />
+        </g>
+        <g transform={`translate(${boat.x} ${(-boat.y - lift + 60 * (1 - come)).toFixed(1)}) rotate(${Math.max(-14, Math.min(14, lean)).toFixed(2)}) scale(${bk.toFixed(3)})`} opacity={ramp(t, 8, 16)}>
+          <ellipse cy="14" rx="58" ry="9" fill="#3E74CC" opacity="0.4" />
+          <g stroke={INK} strokeWidth="4.5" strokeLinejoin="round"><path d="M-27 -18 L0 -66 L27 -18 Z" fill="#fff" /><path d="M0 -66 L27 -18 H0 Z" fill="#DCE5F4" /><path d="M-66 -28 L0 -14 L66 -28 L40 14 H-40 Z" fill="#fff" /><path d="M0 -14 L66 -28 L40 14 H8 Z" fill="#DCE5F4" /></g>
+        </g>
+        {places.map((p) => <g key={p.id} transform={`translate(${p.x.toFixed(1)} ${(-p.y).toFixed(1)})`}><Splash drop={p} k={p.k} /></g>)}
       </g>
     </Full>
   );
