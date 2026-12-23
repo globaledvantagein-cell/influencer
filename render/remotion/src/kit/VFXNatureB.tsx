@@ -1,14 +1,16 @@
 import React, { useId } from "react";
 import { FRAMES as SAND_FRAMES, GRAINS, sandOf, toneAt } from "./chladniMotion";
 import { BAR, barAt, filingsOf, FILINGS, FRAMES } from "./filingsMotion";
+import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE } from "./motion";
 import { COLORS, FONT } from "./theme";
-import { Full, INK, type ObjectFx, OnObject, ramp, range, type SceneFx, useFx } from "./vfxTools";
+import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
+import { axisAt, coreAt, FRAMES as WHIRL_FRAMES, LEAF_COUNT, LEAF_FIELDS, leavesOf, type Room, whirlAt } from "./whirlwindMotion";
 
 /**
  * Effects taken from physics. The laws and numbers are in the motion file of each one; here they are only drawn.
  *   behind one object    IronFilings
- *   behind a whole scene  Chladni
+ *   behind a whole scene  Chladni, Whirlwind
  */
 const FILING_SHADES = ["#28334A", "#47536D", "#69758F"];
 /** Iron filings are strewn round the object, a bar magnet slides in behind it: they turn, are tapped into lines, follow. */
@@ -112,6 +114,70 @@ export const Chladni: React.FC<SceneFx> = ({ duration, ...fx }) => {
         {H > W
           ? <SandPlate t={t} x={W / 2} y={H * 0.913} wide={440 * u} tall={345 * u} u={u} share={share} />
           : [0.15, 0.85].map((k) => <SandPlate key={k} t={t} x={W * k} y={H * 0.875} wide={250 * u} tall={188 * u} u={u * 0.72} share={share * 0.75} isFalling={k > 0.5} />)}
+      </g>
+    </Full>
+  );
+};
+
+/* ------------------------------------------------------------------ Whirlwind */
+const AIR = "#8CA3CC";
+const arc = (points: (readonly [number, number])[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`;
+/** Leaves lie on the ground, a small whirlwind wanders past behind the object, lifts them, dies, and they flutter down. */
+export const Whirlwind: React.FC<SceneFx> = ({ duration, ...fx }) => {
+  const { t, W, H, u, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const room: Room = { half: W / 2 / u, tall: H > W ? 1250 : 860 };
+  const f = leavesOf(room)[Math.min(WHIRL_FRAMES - 1, Math.round(t))];
+  const whirl = whirlAt(t, room);
+  const TILT = 0.24; // the ground is seen from a little above
+  const at = (x: number, d: number, z: number) => [x, d * TILT - z] as const;
+  const ROWS = isLite ? 11 : 24;
+  // threads of dust climb round the axis; each half is drawn behind or in front of the leaves
+  const threads = range(ROWS).flatMap((i) => {
+    const high = (i / ROWS + t * 0.0045) % 1;
+    const axis = axisAt(t, high * room.tall, room);
+    const r = coreAt(high * room.tall, room.tall) * mix(0.85, 1.25, pick(i, "wr"));
+    const from = i * 2.4 + t * 0.27;
+    const see = whirl.power * Math.sin(Math.PI * high) ** 0.6;
+    return [0, 1].map((half) => {
+      const runs: (readonly [number, number])[][] = [];
+      range(23).forEach((q) => {
+        const a = from + (q / 22) * mix(2.2, 3.6, pick(i, "wl"));
+        if (Math.sin(a) >= 0 !== (half === 1)) { runs.push([]); return; }
+        if (!runs.length) runs.push([]);
+        runs[runs.length - 1].push(at(axis.x + Math.cos(a) * r, axis.d + Math.sin(a) * r, high * room.tall + q * 2.4));
+      });
+      return { half, key: `${i}-${half}`, d: runs.filter((p) => p.length > 1).map(arc).join(""), see, wide: mix(3, 9, pick(i, "ww") ** 1.5) };
+    });
+  });
+  const leaves = range(Math.round(LEAF_COUNT * Math.min(1, power) * (isLite ? 0.55 : 1))).map((i) => { const o = i * LEAF_FIELDS; return { i, x: f[o], d: f[o + 1], z: f[o + 2], turn: f[o + 3], face: f[o + 4] }; }).sort((a, b) => a.d - b.d);
+  const isBack = (l: { d: number; z: number }) => l.d < axisAt(t, l.z, room).d;
+  const leaf = ({ i, x, d, z, turn, face }: (typeof leaves)[number]) => {
+    const [px, py] = at(x, d, z);
+    const air = Math.min(1, z / 45); // on the ground it lies flat, in the air it tumbles
+    const seenFace = mix(1, Math.abs(face) < 0.09 ? 0.09 : face, air);
+    const shape = LEAVES[i % LEAVES.length];
+    const [fill, dark] = LEAF_COLORS[(i * 7) % LEAF_COLORS.length];
+    const k = mix(0.27, 0.42, pick(i, "ws")) * (1 + d / 900);
+    return (
+      <g key={i} transform={`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(1 ${mix(0.42, 1, air).toFixed(3)}) rotate(${((turn * 180) / Math.PI).toFixed(1)}) scale(${(k * seenFace).toFixed(3)} ${k.toFixed(3)})`}>
+        <path d={shape.d} fill={seenFace < 0 ? dark : fill} stroke={INK} strokeWidth="11" />
+        <path d={shape.veins} fill="none" stroke={seenFace < 0 ? fill : dark} strokeWidth="7" />
+      </g>
+    );
+  };
+  const foot = at(whirl.x, whirl.d, 0);
+  return (
+    <Full opacity={seen * ramp(t, 0, 12)}>
+      <g transform={`translate(${W / 2} ${H * 0.945}) scale(${u})`}>
+        <g fill="#E9DCC0" stroke="#C5AF82" strokeWidth="4" opacity={whirl.power.toFixed(3)}>
+          <ellipse cx={foot[0]} cy={foot[1]} rx="132" ry="26" stroke="none" opacity="0.55" />
+          {range(9).map((i) => { const a = i * 0.7 + t * 0.21; const r = 92 + 38 * pick(i, "wd"); const [x, y] = at(whirl.x + Math.cos(a) * r, whirl.d + Math.sin(a) * r, 8 + 16 * pick(i, "wz")); return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={(13 + 13 * pick(i, "wq") * (1 + 0.2 * Math.sin(t / 5 + i))).toFixed(1)} />; })}
+        </g>
+        <g fill="none" stroke={AIR}>{threads.filter((p) => p.half === 0 && p.d).map((p) => <path key={p.key} d={p.d} strokeWidth={p.wide * 0.9} opacity={(p.see * 0.42).toFixed(3)} />)}</g>
+        {leaves.filter(isBack).map(leaf)}
+        <g fill="none" stroke={AIR}>{threads.filter((p) => p.half === 1 && p.d).map((p) => <path key={p.key} d={p.d} strokeWidth={p.wide} opacity={(p.see * 0.9).toFixed(3)} />)}</g>
+        {leaves.filter((l) => !isBack(l)).map(leaf)}
       </g>
     </Full>
   );
