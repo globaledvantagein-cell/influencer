@@ -959,6 +959,28 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-22T16:13:53+00:00"
+  },
+  {
+   "id": "ig20261223-minimum-wage",
+   "type": "carousel",
+   "platform": "instagram",
+   "platform_post_id": "18089460323721001",
+   "url": "https://www.instagram.com/p/DhScIr7jWeO/",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-23T10:43:12+00:00"
+  },
+  {
+   "id": "ig20261223-minimum-wage",
+   "type": "carousel",
+   "platform": "facebook",
+   "platform_post_id": "1397216923483239_122111424291574378",
+   "url": "https://www.facebook.com/1397216923483239_122111424291574378",
+   "slides": 4,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-23T10:43:19+00:00"
   }
  ]
 }
