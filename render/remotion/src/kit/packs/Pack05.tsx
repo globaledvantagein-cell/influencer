@@ -392,6 +392,8 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const firstNear = layers.findIndex(({ d }) => isHub(d));
   const mist = { top: words.top - 24, high: words.bottom - words.top + 46 };
   const lastMisty = layers.filter(({ d }) => HUB_Y - SIGHT + ((SIGHT - 34) * EYE) / d < mist.top + mist.high).length;
+  // the mask must reach down to the lowest point of those rows, a valley 30 deep
+  const veil = { x: left - SPARE, y: mist.top - 60, width: right - left + SPARE * 2, height: HUB_Y - SIGHT + ((SIGHT + 30) * EYE) / layers[Math.max(0, lastMisty - 1)].d - mist.top + 60 };
   const draw = (list: Row[], first: number) => list.map((layer, n) => {
     const k = EYE / layer.d;
     // on a Short the whole net sinks into a belt of mist behind the words, also where a ring lifts it up to them
@@ -416,8 +418,8 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         {!isShort && <>
           <linearGradient id={`${id}bar`} x1="0" x2="0" y1="0" y2="1">{MIST.map(([at, k]) => [0.5 - at / 2, 0.5 + at / 2].map((y) => ({ y, k }))).flat().sort((a, b) => a.y - b.y).map(({ y, k }, i) => <stop key={i} offset={y} stopColor="#000" stopOpacity={k} />)}</linearGradient>
           {[words.left + 10, words.right - 10].map((x, i) => <radialGradient key={x} id={`${id}end${i}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${n1(x)} ${n1(mist.top + mist.high / 2)}) scale(${n1(mist.high * 0.7)} ${n1(mist.high / 2)})`}>{MIST.map(([at, k]) => <stop key={at} offset={at} stopColor="#000" stopOpacity={k} />)}</radialGradient>)}
-          <mask id={`${id}words`} maskUnits="userSpaceOnUse" x={left - SPARE} y={mist.top - 40} width={right - left + SPARE * 2} height={mist.high + 110}>
-            <rect x={left - SPARE} y={mist.top - 40} width={right - left + SPARE * 2} height={mist.high + 110} fill="#fff" />
+          <mask id={`${id}words`} maskUnits="userSpaceOnUse" {...veil}>
+            <rect {...veil} fill="#fff" />
             <rect x={words.left + 10} y={mist.top} width={words.right - words.left - 20} height={mist.high} fill={`url(#${id}bar)`} />
             {[words.left + 10, words.right - 10].map((x, i) => <path key={x} d={`M${n1(x)} ${n1(mist.top)}A${n1(mist.high * 0.7)} ${n1(mist.high / 2)} 0 0 ${i} ${n1(x)} ${n1(mist.top + mist.high)}Z`} fill={`url(#${id}end${i})`} />)}
           </mask>
