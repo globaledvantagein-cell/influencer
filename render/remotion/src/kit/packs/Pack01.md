@@ -1,0 +1,1 @@
+| `splashCrown` | the object lands in water: a crown of water rises round it, with fingers that throw off drops; the drops fall past the words into a pool in the lower page, which drips on for ever: two small crowns, their rings meet and a jet stands up. Two side puddles on 16:9 | an entrance, "make a splash", a first day, something that has an effect |
