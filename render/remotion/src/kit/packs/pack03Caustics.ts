@@ -14,10 +14,10 @@ const DEPTH = 1.25;
 const BEND = DEPTH * (1 - 1 / 1.33);
 const SLOW = 0.55 / 30;
 const WAVES = range(9).map((i) => {
-  const long = mix(0.5, 1.5, (i / 8) ** 1.2);
+  const long = mix(0.44, 1.3, (i / 8) ** 1.2);
   const k = (2 * Math.PI) / long;
   const a = i * 2.4 + pick(i, "wave") * 0.7; // golden angle: no direction is preferred
-  return { kx: Math.cos(a) * k, kz: Math.sin(a) * k, w: Math.sqrt(9.81 * k) * SLOW, high: 0.27 / (BEND * k * k), at: pick(i, "phase") * 6.28 };
+  return { kx: Math.cos(a) * k, kz: Math.sin(a) * k, w: Math.sqrt(9.81 * k) * SLOW, high: 0.29 / (BEND * k * k), at: pick(i, "phase") * 6.28 };
 });
 export type Splash = { x: number; z: number; age: number };
 type Water = { h: number; gx: number; gz: number; xx: number; zz: number; xz: number };
@@ -73,7 +73,7 @@ export const netOf = (area: Area, t: number, strong: number, levels: readonly nu
   const pointsOf = (l: number[]) => range(l.length / 2).map((i): [number, number] => [l[2 * i], l[2 * i + 1]]);
   return {
     net: levels.map((level) => outlinesOf(light, w, h, level).filter((l) => l.length > 7).map((l) => pointsOf(l).map(([i, j]) => lands(i, j)))),
-    glints: outlinesOf(slope, w, h, 0.44 * Math.max(0.35, strong)).filter((l) => l.length > 7).map((l) => pointsOf(l).map(([i, j]): Point => [mix(x0, x1, i / (w - 1)), mix(z0, z1, j / (h - 1))])),
+    glints: outlinesOf(slope, w, h, 0.5 * Math.max(0.35, strong)).filter((l) => l.length > 7).map((l) => pointsOf(l).map(([i, j]): Point => [mix(x0, x1, i / (w - 1)), mix(z0, z1, j / (h - 1))])),
   };
 };
 /** Outline of the pool, 1 = its half length: a long round shape with a soft waist at the front. */

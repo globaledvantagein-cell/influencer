@@ -18,10 +18,10 @@ const withHeading = (line: [number, number, number][]): Spot[] => line.map(([x, 
   return { x, z, h, dx: (b[0] - a[0]) / long, dz: (b[1] - a[1]) / long };
 });
 export const LOOP = { radius: 46, wider: 7, height: 21, unit: 3.1 };
+const ROUND_SPOTS = Math.round((2 * Math.PI * LOOP.radius) / STEP);
 /** The loop round the object: in from the right behind it, round the left side, in front of it, up on pillars, away to the left behind it. */
-const loopLine = (): [number, number, number][] => {
-  const n = Math.round((2 * Math.PI * LOOP.radius) / STEP);
-  const straight = Math.round(78 / STEP);
+const loopLine = (straight: number): [number, number, number][] => {
+  const n = ROUND_SPOTS;
   return [
     ...range(straight).map((i): [number, number, number] => [(straight - i) * STEP, -LOOP.radius, 0]),
     ...range(n + 1).map((i): [number, number, number] => {
@@ -33,15 +33,17 @@ const loopLine = (): [number, number, number][] => {
     ...range(straight).map((i): [number, number, number] => [-(i + 1) * STEP, -LOOP.radius - LOOP.wider, LOOP.height]),
   ];
 };
-/** Places on the way where the loop is at its far left and far right: between them it runs in front of the object. */
-const straightPart = Math.round(78 / STEP);
-const roundPart = Math.round((2 * Math.PI * LOOP.radius) / STEP);
-export const LOOP_CUTS = [0, straightPart + Math.round(roundPart * 0.25), straightPart + Math.round(roundPart * 0.75), straightPart * 2 + roundPart];
-export const loopRoad = (): Road => ({
-  spots: withHeading(loopLine()),
-  half: 4.8,
-  place: (x, z, h) => { const k = LOOP.unit / (1 - z / 460); return [100 + x * k, 160 + (z * 0.27 - h) * k]; },
-});
+/** `reach` = metres from the object to the edge of the page. */
+export const loopRoad = (reach: number): Road & { cuts: number[] } => {
+  const straight = Math.round(reach / STEP);
+  return {
+    spots: withHeading(loopLine(straight)),
+    // the loop's far left and far right: between them it runs in front of the object
+    cuts: [0, straight + Math.round(ROUND_SPOTS * 0.25), straight + Math.round(ROUND_SPOTS * 0.75), straight * 2 + ROUND_SPOTS],
+    half: 4.8,
+    place: (x, z, h) => { const k = LOOP.unit / (1 - z / 460); return [100 + x * k, 160 + (z * 0.27 - h) * k]; },
+  };
+};
 
 const BENDS: Point[] = [[92, 185], [46, 183], [0, 170], [-27, 148], [-30, 126], [-6, 106], [17, 92], [21, 78], [6, 66], [-22, 58], [-60, 52]];
 /** The road in the free part of the page, seen by an eye above it: it winds from far on the right to right in front of us. */

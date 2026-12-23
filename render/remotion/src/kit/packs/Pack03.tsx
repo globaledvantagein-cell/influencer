@@ -6,7 +6,7 @@ import { BALL_LAMPS, ballAt, type Facet, TURN_AT, turnAt } from "./pack03Ball";
 import { type Area, DROP_IN, netOf, poolEdge, ringAt, seenAt, type Splash, waterAt } from "./pack03Caustics";
 import { BULBS, bulbAt, glowAt, GROWN, grownAt, hangAt, headOf, SPINE, starAt, type Point, SWITCH_AT, switchAt, toPath, TUBES } from "./pack03Neon";
 import { floorPoint, GLASS, landsAt, panesOf, type Room, ROSE, setIn, sunAt } from "./pack03Rose";
-import { type Car, CARS, classOf, comesTo, lineOf, LOOP_CUTS, loopRoad, type Road, windingRoad } from "./pack03Trails";
+import { type Car, CARS, classOf, comesTo, lineOf, loopRoad, type Road, windingRoad } from "./pack03Trails";
 
 /**
  * Light on a nearly white page: light needs something to live on, so every effect brings its own dark or coloured body
@@ -59,6 +59,8 @@ const Glass: React.FC<{ d: string; color: string; hot: string; filled: number; b
     </g>
   );
 };
+/** Round dots at the places of the bulbs, as one path. */
+const dots = (bulbs: { at: Point }[], r: number, off = 0) => bulbs.map(({ at: [x, y] }) => `M${(x + off - r).toFixed(1)} ${(y + off).toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`).join("");
 /** A moth on its restless way round a lamp. */
 const Moth: React.FC<{ t: number; x: number; y: number; seed: number }> = ({ t, x, y, seed }) => {
   const at = (s: number): Point => [x + Math.sin(s / 17 + seed) * 22 + Math.sin(s / 6.1 + seed * 2) * 7, y + Math.cos(s / 13 + seed) * 13 + Math.sin(s / 4.3 + seed) * 5];
@@ -137,6 +139,7 @@ const NeonSign: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             const d = toPath(tube.line.filter((_, j) => j % 2 === 0).map(mirror), tube.isClosed);
             return (
               <g key={i} fill="none" stroke={tube.color} opacity={glows[i].bright * ramp(glows[i].filled, 0, 1)}>
+                <path d={`${d}Z`} fill={tube.color} stroke="none" opacity="0.26" />
                 <path d={d} strokeWidth={34 / unit} opacity="0.2" /><path d={d} strokeWidth={17 / unit} opacity="0.35" /><path d={d} strokeWidth={8 / unit} /><path d={d} strokeWidth={2.6 / unit} stroke={tube.hot} opacity="0.85" />
               </g>
             );
@@ -191,12 +194,10 @@ const NeonSign: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
                 <>
                   <path d={TUBES[0].line.filter((_, k) => k % 22 === 11).map(([x, y]) => `M${(x - 2).toFixed(1)} ${(y - 2).toFixed(1)}l4 4`).join("")} stroke="#E8EEF8" strokeWidth="0.9" opacity="0.75" />
                   {[-40, -48].map((x) => <path key={x} d={`M${x} 187 v7`} stroke="#0A0F1C" strokeWidth="6.4" />)}
-                  {bulbs.map(({ at: [x, y], on }, k) => (
-                    <g key={k} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
-                      {on > 0 && !isLite && <circle r={5 + on * 4.5} fill="#FFB82E" opacity={0.3 * on} />}
-                      <circle r="3.7" fill="#3C4C72" /><circle r="2.7" fill={on > 0 ? "#FFC94F" : "#A9B4C8"} /><circle cx="-0.5" cy="-0.6" r={0.9 + on * 0.9} fill="#fff" opacity={0.55 + 0.45 * on} />
-                    </g>
-                  ))}
+                  <path d={dots(bulbs, 3.7)} fill="#3C4C72" />
+                  {!isLite && [0.3, 0.55, 0.8].map((k) => <path key={k} d={dots(bulbs.filter((b) => b.on > k), 4 + 5 * k)} fill="#FFB82E" opacity="0.17" />)}
+                  <path d={dots(bulbs.filter((b) => b.on <= 0), 2.7)} fill="#A9B4C8" /><path d={dots(bulbs.filter((b) => b.on > 0), 2.7)} fill="#FFC23D" />
+                  <path d={dots(bulbs.filter((b) => b.on > 0.7), 2.1)} fill="#FFF0BE" /><path d={dots(bulbs, 0.9, -0.6)} fill="#fff" />
                 </>
               )}
             </g>
@@ -217,7 +218,7 @@ const NeonSign: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 
 /* ------------------------------------------------------------------ RoseWindow */
 const STONE = { face: "#E9D9B6", light: "#FBF3DE", shade: "#C2A878", dark: "#7C6542" };
-const SLABS = ["#6C7CA0", "#62729A", "#7686A9"];
+const SLABS = ["#4C5B84", "#43527B", "#56668F"];
 /** Rings of the round floor: from, to (parts of its radius), number of slabs. */
 const FLOOR_RINGS = [[0, 0.2, 1], [0.2, 0.42, 8], [0.42, 0.63, 12], [0.63, 0.84, 18], [0.84, 1, 30]] as const;
 const shade = (hex: string, k: number) => { // k < 0 = darker, k > 0 = towards white light
@@ -286,8 +287,8 @@ const RoseWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <path d={toPath(edge, true)} fill={SLABS[0]} stroke={INK} strokeWidth={px(7)} />
         <g clipPath={`url(#${id}f)`}>
           {slabs.map((d, i) => <path key={i} d={d} fill={SLABS[i]} />)}
-          <path d={joints} fill="none" stroke="#8E9DBE" strokeWidth={px(3.4)} transform={`translate(0 ${px(2.4)})`} />
-          <path d={joints} fill="none" stroke="#45547A" strokeWidth={px(3.4)} />
+          <path d={joints} fill="none" stroke="#7485AE" strokeWidth={px(3.4)} transform={`translate(0 ${px(2.4)})`} />
+          <path d={joints} fill="none" stroke="#2C3A60" strokeWidth={px(3.4)} />
           {sun.light > 0 && (
             <g opacity={sun.light}>
               {onStone.map((d, i) => (
@@ -305,13 +306,13 @@ const RoseWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 
       {/* the window */}
       <circle cx={ROSE.x + sun.x * 1.05} cy={ROSE.y - sun.y * 1.05} r="78" fill={`url(#${id}s)`} opacity={sun.light} />
-      <g transform={`translate(${ROSE.x} ${ROSE.y}) rotate(${(-14 * (1 - built)).toFixed(2)}) scale(${(0.72 + 0.28 * built).toFixed(3)})`} opacity={ramp(t, 0, 7)}>
+      <g transform={`translate(${ROSE.x} ${ROSE.y}) rotate(${(-14 * (1 - built)).toFixed(2)}) scale(${((0.72 + 0.28 * built) * ROSE.scale).toFixed(3)})`} opacity={ramp(t, 0, 7)}>
         <circle r={ROSE.r} fill="none" stroke={INK} strokeWidth="7" transform="translate(3 4.4)" />
         <g clipPath={`url(#${id}r)`}>
-          <circle r={ROSE.r} fill="#1A2440" opacity={ramp(t, 6, 40)} />
+          <circle r={ROSE.r} fill="#1A2440" opacity={ramp(t, 0, 10)} />
           {[...inWindow].map(([key, d]) => { const [color, level] = key.split("/").map(Number); return <path key={key} d={d} fill={shade(GLASS[color], LEVELS[level])} fillRule="evenodd" />; })}
           <circle cx={sun.x} cy={-sun.y} r="62" fill={`url(#${id}s)`} opacity={0.6 * sun.light} />
-          <circle r={ROSE.r} fill={`url(#${id}v)`} opacity={ramp(t, 10, 40)} />
+          <circle r={ROSE.r} fill={`url(#${id}v)`} opacity={ramp(t, 4, 16)} />
         </g>
         {/* stone: the outer ring with its joints, light from the upper left */}
         <circle r={ROSE.r - 3.4} fill="none" stroke={INK} strokeWidth="10.6" /><circle r={ROSE.r - 3.4} fill="none" stroke={STONE.face} strokeWidth="6.6" />
@@ -325,7 +326,7 @@ const RoseWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       {!isLite && sun.light > 0 && ["#E0A32A", "#B98BE0", "#4C8FE8"].map((color, c) => (
         <path key={color} fill={color} opacity={0.75 * sun.light} d={range(16).map((i) => {
           const k = i + c * 16;
-          const r = px(mix(2.2, 5.5, pick(k, "ds") ** 2)) * (0.6 + 0.4 * Math.sin(t / 9 + k));
+          const r = px(mix(3.5, 9, pick(k, "ds") ** 2)) * (0.6 + 0.4 * Math.sin(t / 9 + k));
           const [x, y] = [xOf(mix(isShort ? 60 : 300, W - (isShort ? 60 : 300), pick(k, "dx")) + Math.sin(t / 31 + k) * 26), yOf(mix(isShort ? 1345 : 880, isShort ? 1800 : 1030, (pick(k, "dy") + t * 0.0007) % 1) + Math.cos(t / 23 + k * 2) * 14)];
           return `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0Z`;
         }).join("")} />
@@ -391,31 +392,49 @@ const lightOn = (name: string, road: Road, t: number, from: number, to: number, 
   });
   return { still, run, heads, blink, blue };
 };
-type Piece = { name: string; road: Road; from: number; to: number; wide: number; deep: number; t: number; glow: string; isLite: boolean; rail?: number };
-/** A piece of road with thickness, markings, guard rail and everything that shines on it. `wide` = width of a line, `deep` = of the slab. */
-const RoadPiece: React.FC<Piece> = ({ name, road, from, to, wide, deep, t, glow, isLite, rail }) => {
-  if (to - from < 2) return null;
-  const line = (off: number, up = 0) => lineOf(road, off, up, from, to);
-  const top = toPath([...line(-road.half), ...line(road.half).reverse()], true);
-  const dashes = (off: number, every: number, long: number) => { const l = line(off); return range(Math.ceil(l.length / every)).map((i) => toPath(l.slice(i * every, i * every + long + 1))).join(""); };
-  const light = lightOn(name, road, t, from, to, isLite);
-  const posts = rail === undefined ? "" : line(rail).map((p, i) => { if (i % 4) return ""; const s = road.spots[from + i]; const q = road.place(s.x - s.dz * rail, s.z + s.dx * rail, s.h + 1); return `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join("");
+type Piece = { road: Road; from: number; to: number; wide: number };
+const linePart = ({ road, from, to }: Piece, off: number, up = 0) => lineOf(road, off, up, from, to);
+/** The slab of a road: underside, front face, asphalt, and ink along its edges (never across it, so pieces join without a seam). */
+const RoadBody: React.FC<Piece & { thick: number }> = ({ thick, ...piece }) => {
+  if (piece.to - piece.from < 2) return null;
+  const { road, wide } = piece;
+  const face = (up: number) => toPath([...linePart(piece, -road.half, up), ...linePart(piece, road.half, up).reverse()], true);
+  const edges = (up: number) => toPath(linePart(piece, -road.half, up)) + toPath(linePart(piece, road.half, up));
   return (
     <g fill="none">
-      <path d={top} transform={`translate(0 ${deep})`} fill={ASPHALT.shade} stroke={INK} strokeWidth={wide * 2.6} />
-      <path d={top} transform={`translate(0 ${deep * 0.45})`} fill={ASPHALT.side} stroke={ASPHALT.side} strokeWidth={wide * 0.6} />
-      <path d={top} fill={ASPHALT.top} stroke={INK} strokeWidth={wide * 2.2} />
-      <path d={toPath(line(0))} stroke={ASPHALT.sheen} strokeWidth={wide * 5} opacity="0.55" />
-      <path d={toPath(line(-road.half + 0.55)) + toPath(line(road.half - 0.55))} stroke="#DCE4F5" strokeWidth={wide * 0.7} />
-      <path d={dashes(0, 6, 2)} stroke="#DCE4F5" strokeWidth={wide * 0.7} />
-      {light.still.map((d, k) => d && <g key={k}><path d={d} stroke={LAMPS[k].glow} strokeWidth={wide * 6} opacity="0.17" /><path d={d} stroke={LAMPS[k].line} strokeWidth={wide * 1.15} opacity="0.95" /></g>)}
-      {light.blink && <path d={light.blink} stroke="#FF9A1F" strokeWidth={wide * 2} />}
-      {light.blue && <><path d={light.blue} stroke="#2F8BFF" strokeWidth={wide * 5} opacity="0.35" /><path d={light.blue} stroke="#6FB6FF" strokeWidth={wide * 1.9} /></>}
-      {light.run.map((d, k) => d && <g key={k}><path d={d} stroke={LAMPS[k].line} strokeWidth={wide * 3.4} opacity="0.4" /><path d={d} stroke={LAMPS[k].core} strokeWidth={wide * 1.25} /></g>)}
-      {rail !== undefined && <><path d={posts} stroke={INK} strokeWidth={wide * 1.3} /><path d={toPath(line(rail, 1))} stroke={INK} strokeWidth={wide * 2.7} /><path d={toPath(line(rail, 1.05))} stroke="#C5CFE2" strokeWidth={wide * 1.2} /></>}
-      {light.heads.map(({ at: [x, y], kind }, i) => <g key={i} stroke="none"><circle cx={x} cy={y} r={wide * 7} fill={`url(#${glow}${kind})`} /><circle cx={x} cy={y} r={wide * 1.5} fill={LAMPS[kind].core} /></g>)}
+      <path d={edges(-thick)} stroke={INK} strokeWidth={wide * 2.4} />
+      <path d={face(-thick)} fill={ASPHALT.shade} stroke={ASPHALT.shade} strokeWidth={wide * 0.6} />
+      {[0.75, 0.5, 0.25].map((k) => <path key={k} d={face(-thick * k)} fill={ASPHALT.side} stroke={ASPHALT.side} strokeWidth={wide * 0.6} />)}
+      <path d={edges(0)} stroke={INK} strokeWidth={wide * 2.4} />
+      <path d={face(0)} fill={ASPHALT.top} />
     </g>
   );
+};
+/** Markings, guard rail and everything that shines on a piece of road. `wide` = width of a line. */
+const RoadLight: React.FC<Piece & { name: string; t: number; glow: string; isLite: boolean; rail?: number }> = ({ name, t, glow, isLite, rail, ...piece }) => {
+  const { road, from, to, wide } = piece;
+  if (to - from < 2) return null;
+  const middle = linePart(piece, 0);
+  const light = lightOn(name, road, t, from, to, isLite);
+  const posts = rail === undefined ? "" : toPosts(road, rail, from, to);
+  return (
+    <g fill="none" strokeLinecap="butt">
+      <path d={toPath(middle)} stroke={ASPHALT.sheen} strokeWidth={wide * 6} opacity="0.5" />
+      <path d={toPath(linePart(piece, -road.half + 0.55)) + toPath(linePart(piece, road.half - 0.55))} stroke="#DCE4F5" strokeWidth={wide * 0.75} />
+      <path d={range(Math.ceil(middle.length / 6)).map((i) => toPath(middle.slice(i * 6, i * 6 + 3))).join("")} stroke="#DCE4F5" strokeWidth={wide * 0.75} />
+      {light.still.map((d, k) => d && <g key={k}><path d={d} stroke={LAMPS[k].glow} strokeWidth={wide * 4.6} opacity="0.13" /><path d={d} stroke={LAMPS[k].line} strokeWidth={wide * 0.8} /></g>)}
+      {light.blink && <path d={light.blink} stroke="#FF9A1F" strokeWidth={wide * 1.6} />}
+      {light.blue && <><path d={light.blue} stroke="#2F8BFF" strokeWidth={wide * 4.6} opacity="0.4" /><path d={light.blue} stroke="#7FC0FF" strokeWidth={wide * 1.5} /></>}
+      {light.run.map((d, k) => d && <g key={k}><path d={d} stroke={LAMPS[k].line} strokeWidth={wide * 3} opacity="0.45" /><path d={d} stroke={LAMPS[k].core} strokeWidth={wide * 1.15} /></g>)}
+      {rail !== undefined && <><path d={posts} stroke={INK} strokeWidth={wide * 1.3} /><path d={toPath(linePart(piece, rail, 1))} stroke={INK} strokeWidth={wide * 2.7} /><path d={toPath(linePart(piece, rail, 1.05))} stroke="#C5CFE2" strokeWidth={wide * 1.2} /></>}
+      {light.heads.map(({ at: [x, y], kind }, i) => i % 2 === 0 && <circle key={i} cx={x} cy={y} r={wide * 6.5} fill={`url(#${glow}${kind})`} />)}
+      <path d={light.heads.map(({ at: [x, y] }) => `M${x.toFixed(1)} ${y.toFixed(1)}h0.01`).join("")} stroke="#FFF7E2" strokeWidth={wide * 2.8} strokeLinecap="round" />
+    </g>
+  );
+};
+const toPosts = (road: Road, off: number, from: number, to: number) => {
+  const [foot, top] = [lineOf(road, off, 0, from, to), lineOf(road, off, 1, from, to)];
+  return foot.map((p, i) => (i % 4 ? "" : toPath([p, top[i]]))).join("");
 };
 /** A street lamp on the edge of a road: it goes on when the road has reached it, its light lies on the asphalt. */
 const StreetLamp: React.FC<{ road: Road; spot: number; side: number; high: number; wide: number; age: number; glow: string }> = ({ road, spot, side, high, wide, age, glow }) => {
@@ -445,15 +464,16 @@ const LightTrails: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   if (!isOn) return null;
   const isShort = H > W;
   const { unit, yOf } = boardOf(size, isShort);
-  const loop = loopRoad();
-  const low = windingRoad(isShort ? { x: 100, horizon: yOf(1130), near: yOf(1858), wide: 1.12, unit: 23 / unit } : { x: 100, horizon: yOf(790), near: yOf(1062), wide: 2.9, unit: 17 / unit });
+  const loop = loopRoad(isShort ? 78 : 165);
+  const low = windingRoad(isShort ? { x: 100, horizon: yOf(1130), near: yOf(1858), wide: 1.12, unit: 23 / unit } : { x: 100, horizon: yOf(824), near: yOf(1066), wide: 2.9, unit: 17 / unit });
   const lowName = `low${unit.toFixed(3)}${isShort}`;
   const n = loop.spots.length;
+  const onLoop = (k: number) => Math.round(loop.cuts[1] + (k - 0.25) * 2 * (loop.cuts[2] - loop.cuts[1])); // 0 = start of the bend, 1 = once round
   const laid = Math.round(EASE.inOut(ramp(t, 0, 30)) * n);
   const m = low.spots.length;
   const lowLaid = Math.round(EASE.inOut(ramp(t, 4, 34)) * m);
   const glow = `${id}g`;
-  const part = (i: number) => ({ name: "loop", road: loop, from: LOOP_CUTS[i], to: Math.min(laid, LOOP_CUTS[i + 1] + (i < 2 ? 2 : 0)), wide: 1.15, deep: 4.6, t, glow, isLite });
+  const part = (i: number, rail: number) => { const piece = { road: loop, from: loop.cuts[i], to: Math.min(laid, loop.cuts[i + 1] + (i < 2 ? 2 : 0)), wide: 1.15 }; return <><RoadBody {...piece} thick={1.5} /><RoadLight {...piece} name={`loop${isShort}`} t={t} glow={glow} isLite={isLite} rail={rail} /></>; };
   const pillar = (i: number) => {
     if (i > laid - 4) return null;
     const s = loop.spots[i];
@@ -468,48 +488,54 @@ const LightTrails: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   };
   const lampAge = (spot: number, all: number, now: number) => (now >= spot ? t - 6 - (spot / all) * 24 : 0);
   // the winding road: far pieces first, lines get thicker towards the eye
-  const cuts = range(6).map((i) => Math.round((m * i) / 5));
+  const cuts = range(8).map((i) => Math.round((m * i) / 7));
   const sizeAt = (i: number) => { const s = low.spots[Math.min(m - 1, i)]; return low.place(s.x + 1, s.z, 0)[0] - low.place(s.x, s.z, 0)[0]; };
   const bend = low.spots.reduce((best, s, i) => (i < m * 0.6 && low.place(s.x, s.z, 0)[0] < low.place(low.spots[best].x, low.spots[best].z, 0)[0] ? i : best), 0);
+  // white posts with a black band on both sides; their reflectors light up when a car is near
+  const now = CARS.slice(0, 7).filter((car) => t + 6 > car.start).map((car) => { const gone = comesTo(low, lowName, car, (t + 6 - car.start) % ROUND_TRIP); return car.isBack ? m - 1 - gone : gone; });
+  const posts = range(Math.floor(m / 13)).flatMap((i) => {
+    const at = i * 13 + 5;
+    if (lowLaid < at) return [];
+    const [s, k] = [low.spots[at], sizeAt(at)];
+    const isNear = now.some((gone) => Math.abs(gone - at) < 9);
+    return [-6.3, 6.3].map((off) => {
+      const [x, y] = low.place(s.x - s.dz * off, s.z + s.dx * off, 0);
+      const p = (dx: number, dy: number) => `${(x + dx * k).toFixed(2)} ${(y + dy * k).toFixed(2)}`;
+      return { body: `M${p(-0.28, 0)}L${p(-0.24, -1.5)}L${p(0.24, -1.75)}L${p(0.28, 0)}Z`, band: `M${p(-0.24, -1.05)}L${p(0.25, -1.3)}L${p(0.25, -0.75)}L${p(-0.25, -0.5)}Z`, glare: isNear ? `M${p(0, -0.95)}h0.01` : "" };
+    });
+  });
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
         <defs>{LAMPS.map(({ glow: c }, i) => <radialGradient key={i} id={`${glow}${i}`}><stop offset="0" stopColor={c} stopOpacity="0.85" /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>)}</defs>
         <g opacity={ramp(t, 0, 6)}>
-          {[0.97, 0.88, 0.8].map((k) => pillar(Math.round(n * k)))}
-          <RoadPiece {...part(0)} rail={-4.6} />
-          <StreetLamp road={loop} spot={Math.round(n * 0.09)} side={1} high={9} wide={1.1} age={lampAge(n * 0.09, n, laid)} glow={glow} />
-          {[0.72].map((k) => pillar(Math.round(n * k)))}
-          <RoadPiece {...part(2)} rail={-4.6} />
-          {[0.76, 0.94].map((k) => <StreetLamp key={k} road={loop} spot={Math.round(n * k)} side={1} high={9} wide={1.1} age={lampAge(n * k, n, laid)} glow={glow} />)}
+          {(isShort ? [1.22, 1.08, 0.96] : [1.68, 1.45, 1.22, 1.08, 0.96]).map((k) => pillar(onLoop(k)))}
+          {part(0, -4.6)}
+          {(isShort ? [-0.13] : [-0.55, -0.13]).map((k) => <StreetLamp key={k} road={loop} spot={onLoop(k)} side={1} high={9} wide={1.1} age={lampAge(onLoop(k), n, laid)} glow={glow} />)}
+          {pillar(onLoop(0.84))}
+          {part(2, -4.6)}
+          {(isShort ? [0.9, 1.18] : [0.9, 1.18, 1.6]).map((k) => <StreetLamp key={k} road={loop} spot={onLoop(k)} side={1} high={9} wide={1.1} age={lampAge(onLoop(k), n, laid)} glow={glow} />)}
         </g>
 
         <g opacity={ramp(t, 4, 12)}>
-          {cuts.slice(0, -1).map((from, i) => {
-            const k = sizeAt(Math.round((from + cuts[i + 1]) / 2));
-            return <RoadPiece key={i} name={lowName} road={low} from={from} to={Math.min(lowLaid, cuts[i + 1] + 2)} wide={k * (isShort ? 0.2 : 0.24)} deep={k * 0.75} t={t + 6} glow={glow} isLite={isLite} />;
-          })}
+          <RoadBody road={low} from={0} to={lowLaid} thick={isShort ? 0.8 : 1} wide={1} />
+          {cuts.slice(0, -1).map((from, i) => <RoadLight key={i} name={lowName} road={low} from={from} to={Math.min(lowLaid, cuts[i + 1] + 1)} wide={sizeAt(Math.round((from + cuts[i + 1]) / 2)) * (isShort ? 0.17 : 0.2)} t={t + 6} glow={glow} isLite={isLite} />)}
           {/* red and white boards on the outside of the bend, posts with reflectors along the road */}
-          {[-9, -3, 3, 9].map((step) => {
+          {[-10, -3, 4, 11].map((step) => {
             const s = low.spots[bend + step];
             if (lowLaid < bend + step + 3) return null;
-            const [k, [x, y]] = [sizeAt(bend + step), low.place(s.x - 7.4 * Math.abs(s.dz) - 0.6, s.z, 0)];
+            const [k, [x, y]] = [sizeAt(bend + step), low.place(s.x - s.dz * 7.6, s.z + s.dx * 7.6, 0)];
             return <g key={step} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`} stroke={INK} strokeWidth="0.42"><path d="M0 0 V-1.4" strokeWidth="0.7" /><rect x="-1.25" y="-3.9" width="2.5" height="2.5" rx="0.2" fill="#fff" /><path d="M-0.95 -3.6 H0.1 L0.95 -2.65 L0.1 -1.7 H-0.95 L-0.1 -2.65 Z" fill="#DD1F26" stroke="none" /></g>;
           })}
-          {range(Math.floor(m / 13)).map((i) => {
-            const at = i * 13 + 5;
-            if (lowLaid < at) return null;
-            const s = low.spots[at];
-            const k = sizeAt(at);
-            const passes = CARS.some((car, c) => { const gone = comesTo(low, lowName, car, (t + 6 - car.start) % ROUND_TRIP); return c < 7 && t > car.start && Math.abs((car.isBack ? m - 1 - gone : gone) - at) < 9; });
-            return [-6.3, 6.3].map((off) => { const [x, y] = low.place(s.x - s.dz * off, s.z + s.dx * off, 0); return <g key={`${i}${off}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`}><path d="M-0.28 0 L-0.24 -1.5 L0.24 -1.75 L0.28 0 Z" fill="#fff" stroke={INK} strokeWidth="0.2" /><path d="M-0.24 -1.05 L0.25 -1.3 V-0.75 L-0.25 -0.5 Z" fill={INK} />{passes && <circle cy="-0.95" r="0.62" fill="#FFB52E" opacity="0.9" />}</g>; });
-          })}
-          {(isShort ? [0.22, 0.5, 0.76] : [0.2, 0.45]).map((k, i) => { const spot = Math.round(m * k); return <StreetLamp key={k} road={low} spot={spot} side={i === 1 ? -1 : 1} high={isShort ? 5.6 : 4} wide={sizeAt(spot) * 0.17} age={lampAge(spot, m, lowLaid) - 4} glow={glow} />; })}
+          <path d={posts.map((p) => p.body).join("")} fill="#fff" stroke={INK} strokeWidth={1.6 / unit} />
+          <path d={posts.map((p) => p.band).join("")} fill={INK} />
+          <path d={posts.map((p) => p.glare).join("")} stroke="#FFB52E" strokeWidth={13 / unit} opacity="0.9" />
+          {(isShort ? [0.22, 0.5, 0.76] : [0.5]).map((k, i) => { const spot = Math.round(m * k); return <StreetLamp key={k} road={low} spot={spot} side={i === 1 ? -1 : 1} high={isShort ? 5.6 : 4} wide={sizeAt(spot) * 0.17} age={lampAge(spot, m, lowLaid) - 4} glow={glow} />; })}
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen * ramp(t, 0, 6)}>
-        {[0.4, 0.5, 0.6].map((k) => pillar(Math.round(n * k)))}
-        <RoadPiece {...part(1)} rail={4.6} />
+        {[0.345, 0.5, 0.655].map((k) => pillar(onLoop(k)))}
+        {part(1, 4.6)}
       </OnObject>
     </>
   );
@@ -551,14 +577,19 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
   // the second net, thrown up on the wall round the object
   const wall = isShort ? { x: 0.5 * W, y: 655 * u, rx: 505 * u, ry: 385 * u } : { x: 0.5 * W, y: 400 * u, rx: 700 * u, ry: 330 * u };
   const shown = EASE.inOut(ramp(t, 34, 76));
-  const side = isShort ? 1.75 : 2.2;
-  const wallNet = shown > 0 && !isLite ? netOf({ x0: -side, x1: side, z0: -side * (wall.ry / wall.rx), z1: side * (wall.ry / wall.rx), w: 74, h: Math.round((74 * wall.ry) / wall.rx) }, t * 0.8 + 400, strong, WALL_LEVELS).net : [];
+  const side = isShort ? 1.9 : 2.5;
+  const wallNet = shown > 0 && !isLite ? netOf({ x0: -side, x1: side, z0: -side * (wall.ry / wall.rx), z1: side * (wall.ry / wall.rx), w: 96, h: Math.round((96 * wall.ry) / wall.rx) }, t * 0.8 + 400, strong, WALL_LEVELS).net : [];
   const stones = poolEdge(1.045, 40);
   const float = ring && { ...ring, water: t < DROP_IN ? 0 : waterAt(ring.x, ring.z, t, strong).h };
   const m = float ? sizeAt(float.z) : 0;
   const [fx0, fy0] = float ? at(float.x, float.z, float.up + float.water * 1.5) : [0, 0];
   const [sx, sy] = float ? at(float.x - 0.3, float.z - 0.12) : [0, 0];
   const wet = t - DROP_IN;
+  // a rubber duck that rides every wave
+  const duck = { x: -long * 0.56 + 0.07 * Math.sin(t / 26), z: -broad * 0.34 + 0.04 * Math.cos(t / 31) };
+  const duckWater = waterAt(duck.x, duck.z, t, strong, splash);
+  const duckAt = at(duck.x, duck.z, duckWater.h * 1.6);
+  const duckSize = sizeAt(duck.z) * (isShort ? 0.62 : 0.5);
   const ladder = at(long * 0.62, broad * 0.8);
   const step = sizeAt(broad * 0.8);
   return (
@@ -635,6 +666,17 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
           <path d="M-60 0 A60 27 0 1 1 60 0 A60 27 0 1 1 -60 0 Z M-28 -5 A28 10.5 0 1 0 28 -5 A28 10.5 0 1 0 -28 -5 Z" fill="none" stroke={INK} strokeWidth="4.6" />
         </g>
       )}
+      {t > 4 && (
+        <g transform={`translate(${duckAt[0].toFixed(1)} ${duckAt[1].toFixed(1)}) rotate(${(duckWater.gx * 32).toFixed(1)}) scale(${(duckSize / 100).toFixed(3)})`} opacity={ramp(t, 4, 12)} stroke={INK} strokeWidth="4.6">
+          <ellipse cx="0" cy="3" rx="37" ry="9" fill="#0B4E7C" opacity="0.5" stroke="none" />
+          <path d="M-34 -10 C-46 -16 -44 -26 -36 -24 C-26 -21 -18 -22 -8 -20 C-2 -24 2 -28 2 -34 C-6 -48 8 -62 22 -56 C36 -50 34 -34 25 -27 C36 -18 34 -2 22 2 C6 7 -22 7 -30 1 C-34 -2 -35 -6 -34 -10 Z" fill="#FFC928" />
+          <path d="M-32 -3 C-20 5 12 6 24 -4 C20 3 8 5 -4 5 C-20 5 -30 2 -32 -3 Z" fill="#E09A12" stroke="none" />
+          <path d="M-22 -14 C-12 -20 2 -18 6 -12 C2 -4 -14 -3 -22 -14 Z" fill="#FFB20F" strokeWidth="3.4" />
+          <path d="M32 -45 C40 -46 46 -43 45 -40 C44 -36 36 -35 31 -37 Z" fill="#F0701E" strokeWidth="3.4" />
+          <circle cx="21" cy="-45" r="3.6" fill={INK} stroke="none" /><circle cx="22.2" cy="-46.4" r="1.2" fill="#fff" stroke="none" />
+          <path d="M6 -46 C8 -52 14 -54 18 -53" fill="none" stroke="#FFF3B8" strokeWidth="3.6" />
+        </g>
+      )}
       {wet >= 0 && wet < 26 && (
         <path fill="#5CC4E6" stroke={INK} strokeWidth={2.6 * u} d={range(isLite ? 10 : 22).map((i) => {
           const a = (i / 22) * Math.PI * 2;
@@ -669,12 +711,12 @@ const MirrorBall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const isShort = H > W;
   const { unit, xOf, yOf } = boardOf(size, isShort);
   const px = (n: number) => n / unit;
-  const spot = isShort ? { x: 540, y: 1585, r: 196 } : { x: 330, y: 400, r: 150 };
+  const spot = isShort ? { x: 540, y: 1552, r: 180, wall: 3.4 } : { x: 330, y: 400, r: 150, wall: 5.6 };
   const rise = 1 - Math.exp(-Math.max(0, t - 8) / 5.5) * Math.cos(Math.max(0, t - 8) * 0.3); // a gas spring lifts it: one soft overshoot
   const sway = 0.7 * Math.exp(-Math.max(0, t - TURN_AT) / 50) * Math.sin(Math.max(0, t - TURN_AT) / 7);
   const [bx, by, r] = [xOf(spot.x), yOf(spot.y + spot.r * 0.95 * (1 - rise)), px(spot.r)];
   const power = BALL_LAMPS.map(({ litAt }) => EASE.out(ramp(t, litAt, litAt + 12)));
-  const { facets, spots } = ballAt(turnAt(t), power);
+  const { facets, spots } = ballAt(turnAt(t), power, spot.wall);
   // text and logo stay free: how much of a spot is left near them (page px)
   const zones = isShort ? [[540, 1160, 470, 150], [540, 220, 262, 46]] : [[960, 790, 760, 100], [1640, 78, 200, 42]];
   const free = (x: number, y: number) => zones.reduce((k, [cx, cy, w, h]) => Math.min(k, ramp(Math.max(Math.abs(x - cx) - w, Math.abs(y - cy) - h), 34, 120)), 1);

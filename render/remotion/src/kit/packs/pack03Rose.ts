@@ -9,7 +9,7 @@ import type { Point } from "./pack03Neon";
  *    window upside down, stretched, and it wanders against the sun.
  *  - The sun is half a degree wide: every edge is blurred by 1/107 of the way the light has gone, more at the far (front) end.
  */
-export const ROSE = { x: 100, y: 88, r: 124 };
+export const ROSE = { x: 100, y: 91, r: 124, scale: 0.965 };
 export const GLASS = ["#D91F33", "#1D4FD6", "#FFB92E", "#17A05C", "#7B3FBF", "#5FB2FA", "#FFEFC2"];
 export type Pane = { shape: Point[]; hole?: Point[]; color: number; mid: Point; bornAt: number };
 
@@ -67,7 +67,7 @@ export const setIn = (pane: Pane, t: number) => { const age = t - pane.bornAt; r
 export const sunAt = (t: number) => {
   const way = 1 - Math.exp(-Math.max(0, t - 46) / 95);
   const cloud = 0.5 * Math.exp(-(((t - 128) / 13) ** 2));
-  return { x: -98 + 178 * way, y: 34 + 52 * Math.sin(way * 2.2), light: smooth((t - 46) / 26) * (1 - cloud), side: 0.62 - 1.12 * way, up: 0.8 + 0.3 * way };
+  return { x: -98 + 178 * way, y: 26 + 34 * Math.sin(way * 2.2), light: smooth((t - 46) / 26) * (1 - cloud), side: 0.62 - 1.12 * way, up: 0.8 + 0.3 * way };
 };
 /** The floor seen with one eye: `across` and `away` on the ground (away 0 = the middle of the round floor, 1 = its far edge). */
 export type Room = { x: number; horizon: number; far: number; near: number; half: number };
@@ -80,5 +80,5 @@ export const floorPoint = (room: Room, across: number, away: number): Point => {
 /** Where the light through a point of the window falls on the round floor (its radius = 1). */
 export const landsAt = ([x, y]: Point, sun: ReturnType<typeof sunAt>): Point => {
   const high = (y + ROSE.r) / (2 * ROSE.r); // 0 = foot of the window, 1 = its top
-  return [(x / ROSE.r) * 0.72 + sun.side * (high - 0.1), 0.74 - (1.28 * high) / sun.up];
+  return [(x / ROSE.r) * 0.9 + sun.side * (high - 0.1), 0.9 - (1.56 * high) / sun.up];
 };
