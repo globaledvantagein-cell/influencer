@@ -72,10 +72,10 @@ export const shakeAt = (t: number) => { const power = Math.min(1, Math.abs(pushA
 
 /** A spring that follows a jump at `from`: 0 → 1 with overshoot, for levers and needles. */
 export const springAt = (t: number, from: number, quick = 0.32, damp = 0.16) => (t <= from ? 0 : 1 - Math.exp(-(t - from) * damp) * (Math.cos((t - from) * quick) + (damp / quick) * Math.sin((t - from) * quick)));
-/** Coffee leaves the mug when the engine stops and hangs in the air as wobbling balls. */
-export const coffeeAt = (t: number) => [{ late: 0, side: 6, up: 30, r: 5.2 }, { late: 9, side: -8, up: 20, r: 3.4 }, { late: 16, side: 15, up: 15, r: 2.4 }].map(({ late, side, up, r }, i) => {
+/** Coffee leaves the mug when the engine stops and hangs in the air as wobbling balls; `rise` = how high they may go. */
+export const coffeeAt = (t: number, rise: number) => [{ late: 0, side: 6, up: 30, r: 5.2 }, { late: 9, side: -8, up: 20, r: 3.4 }, { late: 16, side: 15, up: 15, r: 2.4 }].map(({ late, side, up, r }, i) => {
   const age = t - STOP - 2 - late;
   const k = age <= 0 ? 0 : 1 - Math.exp(-age / 26);
   const wobble = Math.sin(age * 0.24 + i) * 0.24 * Math.exp(-Math.max(0, age) / 60);
-  return { isOut: age > 0, x: side * k + Math.sin(age * 0.03 + i) * 1.5 * k, y: -up * k + Math.cos(age * 0.026 + i * 2) * 1.6 * k, rx: r * (1 + wobble), ry: r * (1 - wobble) };
+  return { isOut: age > 0, x: side * k + Math.sin(age * 0.03 + i) * 1.5 * k, y: -up * rise * k + Math.cos(age * 0.026 + i * 2) * 1.6 * k, rx: r * (1 + wobble), ry: r * (1 - wobble) };
 });

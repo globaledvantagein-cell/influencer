@@ -540,9 +540,9 @@ const ThrustLever: React.FC<{ x: number; y: number; k: number; t: number }> = ({
   );
 };
 /** A glass of coffee on the panel: its surface leans with the push, and when the engine stops the coffee floats away. */
-const CoffeeGlass: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
+const CoffeeGlass: React.FC<{ x: number; y: number; k: number; t: number; rise: number }> = ({ x, y, k, t, rise }) => {
   const lean = Math.max(-0.55, Math.min(0.55, pushAt(t - 2) * 0.42)) + Math.sin(t * 0.5) * 0.05 * Math.min(1, Math.abs(pushAt(t)) * 2);
-  const balls = coffeeAt(t);
+  const balls = coffeeAt(t, rise);
   const level = -17 + 6.5 * balls.filter((b) => b.isOut).length * 0.6;
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} stroke={INK} strokeWidth="2.2">
@@ -617,7 +617,8 @@ export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
     const r = PORT.rim + 8 + reach * k ** 1.6;
     const long = mix(6, 46, k) * rush;
     const ends = [r, r + long].map((q) => PORT.y + Math.sin(angle) * q);
-    return { i, isClear: Math.max(...ends) < page.wordsTop - 6 && Math.min(...ends) > page.ceiling, d: `M${n1(PORT.x + Math.cos(angle) * r)} ${n1(PORT.y + Math.sin(angle) * r)}L${n1(PORT.x + Math.cos(angle) * (r + long))} ${n1(PORT.y + Math.sin(angle) * (r + long))}` };
+    const isBrand = !isShort && PORT.x + Math.cos(angle) * (r + long) > right - 215 && Math.min(...ends) < page.ceiling + 58; // the name of the site stands there
+    return { i, isClear: Math.max(...ends) < page.wordsTop - 6 && Math.min(...ends) > page.ceiling && !isBrand, d: `M${n1(PORT.x + Math.cos(angle) * r)} ${n1(PORT.y + Math.sin(angle) * r)}L${n1(PORT.x + Math.cos(angle) * (r + long))} ${n1(PORT.y + Math.sin(angle) * (r + long))}` };
   });
   const blades = irisBlades(open);
   const done = ramp(t, GO, STOP);
@@ -684,11 +685,11 @@ export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <SpeedDial x={100} y={near + 74} k={1.02} t={t} /><DayCounter x={100} y={near + 142} k={1.02} left={90 * (1 - share)} clip={`${id}n`} />
             <ThrustLever x={-6} y={near + 102} k={0.98} t={t} /><CourseScreen x={217} y={near + 98} k={1.02} t={t} done={share} />
             <SwitchRow x={-60} y={near + 176} k={0.9} t={t} count={5} from={8} /><PowerBars x={233} y={near + 167} k={1.05} t={t} /><SwitchRow x={76} y={near + 178} k={0.88} t={t} count={4} from={20} />
-            <CoffeeGlass x={-52} y={top(-52) + 5} k={0.95} t={t} />
+            <CoffeeGlass x={-52} y={top(-52) + 5} k={0.95} t={t} rise={1} />
           </> : <>
             <SpeedDial x={100} y={near + 45} k={0.8} t={t} /><DayCounter x={-86} y={near + 32} k={0.92} left={90 * (1 - share)} clip={`${id}n`} /><CourseScreen x={186} y={near + 47} k={0.86} t={t} done={share} /><ThrustLever x={12} y={near + 49} k={0.78} t={t} />
             <SwitchRow x={-120} y={near + 66} k={0.8} t={t} count={6} from={8} /><PowerBars x={284} y={near + 48} k={1.05} t={t} /><SwitchRow x={340} y={near + 54} k={0.8} t={t} count={4} from={22} /><SwitchRow x={-300} y={near + 66} k={0.72} t={t} count={6} from={14} /><PowerBars x={456} y={near + 60} k={0.8} t={t} />
-            <CoffeeGlass x={-168} y={top(-168) + 5} k={0.8} t={t} />
+            <CoffeeGlass x={-168} y={top(-168) + 5} k={0.8} t={t} rise={0.3} />
           </>}
         </g>
       </g>
