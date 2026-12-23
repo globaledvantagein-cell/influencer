@@ -1,13 +1,12 @@
-import { APART, BANDS, BIG, BLOW, BURST, LOOP, MEET, RING, SEAT, SMALL, SNAP, SPRAY, TEAR, WALL, bandLines, bulgeAt, centreAt, knockAt, part, radiusAt, ringAt, smallAt, sprayAt, tearAt } from "./bubbleMotion";
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { APART, BANDS, BIG, BLOW, BURST, HEAD, LET_GO, LOOP, MEET, RING, SEAT, SMALL, SNAP, SPRAY, WALL, bandLines, bulgeAt, centreAt, knockAt, part, radiusAt, ringAt, seedAt, smallAt, sprayAt, tearAt } from "./bubbleMotion";
+import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 
 /**
- * A soap bubble in a garden in the shade: a ring rises out of a jar, a small fan blows the film out of it, the bubble
- * wobbles free, shimmers, meets a small one, gets black on top and bursts when a dandelion seed touches it. A film shows
- * only by what it mirrors, so the picture has its own dark ground: the window twice (upright on the front, upside down on
- * the back wall), and a rim that is brighter than the middle. Colours and shape: bubbleMotion.ts.
+ * A soap bubble on a small patch of lawn: a ring rises out of a jar, a small fan blows the film out of it, the bubble
+ * wobbles free, shimmers, meets a small one, gets black on top and bursts when a seed of the dandelion behind the jar
+ * touches it. The film shows the page through it: coloured glass with the window mirrored twice (upright on the front,
+ * upside down on the back wall) and a rim that is stronger than the middle. Colours and shape: bubbleMotion.ts.
  */
-const [L, T, W, H] = [8, 8, 184, 184];
 type P2 = [number, number];
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -20,17 +19,18 @@ const Film = ({ id, path, x, y, r, t, knock, swing = 0 }: { id: string; path: st
   const lines = bandLines(x, y, r, t, knock);
   return (
     <g>
-      <defs><clipPath id={`${id}-c`}><path d={path} /></clipPath><radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r * 1.03}><stop offset="0" stopColor="#fff" stopOpacity="0.36" /><stop offset="0.62" stopColor="#fff" stopOpacity="0.46" /><stop offset="0.86" stopColor="#fff" stopOpacity="0.74" /><stop offset="1" stopColor="#fff" stopOpacity="1" /></radialGradient><mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill={`url(#${id}-g)`} /></mask></defs>
+      <defs><clipPath id={`${id}-c`}><path d={path} /></clipPath><radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r * 1.03}><stop offset="0" stopColor="#fff" stopOpacity="0.5" /><stop offset="0.62" stopColor="#fff" stopOpacity="0.6" /><stop offset="0.86" stopColor="#fff" stopOpacity="0.88" /><stop offset="1" stopColor="#fff" stopOpacity="1" /></radialGradient><mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill={`url(#${id}-g)`} /></mask></defs>
       <g clipPath={`url(#${id}-c)`}>
+        <path d={path} fill="#D6EEF6" opacity="0.55" />
         <g mask={`url(#${id}-m)`}>{lines.map((l, i) => (l[13][1] > y + r * 1.06 && l[0][1] > y + r * 1.06 && l[26][1] > y + r * 1.06 ? null : <path key={i} d={poly([...l, [x + r * 1.2, y + r * 1.2], [x - r * 1.2, y + r * 1.2]])} fill={BANDS[i].colour} opacity={i === 0 ? 0.35 : 1} />))}</g>
         {/* the garden once more, small and upside down on the back wall */}
-        <path d={`M${x - r} ${y - r * 0.2} Q${x - r * 0.4} ${y - r * 0.52} ${x} ${y - r * 0.4} T${x + r} ${y - r * 0.3} V${y - r} H${x - r} Z`} fill="#0D2A2C" opacity="0.2" />
+        <path d={`M${x - r} ${y - r * 0.2} Q${x - r * 0.4} ${y - r * 0.52} ${x} ${y - r * 0.4} T${x + r} ${y - r * 0.3} V${y - r} H${x - r} Z`} fill="#2E6B57" opacity="0.16" />
         {/* the window: upright and curved on the front, smaller and upside down on the back */}
         <g transform={`translate(${(x - r * 0.42 - swing).toFixed(2)} ${(y - r * 0.4 + swing * 0.5).toFixed(2)}) scale(${(r / 47).toFixed(3)}) rotate(-34)`} fill={PAPER}><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z" opacity="0.92" /><path d="M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.74" /></g>
         <g transform={`translate(${(x + r * 0.44 + swing).toFixed(2)} ${(y + r * 0.46 - swing * 0.5).toFixed(2)}) scale(${(r / 47 * 0.62).toFixed(3)}) rotate(146)`} fill="#FFF3CF"><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.6" /></g>
-        <path d={path} fill="none" stroke={PAPER} strokeWidth={r > 25 ? 5 : 3} opacity="0.34" />
+        <path d={path} fill="none" stroke={PAPER} strokeWidth={r > 25 ? 8 : 5} opacity="0.5" />
       </g>
-      <path d={path} fill="none" stroke="#EAFBFF" strokeWidth={r > 25 ? 1.7 : 1.4} />
+      <path d={path} fill="none" stroke={INK} strokeWidth={r > 25 ? 2.6 : 2} strokeLinejoin="round" />
     </g>
   );
 };
@@ -54,23 +54,22 @@ export const BubbleObject: Draw = ({ t }) => {
   const edge = cy - BIG * Math.cos(tear);
   const outline = range(72).map((i): P2 => { const a = (i / 72) * Math.PI * 2; const r = radiusAt(a, s); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
   const held = s > BURST ? BURST : s;
-  const seed = s > 236 && s < 336 ? (() => { const k = Math.min(1, (s - 236) / (BURST - 236)); const [bx, by] = centreAt(BURST); const q = s > BURST ? s - BURST : 0; return { x: bx - 8 + (1 - k) * -26 + 5 * Math.sin(s / 11) * (1 - k) + q * 0.35, y: by - BIG - 13 - (1 - k) * 62 + Math.min(TEAR, q) * 0.5 + q * 0.6, turn: 9 * Math.sin(s / 13) }; })() : null;
+  const seed = s > LET_GO && s < 336 ? seedAt(s) : null;
+  const regrown = part(s, 350, LOOP); // the head is whole again when the loop begins
   const bulge = (() => { const a = Math.asin(Math.min(1, RING.r / R)); const isMore = h > RING.r; const o_ = RING.x + h - R; const from = isMore ? Math.PI - a : a; return range(41).map((i): P2 => { const b = -from + (2 * from * i) / 40; return [o_ + R * Math.cos(b), RING.y + R * Math.sin(b)]; }); })();
   const shaftX = 17;
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><linearGradient id="bubble-dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#17464B" /><stop offset="0.7" stopColor="#0F2F38" /><stop offset="1" stopColor="#0B232C" /></linearGradient><clipPath id="bubble-frame"><rect x={L} y={T} width={W} height={H} rx="15" /></clipPath><clipPath id="bubble-rest"><path d={`M0 ${edge.toFixed(2)} H200 V200 H0 Z`} /></clipPath></defs>
-      <g clipPath="url(#bubble-frame)">
-        <rect x={L} y={T} width={W} height={H} fill="url(#bubble-dark)" />
-        {/* leaves and lights of the garden, far out of focus */}
-        {range(15).map((i) => <circle key={i} cx={14 + rnd(i, 1) * 176} cy={14 + rnd(i, 2) * 122} r={9 + rnd(i, 3) * 15} fill={["#1E5A57", "#256A5B", "#1A4C57"][i % 3]} opacity="0.42" />)}{range(7).map((i) => <circle key={i} cx={24 + rnd(i, 5) * 160} cy={16 + rnd(i, 6) * 80} r={3 + rnd(i, 7) * 4} fill="#CFE9B4" opacity="0.13" />)}
-        <path d="M150 8 L200 8 V78 L62 192 H20 Z" fill="#CFF3E6" opacity="0.055" />
-        {/* table with the shadow: a thin ring with a coloured edge */}
-        <path d={`M0 ${TABLE} H200 V200 H0 Z`} fill="#6B4630" {...line} strokeWidth="2.8" /><path d={`M0 ${TABLE + 4.6} H200 M0 ${TABLE + 11} H200`} stroke="#56371F" strokeWidth="1.2" />
-        {isFree && s < BURST + 4 && <g fill="none" opacity={part(s, SNAP, SNAP + 20)}><ellipse cx={cx + 6} cy={TABLE + 7} rx={BIG * 0.86} ry="5" stroke={INK} strokeWidth="2.4" opacity="0.32" /><ellipse cx={cx + 6} cy={TABLE + 7} rx={BIG * 0.86 - 2.6} ry="3.9" stroke="#FFC9A0" strokeWidth="0.9" opacity="0.6" /></g>}
+      <defs><clipPath id="bubble-rest"><path d={`M0 ${edge.toFixed(2)} H200 V200 H0 Z`} /></clipPath></defs>
+      <g>
+        {/* dandelion in seed, behind the jar */}
+        {(() => { const sway = 1.6 * Math.sin(s / 23) + 2.4 * breath * Math.sin(s * 0.3); const [hx, hy] = [HEAD[0] + sway, HEAD[1]]; return <g><path d={`M72 ${TABLE} Q73 150 ${hx} ${hy}`} fill="none" {...line} strokeWidth="3.8" /><path d={`M72 ${TABLE} Q73 150 ${hx} ${hy}`} fill="none" stroke="#7DB56A" strokeWidth="1.6" />{range(17).map((i) => { if (i === 2 && s > LET_GO && regrown < 0.05) return null; const a = (i / 17) * Math.PI * 2 - Math.PI / 2; const long = i === 2 && s > LET_GO ? regrown : 1; const [ex, ey] = [hx + Math.cos(a) * 8.6 * long, hy + Math.sin(a) * 8.6 * long]; return <g key={i} stroke="#6B7488" strokeLinecap="round"><path d={`M${hx} ${hy} L${ex.toFixed(2)} ${ey.toFixed(2)}`} strokeWidth="0.8" />{[-0.7, 0, 0.7].map((d) => <path key={d} d={`M${ex.toFixed(2)} ${ey.toFixed(2)} l${(Math.cos(a + d) * 3).toFixed(2)} ${(Math.sin(a + d) * 3).toFixed(2)}`} strokeWidth="0.7" />)}</g>; })}<circle cx={hx} cy={hy} r="2.6" fill="#B98A4E" {...line} strokeWidth="1.3" /></g>; })()}
+        {/* patch of lawn */}
+        <path d={`M10 ${TABLE + 2} ${range(30).map((i) => `L${(11 + i * 6).toFixed(1)} ${(TABLE - 3 - rnd(i, 1) * 4).toFixed(1)} L${(14 + i * 6).toFixed(1)} ${(TABLE + 0.6 - rnd(i, 2) * 1.4).toFixed(1)}`).join(" ")} L190 ${TABLE + 2} Q196 185 184 189 Q150 195 100 194 Q46 195 16 189 Q4 185 10 ${TABLE + 2} Z`} fill="#58A95C" {...line} strokeWidth="3.2" /><path d={range(26).map((i) => `M${(14 + rnd(i, 3) * 170).toFixed(1)} ${(TABLE + 5 + rnd(i, 4) * 10).toFixed(1)} l1 -3.4 l1 3.4`).join(" ")} fill="none" stroke="#367F45" strokeWidth="1.1" strokeLinejoin="round" />{[[104, 181], [184, 180], [94, 189], [18, 184]].map(([x, y]) => <g key={x}>{range(5).map((i) => <circle key={i} cx={x + Math.cos(i * 1.257) * 1.9} cy={y + Math.sin(i * 1.257) * 1.5} r="1.2" fill={PAPER} stroke={INK} strokeWidth="0.4" />)}<circle cx={x} cy={y} r="1.2" fill="#FFC53D" /></g>)}
+        {isFree && s < BURST + 4 && <g fill="none" opacity={part(s, SNAP, SNAP + 20)}><ellipse cx={cx + 6} cy={TABLE + 7} rx={BIG * 0.86} ry="5" stroke={INK} strokeWidth="2.4" opacity="0.32" /><ellipse cx={cx + 6} cy={TABLE + 7} rx={BIG * 0.86 - 2.6} ry="3.9" stroke="#FFF3C4" strokeWidth="1" opacity="0.8" /></g>}
         {/* fan on its stand */}
         <g {...line}><path d={`M${shaftX - 6} ${TABLE + 3} h20`} strokeWidth="6" stroke="#23262D" /><path d={`M${shaftX + 4} ${TABLE} V${RING.y + 8}`} strokeWidth="5.4" /><path d={`M${shaftX + 4} ${TABLE} V${RING.y + 8}`} stroke="#8E99AB" strokeWidth="2.2" /><path d={`M${shaftX - 5} ${RING.y - 6} h10 v12 h-10 Z`} fill="#E5484D" strokeWidth="2.4" /><ellipse cx={shaftX + 9} cy={RING.y} rx="4.6" ry="15" fill="#D9E6F2" opacity="0.32" strokeWidth="0" />{range(3).map((i) => { const a = ((spin + i * 120) * Math.PI) / 180; return <path key={i} d={`M${shaftX + 9} ${RING.y} L${(shaftX + 9 + Math.sin(a) * 4).toFixed(2)} ${(RING.y - Math.cos(a) * 13.6).toFixed(2)}`} stroke="#F4F7FC" strokeWidth="3.6" />; })}<ellipse cx={shaftX + 9} cy={RING.y} rx="4.6" ry="15" fill="none" strokeWidth="2.2" /><circle cx={shaftX + 9} cy={RING.y} r="2.4" fill="#FFC53D" strokeWidth="1.5" /></g>
-        {breath > 0.02 && range(4).map((i) => { const k = (s * 0.075 + i / 4) % 1; return <path key={i} d={`M${29 + k * 13} ${RING.y - 11 + i * 7.4} q3 ${i % 2 ? 2 : -2} 6 0`} fill="none" stroke="#DFF3FF" strokeWidth="1.4" strokeLinecap="round" opacity={breath * Math.sin(k * Math.PI) * 0.9} />; })}
+        {breath > 0.02 && range(4).map((i) => { const k = (s * 0.075 + i / 4) % 1; return <path key={i} d={`M${29 + k * 13} ${RING.y - 11 + i * 7.4} q3 ${i % 2 ? 2 : -2} 6 0`} fill="none" stroke="#7FA6D8" strokeWidth="1.6" strokeLinecap="round" opacity={breath * Math.sin(k * Math.PI) * 0.9} />; })}
         {/* jar with soap water and foam; the ring goes in from above */}
         <path d="M27 143 H75 V170 Q75 176 69 176 H33 Q27 176 27 170 Z" fill="#8FC7E8" opacity="0.28" /><path d="M28.6 152 H73.4 V170 Q73.4 174.4 69 174.4 H33 Q28.6 174.4 28.6 170 Z" fill="#7FC4E6" opacity="0.62" />
         {/* arm that lifts the ring, ring with ribs */}
@@ -90,15 +89,14 @@ export const BubbleObject: Draw = ({ t }) => {
             <path d={`M${cx - 3.4} ${cy + radiusAt(Math.PI / 2, s) - 1} q3.4 5.6 6.8 0 Z`} fill="#CFEFFF" stroke={INK} strokeWidth="1" />
           </g>
         )}
-        {tear > 0 && tear < Math.PI && <g fill="none"><ellipse cx={cx} cy={edge} rx={BIG * Math.sin(tear)} ry={BIG * Math.sin(tear) * 0.17} stroke={PAPER} strokeWidth="2.4" /><ellipse cx={cx} cy={edge} rx={BIG * Math.sin(tear)} ry={BIG * Math.sin(tear) * 0.17} stroke="#9FE0F5" strokeWidth="0.9" /></g>}
+        {tear > 0 && tear < Math.PI && <g fill="none"><ellipse cx={cx} cy={edge} rx={BIG * Math.sin(tear)} ry={BIG * Math.sin(tear) * 0.17} stroke={INK} strokeWidth="2.8" /><ellipse cx={cx} cy={edge} rx={BIG * Math.sin(tear)} ry={BIG * Math.sin(tear) * 0.17} stroke="#9FE0F5" strokeWidth="0.9" /></g>}
         {/* a small bubble comes, sits on it, and flies on alone */}
-        {s > 126 && s < 356 && (() => { const far = part(s, 126, 140) * (1 - part(s, 344, 356)); const pop = joined ? 0 : 0.04 * Math.sin(s * 0.5); const path = `M${sx - SMALL * (1 + pop)} ${sy} a${SMALL * (1 + pop)} ${SMALL * (1 - pop)} 0 1 0 ${2 * SMALL * (1 + pop)} 0 a${SMALL * (1 + pop)} ${SMALL * (1 - pop)} 0 1 0 ${-2 * SMALL * (1 + pop)} 0 Z`; return <g opacity={far}><Film id="bubble-s" path={path} x={sx} y={sy} r={SMALL} t={Math.min(s * 0.62 + 40, 230)} knock={joined ? 0.4 : 0.1} />{joined && s < BURST && (() => { const u: P2 = [Math.sin(SEAT), -Math.cos(SEAT)]; const d = (APART * APART + BIG * BIG - SMALL * SMALL) / (2 * APART); const w = Math.sqrt(Math.max(0, BIG * BIG - d * d)); const [mx, my] = [cx + u[0] * d, cy + u[1] * d]; return <path d={`M${(mx - u[1] * w).toFixed(2)} ${(my + u[0] * w).toFixed(2)} A${WALL.toFixed(2)} ${WALL.toFixed(2)} 0 0 1 ${(mx + u[1] * w).toFixed(2)} ${(my - u[0] * w).toFixed(2)}`} fill="none" stroke="#EAFBFF" strokeWidth="1.6" />; })()}</g>; })()}
+        {s > 126 && s < 356 && (() => { const far = part(s, 126, 140) * (1 - part(s, 344, 356)); const pop = joined ? 0 : 0.04 * Math.sin(s * 0.5); const path = `M${sx - SMALL * (1 + pop)} ${sy} a${SMALL * (1 + pop)} ${SMALL * (1 - pop)} 0 1 0 ${2 * SMALL * (1 + pop)} 0 a${SMALL * (1 + pop)} ${SMALL * (1 - pop)} 0 1 0 ${-2 * SMALL * (1 + pop)} 0 Z`; return <g opacity={far}><Film id="bubble-s" path={path} x={sx} y={sy} r={SMALL} t={Math.min(s * 0.62 + 40, 230)} knock={joined ? 0.4 : 0.1} />{joined && s < BURST && (() => { const u: P2 = [Math.sin(SEAT), -Math.cos(SEAT)]; const d = (APART * APART + BIG * BIG - SMALL * SMALL) / (2 * APART); const w = Math.sqrt(Math.max(0, BIG * BIG - d * d)); const [mx, my] = [cx + u[0] * d, cy + u[1] * d]; return <path d={`M${(mx - u[1] * w).toFixed(2)} ${(my + u[0] * w).toFixed(2)} A${WALL.toFixed(2)} ${WALL.toFixed(2)} 0 0 1 ${(mx + u[1] * w).toFixed(2)} ${(my - u[0] * w).toFixed(2)}`} fill="none" stroke={INK} strokeWidth="1.3" />; })()}</g>; })()}
         {/* mist after the burst */}
-        {s > BURST && SPRAY.map((_, i) => { const p = sprayAt(i, s); return p && <circle key={i} cx={p.x} cy={p.y} r={p.size} fill={["#EAFBFF", "#BFEFFF", "#FFE3F2"][i % 3]} opacity={p.fade} />; })}
+        {s > BURST && SPRAY.map((_, i) => { const p = sprayAt(i, s); return p && <circle key={i} cx={p.x} cy={p.y} r={p.size} fill={["#5FA8D8", "#8CC7E8", "#D98CC4"][i % 3]} opacity={p.fade} />; })}
         {/* dandelion seed: a touch is enough */}
-        {seed && <g transform={`translate(${seed.x.toFixed(2)} ${seed.y.toFixed(2)}) rotate(${seed.turn.toFixed(1)})`} strokeLinecap="round" opacity={part(s, 236, 244) * (1 - part(s, 326, 336))}><path d="M0 -2 V9" stroke="#F3F6EE" strokeWidth="1.1" />{range(11).map((i) => { const a = ((i / 10) * 156 - 78) * (Math.PI / 180); return <path key={i} d={`M0 -2 l${(Math.sin(a) * 9).toFixed(2)} ${(-Math.cos(a) * 7).toFixed(2)}`} stroke="#F3F6EE" strokeWidth="0.8" />; })}<path d="M0 8 V13" stroke="#B98A4E" strokeWidth="2.2" /></g>}
+        {seed && <g transform={`translate(${seed.x.toFixed(2)} ${seed.y.toFixed(2)}) rotate(${seed.turn.toFixed(1)})`} strokeLinecap="round" opacity={1 - part(s, 326, 336)}><path d="M0 -2 V9" stroke="#59627A" strokeWidth="1.1" />{range(11).map((i) => { const a = ((i / 10) * 156 - 78) * (Math.PI / 180); return <path key={i} d={`M0 -2 l${(Math.sin(a) * 9).toFixed(2)} ${(-Math.cos(a) * 7).toFixed(2)}`} stroke="#59627A" strokeWidth="0.8" />; })}<path d="M0 8 V13" stroke="#B98A4E" strokeWidth="2.2" /></g>}
       </g>
-      <rect x={L} y={T} width={W} height={H} rx="15" fill="none" {...o} />
     </g>
   );
 };
