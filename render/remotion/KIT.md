@@ -315,6 +315,13 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `Steam` | steam curls up | coffee, food, a hot topic |
 | `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
 
+**Nature by the book** (`src/kit/VFXNatureB.tsx`, laws and numbers in one motion file each): computed, not drawn by eye. They need
+about 5 seconds to tell their story; a longer scene ends calmly or goes on.
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `IronFilings` | filings strewn round the object, a bar magnet slides in behind it, taps on the sheet: the field lines appear, then follow the turning magnet | attraction, "what draws people here", networks, physics and engineering |
+
 **On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
 with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
 
@@ -323,9 +330,9 @@ snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow st
 motionBlur trail grain vignette speedLines fireworks godRays spotlight windGust fog comicBurst radar inkSplash flames smokePuff
 lightning orbit scan viewfinder reflection skyline trainView autobahn harbour alps christmasMarket forest sky bunting
 fairyLights markerCircle markerArrows markerRays clockSpin gearWorks blueprint growArrow shieldDome questionMarks
-notificationPop steam newSticker`, plus `shine` on a
+notificationPop steam newSticker ironFilings`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: 64 scenes with a `vfx` field in `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 65 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 

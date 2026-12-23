@@ -37,6 +37,7 @@ import {
   Harbour,
   ImpactFlash,
   InkSplash,
+  IronFilings,
   JobCard,
   Kinetic,
   LensStreak,
@@ -95,7 +96,7 @@ const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | "reflection" | "none";
 /** Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears. */
 const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights };
-const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22] } as const;
+const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22], ironFilings: [IronFilings, 0] } as const;
 const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
 const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
 const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
