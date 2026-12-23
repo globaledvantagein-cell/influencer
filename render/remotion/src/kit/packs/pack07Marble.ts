@@ -122,7 +122,9 @@ export const bathOf = (wide: number, high: number, object: { x: number; y: numbe
   const text: Oval = { x: wide / 2, y: (words.top + words.bottom) / 2, a: words.half * 1.42, b: ((words.bottom - words.top) / 2) * 1.42 };
   const [x, y] = [object.x + object.size / 2, object.y + object.size * 0.5];
   const down = text.y - text.b * 0.4 - y;
-  const up = isShort ? y - 73 - 9 : y - 12;
+  // the words push the flower up as well: this height comes to stand just below the brand line (or the top of a wide picture)
+  const highest = text.y - Math.sqrt((text.y - (isShort ? 85 : 10)) ** 2 - text.b * text.b);
+  const up = y - highest;
   const flower = { x, y, r: Math.min(isShort ? 118 : 86, down - 12, up - 12), up, down };
   if (isShort) {
     const low = text.y + 128;
