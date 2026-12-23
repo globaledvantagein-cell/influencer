@@ -16,7 +16,7 @@ type Way = { x: number; y: number; wide: number }[];
 /** The middle and the width of one stream, from the shell on the ground to the surface (`side` = -1 left, 1 right). */
 export const wayOf = (from: number, ground: number, lane: number, words: readonly [number, number], surface: number, side: number): Way => {
   const stops = [
-    { x: from, y: ground, wide: 4 }, { x: mix(from, 100 + side * lane, 0.35), y: ground - 34, wide: 10 }, { x: 100 + side * lane, y: words[1] - 8, wide: 9 }, { x: 100 + side * lane, y: words[0] + 14, wide: 8 },
+    { x: from, y: ground, wide: 8 }, { x: mix(from, 100 + side * lane, 0.35), y: ground - 34, wide: 10 }, { x: 100 + side * lane, y: words[1] - 8, wide: 9 }, { x: 100 + side * lane, y: words[0] + 14, wide: 8 },
     { x: 100 + side * Math.min(lane, 128), y: words[0] - 32, wide: 15 }, { x: 100 + side * 98, y: 92, wide: 25 }, { x: 100 + side * 92, y: surface, wide: 40 },
   ];
   const at = (i: number) => stops[Math.max(0, Math.min(stops.length - 1, i))];
@@ -44,7 +44,7 @@ export const openAt = (t: number) => {
   return ramp(u, -8, 3) * (1 - ramp(u, 20, 34)) * (1 + 0.1 * Math.sin(u * 0.7) * Math.exp(-Math.max(0, u) / 7));
 };
 export type Bubble = { id: number; x: number; y: number; r: number; flat: number; lean: number; isFront: boolean };
-const PER_PUFF = 42;
+const PER_PUFF = 36;
 /** All bubbles on their way up at time `t`; also where and how long ago the last ones reached the surface. */
 export const bubblesAt = (t: number, ways: Way[], share: number) => {
   const rising: Bubble[] = [];
@@ -53,7 +53,7 @@ export const bubblesAt = (t: number, ways: Way[], share: number) => {
   for (let puff = Math.max(0, last - 5); puff <= last; puff++) for (let i = 0; i < PER_PUFF * share; i++) {
     const id = puff * PER_PUFF + i;
     const way = ways[i % ways.length];
-    const age = t - PUFF.first - puff * PUFF.every - 40 * pick(id, "bubble-late") ** 1.5;
+    const age = t - PUFF.first - puff * PUFF.every - (46 * (i + pick(id, "bubble-late"))) / PER_PUFF; // one after the other, so that few overlap
     if (age < 0) continue;
     const small = mix(1.3, 7.2, pick(id, "bubble-r") ** 1.8);
     const speed = DRAGGED * mix(0.85, 1.1, pick(id, "bubble-drag")) + 0.707 * Math.sqrt(GRAVITY * 2 * small);
@@ -74,7 +74,7 @@ export const bubblesAt = (t: number, ways: Way[], share: number) => {
 };
 
 /** The two streams meet under the object: one big bubble grows round it, quivers, rises off it and breaks up. */
-const BIG = { first: 136, every: 174, grows: 34, holds: 104, breaks: 122 };
+const BIG = { first: 136, every: 174, grows: 34, holds: 104, breaks: 116 };
 const SWARM = 15;
 export const bigAt = (t: number) => {
   const n = Math.floor((t - BIG.first) / BIG.every);
