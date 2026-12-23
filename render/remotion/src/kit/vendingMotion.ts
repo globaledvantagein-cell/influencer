@@ -17,7 +17,7 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const COIN_R = 11.6;
 const SLOW = 90; // film frames per real second in the coin scene
 export const TOKEN_IN = 62; // the worn token drops into the funnel
-export const COIN_IN = 100;
+export const COIN_IN = 112;
 /** Seconds to fall `h` from speed `v`, and the speed below. */
 const fall = (v: number, h: number) => { const s = (-v + Math.sqrt(v * v + 2 * G * h)) / G; return { s, v: v + G * s }; };
 /** A disc that rolls without slipping gains only two thirds of the slope's pull. */
@@ -195,7 +195,7 @@ export const flapAt = (t: number) => { const f = (t - BUMP) * 4; if (f <= 0 || f
 
 /* ---------------------------------------------------------------- the view */
 /** Way of the camera round the machine: 0 = we look at its front, 90 = at its side. */
-export const yawAt = (t: number) => 90 * (part(t, 167, 206) - part(t, 340, 380));
+export const yawAt = (t: number) => 90 * (part(t, 170, 206) - part(t, 340, 380));
 /** The lying bottle swings round on the sloping mat until it lies along the flap. Degrees. */
 export const swingAt = (t: number) => 90 * part(t, 342, 378) + (t > 376 ? 2 * Math.sin((t - 376) * 0.55) * Math.exp(-(t - 376) / 9) : 0);
 export const CHANGE = 388; // the change falls into the cup
@@ -203,17 +203,22 @@ export const HUM_ENDS = 424; // the compressor stops
 /** Digits on the display: credit in cents. */
 export const creditAt = (t: number) => (t < PAID ? 0 : t < LAND - 3 ? 100 : t < CHANGE ? 20 : 0);
 
-type View = [number, number, number, number]; // frame, x, y, zoom
-const VIEWS: View[] = [[0, 44, -96, 0.84], [7, 44, -96.2, 0.843], [59, 75, -94.6, 7.7], [153, 75, -94.4, 7.8], [187, 46, -97, 0.92], [217, 42, -121, 2.36], [270, 45, -121, 2.44], [288, 47, -79, 1.55], [317, 47, -79, 1.55], [338, 60, -46, 2.25], [343, 60, -46, 2.25], [361, 48, -62, 1.5], [382, 43.4, -65, 2.1], [400, 43.4, -65.4, 2.13], [446, 44, -96, 0.84]];
-/** Moves between the views. While the zoom changes, the point we go to stays on a straight line. */
-export const viewAt = (t: number) => {
-  let i = VIEWS.findIndex((v) => v[0] > t) - 1; if (i < -1) i = VIEWS.length - 1; i = Math.max(0, i);
-  const a = VIEWS[i]; const b = VIEWS[Math.min(VIEWS.length - 1, i + 1)];
-  if (a === b) return { x: a[1], y: a[2], zoom: a[3] };
-  const k = part(t, a[0], b[0]);
-  const zoom = Math.exp(mix(Math.log(a[3]), Math.log(b[3]), k));
-  const w = Math.abs(a[3] / b[3] - 1) < 0.15 ? k : (1 / a[3] - 1 / zoom) / (1 / a[3] - 1 / b[3]);
-  return { x: mix(a[1], b[1], w), y: mix(a[2], b[2], w), zoom };
+/** The machine stands in the middle, makes room for the magnifier, and comes back at the end. */
+export const placeAt = (t: number) => 100 - 44 * (part(t, 14, 40) - part(t, 410, 446));
+
+/* ---------------------------------------------------------------- the round magnifier beside the machine */
+const mean = (f: (t: number) => { x: number; y: number }, t: number, reach: number) => { let [x, y, n] = [0, 0, 0]; for (let k = -reach; k <= reach; k++) { const p = f(t + k); x += p.x; y += p.y; n++; } return { x: x / n, y: y / n }; };
+export const CHECKER = { x: 75.6, y: -96 }; // middle of the coin checker in the front of the machine
+/** It looks at a coin, a little calmer than the coin itself: first the token, then the euro. Millimetres. */
+const coinInView = (t: number) => { const [a, b] = [coinAt(0, t), coinAt(1, t)]; const k = part(t, 112, 124); return { x: 0.88 * mix(a.x, b.x, k), y: 4 + 0.88 * mix(a.y, b.y, k) }; };
+/** Side view: x is the depth plus 86.5. It waits at the edge of the shelf and then goes down with the bottle. */
+const bottleInView = (t: number) => { const b = bottleAt(t); const k = part(t, TIP + 8, LEFT + 1); return { x: 86.5 + mix(mix(-41, -31, part(t, TURN[0], TIP - 6)), Math.min(b.z, -13), k), y: mix(SHELF - 7.5, Math.min(b.y, -36), k) }; };
+export type Lens = { kind: "coin" | "shelf" | "cup"; size: number; x: number; y: number; zoom: number };
+/** What the magnifier shows, `size` 0 to 1 while it opens and closes; null = it is away. */
+export const lensAt = (t: number): Lens | null => {
+  const size = (a: number, b: number) => part(t, a, a + 14) - part(t, b - 11, b);
+  if (t > 28 && t < 176) { const p = mean(coinInView, t, 5); return { kind: "coin", size: size(28, 176), x: CHECKER.x + p.x / 10, y: CHECKER.y + p.y / 10, zoom: 5.5 }; }
+  if (t > 200 && t < 342) { const p = mean(bottleInView, t, 1); return { kind: "shelf", size: size(200, 342), x: p.x, y: p.y, zoom: 2.6 }; }
+  if (t > 374 && t < 412) return { kind: "cup", size: size(374, 412), x: CHECKER.x - 6.4, y: CHECKER.y + 9.6, zoom: 6.4 };
+  return null;
 };
-/** Haze of a fast camera, 0 to 0.62: like the blur of a film it takes the edge off lines that rush past, so nothing flickers. */
-export const hazeAt = (t: number) => { const rush = Math.abs(Math.log(viewAt(t + 0.5).zoom / viewAt(t - 0.5).zoom)); return 0.62 * unit((rush - 0.025) / 0.07); };

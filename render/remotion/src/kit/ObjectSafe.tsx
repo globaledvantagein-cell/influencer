@@ -1,10 +1,11 @@
 import { type Draw, BLUE, BLUE_D, GREEN, GREEN_D, INK, PAPER, ease } from "./objectStyle";
-import { CAM, FALL, FENCE, FENCE_AT, LOCK, MOVES, NOSE_AT, PICKUPS, PIVOT, SPINDLE, STOPS, THROW, WHEEL, boltsAt, dialAt, dialSpeed, doorAt, gateAt, glassAt, handleAt, hazeAt, leverAt, lightAt, part, pinsAt, readingAt, slotAt, viewAt, yawAt } from "./safeMotion";
+import { CAM, FALL, FENCE, FENCE_AT, LOCK, MOVES, NOSE_AT, PICKUPS, PIVOT, SPINDLE, STOPS, THROW, WHEEL, boltsAt, dialAt, dialSpeed, doorAt, gateAt, handleAt, leverAt, lightAt, part, pinsAt, readingAt, slotAt, viewAt, windowAt, yawAt } from "./safeMotion";
 
 /**
- * A safe in a cellar, opened by a small dialling machine that holds on to the door with magnets and turns the knob with a
- * belt. The door turns to glass round the dial, so the lock can be watched at work: three wheels, cam, lever, bolt. Later
- * the whole door is glass for a moment: handle, bolt work. Then it swings open and shows the same lock from the inside.
+ * A safe, free on its piece of stone floor, opened by a small dialling machine that holds on to the door with magnets and
+ * turns the knob with a belt. A round window opens on the door, enlarges the lock and shows it at work: three wheels, cam,
+ * lever, bolt. Then it widens until the whole safe is glass for a moment: handle, bolt work. At last the door swings open
+ * and shows the same lock from the inside.
  * Every corner has a place in space and is projected; all motion comes from safeMotion.ts.
  */
 type V = [number, number, number];
@@ -23,6 +24,7 @@ const STEEL = "#C3CBD6";
 const STEEL_D = "#8E96A3";
 const WHEELS = [{ fill: BLUE, dark: BLUE_D }, { fill: "#F08A24", dark: "#B85F0E" }, { fill: GREEN, dark: GREEN_D }]; // wheel 3, 2, 1
 const FONT = "Arial, sans-serif";
+const BODY_PATH = "M-13 14 H125 Q131 14 131 20 V166 Q131 172 125 172 H-13 Q-19 172 -19 166 V20 Q-19 14 -13 14 Z"; // front of the safe, measured from the hinge side of the door
 
 /* ---------------------------------------------------------------- dial */
 const Dial = ({ t, sw = 0.8 }: { t: number; sw?: number }) => {
@@ -197,7 +199,6 @@ export const SafeObject: Draw = ({ t }) => {
   const theta = doorAt(t) * RAD;
   const [ct, st] = [Math.cos(theta), Math.sin(theta)];
   const light = lightAt(t);
-  const glass = glassAt(t);
   const FAR = 1400;
   const P = ([x, y, z]: V): [number, number] => { const X = (x - 100) * cy - (z + 50) * sy; const Z = (x - 100) * sy + (z + 50) * cy - 50; const p = FAR / (FAR - Z); return [100 + X * p, 100 + (y - 100) * p]; };
   const poly = (list: V[]) => `M${list.map((v) => { const [a, b] = P(v); return `${f2(a)} ${f2(b)}`; }).join(" L")} Z`;
@@ -211,17 +212,27 @@ export const SafeObject: Draw = ({ t }) => {
   const wall = (x: number, z: number, y: number): V => [x, y, z];
   const STEPS: [number, number, number, string][] = [[0, 0, 5, "#4D7A66"], [3, 5, 10, STEEL_D], [6, 10, 16, STEEL]];
 
-  const lens = glass <= 1 ? 48 * glass : 48 + (glass - 1) * 84;
-  const lensX = 78 - 8 * Math.min(1, glass * glass);
+  const pane = windowAt(t);
+  const rimOpacity = Math.min(1, pane.radius / 6) * (1 - part(pane.radius, 88, 108));
   const outside = (
     <g transform={plane((u, y) => D(u, y, 0), 56, 94)}>
       <Face t={t} />
-      {lens > 0.5 && <g><clipPath id="safe-lens"><circle cx={f2(lensX)} cy="86" r={f2(lens)} /></clipPath><g clipPath="url(#safe-lens)"><path d="M-13 14 H125 Q131 14 131 20 V166 Q131 172 125 172 H-13 Q-19 172 -19 166 V20 Q-19 14 -13 14 Z" fill="#A9BFB4" {...line} strokeWidth="2.6" /><path d="M0 28 H112 V160 H0 Z M112 42 h13 v12 h-13 Z M112 68 h13 v12 h-13 Z M112 102 h13 v12 h-13 Z M112 136 h13 v12 h-13 Z M29 15.6 h10 V28 h-10 Z M59 15.6 h10 V28 h-10 Z M25 160 h10 v11 h-10 Z M51 160 h10 v11 h-10 Z" fill="#F6F8FB" stroke={INK} strokeWidth="1.2" /><Works t={t} detail={part(t, 58, 70) - part(t, 236, 242)} sw={Math.min(1, 1.6 / view.zoom + 0.1)} /><circle cx="78" cy={SPINDLE.y} r="17" fill="none" stroke={PAINT_D} strokeWidth="0.7" strokeDasharray="2.4 1.6" opacity={f2(1 - part(t, 48, 64) + part(t, 262, 272))} /></g><circle cx={f2(lensX)} cy="86" r={f2(lens)} fill="none" stroke={INK} strokeWidth="2.2" /><circle cx={f2(lensX)} cy="86" r={f2(Math.max(0, lens - 1.7))} fill="none" stroke={PAPER} strokeWidth="1.2" opacity="0.8" /></g>}
-      <g opacity={view.zoom > 3 ? 0 : f2(1 - part(view.zoom, 2.2, 3))}><Handle t={t} /></g>
+      {pane.radius > 0.5 && (
+        <g>
+          <clipPath id="safe-pane"><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} /></clipPath><clipPath id="safe-body"><path d={BODY_PATH} /></clipPath>
+          <g clipPath="url(#safe-pane)"><g clipPath="url(#safe-body)"><g transform={`translate(78 ${f2(SPINDLE.y + pane.drop)}) scale(${f2(pane.zoom)}) translate(-78 ${-SPINDLE.y})`}>
+            {/* the body cut, with the holes that wait for the bolts */}
+            <path d={BODY_PATH} fill="#A9BFB4" /><path d="M0 28 H112 V160 H0 Z M112 42 h13 v12 h-13 Z M112 68 h13 v12 h-13 Z M112 102 h13 v12 h-13 Z M112 136 h13 v12 h-13 Z M29 15.6 h10 V28 h-10 Z M59 15.6 h10 V28 h-10 Z M25 160 h10 v11 h-10 Z M51 160 h10 v11 h-10 Z" fill="#F6F8FB" stroke={INK} strokeWidth="1.2" />
+            <Works t={t} detail={part(t, 58, 70) - part(t, 236, 242)} sw={pane.zoom ** -0.5} />
+          </g></g><path d={BODY_PATH} fill="none" {...line} strokeWidth="2.6" /></g>
+          <g fill="none" opacity={f2(rimOpacity)}><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} stroke={INK} strokeWidth="6" /><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} stroke={BRASS} strokeWidth="3" /><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(Math.max(0, pane.radius - 3.4))} stroke={PAPER} strokeWidth="1.1" opacity="0.7" /></g>
+        </g>
+      )}
+      <g opacity={f2(1 - part(pane.zoom, 1.1, 1.5))}><Handle t={t} /></g>
     </g>
   );
 
-  const hinges = view.zoom < 3.9 && [46, 142].map((y) => { const [x, yy] = P([43, y, 3]); return <g key={y} transform={`translate(${f2(x)} ${f2(yy)})`}><path d="M-6 -12 H6 V12 H-6 Z" fill={BRASS} {...line} strokeWidth="1.8" /><path d="M-6 -4 H6 M-6 4 H6" stroke={INK} strokeWidth="1.3" /><path d="M-3 -9.4 V-6.6 M-3 -1.6 V1.6 M-3 6.4 V9.4" stroke="#FFE9A8" strokeWidth="1.5" strokeLinecap="round" /><circle cy="-14" r="3" fill={BRASS_D} {...line} strokeWidth="1.3" /></g>; });
+  const hinges = [46, 142].map((y) => { const [x, yy] = P([43, y, 3]); return <g key={y} transform={`translate(${f2(x)} ${f2(yy)})`}><path d="M-6 -12 H6 V12 H-6 Z" fill={BRASS} {...line} strokeWidth="1.8" /><path d="M-6 -4 H6 M-6 4 H6" stroke={INK} strokeWidth="1.3" /><path d="M-3 -9.4 V-6.6 M-3 -1.6 V1.6 M-3 6.4 V9.4" stroke="#FFE9A8" strokeWidth="1.5" strokeLinecap="round" /><circle cy="-14" r="3" fill={BRASS_D} {...line} strokeWidth="1.3" /></g>; });
 
   const S: V = [100, 60, -50]; // the light in the safe
   const E = D(112, 184, 0);
@@ -230,35 +241,28 @@ export const SafeObject: Draw = ({ t }) => {
   const strip = theta > 0.004 ? [[156, 184, 0] as V, ray([156, 184, 0], reachZ), E[2] - S[2] > 20 && ray(E, reachZ)[0] > -400 ? ray(E, reachZ) : ([-400, 184, reachZ] as V), E, [44, 184, 0] as V] : null;
   const hole: V[] = [[44, 28, 0], [156, 28, 0], [156, 160, 0], [44, 160, 0]];
   const dir = MOVES.reduce((v, [a, b, way]) => (t > a + 1 && t < b - 1 ? Math.sign(way) : v), 0);
-  const panel = part(t, 58, 70) - part(t, 248, 257);
+  const panel = part(t, 56, 68) - part(t, 246, 256);
+  const ISLAND = range(48).map((i): V => { const a = (i / 48) * Math.PI * 2; const wave = 1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7); return [100 + 88 * wave * Math.cos(a), 184, 30 + 152 * wave * Math.sin(a)]; });
   const shelf = (y: number, node: React.ReactNode, x: number, z = -46) => { const [a, b] = P([x, y, z]); return <g transform={`translate(${f2(a)} ${f2(b)})`}>{node}</g>; };
   return (
     <g opacity={ease(t, 0, 5)}>
       <defs>
-        <clipPath id="safe-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
+        <clipPath id="safe-island"><path d={poly(ISLAND)} /></clipPath>
         <clipPath id="safe-hole"><path d={poly(hole)} /></clipPath>
         <radialGradient id="safe-lamp"><stop offset="0" stopColor="#FFE9B0" stopOpacity="0.75" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></radialGradient>
         <linearGradient id="safe-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE08A" /><stop offset="1" stopColor="#FFE08A" stopOpacity="0.35" /></linearGradient>
       </defs>
-      <g clipPath="url(#safe-frame)">
-        <rect x="8" y="8" width="184" height="184" fill="#59627A" />
+      <g>
         <g transform={`translate(${f2(100 - view.x * view.zoom)} ${f2(100 - view.y * view.zoom)}) scale(${view.zoom.toFixed(4)})`}>
-          {view.zoom < 3.9 && (
             <g>
-              {/* cellar: brick wall, floor of stone, lamp, barrel */}
-              <g transform={plane((x, y) => wall(x, -130, y), 100, 100)}>
-                <path d="M-260 -90 H460 V184 H-260 Z" fill="#7A6A6E" /><path d={range(20).map((i) => `M-260 ${-84 + i * 14} H460`).join(" ")} stroke="#64565B" strokeWidth="1.8" /><path d={range(20).flatMap((r) => range(26).map((c) => `M${-256 + c * 28 + (r % 2) * 14} ${-84 + r * 14} v14`)).join(" ")} stroke="#64565B" strokeWidth="1.5" />
-                {range(26).map((i) => <path key={i} d={`M${-228 + Math.floor(rnd(i, 1) * 22) * 28 + (Math.floor(rnd(i, 2) * 19) % 2) * 14} ${-84 + Math.floor(rnd(i, 2) * 19) * 14} h28 v14 h-28 Z`} fill={i % 2 ? "#87767A" : "#6E5F64"} />)}
-                <circle cx="196" cy="52" r="70" fill="url(#safe-lamp)" />
-                <path d="M196 -90 V30" stroke={INK} strokeWidth="3.6" /><path d="M196 -90 V30" stroke={STEEL_D} strokeWidth="1.4" /><path d="M186 30 H206 V38 H186 Z" fill="#3A4256" {...line} strokeWidth="1.8" /><path d="M187.6 38 V54 Q187.6 64 196 64 Q204.4 64 204.4 54 V38 Z" fill="#FFE9B0" {...line} strokeWidth="1.8" /><path d="M192 38 V62 M200 38 V62 M187.6 48 H204.4" stroke={INK} strokeWidth="1.1" />
-                <path d="M-260 172 H460 V184 H-260 Z" fill="#54474C" />
-              </g>
-              <path d={poly([[-500, 184, -130], [600, 184, -130], [600, 184, 700], [-500, 184, 700]])} fill="#8A8F9E" {...line} strokeWidth="1.6" />
-              <path d={`${[-90, -40, 30, 130, 260].map((z) => open([[-500, 184, z], [600, 184, z]])).join(" ")} ${range(16).map((i) => open([[-300 + i * 50, 184, -130], [-300 + i * 50, 184, 400]])).join(" ")}`} stroke="#717688" strokeWidth="1.1" fill="none" />
-              {(() => { const [x, y] = P([-34, 184, -92]); return <g transform={`translate(${f2(x)} ${f2(y)})`}><path d="M-24 0 Q-31 -34 -24 -68 H24 Q31 -34 24 0 Z" fill="#A56C42" {...line} strokeWidth="1.8" /><path d="M-14 0 Q-18 -34 -14 -68 M0 0 V-68 M14 0 Q18 -34 14 -68" fill="none" stroke="#7C4C28" strokeWidth="1.3" /><path d="M-26.4 -14 H26.4 M-26.4 -54 H26.4" stroke={INK} strokeWidth="6" /><path d="M-26.4 -14 H26.4 M-26.4 -54 H26.4" stroke={STEEL_D} strokeWidth="3.4" /></g>; })()}
+              {/* its own piece of stone floor */}
+              <path d={poly(ISLAND)} transform="translate(0 3.6)" fill="#6E7588" {...line} strokeWidth="2.6" /><path d={poly(ISLAND)} fill="#B9BFCC" {...line} strokeWidth="1.8" />
+              <g clipPath="url(#safe-island)">
+              <path d={`${[-60, 0, 60, 120].map((z) => open([[-40, 184, z], [240, 184, z]])).join(" ")} ${range(7).map((i) => open([[-20 + i * 40, 184, -140], [-20 + i * 40, 184, 210]])).join(" ")}`} stroke="#979EAF" strokeWidth="1.2" fill="none" />
               {/* shadow under the safe, strip of light on the floor */}
               <path d={poly([[14, 184, 14], [180, 184, 14], [196, 184, -110], [14, 184, -110]])} fill={INK} opacity="0.32" />
-              {strip && <path d={poly(strip)} fill="url(#safe-floor)" opacity={f2(0.25 + 0.6 * light)} />}
+              {strip && <path d={poly(strip)} fill="url(#safe-floor)" opacity={f2(0.3 + 0.65 * light)} />}
+              </g>
 
               {/* body: right side, feet, inside, front frame */}
               <path d={[[34, -8], [166, -8], [166, -100]].map(([x, z]) => { const [a, b] = P([x, 184, z]); return `M${f2(a - 8)} ${f2(b - 13)} h16 l-2.4 13 h-11.2 Z`; }).join(" ")} fill={BRASS_D} {...line} strokeWidth="1.8" />
@@ -291,7 +295,6 @@ export const SafeObject: Draw = ({ t }) => {
               {/* dust in the light */}
               {light > 0.3 && range(16).map((i) => { const y = 40 + ((rnd(i, 4) * 130 + t * (0.08 + rnd(i, 5) * 0.1)) % 130); const [x, yy] = P([64 + rnd(i, 6) * 88 + Math.sin(t * 0.03 + i) * 4, y, 6 + rnd(i, 7) * 40]); return <circle key={i} cx={f2(x)} cy={f2(yy)} r={f2(0.5 + rnd(i, 8) * 0.5)} fill="#FFF3C4" opacity={f2((light - 0.3) * 1.1 * Math.sin((Math.PI * (y - 40)) / 130))} />; })}
             </g>
-          )}
 
           {/* the door; its hinges hide behind it once it stands open */}
           {!isOut && hinges}
@@ -313,20 +316,17 @@ export const SafeObject: Draw = ({ t }) => {
             </g>
           )}
           {isOut && hinges}
+
+          {/* on the rim of the window: what the dial shows meanwhile, and the numbers that are set (green, orange, blue = the wheel each one moved) */}
+          {panel > 0.01 && (
+            <g opacity={f2(panel)}>
+              <g transform="translate(159 37)"><circle r="20.4" fill="#F3F6FA" {...line} strokeWidth="2.2" /><Dial t={t} sw={0.8} /></g>
+              {dir !== 0 && <g transform={`translate(${dir > 0 ? 186 : 131} ${dir > 0 ? 28 : 21}) scale(${dir} 1)`}><path d="M-5 5 A7.4 7.4 0 0 1 4.8 -4.6" fill="none" stroke={INK} strokeWidth="4.8" strokeLinecap="round" /><path d="M-5 5 A7.4 7.4 0 0 1 4.8 -4.6" fill="none" stroke="#FFD23F" strokeWidth="2.4" strokeLinecap="round" /><path d="M1.4 -8.2 L9 -3.8 L2 0.8 Z" fill="#FFD23F" {...line} strokeWidth="1.5" /></g>}
+              {[0, 1, 2].map((i) => { const set = part(t, TAGS[i] - 2, TAGS[i] + 8); const a = (24 - i * 24) * RAD; return <g key={i} transform={`translate(${f2(100 - 66 * Math.sin(a))} ${f2(93 + 66 * Math.cos(a))})`}><circle r="12" fill="#F3F6FA" {...line} strokeWidth="2.2" /><circle r="12" fill={WHEELS[2 - i].fill} opacity={f2(set)} {...line} strokeWidth="2.2" /><circle r="2.6" fill="#C3CBD6" opacity={f2(1 - set)} /><text y="4.5" textAnchor="middle" fontSize="12.5" fontWeight="900" fontFamily={FONT} fill={PAPER} opacity={f2(set)} stroke="none">{STOPS[i]}</text></g>; })}
+            </g>
+          )}
         </g>
-
-        {hazeAt(t) > 0.01 && <rect x="8" y="8" width="184" height="184" fill="#B4C1D0" opacity={f2(hazeAt(t))} />}
-
-        {/* what the dial shows meanwhile, and the numbers that are set: blue, orange, green = the wheel each one moved */}
-        {panel > 0.01 && (
-          <g opacity={f2(panel)}>
-            <g transform="translate(38 40) scale(1.36)"><circle r="19.4" fill="#F3F6FA" {...line} strokeWidth="1.5" /><Dial t={t} sw={0.7} /></g>
-            {dir !== 0 && <g transform={`translate(74 ${40}) scale(${dir} 1)`}><path d="M-6 6 A8.4 8.4 0 0 1 5.6 -5.4" fill="none" stroke={INK} strokeWidth="4.6" strokeLinecap="round" /><path d="M-6 6 A8.4 8.4 0 0 1 5.6 -5.4" fill="none" stroke="#FFD23F" strokeWidth="2.2" strokeLinecap="round" /><path d="M1.6 -9.4 L10.4 -4.4 L2.4 0.8 Z" fill="#FFD23F" {...line} strokeWidth="1.6" /></g>}
-            {[0, 1, 2].map((i) => { const set = part(t, TAGS[i] - 2, TAGS[i] + 8); return <g key={i} transform={`translate(${104 + i * 31} 38)`}><rect x="-13" y="-12" width="26" height="24" rx="4" fill="#F3F6FA" {...line} strokeWidth="2" /><rect x="-13" y="-12" width="26" height="24" rx="4" fill={WHEELS[2 - i].fill} opacity={f2(set)} {...line} strokeWidth="2" /><circle r="3" fill="#C3CBD6" opacity={f2(1 - set)} /><text y="5.6" textAnchor="middle" fontSize="15.5" fontWeight="900" fontFamily={FONT} fill={PAPER} opacity={f2(set)} stroke="none">{STOPS[i]}</text></g>; })}
-          </g>
-        )}
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
     </g>
   );
 };

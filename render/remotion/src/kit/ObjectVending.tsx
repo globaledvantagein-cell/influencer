@@ -1,10 +1,11 @@
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
-import { ANCHOR, CHANGE, COILS, COIN_R, type CoinPose, EDGE, FUNNEL, GUSTS, HALF, HUM_ENDS, LAND, LEFT, PAID, SHELF, TIP, TOKEN_IN, barsAt, bottleAt, coilAt, coinAt, creditAt, fieldAt, flapAt, floatAt, hazeAt, matAt, part, pointsAt, rowAt, sloshAt, swingAt, viewAt, yawAt } from "./vendingMotion";
+import { ANCHOR, CHANGE, COILS, COIN_R, type CoinPose, EDGE, FUNNEL, GUSTS, HALF, HUM_ENDS, LAND, LEFT, PAID, SHELF, TIP, TOKEN_IN, barsAt, bottleAt, coilAt, coinAt, creditAt, fieldAt, flapAt, floatAt, lensAt, matAt, part, placeAt, pointsAt, rowAt, sloshAt, swingAt, yawAt } from "./vendingMotion";
 
 /**
  * A village vending machine at dusk. It is a small space model: every shelf, bottle and wire coil has a place (x across,
- * z in depth, y down), so the camera can walk from the front to the side and the circle of a coil opens into a wave.
- * First the coin checker is shown behind the cut column, then one coil sells one bottle. All motion: vendingMotion.ts.
+ * z in depth, y down), so we can walk from the front to the side and the circle of a coil opens into a wave. The machine
+ * is always seen whole; a round magnifier shows the coin checker behind the front plate, then the coil and the falling
+ * bottle, then the change. All motion: vendingMotion.ts.
  */
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const f2 = (v: number) => v.toFixed(2);
@@ -88,17 +89,15 @@ const Coin = ({ pose, isToken }: { pose: CoinPose; isToken: boolean }) => (
 const LEAF = "M0 0 C5 -7 14 -8 22 0 C14 6 5 6 0 0 Z";
 const Leaf = ({ x, y, turn, fill, k = 1 }: { x: number; y: number; turn: number; fill: string; k?: number }) => <g transform={`translate(${f2(x)} ${f2(y)}) rotate(${f2(turn)}) scale(${k})`}><path d={LEAF} fill={fill} {...line} strokeWidth="1.5" /><path d="M-5 0 H20 M6 0 l4 -4 M11 0 l4 -3 M7 0 l4 3" stroke={INK} strokeWidth="0.8" strokeLinecap="round" /></g>;
 
-const Checker = ({ t, cut }: { t: number; cut: number }) => {
-  const bars = barsAt(t);
+const CUT = "M-96 -54 H100 V112 H-96 Z"; // the part of the front plate that is taken away
+const Checker = ({ t, isCut }: { t: number; isCut: boolean }) => {
   const token = coinAt(0, t);
   const euro = coinAt(1, t);
   const points = pointsAt(t);
-  const isPaid = creditAt(t) > 0;
-  const hole = `M${f2(-96 * cut)} ${f2(26 - 80 * cut)} H${f2(100 * cut)} V${f2(26 + 86 * cut)} H${f2(-96 * cut)} Z`;
   return (
     <g>
-      <defs><clipPath id="vending-cut"><path d={hole} /></clipPath></defs>
-      {cut > 0.01 && (
+      {isCut && <clipPath id="vending-cut"><path d={CUT} /></clipPath>}
+      {isCut && (
         <g clipPath="url(#vending-cut)">
           <rect x="-104" y="-58" width="208" height="170" fill="#55627A" />
           <path d={range(18).map((i) => `M${-104 + i * 12} -58 V112`).join(" ")} stroke="#5F6D87" strokeWidth="1" />
@@ -113,7 +112,7 @@ const Checker = ({ t, cut }: { t: number; cut: number }) => {
           {/* cables of the coils run to the board */}
           {COILS.map((way, c) => { const x = FUNNEL.x - way * Math.cos(12 * RAD); const y = -4 + way * Math.sin(12 * RAD); return <path key={c} d={`M${f2(x)} ${f2(y + 5)} q2 ${f2(7 + c * 2.6)} ${f2(Math.max(4, 37 - x))} ${f2(10 + c * 1.6 - way * 0.02)}`} fill="none" stroke={["#E5484D", "#F5B921", "#7DB3FF"][c]} strokeWidth="1.5" />; })}
           {/* two light barriers: the coin breaks the beam */}
-          {[[48, -34, 76, -34], [-30, -9, -24, 15]].map(([x0, y0, x1, y1], i) => { const isCut = [token, euro].some((p) => p.isIn && Math.hypot(p.x - (x0 + x1) / 2, p.y - (y0 + y1) / 2) < COIN_R + 1); return <g key={i}><path d={`M${x0} ${y0} L${x1} ${y1}`} stroke="#FF8A8E" strokeWidth="1.2" strokeDasharray="2 1.6" opacity={isCut ? 0.15 : 0.9} />{[[x0, y0], [x1, y1]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.1" fill={isCut ? "#7A2A2E" : "#FF5A5F"} stroke={INK} strokeWidth="1" />)}</g>; })}
+          {[[48, -34, 76, -34], [-30, -9, -24, 15]].map(([x0, y0, x1, y1], i) => { const isBroken = [token, euro].some((p) => p.isIn && Math.hypot(p.x - (x0 + x1) / 2, p.y - (y0 + y1) / 2) < COIN_R + 1); return <g key={i}><path d={`M${x0} ${y0} L${x1} ${y1}`} stroke="#FF8A8E" strokeWidth="1.2" strokeDasharray="2 1.6" opacity={isBroken ? 0.15 : 0.9} />{[[x0, y0], [x1, y1]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.1" fill={isBroken ? "#7A2A2E" : "#FF5A5F"} stroke={INK} strokeWidth="1" />)}</g>; })}
           {[[-76, -46, 20], [92, 100, 70], [-10, 98, 130], [92, -46, 45]].map(([x, y, a]) => <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(${a})`}><circle r="3.4" fill={STEEL_D} {...line} strokeWidth="1.2" /><path d="M-2 0 H2" stroke={INK} strokeWidth="1.1" /></g>)}
           {/* shaft wall, way back, way in */}
           <path d="M-90 -28 V112" {...line} strokeWidth="5.4" /><path d="M-90 -28 V112" stroke={STEEL} strokeWidth="2.6" />
@@ -126,17 +125,14 @@ const Checker = ({ t, cut }: { t: number; cut: number }) => {
           {token.isIn && t < TOKEN_IN + 49 && <Coin pose={token} isToken />}
           {/* the points */}
           <g transform={`translate(-60 66) rotate(${f2(points)})`}><path d="M-2.4 2 L-1.1 -61 H1.1 L2.4 2 Z" fill="#E5484D" {...line} strokeWidth="1.5" /></g><circle cx="-60" cy="66" r="4.4" fill="#59627A" {...line} strokeWidth="1.6" /><circle cx="-60" cy="66" r="1.4" fill={INK} />
-          {/* board with the three results and the credit */}
-          <g transform="translate(40 4)"><rect width="58" height="50" rx="3" fill="#1B2338" {...line} strokeWidth="1.9" />
-            {bars.map((b, i) => <g key={i} transform={`translate(5 ${6 + i * 9.6})`}><circle cx="3" cy="2.6" r="3" fill="none" stroke="#8FA0C0" strokeWidth={[1.1, 2.6, 1.1][i]} />{i === 2 && <path d="M0 2.6 h6" stroke="#8FA0C0" strokeWidth="1.1" />}<rect x="10" width="27" height="5.4" rx="1" fill="#36415C" /><rect x="10" width={f2(27 * b.fill)} height="5.4" rx="1" fill={b.isGood ? "#38C172" : "#E5484D"} /><path d="M31.6 -1.2 v7.8" stroke={PAPER} strokeWidth="1" /><g transform={`translate(43.6 2.7) scale(${f2(b.mark)})`}><circle r="3.7" fill={b.isGood ? "#38C172" : "#E5484D"} /><path d={b.isGood ? "M-1.8 0.1 L-0.5 1.5 L1.9 -1.4" : "M-1.4 -1.4 L1.4 1.4 M1.4 -1.4 L-1.4 1.4"} stroke={PAPER} strokeWidth="1.1" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g></g>)}
-            <text x="29" y="46" textAnchor="middle" fontSize="12" fontWeight="900" fontFamily="Consolas, monospace" fill={isPaid ? "#8CF0B0" : "#FFD23F"} stroke="none">{isPaid ? "1.00" : "0.00"}</text>
-          </g>
+          {/* the little computer that compares the three values */}
+          <g transform="translate(42 6)"><rect width="50" height="40" rx="3" fill="#2A7A5A" {...line} strokeWidth="1.9" /><path d="M4 9 H12 L16 14 M4 20 H14 M4 31 H12 L16 26 M36 14 L40 9 H46 M36 26 L40 31 H46 M36 20 H46" fill="none" stroke="#8FD6B5" strokeWidth="1.3" /><rect x="14" y="11" width="22" height="18" rx="1.4" fill="#1B2338" stroke={INK} strokeWidth="1.2" /><path d="M18 9 v2 M22 9 v2 M26 9 v2 M30 9 v2 M18 29 v2 M22 29 v2 M26 29 v2 M30 29 v2" stroke={STEEL} strokeWidth="1.3" /><circle cx="18.4" cy="15" r="1.3" fill="#8FA0C0" /></g>
         </g>
       )}
-      {cut > 0.01 && <path d={hole} fill="none" stroke={INK} strokeWidth="3.6" strokeLinejoin="round" opacity={f2(Math.min(1, cut * 4))} />}
+      {isCut && <path d={CUT} fill="none" stroke={INK} strokeWidth="3.6" strokeLinejoin="round" />}
       {/* return cup, open to the front */}
       <path d="M-98 88 H-38 V112 Q-38 130 -56 130 H-80 Q-98 130 -98 112 Z" fill="#39445A" {...line} strokeWidth="2.6" /><path d="M-93 108 Q-92 126 -76 126.4 H-60 Q-44 126 -43 108" fill="none" stroke="#5F6D87" strokeWidth="1.6" />
-      {(t >= TOKEN_IN + 49 || (cut < 0.5 && token.isIn)) && <Coin pose={token} isToken />}
+      {(t >= TOKEN_IN + 49 || (!isCut && t > TOKEN_IN + 46)) && <Coin pose={token} isToken />}
       {t > CHANGE - 6 && <Coin pose={{ x: -74 + 18 * part(t, CHANGE, CHANGE + 9), y: 117 - 26 * (1 - Math.min(1, Math.max(0, (t - CHANGE + 6) / 6)) ** 2) - (t > CHANGE && t < CHANGE + 6 ? 4 * Math.sin(((t - CHANGE) / 6) * Math.PI) : 0), turn: (t - CHANGE) * 14 * (t < CHANGE + 9 ? 1 : 0) + (t < CHANGE + 9 ? 0 : 126), flat: 0, isIn: true }} isToken={false} />}
       <path d="M-98 113 Q-94 122 -80 122 H-56 Q-42 122 -38 113 Q-38 130 -56 130 H-80 Q-98 130 -98 113 Z" fill={BODY_L} {...line} strokeWidth="2.4" />
       {/* groove and funnel on the outside; two leaves hold what lies in it */}
@@ -148,40 +144,18 @@ const Checker = ({ t, cut }: { t: number; cut: number }) => {
   );
 };
 
-/* ---------------------------------------------------------------- the place around it */
-const House = ({ x, w, h, fill, lit }: { x: number; w: number; h: number; fill: string; lit: number[] }) => (
-  <g transform={`translate(${x} -30)`}>
-    <path d={`M0 0 V${-h} L${w / 2} ${-h - w * 0.55} L${w} ${-h} V0 Z`} fill={fill} {...line} strokeWidth="1.4" /><path d={`M-3 ${-h + 2} L${w / 2} ${-h - w * 0.55 - 1} L${w + 3} ${-h + 2}`} fill="none" {...line} strokeWidth="3.6" /><path d={`M-3 ${-h + 2} L${w / 2} ${-h - w * 0.55 - 1} L${w + 3} ${-h + 2}`} fill="none" stroke="#8E3B32" strokeWidth="1.7" strokeLinejoin="round" />
-    <path d={`M0 ${-h * 0.5} H${w} M${w * 0.33} 0 V${-h} M${w * 0.67} 0 V${-h} M0 ${-h} H${w} M0 ${-h} L${w * 0.33} ${-h * 0.5} M${w} ${-h} L${w * 0.67} ${-h * 0.5}`} stroke="#5A3B32" strokeWidth="1.5" />
-    {[0, 1, 2, 3].map((i) => <path key={i} d={`M${w * (i % 2 ? 0.75 : 0.09)} ${-h * (i < 2 ? 0.42 : 0.9)} h${w * 0.16} v${h * 0.2} h${-w * 0.16} Z`} fill={lit.includes(i) ? "#FFD88A" : "#3A4A6B"} stroke={INK} strokeWidth="0.9" />)}
-  </g>
-);
-const Backdrop = (
-  <g>
-    <path d="M-90 -52 Q-40 -74 20 -58 T140 -62 T290 -56 V0 H-90 Z" fill="#4A5F86" /><path d="M-90 -40 Q-30 -54 40 -44 T170 -46 T290 -40 V0 H-90 Z" fill="#3E5068" />
-    <House x={-62} w={40} h={44} fill="#E7D3B8" lit={[1, 2]} /><House x={104} w={36} h={52} fill="#D9C2A8" lit={[0, 3]} /><House x={168} w={46} h={40} fill="#E7D3B8" lit={[1]} />
-    <path d="M-46 0 L-44 -96 L-56 -122 M-44 -84 L-30 -116 M-44 -100 L-42 -136" fill="none" {...line} strokeWidth="7.4" /><path d="M-46 0 L-44 -96 L-56 -122 M-44 -84 L-30 -116 M-44 -100 L-42 -136" fill="none" stroke="#6B4A3A" strokeWidth="4.4" strokeLinecap="round" />
-    <path d="M-88 -128 Q-92 -150 -72 -156 Q-66 -180 -42 -174 Q-20 -180 -14 -158 Q2 -146 -8 -128 Q-12 -110 -32 -114 Q-46 -102 -60 -112 Q-82 -108 -88 -128 Z" fill="#C2602E" {...line} strokeWidth="1.8" /><path d="M-82 -136 Q-80 -152 -66 -152 Q-60 -170 -42 -166 Q-26 -168 -24 -154 Q-40 -160 -48 -146 Q-64 -148 -66 -134 Q-76 -132 -82 -136 Z" fill="#E58A3A" />
-    {range(26).map((i) => <path key={i} d={`M${f2(-80 + rnd(i, 31) * 68)} ${f2(-164 + rnd(i, 32) * 46)} q2.4 -2.6 5 0 q-2.6 2 -5 0 Z`} fill={i % 3 ? "#8E3B22" : "#F0B429"} transform={`rotate(${f2(rnd(i, 33) * 40 - 20)} -46 -140)`} />)}
-    <path d="M-90 -32 H290 V0 H-90 Z" fill="#33464A" />
-    {/* picket fence */}
-    <path d="M-90 -29 H290 M-90 -11 H290" stroke={INK} strokeWidth="5" /><path d="M-90 -29 H290 M-90 -11 H290" stroke="#6B4A3A" strokeWidth="3" />
-    <path d={range(47).map((i) => `M${-88 + i * 8} -3 V${f2(-38 - rnd(i, 1) * 2.4)} l2.6 -3.4 l2.6 3.4 V-3 Z`).join(" ")} fill="#7E5A45" {...line} strokeWidth="1.1" />
-    <path d={range(70).map((i) => `M${f2(-90 + i * 5.4)} -1 l${f2(-1.4 + rnd(i, 2) * 2)} ${f2(-5 - rnd(i, 3) * 5)} l2 ${f2(5 + rnd(i, 3) * 4)}`).join(" ")} fill="#3F6B45" stroke={INK} strokeWidth="0.7" strokeLinejoin="round" />
-  </g>
-);
-
-export const VendingObject: Draw = ({ t }) => {
-  const view = viewAt(t);
+/* ---------------------------------------------------------------- the machine */
+type MachineProps = { t: number; zoom: number; part?: "column" };
+/** The whole machine in its own space; the magnifier draws it a second time, larger (`part` = only the control column, cut open). */
+const Machine = ({ t, zoom, part: only }: MachineProps) => {
   const yaw = yawAt(t) * RAD;
   const c = Math.max(0, Math.cos(yaw));
   const s = Math.max(0, Math.sin(yaw));
   const X = (x: number, z: number) => 44 + (x - 44) * c + (z + 42.5) * s;
-  const w = (v: number) => v * Math.min(1.25, (1.6 / view.zoom) ** 0.45);
+  const w = (v: number) => v * Math.min(1.25, (1.6 / zoom) ** 0.45);
   const front = (z: number) => `matrix(${c.toFixed(4)} 0 0 1 ${f2(X(0, z))} 0)`;
   const side = (x: number) => `matrix(${s.toFixed(4)} 0 0 1 ${f2(X(x, 0))} 0)`;
   const quad = (x0: number, z0: number, x1: number, z1: number, y0: number, y1: number) => `M${f2(X(x0, z0))} ${y0} L${f2(X(x1, z1))} ${y0} L${f2(X(x1, z1))} ${y1} L${f2(X(x0, z0))} ${y1} Z`;
-  const cut = part(t, 40, 58) - part(t, 168, 184);
   const open = part(yawAt(t), 8, 62);
   const hum = t < HUM_ENDS ? 0.06 * Math.sin(t * 2.1) * (1 - part(t, HUM_ENDS - 14, HUM_ENDS)) : 0;
   const sold = bottleAt(t);
@@ -238,28 +212,8 @@ export const VendingObject: Draw = ({ t }) => {
   };
 
   const lamp = [X(44, 10), -190];
-  const moth = { a: t * 0.11, x: lamp[0] + Math.cos(t * 0.11) * 13 + Math.sin(t * 0.37) * 1.6, y: -184 + Math.sin(t * 0.11) * 5 + Math.sin(t * 0.29) * 1.5 };
   return (
-    <g opacity={ease(t, 0, 5)}>
-      <defs>
-        <clipPath id="vending-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
-        <linearGradient id="vending-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2F4676" /><stop offset="0.55" stopColor="#7F7FA6" /><stop offset="1" stopColor="#F6B486" /></linearGradient>
-        <linearGradient id="vending-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.55" /><stop offset="1" stopColor="#FFE9A8" stopOpacity="0" /></linearGradient>
-        <pattern id="vending-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#DCE0E6" /><path d="M0 0 V2" stroke="#8E96A3" strokeWidth="0.8" /></pattern>
-      </defs>
-      <g clipPath="url(#vending-frame)">
-        <rect x="8" y="8" width="184" height="184" fill="url(#vending-sky)" />
-        <g transform={`translate(${f2(100 - view.x * view.zoom)} ${f2(100 - view.y * view.zoom)}) scale(${view.zoom.toFixed(4)})`}>
-          {range(9).map((i) => <circle key={i} cx={-52 + rnd(i, 7) * 200} cy={-204 + rnd(i, 8) * 60} r={0.5 + rnd(i, 9) * 0.4} fill="#FFF3D0" opacity="0.8" />)}
-          <g transform={`translate(${f2(-1.15 * yawAt(t))} 0)`}>{Backdrop}</g>
-          {/* slabs */}
-          <path d="M-90 -2 H290 V24 H-90 Z" fill="#8C93A6" {...line} strokeWidth={w(1.4)} /><path d="M-90 7 H290 M-60 -2 l-6 9 M-24 -2 l-4 9 M12 -2 l-2 9 M48 -2 v9 M84 -2 l2 9 M120 -2 l5 9" stroke="#6B7288" strokeWidth="1.1" />
-          <ellipse cx="44" cy="2" rx="62" ry="3.4" fill={INK} opacity="0.35" />
-          <path d="M4 -1 H60 L74 12 H-10 Z" fill="url(#vending-light)" opacity={f2(c)} />
-
-          {/* litter bin beside it */}
-          <g transform={`translate(${f2(X(108, -34))} 0)`}><path d="M-9 -34 H9 L7.4 0 H-7.4 Z" fill="#59627A" {...line} strokeWidth={w(1.4)} /><path d="M-10.4 -38.4 H10.4 V-33 H-10.4 Z" fill="#7C879C" {...line} strokeWidth={w(1.3)} /><path d="M-4 -28 V-4 M0 -28 V-4 M4 -28 V-4" stroke="#424B60" strokeWidth="1.2" strokeLinecap="round" /></g>
-
+    <g>
           {/* roof with its wooden beam: we look at it from below */}
           <path d={`M${f2(X(-6, 16))} -196.6 L${f2(X(94, 16))} -196.6 L${f2(X(94, -90))} -187 L${f2(X(-6, -90))} -187 Z`} fill="#3A4256" {...line} strokeWidth={w(1.3)} />
           <path d={[[6, 4], [82, 4], [6, -78], [82, -78]].map(([x, z]) => `M${f2(X(x, z))} -183 V${z > 0 ? -195 : -188}`).join(" ")} stroke={INK} strokeWidth={w(2.2)} />
@@ -271,7 +225,7 @@ export const VendingObject: Draw = ({ t }) => {
             {/* inside: back wall, dividing wall, light */}
             <path d={quad(0, -82, 63, -82, -181, -4)} fill="#F6E4B8" /><path d={quad(63, -82, 63, 0, -181, -4)} fill="#FBECC6" />
             {s > 0.02 && <g transform={side(63)}><path d="M-30 -181 H0 V-22 H-30 Z" fill="#FFF8E2" /><path d="M-14 -181 H0 V-22 H-14 Z" fill="#FFFDF3" />{[-79.6, -27].map((z) => <g key={z}><path d={`M${z - 1.5} -181 h3 v136 h-3 Z`} fill={STEEL} stroke="#A9B1BC" strokeWidth={w(0.5)} /><path d={range(27).map((k) => `M${z} ${-178 + k * 5} v2.2`).join(" ")} stroke="#6E7785" strokeWidth={w(0.8)} strokeLinecap="round" /></g>)}<path d="M-72 -181 V-45 M-60 -181 V-45 M-48 -181 V-45 M-36 -181 V-45" stroke="#EAD6A4" strokeWidth={w(0.7)} /></g>}
-            {ROWS.map((row, i) => {
+            {!only && ROWS.map((row, i) => {
               const lanes = row.kind === 3 ? [6, 4, 2, 0].slice(1) : [6, 5, 4, 3, 2, 1, 0];
               const second = row.kind === 3 ? 2 : 1;
               const veil = Math.max(0, (s - 0.8) / 0.2) * 0.5;
@@ -339,22 +293,78 @@ export const VendingObject: Draw = ({ t }) => {
                 {/* card field, lock */}
                 <rect x="67.6" y="-79" width="16.2" height="11" rx="1.4" fill={DARK} {...line} strokeWidth={w(0.8)} /><path d="M72 -75.4 q1.4 1.9 0 3.8 M74.4 -76.4 q2.2 2.9 0 5.8 M76.8 -77.4 q3 3.9 0 7.8" fill="none" stroke="#8CF0B0" strokeWidth="0.9" strokeLinecap="round" /><circle cx="75.7" cy="-52" r="2.6" fill={STEEL} {...line} strokeWidth={w(0.8)} /><path d="M75.7 -53.2 v2.4" stroke={INK} strokeWidth="0.9" strokeLinecap="round" />
                 <path d="M69 -44 h13.4 M69 -40.6 h13.4 M69 -37.2 h13.4 M69 -33.8 h13.4" stroke={INK} strokeWidth="1" strokeLinecap="round" opacity="0.7" />
-                <g transform="translate(75.6 -96) scale(0.1)"><Checker t={t} cut={cut} /></g>
+                <g transform="translate(75.6 -96) scale(0.1)"><Checker t={t} isCut={!!only} /></g>
               </g>
             )}
             {/* feet */}
             <path d={[[5, -4], [83, -4], [5, -80]].map(([x, z]) => `M${f2(X(x, z) - 2.6)} -4 h5.2 l-1 4 h-3.2 Z`).join(" ")} fill={DARK} {...line} strokeWidth={w(0.9)} />
           </g>
+    </g>
+  );
+};
 
-          {/* moth at the lamp */}
-          <circle cx={f2(lamp[0])} cy="-189" r="11" fill="#FFE9A8" opacity="0.22" />
-          <g transform={`translate(${f2(moth.x)} ${f2(moth.y)}) rotate(${f2(Math.sin(moth.a) * 24)})`}><path d={`M0 0 L${f2(-2.8 * Math.abs(Math.sin(t * 1.3)) - 0.6)} -2.2 L-0.6 1.4 Z M0 0 L${f2(2.8 * Math.abs(Math.sin(t * 1.3)) + 0.6)} -2.2 L0.6 1.4 Z`} fill="#F4E8D0" stroke={INK} strokeWidth="0.5" strokeLinejoin="round" /><path d="M0 -1 V1.6" stroke={INK} strokeWidth="0.8" strokeLinecap="round" /></g>
-          {/* a leaf now and then, driven by the same wind */}
-          {view.zoom < 1.5 && s < 0.3 && [0, 1, 2, 3].map((i) => { const k = ((t + i * 47) % 190) / 190; return <Leaf key={i} x={-60 + k * 210 + Math.sin(k * 14 + i) * 5} y={-190 + i * 14 + k * (165 - i * 10) + Math.sin(k * 21 + i * 2) * 7} turn={k * 620 + i * 80} fill={["#D9472B", "#E88A1A", "#F0B429", "#B5562A"][i]} k={0.26} />; })}
+/* ---------------------------------------------------------------- the round magnifier */
+const LENS = { x: 146.6, y: 74, r: 45 };
+const SIZE = 0.88; // of the machine on the page
+const FLOOR = 184;
+/** Three little gauges on the rim: size, metal, thickness of the coin. */
+const Gauges = ({ t }: { t: number }) => (
+  <g>
+    {barsAt(t).map((b, i) => {
+      const [x, y] = [[-28, 41], [0, 50], [28, 41]][i]; const a = Math.min(0.999, b.fill) * Math.PI * 2; const tone = b.isGood ? "#2E9E5B" : "#E5484D";
+      return (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <circle r="9.6" fill={PAPER} {...line} strokeWidth="2.2" /><circle r="6.9" fill="none" stroke="#DDE3EE" strokeWidth="2.4" />{b.fill > 0.01 && <path d={`M0 -6.9 A6.9 6.9 0 ${a > Math.PI ? 1 : 0} 1 ${f2(6.9 * Math.sin(a))} ${f2(-6.9 * Math.cos(a))}`} fill="none" stroke={tone} strokeWidth="2.4" />}
+          {i === 0 && <path d="M-3.4 0 H3.4 M-3.4 -2 V2 M3.4 -2 V2" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />}{i === 1 && <><circle r="3.4" fill="#E8BC4A" stroke={INK} strokeWidth="0.9" /><circle r="1.8" fill="#D5DAE2" stroke={INK} strokeWidth="0.7" /></>}{i === 2 && <path d="M-3.2 -1.4 H3.2 V1.4 H-3.2 Z M0 -4.4 V-2.4 M0 4.4 V2.4" fill="#E8BC4A" stroke={INK} strokeWidth="0.9" strokeLinejoin="round" />}
+          {b.mark > 0.02 && <g transform={`translate(6.6 6.4) scale(${f2(b.mark)})`}><circle r="4.4" fill={tone} {...line} strokeWidth="1.2" /><path d={b.isGood ? "M-2 0.2 L-0.6 1.7 L2.1 -1.6" : "M-1.6 -1.6 L1.6 1.6 M1.6 -1.6 L-1.6 1.6"} stroke={PAPER} strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>}
         </g>
-        {hazeAt(t) > 0.01 && <rect x="8" y="8" width="184" height="184" fill="#45A8A1" opacity={f2(hazeAt(t))} />}
+      );
+    })}
+  </g>
+);
+
+export const VendingObject: Draw = ({ t }) => {
+  const place = placeAt(t);
+  const yaw = yawAt(t) * RAD;
+  const lens = lensAt(t);
+  const spot = lens && { x: place + (lens.x - 44) * SIZE, y: FLOOR + lens.y * SIZE, r: (LENS.r / lens.zoom) * SIZE };
+  const lampX = 44 + 52.5 * Math.sin(yaw);
+  const moth = { a: t * 0.11, x: lampX + Math.cos(t * 0.11) * 13 + Math.sin(t * 0.37) * 1.6, y: -184 + Math.sin(t * 0.11) * 5 + Math.sin(t * 0.29) * 1.5 };
+  const binX = 44 + 64 * Math.cos(yaw) + 8.5 * Math.sin(yaw);
+  /** The cone from the ringed spot to the magnifier: the two outer tangents. */
+  const cone = (() => { if (!lens || !spot) return null; const R = LENS.r * lens.size; const [dx, dy] = [LENS.x - spot.x, LENS.y - spot.y]; const d = Math.hypot(dx, dy); const base = Math.atan2(dy, dx); const tip = Math.acos((spot.r - R) / d); const at = (cx: number, cy: number, q: number, k: number) => `${f2(cx + q * Math.cos(base + k * tip))} ${f2(cy + q * Math.sin(base + k * tip))}`; return `M${at(spot.x, spot.y, spot.r, 1)} L${at(LENS.x, LENS.y, R, 1)} L${at(LENS.x, LENS.y, R, -1)} L${at(spot.x, spot.y, spot.r, -1)} Z`; })();
+  return (
+    <g opacity={ease(t, 0, 5)}>
+      <defs>
+        <clipPath id="vending-lens"><circle r={LENS.r} /></clipPath>
+        <pattern id="vending-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#DCE0E6" /><path d="M0 0 V2" stroke="#8E96A3" strokeWidth="0.8" /></pattern>
+      </defs>
+      {/* autumn leaves on the wind that also frees the coins; they pass behind the machine */}
+      {range(6).map((i) => { const k = ((t + i * 41 + 20) % 246) / 246; return <g key={i} opacity={f2(Math.min(1, k * 9, (1 - k) * 9))}><Leaf x={14 + k * 166 + Math.sin(k * 14 + i) * 5} y={22 + ((i * 53) % 90) + k * 62 + Math.sin(k * 21 + i * 2) * 7} turn={k * 620 + i * 80} fill={["#D9472B", "#E88A1A", "#F0B429", "#B5562A"][i % 4]} k={0.34} /></g>; })}
+      {cone && lens && lens.size > 0.01 && <path d={cone} fill="#9FC6EE" opacity={f2(lens.size * 0.45)} />}
+      <g transform={`translate(${f2(place - 44 * SIZE)} ${FLOOR}) scale(${SIZE})`}>
+        {/* its own piece of ground: slabs in the grass */}
+        <path d="M-11 3 Q-14 -4 2 -5.4 Q40 -9 84 -6.4 Q118 -7.4 124 -1 Q126 6 108 8 Q64 11.4 14 9.4 Q-8 9.4 -11 3 Z" fill="#5E9B62" {...line} strokeWidth="3" /><path d="M-2 2.4 Q-4 -2 6 -3 H92 Q104 -3 104 1.6 Q103 5.6 92 6 H10 Q-1 6 -2 2.4 Z" fill="#A9B0C0" {...line} strokeWidth="1.8" /><path d="M20 -3 L17 6 M46 -3 V6 M72 -3 L74 6" stroke="#7C8498" strokeWidth="1.3" />
+        <path d={[[-7, 3], [-3, 7], [110, 4], [117, 0], [106, 7], [24, 9]].map(([x, y]) => `M${x - 2.4} ${y} l-1 -4.4 l2.4 3.4 l1 -5.6 l1.4 5.6 l2.4 -3.8 l-1 4.8`).join(" ")} fill="#7DB77F" stroke={INK} strokeWidth="1" strokeLinejoin="round" />
+        <g transform={`translate(${f2(binX)} 1)`}><path d="M-8 -32 H8 L6.6 0 H-6.6 Z" fill="#59627A" {...line} strokeWidth="1.9" /><path d="M-9.4 -36.4 H9.4 V-31 H-9.4 Z" fill="#7C879C" {...line} strokeWidth="1.8" /><path d="M-3.6 -26 V-5 M0 -26 V-5 M3.6 -26 V-5" stroke="#424B60" strokeWidth="1.2" strokeLinecap="round" /></g>
+        <Machine t={t} zoom={SIZE} />
+        {/* moth at the lamp */}
+        <circle cx={f2(lampX)} cy="-189" r="10" fill="#FFD65C" opacity="0.28" />
+        <g transform={`translate(${f2(moth.x)} ${f2(moth.y)}) rotate(${f2(Math.sin(moth.a) * 24)}) scale(1.35)`}><path d={`M0 0 L${f2(-3.4 * Math.abs(Math.sin(t * 1.3)) - 0.8)} -2.6 L-0.8 1.7 Z M0 0 L${f2(3.4 * Math.abs(Math.sin(t * 1.3)) + 0.8)} -2.6 L0.8 1.7 Z`} fill="#F4E8D0" stroke={INK} strokeWidth="0.8" strokeLinejoin="round" /><path d="M0 -1.2 V2" stroke={INK} strokeWidth="1" strokeLinecap="round" /></g>
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
+      {/* magnifier: ring on the spot, cone, lens with its rim */}
+      {lens && spot && cone && lens.size > 0.01 && (
+        <g>
+          <path d={cone} fill="none" stroke={INK} strokeWidth="1.1" strokeDasharray="3 2.4" opacity={f2(lens.size * 0.7)} />
+          <circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke={INK} strokeWidth="3" /><circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke="#FFD23F" strokeWidth="1.3" />
+          <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f2(lens.size)})`}>
+            <path d="M31 31 L42 42" {...line} strokeWidth="9" /><path d="M31 31 L42 42" stroke="#E5484D" strokeWidth="4.6" strokeLinecap="round" />
+            <circle r={LENS.r} fill="#DCEBF5" /><g clipPath="url(#vending-lens)"><g transform={`scale(${lens.zoom}) translate(${f2(-lens.x)} ${f2(-lens.y)})`}><Machine t={t} zoom={lens.zoom} part={lens.kind === "shelf" ? undefined : "column"} /></g></g>
+            <circle r={LENS.r} fill="none" {...line} strokeWidth="5.6" /><circle r={LENS.r} fill="none" stroke="#FFD23F" strokeWidth="2.6" /><path d="M-36 -12 A38 38 0 0 1 -15 -35" fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
+            {lens.kind === "coin" && <Gauges t={t} />}
+          </g>
+        </g>
+      )}
     </g>
   );
 };
