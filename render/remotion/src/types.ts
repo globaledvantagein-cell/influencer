@@ -1,5 +1,7 @@
 /** Props written by render/pipeline/remotion_props.py from cues.json + words.json. All times in frames. */
 
+import type { MaskShape } from "./kit/transitions-seamless";
+
 export type Word = { t: string; s: number; e: number }; // spoken token, start/end frame
 
 export type SceneBase = {
@@ -8,6 +10,8 @@ export type SceneBase = {
   dur: number; // frames in its TransitionSeries.Sequence (includes the transition overlap)
   items: number[]; // frames (relative to scene start) when each item should appear
   enter: number; // frame (relative) when the transition into this scene has finished
+  transition_in?: string; // asks for one transition by name; without it Video.tsx picks one
+  transition_shape?: MaskShape; // the opening of `maskReveal`
   // the cues.json fields for this scene type:
   [key: string]: unknown;
 };

@@ -188,7 +188,7 @@ const HealthcardObject: Draw = ({ t }) => {
         <path key={i} d={`M40 ${116 + i * 10} H122`} stroke="#2A4175" strokeWidth="1" />
       ))}
       <clipPath id="daily-pulse">
-        <rect x="40" y="108" width={isIn ? 82 * run : 0} height="44" />
+        <rect x="40" y="108" width={isIn ? Math.max(0, 82 * run) : 0} height="44" />
       </clipPath>
       <path d="M40 131 H60 L65 122 L71 144 L79 113 L86 138 L90 131 H122" fill="none" stroke="#7ED6A3" strokeWidth="3.6" strokeLinejoin="round" clipPath="url(#daily-pulse)" opacity={1 - ok * 0.75} />
       {isIn && ok < 0.5 && <circle cx={40 + 82 * run} cy="131" r="3" fill={PAPER} />}

@@ -112,6 +112,48 @@ one's own content starts to appear (never an empty frame), and a short blur peak
 
 Every transition is 14 frames, centred on the scene's spoken word. CSS only (no WebGL), so renders stay fast.
 
+### Seamless transitions (`src/kit/transitions-seamless.tsx`)
+
+The cuts film editors hide: the eye follows one movement and does not see where scene A ends. They are **never picked
+automatically**. A scene in `cues.json` asks for one with `"transition_in": "whipPan"` (any name from both tables
+works); `maskReveal` also reads `"transition_shape": "stamp"`. One or two per video, where the picture gives a reason.
+Each has a demo scene in `src/demo-props.json` (compositions `Short` and `Long`).
+
+| Name | What you see | Good for |
+|---|---|---|
+| `matchMorph` | the hero object flies into the place of the next scene's hero object and becomes it | two scenes that both have an `icon`: the same thing seen in a new way |
+| `zoomThrough` | the camera dives into the middle of A and comes out in B | "let's look closer" |
+| `maskReveal` | B opens inside a shape: `circle` (default), `stamp`, `pin`, `house`, `keyhole` | stamp = offices and papers, pin = places, house = renting, keyhole = moving in |
+| `whipPan` / `whipTilt` | the camera is thrown sideways / upwards, with real directional blur | speed, a quick "and then" |
+| `lightSweep` | warm light passes diagonally, the scenes swap under it | good news, a new morning |
+| `cameraRoll` | the camera rolls a quarter turn | things turn around |
+| `tramPass` | a tram drives past close to the camera, the cut is behind it | cities, commuting, arriving |
+| `paperStorm` | forms, letters and tickets blow past the camera | bureaucracy, applications |
+| `pagePeel` | A is peeled off like the top sheet of a pad | next step, next day |
+| `ticketTear` | A is torn in two | a myth, an old rule, "forget that" |
+| `doorsOpen` | A is on two tram doors that slide apart | welcome, opening up |
+| `cubeTurn` | the scenes are two sides of a box | the other side of the same thing |
+| `mapFold` | A folds up like a road map while B unfolds | travel, moving, regions |
+| `rackFocus` | the lens lets go of A and finds B | a detail matters |
+| `inkSpread` | a drop of ink runs over the page | signing, contracts |
+| `rollerPaint` | a paint roller rolls B on | flat, renovating, a fresh start |
+| `routeGrow` | a tram line draws itself and widens until it is the next scene | commuting, "the way to ..." |
+| `mapHop` | A shrinks into a map pin, a route runs to the next pin, that one opens as B | from one city to another |
+| `sheetToss` | A turns out to be a sheet of paper and is thrown away | "that was the old way", next page |
+
+How they work, and what to keep when adding one:
+
+- Scenes are transparent, so B never hides A: A is always clipped with exactly the opposite shape. Background and
+  brand mark stay outside and never move.
+- Under a hidden cut the next scene is seen from the middle on. `Video.tsx` therefore starts its content
+  `SEAMLESS_LEAD` (26) frames earlier; items still land on their spoken word.
+- Motion blur follows a 180° shutter: half of the way moved in one frame (`smearOf`). Straight moves use an SVG blur along
+  one axis (`DirectionalBlur`), turns and zooms average 8 moments (`Smear`). Both are off in slow frames and at rest.
+- Checked for every one on both formats: no empty frame, and over a quarter of the frame at most 5 changes between
+  light and dark, where 6 (three flashes in a second) are allowed (WCAG 2.3.1). `tramPass` has the most: once per video.
+- `matchMorph` finds the objects through `data-scene-object` (set by `SceneObject`). A scene without one lets the other
+  object grow out of, or shrink into, the middle.
+
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
 
 | type | Built from | Fields |

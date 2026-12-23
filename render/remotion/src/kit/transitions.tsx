@@ -3,6 +3,7 @@ import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
 import { clamp, EASE } from "./motion";
 import { COLORS } from "./theme";
+import { type MaskShape, maskReveal, SEAMLESS } from "./transitions-seamless";
 
 /**
  * Scene transitions. All are CSS-only (transform / opacity / filter / clip-path: fast to render).
@@ -13,6 +14,7 @@ import { COLORS } from "./theme";
  *  zoom  — dolly through the old scene into the new one (big reveals)
  *  wipe  — a yellow sign with an ink leading edge sweeps across and uncovers the next scene (data)
  *  flap  — departure-board slats turn shut and open again (job lists)
+ * The hidden cuts (matchMorph, zoomThrough, maskReveal, whipPan, lightSweep and more) are in transitions-seamless.tsx.
  */
 type P = Record<string, never>;
 type Props = TransitionPresentationComponentProps<P>;
@@ -196,6 +198,12 @@ export const PRESENTATIONS = {
   zoom: make(Zoom),
   wipe: make(Wipe),
   flap: make(Flap),
+  ...SEAMLESS,
 } as const;
 
 export type TransitionName = keyof typeof PRESENTATIONS;
+export const isTransitionName = (name: unknown): name is TransitionName => typeof name === "string" && name in PRESENTATIONS;
+
+/** The presentation for a scene; `shape` is the opening of `maskReveal` and ignored by the others. */
+export const getPresentation = (name: TransitionName, shape?: MaskShape): TransitionPresentation<Record<string, unknown>> =>
+  (name === "maskReveal" && shape ? maskReveal({ shape }) : PRESENTATIONS[name]) as TransitionPresentation<Record<string, unknown>>;
