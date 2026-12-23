@@ -35,12 +35,13 @@ const Petals = React.memo<{ id: string; petals: Petal[]; long: number; skin: Ski
         ))}
       </defs>
       {petals.map(({ key, kind, parts, veins, lit }) => {
-        const inner = parts.filter(({ isInner }) => isInner).map(({ d }) => closed(d)).join("");
-        const outer = parts.filter(({ isInner }) => !isInner).map(({ d }) => closed(d)).join("");
+        const faceOf = (isInner: boolean) => parts.filter((part) => part.isInner === isInner).map(({ d }) => closed(d)).join("");
+        const [inner, outer] = [faceOf(true), faceOf(false)];
+        // the ink lies under the colour, so it shows only round the whole petal
         return (
           <g key={key}>
-            <path d={inner + outer} fill={INK} stroke={INK} strokeWidth={line * 2} />
-            {[inner, outer].map((d, i) => d && <path key={i} d={d} fill={`url(#${id}${kind}${i ? "o" : "i"})`} stroke={`url(#${id}${kind}${i ? "o" : "i"})`} strokeWidth="0.4" />)}
+            <path d={inner + outer} fill={`url(#${id}${kind}${inner ? "i" : "o"})`} stroke={INK} strokeWidth={line * 2} paintOrder="stroke" />
+            {inner && outer && <path d={outer} fill={`url(#${id}${kind}o)`} />}
             <path d={parts.filter(({ isDark }) => isDark).map(({ d }) => closed(d)).join("")} fill={skins[kind].dark} opacity="0.16" />
             {hasVeins && kind !== "stamen" && <path d={veins.map(open).join("")} fill="none" stroke={skins[kind].vein} strokeWidth={line * 0.42} opacity="0.5" />}
             {kind !== "stamen" && (hasVeins || kind === "petal") && <path d={open(lit)} fill="none" stroke="#fff" strokeWidth={line * 0.6} opacity="0.75" />}
@@ -1009,19 +1010,20 @@ const mapleAt = (x: number, y: number, angle: number, size: number, face = 1) =>
 const knob = (x: number, y: number, r: number) => `M${n1(x - r)} ${n1(y)}a${n1(r)} ${n1(r)} 0 1 1 ${n1(r * 2)} 0a${n1(r)} ${n1(r)} 0 1 1 ${n1(-r * 2)} 0Z`;
 /** Trunk, limbs and twigs as one silhouette with a lit and a shaded side; every piece gets thicker with its age. */
 const Wood = React.memo<{ tree: Tree; t: number; k: number; line: number }>(function Wood({ tree: { nodes, root }, t, k, line }) {
-  const bands = { all: "", rim: "", light: "", dark: "", cracks: "" };
+  const bands = { all: "", rim: "", light: "", dark: "", cracks: "", twigs: "" };
   nodes.forEach((node, n) => {
     const from = nodes[node.up];
     if (!from || t <= from.born) return;
     const long = Math.min(1, (t - from.born) / Math.max(0.5, node.born - from.born));
     const [x, y] = [mix(from.x, node.x, long), mix(from.y, node.y, long)];
+    if (halfAt(node, t) < 1.5) { bands.twigs += `M${n1(from.x)} ${n1(from.y)}L${n1(x)} ${n1(y)}`; return; }
     const flare = (at: number) => 1 + 1.5 * Math.exp((at - root[1]) / (15 * k)); // the foot of the trunk spreads into the roots
-    const [a, b] = [halfAt(from, t) * flare(from.y), Math.max(0.35, halfAt(node, t)) * flare(y)];
+    const [a, b] = [halfAt(from, t) * flare(from.y), halfAt(node, t) * flare(y)];
     const way = Math.atan2(y - from.y, x - from.x);
     const [c, s] = [Math.cos(way), Math.sin(way)];
     const piece = (from0: number, to0: number, more: number) => `M${n1(from.x - s * (a * from0 - more))} ${n1(from.y + c * (a * from0 - more))}L${n1(x - s * (b * from0 - more))} ${n1(y + c * (b * from0 - more))}L${n1(x - s * (b * to0 + more))} ${n1(y + c * (b * to0 + more))}L${n1(from.x - s * (a * to0 + more))} ${n1(from.y + c * (a * to0 + more))}Z`;
-    bands.rim += piece(-1, 1, line) + (b > 1 ? knob(x, y, b + line) : "");
-    bands.all += piece(-1, 1, 0) + (b > 1 ? knob(x, y, b) : "");
+    bands.rim += piece(-1, 1, line) + (b > 2 ? knob(x, y, b + line) : "");
+    bands.all += piece(-1, 1, 0) + (b > 2 ? knob(x, y, b) : "");
     if (b < 2) return;
     // light from the upper left
     const isLit = -s * -0.6 + c * -0.8 < 0 ? 1 : -1;
@@ -1031,6 +1033,7 @@ const Wood = React.memo<{ tree: Tree; t: number; k: number; line: number }>(func
   });
   return (
     <>
+      <path d={bands.twigs} stroke={INK} strokeWidth={n1(2.1 + line * 2)} /><path d={bands.twigs} stroke={BARK.mid} strokeWidth="2.1" />
       <path d={bands.rim} fill={INK} /><path d={bands.all} fill={BARK.mid} stroke={BARK.mid} strokeWidth="0.5" />
       <path d={bands.dark} fill={BARK.dark} opacity="0.75" /><path d={bands.light} fill={BARK.light} opacity="0.85" />
       <path d={bands.cracks} stroke={BARK.dark} strokeWidth="1.3" />
@@ -1054,19 +1057,19 @@ const Crown: React.FC<{ tree: Tree; gone: Set<number>; t: number; line: number }
   const fallen = [...gone].join();
   const batches = useMemo(() => {
     const away = new Set(fallen.split(",").filter(Boolean).map(Number));
-    const paths = range(12).map(() => ({ d: "", veins: "" }));
+    const paths = range(8).map(() => ({ d: "", veins: "" }));
     tree.leaves.forEach(({ x, y, angle, size, born, hue, sun }, n) => {
       const open = springTo(age - born, 0.16, 0.7);
       if (open <= 0.05 || away.has(n)) return;
       const { d, veins } = mapleAt(x, y, angle, size * open);
-      const batch = paths[hue * 3 + Math.min(2, Math.floor(sun * 3))];
+      const batch = paths[hue * 2 + (sun > 0.55 ? 1 : 0)];
       batch.d += d;
       batch.veins += veins;
     });
     return paths;
   }, [tree, age, fallen]);
   // leaves of one batch hang all over the crown, so each batch moving a little on its own looks like a rustle
-  return <>{batches.map(({ d, veins }, i) => d && <g key={i} transform={`translate(${n1(Math.sin(t / 11 + i * 1.9) * 0.9)} ${n1(Math.sin(t / 8 + i * 2.7) * 0.6)})`}><path d={d} fill={turnColor(turnedAt(t, (i % 3) / 2), AUTUMN[Math.floor(i / 3)])} stroke={INK} strokeWidth={line} /><path d={veins} fill="none" stroke={INK} strokeWidth={line * 0.4} opacity="0.4" /></g>)}</>;
+  return <>{batches.map(({ d, veins }, i) => d && <g key={i} transform={`translate(${n1(Math.sin(t / 11 + i * 1.9) * 0.9)} ${n1(Math.sin(t / 8 + i * 2.7) * 0.6)})`}><path d={d} fill={turnColor(turnedAt(t, i % 2 ? 0.85 : 0.2), AUTUMN[Math.floor(i / 2)])} stroke={INK} strokeWidth={line} /><path d={veins} fill="none" stroke={INK} strokeWidth={line * 0.4} opacity="0.4" /></g>)}</>;
 };
 const FallenLeaves: React.FC<{ leaves: Falling[]; line: number }> = ({ leaves, line }) => (
   <>

@@ -162,7 +162,7 @@ export const fallingAt = (t: number, { leaves }: Tree, floorAt: (x: number) => n
   return { gone, falling };
 };
 /** The heap of leaves on the ground: where each lies (0 to 1 of the heap's width and height) and its colour. */
-export const HEAP = range(150).map((i) => { const s = pick(i, "heap-x") * 2 - 1; const high = pick(i, "heap-y") ** 0.6; return { s, high: high * Math.exp(-((s / 0.5) ** 2)), turn: pick(i, "heap-turn") * 6.3, hue: Math.floor(pick(i, "heap-hue") * 4), size: mix(13, 19, pick(i, "heap-size")) }; }).sort((a, b) => b.high - a.high);
+export const HEAP = range(108).map((i) => { const s = pick(i, "heap-x") * 2 - 1; const high = pick(i, "heap-y") ** 0.6; return { s, high: high * Math.exp(-((s / 0.5) ** 2)), turn: pick(i, "heap-turn") * 6.3, hue: Math.floor(pick(i, "heap-hue") * 4), size: mix(15, 21, pick(i, "heap-size")) }; }).sort((a, b) => b.high - a.high);
 /** The hedgehog: comes out of the heap, sniffs, looks round, waits and draws back; then again. 0 = hidden, 1 = out. */
 export const hedgehogAt = (t: number) => {
   const age = t - 206;
