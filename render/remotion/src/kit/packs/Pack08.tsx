@@ -380,11 +380,11 @@ const Pot: React.FC<{ x: number; y: number; k: number; t: number; id: string }> 
     </g>
   );
 };
-/** A zinc watering can right of a pot: it is tipped over the soil, pours through its rose and is put down again. */
-const Can: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
+/** A zinc watering can right of a pot: it is tipped over the soil, pours through its rose (the water falls `drop`) and is put down again. */
+const Can: React.FC<{ x: number; y: number; k: number; t: number; drop: number }> = ({ x, y, k, t, drop }) => {
   const { up, tilt } = canAt(t);
   // five jets from the rose; every piece of water falls on its own
-  const water = range(65).map((i) => { const age = Math.floor(i / 5) + (i % 5) * 0.19; const born = t - age; if (born < POUR.from || born > POUR.to) return ""; const jet = i % 5; const fall = 0.21 * age * age + age * 0.5; return fall > 33 - jet * 2 ? "" : `M${n1(-86 - jet * 2.6 - age * 1.25)} ${n1(-113 + jet * 3.4 + fall)}l-0.6 ${n1(1.4 + age * 0.3)}`; }).join("");
+  const water = range(65).map((i) => { const age = Math.floor(i / 5) + (i % 5) * 0.19; const born = t - age; if (born < POUR.from || born > POUR.to) return ""; const jet = i % 5; const fall = 0.21 * age * age + age * 0.5; return fall > drop - jet * 2 ? "" : `M${n1(-86 - jet * 2.6 - age * 1.25)} ${n1(-113 + jet * 3.4 + fall)}l-0.6 ${n1(1.4 + age * 0.3)}`; }).join("");
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`}>
       <ellipse cx="2" cy="1" rx={n1(34 - 8 * up)} ry="6" fill={WOOD.dark} opacity={(0.45 - 0.28 * up).toFixed(2)} />
@@ -475,7 +475,8 @@ const VineClimb: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       })}
       <g transform={`translate(0 ${n1((1 - rise) * 150 * k)})`}>
         {pots.map((pot, i) => <Pot key={pot} id={`${id}${i}`} x={pot} y={table} k={potSize} t={t} />)}
-        <Can x={pots[0] + 108 * potSize} y={table + 5} k={potSize} t={t} />
+        {/* beside the words of a wide picture there is less room: a smaller can, closer to the pot */}
+        <Can x={pots[0] + (isShort ? 108 : 91) * potSize} y={table + 5} k={potSize * (isShort ? 1 : 0.82)} t={t} drop={isShort ? 33 : 22} />
       </g>
       <Shoots shoots={climbs} isShort={isShort} isFront={false} k={k} t={t} />
       {walker && beetle && <Ladybird q={walker} k={k} t={t} isWalking={beetle.isWalking} />}
