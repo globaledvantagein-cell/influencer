@@ -3,6 +3,7 @@ import { interpolate } from "remotion";
 import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
+import { CandleObject } from "./ObjectCandle";
 import { CoinObject } from "./ObjectCoin";
 import { DominoObject } from "./ObjectDomino";
 import { CuckooObject } from "./ObjectCuckoo";
@@ -1118,6 +1119,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   harbour: CraneObject,
   canallock: WaterLockObject,
   soapbubble: BubbleObject,
+  candle: CandleObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
