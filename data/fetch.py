@@ -21,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "config" / "mongo_map.json"
+SITE_URL = json.loads((ROOT / "config" / "channel.json").read_text())["site_url"]
 OUT = ROOT / "state" / "data"
 KEEP_DAYS = 30
 WINDOW_DAYS = 7
@@ -160,6 +161,13 @@ def build_snapshot(jobs_raw, services_raw, cfg, prev, now):
         s["created"] = created.isoformat() if created else None
         if s.get("slug"):
             s["url"] = cfg["service_url_pattern"].format(slug=s["slug"])
+        # images the business uploaded for its own listing, served publicly by our site
+        for k in ("logo", "banner"):
+            aid = s.pop(f"{k}_asset", None)
+            if aid:
+                s[f"{k}_url"] = f"{SITE_URL}/api/services/assets/{aid}.webp"
+        if isinstance(s.get("price"), dict) and s["price"].get("mode") == "hidden":
+            s.pop("price")  # they chose not to show prices
         services.append(s)
 
     prev_names = {x.get("name") for x in (prev or {}).get("services_all", [])}
@@ -185,6 +193,8 @@ def build_snapshot(jobs_raw, services_raw, cfg, prev, now):
         "jobs_new_sample": new_jobs[:SAMPLE_JOBS],
         "services_total": len(services),
         "services_new": services_new,
+        # the Sunday product video: everything that went live in the last 7 days, with its public listing details
+        "services_new_week": [s for s in services if s["created"] and to_dt(s["created"]) >= now - dt.timedelta(days=7)],
         "services_all": [{"name": s.get("name"), "category": s.get("category"), "url": s.get("url")}
                          for s in services],
     }

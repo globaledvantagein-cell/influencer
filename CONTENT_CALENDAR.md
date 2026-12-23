@@ -34,7 +34,7 @@ Named, recurring series make the channel recognisable and let a new viewer binge
 | Thu | **What It Pays** | `role-spotlight` | Short | One role: official salary range, where the jobs are, open jobs on our site, visa-sponsorship count | official data + DB |
 | Fri | **Study & First Job** | `study` | Short | English-taught programmes, costs, **part-time / student jobs and their rules**, **Ausbildung** (paid training), entry-level jobs on our site | university / DAAD + 1 more, DB |
 | Sat | **Life & Work in Germany** | `living` | Short | Alternates: (a) moving step by step — Anmeldung, tax ID, insurance, bank, flat; (b) **German work culture** — workplace habits and culture shocks, myth vs fact | 2 sources, 1 official for rules |
-| Sun | **This Week on English Jobs Germany** | `product` | **Main: a stand-alone Short** (test from 27 Dec) + long 2–4 min 16:9 explainer | The week's numbers, newly onboarded services, one site feature shown step by step | DB + site |
+| Sun | **This Week on English Jobs Germany** | `product` | **Main: a stand-alone Short** (test from 27 Dec) + long 2–4 min 16:9 explainer | **New businesses of the week, all their listing details + logo** (`services_new_week`); if none: "list your service with us" (for-businesses page) | DB + site |
 
 Sunday features to rotate (all real pages on englishjobsgermany.com): visa-sponsorship jobs, relocation jobs,
 Blue Card salary checker, job alerts, smart match, remote jobs, entry-level / student / part-time jobs,
