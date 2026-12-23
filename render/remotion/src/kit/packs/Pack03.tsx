@@ -465,7 +465,7 @@ const LightTrails: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const isShort = H > W;
   const { unit, yOf } = boardOf(size, isShort);
   const loop = loopRoad(isShort ? 78 : 165);
-  const low = windingRoad(isShort ? { x: 100, horizon: yOf(1130), near: yOf(1858), wide: 1.12, unit: 23 / unit } : { x: 100, horizon: yOf(824), near: yOf(1066), wide: 2.9, unit: 17 / unit });
+  const low = windingRoad(isShort ? { x: 100, horizon: yOf(1130), near: yOf(1858), wide: 1.12, unit: 23 / unit, tall: 1 } : { x: 100, horizon: yOf(824), near: yOf(1066), wide: 2.9, unit: 17 / unit, tall: 0.5 });
   const lowName = `low${unit.toFixed(3)}${isShort}`;
   const n = loop.spots.length;
   const onLoop = (k: number) => Math.round(loop.cuts[1] + (k - 0.25) * 2 * (loop.cuts[2] - loop.cuts[1])); // 0 = start of the bend, 1 = once round
@@ -518,7 +518,7 @@ const LightTrails: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         </g>
 
         <g opacity={ramp(t, 4, 12)}>
-          <RoadBody road={low} from={0} to={lowLaid} thick={isShort ? 0.8 : 1} wide={1} />
+          <RoadBody road={low} from={0} to={lowLaid} thick={isShort ? 0.8 : 1.9} wide={1} />
           {cuts.slice(0, -1).map((from, i) => <RoadLight key={i} name={lowName} road={low} from={from} to={Math.min(lowLaid, cuts[i + 1] + 1)} wide={sizeAt(Math.round((from + cuts[i + 1]) / 2)) * (isShort ? 0.17 : 0.2)} t={t + 6} glow={glow} isLite={isLite} />)}
           {/* red and white boards on the outside of the bend, posts with reflectors along the road */}
           {[-10, -3, 4, 11].map((step) => {
@@ -530,7 +530,7 @@ const LightTrails: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <path d={posts.map((p) => p.body).join("")} fill="#fff" stroke={INK} strokeWidth={1.6 / unit} />
           <path d={posts.map((p) => p.band).join("")} fill={INK} />
           <path d={posts.map((p) => p.glare).join("")} stroke="#FFB52E" strokeWidth={13 / unit} opacity="0.9" />
-          {(isShort ? [0.22, 0.5, 0.76] : [0.5]).map((k, i) => { const spot = Math.round(m * k); return <StreetLamp key={k} road={low} spot={spot} side={i === 1 ? -1 : 1} high={isShort ? 5.6 : 4} wide={sizeAt(spot) * 0.17} age={lampAge(spot, m, lowLaid) - 4} glow={glow} />; })}
+          {(isShort ? [0.22, 0.5, 0.76] : [0.5]).map((k, i) => { const spot = Math.round(m * k); return <StreetLamp key={k} road={low} spot={spot} side={i === 1 ? -1 : 1} high={isShort ? 5.6 : 7} wide={sizeAt(spot) * 0.17} age={lampAge(spot, m, lowLaid) - 4} glow={glow} />; })}
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen * ramp(t, 0, 6)}>
@@ -553,12 +553,12 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const isShort = H > W;
-  const room: Room = isShort ? { x: 0.5 * W, horizon: 900 * u, far: 1420 * u, near: 1866 * u, half: 468 * u } : { x: 0.5 * W, horizon: 760 * u, far: 918 * u, near: 1050 * u, half: 800 * u };
+  const room: Room = isShort ? { x: 0.488 * W, horizon: 900 * u, far: 1420 * u, near: 1862 * u, half: 456 * u } : { x: 0.5 * W, horizon: 760 * u, far: 918 * u, near: 1050 * u, half: 800 * u };
   const [long, broad] = isShort ? [2.5, 1.9] : [5, 1.5]; // half the length and half the breadth of the pool in metres
   const strong = 0.12 + 0.88 * EASE.inOut(ramp(t, 8, 62)); // the water wakes up, the light gathers
   const sun = ramp(t, 6, 44);
   const hit: Point = isShort ? [0.35, 0.05] : [1.9, 0];
-  const ring = ringAt(t, isShort ? [3.4, 0.35] : [6.6, 0.3], hit);
+  const ring = ringAt(t, isShort ? [3.4, 0.35] : [6.6, 0.3], hit, isShort ? 1.15 : 0.35);
   const splash: Splash = { x: hit[0], z: hit[1], age: t - DROP_IN };
   /** From metres on the water (z away from us) to the page; `up` = metres above the water. */
   const at = (x: number, z: number, up = 0): Point => { const [px, py] = floorPoint(room, x / long, z / broad); const one = floorPoint(room, (x + 1) / long, z / broad)[0] - px; return [px, py - up * one]; };
@@ -591,12 +591,12 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
   const duckAt = at(duck.x, duck.z, duckWater.h * 1.6);
   const duckSize = sizeAt(duck.z) * (isShort ? 0.62 : 0.5);
   const ladder = at(long * 0.62, broad * 0.8);
-  const step = sizeAt(broad * 0.8);
+  const step = sizeAt(broad * 0.8) * (isShort ? 1 : 0.62);
   return (
     <Full opacity={seen}>
       <defs>
-        <radialGradient id={`${id}a`}><stop offset="0" stopColor="#8FD0F2" stopOpacity="0.95" /><stop offset="0.6" stopColor="#A5DAF5" stopOpacity="0.75" /><stop offset="1" stopColor="#C5E8FA" stopOpacity="0" /></radialGradient>
-        <radialGradient id={`${id}b`}><stop offset="0.35" stopColor="#fff" /><stop offset="0.95" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}a`}><stop offset="0" stopColor="#8FD0F2" stopOpacity="0.95" /><stop offset="0.7" stopColor="#9FD8F6" stopOpacity="0.8" /><stop offset="1" stopColor="#C5E8FA" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`${id}b`}><stop offset="0.6" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
         <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={wall.x - wall.rx} y={wall.y - wall.ry} width={wall.rx * 2} height={wall.ry * 2}><ellipse cx={wall.x} cy={wall.y} rx={wall.rx} ry={wall.ry} fill={`url(#${id}b)`} /></mask>
         <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1C8FC4" /><stop offset="0.55" stopColor="#1FA9D2" /><stop offset="1" stopColor="#35BFDC" /></linearGradient>
         <linearGradient id={`${id}k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#CFEBFA" stopOpacity="0.75" /><stop offset="0.3" stopColor="#CFEBFA" stopOpacity="0" /></linearGradient>
@@ -711,7 +711,7 @@ const MirrorBall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const isShort = H > W;
   const { unit, xOf, yOf } = boardOf(size, isShort);
   const px = (n: number) => n / unit;
-  const spot = isShort ? { x: 540, y: 1552, r: 180, wall: 3.4 } : { x: 330, y: 400, r: 150, wall: 5.6 };
+  const spot = isShort ? { x: 540, y: 1552, r: 180, wall: 3.4 } : { x: 368, y: 400, r: 150, wall: 5.6 };
   const rise = 1 - Math.exp(-Math.max(0, t - 8) / 5.5) * Math.cos(Math.max(0, t - 8) * 0.3); // a gas spring lifts it: one soft overshoot
   const sway = 0.7 * Math.exp(-Math.max(0, t - TURN_AT) / 50) * Math.sin(Math.max(0, t - TURN_AT) / 7);
   const [bx, by, r] = [xOf(spot.x), yOf(spot.y + spot.r * 0.95 * (1 - rise)), px(spot.r)];

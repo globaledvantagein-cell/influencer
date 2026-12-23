@@ -47,7 +47,7 @@ export const loopRoad = (reach: number): Road & { cuts: number[] } => {
 
 const BENDS: Point[] = [[92, 185], [46, 183], [0, 170], [-27, 148], [-30, 126], [-6, 106], [17, 92], [21, 78], [6, 66], [-22, 58], [-60, 52]];
 /** The road in the free part of the page, seen by an eye above it: it winds from far on the right to right in front of us. */
-export const windingRoad = (view: { x: number; horizon: number; near: number; wide: number; unit: number }): Road => {
+export const windingRoad = (view: { x: number; horizon: number; near: number; wide: number; unit: number; tall: number }): Road => {
   const line: [number, number, number][] = [];
   for (let i = 0; i < BENDS.length - 1; i++) {
     const [p0, p1, p2, p3] = [BENDS[Math.max(0, i - 1)], BENDS[i], BENDS[i + 1], BENDS[Math.min(BENDS.length - 1, i + 2)]];
@@ -58,7 +58,7 @@ export const windingRoad = (view: { x: number; horizon: number; near: number; wi
       line.push([at(0) * view.wide, -at(1), 0]);
     }
   }
-  return { spots: withHeading(line), half: 4.8, place: (x, z, h) => { const k = 62 / -z; return [view.x + x * k * view.unit, view.horizon + (view.near - view.horizon) * k - h * k * view.unit]; } };
+  return { spots: withHeading(line), half: 4.8, place: (x, z, h) => { const k = 62 / -z; return [view.x + x * k * view.unit, view.horizon + (view.near - view.horizon) * k - h * k * view.unit * view.tall]; } };
 };
 /** A line that runs beside the middle of the road: `off` metres to the right of the way, `up` metres above it. */
 export const lineOf = (road: Road, off: number, up: number, from = 0, to = road.spots.length): Point[] => road.spots.slice(from, to).map((s) => road.place(s.x - s.dz * off, s.z + s.dx * off, s.h + up));
