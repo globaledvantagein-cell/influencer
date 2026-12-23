@@ -34,6 +34,16 @@ export type Draw = React.FC<{ t: number }>; // t = frames since the object appea
 export const ease = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...clamp, easing: EASE.out });
 export const back = (t: number, a: number, b: number) => interpolate(t, [a, b], [0, 1], { ...clamp, easing: EASE.outBack });
 
+/** Moves through a list of poses: at frame `at[i]` the value is `to[i]`, eased between each pair. */
+export const pose = (t: number, at: number[], to: number[], easing = EASE.inOut) => interpolate(t, at, to, { ...clamp, easing });
+/** The softest way from one rest to another: "minimum jerk" (Flash & Hogan 1985), a bell-shaped speed. */
+export const minJerk = (p: number) => p * p * p * (10 - 15 * p + 6 * p * p);
+/** `pose` for tools that move on their own (pens, lids, bottles): every move follows the minimum-jerk curve. */
+export const reach = (t: number, at: number[], to: number[], easing = minJerk) => interpolate(t, at, to, { ...clamp, easing });
+/** A wobble that starts at `from` and dies out over `len` frames (follow-through after a hit). */
+export const settle = (t: number, from: number, len: number, amp: number, speed = 0.8) => (t < from ? 0 : Math.sin((t - from) * speed) * amp * Math.max(0, 1 - (t - from) / len) ** 2);
+/** 0→1 progress of an idle beat that repeats every `every` frames from `from` on; 0 while it rests. */
+export const beat = (t: number, from: number, every: number, len: number) => (t < from ? 0 : Math.min(1, ((t - from) % every) / len) % 1);
 
 /* ------------------------------------------------------------------ isometric helpers */
 // A small isometric world: x runs down-right, y runs down-left, z is up. `U` = px per unit.

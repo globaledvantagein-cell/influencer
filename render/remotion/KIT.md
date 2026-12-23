@@ -49,7 +49,7 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
   shadows, sparkles or pill shapes on elements. Yellow is the highlighter (`*word*` in a headline).
 - Lists and steps are ruled lines on a board with big index numbers, not floating cards. Charts are drawn like a
   printed chart (ink baseline with ticks), not a dashboard widget.
-- Every hook, big number and question carries a **hero object** from `Objects.tsx` that animates its meaning.
+- Every hook, big number and question carries a **hero object** from `Objects.tsx` that animates its meaning. On Shorts `heroSize` (Scenes.tsx) grows it into the height the text leaves free.
 - **The logo and the background stay exactly as they are. No burned-in captions** (the scenes carry the words).
 - Nothing is clipped by a mask, and every scene sits in a `FitBox` that shrinks it to the safe area.
 
@@ -86,7 +86,7 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 | `SalaryRange` | SalaryRange.tsx | Salary drawn as a measuring scale: ink axis with ticks and step labels, a flat blue block growing from low to high, both values counting up side by side above it, optional marker planted on the axis with its label (red = threshold, ink = median) | `min`, `max`, `marker`, `markerColor`, `labels`, `unit`, `axisMin`, `axisMax`, `width` |
 | `MythFact` | MythFact.tsx | MYTH panel: every line of the myth is struck through in red; then the FACT panel flips up under it with a green shadow and a tick that draws itself | `myth`, `fact`, `start`, `flipAt` |
 | `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed. **OFF by default** (owner, 2026-12-06): shown only when `config/channel.json` → `video.burned_captions` is true. Don't rely on subtitles: the on-screen graphics must carry the story | `pages`, `bottom`, `size` |
-| `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow`, plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key` (ObjectsWork.tsx) and moving objects `suitcase train rocket` (ObjectsLife.tsx; `rocket` = a generic small launcher that assembles on its pad, ignites and lifts a little). The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
+| `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow`, plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key tools medical coffee` (ObjectsWork.tsx; `tools` = Ausbildung and trades, `medical` = nursing and sick leave, `coffee` = breaks and office habits) and living objects `suitcase train flat bike umbrella university books flag rocket` (ObjectsLife.tsx; `flat` = renting, `umbrella` = insurance, `books` = learning German; `rocket` = a generic small launcher that assembles on its pad, ignites and lifts a little). The six most used ones tell a full story (ObjectsCore.tsx): `check` = a hand stamp approves a form, `euro` = notes, coin stacks and a spinning coin, `shield` = assembles, then blocks attacks, `chat` = a question gets its answer, `cross` = stop sign struck with ✕ while a barrier closes, `briefcase` = the bag opens and a CV and contract rise out. **Jobs, told by their tools, no people** (ObjectsJobs.tsx, for role, salary and jobs videos): `developer` (code on screen) `nurse` (heart, stethoscope, drip) `chef` (range, tossing pan) `electrician` (fuse box) `engineer` (blueprint, gears) `builder` (crane, brick wall) `driver` (truck) `scientist` (flask, microscope) `teacher` (board writes der/die/das) `warehouse` (conveyor, scanner gate) `waiter` (laid table) `interview` (two chairs, CV, tick) `users` (three staff cards = team, colleagues). **Town and home** (ObjectsTown.tsx): `tram` `atm` (cash) `postbox` `doner` `anmeldung` (address registration, gets stamped) `fridge` `heating` (energy bill, winter). **Everyday Germany** (ObjectsDaily.tsx): `calculator` (tax, net pay) `healthcard` `pfand` (bottle deposit) `bakery` `cart` (supermarket) `washer` `car` (Autobahn, driving licence) `christmas` `wifi` (internet contract) `recycling` (the four bins). **Cities** (ObjectsCities.tsx, one per landmark): `berlin munich hamburg cologne frankfurt`. The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
 | `Globe3D` | Globe3D.tsx | Real 3-D dotted globe (land dots projected every frame) with routes from India, Turkey, Nigeria, the Philippines and Brazil arcing to a pin on Germany. It is the `globe` object | `t`, `radius` |
 | `FitBox` | FitBox.tsx | Safe-area guard: scales a scene's column down until it fits its box | `maxWidth`, `maxHeight`, `gap` |
 | `Ruler` | FX.tsx | Ink baseline with rising tick marks, under a hero number | `start`, `width`, `color` |
@@ -103,11 +103,11 @@ licence, and an illustrated object). In `list` items only `check` / `cross` chan
 | `push` | vertical push: the old scene is pushed up and back, the new one arrives from below | list, steps |
 | `slide` | sideways parallax slide ("the other side") | compare |
 | `zoom` | dolly through the old scene into the new one | stat, cta (big reveals) |
-| `wipe` | an ink sign with a yellow leading edge sweeps across and uncovers the next scene | bars, salary (data) |
+| `wipe` | a yellow sign with an ink leading edge sweeps across and uncovers the next scene | bars, salary (data) |
 | `flap` | departure-board slats turn shut and open again | jobs |
 
-Each transition is one camera move: both halves use `EASE.cine`, opacity ramps overlap only in the fast middle
-(never an empty frame, never a double exposure), and a short blur peaks mid-move and is exactly zero at rest.
+Each transition is one camera move: both halves use `EASE.cine`, the old scene stays solid until the new
+one's own content starts to appear (never an empty frame), and a short blur peaks mid-move and is exactly zero at rest.
 `Video.tsx` never uses the same transition twice in a row.
 
 Every transition is 14 frames, centred on the scene's spoken word. CSS only (no WebGL), so renders stay fast.
@@ -187,7 +187,7 @@ Scripts will need new elements over time — that's expected. A script chat may 
 
 ### Adding an object to the library
 
-Objects live in `src/kit/Objects.tsx`, `ObjectsWork.tsx` and `ObjectsLife.tsx`; the shared drawing style (palette,
+Objects live in `src/kit/Objects.tsx`, `ObjectsCore.tsx`, `ObjectsWork.tsx`, `ObjectsLife.tsx`, `ObjectsJobs.tsx`, `ObjectsDaily.tsx`, `ObjectsTown.tsx` and `ObjectsCities.tsx`; the shared drawing style (palette,
 outline presets, `ease` / `back`, isometric helpers) is `src/kit/objectStyle.tsx`. An object is a `Draw` component:
 an SVG fragment on a 200×200 artboard that takes `t` (frames since it appeared) and nothing else.
 
@@ -195,6 +195,13 @@ an SVG fragment on a 200×200 artboard that takes `t` (frames since it appeared)
    palette colours only, no gradients or blur, plenty of small true-to-life detail, no invented numbers or names.
 2. Make it animate its meaning: parts assemble in the first second, one clear action follows (a stamp presses,
    coins stack), then a small idle motion. It must read as finished by frame 60 and never leave the artboard.
-3. Register it under its icon name in that file's map (`OBJECTS`, `WORK_OBJECTS` or `LIFE_OBJECTS`) and add the
+3. Register it under its icon name in that file's map (`OBJECTS`, `CORE_OBJECTS`, `WORK_OBJECTS`, `LIFE_OBJECTS`, `JOB_OBJECTS`, `DAILY_OBJECTS`, `TOWN_OBJECTS` or `CITY_OBJECTS`) and add the
    name to the `SceneObject` row above. Scripts then use it through the ordinary `icon` field.
+   **Never draw people** (owner's decision, 23 Dec 2026): no figures, faces or hands. A job is shown by its workplace
+   and tools that work by themselves. Tools that travel use `reach` (soft start and stop); other timing helpers are in
+   `objectStyle.tsx`.
+   **Never guess how a thing looks or moves.** Look at real photos and documents first (REA, web search), copy how it is
+   really built and the order in which it really works, then simulate what has weight: `physics.ts` gives `simulate`,
+   `spring` and a perspective `camera`. Models to follow: `ObjectFridge`, `ObjectAnmeldung`, `ObjectAtm`, `ObjectPostbox`
+   with their `…Motion.ts`. No company logos or state emblems: draw a neutral one.
 4. Render it at three moments and look at it before using it in a video.

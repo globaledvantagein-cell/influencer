@@ -32,7 +32,7 @@ export const Bars: React.FC<{ bars: Bar[]; width: number; unit?: string; size?: 
               <Counter value={`${b.display ?? b.value}${unit}`} start={b.at} duration={22} size={size * 1.7} color={color} />
             </div>
             <div style={{ position: "relative", height: barH + 16, marginTop: size * 0.18 }}>
-              <div style={{ position: "absolute", left: 0, top: 0, height: barH, width: Math.max(barH * 0.3, trackW * full * g + valueW * full * g), background: color }} />
+              <div style={{ position: "absolute", left: 0, top: 0, height: barH, width: (trackW + valueW) * full * g, background: color }} />
               {b.highlight && <div style={{ position: "absolute", left: Math.max(0, (trackW + valueW) * full * g - barH * 0.35), top: 0, height: barH, width: barH * 0.35, background: COLORS.yellow, opacity: g > 0.05 ? 1 : 0 }} />}
               {/* baseline with a tick every 10 % */}
               <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, height: 4, background: COLORS.ink }} />

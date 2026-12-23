@@ -2,7 +2,12 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { EASE, SPRING, clamp } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, Block, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, iso, none, o } from "./objectStyle";
+import { CITY_OBJECTS } from "./ObjectsCities";
+import { CORE_OBJECTS } from "./ObjectsCore";
+import { DAILY_OBJECTS } from "./ObjectsDaily";
 import { LIFE_OBJECTS } from "./ObjectsLife";
+import { JOB_OBJECTS } from "./ObjectsJobs";
+import { TOWN_OBJECTS } from "./ObjectsTown";
 import { WORK_OBJECTS } from "./ObjectsWork";
 import { Globe3D } from "./Globe3D";
 import { COLORS } from "./theme";
@@ -88,47 +93,6 @@ const HouseObject: Draw = ({ t }) => {
         <path d="M170 182 Q174 168 184 170 Q190 174 188 182 Z" fill={GREEN_D} {...none} />
       </g>
       <path d="M6 182 H194" {...o} />
-    </>
-  );
-};
-
-/** Briefcase: lands with its handle swinging, the latches snap open and the luggage tag keeps swaying. */
-const BriefcaseObject: Draw = ({ t }) => {
-  const swing = Math.sin(t / 5) * 8 * Math.max(0, 1 - t / 40);
-  const click = back(t, 16, 24);
-  const tag = Math.sin(t / 8) * 10;
-  return (
-    <>
-      <path d="M72 64 V46 Q72 32 86 32 H114 Q128 32 128 46 V64" fill="none" {...o} strokeWidth={9} transform={`rotate(${swing} 100 64)`} />
-      <path d="M72 64 V46 Q72 32 86 32 H114 Q128 32 128 46 V64" fill="none" stroke={GREY} strokeWidth="3" transform={`rotate(${swing} 100 64)`} />
-      <rect x="20" y="62" width="160" height="108" rx="14" fill={BLUE} {...o} />
-      <path d="M150 64 H166 Q178 64 178 76 V156 Q178 168 166 168 H150 Z" fill={BLUE_D} {...none} />
-      <path d="M34 72 H120" stroke={BLUE_L} strokeWidth="5" strokeLinecap="round" />
-      <path d="M20 108 H180" {...o} />
-      <path d="M26 114 H174" stroke={BLUE_D} strokeWidth="4" strokeDasharray="2 8" strokeLinecap="round" />
-      {/* corner caps */}
-      {[
-        [22, 152, 0],
-        [178, 152, 90],
-      ].map(([x, y, r]) => (
-        <path key={x} d="M0 0 V16 H16" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" transform={`translate(${x === 22 ? 30 : 154} ${y}) rotate(${r === 0 ? 0 : -90} 8 8)`} />
-      ))}
-      {[58, 142].map((x) => (
-        <g key={x}>
-          <rect x={x - 14} y="98" width="28" height="22" rx="4" fill={INK} {...none} />
-          <rect x={x - 11} y={92 - click * 9} width="22" height="24" rx="4" fill={YELLOW} {...d} />
-          <rect x={x - 5} y={100 - click * 9} width="10" height="6" rx="2" fill={YELLOW_D} {...none} />
-        </g>
-      ))}
-      <rect x="84" y="98" width="32" height="20" rx="5" fill={PAPER} {...o} strokeWidth={4} />
-      <circle cx="100" cy="108" r="4" fill={INK} />
-      {/* luggage tag on a string */}
-      <g transform={`rotate(${tag} 128 50)`}>
-        <path d="M128 50 Q140 70 146 84" fill="none" {...d} />
-        <path d="M136 84 H158 L164 96 V118 H130 V96 Z" fill={PAPER} {...o} strokeWidth={4} />
-        <circle cx="147" cy="93" r="3" fill={INK} />
-        <path d="M137 104 H157 M137 111 H151" stroke={RED} strokeWidth="3" strokeLinecap="round" />
-      </g>
     </>
   );
 };
@@ -285,44 +249,6 @@ const PlaneObject: Draw = ({ t }) => {
   );
 };
 
-/** Euro coins: coins drop onto the stack one by one, the top one spins flat to show the € and a glint crosses it. */
-const EuroObject: Draw = ({ t }) => {
-  const coin = (i: number, y: number) => {
-    const p = back(t, 4 + i * 7, 15 + i * 7);
-    return (
-      <g key={i} transform={`translate(${i % 2 ? 4 : -4} ${(1 - p) * -130})`} opacity={Math.min(1, p * 3)}>
-        <path d={`M40 ${y} V${y + 16} A60 21 0 0 0 160 ${y + 16} V${y} Z`} fill={YELLOW_D} {...o} />
-        {[56, 72, 88, 104, 120, 136, 150].map((x) => (
-          <path key={x} d={`M${x} ${y + 17 + Math.sin(((x - 40) / 120) * Math.PI) * 3} v12`} stroke={INK} strokeWidth="2.5" strokeLinecap="round" opacity="0.55" />
-        ))}
-        <ellipse cx="100" cy={y} rx="60" ry="21" fill={YELLOW} {...o} />
-        <ellipse cx="100" cy={y} rx="44" ry="14" fill="none" stroke={YELLOW_D} strokeWidth="3" />
-        <path d={`M62 ${y - 6} Q80 ${y - 15} 104 ${y - 15}`} fill="none" stroke={YELLOW_L} strokeWidth="5" strokeLinecap="round" />
-      </g>
-    );
-  };
-  const top = back(t, 26, 40);
-  const glint = interpolate(t, [42, 58], [-60, 60], clamp);
-  return (
-    <>
-      {coin(0, 154)}
-      {coin(1, 132)}
-      {coin(2, 110)}
-      <g transform={`translate(0 ${(1 - top) * -140}) rotate(${(1 - top) * 40} 100 62)`} opacity={Math.min(1, top * 3)}>
-        <circle cx="103" cy="66" r="48" fill={YELLOW_D} {...o} />
-        <circle cx="100" cy="62" r="48" fill={YELLOW} {...o} />
-        <circle cx="100" cy="62" r="37" fill="none" stroke={YELLOW_D} strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" />
-        <path d="M68 40 Q80 24 100 22" fill="none" stroke={YELLOW_L} strokeWidth="6" strokeLinecap="round" />
-        <path d="M120 44 Q104 32 90 44 Q80 54 82 68 Q86 86 102 84 Q112 84 120 76 M72 56 H104 M72 70 H102" fill="none" {...o} strokeWidth={7} />
-        <clipPath id="coin-clip">
-          <circle cx="100" cy="62" r="46" />
-        </clipPath>
-        <path d={`M${96 + glint} 10 l14 0 l-26 104 l-14 0 Z`} fill={PAPER} opacity="0.55" clipPath="url(#coin-clip)" />
-      </g>
-    </>
-  );
-};
-
 /** Graduation cap on its diploma: drops on with a tilt, the tassel keeps swinging, the ribbon flutters. */
 const CapObject: Draw = ({ t }) => {
   const sway = Math.sin(t / 7) * 14 * (0.4 + 0.6 * Math.max(0, 1 - t / 60));
@@ -448,48 +374,6 @@ const ClockObject: Draw = ({ t }) => {
   );
 };
 
-/** Chat: a question bubble arrives, then the answer bubble pops in front with its dots typing. */
-const ChatObject: Draw = ({ t }) => {
-  const second = back(t, 12, 22);
-  return (
-    <>
-      <g transform={`translate(${(1 - second) * 30} 0)`} opacity={Math.min(1, second * 2)}>
-        <path d="M88 28 H174 Q190 28 190 44 V88 Q190 104 174 104 H164 L168 126 L140 104 H88 Q72 104 72 88 V44 Q72 28 88 28 Z" fill={YELLOW_D} {...none} transform="translate(4 5)" />
-        <path d="M84 22 H170 Q186 22 186 38 V82 Q186 98 170 98 H160 L164 120 L136 98 H84 Q68 98 68 82 V38 Q68 22 84 22 Z" fill={YELLOW} {...o} />
-        <path d="M82 34 H140" stroke={YELLOW_L} strokeWidth="5" strokeLinecap="round" />
-        <path d="M90 52 H164 M90 70 H142" {...o} strokeWidth={4} />
-      </g>
-      <path d="M32 84 H132 Q148 84 148 100 V148 Q148 164 132 164 H76 L42 190 L48 164 H32 Q16 164 16 148 V100 Q16 84 32 84 Z" fill={BLUE_D} {...none} transform="translate(4 5)" />
-      <path d="M28 78 H128 Q144 78 144 94 V142 Q144 158 128 158 H72 L38 184 L44 158 H28 Q12 158 12 142 V94 Q12 78 28 78 Z" fill={BLUE} {...o} />
-      <path d="M28 90 H90" stroke={BLUE_L} strokeWidth="5" strokeLinecap="round" />
-      {[0, 1, 2].map((i) => (
-        <circle key={i} cx={50 + i * 28} cy={122 - Math.max(0, Math.sin(t / 3.2 - i * 1.1)) * 10} r="9" fill={PAPER} {...d} strokeWidth={2.5} />
-      ))}
-    </>
-  );
-};
-
-/** Shield: a two-tone crest; the tick draws itself, the shield gives one firm pulse and a shine crosses it. */
-const ShieldObject: Draw = ({ t }) => {
-  const p = ease(t, 12, 26);
-  const pulse = 1 + Math.sin(Math.min(1, Math.max(0, (t - 24) / 10)) * Math.PI) * 0.06;
-  const shine = interpolate(t, [30, 46], [-90, 90], clamp);
-  return (
-    <g transform={`translate(100 104) scale(${pulse}) translate(-100 -104)`}>
-      <path d="M100 18 L172 42 V98 Q172 154 100 188 Q28 154 28 98 V42 Z" fill={BLUE_D} {...o} />
-      <path d="M100 34 L156 54 V98 Q156 142 100 170 Q44 142 44 98 V54 Z" fill={BLUE} {...o} strokeWidth={4} />
-      <path d="M100 34 L156 54 V98 Q156 142 100 170 Z" fill={BLUE_D} {...none} opacity="0.7" />
-      <path d="M56 62 L84 52" stroke={BLUE_L} strokeWidth="5" strokeLinecap="round" />
-      <clipPath id="shield-clip">
-        <path d="M100 34 L156 54 V98 Q156 142 100 170 Q44 142 44 98 V54 Z" />
-      </clipPath>
-      <path d={`M${92 + shine} 20 l16 0 l-40 160 l-16 0 Z`} fill={PAPER} opacity="0.35" clipPath="url(#shield-clip)" />
-      <path d="M68 100 L92 126 L136 76" fill="none" stroke={INK} strokeWidth="20" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
-      <path d="M68 100 L92 126 L136 76" fill="none" stroke={PAPER} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - p} />
-    </g>
-  );
-};
-
 /** Search: a magnifier sweeps down a list of listings and stops on the one it found, which lights up yellow. */
 const SearchObject: Draw = ({ t }) => {
   const p = ease(t, 6, 32);
@@ -551,29 +435,6 @@ const BuildingObject: Draw = ({ t }) => {
       <path d="M80 154 V182" {...d} />
       <path d="M56 154 H104 L98 142 H62 Z" fill={YELLOW} {...o} strokeWidth={4} />
       <path d="M10 182 H192" {...o} />
-    </>
-  );
-};
-
-/** People: three figures step in one after another, the front one in brand blue with a collar and a raised hand. */
-const UsersObject: Draw = ({ t }) => {
-  const person = (x: number, y: number, s: number, fill: string, shade: string, at: number) => {
-    const p = back(t, at, at + 12);
-    return (
-      <g transform={`translate(${x} ${y + (1 - p) * 30}) scale(${s})`} opacity={Math.min(1, p * 2)}>
-        <path d="M-42 74 Q-42 20 0 20 Q42 20 42 74 Z" fill={fill} {...o} strokeWidth={5 / s} />
-        <path d="M8 21 Q42 26 42 74 H22 Q26 40 8 21 Z" fill={shade} {...none} />
-        <path d="M-12 22 L0 40 L12 22" fill="none" stroke={PAPER} strokeWidth={5 / s} strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="0" cy="-10" r="25" fill="#F4C9A0" {...o} strokeWidth={5 / s} />
-        <path d="M-25 -12 Q-24 -38 0 -36 Q24 -38 25 -12 Q10 -24 -8 -22 Q-18 -22 -25 -12 Z" fill={INK} {...none} />
-      </g>
-    );
-  };
-  return (
-    <>
-      {person(48, 92, 0.78, YELLOW, YELLOW_D, 4)}
-      {person(152, 92, 0.78, RED, RED_D, 10)}
-      {person(100, 110, 1.05, BLUE, BLUE_D, 16)}
     </>
   );
 };
@@ -736,62 +597,6 @@ const LanguageObject: Draw = ({ t }) => {
         <circle cx="164" cy="168" r="17" fill={PAPER} {...o} strokeWidth={4} />
         <path d="M155 164 A10 10 0 0 1 173 164 M173 172 A10 10 0 0 1 155 172" fill="none" stroke={INK} strokeWidth="3" strokeLinecap="round" />
         <path d="M173 164 l1 -6 l-6 2 Z M155 172 l-1 6 l6 -2 Z" fill={INK} />
-      </g>
-    </>
-  );
-};
-
-/** Check: an approval seal with a scalloped edge and two ribbons; it is stamped down and its tick draws itself. */
-const CheckObject: Draw = ({ t }) => {
-  const stamp = back(t, 4, 16);
-  const tick = ease(t, 16, 28);
-  const scallop = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2;
-    const a2 = ((i + 0.5) / 16) * Math.PI * 2;
-    return `${i === 0 ? "M" : "L"}${100 + Math.cos(a) * 66} ${88 + Math.sin(a) * 66} Q${100 + Math.cos(a2) * 78} ${88 + Math.sin(a2) * 78}`;
-  });
-  const path = `${scallop.join(" ")} ${100 + 66} 88 Z`;
-  return (
-    <>
-      <path d={`M72 134 L58 ${190 + Math.sin(t / 6) * 3} L80 178 L92 194 L98 140 Z`} fill={BLUE} {...o} />
-      <path d={`M128 134 L142 ${190 - Math.sin(t / 6) * 3} L120 178 L108 194 L102 140 Z`} fill={BLUE_D} {...o} />
-      <g transform={`translate(100 88) scale(${stamp === 0 ? 0 : 1.6 - 0.6 * stamp}) rotate(${(1 - stamp) * -30}) translate(-100 -88)`} opacity={Math.min(1, stamp * 2)}>
-        <path d={path} fill={GREEN} {...o} />
-        <circle cx="100" cy="88" r="52" fill={GREEN_D} {...none} />
-        <circle cx="100" cy="88" r="52" fill="none" stroke={PAPER} strokeWidth="2.5" strokeDasharray="2 6" strokeLinecap="round" />
-        <circle cx="100" cy="88" r="42" fill={GREEN} {...d} />
-        <path d="M76 88 L94 106 L126 68" fill="none" stroke={INK} strokeWidth="19" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tick} />
-        <path d="M76 88 L94 106 L126 68" fill="none" stroke={PAPER} strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tick} />
-      </g>
-    </>
-  );
-};
-
-/** Cross: a red octagonal stop sign on a striped pole; it drops in, wobbles to a stop and its ✕ is struck on. */
-const CrossObject: Draw = ({ t }) => {
-  const p = back(t, 4, 18);
-  const wobble = Math.sin(t / 3) * 6 * Math.max(0, 1 - t / 34);
-  const x = ease(t, 16, 26);
-  const oct = Array.from({ length: 8 }, (_, i) => {
-    const a = ((i + 0.5) / 8) * Math.PI * 2;
-    return `${100 + Math.cos(a) * 68},${82 + Math.sin(a) * 68}`;
-  }).join(" ");
-  const oct2 = Array.from({ length: 8 }, (_, i) => {
-    const a = ((i + 0.5) / 8) * Math.PI * 2;
-    return `${100 + Math.cos(a) * 56},${82 + Math.sin(a) * 56}`;
-  }).join(" ");
-  return (
-    <>
-      <rect x="93" y="120" width="14" height="70" fill={PAPER} {...o} />
-      {[130, 152, 174].map((y) => (
-        <path key={y} d={`M94 ${y + 8} L106 ${y}`} stroke={RED} strokeWidth="6" />
-      ))}
-      <g transform={`translate(0 ${(1 - p) * -90}) rotate(${wobble} 100 150)`} opacity={Math.min(1, p * 2)}>
-        <polygon points={oct} fill={RED} {...o} />
-        <polygon points={oct2} fill="none" stroke={PAPER} strokeWidth="4" />
-        <path d="M100 14 L148 34 L168 82 L148 130 L100 150 Z" fill={RED_D} opacity="0.5" />
-        <path d="M76 58 L124 106" stroke={PAPER} strokeWidth="15" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - x} />
-        <path d="M124 58 L76 106" stroke={PAPER} strokeWidth="15" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ease(t, 22, 32)} />
       </g>
     </>
   );
@@ -1110,9 +915,7 @@ const ArrowObject: Draw = ({ t }) => {
 };
 
 export const OBJECTS: Record<string, Draw> = {
-  briefcase: BriefcaseObject,
   plane: PlaneObject,
-  euro: EuroObject,
   calendar: CalendarObject,
   cap: CapObject,
   house: HouseObject,
@@ -1120,16 +923,11 @@ export const OBJECTS: Record<string, Draw> = {
   globe: GlobeObject,
   pin: PinObject,
   clock: ClockObject,
-  chat: ChatObject,
-  shield: ShieldObject,
   search: SearchObject,
   trend: TrendObject,
   building: BuildingObject,
-  users: UsersObject,
   question: QuestionObject,
   language: LanguageObject,
-  check: CheckObject,
-  cross: CrossObject,
   star: StarObject,
   sparkles: SparklesObject,
   arrow: ArrowObject,
@@ -1137,6 +935,11 @@ export const OBJECTS: Record<string, Draw> = {
   card: CardObject,
   laptop: LaptopObject,
   ticket: TicketObject,
+  ...CITY_OBJECTS,
+  ...CORE_OBJECTS,
+  ...DAILY_OBJECTS,
+  ...JOB_OBJECTS,
+  ...TOWN_OBJECTS,
   ...WORK_OBJECTS,
   ...LIFE_OBJECTS,
 };

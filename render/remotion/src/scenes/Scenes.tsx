@@ -68,6 +68,18 @@ const LONG_SCALE = 0.82;
 const LONG_GROW = 1.5;
 const kOf = (format: "short" | "long") => (format === "short" ? 1 : LONG_SCALE);
 
+/**
+ * Size of a scene's hero object. On a Short it takes the height its text leaves free (short text = `max`, down to
+ * `min` once the text reaches `longText` characters), so its detail reads on a phone while the headline keeps
+ * its size. A hook with a flap board is already full, so its object stays at `min`. 16:9 frames have no spare height: they keep `min`.
+ */
+const heroSize = (format: "short" | "long", textLength: number, { min, max, longText }: { min: number; max: number; longText: number }) =>
+  format === "long" ? min * LONG_SCALE : Math.round(interpolate(textLength, [longText * 0.4, longText], [max, min], clamp));
+
+// In the opening scene the object is already this far into its story at frame 0: the picture is complete for the
+// thumbnail, and its main action (the coin spins, the stamp lands) plays in the first second.
+const OBJECT_HEAD_START = -26;
+
 /* ---------------------------------------------------------------- hook */
 export const Hook: React.FC<Props> = ({ s, format }) => {
   const k = kOf(format);
@@ -82,7 +94,7 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
   const W = isShort ? 920 : 1500;
   return (
     <Stage format={format} gap={36}>
-      {str(s.icon) && <SceneObject name={str(s.icon)} start={isOpening ? -8 : e} size={300 * k} />}
+      {str(s.icon) && <SceneObject name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
       <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 126 : 150) * k} maxWidth={W} />
       <FlagStripe start={e + 18} width={200 * k} height={14 * k} isSettled={isOpening} />
@@ -116,7 +128,7 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
   const numSize = Math.min(400, Math.floor((format === "short" ? 1900 : 2800) / Math.max(3, value.length))) * k;
   return (
     <Stage format={format} gap={26}>
-      {str(s.icon) && <SceneObject name={str(s.icon)} start={e} size={340 * k} />}
+      {str(s.icon) && <SceneObject name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
         <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={7} cycle={2} stagger={3} />
@@ -411,7 +423,7 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const dots = Math.floor((frame - e) / 6) % 4;
   return (
     <Stage format={format} gap={36}>
-      <SceneObject name={str(s.icon, "chat")} start={e} size={360 * k} />
+      <SceneObject name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
       {str(s.by) && <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 22} size={40 * k} variant="yellow" icon="chat" />}
     </Stage>

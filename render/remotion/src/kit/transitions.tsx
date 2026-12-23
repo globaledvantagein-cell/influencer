@@ -2,6 +2,7 @@ import type { TransitionPresentation, TransitionPresentationComponentProps } fro
 import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
 import { clamp, EASE } from "./motion";
+import { COLORS } from "./theme";
 
 /**
  * Scene transitions. All are CSS-only (transform / opacity / filter / clip-path: fast to render).
@@ -10,7 +11,7 @@ import { clamp, EASE } from "./motion";
  *  push  — vertical push: old scene is pushed up and back, new one arrives from below (lists, steps)
  *  slide — sideways parallax slide (compare: "the other side")
  *  zoom  — dolly through the old scene into the new one (big reveals)
- *  wipe  — an ink sign with a yellow leading edge sweeps across and uncovers the next scene (data)
+ *  wipe  — a yellow sign with an ink leading edge sweeps across and uncovers the next scene (data)
  *  flap  — departure-board slats turn shut and open again (job lists)
  */
 type P = Record<string, never>;
@@ -18,7 +19,7 @@ type Props = TransitionPresentationComponentProps<P>;
 
 const BLUR_OFF_PX = 0.3; // below this the filter is dropped, so nothing is ever blurred at rest
 const INK = "#0C1628";
-const SIGN_YELLOW = "#FFCC00";
+const SIGN_YELLOW = COLORS.yellow;
 
 /** Fake motion blur: peaks in the fast middle of the move, exactly zero at both ends. */
 const getMotionBlur = (p: number, peakPx: number): string | undefined => {
@@ -26,9 +27,9 @@ const getMotionBlur = (p: number, peakPx: number): string | undefined => {
   return px > BLUR_OFF_PX ? `blur(${px.toFixed(2)}px)` : undefined;
 };
 
-// The two opacity ramps overlap in the fast middle only (about 0.3 + 0.4 at half-way):
-// never an empty frame, never two fully opaque scenes on top of each other.
-const getExitOpacity = (p: number) => interpolate(p, [0.05, 0.7], [1, 0], clamp);
+// The new scene's own content only starts to appear half-way through, so the old scene has to carry the frame
+// until then: it stays solid for the first third and is gone just before the end.
+const getExitOpacity = (p: number) => interpolate(p, [0.3, 0.85], [1, 0], clamp);
 const getEnterOpacity = (p: number) => interpolate(p, [0.3, 0.8], [0, 1], clamp);
 
 const Lift: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
@@ -126,9 +127,11 @@ const Wipe: React.FC<Props> = ({ children, presentationDirection, presentationPr
             bottom: 0,
             left: `${trail}%`,
             width: `${WIPE_PANEL_PCT}%`,
-            background: `linear-gradient(90deg, #16233F 0%, ${INK} 55%, ${INK} 100%)`,
-            borderRight: `18px solid ${SIGN_YELLOW}`,
-            boxShadow: "0 0 60px rgba(8,14,28,0.35)",
+            // yellow, not navy: the logo and site name stay readable while the sign passes behind them
+            background: SIGN_YELLOW,
+            borderLeft: `6px solid ${INK}`,
+            borderRight: `18px solid ${INK}`,
+            boxSizing: "border-box",
             filter: getMotionBlur(p, 3),
           }}
         />

@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { continueRender, delayRender } from "remotion";
+import { fontsReady } from "./fonts";
 
 /**
  * Safe-area guard: lays its children out in a centred column and, if they come out wider or taller than the
@@ -30,8 +32,11 @@ export const FitBox: React.FC<{ maxWidth: number; maxHeight: number; gap?: numbe
 
   useEffect(() => {
     let isLive = true;
-    document.fonts.ready.then(() => {
-      if (isLive) measure();
+    // our own promise, not document.fonts.ready: that one can resolve before the kit's fonts are registered, and
+    // the box would keep a size measured with a fallback font. flushSync: the new scale is in the page before the
+    // frame is released.
+    fontsReady.then(() => {
+      if (isLive) flushSync(measure);
       continueRender(handle);
     });
     return () => {
