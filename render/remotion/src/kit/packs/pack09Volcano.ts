@@ -117,7 +117,7 @@ export const puffsAt = (t: number, top: number, half: number): Puff[] => {
 
 /* ---------------------------------------------------------------- below the ground */
 export type Under = { x: number; y: number; wide: number; deep: number; lane: number; top: number };
-export const underOf = (isShort: boolean, half: number, foot: number): Under => isShort ? { x: 100, y: foot - 72, wide: 138, deep: 47, lane: half - 14, top: 316 } : { x: 100, y: foot - 31, wide: 330, deep: 19, lane: 394, top: 333 };
+export const underOf = (isShort: boolean, half: number, foot: number): Under => isShort ? { x: 100, y: foot - 72, wide: 138, deep: 47, lane: half - 14, top: 316 } : { x: 100, y: foot - 33, wide: 250, deep: 24, lane: 396, top: 333 };
 /** The wall of the chamber: rough rock, slowly breathing with the pressure. */
 export const chamberOf = ({ x, y, wide, deep }: Under, t: number, grow: number): Spot[] => {
   const press = 1 + 0.018 * Math.sin((t - FIRST) / BEAT * Math.PI * 2);
@@ -130,9 +130,9 @@ export const chamberOf = ({ x, y, wide, deep }: Under, t: number, grow: number):
 /** Middle line of a crack from the chamber to the foot of the cone (side -1 or 1), 0 = below, 1 = above. */
 export const crackOf = ({ x, y, wide, deep, lane }: Under, side: number): Spot[] => {
   const [fromX, fromY] = [x + side * wide * 0.79, y - deep * 0.56];
-  const stops: Spot[] = [[fromX, fromY], [100 + side * lane * 0.97, fromY - deep * 0.75], [100 + side * lane, 300], [100 + side * lane, lane > 200 ? 203 : 226], [100 + side * Math.min(lane, 150), GROUND + 3]];
+  const stops: Spot[] = [[fromX, fromY], [100 + side * lane * 0.97, fromY - deep * 0.75], [100 + side * lane, 300], [100 + side * lane, lane > 200 ? 199 : 226], [100 + side * Math.min(lane, 150), GROUND + 3]];
   // rock breaks in straight pieces of uneven length, so the crack has corners and no waves
-  return stops.slice(1).flatMap((b, i) => range(6).map((n): Spot => { const [a, k, seed] = [stops[i], n / 6, i * 6 + n + (side > 0 ? 40 : 0)]; const off = n === 0 && i !== 2 ? 0 : 6.4 * (pick(seed, "crack") - 0.5); const isFlat = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]); return [mix(a[0], b[0], k) + (isFlat ? 0 : off), mix(a[1], b[1], k) + (isFlat ? off : 0)]; })).concat([stops[4]]);
+  return stops.slice(1).flatMap((b, i) => range(6).map((n): Spot => { const [a, k, seed] = [stops[i], n / 6, i * 6 + n + (side > 0 ? 40 : 0)]; const off = n === 0 && i !== 2 ? 0 : 6.4 * (pick(seed, "crack") - 0.5); const isFlat = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]); return [mix(a[0], b[0], k) + (isFlat ? 0 : off), mix(a[1], b[1], k) + (isFlat ? off * (i === 3 ? 0.45 : 1) : 0)]; })).concat([stops[4]]);
 };
 /** Short side cracks that lead nowhere, at some corners of the main one. */
 export const branchesOf = (crack: Spot[], side: number) => range(6).map((i) => {
@@ -142,6 +142,8 @@ export const branchesOf = (crack: Spot[], side: number) => range(6).map((i) => {
   const long = mix(6, 12, pick(i + side, "branch")) * (way === side ? 0.8 : 1);
   return { at, spots: [[x, y, 1.9], [x + way * long * 0.45, y - long * 0.7, 1.2], [x + way * long * 0.6, y - long * 1.15, 0.8], [x + way * long, y - long * 1.7, 0.1]] as [number, number, number][] };
 });
+/** On a wide picture the crack is long and flat under the turf: there it is only a thin sheet between two layers. */
+export const thinAt = ({ lane }: Under, i: number) => (lane > 200 && i > 18 ? 0.5 : 1);
 export const CRACKS_AT = 14;
 export const CLIMB = 24; // frames from the chamber to the ground
 /** The long gas bubbles on their way: they start 40 frames before the burst and take turns in the two cracks. */

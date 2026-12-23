@@ -125,8 +125,8 @@ export const cloudAt = (t: number, base: number, high: number, wide: number): Pu
     // towers next to low parts; every bubble boils up a little and sinks back
     const tall = (1 - 0.66 * across * across) * mix(0.62, 1, pick(i * 7, "cloud-r"));
     const r = high * 0.36 * tall * smooth(grown * 1.6 - Math.abs(across) * 0.6) * (1 + 0.07 * Math.sin(Math.PI * 2 * k + n));
-    return { x: 100 + across * wide * (0.35 + 0.65 * grown) + 1.5 * Math.sin(t / 40 + i), y: base - high * tall * grown + r, r };
-  }).concat(range(13).map((i) => { const across = ((i + 0.5) / 13) * 2 - 1; const r = Math.min(high * 0.36, wide * 0.15) * (1 - 0.4 * across * across) * grown; return { x: 100 + across * wide * 0.92 * (0.35 + 0.65 * grown), y: base - r * 0.5, r }; })).filter(({ r }) => r > 1);
+    return { x: 100 + across * wide * (0.1 + 0.9 * grown) + 1.5 * Math.sin(t / 40 + i), y: base - high * tall * grown + r, r };
+  }).concat(range(13).map((i) => { const across = ((i + 0.5) / 13) * 2 - 1; const r = Math.min(high * 0.36, wide * 0.15) * (1 - 0.4 * across * across) * grown; return { x: 100 + across * wide * 0.92 * (0.1 + 0.9 * grown), y: base - r * 0.5, r }; })).filter(({ r }) => r > 1);
 };
 /** The windsock turns to the field and fills with every gust that streams in. */
 export const windAt = (t: number) => smooth((t - RISES) / 40) * (0.72 + 0.16 * Math.sin(t / 17) + 0.1 * Math.sin(t / 7.3));

@@ -8,7 +8,7 @@ import { bakedAt, type Ember, embersAt, type Fire, firesOf, heatAt, jumpersAt, L
 import { beadsAt, COAT, DIPS, drawnAt, ENDS, GRIP, LIGHTS, type Ray, raysAt, stageOf, trailOf, type Wire, wireAt } from "./pack09Sparkler";
 import { airWaysOf, CLOUD, cloudAt, coilsAt, type Flyer, flyersAt, isTopSeen, seen as seenFrom, shimmerAt, sinkingAt, strandsAt, strawAt, SUN, type Vector, windAt } from "./pack09Thermal";
 import type { Spot } from "./pack09Ways";
-import { bedAt, type Bomb, bombsAt, branchesOf, burstsAt, chamberOf, CLIMB, CRACKS_AT, crackOf, frontAt, gasAt, GROUND, grownAt, HIGH, platesAt, puffsAt, quakeAt, RIM, slugsAt, spatterAt, STREAMS, underOf, wideAt } from "./pack09Volcano";
+import { bedAt, type Bomb, bombsAt, branchesOf, burstsAt, chamberOf, CLIMB, CRACKS_AT, crackOf, frontAt, gasAt, GROUND, grownAt, HIGH, platesAt, puffsAt, quakeAt, RIM, slugsAt, spatterAt, STREAMS, thinAt, underOf, wideAt } from "./pack09Volcano";
 
 /**
  * Heat: fire, embers, lava and warm air. The laws and numbers are in the motion file of each effect; here they are only drawn.
@@ -362,7 +362,7 @@ const Chamber: React.FC<{ id: string; t: number; under: ReturnType<typeof underO
   const wall = `M${lineOf(chamberOf(under, t, 0))}Z`;
   const cracks = [-1, 1].map((side) => crackOf(under, side));
   const climbed = Math.round(ramp(t, CRACKS_AT, CRACKS_AT + CLIMB) ** 0.8 * (cracks[0].length - 1));
-  const channel = (k: number) => cracks.map((spots) => ribbon(spots.slice(0, climbed + 1).map(([px, py], i) => [px, py, k * (2.5 + 1.3 * pick(i, "crack-wide")) * Math.min(1, (climbed - i) / 4 + (climbed === spots.length - 1 ? 1 : 0.15))]))).join("") + cracks.map((spots, n) => branchesOf(spots, n ? 1 : -1).filter(({ at }) => at < climbed).map(({ spots: branch }) => ribbon(branch.map(([px, py, w]) => [px, py, w * k]))).join("")).join("");
+  const channel = (k: number) => cracks.map((spots) => ribbon(spots.slice(0, climbed + 1).map(([px, py], i) => [px, py, k * (2.5 + 1.3 * pick(i, "crack-wide")) * thinAt(under, i) * Math.min(1, (climbed - i) / 4 + (climbed === spots.length - 1 ? 1 : 0.15))]))).join("") + cracks.map((spots, n) => branchesOf(spots, n ? 1 : -1).filter(({ at }) => at < climbed).map(({ spots: branch }) => ribbon(branch.map(([px, py, w]) => [px, py, w * k]))).join("")).join("");
   const gas = gasAt(t, under, isLite ? 0.5 : 1);
   const slugs = slugsAt(t).map(({ side, k }) => {
     const spots = cracks[side < 0 ? 0 : 1];

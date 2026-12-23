@@ -18,7 +18,7 @@ const AGAIN = 120; // later the wood only cracks, for ever
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
 
 export type Fire = { x: number; y: number; k: number; lean: number };
-export const firesOf = (isShort: boolean, foot: number): Fire[] => isShort ? [{ x: 100, y: foot - 38, k: 1, lean: 0 }] : [{ x: -178, y: 186, k: 0.66, lean: 0.13 }, { x: 378, y: 186, k: 0.66, lean: -0.13 }];
+export const firesOf = (isShort: boolean, foot: number): Fire[] => isShort ? [{ x: 100, y: foot - 38, k: 1, lean: 0 }] : [{ x: -178, y: 183, k: 0.82, lean: 0.13 }, { x: 378, y: 183, k: 0.82, lean: -0.13 }];
 
 /** The spark: let go by the object, slowed by the air, swinging like a leaf round the words down to the wood. */
 export const sparkAt = (t: number, side: number, fire: Fire, lane: number, isShort: boolean): Spot | null => {
@@ -68,7 +68,7 @@ type Way = Spot[];
 /** From the fire past the words and round the object up to the brand mark; `side` = -1 left, 1 right. */
 export const waysOf = (fires: Fire[], isShort: boolean, lane: number, top: number): Way[] => isShort
   ? [-1, 1].map((side): Way => [[100 + side * 8, fires[0].y - 40], [100 + side * 62, fires[0].y - 112], [100 + side * lane, 322], [100 + side * lane, 262], [100 + side * (lane - 3), 200], [100 + side * 118, 118], [100 + side * 112, 40], [100 + side * 70, top], [100 + side * 20, top - 6]])
-  : fires.map(({ x, y }, i): Way => { const side = i ? 1 : -1; return [[x, y - 30], [x - side * 10, y - 92], [x - side * 58, 60], [100 + side * 138, 20], [100 + side * 86, top + 8], [100 - side * 10, top], [100 - side * 80, top + 16]]; });
+  : fires.map(({ x, y }, i): Way => { const side = i ? 1 : -1; return [[x, y - 36], [x - side * 10, y - 104], [x - side * 58, 60], [100 + side * 138, 20], [100 + side * 86, top + 8], [100 - side * 10, top], [100 - side * 80, top + 16]]; });
 const [FAST, SLOW, CALMS] = [4.6, 1.75, 46];
 const EVERY = 1.7;
 /** Embers in the air: a steady stream, and a cloud of 46 when the log falls or the wood cracks (18). */
