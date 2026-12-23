@@ -3,6 +3,8 @@ import { noise2D, noise3D } from "@remotion/noise";
 import React, { createContext, useContext, useLayoutEffect, useRef } from "react";
 import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { clamp, EASE } from "./motion";
+import { MORE_DRAWERS, type MoreParticles } from "./particleDrawings";
+import { flight, type ParticleScene } from "./particleTools";
 import { COLORS } from "./theme";
 
 /**
@@ -22,7 +24,7 @@ import { COLORS } from "./theme";
  */
 export type VfxProps = { start?: number; intensity?: number; lite?: boolean };
 export const VfxLite = createContext(false);
-const useLite = (lite?: boolean) => {
+export const useLite = (lite?: boolean) => {
   const isLiteVideo = useContext(VfxLite);
   return lite ?? isLiteVideo;
 };
@@ -74,7 +76,7 @@ export const MotionTrail: React.FC<VfxProps & { duration?: number; samples?: num
 };
 
 /* ------------------------------------------------------------------ Particles */
-export type ParticlePreset = "coins" | "confetti" | "rain" | "snow" | "dust" | "paper";
+export type ParticlePreset = "coins" | "confetti" | "rain" | "snow" | "dust" | "paper" | MoreParticles;
 type Body = {
   count: number;
   life: number; // frames one piece lives; for the endless ones the frames the whole effect lasts by default
@@ -88,6 +90,14 @@ const BODIES: Record<ParticlePreset, Body> = {
   rain: { count: 80, life: 90, isLoop: true },
   snow: { count: 56, life: 120, isLoop: true },
   dust: { count: 26, life: 120, isLoop: true },
+  leaves: { count: 16, life: 120, isLoop: true },
+  petals: { count: 34, life: 120, isLoop: true },
+  bubbles: { count: 22, life: 120, isLoop: true },
+  stars: { count: 24, life: 120, isLoop: true },
+  hearts: { count: 14, life: 90 },
+  notes: { count: 11, life: 95 },
+  balloons: { count: 8, life: 130 },
+  sparks: { count: 84, life: 54 },
 };
 const GRAVITY = 3.27; // 9.81 m/s² at 300 px per metre and 30 frames a second
 const CONFETTI = [COLORS.blue, COLORS.yellow, COLORS.flagRed, COLORS.green, COLORS.ink];
@@ -124,15 +134,8 @@ export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duratio
     </AbsoluteFill>
   );
 };
-type Scene = { n: number; t: number; u: number; W: number; H: number; pick: (i: number, what: string) => number; x0: number; y0: number };
-
-/** Thrown into the air it slows down towards its falling speed: exact for any frame, nothing is simulated step by step. */
-const flight = (age: number, v0x: number, v0y: number, fall: number, slow: number, wind = 0) => {
-  const k = slow * (1 - Math.exp(-age / slow));
-  return { x: wind * age + (v0x - wind) * k, y: fall * age + (v0y - fall) * k };
-};
-
-const DRAWERS: Record<ParticlePreset, (s: Scene) => React.ReactNode> = {
+const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
+  ...MORE_DRAWERS,
   // Coins are heavy: free fall, two bounces on the floor (half the speed is lost each time), then they lie flat.
   coins: ({ n, t, u, W, H, pick, x0, y0 }) => {
     const floor = Math.min(H * 0.97, y0 + H * 0.34);

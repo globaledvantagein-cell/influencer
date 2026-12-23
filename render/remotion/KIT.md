@@ -213,13 +213,40 @@ designed, 0 = off) and `lite` (the cheap version). `"vfx": "full" | "lite" | "of
 | `Shockwave` | `size`, `color`, `children` (the object, for the bent air) | a ring that races away from a hit |
 | `ImpactFlash` | `color` | one soft flash, never above 20 %. On the light background use a colour: white cannot be seen |
 
+More `Particles` presets (`src/kit/particleDrawings.tsx`): `leaves` autumn, winter semester; `petals` spring; `hearts` care jobs,
+thanks; `notes` banknotes, salary; `balloons` birthday, anniversary; `bubbles` home, washing; `stars` night, wishes; `sparks`
+welding, electricians.
+
+Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole scene, the others belong to the hero object:
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `SpeedLines` | comic lines rush in from the edges | urgent, fast, "now" |
+| `Fireworks` | rockets climb and open in the brand colours | New Year, a record, a milestone |
+| `GodRays` | sunbeams with dust from a corner | hope, a new start, calm |
+| `Spotlight` | two stage lamps search and find the object | a winner, one name, one number |
+| `WindGust` | curling wind lines with leaves | autumn, change, moving |
+| `Fog` | banks of mist along the lower edge | unclear rules, early shift |
+| `ComicBurst` | a comic star with printing dots behind the object | "wow", a price |
+| `Radar` | a radar screen searches behind the object | job search |
+| `InkSplash` | ink hits the paper behind the object | contracts, signing, creative jobs |
+| `Flames` | flames lick up behind the object | in demand, kitchen jobs |
+| `SmokePuff` | dust at the foot when the object lands | heavy things |
+| `Lightning` | electricity crawls round the object | electricians, power, IT |
+| `Orbit` | four small things circle round the object | "everything around ...", benefits |
+| `Scan` | a scanner reads the object and says yes | "we check every ad", ID, documents |
+| `Viewfinder` | a camera focus frame hunts, finds, turns green | "look here", photos |
+| `Reflection` | the object stands on a polished floor | cars, phones, elegant things |
+
 **On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
 with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
 
 **On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
-snow dust paper glow streak shake handheld depthBlur shockwave flash motionBlur trail grain vignette`, plus `shine` on a
+snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow streak shake handheld depthBlur shockwave flash
+motionBlur trail grain vignette speedLines fireworks godRays spotlight windGust fog comicBurst radar inkSplash flames smokePuff
+lightning orbit scan viewfinder reflection`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: 18 scenes with a `vfx` field in `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 42 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 
