@@ -28,8 +28,8 @@ export const brakeWay = (radiusMm: number) => (8 * radiusMm * 1e-3 * 7000) / (3 
 export const START = { x: -36, y: -8 };
 const PEAK = 42; // no spark rises higher above the wheel: the brand mark lies up there
 
-let pool: Spark[] | undefined;
-const solve = (): Spark[] => Array.from({ length: POOL }, (_, i) => {
+const pools = new Map<number, Spark[]>();
+const solve = (ground: number): Spark[] => Array.from({ length: POOL }, (_, i) => {
   const luck = (what: string) => random(`spark-${what}${i}`);
   const radius = 0.03 + luck("r") ** 1.6 * 0.07;
   const way = brakeWay(radius);
@@ -40,7 +40,7 @@ const solve = (): Spark[] => Array.from({ length: POOL }, (_, i) => {
   const up = Math.max(Math.sin(angle) * speed, -Math.sqrt(2 * G * PEAK) * (0.72 + luck("u") * 0.28));
   let [px, py, vx, vy] = [0, 0, Math.cos(angle) * speed, up];
   const isFront = luck("f") < 0.3;
-  const floor = FLOOR + (isFront ? 3 + luck("z") * 4 : -4 + luck("z") * 5) - START.y;
+  const floor = ground + (isFront ? 3 + luck("z") * 4 : -4 + luck("z") * 5) - START.y;
   const life = Math.round(40 + (radius / 0.1) * 34 + luck("l") * 14);
   const burst = luck("k") < 0.24 ? Math.round(life * (0.3 + luck("t") * 0.42)) : 999;
   const x = new Float32Array(LONGEST); const y = new Float32Array(LONGEST);
@@ -64,7 +64,12 @@ const solve = (): Spark[] => Array.from({ length: POOL }, (_, i) => {
   const isLow = x.every((v, k) => k > Math.min(life, burst) || START.x + v < 232 || START.y + y[k] > 14);
   return { x, y, life, burst: y[Math.min(burst, LONGEST - 1)] > floor - 30 ? 999 : burst, isLow, size: 0.75 + (radius / 0.1) * 0.75, isFront, bounces };
 });
-export const sparkOf = (n: number) => (pool ??= solve())[((n % POOL) + POOL) % POOL];
+/** Spark number `n`; `ground` = height of the floor on the artboard. */
+export const sparkOf = (n: number, ground = FLOOR) => {
+  let pool = pools.get(ground);
+  if (!pool) { pool = solve(ground); pools.set(ground, pool); }
+  return pool[((n % POOL) + POOL) % POOL];
+};
 export const placeOf = (s: Spark, age: number) => {
   const at = Math.min(LONGEST - 1.001, Math.max(0, age));
   const [i, k] = [Math.floor(at), at % 1];
