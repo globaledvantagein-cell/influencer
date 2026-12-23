@@ -33,7 +33,7 @@ export const topOf = ({ half }: Lamp) => half[0][0];
 export const endOf = ({ half }: Lamp) => half[half.length - 1][0];
 const smooth = (k: number) => { const u = Math.min(1, Math.max(0, k)); return u * u * (3 - 2 * u); };
 /** How much the words narrow the way at height `y`: 0 = free, 1 = only the two lanes beside them. */
-const narrowAt = ({ words }: Lamp, y: number) => (words ? smooth((y - words.top + 44) / 38) * smooth((words.bottom + 44 - y) / 38) : 0);
+const narrowAt = ({ words }: Lamp, y: number) => (words ? smooth((y - words.top + 62) / 56) * smooth((words.bottom + 62 - y) / 56) : 0);
 
 export const BULB_ON = 34;
 const SPEED = 2.5;

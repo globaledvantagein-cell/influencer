@@ -116,6 +116,8 @@ export const LiquidMetal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 /** The wax: lit from below by the bulb, dark on its back. [least lean towards the bulb, colour, strength] */
 const WAX: readonly (readonly [level: number, color: string, alpha: number])[] = [[-0.55, "#FF5A3C", 0.55], [0.18, "#FF8A2B", 0.75], [0.48, "#FFC23D", 0.9], [0.8, "#FFE58A", 0.95]];
 const METAL = { dark: "#26324E", mid: "#5A6A8C", light: "#A9B8D3", pale: "#E6EDF8" };
+/** Above 0 between two values, below 0 outside: keeps a glint in a strip along the rim. */
+const between = (v: number, low: number, high: number) => Math.min(v - low, high - v);
 /** A turned part of the lamp (cap, foot): rings of different width one above the other, light left, dark right. */
 const Turned: React.FC<{ x: number; rows: readonly (readonly [y: number, half: number])[]; line: number }> = ({ x, rows, line }) => {
   const side = (from: number, to: number) => `M${rows.map(([y, half]) => `${n1(x + half * from)} ${n1(y)}`).join("L")}L${[...rows].reverse().map(([y, half]) => `${n1(x + half * to)} ${n1(y)}`).join("L")}Z`;
@@ -133,8 +135,8 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
   const { x } = lamp;
   const wide = Math.max(...lamp.half.map(([, half]) => half));
   const k = glassAt(lamp, end) / 100; // size of cap and foot
-  const heights = range(41).map((i) => mix(top, end, i / 40));
-  const rim = (way: number, inset: number, from = 0, to = 40) => heights.slice(from, to + 1).map((y) => `${n1(x + way * (glassAt(lamp, y) - inset))} ${n1(y)}`);
+  const heights = range(81).map((i) => mix(top, end, i / 80));
+  const rim = (way: number, inset: number, from = 0, to = 80) => heights.slice(from, to + 1).map((y) => `${n1(x + way * (glassAt(lamp, y) - inset))} ${n1(y)}`);
   const inside = `M${rim(-1, 0).join("L")}L${rim(1, 0).reverse().join("L")}Z`;
   const strip = (way: number, a: number, b: number, from: number, to: number) => `M${rim(way, a, from, to).join("L")}L${rim(way, b, from, to).reverse().join("L")}Z`;
   const built = EASE.outBack(ramp(t, 0, 22));
@@ -143,14 +145,14 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
   const { sx, sy } = slopesOf(grid, lamp.size * 0.95);
   const levels = isLite ? WAX.slice(0, 2) : WAX;
   const bands = mirrored(grid, levels.map(([level]) => level), (n) => sy[n] * 0.95 + sx[n] * 0.12);
-  const [shine] = isLite ? [""] : mirrored(grid, [0.52], (n, px, py) => (grid.v[n] > lamp.size * 0.16 && grid.v[n] < lamp.size * 0.36 ? -(sy[n] * 0.78 + sx[n] * 0.62) * 1.0 + 0.06 * Math.sin(px / 5 + py / 7) : -1));
+  const [shine] = isLite ? [""] : mirrored(grid, [0.52], (n, px, py) => Math.min(-(sy[n] * 0.78 + sx[n] * 0.62) + 0.06 * Math.sin(px / 5 + py / 7), 0.52 + between(grid.v[n], lamp.size * 0.16, lamp.size * 0.38) * 0.3));
   const wax = outlineOf(grid);
   const neck = end + (foot - end) * 0.42;
   // the foot is turned in one curve: wide under the glass, a narrow waist with a ring, wide on the ground
-  const curve = (from: number, to: number, a: number, b: number) => range(7).map((i) => [mix(from, to, i / 6), mix(a, b, a > b ? Math.sin((i / 12) * Math.PI) : 1 - Math.cos((i / 12) * Math.PI))] as const);
+  const curve = (from: number, to: number, a: number, b: number) => range(13).map((i) => [mix(from, to, i / 12), mix(a, b, a > b ? Math.sin((i / 24) * Math.PI) : 1 - Math.cos((i / 24) * Math.PI))] as const);
   const footRows = [[end - 2, 104 * k] as const, [end + 3 * k, 110 * k] as const, ...curve(end + 10 * k, neck, 109 * k, 62 * k), [neck + 2 * k, 69 * k] as const, [neck + 8 * k, 69 * k] as const, ...curve(neck + 10 * k, foot - 8 * k, 62 * k, 110 * k), [foot - 6 * k, 117 * k] as const, [foot, 117 * k] as const];
   const capHalf = glassAt(lamp, top);
-  const capRows = [...range(7).map((i) => { const a = 0.24 + (i / 6) * 1.33; return [top - 4 * k - capHalf * 0.24 * Math.cos(a), capHalf * 0.98 * Math.sin(a)] as const; }), [top - 3 * k, capHalf * 1.05] as const, [top + 3 * k, capHalf * 1.05] as const];
+  const capRows = [...range(13).map((i) => { const a = 0.24 + (i / 12) * 1.33; return [top - 4 * k - capHalf * 0.24 * Math.cos(a), capHalf * 0.98 * Math.sin(a)] as const; }), [top - 3 * k, capHalf * 1.05] as const, [top + 3 * k, capHalf * 1.05] as const];
   return (
     <g>
       <defs>
@@ -171,9 +173,9 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
           <path d={shine} fill="#fff" opacity="0.92" />
           <path d={wax} fill="none" stroke={INK} strokeWidth={line * 0.8} />
           {/* thick glass: a dark and a bright inner edge, the window of the room on the left, a thin light on the right */}
-          <path d={strip(1, 0, 5 * Math.sqrt(k), 0, 40)} fill="#8E7CC8" opacity="0.4" /><path d={strip(-1, 0, 2.4 * Math.sqrt(k), 0, 40)} fill="#fff" opacity="0.7" />
-          <path d={strip(-1, 9 * k ** 0.6, 15 * k ** 0.6, 3, 14)} fill="#fff" opacity="0.85" /><path d={strip(-1, 9 * k ** 0.6, 15 * k ** 0.6, 15, 17)} fill="#fff" opacity="0.85" />
-          <path d={strip(1, 8 * k ** 0.6, 10.5 * k ** 0.6, 26, 37)} fill="#fff" opacity="0.75" />
+          <path d={strip(1, 0, 5 * Math.sqrt(k), 0, 80)} fill="#8E7CC8" opacity="0.4" /><path d={strip(-1, 0, 2.4 * Math.sqrt(k), 0, 80)} fill="#fff" opacity="0.7" />
+          <path d={strip(-1, 9 * k ** 0.6, 15 * k ** 0.6, 6, 28)} fill="#fff" opacity="0.85" /><path d={strip(-1, 9 * k ** 0.6, 15 * k ** 0.6, 30, 34)} fill="#fff" opacity="0.85" />
+          <path d={strip(1, 8 * k ** 0.6, 10.5 * k ** 0.6, 52, 74)} fill="#fff" opacity="0.75" />
           {/* the water ends below the cap; a thin lens of air stands over it */}
           <path d={ellipse(x, top + 7 * k + Math.sin(t / 17) * 0.5, capHalf * 0.99, 3.4 * k)} fill="#F8F5FF" stroke="#7A68B8" strokeWidth={line * 0.4} />
         </g>
@@ -433,7 +435,7 @@ export const HoneyDrip: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const lean = (n: number) => -(sy[n] * 0.8 + sx[n] * 0.6);
     // clear and thick: dark where one looks through most of it, a glint towards the lamp, and opposite the light it lets through
     const [dark, light, glow] = mirrored(g, [0.1, 0.36, 0.6], (n) => -lean(n) * 0.9 + 0.05).map((d, i) => [d, ["#DB7F12", "#F9B52F", HONEY.glow][i]] as const);
-    const [white] = mirrored(g, [0.56], (n, x) => (g.v[n] > 1.3 && g.v[n] < 4.4 ? lean(n) + 0.12 * Math.sin(x / 9 + t / 30) : -1));
+    const [white] = mirrored(g, [0.56], (n, x) => Math.min(lean(n) + 0.12 * Math.sin(x / 9 + t / 30), 0.56 + between(g.v[n], 1.2, 4.4) * 0.3));
     const outline = outlineOf(g);
     return (
       <g>
