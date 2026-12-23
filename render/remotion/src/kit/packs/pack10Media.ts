@@ -22,8 +22,8 @@ export type Piece = { kind: Kind; x: number; y: number; lean: number; lands: num
 const fallen = (t: number, final: number) => ((final * final) / GRAVITY) * Math.log(Math.cosh((GRAVITY * t) / final));
 const timeFor = (way: number, final: number) => (final / GRAVITY) * Math.acosh(Math.exp((way * GRAVITY) / (final * final)));
 
-export const FROM = 148; // the first bits leave the heap
-export const SAVED = 206;
+export const FROM = 160; // the first bits leave the heap
+export const SAVED = 216;
 
 type Lot = { kinds: Kind[]; from: number; to: number; floor: number; first: number; every: number; isLow: boolean; dish: number };
 type Heap = { pieces: Piece[]; streams: [x: number, y: number][][]; stick: Piece };
@@ -39,7 +39,7 @@ const build = (page: Page): Heap => {
   const words = isShort ? [page.y(196), 330] : [200, 322];
   const foot = page.y(190);
   const lots: Lot[] = isShort
-    ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 26, every: 3.9, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 34, every: 14, isLow: false, dish: 1 }]
+    ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 26, every: 4.6, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 34, every: 14, isLow: false, dish: 1 }]
     : [{ kinds: ERAS.slice(0, 15), from: -250, to: 450, floor: 386, first: 28, every: 6, isLow: true, dish: 0.8 }, { kinds: [...ERAS.slice(2, 24), "chip", "chip"], from: -290, to: 490, floor: foot, first: 24, every: 4.2, isLow: false, dish: 1 }];
   const pieces = lots.flatMap(({ kinds, from, to, floor, first, every, isLow, dish }, l) => {
     const ground = new Float64Array(200); // height of the heap over the floor, one cell = (to - from + 80) / 200
@@ -78,7 +78,7 @@ const build = (page: Page): Heap => {
   });
   const top = isShort ? 330 : 322;
   const highest = Math.min(...pieces.filter((p) => p.way.length > 2 && Math.abs(p.x - 100) < 46).map((p) => p.y - BODIES[p.kind].tall * 0.3), isShort ? 440 : 360);
-  const stick: Piece = { kind: "stick", x: 100, y: Math.max(top + 14, highest - 4), lean: -7, lands: 132, lasts: 20, way: [[100, top - 6], [100, Math.max(top + 14, highest - 4)]], spin: 0, flips: 0, tone: 0 };
+  const stick: Piece = { kind: "stick", x: 100, y: Math.max(top + 14, highest - 4), lean: -7, lands: 150, lasts: 20, way: [[100, top - 6], [100, Math.max(top + 14, highest - 4)]], spin: 0, flips: 0, tone: 0 };
   const streams = [-1, 1].map((side) => {
     const out = 100 + side * (isShort ? 166 : 402);
     const corners: [number, number][] = [[100 + side * 16, stick.y], [100 + side * (isShort ? 90 : 250), stick.y - 6], [out, stick.y - 26], [out, words[0] - 10], [100 + side * 104 * page.k, page.y(104)], [100 + side * 20, page.y(100)]];

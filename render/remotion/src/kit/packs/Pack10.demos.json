@@ -2,6 +2,6 @@
   {"vfx": "circuitTrace", "text": "One new skill closes the gap", "icon": "key", "dur": 220},
   {"vfx": "networkPulse", "text": "Grow your network before you move", "icon": "house", "dur": 250},
   {"vfx": "serverLights", "text": "New jobs online day and night", "icon": "globe", "dur": 250},
-  {"vfx": "dataRain", "text": "Keep every paper as a file", "icon": "laptop", "dur": 250},
+  {"vfx": "dataRain", "text": "Keep every paper as a file", "icon": "laptop", "dur": 255},
   {"vfx": "codeTyping", "text": "Code needs no translation", "icon": "laptop", "dur": 240}
 ]

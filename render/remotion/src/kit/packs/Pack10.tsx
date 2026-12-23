@@ -878,7 +878,7 @@ const Medium: React.FC<{ piece: Piece; t: number }> = ({ piece, t }) => {
     <g transform={`translate(${n1(x)} ${n1(y)}) rotate(${n1(turn)}) scale(1 ${thin.toFixed(3)})`}>
       {isLying && <path d={round ? ellipse(2, 3, wide / 2) : block(-wide / 2 + 2, -tall / 2 + 3, wide, tall, 2)} fill={INK} opacity="0.24" />}
       {isBack && piece.kind !== "disc"
-        ? <><path d={block(-wide / 2, -tall / 2, wide, tall, 2)} fill={piece.kind === "card" ? "#D9C48C" : "#3A4257"} stroke={INK} strokeWidth="1.600" /><path d={`M${-wide / 2 + 3} ${-tall / 2 + 3}H${wide / 2 - 3}`} stroke="#fff" strokeWidth="1.200" opacity="0.5" /></>
+        ? <><path d={block(-wide / 2, -tall / 2, wide, tall, 2)} fill={piece.kind === "card" ? "#D9C48C" : "#5C6A88"} stroke={INK} strokeWidth="1.600" /><path d={`M${-wide / 2 + 3} ${-tall / 2 + 3}H${wide / 2 - 3}`} stroke="#fff" strokeWidth="1.200" opacity="0.5" /></>
         : <MediaFace kind={piece.kind} tone={piece.tone} t={t} turn={turn} />}
     </g>
   );

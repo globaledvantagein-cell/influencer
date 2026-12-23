@@ -13,7 +13,7 @@ export type Point = readonly [x: number, y: number];
 export type Trace = { d: string; long: number; born: number; live: number; runs: number; end: Point };
 export const TIME = { socket: 2, parts: 22, power: 82, gap: 104, live: 109 };
 const GROWS = 5.2; // units per frame: a trace of 200 needs 1.3 s
-const RUNS = { short: 14, long: 24 }; // units per frame of the first current: both pages are lit in the same time
+const RUNS = { short: 14, long: 30 }; // units per frame of the first current: both pages are lit in the same time
 
 /** Waypoints at right angles become a trace with 45 degree corners. */
 const traceOf = (points: Point[], born: number, live: number, runs: number, corner = 9): Trace => {
@@ -116,13 +116,13 @@ const build = (page: Page): Layout => {
     const is = kind !== "led" && side > 0 && isShort ? others[(i + 2) % 4] : kind;
     starts.push(start);
     rays.push(wire([start, [jog, start[1]], [jog, end[1]], end], socket + 4 + i * 2, lit, Math.max(4, (Math.abs(to - from) * big) / 2)));
-    parts.push(part(is, end[0], end[1], TIME.parts + 4 + seed * 2.6, lit + far / runs / 3, { tone: seed, k: (isShort ? 0.9 : 1.2) * Math.min(1, big * 1.12), tag: tagOf(is), isTagAbove: isShort && i === 4 }));
+    parts.push(part(is, end[0], end[1], TIME.parts + 4 + seed * 2.6, lit + far / runs / 3, { tone: seed, k: (isShort ? 0.9 : 1.2) * Math.min(1, big * 1.12), tag: isShort || kind !== "led" ? tagOf(is) : "", isTagAbove: isShort && i === 4 }));
     // on a wide page a small resistor sits in the line of every fourth ray
     if (kind === "led" && !isShort && i % 4 === 0) parts.push(part("resistor", 100 + side * (far - 34), page.y(to), TIME.parts + 10 + seed * 2.4, lit, { k: 0.8, tone: seed + 1, tag: tagOf("resistor") }));
   }));
   const extras: Part[] = isShort
     ? [part("resistor", 178, 402, 40, live + 4, { tag: "R1", tone: 2 }), part("can", 254, 414, 46, live + 8, { k: 1.4, tag: "C1", isTagAbove: true }), part("can", 218, 436, 52, live + 8, { k: 0.95, tag: "C2", tone: 1 }), part("crystal", 66, 348, 49, live + 6, { tag: "Y1", isTagAbove: true }), part("chip", 138, 346, 55, live + 6, { tag: "U1", tone: 1, isTagAbove: true }), part("coil", 2, 456, 58, live + 10, { k: 1.1, tag: "L1" }), part("resistor", -46, 470, 61, live + 10, { turn: 90, tag: "R2", tone: 3 })]
-    : [part("resistor", 206, 340, 40, live + 4, { k: 1.1, tag: "R1", tone: 2 }), part("can", 430, 374, 46, live + 8, { k: 1.2, tag: "C1" }), part("crystal", 284, 376, 49, live + 6, { tag: "Y1", k: 0.9 }), part("coil", -214, 372, 58, live + 10, { k: 1, tag: "L1" }), part("resistor", -10, 340, 61, power + 14, { tag: "R2", tone: 3, k: 1.1 })];
+    : [part("resistor", 206, 340, 40, live + 4, { k: 1.1, tag: "R1", tone: 2, isTagAbove: true }), part("can", 430, 374, 46, live + 8, { k: 1.2, tag: "C1", isTagAbove: true }), part("crystal", 284, 376, 49, live + 6, { tag: "Y1", k: 0.9, isTagAbove: true }), part("coil", -214, 372, 58, live + 10, { tag: "L1", isTagAbove: true }), part("resistor", -10, 340, 61, power + 14, { tag: "R2", tone: 3, k: 1.1, isTagAbove: true })];
   if (isShort) {
     fan.push(wire([[gap[0] - 14, gap[1] - 16], [gap[0] - 14, 370], [66, 370], [66, 356]], socket + 30, live + 3, 6));
     fan.push(wire([[gap[0] + 14, gap[1] - 16], [gap[0] + 14, 372], [138, 372], [138, 358]], socket + 32, live + 3, 6));
