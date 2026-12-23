@@ -19,6 +19,7 @@ import { HourglassObject } from "./ObjectHourglass";
 import { MarblesObject } from "./ObjectMarbles";
 import { LockObject } from "./ObjectLock";
 import { PaperPlaneObject } from "./ObjectPaperPlane";
+import { PopupObject } from "./ObjectPopup";
 import { ScaleObject } from "./ObjectScale";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
 import { StormObject } from "./ObjectStorm";
@@ -1130,6 +1131,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   daynight: DayTownObject,
   scale: ScaleObject,
   elevator: ElevatorObject,
+  popupbook: PopupObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
