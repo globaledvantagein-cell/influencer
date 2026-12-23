@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-23: FB "0 everywhere" = real low reach, not a bug: all FB posts/reels are published + Public on the Page feed; Page has 7 followers, 5 views/week. Old metrics (post_impressions*, total_video_views) are retired → 400; use post_media_view, post_total_media_view_unique, blue_reels_play_count, page_media_view, page_follows. Check: publish.yml social-audit id ig<date>-fb-diagnose.
 - 2026-12-23: owner — "check the official page" made viewers feel lost. Sensitive videos now say the official site by name (spoken form), show it on screen and link the exact page in the "Rules can change" line; third-party sources only in the description (check_package.py enforces).
 - 2026-12-23: YouTube shows a Short's custom thumbnail as a vertical centre crop: a 16:9 thumbnail on a Short shows only "?" or "38". Shorts get cover.jpg (9:16), long videos thumbnail.jpg (publish.py). All 23 uploaded videos refreshed with kit thumbnails via yt-thumbnail batches.
 - 2026-12-23: thumbnails + covers now come from the kit (render/remotion/src/thumbs, rendered by render/images/poster.py); old PIL images are only the fallback. New SceneObjects show up in thumbnails via cues thumbnail.icon.
