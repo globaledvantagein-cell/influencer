@@ -7,13 +7,14 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | | Finished and checked | Being built |
 |---|---|---|
-| New effects since the evening of 23 December | 11 | 20 |
+| New effects since the evening of 23 December | 11 | 30 |
 | Objects freed from the square | 30 | 0 |
 
 ## Log
 
 | Time | What |
 |---|---|
+| 02:10 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
 | 01:46 | Freed from the square: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town. That was the last group |
 | 01:22 | Freed from the square: orrery, printing press, parcel sorter, record player, candle, soap bubble, thunderstorm, wind turbine, paper plane |
 | 01:15 | Freed from the square: airport, bread oven. Softer changes between the stages of letter's journey and tower crane |
@@ -28,3 +29,4 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 ## Still open
 
 - No test with voice yet
+- Smoke ring: clear and in the right place now, but it still looks more like a tube than like smoke
