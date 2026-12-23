@@ -52,7 +52,7 @@ const beadsOf = (strokes: readonly Spot[][]): SignBead[] => {
 const SIGN_BEADS = SIGNS.map(beadsOf);
 
 /** Drops leave the pool every EVERY frames; the first ones build the ball, each later pair makes it change its sign. */
-export const DROPS = { first: 34, every: 92, hangs: 26, size: 8.2 };
+export const DROPS = { first: 24, every: 92, hangs: 18, size: 8.2 };
 const ROLL_SPEED = 5.2;
 const PUDDLE = { half: 82 };
 /** Where a stage stands: middle, floor, how high the signs are; its drops come from `edge` to the side at height `from`. */

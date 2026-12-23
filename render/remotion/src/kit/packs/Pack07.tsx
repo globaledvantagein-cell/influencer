@@ -97,7 +97,7 @@ export const LiquidMetal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           const pearls = pearlsAt(stage, t);
           if (!beads.length && !pearls.length) return null;
           const age = (t - DROPS.first - arrivalOf(stage).all) % DROPS.every;
-          const grid = fillBody(gridOver(stage.x - wide, isShort ? FLOOR + 14 : stage.floor - stage.high - 50, stage.x + wide, stage.floor + 8, isLite ? 3.4 : 2.4), beads, 2.6);
+          const grid = fillBody(gridOver(stage.x - wide, isShort ? FLOOR + 14 : stage.floor - stage.high - 84, stage.x + wide, stage.floor + 8, isLite ? 3.4 : 2.4), beads, 2.6);
           return (
             <g key={stage.x}>
               <ellipse cx={stage.x + 8} cy={stage.floor + 2} rx={96 * ramp(t, DROPS.first + arrivalOf(stage).all, DROPS.first + arrivalOf(stage).all + 16)} ry="11" fill={`url(#${id}s)`} />
@@ -139,7 +139,7 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
   const rim = (way: number, inset: number, from = 0, to = 80) => heights.slice(from, to + 1).map((y) => `${n1(x + way * (glassAt(lamp, y) - inset))} ${n1(y)}`);
   const inside = `M${rim(-1, 0).join("L")}L${rim(1, 0).reverse().join("L")}Z`;
   const strip = (way: number, a: number, b: number, from: number, to: number) => `M${rim(way, a, from, to).join("L")}L${rim(way, b, from, to).reverse().join("L")}Z`;
-  const built = EASE.outBack(ramp(t, 0, 22));
+  const built = EASE.outBack(ramp(t, 0, 34));
   const lit = ramp(t, BULB_ON, BULB_ON + 26);
   const grid = fillBody(gridOver(x - wide - 4, top - 4, x + wide + 4, end + 12, isLite ? 3.8 : wide > 90 ? 3.2 : 1.7), [...waxAt(lamp, t), ...(cushion ? [cushion] : [])], lamp.size * 0.14);
   const { sx, sy } = slopesOf(grid, lamp.size * 0.95);
@@ -574,7 +574,7 @@ const Falling: React.FC<{ puddle: Puddle; hits: Hit[]; t: number; from: number }
     </g>
   );
 };
-const OIL = { first: 30, every: 71 };
+const OIL = { first: 22, every: 58 };
 /** Drops of oil on the same puddle, left and right in turn. */
 const oilOn = (puddle: Puddle, places: readonly number[], first: number, t: number, big: number): Hit[] => range(Math.max(0, Math.ceil((t + 60 - first) / OIL.every))).map((n) => ({ x: places[n % places.length] * puddle.wide, y: (pick(n + puddle.seed, "oil-y") - 0.5) * puddle.deep * 0.7, at: first + n * OIL.every, oil: big * mix(0.85, 1.1, pick(n, "oil-big")) })).filter(({ at }) => t - at < 430);
 
@@ -584,12 +584,12 @@ export const OilFilm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
-  const streets = isShort ? [{ left: 100 - half + 16, right: 100 + half - 16, top: FLOOR - 13, bottom: FLOOR + 16, size: 20 }, { left: 100 - half, right: 100 + half, top: Math.max(wordsEnd + 16, foot - 158), bottom: foot + 8, size: 32 }] : [{ left: 100 - half, right: 100 + half, top: FLOOR - 24, bottom: FLOOR + 17, size: 25 }];
+  const streets = isShort ? [{ left: 100 - half + 16, right: 100 + half - 16, top: FLOOR - 20, bottom: FLOOR + 16, size: 20 }, { left: 100 - half, right: 100 + half, top: Math.max(wordsEnd + 16, foot - 158), bottom: foot + 8, size: 32 }] : [{ left: 100 - half, right: 100 + half, top: FLOOR - 62, bottom: FLOOR + 17, size: 25 }];
   const puddles: Puddle[] = isShort
-    ? [{ x: 100, y: FLOOR + 1, wide: 132, deep: 44, seed: 2, grows: 0 }, { x: 100, y: (streets[1].top + foot) / 2 + 5, wide: half - 14, deep: 172, seed: 5, grows: 14 }]
-    : [{ x: 100, y: FLOOR + 0.5, wide: 330, deep: 58, seed: 4, grows: 0 }];
+    ? [{ x: 100, y: FLOOR - 1, wide: 134, deep: 54, seed: 2, grows: 0 }, { x: 100, y: (streets[1].top + foot) / 2 + 5, wide: half - 14, deep: 172, seed: 5, grows: 14 }]
+    : [{ x: 100, y: FLOOR - 16, wide: 340, deep: 96, seed: 4, grows: 0 }];
   // on a Short the oil runs off the upper street, past the words; on a wide picture it falls from the top of the page
-  const oils = isShort ? [oilOn(puddles[0], [0.62, -0.66], OIL.first, t, 74), oilOn(puddles[1], [-0.93, 0.93], OIL.first + 42, t, 128)] : [oilOn(puddles[0], [-0.62, 0.55, -0.4, 0.74], OIL.first, t, 105)];
+  const oils = isShort ? [oilOn(puddles[0], [0.62, -0.66], OIL.first, t, 74), oilOn(puddles[1], [-0.93, 0.93], OIL.first + 38, t, 128)] : [oilOn(puddles[0], [-0.66, 0.6, -0.42, 0.78], OIL.first, t, 118)];
   const rain = puddles.map((puddle) => rainOn(puddle, t));
   const pageTop = -((isShort ? 357 : 195) / unit);
   return (
@@ -601,7 +601,7 @@ export const OilFilm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         return (
           <g key={puddle.seed}>
             <Cobbles stones={streetOf(street.left, street.right, street.top, street.bottom, street.size, true)} t={t} from={isLow ? 8 : -6} />
-            <Water id={`${id}${i}`} puddle={puddle} hits={[...drops, ...oils[i]]} t={t} isLite={isLite} step={isLow ? 4.4 : isShort ? 3.4 : 5} />
+            <Water id={`${id}${i}`} puddle={puddle} hits={[...drops, ...oils[i]]} t={t} isLite={isLite} step={isLow ? 4.4 : isShort ? 3.4 : 5.4} />
             {(isLow || !isShort) && t > 60 && <Leaf x={puddle.x + puddle.wide * 0.3} y={puddle.y + puddle.deep * 0.4 * FLAT} k={(isShort ? 1 : 0.66) * EASE.outBack(ramp(t, 60, 80))} t={t} hits={[...drops, ...oils[i]]} on={puddle} />}
             <Falling puddle={puddle} hits={drops} t={t} from={isLow ? wordsEnd + 4 : isShort ? -16 : pageTop + 60} />
             <Falling puddle={puddle} hits={oils[i]} t={t} from={isLow ? FLOOR + 18 : isShort ? -10 : pageTop - 10} />

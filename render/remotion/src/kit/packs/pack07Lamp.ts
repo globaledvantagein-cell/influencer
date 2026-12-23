@@ -35,7 +35,7 @@ const smooth = (k: number) => { const u = Math.min(1, Math.max(0, k)); return u 
 /** How much the words narrow the way at height `y`: 0 = free, 1 = only the two lanes beside them. */
 const narrowAt = ({ words }: Lamp, y: number) => (words ? smooth((y - words.top + 62) / 56) * smooth((words.bottom + 62 - y) / 56) : 0);
 
-export const BULB_ON = 34;
+export const BULB_ON = 40;
 const SPEED = 2.5;
 type Lump = { y: number; v: number; heat: number; side: number; out: number; r: number; turns: number };
 const RUNS = new Map<string, Lump[][]>();

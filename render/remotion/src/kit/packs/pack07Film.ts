@@ -45,12 +45,12 @@ export const shoreOf = ({ wide, deep, seed, grows }: Puddle, t: number): Bead[][
 
 /** A drop that hits a puddle (relative to its middle). Rain makes rings, oil a spot of colour as well. */
 export type Hit = { x: number; y: number; at: number; oil: number };
-const SPREADS = 150; // frames until a spot has its full size
+const SPREADS = 95; // frames until a spot has its full size
 const spotAt = ({ x, at, oil }: Hit, t: number) => {
   const age = Math.max(0, t - at);
   const r = oil * (0.12 + 0.88 * Math.min(1.25, age / SPREADS) ** 0.75);
   // the water carries the spot from the rim towards the middle
-  return { r, x: x * (1 - 0.42 * (1 - Math.exp(-age / 55))), peak: Math.min(1050, 430 / (r / oil) ** 2) * Math.exp(-Math.max(0, age - 190) / 60) };
+  return { r, x: x * (1 - 0.42 * (1 - Math.exp(-age / 55))), peak: Math.min(1050, 430 / (r / oil) ** 2) * Math.exp(-Math.max(0, age - 170) / 70) };
 };
 const RING_SPEED = 2.1;
 /** Thickness of the film at a point of the puddle. */
