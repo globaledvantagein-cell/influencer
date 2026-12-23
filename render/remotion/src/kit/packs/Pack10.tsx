@@ -27,24 +27,24 @@ const LIVE = "#1F6FEB";
 const LAMPS = [["#22A05A", "#9BF0BE", "#0F6B39"], ["#F5A300", "#FFE48A", "#9C6200"], ["#1F6FEB", "#A9CDFF", "#1148A5"], ["#DD1F26", "#FFB0AE", "#8F1218"]] as const;
 const BANDS = [["#8B4A1C", "#141414", "#DD1F26", "#E3A233"], ["#F5A300", "#7A3FA0", "#8B4A1C", "#E3A233"], ["#DD1F26", "#DD1F26", "#141414", "#E3A233"], ["#22A05A", "#1F6FEB", "#F5A300", "#E3A233"]];
 
+/** Copper on the board and the current in it. Traces that are complete share one path: a dash pattern starts anew in each of them. */
 const Traces: React.FC<{ traces: Trace[]; t: number; wide: number }> = ({ traces, t, wide }) => {
   const seen = traces.map((trace) => ({ ...trace, grown: grownAt(trace, t), lit: liveAt(trace, t) })).filter((trace) => trace.grown > 0.5);
-  const dash = (long: number) => `${n1(long)} 2000`;
+  const bundle = (lengthOf: (s: (typeof seen)[number]) => number) => {
+    const begun = seen.filter((s) => lengthOf(s) > 0);
+    const whole = begun.filter((s) => lengthOf(s) >= s.long).map((s) => s.d).join("");
+    return { whole, lines: [...(whole ? [{ d: whole, dash: undefined }] : []), ...begun.filter((s) => lengthOf(s) < s.long).map((s) => ({ d: s.d, dash: `${n1(lengthOf(s))} 2000` }))] };
+  };
+  const [copper, current] = [bundle((s) => s.grown), bundle((s) => s.lit)];
+  const draw = (lines: typeof copper.lines, stroke: string, strokeWidth: number, more: React.SVGProps<SVGPathElement> = {}) => lines.map(({ d, dash }, i) => <path key={i} d={d} stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={dash} {...more} />);
   return (
     <g fill="none">
-      {seen.map((s, i) => <path key={i} d={s.d} stroke={GOLD.rim} strokeWidth={wide} strokeDasharray={dash(s.grown)} />)}
-      {seen.map((s, i) => <path key={i} d={s.d} stroke={GOLD.body} strokeWidth={wide * 0.6} strokeDasharray={dash(s.grown)} />)}
-      {seen.map((s, i) => <path key={i} d={s.d} stroke={GOLD.light} strokeWidth={wide * 0.17} strokeDasharray={dash(s.grown)} transform={`translate(${n1(-wide * 0.1)} ${n1(-wide * 0.13)})`} />)}
-      {seen.filter((s) => s.lit > 0).map((s, i) => {
-        const isFull = s.lit >= s.long;
-        return (
-          <g key={i} stroke={LIVE}>
-            <path d={s.d} strokeWidth={wide * 1.9} opacity="0.2" strokeDasharray={dash(s.lit)} />
-            <path d={s.d} strokeWidth={wide * 0.66} strokeDasharray={dash(s.lit)} />
-            {isFull && <path d={s.d} stroke="#CFE0FB" strokeWidth={wide * 0.34} strokeDasharray="3 11" strokeDashoffset={n1(-t * 1.5)} />}
-          </g>
-        );
-      })}
+      {draw(copper.lines, GOLD.rim, wide)}
+      {draw(copper.lines, GOLD.body, wide * 0.6)}
+      {draw(copper.lines, GOLD.light, wide * 0.17, { transform: `translate(${n1(-wide * 0.1)} ${n1(-wide * 0.13)})` })}
+      {draw(current.lines, LIVE, wide * 1.9, { opacity: 0.2 })}
+      {draw(current.lines, LIVE, wide * 0.66)}
+      {current.whole && <path d={current.whole} stroke="#CFE0FB" strokeWidth={wide * 0.34} strokeDasharray="3 11" strokeDashoffset={n1(-t * 1.5)} />}
     </g>
   );
 };
@@ -83,7 +83,7 @@ const Lamp: React.FC<{ tone: number; on: number }> = ({ tone, on }) => {
   const [body, light, dark] = LAMPS[tone % 4];
   return (
     <>
-      {on > 0.02 && <><circle r={n1(9 + 10 * on)} fill={body} opacity={n1(0.16 * on + 0.04)} /><circle r={n1(9 + 5 * on)} fill={body} opacity={n1(0.26 * on + 0.04)} /></>}
+      {on > 0.02 && <circle r={n1(9 + 7 * on)} fill={body} opacity={n1(0.3 * on + 0.04)} />}
       {on > 0.4 && <path d={range(8).map((i) => { const a = (i / 8) * Math.PI * 2 + 0.39; const [c, s] = [Math.cos(a), Math.sin(a)]; return `M${n1(c * 11.5)} ${n1(s * 11.5)}L${n1(c * (11.5 + 6 * on))} ${n1(s * (11.5 + 6 * on))}`; }).join("")} stroke={body} strokeWidth="1.9" />}
       <path d="M-5.500 5.500A7.800 7.800 0 1 1 5.500 5.500Z" fill={dark} stroke={INK} strokeWidth="1.8" />
       <circle r="5.600" fill={on > 0.02 ? body : dark} /><circle r="5.600" fill={light} opacity={n1(0.12 + on * 0.75)} />
@@ -119,7 +119,22 @@ const Coil = () => (
   </>
 );
 const PADS: Record<Part["kind"], Point[]> = { resistor: [[-19, 0], [19, 0]], can: [], led: [[-9, 4], [9, 4]], chip: [], crystal: [[-17, 0], [17, 0]], via: [], coil: [[-12, 9], [12, 9]] };
-const SHADOWS: Record<Part["kind"], string> = { resistor: block(-12, -6, 24, 12, 4), can: ellipse(0, 0, 12), led: ellipse(0, 0, 8), chip: block(-14, -12, 28, 24, 2), crystal: block(-14, -7, 28, 14, 7), via: "", coil: ellipse(0, 0, 12.5) };
+/** Outline of a part on the board, `k` times its size: for its shadow and for the field printed under it. */
+const outlineOf = ({ kind, x, y, turn }: Part, k: number) => {
+  const boxes: Partial<Record<Part["kind"], [number, number, number]>> = { resistor: [24, 12, 4], chip: [28, 24, 2], crystal: [28, 14, 7] };
+  const box = boxes[kind];
+  if (kind === "via" || k <= 0.01) return "";
+  if (!box) return ellipse(x, y, { can: 12, led: 8, coil: 12.5 }[kind as "can" | "led" | "coil"] * k);
+  const [wide, tall] = turn ? [box[1], box[0]] : box;
+  return block(x - (wide * k) / 2, y - (tall * k) / 2, wide * k, tall * k, box[2] * k);
+};
+/** What lies flat on the board: the printed fields (they pop up just before the part comes) and the shadows of the parts, close under those that lie. */
+const Print: React.FC<{ parts: Part[]; t: number }> = ({ parts, t }) => (
+  <>
+    <path d={parts.map((part) => outlineOf(part, part.k * 1.18 * EASE.outBack(ramp(t - part.born, -20, -8)))).join("")} fill="#fff" stroke="#8FA0BF" strokeWidth="1.300" strokeDasharray="3 2.400" />
+    <path d={parts.filter((part) => t > part.born).map((part) => { const up = heightAt(t - part.born); return outlineOf({ ...part, x: part.x + (2.4 + up * 0.55) * part.k, y: part.y + (3 + up * 0.75) * part.k }, part.k); }).join("")} fill={INK} opacity="0.2" />
+  </>
+);
 /** A part comes down on its place: the nearer to the eye, the bigger, and its shadow runs in under it. */
 const Placed: React.FC<{ part: Part; t: number }> = ({ part: { kind, x, y, k, turn, born, live, tone, tag, isTagAbove }, t }) => {
   const age = t - born;
@@ -134,13 +149,10 @@ const Placed: React.FC<{ part: Part; t: number }> = ({ part: { kind, x, y, k, tu
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} opacity={print}>
       <g transform={`rotate(${turn})`}>
-        <path d={SHADOWS[kind]} fill="#fff" stroke="#8FA0BF" strokeWidth="1.300" strokeDasharray="3 2.400" transform="scale(1.180)" />
         <Solder at={PADS[kind]} r={3.6} age={age} />
       </g>
       <text x={turn ? -13 : 0} y={turn ? 3 : isTagAbove ? (kind === "chip" || kind === "can" ? -19 : -14.5) : 23} fontSize="8.500" fill="#6A7DA3" {...LABEL}>{tag}</text>
       {age > 0 && (
-        <>
-          <path d={SHADOWS[kind]} fill={INK} opacity={n1(0.24 - up * 0.002)} transform={`translate(${n1(2.4 + up * 0.55)} ${n1(3 + up * 0.75)}) rotate(${turn})`} />
           <g transform={`rotate(${n1(turn + up * 0.5 * (tone % 2 ? 1 : -1))}) scale(${(1 + up * 0.012).toFixed(3)})`} opacity={ramp(age, 0, 3)}>
             {kind === "resistor" && <Resistor tone={tone} />}
             {kind === "can" && <Can tone={tone} charge={on} />}
@@ -149,7 +161,6 @@ const Placed: React.FC<{ part: Part; t: number }> = ({ part: { kind, x, y, k, tu
             {kind === "crystal" && <Crystal />}
             {kind === "coil" && <Coil />}
           </g>
-        </>
       )}
     </g>
   );
@@ -270,6 +281,7 @@ export const CircuitTrace: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <Traces traces={isLite ? rays : [...bus, ...rays]} t={t} wide={3.4} />
         <Traces traces={fan} t={t} wide={3} />
         <Traces traces={loop} t={t} wide={5.4} />
+        <Print parts={parts} t={t} />
         {parts.map((part, i) => <Placed key={i} part={part} t={t} />)}
         <path d={starts.map(([x, y]) => ellipse(x, y, 4.6 * EASE.outBack(ramp(t, 2, 14)))).join("")} fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.500" />
         <path d={starts.map(([x, y]) => ellipse(x, y, 1.9)).join("")} fill="#4A3410" opacity={ramp(t, 6, 12)} />
@@ -278,7 +290,7 @@ export const CircuitTrace: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <Battery at={battery} t={t} born={30} />
         <SlideSwitch at={key} t={t} />
         <Display at={display} t={t} born={64} />
-        {lamps.map(([x, y], i) => { const age = t - 60 - i * 2; const up = heightAt(age); return age > 0 && <g key={i} transform={`translate(${n1(x)} ${n1(y)})`}><path d={ellipse(1.8 + up * 0.5, 2.6 + up * 0.7, 7.5)} fill={INK} opacity="0.2" /><g transform={`scale(${(1 + up * 0.012).toFixed(3)})`}><Lamp tone={[0, 0, 0, 1, 1, 2, 2, 3, 3][i]} on={chargeAt(t - BOARD.live - 14 - i * 3) * (0.72 + 0.28 * Math.sin(t * 0.13 - i * 0.7))} /></g></g>; })}
+        {lamps.map(([x, y], i) => { const age = t - 60 - i * 2; const up = heightAt(age); return age > 0 && <g key={i} transform={`translate(${n1(x)} ${n1(y)})`}><path d={ellipse(1.8 + up * 0.5, 2.6 + up * 0.7, 7.5)} fill={INK} opacity="0.2" /><g transform={`scale(${(1 + up * 0.012).toFixed(3)})`}><Lamp tone={[0, 0, 0, 1, 1, 2, 2][i]} on={chargeAt(t - BOARD.live - 14 - i * 3) * (0.72 + 0.28 * Math.sin(t * 0.13 - i * 0.7))} /></g></g>; })}
         {/* the gap: two bare pads, a dashed outline that asks for the part */}
         <g opacity={ramp(t, 40, 52)}>
           <path d={block(gap[0] - 27, gap[1] - 15, 54, 30, 3)} fill={isClosed ? "#fff" : "#FFF4D6"} stroke={isClosed ? "#8FA0BF" : "#D93025"} strokeWidth={n1(1.6 + wait * 1.2)} strokeDasharray="5 3.500" />
@@ -513,13 +525,14 @@ const Face: React.FC<{ high: number; pale?: boolean }> = ({ high, pale }) => (
 );
 const PORTS = range(24).map((i) => 18 + i * 7.4 + Math.floor(i / 6) * 2.6);
 const BAYS = range(8).map((i) => 13 + i * 23.1);
-/** One disk in its drawer: grille, lever, two lamps. */
-const Disk: React.FC<{ x: number; high: number; lever?: number }> = ({ x, high, lever = 0 }) => (
-  <g transform={`translate(${n1(x)} 0)`}>
-    <path d={block(0, 4, 21.5, high - 8, 1.5)} fill="#A9B5CB" stroke={INK} strokeWidth="1.400" />
-    <path d={marks(range(9), (i) => `M${n1(4.5 + (i % 3) * 4)} ${n1(9.5 + Math.floor(i / 3) * 3.6)}h.01`)} stroke="#47536D" strokeWidth="2" />
-    <path d={`M3.500 ${n1(high - 13)}H${n1(18 + lever * 3)}V${n1(high - 8.5 + lever * 3)}H3.500Z`} fill="#1F6FEB" stroke={INK} strokeWidth="1.200" /><path d="M2 5.800H18" stroke="#fff" strokeWidth="1.200" />
-  </g>
+/** Disks in their drawers: grille, lever, a light edge. */
+const Disks: React.FC<{ at: number[]; high: number; lever?: number }> = ({ at, high, lever = 0 }) => (
+  <>
+    <path d={marks(at, (x) => block(x, 4, 21.5, high - 8, 1.5))} fill="#A9B5CB" stroke={INK} strokeWidth="1.400" />
+    <path d={marks(at, (x) => marks(range(9), (i) => `M${n1(x + 4.5 + (i % 3) * 4)} ${n1(9.5 + Math.floor(i / 3) * 3.6)}h.01`))} stroke="#47536D" strokeWidth="2" />
+    <path d={marks(at, (x) => `M${n1(x + 3.5)} ${n1(high - 13)}H${n1(x + 18 + lever * 3)}V${n1(high - 8.5 + lever * 3)}H${n1(x + 3.5)}Z`)} fill="#1F6FEB" stroke={INK} strokeWidth="1.200" />
+    <path d={marks(at, (x) => `M${n1(x + 2)} 5.800h16`)} stroke="#fff" strokeWidth="1.200" />
+  </>
 );
 const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> }> = ({ unit: { kind, high, wakes, seed }, t, swap }) => {
   const age = t - wakes;
@@ -542,7 +555,7 @@ const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> 
       <>
         <Face high={high} />
         <path d={block(11, 2.8, 189, high - 5.6, 1.5)} fill="#0C1628" />
-        {BAYS.map((x, i) => (swap && i === 5 ? null : <Disk key={x} x={x} high={high} />))}
+        <Disks at={BAYS.filter((_, i) => !(swap && i === 5))} high={high} />
         <Lamps at={BAYS.filter((_, i) => !(swap && i === 5)).map((x): Spot => [x + 17.8, 10])} state={(i) => (age > i * 1.5 ? worksAt(i + seed * 5, t) : 0)} r={1.5} color="#4F9BFF" />
         <Lamps at={BAYS.filter((_, i) => !(swap && i === 5)).map((x): Spot => [x + 17.8, 16.5])} state={(i) => (age > i * 1.5 ? 1 : 0)} r={1.5} color={OKAY} />
       </>
@@ -601,7 +614,7 @@ const HotSwap: React.FC<{ t: number; high: number; wakes: number }> = ({ t, high
       {!isEmpty || swap.dy < 260 ? (
         <g transform={`translate(${n1(x + 10.75 + swap.dx)} ${n1(high / 2 + swap.dy + swap.front * 5)}) rotate(${n1(swap.turn)}) scale(${(1 + swap.front * 0.2).toFixed(3)}) translate(-10.750 ${n1(-high / 2)})`}>
           {swap.front > 0.02 && <path d={block(2, 8, 21.5, high - 8, 1.5)} fill={INK} opacity="0.35" />}
-          <Disk x={0} high={high} lever={swap.front} />
+          <Disks at={[0]} high={high} lever={swap.front} />
           {t > wakes && (
             <>
               <circle cx="17.800" cy="13" r={n1(swap.isFailing ? 3 + beat * 3.4 : 2.6)} fill={swap.isFailing ? (swap.isOld ? ALARM : "#FFB52E") : OKAY} opacity="0.35" />
