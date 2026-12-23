@@ -283,15 +283,19 @@ def fb_diagnose():
         if x.get("type") == "video":
             print("  video", json.dumps(get(oid, fields="published,status,privacy,permalink_url,created_time,"
                                                          "is_crossposting_eligible,post_id")))
-            print("  vinsights", json.dumps(get(f"{oid}/video_insights", metric="total_video_views,"
-                                                "total_video_impressions,total_video_impressions_unique")))
+            for m in ("blue_reels_play_count", "post_impressions_unique", "post_video_views", "fb_reels_total_plays",
+                      "post_video_followers"):
+                print("  vinsight", m, json.dumps(get(f"{oid}/video_insights", metric=m)))
         else:
             print("  post", json.dumps(get(oid, fields="is_published,privacy,status_type,permalink_url,created_time,"
                                                         "is_hidden,timeline_visibility")))
-            print("  insights", json.dumps(get(f"{oid}/insights", metric="post_impressions,post_impressions_unique,"
-                                               "post_clicks")))
-    print("\nPAGE_INSIGHTS", json.dumps(get(f"{pid}/insights", metric="page_impressions,page_impressions_unique,"
-                                              "page_post_engagements", period="week")))
+            for m in ("post_media_view", "post_total_media_view_unique", "post_impressions_unique", "post_clicks",
+                      "post_reactions_by_type_total"):
+                print("  insight", m, json.dumps(get(f"{oid}/insights", metric=m)))
+    for m in ("page_media_view", "page_total_media_view_unique", "page_impressions_unique", "page_post_engagements",
+              "page_follows", "page_daily_follows_unique"):
+        print("PAGE_INSIGHT", m, json.dumps(get(f"{pid}/insights", metric=m, period="week")))
+    print("PAGE_INSIGHTS_END")
 
 
 if __name__ == "__main__":
