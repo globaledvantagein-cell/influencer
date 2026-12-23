@@ -12,7 +12,7 @@ import { mix, pick, ramp, range } from "../vfxTools";
  */
 type Net = { cell: number; half: number; from: number; to: number };
 export const EYE = 600; // from the eye to the object
-const NETS: Record<"short" | "long", Net> = { short: { cell: 13, half: 312, from: 156, to: 1010 }, long: { cell: 15, half: 660, from: 210, to: 900 } };
+const NETS: Record<"short" | "long", Net> = { short: { cell: 13, half: 312, from: 156, to: 1010 }, long: { cell: 16.5, half: 660, from: 210, to: 900 } };
 export const HUB = 72; // radius of the coil under the object
 export const RING = 16; // width of the iron ring round it, which the coil throws up
 const C = 6.8; // units per frame

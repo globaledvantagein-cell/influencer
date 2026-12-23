@@ -43,7 +43,7 @@ const SPARE = 30; // ground goes on past the edges, for the slow push of the cam
 const standsOf = ({ isShort, words, foot, left, right }: Board, wide: number, tall: number, below: number) => {
   if (isShort) return { x: [100], ground: foot - below, k: Math.min(1.150, (foot - below - words.bottom - 4) / tall, (right - left - 8) / wide) };
   const beside = -24 - left; // free width up to the foot of the object
-  return { x: [left + beside / 2, right - beside / 2], ground: words.top - 7, k: Math.min(1.100, (beside - 34) / wide, (words.top + 30) / tall) };
+  return { x: [left + beside / 2, right - beside / 2], ground: words.top - 7, k: Math.min(1.100, (beside - 48) / wide, (words.top + 30) / tall) };
 };
 
 /* ------------------------------------------------------------------ PlasmaDome */
@@ -289,8 +289,11 @@ const PlasmaFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
 /** Height of a knot as colour: valleys deep blue, rest pale, crests yellow to red. */
 const WIRE = "#0E3180";
 const HEAT = ["#3A74DE", "#5589EA", "#7BA7F3", "#A9C8FA", "#D6E5FC", "#FCE7AE", "#FFD25A", "#FFAC30", "#F4702F"];
+/** Mist: from the middle to the edge of the cloud, how much it hides. */
+const MIST = [[0, 0.92], [0.52, 0.9], [0.68, 0.7], [0.84, 0.3], [1, 0]] as const;
 const HEAT_STEPS = [-10, -7, -4.500, -2.400, 3, 5.500, 9, 14];
 const HUB_Y = 193;
+const tenth = (v: number) => Math.round(v * 10) / 10; // thousands of points: faster than toFixed
 const SIGHT = 150; // the eye is this much above the net
 /** Page point of a place on the net: `x` to the side, `d` from the eye, `z` up. */
 const onPage = (x: number, d: number, z: number) => { const k = EYE / d; return [100 + x * k, HUB_Y - SIGHT + (SIGHT - z) * k, k] as const; };
@@ -336,30 +339,42 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
     const [kf, kn] = [EYE / far, EYE / near];
     const [a, b] = [Math.max(0, Math.floor(((left - SPARE - 100) / kf + half) / cell)), Math.min(cols - 2, Math.ceil(((right + SPARE - 100) / kf + half) / cell))];
     if (HUB_Y - SIGHT + (SIGHT - 40) * kf > foot + SPARE) continue;
-    for (let i = a; i <= b; i++) {
-      const [x0, x1] = [i * cell - half, (i + 1) * cell - half];
-      const r = Math.hypot((x0 + x1) / 2, (far + near) / 2 - EYE);
-      if (r > woven || r < HUB - 4) continue;
-      const o = j * cols + i;
-      const [z0, z1, z2, z3] = [knots[o + cols], knots[o + cols + 1], knots[o + 1], knots[o]];
-      // a ring gets lower with the root of its way: the colour makes up for that
-      const boost = Math.sqrt(Math.max(1, r / HUB)) * power;
-      const p = (x: number, k: number, z: number) => `${n1(100 + x * k)} ${n1(HUB_Y - SIGHT + (SIGHT - z) * k)}`;
-      const cellPath = `M${p(x0, kf, z0)}L${p(x1, kf, z1)}L${p(x1, kn, z2)}L${p(x0, kn, z3)}Z`;
-      // big near meshes are coloured in smaller parts
-      const parts = kn < 1.4 ? 1 : kn < 2.2 ? 2 : 3;
-      const at = (u: number, v: number) => mix(mix(z0, z1, u), mix(z3, z2, u), v);
-      const spot = (u: number, v: number) => { const k = EYE / mix(far, near, v); return p(mix(x0, x1, u), k, at(u, v)); };
-      for (let q = 0; q < parts * parts; q++) {
-        const [u, v] = [(q % parts) / parts, Math.floor(q / parts) / parts];
-        const e = 1 / parts;
-        const heat = at(u + e / 2, v + e / 2) * boost;
-        layer.cells[HEAT_STEPS.filter((step) => heat > step).length] += parts === 1 ? cellPath : `M${spot(u, v)}L${spot(u + e, v)}L${spot(u + e, v + e)}L${spot(u, v + e)}Z`;
+    // big near meshes are coloured in smaller parts, not where the mist lies over them
+    const y = HUB_Y - SIGHT + SIGHT * kn;
+    const parts = kn < 1.4 || (isShort && y > words.top + 12 && y < words.bottom - 6) ? 1 : kn < 2.2 ? 2 : 3;
+    const across = (b - a + 1) * parts;
+    const heights = range(parts + 1).map((v) => range(across + 1).map((q) => {
+      const [o, u] = [j * cols + a + Math.min(b - a, Math.floor(q / parts)), q / parts - Math.min(b - a, Math.floor(q / parts))];
+      return mix(mix(knots[o + cols], knots[o + cols + 1], u), mix(knots[o], knots[o + 1], u), v / parts);
+    }));
+    const spots = heights.map((row, v) => { const k = EYE / mix(far, near, v / parts); return row.map((z, q) => `${tenth(100 + ((a + q / parts) * cell - half) * k)} ${tenth(HUB_Y - SIGHT + (SIGHT - z) * k)}`); });
+    const reach = range(b - a + 1).map((q) => Math.hypot((a + q + 0.5) * cell - half, (far + near) / 2 - EYE));
+    const isMesh = reach.map((r) => r <= woven && r >= HUB - 4);
+    // neighbours of one colour become one shape
+    for (let v = 0; v < parts; v++) {
+      let [first, level] = [0, -1];
+      for (let q = 0; q <= across; q++) {
+        const mesh = Math.floor(q / parts);
+        let next = -1;
+        if (q < across && isMesh[mesh]) {
+          // a ring gets lower with the root of its way: the colour makes up for that
+          const heat = ((heights[v][q] + heights[v][q + 1] + heights[v + 1][q] + heights[v + 1][q + 1]) / 4) * Math.sqrt(Math.max(1, reach[mesh] / HUB)) * power;
+          next = 0;
+          while (next < HEAT_STEPS.length && heat > HEAT_STEPS[next]) next++;
+        }
+        if (next === level) continue;
+        if (level >= 0) layer.cells[level] += `M${spots[v].slice(first, q + 1).join("L")}L${spots[v + 1].slice(first, q + 1).reverse().join("L")}Z`;
+        [first, level] = [q, next];
       }
-      if (parts > 1) layer.wires += cellPath;
-      if (z0 + z1 - z2 - z3 + (z0 + z3 - z1 - z2) * 0.6 > 4.500) layer[(z0 + z1 + z2 + z3) * boost > 5 ? "warm" : "cool"] += cellPath; // the light comes from behind on the left
-      if (kn > 1.5) layer.beads += `M${p(x0, kn, z3)}h.01`;
     }
+    isMesh.forEach((isIn, q) => {
+      if (!isIn) return;
+      const [u0, u1] = [q * parts, (q + 1) * parts];
+      const [z0, z1, z2, z3] = [heights[0][u0], heights[0][u1], heights[parts][u1], heights[parts][u0]];
+      layer.wires += `M${spots[0][u1]}L${spots[0][u0]}L${spots[parts][u0]}`;
+      if (z0 + z1 - z2 - z3 + (z0 + z3 - z1 - z2) * 0.6 > 4.500) layer[z0 + z1 + z2 + z3 > 4 ? "warm" : "cool"] += `M${spots[0][u0]}L${spots[0][u1]}L${spots[parts][u1]}L${spots[parts][u0]}Z`; // the light comes from behind on the left
+      if (kn > 1.5) layer.beads += `M${spots[parts][u0]}h.01`;
+    });
   }
   const balls = range(isLite ? 6 : MARBLES).map((i) => {
     const [x, d, z] = [marbles[i * 3], marbles[i * 3 + 1], marbles[i * 3 + 2]];
@@ -375,32 +390,41 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const masts = range(isShort ? 6 : 11).map((i) => { const n = isShort ? 6 : 11; const x = ((i + 0.5) / n - 0.5) * (right - left + 60) * (farD / EYE); const [px, py, k] = onPage(x, farD, 0); const lit = Math.exp(-Math.max(0, sinceRing(t, Math.hypot(x, farD - EYE))) / 22); return { px, py, k: k * 0.95, lit: sinceRing(t, Math.hypot(x, farD - EYE)) > 900 ? 0 : lit, up: EASE.outBack(ramp(t, 14 + Math.abs(i - (n - 1) / 2) * 3, 32 + Math.abs(i - (n - 1) / 2) * 3)) }; });
   const isHub = (d: number) => d < EYE - HUB;
   const firstNear = layers.findIndex(({ d }) => isHub(d));
+  const mist = { top: words.top - 24, high: words.bottom - words.top + 46 };
+  const lastMisty = layers.filter(({ d }) => HUB_Y - SIGHT + ((SIGHT - 34) * EYE) / d < mist.top + mist.high).length;
   const draw = (list: Row[], first: number) => list.map((layer, n) => {
     const k = EYE / layer.d;
+    // on a Short the whole net sinks into a belt of mist behind the words, also where a ring lifts it up to them
+    const hidden = [0, heightAt(0, layer.d)].map((z) => { const y = HUB_Y - SIGHT + (SIGHT - z) * k; return ramp(y, words.top - 9, words.top + 9) * (1 - ramp(y, words.bottom - 6, words.bottom + 14)); });
+    const clear = isShort ? mix(1, 0.08, Math.max(...hidden)).toFixed(2) : undefined;
     const until = first + n === 0 ? 1e4 : layers[first + n - 1].d;
     return (
       <React.Fragment key={layer.d}>
-        {layer.cells.map((d, i) => d && <path key={i} d={d} fill={HEAT[i]} stroke={layer.wires ? HEAT[i] : WIRE} strokeWidth={layer.wires ? 0.5 : (0.42 * k).toFixed(2)} />)}
-        {layer.cool && <path d={layer.cool} fill="#0A2566" opacity="0.2" />}
-        {layer.warm && <path d={layer.warm} fill="#D92B12" opacity="0.2" />}
-        {layer.wires && <path d={layer.wires} fill="none" stroke={WIRE} strokeWidth={(0.46 * k).toFixed(2)} />}
-        {layer.beads && <path d={layer.beads} stroke={INK} strokeWidth={n1(1.900 * k)} />}
-        {ballsIn(layer.d, until)}
+        {layer.cells.map((d, i) => d && <path key={i} d={d} fill={HEAT[i]} fillOpacity={clear} stroke={clear === undefined || clear === "1.00" ? HEAT[i] : "none"} strokeWidth="0.500" />)}
+        {layer.cool && <path d={layer.cool} fill="#0A2566" fillOpacity={0.2 * Number(clear ?? 1)} />}
+        {layer.warm && <path d={layer.warm} fill="#D92B12" fillOpacity={0.2 * Number(clear ?? 1)} />}
+        <path d={layer.wires} fill="none" stroke={WIRE} strokeOpacity={clear} strokeWidth={(0.44 * k).toFixed(2)} />
+        {layer.beads && <path d={layer.beads} stroke={INK} strokeOpacity={clear} strokeWidth={n1(1.900 * k)} />}
+        {clear && Number(clear) < 1 ? <g opacity={clear}>{ballsIn(layer.d, until)}</g> : ballsIn(layer.d, until)}
       </React.Fragment>
     );
   });
   return (
     <Full opacity={seen}>
       <defs>
-        <filter id={`${id}soft`} x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation={isShort ? 5 : 11} /></filter>
-        <mask id={`${id}words`} maskUnits="userSpaceOnUse" x={left - SPARE} y="-120" width={right - left + SPARE * 2} height={foot + 160}>
-          <rect x={left - SPARE} y="-120" width={right - left + SPARE * 2} height={foot + 160} fill="#fff" />
-          {/* the net sinks into a belt of mist behind the words */}
-          <rect x={isShort ? left - SPARE * 2 : words.left - 6} y={words.top + 3} width={isShort ? right - left + SPARE * 4 : words.right - words.left + 12} height={words.bottom - words.top - 4} rx={isShort ? 0 : 30} fill="#000" opacity="0.92" filter={`url(#${id}soft)`} />
-        </mask>
+        {/* 16:9: a cloud of mist behind the words, a bar with two round ends */}
+        {!isShort && <>
+          <linearGradient id={`${id}bar`} x1="0" x2="0" y1="0" y2="1">{MIST.map(([at, k]) => [0.5 - at / 2, 0.5 + at / 2].map((y) => ({ y, k }))).flat().sort((a, b) => a.y - b.y).map(({ y, k }, i) => <stop key={i} offset={y} stopColor="#000" stopOpacity={k} />)}</linearGradient>
+          {[words.left + 10, words.right - 10].map((x, i) => <radialGradient key={x} id={`${id}end${i}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${n1(x)} ${n1(mist.top + mist.high / 2)}) scale(${n1(mist.high * 0.7)} ${n1(mist.high / 2)})`}>{MIST.map(([at, k]) => <stop key={at} offset={at} stopColor="#000" stopOpacity={k} />)}</radialGradient>)}
+          <mask id={`${id}words`} maskUnits="userSpaceOnUse" x={left - SPARE} y={mist.top - 40} width={right - left + SPARE * 2} height={mist.high + 110}>
+            <rect x={left - SPARE} y={mist.top - 40} width={right - left + SPARE * 2} height={mist.high + 110} fill="#fff" />
+            <rect x={words.left + 10} y={mist.top} width={words.right - words.left - 20} height={mist.high} fill={`url(#${id}bar)`} />
+            {[words.left + 10, words.right - 10].map((x, i) => <path key={x} d={`M${n1(x)} ${n1(mist.top)}A${n1(mist.high * 0.7)} ${n1(mist.high / 2)} 0 0 ${i} ${n1(x)} ${n1(mist.top + mist.high)}Z`} fill={`url(#${id}end${i})`} />)}
+          </mask>
+        </>}
         <linearGradient id={`${id}steel`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#56658A" /><stop offset="0.3" stopColor="#DCE5F5" /><stop offset="0.55" stopColor="#8B9ABB" /><stop offset="1" stopColor="#3B486A" /></linearGradient>
       </defs>
-      <g transform={board.place}><g mask={`url(#${id}words)`}>
+      <g transform={board.place}>
         {/* power line behind the far edge; its lamps flare up when a ring arrives */}
         <g fill="none" stroke={INK} opacity={ramp(t, 14, 24)}>
           {masts.map((m, i) => { const next = masts[i + 1]; return next && <path key={i} d={[-44, -55].map((h) => `M${n1(m.px)} ${n1(m.py + h * m.k * m.up)}Q${n1((m.px + next.px) / 2)} ${n1((m.py + next.py) / 2 + (h + 13) * m.k * Math.min(m.up, next.up))} ${n1(next.px)} ${n1(next.py + h * next.k * next.up)}`).join("")} strokeWidth="1" />; })}
@@ -415,8 +439,9 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <path d={[66, 61, 56, 51].map((r) => oval(r)).join("")} fill="none" stroke="#5E2A0B" strokeWidth="1.500" />
           <path d={oval(47, 1)} fill={`url(#${id}steel)`} /><path d={oval(40, 2)} fill="#C9D5EA" strokeWidth="1.300" />
         </g>
-        {firstNear >= 0 && draw(layers.slice(firstNear), firstNear)}
-      </g>
+        {/* only the rows that can reach the words, also when a ring lifts them, go through the mask: a big mask is slow */}
+        {firstNear >= 0 && <g mask={isShort ? undefined : `url(#${id}words)`}>{draw(layers.slice(firstNear, lastMisty), firstNear)}</g>}
+        {firstNear >= 0 && draw(layers.slice(lastMisty), lastMisty)}
       <g opacity={ramp(t, 6, 16)}>{range(3).map((i) => <ChargeRing key={i} i={i} full={full} age={age} isNear={false} />)}</g>
       </g>
     </Full>
@@ -886,7 +911,8 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const k = Math.min(1.250, (floor - words.bottom + 3) / 74);
   const drop = (1 - come) * (isShort ? 190 : 110);
   const side = n % 2 ? -1 : 1; // every second round they run back
-  const face = n && a < 18 ? -Math.cos((a / 18) * Math.PI) : 1;
+  const swing = -Math.cos(Math.min(1, a / 18) * Math.PI);
+  const face = n ? Math.sign(swing || 1) * Math.max(0.16, Math.abs(swing)) : 1; // they turn round on the spot
   const span = right - left;
   const placeOf = ({ from, to }: { from: number; to: number }, way: number) => left + span * (side > 0 ? mix(from, to, way) : mix(to, from, way));
   const toys = [{ late: 0, from: 0.13, to: 0.56, down: 8, kind: "chick" }, { late: 3, from: 0.42, to: 0.82, down: 12, kind: "frog" }, { late: 6, from: 0.17, to: 0.74, down: 50, kind: "mouse" }].map((toy) => {
