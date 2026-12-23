@@ -107,7 +107,7 @@ const Rushes: React.FC<{ x: number; y: number; way: number; high: number; words:
         <g key={i}>
           <path d={`M${n1(foot)} ${n1(y)}Q${n1(foot)} ${n1(y - h * 0.5)} ${n1(foot + lean)} ${n1(y - h)}`} fill="none" stroke={INK} strokeWidth={2.2 + line * 2} />
           <path d={`M${n1(foot)} ${n1(y)}Q${n1(foot)} ${n1(y - h * 0.5)} ${n1(foot + lean)} ${n1(y - h)}`} fill="none" stroke={LEAF.mid} strokeWidth="2.2" />
-          <g transform={`translate(${n1(foot + lean)} ${n1(y - h)}) rotate(${n1((Math.atan2(lean * 1.0, h * 0.5) * 180) / Math.PI)})`}>
+          <g transform={`translate(${n1(foot + lean)} ${n1(y - h)}) rotate(${n1((Math.atan2(lean, h * 0.5) * 180) / Math.PI)})`}>
             <path d="M0 -10V2" stroke={INK} strokeWidth="2.4" /><rect x="-4.2" y="-2" width="8.4" height="27" rx="4.2" fill="#8A4B22" stroke={INK} strokeWidth={line} />
             <path d="M-1.6 2V20" stroke="#C98650" strokeWidth="1.8" /><path d="M2.2 4V19" stroke="#5C2E12" strokeWidth="1.4" strokeDasharray="1.2 2.4" />
           </g>
@@ -913,13 +913,13 @@ const DandelionLawn: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const mound = springTo(t, 0.12, 0.85);
   return (
     <OnPage board={board} opacity={seen}>
-        <g transform={`translate(0 ${n1((1 - mound) * 60 * k)})`}>
+      <g transform={`translate(0 ${n1((1 - mound) * 60 * k)})`}>
         {plants.map(({ side, root, rod, life, wind, head: [hx, hy], isYoung }) => {
           const [mx, my] = rod.middle;
           const [tx, ty] = rod.tip;
           const y = top(root) + 6 * k;
           const stem = `M${n1(root)} ${n1(y)}Q${n1(root + 2 * mx - tx / 2)} ${n1(y + 2 * my - ty / 2)} ${n1(hx)} ${n1(hy)}`;
-                    return (
+          return (
             <g key={side}>
               <path d={stem} fill="none" stroke={INK} strokeWidth={n1(6.4 * k + line * 2)} /><path d={stem} fill="none" stroke="#B7CF7A" strokeWidth={n1(6.4 * k)} /><path d={stem} fill="none" stroke="#C98F7C" strokeWidth={n1(2 * k)} transform={`translate(${n1(2 * k)} 0)`} opacity="0.8" /><path d={stem} fill="none" stroke="#EEF7C8" strokeWidth={n1(1.5 * k)} transform={`translate(${n1(-1.6 * k)} 0)`} />
               <g transform={`translate(${n1(hx)} ${n1(hy)}) rotate(${n1((rod.angle * 180) / Math.PI)}) scale(${(k * 1.05).toFixed(3)})`}>
@@ -929,14 +929,14 @@ const DandelionLawn: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
             </g>
           );
         })}
-          <path d={`M${n1(100 - half - 4)} ${n1(top(100 - half))}${range(25).map((i) => { const x = 100 - half - 4 + ((half * 2 + 8) * i) / 24; return `L${n1(x)} ${n1(top(x))}`; }).join("")}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[1][1]} stroke={INK} strokeWidth="2.6" />
-          <Blades blades={rowOf(31, isShort ? 46 : 90, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 19 * k }))} k={1} shade={1} line={1.3} broad={1.9 * k} at={leaning(t, isShort, (x) => top(x) + 5 * k)} />
-          <path d={`M${n1(100 - half - 4)} ${n1(top(0) + 15 * k)}Q${n1(100 - half * 0.4)} ${n1(lawn + 8 * k)} 100 ${n1(lawn + 15 * k)}T${n1(100 + half + 4)} ${n1(lawn + 12 * k)}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[2][1]} />
-          <Blades blades={rowOf(32, isShort ? 34 : 70, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.4 * k, high: blade.high * 24 * k }))} k={1} shade={2} line={1.4} broad={2.4 * k} at={leaning(t, isShort, () => lawn + (isShort ? 34 : 27) * k, 4)} />
-          <Snail x={100 - half * 0.24 + t * 0.11 * k} y={lawn + (isShort ? 21 : 17) * k} k={0.95 * k} t={t} />
-          <path d={clovers(range(isShort ? 7 : 13).map((i): Dot => [100 - half + ((i + 0.3 + 0.5 * pick(i, "clover-x")) / (isShort ? 7 : 13)) * half * 2, lawn + (20 + 16 * pick(i, "clover-y")) * k]), 1.15 * k)} fill={TURF[1][0]} stroke={INK} strokeWidth="1.2" />
-        </g>
-        <FlyingSeeds seeds={seedsInAir(t, page, isLite).filter(({ isNear }) => !isNear)} line={line} />
+        <path d={`M${n1(100 - half - 4)} ${n1(top(100 - half))}${range(25).map((i) => { const x = 100 - half - 4 + ((half * 2 + 8) * i) / 24; return `L${n1(x)} ${n1(top(x))}`; }).join("")}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[1][1]} stroke={INK} strokeWidth="2.6" />
+        <Blades blades={rowOf(31, isShort ? 46 : 90, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 19 * k }))} k={1} shade={1} line={1.3} broad={1.9 * k} at={leaning(t, isShort, (x) => top(x) + 5 * k)} />
+        <path d={`M${n1(100 - half - 4)} ${n1(top(0) + 15 * k)}Q${n1(100 - half * 0.4)} ${n1(lawn + 8 * k)} 100 ${n1(lawn + 15 * k)}T${n1(100 + half + 4)} ${n1(lawn + 12 * k)}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[2][1]} />
+        <Blades blades={rowOf(32, isShort ? 34 : 70, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.4 * k, high: blade.high * 24 * k }))} k={1} shade={2} line={1.4} broad={2.4 * k} at={leaning(t, isShort, () => lawn + (isShort ? 34 : 27) * k, 4)} />
+        <Snail x={100 - half * 0.24 + t * 0.11 * k} y={lawn + (isShort ? 21 : 17) * k} k={0.95 * k} t={t} />
+        <path d={clovers(range(isShort ? 7 : 13).map((i): Dot => [100 - half + ((i + 0.3 + 0.5 * pick(i, "clover-x")) / (isShort ? 7 : 13)) * half * 2, lawn + (20 + 16 * pick(i, "clover-y")) * k]), 1.15 * k)} fill={TURF[1][0]} stroke={INK} strokeWidth="1.2" />
+      </g>
+      <FlyingSeeds seeds={seedsInAir(t, page, isLite).filter(({ isNear }) => !isNear)} line={line} />
     </OnPage>
   );
 };
@@ -1137,25 +1137,25 @@ const TreeOnPage: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const [left, right] = [100 - half - 6, 100 + half + 6];
   return (
     <OnPage board={board} opacity={seen}>
-        <Puffs tree={tree} t={t} line={line * 1.5} />
-        <Wood tree={tree} t={t} k={k} line={line * 1.1} />
-        <Crown tree={tree} gone={gone} t={t} line={line * 0.75} />
-        <g transform={`translate(0 ${n1((1 - rise) * 70 * k)})`}>
-          <Blades blades={rowOf(41, isShort ? 44 : 84, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 15 * k }))} k={1} shade={0} line={1.2} broad={1.9 * k} at={({ x, born }) => ({ y: ground(x) + 4 * k, angle: 0.12 + Math.sin(t / 15 + x / 30) * 0.08, grown: springTo(t - born * 0.6, 0.14, 0.75) })} />
-          <path d={`M${n1(left)} ${n1(ground(left))}${range(25).map((i) => { const x = mix(left, right, i / 24); return `L${n1(x)} ${n1(ground(x))}`; }).join("")}V${n1(foot + 10)}H${n1(left)}Z`} fill="#8FB455" stroke={INK} strokeWidth="2.4" />
-          <path d={`M${n1(left)} ${n1(lawn + 20 * k)}Q${n1(mix(left, right, 0.3))} ${n1(lawn + 9 * k)} 100 ${n1(lawn + 18 * k)}T${n1(right)} ${n1(lawn + 14 * k)}V${n1(foot + 10)}H${n1(left)}Z`} fill="#6E9A45" />
-          {/* roots run into the ground, a shadow lies beside the trunk */}
-          <ellipse cx={n1(tree.root[0] + 14 * k)} cy={n1(lawn + 7 * k)} rx={n1(44 * k * ramp(t, 4, 60))} ry={n1(5 * k)} fill="#2F5B2C" opacity="0.4" />
-          <path d={[[-1, 34, 7], [1, 40, 9], [1, 22, 13], [-1, 18, 12]].map(([way, long, down]) => { const g = ramp(t, 4, 50) * k; const [x, y] = [tree.root[0], lawn - 2 * k]; return `M${n1(x + way * 5 * g)} ${n1(y - 9 * g)}Q${n1(x + way * 14 * g)} ${n1(y + 2 * g)} ${n1(x + way * long * g)} ${n1(y + down * g)}Q${n1(x + way * 12 * g)} ${n1(y + 8 * g)} ${n1(x - way * 4 * g)} ${n1(y + 6 * g)}Z`; }).join("")} fill={BARK.mid} stroke={INK} strokeWidth="2" />
-          <Toadstool x={tree.root[0] + 34 * k} y={lawn + 13 * k} k={1.05 * k} age={t - 62} /><Toadstool x={tree.root[0] + 53 * k} y={lawn + 17 * k} k={0.68 * k} age={t - 74} />
-          {piled > 0.02 && <path d={heapPath} fill="#C9602C" stroke={INK} strokeWidth="2.2" />}
-          {heapPart(false)}
-          {out > 0.01 && <Hedgehog x={heap.x - hogWay * out} y={ground(heap.x) + 14 * k} k={1.02 * k} t={t} sniff={sniff} isWalking={out > 0.03 && out < 0.97} />}
-          {heapPart(true)}
-          <Chestnuts x={heap.x - hogWay - 66 * k} y={lawn + 25 * k} k={0.9 * k} />
-          <Blades blades={rowOf(42, isShort ? 26 : 56, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.3 * k, high: blade.high * 17 * k }))} k={1} shade={1} line={1.3} broad={2.3 * k} at={({ x, born }) => ({ y: lawn + (isShort ? 47 : 36) * k, angle: 0.1 + Math.sin(t / 15 + x / 30 + 1) * 0.08, grown: springTo(t - 4 - born * 0.6, 0.14, 0.75) })} />
-        </g>
-        <FallenLeaves leaves={falling.filter(({ isAtObject }) => !isAtObject)} line={line} />
+      <Puffs tree={tree} t={t} line={line * 1.5} />
+      <Wood tree={tree} t={t} k={k} line={line * 1.1} />
+      <Crown tree={tree} gone={gone} t={t} line={line * 0.75} />
+      <g transform={`translate(0 ${n1((1 - rise) * 70 * k)})`}>
+        <Blades blades={rowOf(41, isShort ? 44 : 84, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 15 * k }))} k={1} shade={0} line={1.2} broad={1.9 * k} at={({ x, born }) => ({ y: ground(x) + 4 * k, angle: 0.12 + Math.sin(t / 15 + x / 30) * 0.08, grown: springTo(t - born * 0.6, 0.14, 0.75) })} />
+        <path d={`M${n1(left)} ${n1(ground(left))}${range(25).map((i) => { const x = mix(left, right, i / 24); return `L${n1(x)} ${n1(ground(x))}`; }).join("")}V${n1(foot + 10)}H${n1(left)}Z`} fill="#8FB455" stroke={INK} strokeWidth="2.4" />
+        <path d={`M${n1(left)} ${n1(lawn + 20 * k)}Q${n1(mix(left, right, 0.3))} ${n1(lawn + 9 * k)} 100 ${n1(lawn + 18 * k)}T${n1(right)} ${n1(lawn + 14 * k)}V${n1(foot + 10)}H${n1(left)}Z`} fill="#6E9A45" />
+        {/* roots run into the ground, a shadow lies beside the trunk */}
+        <ellipse cx={n1(tree.root[0] + 14 * k)} cy={n1(lawn + 7 * k)} rx={n1(44 * k * ramp(t, 4, 60))} ry={n1(5 * k)} fill="#2F5B2C" opacity="0.4" />
+        <path d={[[-1, 34, 7], [1, 40, 9], [1, 22, 13], [-1, 18, 12]].map(([way, long, down]) => { const g = ramp(t, 4, 50) * k; const [x, y] = [tree.root[0], lawn - 2 * k]; return `M${n1(x + way * 5 * g)} ${n1(y - 9 * g)}Q${n1(x + way * 14 * g)} ${n1(y + 2 * g)} ${n1(x + way * long * g)} ${n1(y + down * g)}Q${n1(x + way * 12 * g)} ${n1(y + 8 * g)} ${n1(x - way * 4 * g)} ${n1(y + 6 * g)}Z`; }).join("")} fill={BARK.mid} stroke={INK} strokeWidth="2" />
+        <Toadstool x={tree.root[0] + 34 * k} y={lawn + 13 * k} k={1.05 * k} age={t - 62} /><Toadstool x={tree.root[0] + 53 * k} y={lawn + 17 * k} k={0.68 * k} age={t - 74} />
+        {piled > 0.02 && <path d={heapPath} fill="#C9602C" stroke={INK} strokeWidth="2.2" />}
+        {heapPart(false)}
+        {out > 0.01 && <Hedgehog x={heap.x - hogWay * out} y={ground(heap.x) + 14 * k} k={1.02 * k} t={t} sniff={sniff} isWalking={out > 0.03 && out < 0.97} />}
+        {heapPart(true)}
+        <Chestnuts x={heap.x - hogWay - 66 * k} y={lawn + 25 * k} k={0.9 * k} />
+        <Blades blades={rowOf(42, isShort ? 26 : 56, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.3 * k, high: blade.high * 17 * k }))} k={1} shade={1} line={1.3} broad={2.3 * k} at={({ x, born }) => ({ y: lawn + (isShort ? 47 : 36) * k, angle: 0.1 + Math.sin(t / 15 + x / 30 + 1) * 0.08, grown: springTo(t - 4 - born * 0.6, 0.14, 0.75) })} />
+      </g>
+      <FallenLeaves leaves={falling.filter(({ isAtObject }) => !isAtObject)} line={line} />
     </OnPage>
   );
 };

@@ -132,9 +132,13 @@ export const padOf = ({ r, turn }: Pad, flat: number) => {
 };
 /** Rings where a drop has met the water: they run out evenly and lose height as they get longer. */
 export const ringsOf = (age: number) => (age <= 0 || age > 64 ? [] : [0, 7, 14].filter((late) => age > late).map((late) => ({ r: 3 + (age - late) * 1.05, strength: Math.exp(-(age - late) / 22) * (1 - late * 0.025) })));
-export const DROP = { gravity: 0.5, first: 58, every: 96 };
-/** Dew that rolls off the outer petals, left and right in turn: when each drop lets go. */
-export const dewAt = (t: number, falls: number) => range(12).flatMap((i) => {
-  const age = t - DROP.first - i * (i < 3 ? 20 : DROP.every / 2) - (i < 3 ? 0 : -84);
-  return age < 0 || age > falls + 64 ? [] : [{ i, side: i % 2 ? 1 : -1, age, down: Math.min(age, falls) ** 2 * (DROP.gravity / 2), landed: age - falls }];
-});
+export const DROP = { gravity: 0.5, first: 58, every: 48 };
+/** Dew that rolls off the outer petals, left and right in turn: three drops while the flower opens, then one now and again for ever. */
+export const dewAt = (t: number, falls: number) => {
+  const startOf = (i: number) => DROP.first + (i < 3 ? i * 20 : 60 + (i - 3) * DROP.every);
+  const last = t < startOf(3) ? 2 : 3 + Math.floor((t - startOf(3)) / DROP.every);
+  return range(last + 1).slice(-6).flatMap((i) => {
+    const age = t - startOf(i);
+    return age < 0 || age > falls + 64 ? [] : [{ i, side: i % 2 ? 1 : -1, age, down: Math.min(age, falls) ** 2 * (DROP.gravity / 2), landed: age - falls }];
+  });
+};
