@@ -1,0 +1,7 @@
+[
+  {"vfx": "plasmaDome", "text": "Power up your career", "icon": "electrician", "dur": 250},
+  {"vfx": "gridShock", "text": "One good job changes everything", "icon": "briefcase", "dur": 260},
+  {"vfx": "ferrofluid", "text": "Attract employers", "icon": "globe", "dur": 260},
+  {"vfx": "hologram", "text": "Make your plan real", "icon": "house", "dur": 230},
+  {"vfx": "windUp", "text": "Full of energy on day one", "icon": "clock", "dur": 280}
+]
