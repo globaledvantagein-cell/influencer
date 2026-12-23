@@ -6,6 +6,7 @@ import type { Pack } from "./pack";
 import { burntAt, type Candle, dripsAt, flameAt, flamesOf, layoutOf, type Match, matchAt, matchFlameAt, RING_LIT, smokeAt, STICK, strikeSparksAt, wickOf } from "./pack09Candles";
 import { bakedAt, type Ember, embersAt, type Fire, firesOf, heatAt, jumpersAt, LANDS, logAt, sparkAt, tonguesAt, tornAt, waysOf } from "./pack09Embers";
 import { beadsAt, COAT, DIPS, drawnAt, ENDS, GRIP, LIGHTS, type Ray, raysAt, stageOf, trailOf, type Wire, wireAt } from "./pack09Sparkler";
+import { airWaysOf, CLOUD, cloudAt, coilsAt, type Flyer, flyersAt, isTopSeen, seen as seenFrom, shimmerAt, sinkingAt, strandsAt, strawAt, SUN, type Vector, windAt } from "./pack09Thermal";
 import type { Spot } from "./pack09Ways";
 import { bedAt, type Bomb, bombsAt, branchesOf, burstsAt, chamberOf, CLIMB, CRACKS_AT, crackOf, frontAt, gasAt, GROUND, grownAt, HIGH, platesAt, puffsAt, quakeAt, RIM, slugsAt, spatterAt, STREAMS, underOf, wideAt } from "./pack09Volcano";
 
@@ -781,5 +782,215 @@ export const SparklerDraw: React.FC<ObjectFx> = ({ size, duration, room: free = 
   );
 };
 
+/* ------------------------------------------------------------------ ThermalRise */
+const WARM = ["#F9B84A", "#F58A2C", "#E5552A"];
+const LAND = { meadow: "#7DBB7A", dark: "#4F9A67", wheat: "#EFC65C", rape: "#FFDD3C", soil: "#8A5A3C", hill: "#9CCBB0", wood: "#3F8060" };
+/** Strands sorted by heat into three shared paths. */
+const Strands: React.FC<{ strands: { d: string; heat: number }[]; opacity?: number }> = ({ strands, opacity = 1 }) => (
+  <g opacity={opacity}>
+    {WARM.map((tone, i) => { const d = strands.filter(({ heat }) => Math.min(2, Math.floor(heat * 3)) === i).map((s) => s.d).join(""); return d && <path key={tone} d={d} fill={tone} />; })}
+  </g>
+);
+/** A glider in three dimensions: slim wings with red tips and winglets, canopy, fin and tail plane. */
+const Glider: React.FC<{ flyer: Flyer }> = ({ flyer }) => {
+  const at = (...p: Vector) => seenFrom(flyer, p, 1);
+  const shape = (points: Vector[]) => `M${lineOf(points.map((p) => at(...p)))}Z`;
+  const isTop = isTopSeen(flyer);
+  const wing = (side: number) => (
+    <g key={side}>
+      <path d={shape([[3.6, side * 2, 0.6], [2.4, side * 20, 1.5], [0.6, side * 34, 3], [-1.6, side * 34, 3], [-2.2, side * 20, 1.5], [-3.4, side * 2, 0.6]])} fill={isTop ? "#FFFFFF" : "#C3D1E6"} stroke={INK} strokeWidth="1.8" />
+      <path d={shape([[1.3, side * 28, 2.4], [0.6, side * 34, 3], [-1.6, side * 34, 3], [-1.9, side * 28, 2.4]])} fill={COLORS.red} />
+      <path d={`M${lineOf([at(-1.2, side * 5, 0.8), at(-0.8, side * 27, 2.2)])}`} stroke={isTop ? "#A9B6CC" : "#8E9DB8"} strokeWidth="0.9" />
+      <path d={shape([[0.4, side * 34, 3], [-1.8, side * 34.6, 7], [-1.8, side * 34, 3]])} fill={COLORS.red} stroke={INK} strokeWidth="1" />
+    </g>
+  );
+  const sides = flyer.inward[2] > 0 ? [-1, 1] : [1, -1];
+  const body: Vector[] = [[15, 0, -0.4], [12, 0, 1.4], [7, 0, 2.6], [2, 0, 1.9], [-6, 0, 0.8], [-20, 0, 0.6], [-20, 0, -0.4], [-6, 0, -1.1], [4, 0, -2.3], [11, 0, -2]];
+  return (
+    <g>
+      {wing(sides[0])}
+      <path d={shape([[-16, 0, 0.6], [-19, 0, 8], [-22, 0, 8], [-21, 0, -0.4]])} fill="#fff" stroke={INK} strokeWidth="1.6" />
+      <path d={shape(body)} fill="#fff" stroke={INK} strokeWidth="2" /><path d={shape([[14, 0, -0.8], [4, 0, -0.6], [-20, 0, 0], [-6, 0, -1.1], [4, 0, -2.3], [11, 0, -2]])} fill={COLORS.red} />
+      <path d={shape([[12, 0, 1.2], [7, 0, 2.7], [3, 0, 2], [6, 0, 0.6]])} fill="#6FB4EE" stroke={INK} strokeWidth="1" />
+      <path d={shape([[-18.5, -7.5, 8], [-18, 0, 8], [-18.5, 7.5, 8], [-21, 7.5, 8], [-22, 0, 8], [-21, -7.5, 8]])} fill={isTop ? "#fff" : "#C3D1E6"} stroke={INK} strokeWidth="1.3" />
+      {wing(sides[1])}
+    </g>
+  );
+};
+/** A white stork: black flight feathers spread like fingers, red beak in front, red legs behind. It beats its wings only while it comes in. */
+const Stork: React.FC<{ flyer: Flyer; t: number }> = ({ flyer, t }) => {
+  const at = (...p: Vector) => seenFrom(flyer, p, 1.12);
+  const shape = (points: Vector[]) => `M${lineOf(points.map((p) => at(...p)))}Z`;
+  const beat = Math.sin(t * 0.62 + flyer.id) * 6 * (1 - ramp(flyer.time, 34, 54));
+  const isTop = isTopSeen(flyer);
+  const wing = (side: number) => {
+    const high = (w: number) => 1 + 0.13 * w + (beat * w * w) / 260;
+    const fingers = range(5).flatMap((i): Vector[] => { const w = 17.5 - i * 1.3; const a = 2.6 - i * 2; return [[a, side * w, high(w)], [a - 1, side * (w - 3), high(w - 3)]]; });
+    return (
+      <g key={side}>
+        <path d={shape([[3.4, side * 1.2, 1], [4.6, side * 8, high(8)], [3.4, side * 14, high(14)], ...fingers, [-4.4, side * 9, high(9)], [-4, side * 1.2, 1]])} fill="#22283A" stroke={INK} strokeWidth="1.5" />
+        <path d={shape([[3.4, side * 1.2, 1], [4.6, side * 8, high(8)], [3, side * 12.6, high(12.6)], [0.8, side * 9, high(9)], [-0.6, side * 1.2, 1]])} fill={isTop ? "#fff" : "#DDE6F2"} />
+      </g>
+    );
+  };
+  const sides = flyer.inward[2] > 0 ? [-1, 1] : [1, -1];
+  return (
+    <g fill="none">
+      <path d={`M${lineOf([at(-5, 0, 0), at(-14.5, 0.5, -0.8)])}`} stroke={INK} strokeWidth="2.6" /><path d={`M${lineOf([at(-5, 0, 0), at(-14.5, 0.5, -0.8)])}`} stroke={COLORS.red} strokeWidth="1.3" />
+      {wing(sides[0])}
+      <path d={`M${lineOf([at(10.5, 0, 0.4), at(16.5, 0, -0.6)])}`} stroke={INK} strokeWidth="3" /><path d={`M${lineOf([at(10.5, 0, 0.4), at(16.2, 0, -0.6)])}`} stroke={COLORS.red} strokeWidth="1.5" />
+      <path d={shape([[11, 0, 1.4], [6, 0, 1], [1, 0, 2.2], [-6.5, 0, 0.8], [-6.5, 0, -0.6], [0, 0, -2], [5, 0, -0.8], [11, 0, -0.5]])} fill="#fff" stroke={INK} strokeWidth="1.5" />
+      {wing(sides[1])}
+    </g>
+  );
+};
+/** A cumulus: one body of bubbles, cut off flat where the vapour turns to drops, white above and blue-grey below. */
+const Cumulus: React.FC<{ t: number; base: number; high: number; wide: number }> = ({ t, base, high, wide }) => {
+  const puffs = cloudAt(t, base, high, wide);
+  if (!puffs.length) return null;
+  const body = (k: number, dx: number, dy: number, floor: number) => puffs.map(({ x, y, r }) => {
+    const [cx, cy, q] = [x + dx * r, y + dy * r, r * k];
+    const down = floor - cy;
+    if (down >= q) return ellipse(cx, cy, q, q);
+    if (down <= -q) return "";
+    const chord = Math.sqrt(q * q - down * down);
+    // the same way round as `ellipse`, or overlapping bubbles would cut holes into each other
+    return `M${n1(cx + chord)} ${n1(floor)}A${n1(q)} ${n1(q)} 0 ${down > 0 ? 1 : 0} 0 ${n1(cx - chord)} ${n1(floor)}Z`;
+  }).join("");
+  return (
+    <>
+      <path d={body(1, 0, 0, base)} fill={INK} stroke={INK} strokeWidth="5" />
+      <path d={body(1, 0, 0, base)} fill="#B4C7E3" />
+      <path d={body(0.92, -0.04, -0.12, base - 4)} fill="#DCE7F5" />
+      <path d={body(0.74, -0.12, -0.24, base - 7.5)} fill="#fff" />
+      <path d={puffs.filter((_, i) => i % 3 !== 1).map(({ x, y, r }) => `M${n1(x + r * 0.1)} ${n1(Math.min(base - 5, y + r * 0.5))}A${n1(r * 0.55)} ${n1(r * 0.55)} 0 0 0 ${n1(x + r * 0.58)} ${n1(Math.min(base - 8, y - r * 0.1))}`).join("")} fill="none" stroke="#8FA8CC" strokeWidth="1.4" />
+    </>
+  );
+};
+/** Fields as one sees them from a hill: `u` to the side, `d` = 0 near ... 1 at the horizon. */
+const Fields: React.FC<{ half: number; foot: number; horizon: number; t: number; isShort: boolean }> = ({ half, foot, horizon, t, isShort }) => {
+  const low = foot + 12;
+  const at = (u: number, d: number): Spot => { const far = 1 - (1 - d) ** 1.9; return [100 + u * half * (isShort ? 1.55 : 1.22) * (1 - (isShort ? 0.52 : 0.2) * far), mix(low, horizon, far)]; };
+  const patch = (u0: number, u1: number, d0: number, d1: number) => `M${lineOf([...range(5).map((i) => at(mix(u0, u1, i / 4), d0)), ...range(5).map((i) => at(mix(u1, u0, i / 4), d1))])}Z`;
+  const rows = (u0: number, u1: number, d0: number, d1: number, count: number) => range(count).map((i) => { const u = mix(u0, u1, (i + 0.5) / count); return `M${lineOf([at(u, d0 + 0.01), at(u, d1 - 0.01)])}`; }).join("");
+  const warmth = ramp(t, SUN, SUN + 34) * (1 - 0.45 * ramp(t, CLOUD + 90, CLOUD + 150));
+  const soils = isShort ? [[-0.36, 0.34]] : [[-0.95, -0.62], [0.62, 0.95]];
+  const trees = range(isShort ? 15 : 26).map((i) => { const [u, d] = [[-0.38, 0.36, -0.75, 0.76][i % 4] + 0.03 * (pick(i, "tree-u") - 0.5), 0.16 + 0.78 * pick(i, "tree-d")]; const [x, y] = at(u, d); return { x, y, r: (isShort ? 7.6 : 5) * (1 - 0.68 * d) }; }).sort((a, b) => a.y - b.y);
+  const [vx, vy] = isShort ? [100 - half * 0.7, horizon + 3] : [100 - half * 0.52, horizon + 3];
+  const vk = isShort ? 1 : 0.62;
+  return (
+    <>
+      <path d={`M${n1(92 - half)} ${n1(horizon + 6)}V${n1(horizon - 7)}Q${n1(100 - half * 0.55)} ${n1(horizon - (isShort ? 24 : 11))} ${n1(100 - half * 0.1)} ${n1(horizon - 5)}Q${n1(100 + half * 0.45)} ${n1(horizon - (isShort ? 28 : 12))} ${n1(108 + half)} ${n1(horizon - 9)}V${n1(horizon + 6)}Z`} fill={LAND.hill} stroke={INK} strokeWidth="2.2" />
+      <path d={range(isShort ? 22 : 40).map((i) => { const k = i / (isShort ? 22 : 40); const x = 100 + half * (0.12 + 0.92 * k); const h = (isShort ? 8 : 5) * (0.7 + 0.5 * pick(i, "wood")); return `M${n1(x - 5)} ${n1(horizon + 3)}Q${n1(x - 4)} ${n1(horizon - h)} ${n1(x)} ${n1(horizon - h * 1.15)}Q${n1(x + 5)} ${n1(horizon - h)} ${n1(x + 6)} ${n1(horizon + 3)}Z`; }).join("")} fill={LAND.wood} stroke={INK} strokeWidth="1.3" />
+      <path d={`M${lineOf([[92 - half, horizon], [108 + half, horizon]])}V${n1(low)}H${n1(92 - half)}Z`} fill={LAND.meadow} />
+      <path d={patch(-1.6, -0.78, 0.45, 0.8) + patch(0.4, 0.74, 0.08, 0.5)} fill={LAND.wheat} /><path d={patch(0.4, 1.7, 0.56, 0.84) + patch(-0.74, -0.4, 0.62, 0.95)} fill={LAND.rape} /><path d={patch(-0.74, -0.4, 0, 0.56) + patch(0.78, 1.7, 0, 0.5) + patch(-0.3, 0.3, 0.78, 0.96)} fill={LAND.dark} />
+      <path d={rows(0.4, 0.74, 0.08, 0.5, 7) + rows(-1.6, -0.78, 0.45, 0.8, 9)} stroke="#C99A2E" strokeWidth="1.2" /><path d={rows(-0.74, -0.4, 0, 0.56, 6)} stroke="#3B7F54" strokeWidth="1.3" />
+      {soils.map(([u0, u1]) => (
+        <g key={u0}>
+          <path d={patch(u0, u1, 0.06, 0.72)} fill={LAND.soil} stroke={INK} strokeWidth="2.2" />
+          <path d={patch(u0 + 0.01, u1 - 0.01, 0.08, 0.7)} fill="#F2742E" opacity={(0.55 * warmth).toFixed(2)} />
+          <path d={rows(u0, u1, 0.06, 0.72, isShort ? 13 : 10)} stroke="#5B3A22" strokeWidth="1.7" /><path d={rows(u0 + 0.014, u1 + 0.008, 0.08, 0.71, isShort ? 13 : 10)} stroke="#FFB45A" strokeWidth="1" opacity={(0.35 + 0.6 * warmth).toFixed(2)} />
+        </g>
+      ))}
+      {/* round bales on the meadow, a farm track */}
+      <path d={range(6).map((i) => { const [x, y] = at(-0.98 - 0.1 * (i % 3) + 0.17 * (i > 2 ? 1 : 0), 0.08 + 0.12 * (i % 3)); const r = isShort ? 6.4 - (i % 3) : 4 - 0.5 * (i % 3); return `M${n1(x - r)} ${n1(y)}v${n1(-r * 0.9)}a${n1(r * 0.7)} ${n1(r * 0.8)} 0 0 1 ${n1(r * 0.7)} ${n1(-r * 0.8)}h${n1(r)}v${n1(r * 1.7)}Z`; }).join("")} fill="#F3D27A" stroke={INK} strokeWidth="1.5" />
+      <path d={`M${lineOf([at(0.352, 0), at(0.39, 0), at(0.385, 0.98), at(0.37, 0.98)])}Z`} fill="#EBDCB8" stroke="#B59A62" strokeWidth="1" />
+      <path d={trees.map(({ x, y, r }) => ellipse(x + r * 0.7, y + r * 0.1, r * 1.3, r * 0.34)).join("")} fill={INK} opacity="0.2" />
+      <path d={trees.map(({ x, y, r }) => `M${n1(x)} ${n1(y)}v${n1(-r)}`).join("")} stroke={INK} strokeWidth="2" />
+      <path d={trees.map(({ x, y, r }) => ellipse(x, y - r * 1.3, r * 0.92, r)).join("")} fill="#2E7D5B" stroke={INK} strokeWidth="1.8" /><path d={trees.map(({ x, y, r }) => ellipse(x - r * 0.24, y - r * 1.55, r * 0.46, r * 0.42)).join("")} fill="#74BE86" />
+      {/* a village: red roofs round the church */}
+      <g transform={`translate(${n1(vx)} ${n1(vy)}) scale(${vk})`} stroke={INK} strokeWidth="1.6">
+        <path d="M-26 6V-3H-14V6ZM12 7V-2H25V7ZM-9 8V-4H4V8Z" fill="#FFF7E6" /><path d="M-28 -3L-20 -10L-12 -3ZM10 -2L18.5 -9L27 -2ZM-11 -4L-2.5 -11L6 -4Z" fill="#D8493A" />
+        <path d="M5 5V-14H11V5Z" fill="#FFF7E6" /><path d="M4 -14Q3 -19 6 -21Q8 -23 8 -28Q8 -23 10 -21Q13 -19 12 -14Z" fill="#3E8F86" /><path d="M8 -10.5v0.1M-20 1v2M-3 1v3M18 2v2" strokeWidth="1.8" />
+      </g>
+      <ellipse cx={n1(100 + 16 * Math.sin(t / 90))} cy={n1(mix(low, horizon, 0.56))} rx={n1(half * 0.5)} ry={n1((low - horizon) * 0.13)} fill="#1E3B5C" opacity={(0.24 * ramp(t, CLOUD + 40, CLOUD + 130)).toFixed(2)} />
+    </>
+  );
+};
+/** The windsock at the edge of the airfield: five rings of cloth that hang when it is calm and fill when air streams in. */
+const Windsock: React.FC<{ at: Spot; high: number; t: number }> = ({ at: [x, y], high, t }) => {
+  const wind = windAt(t);
+  const joints = range(6).reduce<Spot[]>((all, i) => { if (!i) return [[-2, -high + 5]]; const bend = mix(1.42, 0.12, wind) + 0.12 * i * (1 - wind) + 0.11 * Math.sin(t / 4.6 - i * 0.9) * wind; const [px, py] = all[i - 1]; return [...all, [px - 8.4 * Math.cos(bend), py + 8.4 * Math.sin(bend)]]; }, []);
+  const wide = (i: number) => 6.4 - i * 0.75;
+  const side = (i: number): readonly [Spot, Spot] => { const [a, b] = [joints[Math.max(0, i - 1)], joints[Math.min(5, i + 1)]]; const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const [nx, ny] = [-(b[1] - a[1]) / long, (b[0] - a[0]) / long]; const w = wide(i); return [[joints[i][0] + nx * w, joints[i][1] + ny * w], [joints[i][0] - nx * w, joints[i][1] - ny * w]]; };
+  const ring = (i: number) => { const [[a, b], [c, d]] = [side(i), side(i + 1)]; return `M${lineOf([a, c, d, b])}Z`; };
+  return (
+    <g transform={`translate(${n1(x)} ${n1(y)})`}>
+      <ellipse cx="3" cy="0" rx="11" ry="2.6" fill={INK} opacity="0.25" />
+      <path d={`M0 0V${-high}`} stroke={INK} strokeWidth="5" /><path d={`M0 -1V${-high + 1}`} stroke="#E9EEF6" strokeWidth="2" />
+      <path d={[0, 2, 4].map(ring).join("")} fill={COLORS.red} stroke={INK} strokeWidth="2" /><path d={[1, 3].map(ring).join("")} fill="#fff" stroke={INK} strokeWidth="2" />
+      <path d={`M${lineOf(range(6).map((i) => { const [, b] = side(i); return [mix(joints[i][0], b[0], 0.45), mix(joints[i][1], b[1], 0.45)]; }))}`} fill="none" stroke={INK} strokeWidth="1.2" opacity="0.35" />
+      <ellipse cx="-2" cy={-high + 5} rx="2" ry="6.6" fill="#7E1218" stroke={INK} strokeWidth="1.8" />
+    </g>
+  );
+};
+/** Ears of wheat close to the eye. */
+const Ears: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
+  const stalks = range(7).map((i) => { const high = 44 + 22 * pick(i, "ear"); const sway = (i - 3) * 3.4 + 3 * Math.sin(t / 21 - i * 0.5); return { foot: (i - 3) * 6.4, high, sway }; });
+  const grains = stalks.flatMap(({ foot, high, sway }) => range(9).map((n) => { const s = 0.62 + 0.38 * (n / 8); const cx = foot + sway * s * s; const cy = -high * s; const side = n === 8 ? 0 : n % 2 ? 1 : -1; return ellipse(cx + side * 2.3, cy, 2.1, 3.3); })).join("");
+  return (
+    <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} fill="none">
+      <path d={stalks.map(({ foot, high, sway }) => `M${n1(foot)} 4Q${n1(foot)} ${n1(-high * 0.5)} ${n1(foot + sway)} ${n1(-high)}`).join("")} stroke={INK} strokeWidth="3.6" /><path d={stalks.map(({ foot, high, sway }) => `M${n1(foot)} 4Q${n1(foot)} ${n1(-high * 0.5)} ${n1(foot + sway)} ${n1(-high)}`).join("")} stroke="#D9A636" strokeWidth="1.6" />
+      <path d={stalks.map(({ foot, high, sway }) => `M${n1(foot + sway)} ${n1(-high)}l-3 -11M${n1(foot + sway)} ${n1(-high)}l1 -13M${n1(foot + sway)} ${n1(-high)}l5 -10`).join("")} stroke="#B8821E" strokeWidth="1" />
+      <path d={grains} fill="#FFD25E" stroke={INK} strokeWidth="1.1" />
+    </g>
+  );
+};
+
+/**
+ * The sun warms a ploughed field; warm air shimmers over it, comes loose, passes the words and winds up round the object. A
+ * glider and three storks find it and are carried up without a wing beat, to the cloud that grows at its top. Goes on for
+ * ever. For support that lifts you, further training, a career that takes off, summer.
+ */
+export const ThermalRise: React.FC<ObjectFx> = ({ size, duration, room: free = 40, ...fx }) => {
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, half, foot } = roomOf(size, W, H);
+  const horizon = isShort ? foot - 104 : 344;
+  const field: Spot = [100, isShort ? foot - 66 : 370];
+  const ways = airWaysOf(isShort, half, field[1]);
+  const share = isLite ? 0.45 : 1;
+  const strands = strandsAt(t, ways, share, isShort ? 1 : 1.5).map(({ spots, heat }) => ({ d: ribbon(spots), heat: 0.35 + 0.65 * heat }));
+  const shimmer = (isShort ? [field] : [-1, 1].map((side): Spot => [100 + side * (half - 90), 366])).flatMap((spot) => shimmerAt(t, spot, isShort ? 62 : 44, isShort ? 78 : 34)).map((spots) => ({ d: ribbon(spots), heat: 0.7 }));
+  const coils = coilsAt(t, share);
+  const coilsOn = (isFront: boolean) => coils.map(({ spots, heat }) => {
+    // cut where the line passes from the front to the back
+    const parts: [number, number, number][][] = [[]];
+    spots.forEach((s, i) => {
+      const part = parts[parts.length - 1];
+      if (s.isFront === isFront || spots[i - 1]?.isFront === isFront) part.push([s.x, s.y, s.w]);
+      if (s.isFront !== isFront && part.length) parts.push([]);
+    });
+    return { d: parts.map((part) => ribbon(part)).join(""), heat };
+  });
+  const base = 34;
+  const flyers = flyersAt(t, half, 34).sort((a, b) => a.at[2] - b.at[2]);
+  const draw = (flyer: Flyer) => (flyer.kind === "glider" ? <Glider key={flyer.id} flyer={flyer} /> : <Stork key={flyer.id} flyer={flyer} t={t} />);
+  const straw = strawAt(t, ways, share, isShort ? 1 : 1.5).map(({ x, y, dx, dy }) => `M${n1(x - dx)} ${n1(y - dy)}L${n1(x + dx)} ${n1(y + dy)}`).join("");
+  const comes = EASE.out(ramp(t, 0, 20));
+  return (
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+        <path d={sinkingAt(t, isShort ? half : 260).map((spots) => ribbon(spots)).join("")} fill="#8DB7EE" />
+        <Cumulus t={t} base={base} high={base + free - 18} wide={isShort ? 138 : 190} />
+        <Strands strands={coilsOn(false)} />
+        {flyers.filter(({ at }) => at[2] <= 0).map(draw)}
+        <g transform={`translate(0 ${n1((1 - comes) * (foot - horizon + 60))})`}>
+          <Fields half={half} foot={foot} horizon={horizon} t={t} isShort={isShort} />
+          <Strands strands={shimmer} />
+          <Windsock at={[100 + half - (isShort ? 22 : 26), foot - 7]} high={isShort ? 76 : 50} t={t} />
+          <Ears x={100 - half + (isShort ? 24 : 26)} y={foot + 3} k={isShort ? 1 : 0.72} t={t} />
+        </g>
+        <Strands strands={strands} />
+        {straw && <><path d={straw} stroke={INK} strokeWidth="3" /><path d={straw} stroke="#FFD25E" strokeWidth="1.6" /></>}
+      </OnObject>
+      <OnObject size={size} opacity={seen}>
+        <Strands strands={coilsOn(true)} opacity={0.92} />
+        {flyers.filter(({ at }) => at[2] > 0).map(draw)}
+      </OnObject>
+    </>
+  );
+};
+
 /** Effects of pack 09: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
-export const pack09 = { scene: {}, object: { candleRing: [CandleRing, 12], emberRise: [EmberRise, 12], volcano: [Volcano, 12], sparklerDraw: [SparklerDraw, 12] } } satisfies Pack;
+export const pack09 = { scene: {}, object: { candleRing: [CandleRing, 12], emberRise: [EmberRise, 12], volcano: [Volcano, 12], sparklerDraw: [SparklerDraw, 12], thermalRise: [ThermalRise, 12] } } satisfies Pack;
