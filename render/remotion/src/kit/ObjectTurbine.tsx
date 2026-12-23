@@ -2,10 +2,11 @@ import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 import { BANDS, GRID, GUST, HUB, type P2, type P3, type Section, SUN, TEETH, add, bladeAt, brakeAt, cameraAt, clipNear, cross, dot, filmAt, gearsAt, gustAt, headAt, hullOf, shadowOf, toEye, unit, vaneAt, windFromAt, yawAt } from "./turbineMotion";
 
 /**
- * A wind turbine in a rape field: the vane feels a new wind, motors turn the head, the blades turn their flat side to the
- * wind and the rotor gets going slowly; then a look inside at shaft, gears and generator; at last a gust runs through the
- * field, bends blades and tower and hardly makes the rotor faster. All motion is calculated (turbineMotion.ts); everything
- * stands in one space in metres and is projected, so shadows, light and foreshortening follow by themselves.
+ * A wind turbine on its own patch of a rape field: the vane feels a new wind, motors turn the head, the blades turn their
+ * flat side to the wind and the rotor gets going slowly; then a large round glass comes up and shows the head from the
+ * side and from inside, with shaft, gears and generator, while the turbine goes on turning behind it; at last a gust runs
+ * through the field, bends blades and tower and hardly makes the rotor faster. All motion is calculated (turbineMotion.ts);
+ * everything stands in one space in metres and is projected, so shadows, light and foreshortening follow by themselves.
  */
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -123,23 +124,25 @@ const GearView = ({ carrier }: { carrier: number }) => {
   );
 };
 
-const CLOUDS = [[22, 78, 1], [88, 30, 0.8], [140, 98, 0.9], [205, 62, 1.1]];
+const CLOUDS = [[22, 74, 0.8], [118, 116, 0.62], [205, 58, 0.72]];
+/** The patch of land, an uneven round in metres: middle (0, -22), 88 to the sides, 97 to us and away from us. */
+const edgeAt = (a: number) => 1 + 0.03 * Math.sin(3 * a + 1) + 0.02 * Math.sin(5 * a);
+const ISLAND = range(72).map((i): P2 => { const a = (i / 72) * TAU; return [Math.cos(a) * 88 * edgeAt(a), -22 + Math.sin(a) * 97 * edgeAt(a)]; });
+const onIsland = (x: number, y: number, share = 1) => Math.hypot(x / 88, (y + 22) / 97) < share * edgeAt(Math.atan2((y + 22) / 97, x / 88));
+const [GLASS_X, GLASS_Y, GLASS_R, GLASS] = [100, 102, 57, 0.69]; // the large glass; its picture is drawn for a square of 200 and made smaller
 const LEAVES = range(16).map((i) => ({ side: -46 + rnd(i, 1) * 92, high: 6 + rnd(i, 2) * 60, start: rnd(i, 3) * 260, size: 0.55 + rnd(i, 4) * 0.5 }));
 // rape plants in rows from the hedge to the camera; none on the gravel
-const ROWS = [50, 38, 27, 17, 8, -4, -16, -28, -40, -52, -64, -76, -88, -100, -112, -124, -134].map((y, r) => ({ y, plants: range(46).map((i) => ({ x: (i - 23) * 5.6 + (r % 2) * 2.8 + (rnd(i, r) - 0.5) * 3, y: y + (rnd(r, i) - 0.5) * 6, h: 2.6 + rnd(i + r, 5) * 1.3, i })).filter(({ x, y: v }) => Math.hypot(x - 5, v * 0.9) > 21 && Math.abs(x - 4 - (-v - 8) * 0.24) > 5.5) }));
+const ROWS = [50, 38, 27, 17, 8, -4, -16, -28, -40, -52, -64, -76, -88, -100, -112, -124, -134].map((y, r) => ({ y, plants: range(46).map((i) => ({ x: (i - 23) * 5.6 + (r % 2) * 2.8 + (rnd(i, r) - 0.5) * 3, y: y + (rnd(r, i) - 0.5) * 6, h: 2.6 + rnd(i + r, 5) * 1.3, i })).filter(({ x, y: v }) => Math.hypot(x - 5, v * 0.9) > 21 && Math.abs(x - 4 - (-v - 8) * 0.24) > 5.5 && onIsland(x, v, 0.97)) }));
 
-export const TurbineObject: Draw = ({ t }) => {
+/** The turbine as a picture of 200: `near` 0 = whole on its field, 1 = only the head, large, turned by `orbit` degrees to the side. */
+const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
   const m = filmAt(t);
-  const near = reach(t, [236, 266, 318, 346], [0, 1, 1, 0]);
-  const k = 0.93 * Math.exp(Math.log(7.4 / 0.93) * near);
-  const orbit = 78 * Math.min(1, Math.max(0, (near - 0.35) / 0.65)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, (near - 0.35) / 0.65))); // we fly to the side, a little behind the rotor, only when the ground is out of sight
+  const k = near ? 7.4 : 0.93;
   const cam = cameraAt(k, [0, 0, HUB], 96 - near * 24, 87.2 + near * 20);
-  const wide = cameraAt(0.93, [0, 0, HUB], 96, 87.2); // the land is drawn for this view and scaled as one picture
-  const land = `translate(${f(96 - near * 24 - (96 * k) / 0.93)} ${f(87.2 + near * 20 - (87.2 * k) / 0.93)}) scale(${(k / 0.93).toFixed(4)})`;
   const w = (v: number) => v * (0.45 + 0.55 * near);
   const psi = yawAt(t) + orbit;
   const head = headAt(psi);
-  const field = near < 0.55;
+  const field = near === 0;
   const behind = psi > 90;
 
   // --- where the wind goes: the head gives way three times as far as in reality
@@ -188,7 +191,7 @@ export const TurbineObject: Draw = ({ t }) => {
   const seam = (z: number) => { const [x, y] = towerSide(z, -1); const [x2] = towerSide(z, 1); return `M${f(x)} ${f(y)} Q${f((x + x2) / 2)} ${f(y - ((x2 - x) / 2) * ((z - 45) / 420) * 1.4)} ${f(x2)} ${f(y)}`; };
 
   // --- the field
-  const ground = (shape: P2[], far = -150) => pathOf(clipNear(shape, far).map(([x, y]) => wide([x, y, 0])));
+  const ground = (shape: P2[], far = -200) => pathOf(clipNear(shape, far).map(([x, y]) => cam([x, y, 0])));
   const strips = field && t > GUST - 40 ? range(64).map((i) => { const at = -200 + i * 8; const v = gustAt(((t - GUST) * 2) / 30 - (at + 4) / 12); const side: P2 = [down[1], -down[0]]; const edgeOf = (q: number): P2[] => range(17).map((j) => { const n = -400 + j * 50; const wave = 7 * Math.sin(n * 0.045 + 1) + 4 * Math.sin(n * 0.11); return [down[0] * (q + wave) + side[0] * n, down[1] * (q + wave) + side[1] * n]; }); return { i, v, d: ground([...edgeOf(at - 0.5), ...edgeOf(at + 8.5).reverse()]) }; }).filter((s) => Math.abs(s.v - 12) > 0.15) : [];
   const fast = Math.max(1, m.factor);
   const plants = (front: boolean) => ROWS.filter((r) => r.y < 0 === front).map(({ y, plants: list }) => {
@@ -198,16 +201,15 @@ export const TurbineObject: Draw = ({ t }) => {
       const along = p.x * down[0] + p.y * down[1];
       const v = windThere(p.x, p.y);
       const lean = p.h * Math.min(0.95, 0.1 + 0.055 * Math.max(0, v - 5) + (0.1 / fast) * Math.sin(m.second * 3.4 - along * 0.16 + p.i));
-      const [x, y0] = wide([p.x, p.y, 0]);
-      if (x < 2 || x > 198) continue;
-      const [x2, y2] = wide([p.x + down[0] * lean, p.y + down[1] * lean, Math.sqrt(p.h * p.h - lean * lean)]);
+      const [x, y0] = cam([p.x, p.y, 0]);
+      const [x2, y2] = cam([p.x + down[0] * lean, p.y + down[1] * lean, Math.sqrt(p.h * p.h - lean * lean)]);
       stems += `M${f(x)} ${f(y0)}Q${f(x)} ${f((y0 + y2) / 2)} ${f(x2)} ${f(y2)}`;
       heads[t < GUST - 20 ? 1 : v < 11.2 ? 0 : v < 12.5 ? 1 : v < 13.6 ? 2 : v < 15 ? 3 : 4] += `M${f(x2)} ${f(y2)}h.01`;
     }
     const s = (420 / (420 + y)) * 0.93;
     return <g key={y} fill="none" strokeLinecap="round"><path d={stems} stroke="#5E8A2C" strokeWidth={f(0.8 * s)} />{heads.map((d, i) => d && <g key={i}><path d={d} stroke={["#E8BF2B", "#D9A514", "#9A9C22", "#6F8420", "#4F6D1C"][i]} strokeWidth={f([2.9, 2.9, 2.6, 2.2, 1.9][i] * s)} /><path d={d} stroke={["#FFF3A6", "#FFE76B", "#D3CB40", "#A5B136", "#85A03A"][i]} strokeWidth={f([1.7, 1.7, 1.5, 1.2, 1][i] * s)} transform="translate(-0.2 -0.4)" /></g>)}</g>;
   });
-  const shade = (p: P3) => wide(shadowOf(p));
+  const shade = (p: P3) => cam(shadowOf(p));
   const spin = clamp01(1.25 - Math.abs(m.rpm * 0.2 * m.factor) / 16); // the shadow of fast blades gets softer
   const hut: P3 = [21, -6, 0];
 
@@ -306,54 +308,31 @@ export const TurbineObject: Draw = ({ t }) => {
     </g>
   );
 
-  const lensOpen = Math.max(reach(t, [1, 7, 170, 178], [0, 1, 1, 0]), reach(t, [350, 360], [0, 1]));
-  const gearOpen = reach(t, [269, 277, 306, 314], [0, 1, 1, 0]);
-  const showYaw = reach(t, [22, 27, 118, 122], [0, 1, 1, 0]);
-  const showPitch = t > 118 ? reach(t, [118, 122], [0, 1]) : 0;
-  const vaneCam = cameraAt(7.6, inHead(-13.6, 0, 5.1), 0, -1);
-  const lensTo = t < 24.5 ? cam(inHead(-13.6, 0, 4.4)) : t < 120 ? cam(inHead(0, 0, -2.8)) : cam(hub);
-  const power = clamp01(m.power / 5.6);
-
-  return (
-    <g opacity={ease(t, 0, 5)}>
+  const picture = (
+    <g>
       <defs>
-        <clipPath id="turbine-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
-        <linearGradient id="turbine-sky" gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2={f(134 + near * 70)}><stop offset="0" stopColor="#7DB9EC" /><stop offset="0.7" stopColor="#D3E9F6" /><stop offset="1" stopColor="#FFEFCB" /></linearGradient>
-        {field && <clipPath id="turbine-field"><path d={ground([[-400, -150], [400, -150], [400, 56], [-400, 56]])} /></clipPath>}
-        {inside && <><clipPath id="turbine-wall"><rect x={f(edge)} y="0" width="300" height="200" /></clipPath><clipPath id="turbine-open"><rect x="-100" y="0" width={f(edge + 100)} height="200" /></clipPath></>}
+        {field && <clipPath id="turbine-field"><path d={ground(ISLAND)} /></clipPath>}
+        {inside && <><clipPath id="turbine-wall"><rect x={f(edge)} y="-60" width="400" height="320" /></clipPath><clipPath id="turbine-open"><rect x="-200" y="-60" width={f(edge + 200)} height="320" /></clipPath></>}
       </defs>
-      <g clipPath="url(#turbine-frame)">
-        <rect x="8" y="8" width="184" height="184" fill="url(#turbine-sky)" />
-        <g transform={`translate(${f(-near * 60)} ${f(-near * 30)}) scale(${f(1 + near * 0.6)})`} stroke="none">{CLOUDS.map(([x, y, s], i) => { const u = ((x + m.second * 0.42 + 40) % 270) - 40; return <g key={i} transform={`translate(${f(u)} ${y}) scale(${s})`}><path d="M-19 5 a5.4 5.4 0 0 1 1.6 -10.4 a8.4 8.4 0 0 1 14.6 -4.6 a7 7 0 0 1 12 3.6 a5.8 5.8 0 0 1 7.6 11.4 Z" fill={PAPER} opacity="0.92" /><path d="M-19 5 a5.4 5.4 0 0 1 -3 -4.4 q12 3 21 1.6 t21 -1.4 a5.6 5.6 0 0 1 -3.2 4.2 Z" fill="#C9DFF0" /></g>; })}</g>
-
         {field && (
-          <g transform={land}>
-            {/* hills, forest, a village, two more turbines far away */}
-            <path d={`M0 ${f(wide([0, 9000, 0])[1])} ${range(21).map((i) => `L${i * 10} ${f(129 + (wide([0, 9000, 0])[1] - 130.9) - 6 - 4 * Math.sin(i * 0.55 + 1) - 2 * Math.sin(i * 1.3))}`).join(" ")} V150 H0 Z`} fill="#A9CBB8" />
-            {[[62, 5200, 0.2], [30, 6800, 0.6]].map(([x, y, phase], i) => { const [bx, by] = wide([(x - 96) * (y / 420 + 1) * 1.07, y, 0]); const s = (0.93 * 420) / (420 + y); const q = 150 * s * 2.3; return <g key={i} transform={`translate(${f(bx)} ${f(by - 5)})`} {...line} strokeWidth="0.7"><path d={`M-0.6 5 L-0.35 ${f(-q)} H0.35 L0.6 5 Z`} fill={PAPER} />{range(3).map((j) => <path key={j} d={`M0 0 Q1.2 ${f(-q * 0.25)} 0 ${f(-q * 0.68)} Q-0.3 ${f(-q * 0.3)} 0 0 Z`} fill={PAPER} transform={`translate(0 ${f(-q)}) scale(0.87 1) rotate(${f(m.seen * (0.93 + i * 0.05) + phase * 360 + j * 120)})`} />)}</g>; })}
-            <path d={ground([[-9000, 700], [9000, 700], [9000, 9000], [-9000, 9000]])} fill="#8FB86B" />
-            {([[-1400, -240, 900, 2200, "#E9CC4E"], [-200, 500, 1000, 1900, "#7FA85A"], [600, 2000, 900, 2100, "#C8B273"], [-600, 60, 520, 860, "#A8C66C"], [100, 700, 540, 880, "#EBD057"], [-900, -330, 330, 700, "#6FA254"], [-320, 700, 250, 520, "#B98F5E"], [340, 900, 250, 700, "#93BE62"], [-600, 600, 62, 250, "#7DB356"]] as [number, number, number, number, string][]).map(([x0, x1, y0, y1, fill], i) => <path key={i} d={ground([[x0, y0], [x1, y0], [x1 * 1.05, y1], [x0 * 1.05, y1]])} fill={fill} stroke="#5E8A4A" strokeWidth="0.6" />)}
-            <path d={`M8 137 ${range(26).map((i) => `q${f(1.9)} ${f(-2.6 - rnd(i, 9) * 1.8)} 3.8 0`).join(" ")} V139.4 H8 Z`} fill="#4E8157" transform="translate(74 -2.6)" />
-            <g {...line} strokeWidth="0.8" transform="translate(25 141)">{[[0, 0], [7, -1.4], [13, 0.4], [-7, 0.8], [20, -0.8]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><path d="M-2.6 0 V-3 H2.6 V0 Z" fill={["#F6EAD2", "#FFFFFF", "#EFD9C0"][i % 3]} /><path d="M-3.3 -3 L0 -5.8 L3.3 -3 Z" fill="#C8553D" /></g>)}<path d="M2.4 -1 V-9 L4.2 -14 L6 -9 V-1 Z" fill="#F6EAD2" /><path d="M2 -8.6 L4.2 -14.6 L6.4 -8.6 Z" fill="#59657A" /></g>
-            {/* a tractor ploughs far behind: its speed shows how much the time is squeezed */}
-            {(() => { const x = 26 + m.second * 0.62; return <g><path d={`M12 151.6 H${f(x - 6)} L${f(x - 4)} 153.6 H12 Z`} fill="#8A6238" /><g transform={`translate(${f(x)} 152.8)`} {...line} strokeWidth="0.8"><path d="M-6 0 l1.6 -2.2 h2" fill="none" /><path d="M-3 -1 V-3.4 H-2.6 V-6 H0.4 V-3.6 H3.6 V-1 Z" fill="#E5484D" /><path d="M-1.9 -5.2 h1.6 v1.7 h-1.6 Z" fill="#CFE4F2" strokeWidth="0.5" /><circle cx="-1.6" cy="-1.2" r="1.9" fill="#3A4152" /><circle cx="2.8" cy="-0.6" r="1.2" fill="#3A4152" /></g></g>; })()}
-            {/* hedge */}
-            {range(30).map((i) => { const x = -205 + i * 14 + rnd(i, 11) * 8; const y = 66 + rnd(i, 12) * 10; const r = 3 + rnd(i, 13) * 2.6 + (i < 6 || i > 24 ? 2.4 : 0); const [sx, sy] = wide([x + Math.sin(m.second * 1.6 + i) * 0.25 + (m.wind - 9) * 0.07, y, r * 1.15]); const s = r * 0.8; const [, g0] = wide([x, y, 0]); return sx > 0 && sx < 200 ? <g key={i} {...line} strokeWidth="0.9"><path d={`M${f(sx)} ${f(g0)} V${f(sy)}`} strokeWidth="1.3" /><circle cx={f(sx)} cy={f(sy)} r={f(s)} fill={i % 3 ? "#4E9A57" : "#3E8449"} /><path d={`M${f(sx - s * 0.5)} ${f(sy - s * 0.2)} q${f(s * 0.2)} ${f(-s * 0.4)} ${f(s * 0.6)} ${f(-s * 0.4)}`} stroke="#9CD08C" fill="none" strokeWidth="0.8" /></g> : null; })}
+          <g>
+            {/* bushes along the far edge */}
+            {range(19).map((i) => { const a = 0.35 + (i / 18) * 2.44 + rnd(i, 11) * 0.07; const [x, y] = [Math.cos(a) * 84, -22 + Math.sin(a) * 93]; const r = 3.6 + rnd(i, 13) * 3; const [sx, sy] = cam([x + Math.sin(m.second * 1.6 + i) * 0.25 + (m.wind - 9) * 0.07, y, r * 1.15]); const s = r * 0.85; const [, g0] = cam([x, y, 0]); return <g key={i} {...line} strokeWidth="1.3"><path d={`M${f(sx)} ${f(g0)} V${f(sy)}`} /><circle cx={f(sx)} cy={f(sy)} r={f(s)} fill={i % 3 ? "#4E9A57" : "#3E8449"} /><path d={`M${f(sx - s * 0.5)} ${f(sy - s * 0.2)} q${f(s * 0.2)} ${f(-s * 0.4)} ${f(s * 0.6)} ${f(-s * 0.4)}`} stroke="#9CD08C" fill="none" strokeWidth="0.8" /></g>; })}
             {/* the rape field; the gust runs through it as a dark wave */}
-            <path d={ground([[-400, -150], [400, -150], [400, 56], [-400, 56]])} fill={RAPE} stroke="#5E8A2C" strokeWidth="1" />
+            <path d={ground(ISLAND)} transform="translate(0 5)" fill="#7A5230" {...line} strokeWidth="3" /><path d={ground(ISLAND)} fill={RAPE} {...line} strokeWidth="2.6" />
             <g clipPath="url(#turbine-field)">
               {strips.map(({ i, v, d }) => { const a = (v - 12) / 5.5; return <path key={i} d={d} fill={a > 0 ? mixHex(RAPE, "#5F8526", Math.min(1, a * 1.3)) : mixHex(RAPE, "#FFF0A0", Math.min(1, -a * 2))} />; })}
               {[-150, -112, -74, -36, 40, 78, 116, 154].map((x) => <path key={x} d={`${ground([[x, -150], [x + 1, -150], [x + 1, 56], [x, 56]])} ${ground([[x + 3.4, -150], [x + 4.4, -150], [x + 4.4, 56], [x + 3.4, 56]])}`} fill="#8FA32E" opacity="0.8" />)}
             </g>
-            {plants(false)}
-            <g>
+            <g clipPath="url(#turbine-field)">
               {/* shadow of the whole machine: it turns with the head and sweeps with the blades */}
               <g fill="#26320F" opacity="0.5"><path d={pathOf([shade([-3, 0, 0]), shade([3, 0, 0]), shade(add(top, [1.95, 0, 0])), shade(add(top, [-1.95, 0, 0]))])} /><path d={pathOf(hullOf(rings.flat().map(shade)))} /></g>
               <g fill="#26320F" opacity={f(0.2 + 0.28 * spin)}>{range(3).map((i) => { const s = bladeAt(hub, head, m.seen + i * 120, m.pitch, bend, shade); return <path key={i} d={pathOf([...s.map((q) => q.lead), ...[...s].reverse().map((q) => q.trail)])} />; })}</g>
             </g>
-            <path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={pathOf(range(28).map((i) => wide([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" /><path d={wayOf([[3, -12], [12, -50], [40, -148]].map(([x, y]) => wide([x, y, 0])))} fill="none" stroke="#C4B48F" strokeWidth="1.2" />
+            <g clipPath="url(#turbine-field)"><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={pathOf(range(28).map((i) => cam([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" /><path d={wayOf([[3, -12], [12, -50], [40, -148]].map(([x, y]) => cam([x, y, 0])))} fill="none" stroke="#C4B48F" strokeWidth="1.2" />
+            </g>{plants(false)}
             {/* the shadow goes over the gravel too */}
-            <clipPath id="turbine-pad"><path d={pathOf(range(28).map((i) => wide([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} /></clipPath><path clipPath="url(#turbine-pad)" d={pathOf([shade([-3, 0, 0]), shade([3, 0, 0]), shade(add(top, [1.95, 0, 0])), shade(add(top, [-1.95, 0, 0]))])} fill="#5B5238" opacity="0.36" />
+            <clipPath id="turbine-pad"><path d={pathOf(range(28).map((i) => cam([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} /></clipPath><path clipPath="url(#turbine-pad)" d={pathOf([shade([-3, 0, 0]), shade([3, 0, 0]), shade(add(top, [1.95, 0, 0])), shade(add(top, [-1.95, 0, 0]))])} fill="#5B5238" opacity="0.36" />
           </g>
         )}
 
@@ -369,18 +348,48 @@ export const TurbineObject: Draw = ({ t }) => {
         {!behind && blades.filter((b) => !b.close).map(drawBlade)}
         {behind ? <>{hubDrawn}{blades.filter((b) => b.close).map(drawBlade)}{headDrawn}</> : <>{headDrawn}{hubDrawn}{blades.filter((b) => b.close).map(drawBlade)}</>}
 
-        {field && <g transform={land}>{(() => { const c = (x: number, y: number, z: number) => wide([hut[0] + x, hut[1] + y, z]); return <g {...line} strokeWidth="1"><path d={pathOf([c(-3.4, 0, 0), c(3.4, 0, 0), c(3.4, 0, 4.4), c(-3.4, 0, 4.4)])} fill="#5E9E68" /><path d={pathOf([c(-4, 0, 4.3), c(4, 0, 4.3), c(3.4, 3, 5.6), c(-3.4, 3, 5.6)])} fill="#3A4152" /><path d={pathOf([c(-2.6, 0, 0), c(-0.2, 0, 0), c(-0.2, 0, 3.4), c(-2.6, 0, 3.4)])} fill="#437A4E" strokeWidth="0.6" /><path d={pathOf([c(0.8, 0, 1.4), c(3, 0, 1.4), c(1.9, 0, 3.6)])} fill="#F2C230" strokeWidth="0.6" /></g>; })()}{plants(true)}</g>}
+        {field && <g>{(() => { const c = (x: number, y: number, z: number) => cam([hut[0] + x, hut[1] + y, z]); return <g {...line} strokeWidth="1"><path d={pathOf([c(-3.4, 0, 0), c(3.4, 0, 0), c(3.4, 0, 4.4), c(-3.4, 0, 4.4)])} fill="#5E9E68" /><path d={pathOf([c(-4, 0, 4.3), c(4, 0, 4.3), c(3.4, 3, 5.6), c(-3.4, 3, 5.6)])} fill="#3A4152" /><path d={pathOf([c(-2.6, 0, 0), c(-0.2, 0, 0), c(-0.2, 0, 3.4), c(-2.6, 0, 3.4)])} fill="#437A4E" strokeWidth="0.6" /><path d={pathOf([c(0.8, 0, 1.4), c(3, 0, 1.4), c(1.9, 0, 3.6)])} fill="#F2C230" strokeWidth="0.6" /></g>; })()}{plants(true)}</g>}
         {/* loose leaves fly as fast as the air; in the time lapse they would only flicker */}
         {field && LEAVES.map((l, i) => { const show = t < 24 ? 1 - ease(t, 18, 24) : t > 326 ? ease(t, 332, 344) : 0; if (show < 0.02) return null; const go = ((l.start + (t < 60 ? m.second * 9 : m.second * 12 + Math.max(0, m.wind - 12) * 2)) % 260) - 130; const gusty = clamp01((windThere(go * down[0], go * down[1]) - 9) / 6); const [x, y] = cam([go * down[0] + l.side * down[1], go * down[1] - l.side * down[0] - 30, l.high * (0.5 + gusty * 0.6) + Math.sin(t * 0.12 + i) * 3]); return <path key={i} d="M-1.8 0 Q0 -1.7 1.8 0 Q0 1.7 -1.8 0 Z" transform={`translate(${f(x)} ${f(y)}) rotate(${f(t * (4 + l.size * 4) + i * 50)}) scale(${f(l.size)})`} fill={i % 3 ? "#7DB356" : "#E9803A"} stroke={INK} strokeWidth="0.7" opacity={f(show)} />; })}
+    </g>
+  );
+  return { picture, m, cam, inHead, onShaft, hub, rings, mast };
+};
 
-        {/* detail windows */}
+export const TurbineObject: Draw = ({ t }) => {
+  const { picture, m, cam, inHead, hub, rings, mast } = drawTurbine(t, 0, 0);
+  // --- the large glass: the head from the side, a little behind the rotor, then without its wall
+  const glass = reach(t, [240, 262, 320, 340], [0, 1, 1, 0]);
+  const close = glass > 0.01 ? drawTurbine(t, 1, 78 * reach(t, [246, 270, 312, 334], [0.35, 1, 1, 0.35])) : null;
+  const onGlass = ([x, y]: P2): P2 => [GLASS_X + (x - 112) * GLASS, GLASS_Y + (y - 104) * GLASS];
+  const lensOpen = Math.max(reach(t, [1, 7, 170, 178], [0, 1, 1, 0]), reach(t, [350, 360], [0, 1]));
+  const gearOpen = reach(t, [269, 277, 306, 314], [0, 1, 1, 0]);
+  const showYaw = reach(t, [22, 27, 118, 122], [0, 1, 1, 0]);
+  const showPitch = t > 118 ? reach(t, [118, 122], [0, 1]) : 0;
+  const vaneCam = cameraAt(7.6, inHead(-13.6, 0, 5.1), 0, -1);
+  const lensTo = t < 24.5 ? cam(inHead(-13.6, 0, 4.4)) : t < 120 ? cam(inHead(0, 0, -2.8)) : cam(hub);
+  const power = clamp01(m.power / 5.6);
+
+  return (
+    <g opacity={ease(t, 0, 5)}>
+      {CLOUDS.map(([x, y, s], i) => { const u = ((x + m.second * 0.42 + 40) % 270) - 40; const size = s * Math.min(1, Math.max(0, (u - 8) / 24), Math.max(0, (192 - u) / 24)); return size > 0.03 && <g key={i} transform={`translate(${f(u)} ${y}) scale(${f(size)})`}><path d="M-19 5 a5.4 5.4 0 0 1 1.6 -10.4 a8.4 8.4 0 0 1 14.6 -4.6 a7 7 0 0 1 12 3.6 a5.8 5.8 0 0 1 7.6 11.4 Z" fill={PAPER} {...line} strokeWidth="2.4" /><path d="M-17 3.4 q10 2 18 1 t16 -1" fill="none" stroke="#C9DFF0" strokeWidth="2.4" strokeLinecap="round" /></g>; })}
+      {picture}
+
+      {/* detail windows */}
         <Lens id="turbine-lens" open={lensOpen} to={lensTo}>
           {t < 28 && <g><rect x="-27" y="-27" width="54" height="54" fill="#BFDDF2" /><g><path d={pathOf(hullOf(rings.flat().map(vaneCam)))} fill="#E6E9EC" {...line} strokeWidth="2" />{mast(vaneCam, 0.95)}</g></g>}
           {showYaw > 0 && <g opacity={showYaw}><YawView t={t} /></g>}
           {showPitch > 0 && <g opacity={showPitch}><PitchView t={t} pitch={m.pitch} rpm={m.rpm} gain={t > 300 ? 5 : 1} /></g>}
         </Lens>
-        <Lens id="turbine-gears" open={gearOpen} to={cam(onShaft(-3.8, 1.5, 0.5))}><GearView carrier={m.seen} /></Lens>
-        {gearOpen > 0.01 && ([[-1, 0.62, 116, `${m.rpm.toFixed(1)} rpm`, "#E5484D"], [-6.4, 0.24, 160, `${Math.round((m.rpm * 97) / 10) * 10} rpm`, "#E9803A"]] as [number, number, number, string, string][]).map(([s, r, x, label, dotFill]) => { const [px, py] = cam(onShaft(s, r, 1.9)); return <g key={x} opacity={gearOpen}><path d={`M${f(px)} ${f(py)} L${x} 146`} {...line} strokeWidth="1.4" /><circle cx={f(px)} cy={f(py)} r="1.8" fill={dotFill} {...line} strokeWidth="1.1" /><rect x={x - 20} y="146" width="40" height="13" rx="3" fill={PAPER} {...line} strokeWidth="2" /><text x={x} y="155.6" textAnchor="middle" fontSize="9.4" {...text}>{label}</text></g>; })}
+      {close && (
+        <g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${f(glass)}) translate(${-GLASS_X} ${-GLASS_Y})`}>
+          <clipPath id="turbine-glass"><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} /></clipPath><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} fill="#CBE3F6" />
+          <g clipPath="url(#turbine-glass)"><path d={`M${GLASS_X - 70} ${GLASS_Y + 38} q35 -9 70 -2 t70 -3 V${GLASS_Y + 70} H${GLASS_X - 70} Z`} fill="#E3F0FA" /><g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${GLASS}) translate(-112 -104)`}>{close.picture}</g></g>
+          <circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R + 2} fill="none" {...line} strokeWidth="8" /><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R + 2} fill="none" stroke="#D6A544" strokeWidth="4" /><path d={`M${GLASS_X - 47} ${GLASS_Y - 19} A51 51 0 0 1 ${GLASS_X - 19} ${GLASS_Y - 47}`} fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
+        </g>
+      )}
+      {close && <Lens id="turbine-gears" open={gearOpen} to={onGlass(close.cam(close.onShaft(-3.8, 1.5, 0.5)))}><GearView carrier={m.seen} /></Lens>}
+        {close && gearOpen > 0.01 && ([[-1, 0.62, 66, `${m.rpm.toFixed(1)} rpm`, "#E5484D"], [-6.4, 0.24, 134, `${Math.round((m.rpm * 97) / 10) * 10} rpm`, "#E9803A"]] as [number, number, number, string, string][]).map(([s, r, x, label, dotFill]) => { const [px, py] = onGlass(close.cam(close.onShaft(s, r, 1.9))); return <g key={x} opacity={gearOpen}><path d={`M${f(px)} ${f(py)} L${x} 176`} {...line} strokeWidth="1.4" /><circle cx={f(px)} cy={f(py)} r="1.8" fill={dotFill} {...line} strokeWidth="1.1" /><rect x={x - 20} y="174" width="40" height="13" rx="3" fill={PAPER} {...line} strokeWidth="2" /><text x={x} y="183.6" textAnchor="middle" fontSize="9.4" {...text}>{label}</text></g>; })}
 
         {/* instruments */}
         <g transform="translate(14.5 14.5)">
@@ -390,8 +399,6 @@ export const TurbineObject: Draw = ({ t }) => {
           <path d="M7.8 20.8 L4.8 24.6 H6.8 L6 27.4 L9.2 23.4 H7.2 Z" fill={m.power > 0.05 ? "#F2C230" : "#D3D9E2"} stroke={INK} strokeWidth="0.7" strokeLinejoin="round" /><rect x="12" y="21.6" width="26" height="5" rx="1.6" fill="#E4E9F0" stroke={INK} strokeWidth="1" />{power > 0.01 && <rect x="12.6" y="22.2" width={f(24.8 * power)} height="3.8" rx="1.1" fill="#2FB463" />}
           <circle cx="7" cy="31.6" r="2.8" fill="#EEF3FA" stroke={INK} strokeWidth="1" /><path d="M0 0 V-2" transform={`translate(7 31.6) rotate(${f(m.second * 14)})`} stroke="#E5484D" strokeWidth="1" strokeLinecap="round" /><text x="38" y="34" textAnchor="end" fontSize="6.8" {...text}>{`time ×${Math.round(m.factor)}`}</text>
         </g>
-      </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
     </g>
   );
 };
