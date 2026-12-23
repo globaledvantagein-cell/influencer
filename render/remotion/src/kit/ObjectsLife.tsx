@@ -17,6 +17,7 @@ import { FerrisObject } from "./ObjectFerris";
 import { FlockObject } from "./ObjectFlock";
 import { GlassObject } from "./ObjectGlass";
 import { HourglassObject } from "./ObjectHourglass";
+import { LocoObject } from "./ObjectLoco";
 import { MarblesObject } from "./ObjectMarbles";
 import { LockObject } from "./ObjectLock";
 import { PaperPlaneObject } from "./ObjectPaperPlane";
@@ -1134,6 +1135,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   elevator: ElevatorObject,
   popupbook: PopupObject,
   hotairballoon: BalloonObject,
+  steamloco: LocoObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
