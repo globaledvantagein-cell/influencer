@@ -7,13 +7,14 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | | Finished and checked | Being built |
 |---|---|---|
-| New effects since the evening of 23 December | 65 | 26 |
+| New effects since the evening of 23 December | 70 | 26 |
 | Objects freed from the square | 30 | 0 |
 
 ## Log
 
 | Time | What |
 |---|---|
+| 05:25 | Effect pack 08, plants, accepted: tree through the seasons with a hedgehog, dandelion seeds, water lily that opens round the object, summer meadow in the wind, climbing vine |
 | 05:17 | Effect pack 10, data, accepted: circuit board with a missing skill, telegraph line with swallows, server rack with a cat, rain of old data carriers, teleprinter with punched tape. Known: the tape covers part of the object |
 | 05:05 | Effect pack 11, celebration, accepted: party poppers with paper rosettes, sky lanterns over a lake, confetti frozen in the air, flying cork, struck medal |
 | 04:49 | Effect pack 05, energy, four accepted: hologram that becomes real, plasma under a glass bell, magnetic liquid, wind-up clockwork with tin toys. The fifth (grid shock) goes back |
@@ -24,7 +25,7 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 | 03:10 | Effect pack 03, light, accepted: neon sign mirrored in a puddle, rose window, light trails of night traffic, light net in a pool, mirror ball |
 | 03:01 | Effect pack 02, sky, accepted: northern lights, hailstorm under an umbrella, rainbow, sunrise over the sea, tornado |
 | 02:50 | Effect pack 01, water, accepted: splash crown, melting ice, rain on the window, waterfall, bubble column |
-| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 65 | 26 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
+| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 70 | 26 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
 | 01:46 | Freed from the square: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town. That was the last group |
 | 01:22 | Freed from the square: orrery, printing press, parcel sorter, record player, candle, soap bubble, thunderstorm, wind turbine, paper plane |
 | 01:15 | Freed from the square: airport, bread oven. Softer changes between the stages of letter's journey and tower crane |
@@ -42,3 +43,4 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 - Smoke ring: clear and in the right place now, but it still looks more like a tube than like smoke
 - Grid shock (pack 05): not counted yet, net and marbles run behind the headline and it renders too slowly; in repair
 - For you to decide: `skyLanterns` (pack 11). Its builder reports that letting real sky lanterns fly is forbidden in nearly all German states (not checked with an official source). Use it only as a dream picture, or tell me to remove it
+- Slow to render, use once per video: `autumnTree` and `flowerBloom` (pack 08), about 45-80 % slower than a plain scene
