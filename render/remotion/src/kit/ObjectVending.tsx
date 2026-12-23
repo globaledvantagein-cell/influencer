@@ -76,11 +76,11 @@ const TRAY = { x0: 3.4, x1: 60.6 };
 const PRICES = ["1.20", "2.50", "0.80", "2.90", "1.10"];
 
 /* ---------------------------------------------------------------- the coin checker, in millimetres */
-const Coin = ({ pose, isToken }: { pose: CoinPose; isToken: boolean }) => (
+const Coin = ({ pose, kind }: { pose: CoinPose; kind: "token" | "euro" | "cents" }) => (
   <g transform={`translate(${f2(pose.x)} ${f2(pose.y)}) scale(1 ${f2(1 - 0.87 * pose.flat)})`}>
-    <circle r={COIN_R} fill={isToken ? "#A9825A" : "#E8BC4A"} {...line} strokeWidth="1.9" />
+    <circle r={COIN_R} fill={kind === "token" ? "#A9825A" : "#E8BC4A"} {...line} strokeWidth="1.9" />
     <g transform={`rotate(${f2(pose.turn)})`}>
-      {isToken ? <><circle r="7.6" fill="#8F6A45" stroke="#6B4C2E" strokeWidth="0.9" /><circle r="3" fill="#4A5266" stroke={INK} strokeWidth="1.2" /><path d="M-9.6 -2 l2.4 1.2 M6 7.2 l1.4 1.6 M4 -9 l0.6 2" stroke={INK} strokeWidth="0.9" strokeLinecap="round" /></>
+      {kind === "cents" ? <><circle r="9" fill="none" stroke="#A97A20" strokeWidth="0.9" /><text y="4" textAnchor="middle" fontSize="11" fontWeight="900" fontFamily="Arial, sans-serif" fill={INK} stroke="none">20</text></> : kind === "token" ? <><circle r="7.6" fill="#8F6A45" stroke="#6B4C2E" strokeWidth="0.9" /><circle r="3" fill="#4A5266" stroke={INK} strokeWidth="1.2" /><path d="M-9.6 -2 l2.4 1.2 M6 7.2 l1.4 1.6 M4 -9 l0.6 2" stroke={INK} strokeWidth="0.9" strokeLinecap="round" /></>
         : <><circle r="8.2" fill="#D5DAE2" stroke="#A97A20" strokeWidth="0.9" /><path d="M-2.6 -3 L0.6 -5.4 V5.2 M-2.4 5.3 H3.4" fill="none" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />{range(12).map((i) => <circle key={i} cx={f2(9.9 * Math.cos(i * 30 * RAD))} cy={f2(9.9 * Math.sin(i * 30 * RAD))} r="0.6" fill={INK} opacity="0.65" />)}</>}
     </g>
     <path d="M-8 -6.4 A10.2 10.2 0 0 1 -2 -10" fill="none" stroke={PAPER} strokeWidth="1.1" strokeLinecap="round" opacity="0.8" />
@@ -121,8 +121,8 @@ const Checker = ({ t, isCut }: { t: number; isCut: boolean }) => {
           {/* cash box with its pile */}
           <path d="M12 74 V105 H86 V62" fill="none" {...line} strokeWidth="6" /><path d="M12 74 V105 H86 V62" fill="none" stroke={STEEL} strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round" />
           {[[28, 100.6, 0], [52, 100.6, 1], [74, 100.4, 0], [37, 96.9, 1], [62, 96.9, 0], [48, 93.2, 0]].map(([x, y, k], i) => <path key={i} d={`M${x - 11.4} ${y - 1.6} h22.8 v3.2 h-22.8 Z`} fill={k ? "#D5DAE2" : "#E8BC4A"} {...line} strokeWidth="1.2" />)}
-          <Coin pose={euro} isToken={false} />
-          {token.isIn && t < TOKEN_IN + 49 && <Coin pose={token} isToken />}
+          <Coin pose={euro} kind="euro" />
+          {token.isIn && t < TOKEN_IN + 49 && <Coin pose={token} kind="token" />}
           {/* the points */}
           <g transform={`translate(-60 66) rotate(${f2(points)})`}><path d="M-2.4 2 L-1.1 -61 H1.1 L2.4 2 Z" fill="#E5484D" {...line} strokeWidth="1.5" /></g><circle cx="-60" cy="66" r="4.4" fill="#59627A" {...line} strokeWidth="1.6" /><circle cx="-60" cy="66" r="1.4" fill={INK} />
           {/* the little computer that compares the three values */}
@@ -132,12 +132,12 @@ const Checker = ({ t, isCut }: { t: number; isCut: boolean }) => {
       {isCut && <path d={CUT} fill="none" stroke={INK} strokeWidth="3.6" strokeLinejoin="round" />}
       {/* return cup, open to the front */}
       <path d="M-98 88 H-38 V112 Q-38 130 -56 130 H-80 Q-98 130 -98 112 Z" fill="#39445A" {...line} strokeWidth="2.6" /><path d="M-93 108 Q-92 126 -76 126.4 H-60 Q-44 126 -43 108" fill="none" stroke="#5F6D87" strokeWidth="1.6" />
-      {(t >= TOKEN_IN + 49 || (!isCut && t > TOKEN_IN + 46)) && <Coin pose={token} isToken />}
-      {t > CHANGE - 6 && <Coin pose={{ x: -74 + 18 * part(t, CHANGE, CHANGE + 9), y: 117 - 26 * (1 - Math.min(1, Math.max(0, (t - CHANGE + 6) / 6)) ** 2) - (t > CHANGE && t < CHANGE + 6 ? 4 * Math.sin(((t - CHANGE) / 6) * Math.PI) : 0), turn: (t - CHANGE) * 14 * (t < CHANGE + 9 ? 1 : 0) + (t < CHANGE + 9 ? 0 : 126), flat: 0, isIn: true }} isToken={false} />}
+      {(t >= TOKEN_IN + 49 || (!isCut && t > TOKEN_IN + 46)) && <Coin pose={token} kind="token" />}
+      {t > CHANGE - 6 && <Coin pose={{ x: -74 + 18 * part(t, CHANGE, CHANGE + 9), y: 117 - 26 * (1 - Math.min(1, Math.max(0, (t - CHANGE + 6) / 6)) ** 2) - (t > CHANGE && t < CHANGE + 6 ? 4 * Math.sin(((t - CHANGE) / 6) * Math.PI) : 0), turn: (t - CHANGE) * 14 * (t < CHANGE + 9 ? 1 : 0) + (t < CHANGE + 9 ? 0 : 126), flat: 0, isIn: true }} kind="cents" />}
       <path d="M-98 113 Q-94 122 -80 122 H-56 Q-42 122 -38 113 Q-38 130 -56 130 H-80 Q-98 130 -98 113 Z" fill={BODY_L} {...line} strokeWidth="2.4" />
       {/* groove and funnel on the outside; two leaves hold what lies in it */}
       <path d="M46 -64 L52 -50 H72 L78 -64 Z" fill={STEEL} {...line} strokeWidth="2.2" />
-      {!token.isIn && <Coin pose={token} isToken />}{!euro.isIn && <Coin pose={euro} isToken={false} />}
+      {!token.isIn && <Coin pose={token} kind="token" />}{!euro.isIn && <Coin pose={euro} kind="euro" />}
       <path d="M-34 -87 L50.6 -56.2 L49 -50.4 L-36 -81.4 Z" fill={STEEL} {...line} strokeWidth="2.2" /><path d="M-30 -82.6 L46 -55" stroke={PAPER} strokeWidth="1.2" opacity="0.8" /><path d="M-22 -77 v11 M26 -59.4 v9" stroke={INK} strokeWidth="3" strokeLinecap="round" />
       {[0, 1].map((i) => { const q = Math.max(0, t - GUSTS[i]); const [x, y] = i ? [13.6, -66.4] : [42, -58]; const flutter = Math.sin(t * 0.9 + i * 2) * (2 + 8 * part(t, GUSTS[i] - 12, GUSTS[i])); return q < 60 ? <Leaf key={i} x={x + q * q * 0.5 + q} y={y - q * 2.6 + Math.sin(q * 0.5) * 5} turn={-64 + flutter + q * 9} fill={i ? "#E88A1A" : "#D9472B"} /> : null; })}
     </g>
@@ -356,7 +356,7 @@ export const VendingObject: Draw = ({ t }) => {
       {lens && spot && cone && lens.size > 0.01 && (
         <g>
           <path d={cone} fill="none" stroke={INK} strokeWidth="1.1" strokeDasharray="3 2.4" opacity={f2(lens.size * 0.7)} />
-          <circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke={INK} strokeWidth="3" /><circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke="#FFD23F" strokeWidth="1.3" />
+          <g opacity={f2(Math.min(1, lens.size * 2.5))}><circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke={INK} strokeWidth="3" /><circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke="#FFD23F" strokeWidth="1.3" /></g>
           <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f2(lens.size)})`}>
             <path d="M31 31 L42 42" {...line} strokeWidth="9" /><path d="M31 31 L42 42" stroke="#E5484D" strokeWidth="4.6" strokeLinecap="round" />
             <circle r={LENS.r} fill="#DCEBF5" /><g clipPath="url(#vending-lens)"><g transform={`scale(${lens.zoom}) translate(${f2(-lens.x)} ${f2(-lens.y)})`}><Machine t={t} zoom={lens.zoom} part={lens.kind === "shelf" ? undefined : "column"} /></g></g>
