@@ -1,10 +1,11 @@
-import { AXLE, BOAT_X, GO_AT, LEAF, LOOP, LOWER, RAISE, VEHICLES, WEIGHT_ARM, angleAt, barrierAt, boatAt, boatSpeed, driveAt, dropsAt, mod, onLeaf, pinAt, project, roadLight, shipLight, sizeAt, soft, viewAt } from "./drawbridgeMotion";
+import { AXLE, BOAT_X, GO_AT, LEAF, LOOP, LOWER, RAISE, VEHICLES, WEIGHT_ARM, angleAt, barrierAt, boatAt, boatSpeed, driveAt, dropsAt, mod, onLeaf, pinAt, project, roadLight, shipLight, sizeAt, soft } from "./drawbridgeMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
 
 /**
- * A drawbridge with one leaf, seen from the river. Lamp, barrier, lock pins, leaf: always in this order. The pier is cut
- * open while the bridge moves, so that the counterweight is seen sinking as the leaf rises. A sailing boat comes
- * towards us in true depth and passes the bridge plane when the leaf stands.
+ * A drawbridge with one leaf, seen from the river. Lamp, barrier, lock pins, leaf: always in this order. The whole bridge
+ * stands free on the page with its own piece of river. While it moves, a magnifying glass lies on the pier and looks into
+ * the pit: the counterweight sinks as the leaf rises. A sailing boat comes towards us in true depth and passes the bridge
+ * plane when the leaf stands.
  */
 const GIRDER = "#3E6C94";
 const GIRDER_D = "#2B4E6E";
@@ -88,36 +89,39 @@ const Vehicle = ({ kind, way, brake, nod }: { kind: string; way: number; brake: 
   if (kind === "car") return <g><g transform={`rotate(${f2(nod)} -8 -2)`}><path d="M-17 -1.6 V-4.8 Q-16.6 -5.8 -15 -5.8 L-12.6 -8.6 H-6.6 L-3.8 -5.6 Q-0.4 -5.2 0 -3.6 V-1.6 Z" fill="#E2A21A" {...line} strokeWidth="1.1" /><path d="M-12 -7.8 H-9.8 V-5.6 H-13.8 Z M-9 -7.8 H-7 L-5 -5.6 H-9 Z" fill="#25303D" stroke={INK} strokeWidth="0.4" /><rect x="-17.3" y="-4.8" width="1.1" height="1.3" fill={brake ? "#FF4238" : "#8E1B1F"} /></g>{wheel(-13.4, 1.7, turn(1.7))}{wheel(-3.6, 1.7, turn(1.7))}</g>;
   return (
     <g>
-      <path d="M-34 -3.4 H-13" stroke={INK} strokeWidth="1.4" /><path d="M-33.6 -4.4 H-15.4 V-3 H-33.6 Z" fill="#8A5A3A" {...line} strokeWidth="0.9" />{[-28.8, -20.6].map((x) => <g key={x} transform={`translate(${x} -8.4)`}><circle r="4.1" fill="#E3B84E" {...line} strokeWidth="1.1" /><path d="M0 0 m-0.6 0 a0.8 0.8 0 1 1 1.4 0.5 a1.7 1.7 0 1 1 -2.8 -1.4 a2.7 2.7 0 1 1 4 3.2" fill="none" stroke="#A67C22" strokeWidth="0.6" /></g>)}{wheel(-30, 1.6, turn(1.6))}{wheel(-19, 1.6, turn(1.6))}
       <g transform={`rotate(${f2(nod * 0.7)} -7 -2)`}><path d="M-12.4 -3 V-7 H-6.4 V-6.6 L-0.8 -6 Q0 -5.8 0 -5 V-2.6 H-12.4 Z" fill="#2E8B4A" {...line} strokeWidth="1.1" /><path d="M-12 -7 L-11.4 -12 H-6.8 L-6 -7 Z" fill="#25303D" {...line} strokeWidth="0.9" /><path d="M-12.4 -12.4 H-6" stroke="#2E8B4A" strokeWidth="1.4" strokeLinecap="round" /><path d="M-3.4 -6.4 V-10" stroke={INK} strokeWidth="1" /><rect x="-12.9" y="-5.8" width="0.9" height="1.4" fill={brake ? "#FF4238" : "#8E1B1F"} /></g>
       {wheel(-9.4, 3.3, turn(3.3))}{wheel(-2.2, 2, turn(2))}
     </g>
   );
 };
 
+const LONG: Record<string, number> = { van: 20, car: 17, tractor: 13 };
 const LampPost = () => <g><path d="M0 0 V-19 Q0 -21 2 -21 H6" fill="none" {...line} strokeWidth="1.8" /><path d="M0 0 V-19 Q0 -21 2 -21 H6" fill="none" stroke={STEEL} strokeWidth="0.8" strokeLinecap="round" /><path d="M4.4 -21.8 H9.4 L8.8 -20 H5 Z" fill={IRON} {...line} strokeWidth="0.7" /></g>;
-const LAND = range(40).map((i) => { const x = -70 + i * 8.6; return { x, r: 2.4 + hash(i) * 2.8, dark: hash(i + 9) > 0.5 }; });
+const RIVER = "M40 106 H164 Q172 107 177 114 L209 146 Q215 160 206 174 Q190 191 150 194 Q100 199 50 194 Q6 190 -8 174 Q-17 160 -11 146 L27 114 Q32 107 40 106 Z";
+const CLOUD = "M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z";
+const BUSH = "M-9 0 C-15 -2 -14 -11 -7 -11 C-6 -18 6 -18 7 -11 C14 -11 14 -1 8 0 Z";
+const [ROAD_FROM, ROAD_TO] = [-7, 205]; // ends of the road
+const SEEN = 0.84; // drawing units to picture units
+const LAND = range(15).map((i) => { const x = 50 + i * 8.6; return { x, r: 2.4 + hash(i) * 2.8, dark: hash(i + 9) > 0.5 }; });
 const RIPPLES = range(120).map((i) => ({ x: (hash(i) - 0.5) * 330, k: 0.12 + 2.3 * hash(i + 200) ** 1.3, long: 5 + 7 * hash(i + 400), phase: hash(i + 600) * 6.28 }));
 
 export const DrawbridgeObject: Draw = ({ t }) => {
   const f = mod(Math.max(0, t), LOOP);
-  const view = viewAt(f);
-  const { zoom } = view;
   const deg = angleAt(f);
   const wave = (n: number, shift = 0) => Math.sin((f / LOOP) * 2 * Math.PI * n + shift);
   /** A point of the leaf: d along it, h over the axle line, m metres into the picture. */
   const leaf = (d: number, h: number, m = 0): [number, number] => { const p = onLeaf(deg, d, h); return project(AXLE_X + p.x, AXLE_UP + p.up, m); };
-  const cut = soft((f - 84) / 14) * (1 - soft((f - 216) / 14)) + soft((f - 328) / 12) * (1 - soft((f - 440) / 12)); // pier cut open
+  const cut = soft((f - 84) / 14) * (1 - soft((f - 216) / 14)) + soft((f - 328) / 12) * (1 - soft((f - 440) / 12)); // magnifying glass on the pier
   const light = roadLight(f);
   const ship = shipLight(f);
-  const boats = [f, f - LOOP].map((a) => ({ a, dist: boatAt(a) })).filter((b) => b.a > -128 && b.dist > -47);
+  const boats = [f, f - LOOP].map((a) => ({ a, dist: boatAt(a) })).filter((b) => b.a > -128 && b.dist > -26).map((b) => ({ ...b, seen: Math.min(soft((b.a + 128) / 24), 1 - soft((-9 - b.dist) / 16)) })); // it fades in on the horizon and out when it has passed us
   const moving = f > RAISE[0] && f < LOWER[1] && deg > 0.01;
   const oilHose = leaf(9, -5);
   const wind = wave(5);
   const quad = (x0: number, x1: number, up: number, m0 = 0, m1 = DEEP) => poly([project(x0 - 70, up, m0), project(x1 - 70, up, m0), project(x1 - 70, up, m1), project(x0 - 70, up, m1)]);
 
-  const cars = VEHICLES.flatMap((v) => driveAt(v, f).map((c) => ({ ...c, kind: v.key, dir: v.dir, id: v.key + c.key })));
-  const carAt = (far: boolean) => cars.filter((c) => (c.dir < 0) === far && c.front > -60 && c.front < 270).map((c) => { const [x, y] = project(c.front - 70, ROAD_UP, far ? 6.4 : 2); const s = far ? 0.9 : 0.97; const puff = c.dir > 0 ? c.motor : 0; return <g key={c.id} transform={`translate(${f2(x)} ${f2(y)}) scale(${f2(s * c.dir)} ${s})`}><ellipse cx={c.kind === "tractor" ? -17 : -9.5} cy="-0.2" rx={c.kind === "tractor" ? 17 : 10} ry="0.9" fill={INK} opacity="0.35" /><Vehicle kind={c.kind} way={c.front * c.dir} brake={c.brake || (c.key === "in" && f > 52 && f < GO_AT - 6)} nod={c.nod} />{puff > 0.05 && [0, 1, 2].map((i) => { const p = mod(f / 23 + i / 3, 1); const x0 = c.kind === "tractor" ? -3.4 : -20.6; const y0 = c.kind === "tractor" ? -10.4 : -2; return <circle key={i} cx={f2(x0 - p * 5)} cy={f2(y0 - p * 4)} r={f2(0.5 + p * 1.5)} fill="#E4E9EE" stroke="#8D97A5" strokeWidth="0.3" opacity={f2((1 - p) * 0.8 * puff)} />; })}</g>; });
+  const cars = VEHICLES.flatMap((v) => driveAt(v, f).map((c) => { const back = c.front - v.dir * LONG[v.key]; return { ...c, kind: v.key, dir: v.dir, id: v.key + c.key, grown: soft((Math.min(c.front, back) + 16) / 12) * soft((214 - Math.max(c.front, back)) / 12) }; })); // they grow at the ends of the road
+  const carAt = (far: boolean) => cars.filter((c) => (c.dir < 0) === far && c.grown > 0.02).map((c) => { const [x, y] = project(c.front - 70, ROAD_UP, far ? 6.4 : 2); const s = (far ? 0.9 : 0.97) * c.grown; const puff = c.dir > 0 ? c.motor : 0; return <g key={c.id} transform={`translate(${f2(x)} ${f2(y)}) scale(${(s * c.dir).toFixed(3)} ${s.toFixed(3)})`}><ellipse cx={-LONG[c.kind] / 2} cy="-0.2" rx={LONG[c.kind] / 2} ry="0.9" fill={INK} opacity="0.35" /><Vehicle kind={c.kind} way={c.front * c.dir} brake={c.brake || (c.key === "in" && f > 52 && f < GO_AT - 6)} nod={c.nod} />{puff > 0.05 && [0, 1, 2].map((i) => { const p = mod(f / 23 + i / 3, 1); const x0 = c.kind === "tractor" ? -3.4 : -20.6; const y0 = c.kind === "tractor" ? -10.4 : -2; return <circle key={i} cx={f2(x0 - p * 5)} cy={f2(y0 - p * 4)} r={f2(0.5 + p * 1.5)} fill="#E4E9EE" stroke="#8D97A5" strokeWidth="0.3" opacity={f2((1 - p) * 0.8 * puff)} />; })}</g>; });
 
   const railing = (at: (d: number, h: number) => [number, number], from: number, to: number, key: string, far = false) => { const n = Math.round((to - from) / 8); const posts = range(n + 1).map((i) => from + ((to - from) * i) / n); const bars = `${posts.map((d) => path([at(d, 4), at(d, 9)])).join(" ")} ${path([at(from, 9), at(to, 9)])}`; const wires = `${path([at(from, 7.4), at(to, 7.4)])} ${path([at(from, 5.8), at(to, 5.8)])}`; return far ? <path key={key} d={bars} fill="none" stroke="#7C8796" strokeWidth="0.6" strokeLinecap="round" /> : <g key={key}><path d={wires} stroke={INK} strokeWidth="0.35" opacity="0.7" /><path d={bars} {...line} strokeWidth="1.25" /><path d={bars} stroke={PAPER} strokeWidth="0.6" strokeLinecap="round" /></g>; };
   const roadAt = (m: number) => (d: number, h: number): [number, number] => project(AXLE_X + d, AXLE_UP + h, m);
@@ -130,33 +134,52 @@ export const DrawbridgeObject: Draw = ({ t }) => {
   /** Shadow of the leaf on the water: the higher the leaf, the farther to the right. */
   const shade = (d: number, m: number) => { const p = onLeaf(deg, d, 0); const up = AXLE_UP + p.up; return project(AXLE_X + p.x + up * 0.3, 0, m - 8 - up * 0.05); };
 
+  const girder = <><path d={poly([leaf(-2, 3), leaf(LEAF, 3), leaf(LEAF, -1), leaf(4, -6), leaf(-4, -6)])} fill={GIRDER} {...line} strokeWidth="1.7" /><path d={range(11).map((i) => { const d = 5 + i * 8; return path([leaf(d, 2.4), leaf(d, -5.4 + (d / LEAF) * 5)]); }).join(" ")} stroke={GIRDER_D} strokeWidth="0.9" /><path d={path([leaf(1, 2), leaf(LEAF - 1.4, 2)])} stroke={GIRDER_L} strokeWidth="0.8" strokeLinecap="round" /></>;
+  const bearing = <><path d="M46 128 L49 120 H55 L58 128 Z" fill={STEEL_D} {...line} strokeWidth="1.2" /><circle cx={AXLE.x} cy={AXLE.y} r="3.4" fill={STEEL} {...line} strokeWidth="1.4" /><g transform={`rotate(${f2(-deg)} ${AXLE.x} ${AXLE.y})`}><path d={`M${AXLE.x - 2} ${AXLE.y} h4`} stroke={INK} strokeWidth="1" /></g></>;
+  /** What the glass shows: pit with tail, counterweight, cylinder and pump. */
+  const pit = (
+      <g>
+            <path d="M23 117 H50 L51 126 H66 V146 H23 Z" fill="#8D6F57" stroke={INK} strokeWidth="1.2" /><path d={range(13).map((i) => `M${23 + i * 3.6} 146 l3 -3`).join(" ")} stroke="#5E4634" strokeWidth="0.8" />
+          <g clipPath="url(#drawbridge-pit)">
+            <path d="M26 117 H64 V143 H26 Z" fill="#DCE6EC" /><path d="M26 124 H64 M26 131 H64 M26 138 H64" stroke="#B9C8D1" strokeWidth="0.7" /><path d="M33 119 L27 143 H45 L39 119 Z" fill="#FFF3C4" opacity="0.7" /><path d="M33 117 h6 v2 h-6 Z" fill={HAZARD} stroke={INK} strokeWidth="0.6" />
+            <path d={`M27.6 119 V143 M30.4 119 V143 ${range(8).map((i) => `M27.6 ${121 + i * 3} h2.8`).join(" ")}`} stroke={IRON} strokeWidth="0.8" />
+            <path d="M26 142 H64 V143.4 H26 Z" fill="#7FB4CC" /><path d="M30 142.6 V138.6 H35.6 V142.6 Z" fill="#1F6FEB" {...line} strokeWidth="0.8" /><path d="M35.6 140.2 H38 V124 H26" fill="none" stroke={INK} strokeWidth="1.5" /><path d="M35.6 140.2 H38 V124 H26" fill="none" stroke={STEEL_D} strokeWidth="0.7" />{(() => { const p = mod(f / 46, 1); return <ellipse cx="44" cy={f2(p < 0.4 ? 119 + 23 * (p / 0.4) ** 2 : 142.2)} rx={f2(p < 0.4 ? 0.5 : 0.5 + 5 * (p - 0.4))} ry={f2(p < 0.4 ? 0.8 : 0.4)} fill={p < 0.4 ? "#7FC4E8" : "none"} stroke="#5AA3C8" strokeWidth="0.5" opacity={f2(p < 0.4 ? 1 : 1.6 - 1.6 * p)} />; })()}
+            {/* tail and counterweight, one stiff piece with the leaf */}
+            <path d={poly([leaf(4, 2.6), leaf(-20, 2.6), leaf(-20, -3), leaf(4, -5.6)])} fill={GIRDER} {...line} strokeWidth="1.2" /><path d={poly([leaf(-22, 2.8), leaf(-3.4, 2.8), leaf(-3.4, -7.2), leaf(-22, -7.2)])} fill="#5B4A44" {...line} strokeWidth="1.8" /><path d={poly([leaf(-21, 1.8), leaf(-4.4, 1.8), leaf(-4.4, -0.4), leaf(-21, -0.4)])} fill="#7D6A62" />{range(4).map((i) => <path key={i} d={poly([leaf(-21.4 + i * 4.6, -7), leaf(-19.4 + i * 4.6, -7), leaf(-17.4 + i * 4.6, -4.4), leaf(-19.4 + i * 4.6, -4.4)])} fill={HAZARD} />)}
+          </g>
+          <path d="M26 118 V143 H62.6 V127 H51.4" fill="none" stroke={INK} strokeWidth="1.2" />
+          {/* hydraulic cylinder: only its length changes */}
+          {(() => { const [bx, by] = [58, 141]; const [ex, ey] = oilHose; const long = Math.hypot(ex - bx, ey - by); const u = [(ex - bx) / long, (ey - by) / long]; const mid = [bx + u[0] * 13, by + u[1] * 13]; return <g><path d={`M36 141.6 Q50 ${f2(144 - deg * 0.03)} ${f2(bx + u[0] * 4)} ${f2(by + u[1] * 4)}`} fill="none" stroke={INK} strokeWidth="1.3" /><path d={path([[bx, by], [ex, ey]])} {...line} strokeWidth="2.6" /><path d={path([[bx, by], [ex, ey]])} stroke={PAPER} strokeWidth="1.2" /><path d={path([[bx, by], mid])} {...line} strokeWidth="5" /><path d={path([[bx, by], mid])} stroke={RED} strokeWidth="3" strokeLinecap="round" /><circle cx={bx} cy={by} r="1.4" fill={STEEL} stroke={INK} strokeWidth="0.7" /><circle cx={f2(ex)} cy={f2(ey)} r="1.4" fill={STEEL} stroke={INK} strokeWidth="0.7" /></g>; })()}
+          {/* the two centres of mass on one line through the axle */}
+          <path d={path([leaf(-WEIGHT_ARM, 0), leaf(40, 0)])} stroke={HAZARD} strokeWidth="1" strokeDasharray="2.4 1.8" />{mass(...leaf(-WEIGHT_ARM, 0), 2.8)}{mass(...leaf(40, 0), 2.2)}
+      </g>
+  );
+
   return (
     <g opacity={ease(t, 0, 5)}>
       <defs>
-        <clipPath id="drawbridge-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
+        <clipPath id="drawbridge-river"><path d={RIVER} /></clipPath>
+        <clipPath id="drawbridge-lens"><circle r="27" /></clipPath>
         <clipPath id="drawbridge-pit"><path d="M26 117 H50 L51.4 127 H62.6 V143 H26 Z" /></clipPath>
-        <linearGradient id="drawbridge-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6DB1EC" /><stop offset="1" stopColor="#E4F2FB" /></linearGradient>
         <linearGradient id="drawbridge-water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CC4DA" /><stop offset="0.3" stopColor="#4F93B1" /><stop offset="1" stopColor="#2F6A88" /></linearGradient>
       </defs>
-      <g clipPath="url(#drawbridge-frame)">
-        <g transform={`translate(${f2(100 - view.x * zoom)} ${f2(100 - view.y * zoom)}) scale(${zoom.toFixed(4)})`}>
-          <rect x="-40" y="-40" width="290" height="148" fill="url(#drawbridge-sky)" />
-          {[[8, 26, 1.1], [92, 14, 0.8], [150, 40, 1.2], [58, 52, 0.7]].map(([x, y, s], i) => <path key={i} d="M-16 5 q-2 -7 6 -7 q3 -7 10 -4 q8 -3 10 4 q8 0 6 7 Z" transform={`translate(${f2(x + 5 * wave(1, i * 1.8))} ${y}) scale(${s})`} fill={PAPER} opacity="0.92" />)}
-          {/* far shore: low land, trees, church, wind turbines */}
-          <path d="M-40 107 V101 Q0 98 40 101 T120 100 T250 99 V107 Z" fill="#A9CB9C" />
-          {[[142, 1], [158, 0.8], [194, 1.1]].map(([x, s], i) => <g key={i} transform={`translate(${x} 100) scale(${s})`}><path d="M0 0 V-22" stroke="#EEF3F6" strokeWidth="1.3" /><path d="M0 0 V-22" stroke="#8FA3B0" strokeWidth="0.4" />{[0, 120, 240].map((g) => <path key={g} d="M0 0 L0.9 -4 L0 -12 L-0.5 -4 Z" transform={`translate(0 -22) rotate(${f2(g + (f / LOOP) * 720 + i * 40)})`} fill={PAPER} stroke="#8FA3B0" strokeWidth="0.4" />)}</g>)}
-          {LAND.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(103 - b.r * 0.6)} r={f2(b.r)} fill={b.dark ? "#4F8F62" : "#6BA873"} />)}
+      {[[30, 22, 0.9], [120, 16, 0.7], [172, 34, 0.86]].map(([x, y, s], i) => <path key={i} d={CLOUD} transform={`translate(${f2(x + 5 * wave(1, i * 1.8))} ${y}) scale(${s})`} fill={PAPER} {...line} strokeWidth={2.4 / s} />)}
+      <g transform={`translate(${f2(100 - 98 * SEEN)} ${f2(191 - 203 * SEEN)}) scale(${SEEN})`}>
+          {/* far shore: low land, trees, church, wind turbines; then the river that comes towards us */}
+          {[[138, 1], [156, 0.8]].map(([x, s], i) => <g key={i} transform={`translate(${x} 100) scale(${s})`}><path d="M0 0 V-22" stroke={INK} strokeWidth="2.2" strokeLinecap="round" /><path d="M0 0 V-22" stroke="#EEF3F6" strokeWidth="1" />{[0, 120, 240].map((g) => <path key={g} d="M0 0 L1.5 -4 L0 -13 L-1 -4 Z" transform={`translate(0 -22) rotate(${f2(g + (f / LOOP) * 720 + i * 40)})`} fill={PAPER} {...line} strokeWidth="0.9" />)}</g>)}
+          {LAND.map((b, i) => <circle key={i} stroke={INK} strokeWidth="0.9" cx={f2(b.x)} cy={f2(103 - b.r * 0.6)} r={f2(b.r)} fill={b.dark ? "#4F8F62" : "#6BA873"} />)}
+          <path d="M36 108 Q38 102 54 101.4 Q100 97.6 148 101 Q166 101.6 170 108 Z" fill="#A9CB9C" {...line} strokeWidth="1.6" />
           <g transform="translate(116 105)"><path d="M-3 0 V-12 H3 V0 Z M3 0 V-6 H14 V0 Z" fill="#B4684C" stroke={INK} strokeWidth="0.7" /><path d="M-3.8 -12 L0 -25 L3.8 -12 Z M2.6 -6 L4.6 -10 H12.6 L14.8 -6 Z" fill="#4F6B73" stroke={INK} strokeWidth="0.7" strokeLinejoin="round" /><path d="M0 -9.6 v2.6 M6 -4 v2 M9 -4 v2 M12 -4 v2" stroke={INK} strokeWidth="0.9" /></g>
-          {[[86, 1, "#D98C5F"], [96, 0.8, "#F0E3C8"], [144, 0.9, "#D98C5F"], [172, 0.9, "#F0E3C8"], [196, 1, "#D98C5F"], [-8, 1, "#F0E3C8"], [48, 0.9, "#D98C5F"]].map(([x, s, c], i) => <g key={i} transform={`translate(${x} 106) scale(${s})`}><path d="M-4 0 V-4.4 H4 V0 Z" fill={c as string} stroke={INK} strokeWidth="0.6" /><path d="M-5 -4 L-3 -8 H3 L5 -4 Z" fill="#8C3F33" stroke={INK} strokeWidth="0.6" strokeLinejoin="round" /><path d="M-2.2 -2.6 h1.2 M1 -2.6 h1.2" stroke={INK} strokeWidth="1" /></g>)}
-
-          {/* the river comes towards us */}
-          <rect x="-40" y="106" width="290" height="110" fill="url(#drawbridge-water)" /><path d="M-40 106 H250" stroke="#DDF0F7" strokeWidth="0.8" />
+          {[[86, 1, "#D98C5F"], [96, 0.8, "#F0E3C8"], [144, 0.9, "#D98C5F"], [62, 0.9, "#F0E3C8"], [158, 0.8, "#F0E3C8"], [48, 0.8, "#D98C5F"]].map(([x, s, c], i) => <g key={i} transform={`translate(${x} 106) scale(${s})`}><path d="M-4 0 V-4.4 H4 V0 Z" fill={c as string} stroke={INK} strokeWidth="0.6" /><path d="M-5 -4 L-3 -8 H3 L5 -4 Z" fill="#8C3F33" stroke={INK} strokeWidth="0.6" strokeLinejoin="round" /><path d="M-2.2 -2.6 h1.2 M1 -2.6 h1.2" stroke={INK} strokeWidth="1" /></g>)}
+          <path d={RIVER} transform="translate(0 9)" fill="#285C78" {...line} strokeWidth="4.6" /><path d={RIVER} fill="url(#drawbridge-water)" {...line} strokeWidth="4" />
+          <g clipPath="url(#drawbridge-river)">
           <path d={poly([project(260, 0, 900), project(96, 0, 900), project(98, 0, 60), project(90, 0, 24), project(104, 0, 4), project(260, 0, 0)])} fill="#8DBB6B" stroke="#5E9A49" strokeWidth="0.9" /><path d={poly([project(-300, 0, 900), project(-60, 0, 900), project(-52, 0, 60), project(-56, 0, 10), project(-300, 0, 0)])} fill="#8DBB6B" stroke="#5E9A49" strokeWidth="0.9" />
           {range(22).map((i) => { const [x, y] = project(92 + hash(i) * 8, 0, 10 + i * 5); const s = sizeAt(10 + i * 5) * (5 + 4 * hash(i + 3)); return <path key={i} d={`M${f2(x)} ${f2(y)} q${f2(0.3 * s + 0.3 * wind)} ${f2(-s * 0.7)} ${f2(0.5 * s * hash(i + 7) + 0.6 * wind)} ${f2(-s * 1.4)}`} fill="none" stroke={i % 2 ? "#5B7E35" : "#A9A24E"} strokeWidth="0.8" strokeLinecap="round" />; })}
-          {/* fairway piles far off */}
           {[[8, 70], [8, 140], [52, 70], [52, 140]].map(([X, m], i) => { const s = sizeAt(m); const [x, y] = project(X, 0, m); return <path key={i} d={`M${f2(x)} ${f2(y)} v${f2(-12 * s)}`} stroke={i < 2 ? RED : "#2E8B4A"} strokeWidth={f2(2.2 * s)} />; })}
           {RIPPLES.map((r, i) => { const shift = 3 * wave(6, r.phase); return <path key={i} d={`M${f2(70 + r.x * r.k + shift)} ${f2(106 + 40 * r.k)} h${f2(r.long * r.k)}`} stroke={i % 3 ? "#A9D6E6" : PAPER} strokeWidth={f2(0.5 + 0.5 * r.k)} strokeLinecap="round" opacity={f2(0.36 + 0.22 * wave(9, r.phase))} />; })}
-          {boats.filter((b) => b.dist > 0).map((b) => <Boat key={b.a === f ? "now" : "next"} dist={b.dist} f={b.a} />)}
+          </g>
+          <path d={RIVER} fill="none" {...line} strokeWidth="2.6" />
+          {boats.filter((b) => b.dist > 0).map((b) => <g key={b.a === f ? "now" : "next"} opacity={f2(b.seen)}><Boat dist={b.dist} f={b.a} /></g>)}
 
           {/* bridge house on the far side of the road */}
           <g>
@@ -166,8 +189,8 @@ export const DrawbridgeObject: Draw = ({ t }) => {
           </g>
 
           {/* road on land, far railing, far traffic */}
-          <path d={quad(-60, 50, ROAD_UP)} fill={ASPHALT} stroke={INK} strokeWidth="0.8" /><path d={quad(141, 270, ROAD_UP)} fill={ASPHALT} stroke={INK} strokeWidth="0.8" />
-          {railing(roadAt(DEEP), -106, -4, "fl", true)}{railing(roadAt(DEEP), 92, 188, "fr", true)}
+          <path d={quad(ROAD_FROM, 50, ROAD_UP)} fill={ASPHALT} stroke={INK} strokeWidth="0.8" /><path d={quad(141, ROAD_TO, ROAD_UP)} fill={ASPHALT} stroke={INK} strokeWidth="0.8" />
+          {railing(roadAt(DEEP), ROAD_FROM - AXLE.x, -4, "fl", true)}{railing(roadAt(DEEP), 92, ROAD_TO - AXLE.x, "fr", true)}
           {/* the leaf: road on top, dark underside, two girders */}
           <path d={poly([leaf(-2, 4), leaf(LEAF, 4), leaf(LEAF, 4, DEEP), leaf(-2, 4, DEEP)])} fill={ASPHALT} {...line} strokeWidth="0.9" /><path d={range(8).map((i) => path([leaf(4 + i * 11, 4, 5), leaf(9 + i * 11, 4, 5)])).join(" ")} stroke={PAPER} strokeWidth="0.6" />
           {railing((d, h) => leaf(d, h, DEEP), 3, 86, "lf", true)}
@@ -177,54 +200,43 @@ export const DrawbridgeObject: Draw = ({ t }) => {
 
           {/* right pier: inner side, bearing shelf, front */}
           <path d={poly([project(68, 26, 0), project(68, 0, 0), project(68, 0, DEEP), project(68, 26, DEEP)])} fill={CONCRETE_D} {...line} strokeWidth="1.2" />
-          <path d="M138 120 H141.4 V114 H270 V148 H138 Z" fill={CONCRETE} {...line} strokeWidth="1.8" /><path d="M186 118 V148 M200 118 V148 M214 118 V148 M186 126 H270 M186 134 H270 M186 142 H270" stroke={CONCRETE_D} strokeWidth="0.9" /><path d="M141.4 114 H270 V117.6 H141.4 Z" fill={IRON} stroke={INK} strokeWidth="0.9" />
-          <path d="M138.6 140 H270 V147.6 H138.6 Z" fill="#5C7A5E" opacity="0.75" />{range(18).map((i) => <ellipse key={i} cx={f2(141 + i * 6.4 + hash(i) * 3)} cy={f2(141.6 + hash(i + 5) * 4)} rx="0.9" ry="0.6" fill="#2A2F45" />)}
+          <path d="M138 120 H141.4 V114 H201 Q206 114 206 119 L207 148 H138 Z" fill={CONCRETE} {...line} strokeWidth="1.8" /><path d="M186 118 V148 M200 118 V148 M186 126 H205 M186 134 H205 M186 142 H205" stroke={CONCRETE_D} strokeWidth="0.9" /><path d="M141.4 114 H201 Q205.4 114 205.8 117.6 H141.4 Z" fill={IRON} stroke={INK} strokeWidth="0.9" />
+          <path d="M138.6 140 H206.4 V147.6 H138.6 Z" fill="#5C7A5E" opacity="0.75" />{range(10).map((i) => <ellipse key={i} cx={f2(141 + i * 6.4 + hash(i) * 3)} cy={f2(141.6 + hash(i + 5) * 4)} rx="0.9" ry="0.6" fill="#2A2F45" />)}
           {/* height scale and lights to the ships */}
           <path d="M143 122 H148 V147 H143 Z" fill={PAPER} stroke={INK} strokeWidth="0.8" />{range(6).map((i) => <path key={i} d={`M${i % 2 ? 145.5 : 143} ${122.4 + i * 4} h2.5 v4 h-2.5 Z`} fill={INK} />)}
           <path d="M153 121.4 H176 V137.6 H153 Z" fill="#20262E" {...line} strokeWidth="1.5" />{[0, 1].flatMap((r) => [0, 1].map((c) => { const on = r === 0 ? (ship === "closed" || (ship === "moving" && c === 0)) : ship === "free"; const [x, y] = [159 + c * 11, 125.4 + r * 8.2]; return <g key={`${r}${c}`}>{on && <circle cx={x} cy={y} r="4.6" fill={r ? GREEN : "#FF4238"} opacity="0.35" />}<circle cx={x} cy={y} r="2.9" fill={on ? (r ? GREEN : "#FF4238") : DARK_LAMP} stroke={INK} strokeWidth="0.7" />{on && <circle cx={x - 0.8} cy={y - 0.9} r="0.8" fill={PAPER} opacity="0.8" />}</g>; }))}
 
           {/* near girder with stiffeners, lamp, railing; lock pins at the tip */}
           <path d={path([leaf(LEAF - 4 - 3 * pinAt(f), 0.6), leaf(LEAF + 3.4 - 3.4 * pinAt(f), 0.6)])} {...line} strokeWidth="2.6" /><path d={path([leaf(LEAF - 4 - 3 * pinAt(f), 0.6), leaf(LEAF + 3.2 - 3.4 * pinAt(f), 0.6)])} stroke={HAZARD} strokeWidth="1.3" strokeLinecap="round" />
-          <path d={poly([leaf(-2, 3), leaf(LEAF, 3), leaf(LEAF, -1), leaf(4, -6), leaf(-4, -6)])} fill={GIRDER} {...line} strokeWidth="1.7" /><path d={range(11).map((i) => { const d = 5 + i * 8; return path([leaf(d, 2.4), leaf(d, -5.4 + (d / LEAF) * 5)]); }).join(" ")} stroke={GIRDER_D} strokeWidth="0.9" /><path d={path([leaf(1, 2), leaf(LEAF - 1.4, 2)])} stroke={GIRDER_L} strokeWidth="0.8" strokeLinecap="round" />
+          {girder}
           <path d={path([leaf(-2, 3.6), leaf(LEAF, 3.6)])} stroke={INK} strokeWidth="1.8" /><path d={path([leaf(-2, 3.7), leaf(LEAF, 3.7)])} stroke={ASPHALT} strokeWidth="0.9" />
           {(() => { const [x, y] = leaf(44, 4); return <g transform={`translate(${f2(x)} ${f2(y)}) rotate(${f2(-deg)})`}><LampPost /></g>; })()}{railing((d, h) => leaf(d, h), 3, 86, "ln")}
           {dropsAt(f).map((r, i) => <path key={i} d={path([leaf(r.d, 4.9), leaf(r.d + 1 + r.v * 1.3, 4.9)])} stroke="#BFE6F7" strokeWidth="1.3" strokeLinecap="round" />)}
           {moving && deg > 8 && range(4).map((i) => { const p = mod(f / 26 + i * 0.27, 1); const [x, y] = leaf(LEAF - i * 9, -1); return <circle key={i} cx={f2(x)} cy={f2(y + p * p * 26)} r="0.6" fill="#BFE6F7" opacity={f2(1 - p)} />; })}
 
           {/* left abutment and pier with the pit */}
-          <path d="M-60 114 H49 L50.4 121 H46 V127 H70 V148 H-60 Z" fill={CONCRETE} {...line} strokeWidth="1.8" /><path d="M8 118 V148 M-8 118 V148 M-24 118 V148 M-60 126 H22 M-60 134 H22 M-60 142 H22 M22 118 V148" stroke={CONCRETE_D} strokeWidth="0.9" /><path d="M-60 140 H69.4 V147.6 H-60 Z" fill="#5C7A5E" opacity="0.75" />{range(20).map((i) => <ellipse key={i} cx={f2(-52 + i * 6.1 + hash(i + 50) * 3)} cy={f2(141.6 + hash(i + 55) * 4)} rx="0.9" ry="0.6" fill="#2A2F45" />)}
-          {cut > 0.01 && <g opacity={f2(cut)}>
-            <path d="M23 117 H50 L51 126 H66 V146 H23 Z" fill="#8D6F57" stroke={INK} strokeWidth="1.2" /><path d={range(13).map((i) => `M${23 + i * 3.6} 146 l3 -3`).join(" ")} stroke="#5E4634" strokeWidth="0.8" />
-            <g clipPath="url(#drawbridge-pit)">
-              <path d="M26 117 H64 V143 H26 Z" fill="#DCE6EC" /><path d="M26 124 H64 M26 131 H64 M26 138 H64" stroke="#B9C8D1" strokeWidth="0.7" /><path d="M33 119 L27 143 H45 L39 119 Z" fill="#FFF3C4" opacity="0.7" /><path d="M33 117 h6 v2 h-6 Z" fill={HAZARD} stroke={INK} strokeWidth="0.6" />
-              <path d={`M27.6 119 V143 M30.4 119 V143 ${range(8).map((i) => `M27.6 ${121 + i * 3} h2.8`).join(" ")}`} stroke={IRON} strokeWidth="0.8" />
-              <path d="M26 142 H64 V143.4 H26 Z" fill="#7FB4CC" /><path d="M30 142.6 V138.6 H35.6 V142.6 Z" fill="#1F6FEB" {...line} strokeWidth="0.8" /><path d="M35.6 140.2 H38 V124 H26" fill="none" stroke={INK} strokeWidth="1.5" /><path d="M35.6 140.2 H38 V124 H26" fill="none" stroke={STEEL_D} strokeWidth="0.7" />{(() => { const p = mod(f / 46, 1); return <ellipse cx="44" cy={f2(p < 0.4 ? 119 + 23 * (p / 0.4) ** 2 : 142.2)} rx={f2(p < 0.4 ? 0.5 : 0.5 + 5 * (p - 0.4))} ry={f2(p < 0.4 ? 0.8 : 0.4)} fill={p < 0.4 ? "#7FC4E8" : "none"} stroke="#5AA3C8" strokeWidth="0.5" opacity={f2(p < 0.4 ? 1 : 1.6 - 1.6 * p)} />; })()}
-              {/* tail and counterweight, one stiff piece with the leaf */}
-              <path d={poly([leaf(4, 2.6), leaf(-20, 2.6), leaf(-20, -3), leaf(4, -5.6)])} fill={GIRDER} {...line} strokeWidth="1.2" /><path d={poly([leaf(-22, 2.8), leaf(-3.4, 2.8), leaf(-3.4, -7.2), leaf(-22, -7.2)])} fill="#5B4A44" {...line} strokeWidth="1.8" /><path d={poly([leaf(-21, 1.8), leaf(-4.4, 1.8), leaf(-4.4, -0.4), leaf(-21, -0.4)])} fill="#7D6A62" />{range(4).map((i) => <path key={i} d={poly([leaf(-21.4 + i * 4.6, -7), leaf(-19.4 + i * 4.6, -7), leaf(-17.4 + i * 4.6, -4.4), leaf(-19.4 + i * 4.6, -4.4)])} fill={HAZARD} />)}
-            </g>
-            <path d="M26 118 V143 H62.6 V127 H51.4" fill="none" stroke={INK} strokeWidth="1.2" />
-            {/* hydraulic cylinder: only its length changes */}
-            {(() => { const [bx, by] = [58, 141]; const [ex, ey] = oilHose; const long = Math.hypot(ex - bx, ey - by); const u = [(ex - bx) / long, (ey - by) / long]; const mid = [bx + u[0] * 13, by + u[1] * 13]; return <g><path d={`M36 141.6 Q50 ${f2(144 - deg * 0.03)} ${f2(bx + u[0] * 4)} ${f2(by + u[1] * 4)}`} fill="none" stroke={INK} strokeWidth="1.3" /><path d={path([[bx, by], [ex, ey]])} {...line} strokeWidth="2.6" /><path d={path([[bx, by], [ex, ey]])} stroke={PAPER} strokeWidth="1.2" /><path d={path([[bx, by], mid])} {...line} strokeWidth="5" /><path d={path([[bx, by], mid])} stroke={RED} strokeWidth="3" strokeLinecap="round" /><circle cx={bx} cy={by} r="1.4" fill={STEEL} stroke={INK} strokeWidth="0.7" /><circle cx={f2(ex)} cy={f2(ey)} r="1.4" fill={STEEL} stroke={INK} strokeWidth="0.7" /></g>; })()}
-            {/* the two centres of mass on one line through the axle */}
-            <path d={path([leaf(-WEIGHT_ARM, 0), leaf(40, 0)])} stroke={HAZARD} strokeWidth="1" strokeDasharray="2.4 1.8" />{mass(...leaf(-WEIGHT_ARM, 0), 2.8)}{mass(...leaf(40, 0), 2.2)}
-          </g>}
-          <path d="M-60 114 H48.6 V117.2 H-60 Z" fill={IRON} stroke={INK} strokeWidth="0.9" /><path d={range(3).map((i) => `M${48.4} ${114.3 + i * 1.1} h${f2(1.8)}`).join(" ")} stroke={STEEL} strokeWidth="0.6" />
-          <path d="M46 128 L49 120 H55 L58 128 Z" fill={STEEL_D} {...line} strokeWidth="1.2" /><circle cx={AXLE.x} cy={AXLE.y} r="3.4" fill={STEEL} {...line} strokeWidth="1.4" /><g transform={`rotate(${f2(-deg)} ${AXLE.x} ${AXLE.y})`}><path d={`M${AXLE.x - 2} ${AXLE.y} h4`} stroke={INK} strokeWidth="1" /></g>
+          <path d="M-3 114 H49 L50.4 121 H46 V127 H70 V148 H-9 L-8 119 Q-8 114 -3 114 Z" fill={CONCRETE} {...line} strokeWidth="1.8" /><path d="M8 118 V148 M-7 126 H22 M-7 134 H22 M-7 142 H22 M22 118 V148" stroke={CONCRETE_D} strokeWidth="0.9" /><path d="M-8.4 140 H69.4 V147.6 H-8.4 Z" fill="#5C7A5E" opacity="0.75" />{range(12).map((i) => <ellipse key={i} cx={f2(-5 + i * 6.1 + hash(i + 50) * 3)} cy={f2(141.6 + hash(i + 55) * 4)} rx="0.9" ry="0.6" fill="#2A2F45" />)}
+          <path d="M-3 114 H48.6 V117.2 H-7.8 Q-7.6 114 -3 114 Z" fill={IRON} stroke={INK} strokeWidth="0.9" /><path d={range(3).map((i) => `M${48.4} ${114.3 + i * 1.1} h${f2(1.8)}`).join(" ")} stroke={STEEL} strokeWidth="0.6" />
+          {bearing}
 
           {/* near side of the road on land: railing, lamps, signals, barriers, wind bag */}
-          {railing(roadAt(0), -112, -18, "nl")}{railing(roadAt(0), 104, 200, "nr")}
-          <g transform="translate(-2 114)"><LampPost /></g><g transform="translate(182 114)"><LampPost /></g>
+          {railing(roadAt(0), ROAD_FROM - AXLE.x, -18, "nl")}{railing(roadAt(0), 104, ROAD_TO - AXLE.x, "nr")}
+          <g transform="translate(1 114)"><LampPost /></g><g transform="translate(182 114)"><LampPost /></g>
           {roadSignal(35)}{roadSignal(157)}{barrier(41, 1, 0)}{barrier(150, -1, 0)}
-          <path d="M196 114 V78" stroke={INK} strokeWidth="1.5" /><g transform={`translate(196 79) rotate(${f2(18 + 6 * wind)})`}>{range(4).map((i) => <path key={i} d={`M${i * 4} ${-2.2 + i * 0.3} L${i * 4 + 4} ${-1.9 + i * 0.3} V${1.9 - i * 0.3} L${i * 4} ${2.2 - i * 0.3} Z`} fill={i % 2 ? PAPER : RED} {...line} strokeWidth="0.8" />)}</g>
+          <path d="M191 114 V78" stroke={INK} strokeWidth="1.5" /><g transform={`translate(191 79) rotate(${f2(18 + 6 * wind)})`}>{range(4).map((i) => <path key={i} d={`M${i * 4} ${-2.2 + i * 0.3} L${i * 4 + 4} ${-1.9 + i * 0.3} V${1.9 - i * 0.3} L${i * 4} ${2.2 - i * 0.3} Z`} fill={i % 2 ? PAPER : RED} {...line} strokeWidth="0.8" />)}</g>
 
           {/* dust when the tip touches down */}
           {f > 424 && f < 446 && range(5).map((i) => { const p = (f - 424) / 22; return <circle key={i} cx={f2(138 - 4 + i * 2 + (i - 2) * p * 5)} cy={f2(121 + p * 4)} r={f2(0.5 + p * 1.8)} fill="#E6DFD0" opacity={f2(0.7 * (1 - p))} />; })}
 
+          {/* bushes at both ends of the bridge */}
+          {[[-3, 149, 0.8], [203, 149, 0.8]].map(([x, y, s]) => <path key={x} d={BUSH} fill="#5FA96B" {...line} strokeWidth={2 / s} transform={`translate(${x} ${y}) scale(${s})`} />)}
           {/* water in front: mirror of piers and leaf, shadow, laps */}
+          <g clipPath="url(#drawbridge-river)">
           <path d={`M-60 147 H70 ${range(6).map((i) => `L${f2(70 - (i % 2) * 5 + 1.5 * wave(9, i))} ${150 + i * 4}`).join(" ")} H-60 Z M138 147 H270 V171 ${range(6).map((i) => `L${f2(138 + (i % 2) * 5 + 1.5 * wave(9, i + 2))} ${170 - i * 4}`).join(" ")} Z`} fill="#2A5A73" opacity="0.4" />
           <path d={poly([shade(0, 0), shade(LEAF, 0), shade(LEAF, DEEP), shade(0, DEEP)])} fill="#123446" opacity="0.2" />
           {deg < 3 ? range(3).map((i) => <path key={i} d={`M${f2(66 + 3 * wave(9, i + 8))} ${f2(175.6 + i * 3.2)} ${range(6).map(() => "q3 1.2 6 0 t6 0").join(" ")}`} fill="none" stroke={GIRDER_D} strokeWidth="1.5" strokeLinecap="round" opacity="0.35" />) : (() => { const [s, c] = [Math.sin((deg * Math.PI) / 180), Math.cos((deg * Math.PI) / 180)]; const rows = range(12).map((i) => { const y = Math.min(174 + i * 3.6, 174 + LEAF * s); const d = (y - 174) / s; const wide = Math.min(20, (7 - d * 0.05) / s) / 2; return { y, x: AXLE.x + d * c + (i % 2 ? 1.6 : -1.6) + 1.4 * wave(9, i), wide }; }); return <path d={poly([...rows.map((r) => [r.x - r.wide, r.y]), ...rows.map((r) => [r.x + r.wide, r.y]).reverse()])} fill={GIRDER_D} opacity={f2(0.3 * soft((deg - 3) / 6))} />; })()}
           <path d={[0, 1, 2].map((i) => `M${f2(-58 + i * 44 + 2 * wave(7, i))} ${f2(148 + 0.5 * wave(9, i))} q6 1.6 12 0 t12 0 t12 0`).join(" ") + [0, 1].map((i) => `M${f2(140 + i * 40 + 2 * wave(7, i + 3))} ${f2(148 + 0.5 * wave(9, i + 1))} q6 1.6 12 0 t12 0`).join(" ")} fill="none" stroke="#D5EDF6" strokeWidth="1" strokeLinecap="round" />
+          </g>
           {(() => { const p = (f - 302) / 34; return p > 0 && p < 1 ? <g fill="none" stroke={PAPER} strokeWidth="1.4" strokeLinecap="round" opacity={f2(Math.sin(p * Math.PI) * 0.9)}><path d={`M${f2(71 + p * 4)} ${f2(146 - 4 * Math.sin(p * Math.PI))} q-3 -3 -6 0 q-3 3 -7 0`} /><path d={`M${f2(137 - p * 4)} ${f2(146 - 4 * Math.sin(p * Math.PI))} q3 -3 6 0 q3 3 7 0`} /></g> : null; })()}
 
           {/* piles with white and red heads, dolphin, reeds */}
@@ -232,14 +244,18 @@ export const DrawbridgeObject: Draw = ({ t }) => {
           {/* moored rowing boat, duck with her young */}
           <g transform={`translate(${f2(34 + 1.2 * wave(3))} ${f2(172 + 0.5 * wave(8))}) rotate(${f2(1.6 * wave(8, 1))})`}><path d="M-17 -5 Q-26 -13 -33 -19" fill="none" stroke={INK} strokeWidth="0.9" /><ellipse cy="1.4" rx="17" ry="2" fill="#1F4F68" opacity="0.4" /><path d="M-18 -6 Q0 -1.6 18 -6.6 Q16 2 9 2.4 H-10 Q-16 2 -18 -6 Z" fill="#C98D55" {...line} strokeWidth="1.4" /><path d="M-18 -6 Q0 -9.4 18 -6.6 Q0 -1.6 -18 -6 Z" fill="#7E5029" {...line} strokeWidth="1.1" /><path d="M-5 -7.4 L-4 -4.4 M6 -7.6 L6.6 -4.6" stroke="#E0B27C" strokeWidth="2.4" /><path d="M-9 -7.6 L15 -10" stroke={INK} strokeWidth="1.8" strokeLinecap="round" /><path d="M-9 -7.6 L15 -10" stroke="#E8C48F" strokeWidth="0.8" strokeLinecap="round" /><path d="M-14 -1.4 Q0 1.6 14 -1.8" fill="none" stroke="#9A6432" strokeWidth="0.8" /></g>
           {[0, 9, 15, 21].map((back, i) => { const x = 158 + 5 * wave(2, -back * 0.06) + back; const y = 176 + 0.5 * wave(13, i); const s = i ? 0.5 : 1; return <g key={i} transform={`translate(${f2(x)} ${f2(y)}) scale(${-s} ${s})`}><path d="M-9 0.8 q9 2 18 0" fill="none" stroke="#D5EDF6" strokeWidth="0.9" /><path d="M-6.4 -2.6 Q-4 -4.6 0 -4 Q1.6 -4.4 1.8 -7 Q2 -9.6 4.4 -9.4 Q6.6 -9 6 -6.4 Q5.6 -5 5.4 -3.4 Q5 0.4 0 0.6 Q-5 0.6 -6.4 -2.6 Z" fill={i ? "#F0D36A" : "#9A7552"} {...line} strokeWidth={i ? 1.5 : 1} /><path d="M6 -7.8 l3 0.6 l-3 0.8 Z" fill="#E58A2B" stroke={INK} strokeWidth="0.6" />{!i && <path d="M-4 -2 Q-1 -4 2 -2.2 Q-0.6 0 -4 -2 Z" fill="#7A5638" />}<circle cx="4.6" cy="-7.8" r="0.55" fill={INK} /></g>; })}
-          {boats.filter((b) => b.dist <= 0).map((b) => <Boat key="now" dist={b.dist} f={b.a} />)}
-          {range(26).map((i) => { const x = -16 + (i < 13 ? i * 3.1 : 196 + (i - 13) * 2.6); const y = 206 - 3 * hash(i); const s = 26 + 16 * hash(i + 4); const lean = 3 * wave(5, i * 0.4) + (hash(i + 8) - 0.4) * 10; return <g key={i}><path d={`M${f2(x)} ${f2(y)} q${f2(lean * 0.2)} ${f2(-s * 0.6)} ${f2(lean)} ${f2(-s)}`} fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" /><path d={`M${f2(x)} ${f2(y)} q${f2(lean * 0.2)} ${f2(-s * 0.6)} ${f2(lean)} ${f2(-s)}`} fill="none" stroke={i % 3 ? "#6E9A3C" : "#9DB54A"} strokeWidth="1.3" strokeLinecap="round" />{i % 3 === 0 && <ellipse cx={f2(x + lean)} cy={f2(y - s - 2)} rx="1.4" ry="4" fill="#7A4A2C" stroke={INK} strokeWidth="0.7" transform={`rotate(${f2(lean * 2)} ${f2(x + lean)} ${f2(y - s)})`} />}</g>; })}
+          {boats.filter((b) => b.dist <= 0).map((b) => <g key="now" opacity={f2(b.seen)}><Boat dist={b.dist} f={b.a} /></g>)}
+          {range(26).map((i) => { const x = i < 13 ? -3 + i * 2.1 : 182 + (i - 13) * 1.9; const y = (i < 13 ? 178 + i * 0.9 : 190 - (i - 13) * 1.1) - 2 * hash(i); const s = 20 + 14 * hash(i + 4); const lean = 3 * wave(5, i * 0.4) + (hash(i + 8) - 0.4) * 10; return <g key={i}><path d={`M${f2(x)} ${f2(y)} q${f2(lean * 0.2)} ${f2(-s * 0.6)} ${f2(lean)} ${f2(-s)}`} fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" /><path d={`M${f2(x)} ${f2(y)} q${f2(lean * 0.2)} ${f2(-s * 0.6)} ${f2(lean)} ${f2(-s)}`} fill="none" stroke={i % 3 ? "#6E9A3C" : "#9DB54A"} strokeWidth="1.3" strokeLinecap="round" />{i % 3 === 0 && <ellipse cx={f2(x + lean)} cy={f2(y - s - 2)} rx="1.4" ry="4" fill="#7A4A2C" stroke={INK} strokeWidth="0.7" transform={`rotate(${f2(lean * 2)} ${f2(x + lean)} ${f2(y - s)})`} />}</g>; })}
 
           {/* gulls */}
           {gulls.map((g, i) => <g key={i} transform={`translate(${f2(g.x)} ${f2(g.y)}) scale(${g.dir} 1)`}>{g.away < 0.03 ? <g><path d="M-3 -1.4 Q-0.6 -4 1.4 -3.4 Q1.4 -5 2.8 -4.8 L4 -4.2 L2.8 -3.8 Q2.8 -1 0 -0.6 Z" fill={PAPER} {...line} strokeWidth="0.8" /><path d="M-3.4 -1.6 L0 -2.4" stroke="#7C8796" strokeWidth="1" /></g> : <g><path d={`M0 0 Q-3 ${f2(-3 - 3 * g.flap)} -7 ${f2(-1 - 4 * g.flap)} Q-3.4 ${f2(-0.6 - 2 * g.flap)} 0 1.6 Q3.4 ${f2(-0.6 - 2 * g.flap)} 7 ${f2(-1 - 4 * g.flap)} Q3 ${f2(-3 - 3 * g.flap)} 0 0 Z`} fill={PAPER} {...line} strokeWidth="0.8" /><path d="M-1.6 0.4 Q0 -1 3 0.4 L4 0.8 L2.8 1.4 Q0 2.4 -1.6 1 Z" fill={PAPER} stroke={INK} strokeWidth="0.7" /></g>}</g>)}
-        </g>
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
+      {/* magnifying glass: the pit twice as large */}
+      {cut > 0.01 && <g transform={`translate(46 153) scale(${f2(cut)})`}>
+        <path d="M-19 19 L-33 33" {...line} strokeWidth="9" /><path d="M-22 22 L-33 33" stroke="#C98D55" strokeWidth="4.6" strokeLinecap="round" />
+        <circle r="27" fill="#DDE9F1" /><g clipPath="url(#drawbridge-lens)"><g transform="scale(1.62) translate(-45.5 -131)"><path d="M10 114 H49 L50.4 121 H46 V127 H70 V152 H10 Z" fill={CONCRETE} {...line} strokeWidth="1.8" />{girder}{pit}<path d="M10 113 H48.6 V117.2 H10 Z" fill={IRON} stroke={INK} strokeWidth="0.9" />{bearing}</g><path d="M-20 -10 Q-15 -20 -5 -22.6" fill="none" stroke={PAPER} strokeWidth="2.8" strokeLinecap="round" opacity="0.6" /></g>
+        <circle r="27" fill="none" {...line} strokeWidth="5.4" /><circle r="27" fill="none" stroke={HAZARD} strokeWidth="2.2" />
+      </g>}
     </g>
   );
 };

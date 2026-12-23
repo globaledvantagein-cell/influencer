@@ -4,8 +4,6 @@
  * Time is squeezed: the leaf 30 times, barriers and boat 6 times, cars about 3 times. The picture repeats after 460 frames.
  * The river comes towards us: things on it are placed in real depth and seen by a camera 60 m in front of the bridge.
  */
-import { viewAlong } from "./cameraPath";
-
 export const LOOP = 460;
 export const AXLE = { x: 52, y: 118 };
 export const LEAF = 88;
@@ -64,7 +62,7 @@ const PULL = 0.2;
 const BRAKES = 0.13;
 export const VEHICLES = [
   { key: "van", stop: 32, dir: 1, start: GO_AT, halt: 58 },
-  { key: "tractor", stop: 6, dir: 1, start: GO_AT + 2, halt: 66 },
+  { key: "tractor", stop: 8, dir: 1, start: GO_AT + 2, halt: 66 },
   { key: "car", stop: 160, dir: -1, start: GO_AT, halt: 62 },
 ];
 export type Vehicle = (typeof VEHICLES)[number];
@@ -89,16 +87,3 @@ export const dropsAt = (f: number) => {
   return i < 0 || i >= 180 ? [] : runs.map((way) => ({ d: way[i], v: i ? way[i - 1] - way[i] : 0 })).filter((r) => r.d > 0 && r.v > 0);
 };
 
-const VIEW = [
-  { f: 0, x: 100, y: 98, zoom: 0.86 },
-  { f: 44, x: 92, y: 100, zoom: 0.92 },
-  { f: 98, x: 60, y: 114, zoom: 1.6 },
-  { f: 122, x: 62, y: 112, zoom: 1.5 },
-  { f: 186, x: 92, y: 92, zoom: 0.96 },
-  { f: 262, x: 100, y: 103, zoom: 1.06 },
-  { f: 330, x: 104, y: 100, zoom: 0.95 },
-  { f: 376, x: 104, y: 98, zoom: 0.98 },
-  { f: 416, x: 124, y: 112, zoom: 1.55 },
-  { f: 430, x: 124, y: 112, zoom: 1.5 },
-];
-export const viewAt = (f: number) => viewAlong(VIEW, LOOP, f);
