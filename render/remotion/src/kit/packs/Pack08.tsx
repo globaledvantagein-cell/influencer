@@ -2,8 +2,10 @@ import React, { useId } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
+import { type Air, type Flight, flightAt, gustAt, leavesOffAt, lifeAt, pointsAt, SEEDS } from "./pack08Clock";
 import { BIG, dewAt, type Dot, DROP, flowerAt, type Pad, padOf, type Petal, ringsOf, SMALL, springTo } from "./pack08Lily";
 import { beetleAt, canAt, CANE, cordAt, FLOWERS, type Layout, type Leaf, leavesAt, passedAt, POUR, shootsOf, stemAt } from "./pack08Vine";
+import { type Falling, fallingAt, halfAt, HEAP, hedgehogAt, type Site, type Tree, treeOf, turnedAt } from "./pack08Tree";
 import { bendAt, type Blade, GUST, rodOf, rowOf, tornAt, windAt } from "./pack08Wind";
 
 /**
@@ -471,7 +473,7 @@ export const VineGrow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 
 /* ------------------------------------------------------------------ GrassWind */
 /** Three greens for one row: body of the blade, its shaded neighbours, the pale side it turns up when it bends. */
-const TURF = [["#8CCB74", "#6DB765", "#DDF0A2"], ["#5DB968", "#419F59", "#C6EA94"], ["#3AA35A", "#28834A", "#B0E08B"], ["#2A8A4C", "#1C6B3D", "#9BD580"]];
+const TURF = [["#8CCB74", "#6DB765", "#DDF0A2"], ["#5DB968", "#419F59", "#C6EA94"], ["#43AE62", "#2E9152", "#BCE795"], ["#36A057", "#247D45", "#ACDF8C"]];
 const EAR = { body: "#F2C24E", dark: "#C78A1E", light: "#FFE9A6" };
 
 /** Blades as shared paths: `body` in two shades and `pale`, the lit side, as long as the blade is bent. */
@@ -636,7 +638,7 @@ const Meadow: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <path d={stalks} fill="none" stroke={INK} strokeWidth={n1(5.4 * k + 1)} /><path d={stalks} fill="none" stroke={r ? "#55AE5C" : "#C9CF6B"} strokeWidth={n1(2.6 * k)} />
         {rye.grains && <><path d={rye.awns} fill="none" stroke={EAR.dark} strokeWidth="1.5" /><path d={rye.grains} fill={EAR.body} stroke={INK} strokeWidth="1.7" /><path d={rye.light} stroke={EAR.light} strokeWidth="1.7" /></>}
         <path d={hill} fill={TURF[shade][1]} />
-        <Blades blades={blades} k={k} shade={shade} line={1.2 + 0.9 * k} broad={BROAD.field} at={({ x, born }) => ({ y: ground(r, x) + deep(x), angle: bendAt("grass", x, t, wide), grown: grow(born + r * 2) })} />
+        <Blades blades={blades} k={k} shade={shade} line={1.2 + 0.7 * k} broad={BROAD.field} at={({ x, born }) => ({ y: ground(r, x) + deep(x), angle: bendAt("grass", x, t, wide), grown: grow(born + r * 2) })} />
         {heads.map(({ kind, x, y, size, grown, rod: { tip, angle } }, i) => { const HeadOf = HEADS[kind]; return grown > 0.3 && <g key={i} transform={`translate(${n1(x + tip[0])} ${n1(y + tip[1])}) rotate(${n1((angle * 180) / Math.PI + Math.sin(t / 13 + x) * 2)}) scale(${(size * springTo(t - 34 - i * 4 - r * 3, 0.16, 0.6)).toFixed(3)})`}><HeadOf push={push(x + tip[0])} t={t} /></g>; })}
       </g>
     );
@@ -721,5 +723,409 @@ export const GrassWind: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   );
 };
 
+/* ------------------------------------------------------------------ Dandelion */
+const DOWN = { hair: "#5A6D9B", near: "#7284B4", far: "#C3CFE6", fan: "#DCE7F8", husk: "#7A4A28" };
+const SUN = ["#F0A000", "#FFB80F", "#FFC93A", "#FFE066"];
+
+type Umbrella = { x: number; y: number; tilt: number; size: number; opened: number };
+/** Seeds with their umbrellas in shared paths. The place is the lower end of the grain; up is -y before it tilts. */
+const seedPaths = (seeds: Umbrella[], hairs: number) => {
+  const paths = { fan: "", hair: "", beak: "", husk: "", light: "" };
+  for (const { x, y, tilt, size, opened } of seeds) {
+    const at = placed(x, y, tilt - Math.PI / 2, size, size);
+    const [neck, wide, high] = [24, 15.5 * opened + 1.5, mix(13, 7, opened)];
+    const rim = range(hairs).map((i): Dot => { const a = (i / hairs) * Math.PI * 2 + 0.2; return [neck + high + Math.sin(a) * 3.4 * opened, Math.cos(a) * wide]; });
+    const [n0] = at([[neck, 0]]);
+    const ends = at(rim);
+    const bows = at(rim.map(([a, b]): Dot => [neck + (a - neck) * 0.35, b * 0.62]));
+    paths.fan += `M${n0}Q${at([[neck + 1, -wide * 0.7]])[0]} ${at([[neck + high, -wide]])[0]}Q${at([[neck + high + 5.4 * opened, 0]])[0]} ${at([[neck + high, wide]])[0]}Q${at([[neck + 1, wide * 0.7]])[0]} ${n0}Z`;
+    paths.hair += ends.map((end, i) => `M${n0}Q${bows[i]} ${end}`).join("");
+    const body = at([[7, 0], [neck, 0], [0, 0], [2, -2.6], [7, -2.2], [9, 0], [7, 2.2], [2, 2.6], [2, -0.6], [6.4, -0.6]]);
+    paths.beak += `M${body[0]}L${body[1]}`;
+    paths.husk += `M${body[2]}C${body[3]} ${body[4]} ${body[5]}C${body[6]} ${body[7]} ${body[2]}Z`;
+    paths.light += `M${body[8]}L${body[9]}`;
+  }
+  return paths;
+};
+const FlyingSeeds: React.FC<{ seeds: Flight[]; line: number }> = ({ seeds, line }) => {
+  const { fan, hair, beak, husk, light } = seedPaths(seeds.map((seed) => ({ ...seed, opened: 1 })), 13);
+  return fan ? (
+    <g fill="none">
+      <path d={fan} fill={DOWN.fan} fillOpacity="0.82" /><path d={hair} stroke={DOWN.hair} strokeWidth={n1(line * 0.75)} />
+      <path d={beak} stroke={INK} strokeWidth={n1(line * 1.2)} /><path d={husk} fill={DOWN.husk} stroke={INK} strokeWidth={n1(line)} /><path d={light} stroke="#D9A36B" strokeWidth={n1(line * 0.7)} />
+    </g>
+  ) : null;
+};
+/** One toothed leaf of the rosette, along x, 60 long: its teeth point back to the root. */
+const TOOTHED: Dot[] = [[0, -1.6], [8, -2], [7, -6], [15, -2.6], [13, -9], [23, -3.4], [21, -12], [33, -4], [31, -13], [43, -5], [43, -11.5], [52, -8], [61, 0]];
+const toothedAt = (x: number, y: number, angle: number, long: number, wide: number) => {
+  const at = placed(x, y, angle, long, wide);
+  return { d: `M${at([...TOOTHED, ...[...TOOTHED].reverse().slice(1).map(([a, b]): Dot => [a + 1.5, -b])]).join("L")}Z`, rib: `M${at([[2, 0], [56, 0]]).join("L")}` };
+};
+/** The yellow flower from the side: four rings of narrow petals, each with a notched end; closed it is a green cone. */
+const YellowHead: React.FC<{ opened: number; line: number }> = ({ opened, line }) => {
+  const rings = range(4).map((r) => {
+    const count = 17 - r * 2;
+    const far = (30 - r * 6.2) * opened + 2.5;
+    return range(count).map((i) => {
+      const a = ((i + r * 0.4) / count) * Math.PI * 2;
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const lift = 6 + r * 3.4 + (1 - opened) * 21;
+      const tip = (k: number, turn: number): Dot => [Math.cos(a + turn) * far * k, Math.sin(a + turn) * far * k * 0.44 - lift];
+      const foot: Dot[] = [[c * 3 - s * 1.6, s * 1.3 - 6], [c * 3 + s * 1.6, s * 1.3 - 6]];
+      return closed([foot[0], tip(0.97, 0.13), tip(1.03, 0.05), tip(0.95, 0), tip(1.03, -0.05), tip(0.97, -0.13), foot[1]]);
+    }).join("");
+  });
+  return (
+    <g stroke={INK} strokeLinejoin="round">
+      <path d="M-7 -8Q-11 -3 -15 3Q-7 3 -4 -1Q-3 4 0 6Q3 4 4 -1Q7 3 15 3Q11 -3 7 -8Z" fill={VINE.dark} strokeWidth={line} />
+      <path d={rings.join("")} fill={INK} strokeWidth={line * 2} />
+      {rings.map((d, r) => <path key={r} d={d} fill={SUN[r]} stroke="#A35A00" strokeWidth={line * 0.4} />)}
+      <ellipse cy={n1(-17 - 14 * (1 - opened))} rx={n1(9 * opened)} ry={n1(5 * opened)} fill={SUN[3]} stroke="#A35A00" strokeWidth={line * 0.4} />
+      {opened > 0.4 && <path d={range(9).map((i) => { const a = i * 2.4; const r = 1.9 * Math.sqrt(i) * opened; return `M${n1(Math.cos(a) * r)} ${n1(Math.sin(a) * r * 0.6 - 17)}q1.6 -3 3.4 -1.4`; }).join("")} fill="none" stroke="#C77A00" strokeWidth={line * 0.6} />}
+      {opened < 0.75 && <path d={`M-7 2C${n1(-13 - 3 * opened)} -6 -8 ${n1(-23 * (1 - opened * 0.7))} -4 ${n1(-28 * (1 - opened * 0.7))}L0 ${n1(-24 * (1 - opened * 0.7))}L4 ${n1(-28 * (1 - opened * 0.7))}C8 ${n1(-23 * (1 - opened * 0.7))} ${n1(13 + 3 * opened)} -6 7 2Q0 6 -7 2Z`} fill={VINE.mid} strokeWidth={line} opacity={ramp(0.75 - opened, 0, 0.15).toFixed(2)} />}
+      {opened < 0.6 && <path d="M-3.4 1Q-6 -10 -3 -21M3.4 1Q6 -10 3 -21M0 2V-19" fill="none" stroke={VINE.deep} strokeWidth={line * 0.8} opacity={ramp(0.6 - opened, 0, 0.2).toFixed(2)} />}
+    </g>
+  );
+};
+/** The ball of seeds; `isHeld` tells which are still there. Behind and in front of the round base in two layers. */
+const SeedBall: React.FC<{ id: string; opened: number; radius: number; turn: number; isHeld: (i: number) => boolean; line: number }> = ({ id, opened, radius, turn, isHeld, line }) => {
+  const held = pointsAt(opened, turn).map((q, i) => ({ q, i })).filter(({ i }) => isHeld(i));
+  const layer = (isNear: boolean) => {
+    const paths = { hair: "", beak: "", husk: "" };
+    for (const { q: [x, up, z] } of held) {
+      if (z > 0 !== isNear) continue;
+      const [cx, cy] = [x, -up];
+      const [neck, end] = [radius * 0.7, radius * 0.93];
+      paths.husk += `M${n1(cx * 7)} ${n1(cy * 7)}L${n1(cx * 13)} ${n1(cy * 13)}`;
+      paths.beak += `M${n1(cx * 13)} ${n1(cy * 13)}L${n1(cx * neck)} ${n1(cy * neck)}`;
+      // the umbrella: a small circle across the direction of the seed, seen at a slant
+      const flat = Math.hypot(cx, cy) || 1;
+      const [ax, ay] = [-cy / flat, cx / flat]; // across on the picture
+      const [bx, by] = [(cx / flat) * z, (cy / flat) * z]; // the other way across, foreshortened
+      const wide = radius * 0.26 * mix(0.15, 1, opened);
+      paths.hair += range(8).map((h) => { const a = (h / 8) * Math.PI * 2 + 0.3; const [u, v] = [Math.cos(a) * wide, Math.sin(a) * wide]; return `M${n1(cx * neck)} ${n1(cy * neck)}Q${n1(cx * neck * 1.06 + (ax * u + bx * v) * 0.7)} ${n1(cy * neck * 1.06 + (ay * u + by * v) * 0.7)} ${n1(cx * end + ax * u + bx * v)} ${n1(cy * end + ay * u + by * v)}`; }).join("");
+    }
+    return paths;
+  };
+  const [far, near] = [layer(false), layer(true)];
+  const full = held.length / SEEDS;
+  return (
+    <g fill="none">
+      <defs><radialGradient id={id} cx="0.4" cy="0.34"><stop offset="0" stopColor="#fff" /><stop offset="0.62" stopColor="#E3EBFA" /><stop offset="0.86" stopColor="#C4D3EE" stopOpacity="0.8" /><stop offset="1" stopColor="#C4D3EE" stopOpacity="0" /></radialGradient></defs>
+      <circle r={n1(radius * mix(0.35, 1.02, opened))} cy={n1(-radius * 0.5 * (1 - opened))} fill={`url(#${id})`} opacity={(0.85 * full * opened).toFixed(2)} />
+      <path d={far.beak} stroke={DOWN.far} strokeWidth={line * 0.6} /><path d={far.hair} stroke={DOWN.far} strokeWidth={line * 0.6} />
+      <path d="M-5 6Q-13 9 -17 17Q-7 16 -3 9ZM5 6Q13 9 17 17Q7 16 3 9ZM-3 8Q-4 15 0 21Q4 15 3 8Z" fill={VINE.dark} stroke={INK} strokeWidth={line} />
+      <circle r="8.4" fill="#EAF2D0" stroke={INK} strokeWidth={line} /><path d={range(14).map((i) => ring(Math.cos(i * 2.4) * 1.9 * Math.sqrt(i), Math.sin(i * 2.4) * 1.9 * Math.sqrt(i), 0.75, 1)).join("")} fill="#8FA35A" />
+      <path d={far.husk + near.husk} stroke={DOWN.husk} strokeWidth={line * 1.7} />
+      <path d={near.beak} stroke={DOWN.near} strokeWidth={line * 0.5} /><path d={near.hair} stroke={DOWN.near} strokeWidth={line * 0.52} />
+    </g>
+  );
+};
+const ROSETTE = [[-0.12, 1], [-3.02, 0.96], [-0.55, 0.9], [-2.62, 0.88], [0.16, 0.8], [2.98, 0.82], [-1.0, 0.66], [-2.1, 0.68]];
+const Rosette: React.FC<{ x: number; y: number; k: number; grown: number; line: number; t: number }> = ({ x, y, k, grown, line, t }) => {
+  const leaves = ROSETTE.map(([angle, long], i) => toothedAt(x, y, angle + Math.sin(t / 21 + i) * 0.03, k * long * Math.max(0.02, grown), k * long * 0.95 * Math.max(0.02, grown)));
+  return (
+    <>
+      {[0, 1].map((g) => <path key={g} d={leaves.filter((_, i) => i % 2 === g).map(({ d }) => d).join("")} fill={g ? VINE.mid : VINE.dark} stroke={INK} strokeWidth={line} />)}
+      <path d={leaves.map(({ rib }) => rib).join("")} fill="none" stroke="#D8B7A6" strokeWidth={line} />
+    </>
+  );
+};
+/** Clover between the grass. */
+const clovers = (places: readonly Dot[], k: number) => places.map(([x, y]) => range(3).map((i) => { const at = placed(x, y - 5 * k, -Math.PI / 2 + (i - 1) * 2.05, k, k); const q = at([[0, 0], [2, -4.4], [7.6, -4.6], [6.4, 0], [7.6, 4.6], [2, 4.4]]); return `M${q[0]}C${q[1]} ${q[2]} ${q[3]}C${q[4]} ${q[5]} ${q[0]}Z`; }).join("")).join("");
+
+/** A snail on the lawn: waves run through its foot, each pushes it on a little. */
+const Snail: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
+  const stretch = Math.sin(t / 9) * 1.4;
+  const feel = Math.sin(t / 13) * 1.6;
+  const coil = range(34).map((i): Dot => { const a = i * 0.42 + 2.4; const r = 10.4 * (1 - i / 36); return [-2 + Math.cos(a) * r, -13 + Math.sin(a) * r]; });
+  return (
+    <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`} stroke={INK} strokeWidth="1.9">
+      <path d={`M${n1(18 + stretch)} -11L${n1(21 + stretch + feel)} -20M${n1(21 + stretch)} -10L${n1(26 + stretch + feel * 0.6)} -17`} fill="none" />
+      <path d={`${ring(21 + stretch + feel, -20.6, 1.3, 1)}${ring(26 + stretch + feel * 0.6, -17.6, 1.3, 1)}`} fill={INK} stroke="none" />
+      <path d={`M${n1(-19 - stretch)} 0Q-13 -5 -4 -5H8Q12 -14 ${n1(18 + stretch)} -12Q${n1(25 + stretch)} -10 ${n1(22 + stretch)} -4Q${n1(20 + stretch)} 0 14 0Z`} fill="#E8C39A" />
+      <circle cx="-2" cy="-13" r="11.6" fill="#D98A4A" /><path d="M-13.4 -11A11.6 11.6 0 0 0 9.2 -10Q3 -4 -4 -4.6T-13.4 -11Z" fill="#A85A2A" stroke="none" opacity="0.55" />
+      <path d={open(coil)} fill="none" strokeWidth="1.7" /><path d="M-9.6 -18A9.4 9.4 0 0 1 -3 -22.4" fill="none" stroke="#FFE3C4" strokeWidth="1.9" />
+      <path d="M-12 -1.6H12" stroke="#B98B5E" strokeWidth="1.3" strokeDasharray="2.6 2.4" strokeDashoffset={n1(-t * 0.3)} />
+    </g>
+  );
+};
+
+/** A dandelion blooms, closes and opens as a ball of seeds; gusts carry them past the words to the object, where some take root. */
+export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, u, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
+  const k = ((isShort ? 3 : 2.18) * u) / unit;
+  const line = 1.5;
+  const lawn = foot - (isShort ? 40 : 26) * k;
+  const top = (x: number) => lawn + Math.sin(x / (46 * k)) * 3 * k;
+  const free = lawn - wordsEnd + (isShort ? 16 * k : 0);
+  const radius = isShort ? Math.min(62 * k, free * 0.34) : 47 * k;
+  const air: Air = { isShort, half, wordsTop: 214, wordsEnd };
+  const plants = [1, -1].map((side) => {
+    const isYoung = side < 0;
+    const life = lifeAt(t, isYoung);
+    const high = (isShort ? (isYoung ? free - radius - 2 * k : free - radius - 16 * k) : (isYoung ? 235 : 210) * k) * life.stem * life.high;
+    const wind = isShort ? side : -side; // outwards on a Short, towards the object on a wide picture
+    const root = 100 + side * (isShort ? half * 0.48 : half - 41 * k);
+    const bend = gustAt(t, side) * 0.24 * wind + Math.sin(t / 23 + side) * 0.025 - (isShort ? side * 0.1 : -side * 0.06);
+    const rod = rodOf(Math.max(1, high), bend);
+    return { side, life, root, wind, rod, isYoung, head: [root + rod.tip[0], top(root) + rod.tip[1]] as Dot };
+  });
+  const size1 = k * (isShort ? 0.98 : 0.92);
+  const flights = plants.flatMap(({ side, wind, rod, root }) => {
+    const [hx, hy]: Dot = [root + rod.tip[0], top(root) + rod.tip[1]];
+    const off = range(SEEDS).map((i) => ({ i, at: leavesOffAt(i, side, wind) })).filter(({ at }) => at < Infinity).sort((a, b) => a.at - b.at);
+    return off.flatMap(({ i, at }, order) => {
+      if (t < at || (isLite && order % 2)) return [];
+      const [px, up] = pointsAt(1, side)[i];
+      // it starts where it stood in the ball; the head has swung on since, which matters only for a moment
+      const flight = flightAt(i, order, side, [px, up], [hx, hy], 13 * k, air, t - at, size1 * mix(0.85, 1.15, pick(i, "seed-size")));
+      return flight && (order % 3 === 0 || order % 3 === 1) ? [flight] : [];
+    });
+  });
+  // where a seed has come down: it sprouts, and its umbrella blows away
+  const sprouts = flights.filter(({ landed }) => landed > 0);
+  const seeds = flights.filter(({ landed }) => landed < 26).map((seed) => ({ ...seed, size: seed.size * (1 - ramp(seed.landed, 12, 26)) }));
+  const mound = springTo(t, 0.12, 0.85);
+  const hill = (x: number) => 187 + 5 * ((x - 100) / 158) ** 2;
+  const hillPath = `M${n1(100 - 158 * mound)} 195Q${n1(100 - 90 * mound)} ${n1(195 - 8 * mound)} 100 ${n1(195 - 9 * mound)}T${n1(100 + 158 * mound)} 195Q${n1(100 + 100 * mound)} ${n1(195 + 11 * mound)} 100 ${n1(195 + 7 * mound)}T${n1(100 - 158 * mound)} 195Z`;
+  const grassAt = (y: (x: number) => number, born = 0) => ({ x, born: own }: Blade) => ({ y: y(x), angle: 0.1 + Math.sin(t / 14 + x / 30) * 0.08 + (x > 100 ? 1 : -1) * (isShort ? 1 : -1) * gustAt(t - 4, x > 100 ? 1 : -1) * 0.5, grown: springTo(t - born - own, 0.14, 0.75) });
+  return (
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+        <g>
+          <path d={hillPath} transform={`translate(0 ${n1(4.5 * mound)})`} fill="#8A5A34" stroke={INK} strokeWidth="2.6" /><path d={hillPath} fill={TURF[1][1]} stroke={INK} strokeWidth="2.2" /><path d="M-30 198Q100 192 232 198" fill="none" stroke={TURF[3][1]} strokeWidth="2.4" opacity={(0.6 * mound).toFixed(2)} />
+          <Blades blades={rowOf(30, 54, -50, 250, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 13 }))} k={1} shade={1} line={1.2} broad={1.5} at={grassAt((x) => hill(x) + 2)} />
+        </g>
+        <g transform={`translate(0 ${n1((1 - mound) * 60 * k)})`}>
+        {plants.map(({ side, root, rod, life, head: [hx, hy], isYoung }) => {
+          const [mx, my] = rod.middle;
+          const [tx, ty] = rod.tip;
+          const y = top(root) + 6 * k;
+          const stem = `M${n1(root)} ${n1(y)}Q${n1(root + 2 * mx - tx / 2)} ${n1(y + 2 * my - ty / 2)} ${n1(hx)} ${n1(hy)}`;
+          const wind = isShort ? side : -side;
+          return (
+            <g key={side}>
+              <path d={stem} fill="none" stroke={INK} strokeWidth={n1(6.4 * k + line * 2)} /><path d={stem} fill="none" stroke="#B7CF7A" strokeWidth={n1(6.4 * k)} /><path d={stem} fill="none" stroke="#C98F7C" strokeWidth={n1(2 * k)} transform={`translate(${n1(2 * k)} 0)`} opacity="0.8" /><path d={stem} fill="none" stroke="#EEF7C8" strokeWidth={n1(1.5 * k)} transform={`translate(${n1(-1.6 * k)} 0)`} />
+              <g transform={`translate(${n1(hx)} ${n1(hy)}) rotate(${n1((rod.angle * 180) / Math.PI)}) scale(${(k * 1.05).toFixed(3)})`}>
+                {life.clock > 0.02 ? <SeedBall id={`${id}b${side}`} opened={Math.min(1.04, life.clock)} radius={radius / k / 1.05} turn={side} isHeld={(i) => t < leavesOffAt(i, side, wind)} line={line} /> : isYoung && <g transform={`scale(${n1(1.5)})`}><YellowHead opened={life.flower} line={line * 0.9} /></g>}
+              </g>
+              <Rosette x={root} y={y} k={k * (isShort ? 1.05 : 0.95)} grown={life.stem} line={line} t={t} />
+            </g>
+          );
+        })}
+          <path d={`M${n1(100 - half - 4)} ${n1(top(100 - half))}${range(25).map((i) => { const x = 100 - half - 4 + ((half * 2 + 8) * i) / 24; return `L${n1(x)} ${n1(top(x))}`; }).join("")}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[1][1]} stroke={INK} strokeWidth="2.6" />
+          <Blades blades={rowOf(31, isShort ? 46 : 90, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 19 * k }))} k={1} shade={1} line={1.3} broad={1.9 * k} at={grassAt((x) => top(x) + 5 * k)} />
+          <path d={`M${n1(100 - half - 4)} ${n1(top(0) + 15 * k)}Q${n1(100 - half * 0.4)} ${n1(lawn + 8 * k)} 100 ${n1(lawn + 15 * k)}T${n1(100 + half + 4)} ${n1(lawn + 12 * k)}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[2][1]} />
+          <Blades blades={rowOf(32, isShort ? 34 : 70, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.4 * k, high: blade.high * 24 * k }))} k={1} shade={2} line={1.4} broad={2.4 * k} at={grassAt(() => lawn + (isShort ? 34 : 27) * k, 4)} />
+          <Snail x={100 - half * 0.24 + t * 0.11 * k} y={lawn + (isShort ? 21 : 17) * k} k={0.95 * k} t={t} />
+          <path d={clovers(range(isShort ? 7 : 13).map((i): Dot => [100 - half + ((i + 0.3 + 0.5 * pick(i, "clover-x")) / (isShort ? 7 : 13)) * half * 2, lawn + (20 + 16 * pick(i, "clover-y")) * k]), 1.15 * k)} fill={TURF[1][0]} stroke={INK} strokeWidth="1.2" />
+        </g>
+      </OnObject>
+      <OnObject size={size} opacity={seen} isBehind><FlyingSeeds seeds={seeds.filter(({ isFront }) => !isFront)} line={line} /></OnObject>
+      <OnObject size={size} opacity={seen}>
+        {sprouts.map(({ x, landed }, i) => {
+          const leaves = springTo(landed - 6, 0.12, 0.8);
+          const up = springTo(landed - 18, 0.11, 0.8) * (30 + 9 * (i % 3));
+          const y = hill(x) + 3;
+          const sway = Math.sin(t / 19 + i) * 1.6;
+          const stem = `M${n1(x)} ${n1(y)}Q${n1(x)} ${n1(y - up * 0.6)} ${n1(x + sway)} ${n1(y - up)}`;
+          return leaves > 0.02 && (
+            <g key={x}>
+              <Rosette x={x} y={y} k={0.4} grown={leaves} line={1.1} t={t} />
+              {up > 1 && <><path d={stem} fill="none" stroke={INK} strokeWidth="4.4" /><path d={stem} fill="none" stroke="#B7CF7A" strokeWidth="2" /><g transform={`translate(${n1(x + sway)} ${n1(y - up)}) scale(${(0.62 * Math.min(1, up / 16)).toFixed(3)})`}><YellowHead opened={springTo(landed - 34, 0.13, 0.7)} line={1.9} /></g></>}
+            </g>
+          );
+        })}
+        <Blades blades={rowOf(33, 50, -48, 248, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 7 }))} k={1} shade={2} line={1.1} broad={1.5} at={grassAt((x) => hill(x) + 6, 3)} />
+        <FlyingSeeds seeds={seeds.filter(({ isFront }) => isFront)} line={line} />
+      </OnObject>
+    </>
+  );
+};
+
+/* ------------------------------------------------------------------ AutumnTree */
+const BARK = { dark: "#5A3420", mid: "#8A5633", light: "#C08A58" };
+const SPRING = "#5DB45A";
+/** The last colours of the leaves; their yellow comes first. */
+const AUTUMN = ["#FFC53D", "#F5922A", "#DD4430", "#C96A2B"];
+const PUFF = ["#E9A32B", "#DB7426", "#B93A2C"];
+const blend = (a: string, b: string, k: number) => `#${[1, 3, 5].map((i) => Math.round(mix(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), k)).toString(16).padStart(2, "0")).join("")}`;
+/** From green over yellow to the last colour. */
+const turnColor = (turned: number, last: string, [green, yellow] = [SPRING, "#E8C93F"]) => turned < 0.9 ? blend(green, yellow, turned / 0.9) : blend(yellow, last, (turned - 0.9) / 1.1);
+/** A maple leaf along x, 1 long, stalk at 0: half its outline and its veins. */
+const HALF_MAPLE: Dot[] = [[0.12, 0], [0.16, 0.2], [0.02, 0.34], [0.3, 0.36], [0.34, 0.6], [0.5, 0.4], [0.68, 0.46], [0.68, 0.2], [1, 0]];
+const MAPLE: Dot[] = [...HALF_MAPLE, ...[...HALF_MAPLE].reverse().slice(1, -1).map(([x, y]): Dot => [x, -y])];
+const MAPLE_VEINS: Dot[][] = [[[-0.2, 0], [0.86, 0]], [[0.16, 0], [0.33, 0.48]], [[0.16, 0], [0.33, -0.48]], [[0.3, 0], [0.58, 0.34]], [[0.3, 0], [0.58, -0.34]]];
+const mapleAt = (x: number, y: number, angle: number, size: number, face = 1) => { const at = placed(x, y, angle, size, size * face); return { d: `M${at(MAPLE).join("L")}Z`, veins: MAPLE_VEINS.map((v) => `M${at(v).join("L")}`).join("") }; };
+
+/** A disc that runs the same way round as the pieces it joins, so that they add up. */
+const knob = (x: number, y: number, r: number) => `M${n1(x - r)} ${n1(y)}a${n1(r)} ${n1(r)} 0 1 1 ${n1(r * 2)} 0a${n1(r)} ${n1(r)} 0 1 1 ${n1(-r * 2)} 0Z`;
+/** Trunk, limbs and twigs as one silhouette with a lit and a shaded side; every piece gets thicker with its age. */
+const Wood: React.FC<{ tree: Tree; t: number; k: number; line: number }> = ({ tree: { nodes, root }, t, k, line }) => {
+  const bands = { all: "", rim: "", light: "", dark: "", cracks: "" };
+  nodes.forEach((node, n) => {
+    const from = nodes[node.up];
+    if (!from || t <= from.born) return;
+    const long = Math.min(1, (t - from.born) / Math.max(0.5, node.born - from.born));
+    const [x, y] = [mix(from.x, node.x, long), mix(from.y, node.y, long)];
+    const flare = (at: number) => 1 + 1.5 * Math.exp((at - root[1]) / (15 * k)); // the foot of the trunk spreads into the roots
+    const [a, b] = [halfAt(from, t) * flare(from.y), Math.max(0.35, halfAt(node, t)) * flare(y)];
+    const way = Math.atan2(y - from.y, x - from.x);
+    const [c, s] = [Math.cos(way), Math.sin(way)];
+    const piece = (from0: number, to0: number, more: number) => `M${n1(from.x - s * (a * from0 - more))} ${n1(from.y + c * (a * from0 - more))}L${n1(x - s * (b * from0 - more))} ${n1(y + c * (b * from0 - more))}L${n1(x - s * (b * to0 + more))} ${n1(y + c * (b * to0 + more))}L${n1(from.x - s * (a * to0 + more))} ${n1(from.y + c * (a * to0 + more))}Z`;
+    bands.rim += piece(-1, 1, line) + (b > 1 ? knob(x, y, b + line) : "");
+    bands.all += piece(-1, 1, 0) + (b > 1 ? knob(x, y, b) : "");
+    if (b < 2) return;
+    // light from the upper left
+    const isLit = -s * -0.6 + c * -0.8 < 0 ? 1 : -1;
+    bands.light += isLit > 0 ? piece(0.25, 0.75, 0) : piece(-0.75, -0.25, 0);
+    bands.dark += isLit > 0 ? piece(-1, -0.35, 0) : piece(0.35, 1, 0);
+    if (b > 3.4 && n % 2) bands.cracks += `M${n1(from.x - s * b * 0.1 * ((n % 5) - 2))} ${n1(from.y + c * b * 0.1 * ((n % 5) - 2))}l${n1(c * 4.6)} ${n1(s * 4.6)}`;
+  });
+  return (
+    <>
+      <path d={bands.rim} fill={INK} /><path d={bands.all} fill={BARK.mid} stroke={BARK.mid} strokeWidth="0.5" />
+      <path d={bands.dark} fill={BARK.dark} opacity="0.75" /><path d={bands.light} fill={BARK.light} opacity="0.85" />
+      <path d={bands.cracks} stroke={BARK.dark} strokeWidth="1.3" />
+    </>
+  );
+};
+/** The crown: soft masses at the back, single leaves in front of the twigs. */
+const Puffs: React.FC<{ tree: Tree; t: number; line: number }> = ({ tree, t, line }) => {
+  const now = tree.puffs.map((puff) => ({ ...puff, r: puff.r * springTo(t - puff.born, 0.14, 0.7) * (1 - 0.18 * ramp(t, 140, 300)) })).filter(({ r }) => r > 1);
+  const turned = turnedAt(t, 0.35);
+  return (
+    <g transform={`translate(${n1(Math.sin(t / 25) * 0.8)} 0)`}>
+      <path d={now.map(({ x, y, r }) => ring(x, y, r + line, 1)).join("")} fill={INK} />
+      {PUFF.map((last, hue) => <path key={hue} d={now.filter((puff) => puff.hue === hue).map(({ x, y, r }) => ring(x, y, r, 1)).join("")} fill={turnColor(turned, last, ["#3E9550", "#C9A83A"])} />)}
+      {AUTUMN.slice(0, 3).map((last, hue) => <path key={hue} d={now.filter((puff) => puff.hue === hue).map(({ x, y, r }) => ring(x - r * 0.2, y - r * 0.24, r * 0.68, 1)).join("")} fill={turnColor(turned, last)} opacity="0.62" />)}
+    </g>
+  );
+};
+const Crown: React.FC<{ tree: Tree; gone: Set<number>; t: number; line: number }> = ({ tree, gone, t, line }) => {
+  const batches = range(12).map(() => ({ d: "", veins: "" }));
+  tree.leaves.forEach(({ x, y, angle, size, born, hue, sun }, n) => {
+    const open = springTo(t - born, 0.16, 0.7);
+    if (open <= 0.05 || gone.has(n)) return;
+    const { d, veins } = mapleAt(x, y, angle + Math.sin(t / 11 + x / 24 + y / 31) * 0.1, size * open);
+    const batch = batches[hue * 3 + Math.min(2, Math.floor(sun * 3))];
+    batch.d += d;
+    batch.veins += veins;
+  });
+  return <>{batches.map(({ d, veins }, i) => d && <g key={i}><path d={d} fill={turnColor(turnedAt(t, (i % 3) / 2), AUTUMN[Math.floor(i / 3)])} stroke={INK} strokeWidth={line} /><path d={veins} fill="none" stroke={INK} strokeWidth={line * 0.4} opacity="0.4" /></g>)}</>;
+};
+const FallenLeaves: React.FC<{ leaves: Falling[]; line: number }> = ({ leaves, line }) => (
+  <>
+    {leaves.map(({ seed, x, y, turn, face, size, hue }) => {
+      const at = placed(0, 0, (turn * Math.PI) / 180, size, size);
+      return (
+        <g key={seed} transform={`translate(${n1(x)} ${n1(y)}) scale(1 ${face.toFixed(2)})`}>
+          <path d={`M${at(MAPLE.map(([a, b]): Dot => [a - 0.45, b])).join("L")}Z`} fill={AUTUMN[hue]} stroke={INK} strokeWidth={line} />
+          <path d={`M${at(HALF_MAPLE.map(([a, b]): Dot => [a - 0.45, b])).join("L")}Z`} fill="#7A2410" opacity="0.2" />
+          <path d={MAPLE_VEINS.map((v) => `M${at(v.map(([a, b]): Dot => [a - 0.45, b])).join("L")}`).join("")} fill="none" stroke={INK} strokeWidth={line * 0.6} opacity="0.65" />
+        </g>
+      );
+    })}
+  </>
+);
+const Toadstool: React.FC<{ x: number; y: number; k: number; age: number }> = ({ x, y, k, age }) => {
+  const up = springTo(age, 0.13, 0.62);
+  if (up <= 0.03) return null;
+  return (
+    <g transform={`translate(${n1(x)} ${n1(y)}) scale(${(k * mix(0.6, 1, up)).toFixed(3)} ${(k * up).toFixed(3)})`} stroke={INK} strokeWidth="2">
+      <path d="M-4.5 0C-3 -8 -4 -16 -3.4 -24H3.4C4 -16 3 -8 5 0Q0 3 -4.5 0Z" fill="#FBF3E2" /><path d="M1.6 -2C1.2 -8 2 -16 1.4 -22" fill="none" stroke="#D3BF9C" strokeWidth="2" />
+      <path d="M-7 -17Q0 -12.6 7 -17L4 -22H-4Z" fill="#fff" strokeWidth="1.5" /><path d="M-17 -23Q0 -16.6 17 -23Q0 -27 -17 -23Z" fill="#F3E3C6" />
+      <path d="M-17.6 -23C-17 -42 17 -42 17.6 -23Q0 -29.4 -17.6 -23Z" fill="#E2312B" /><path d="M6 -26.2Q12 -26 17.6 -23C17 -32 12 -36 5 -37Q12 -31 6 -26.2Z" fill="#A81D1D" stroke="none" opacity="0.6" />
+      <path d={`${ring(-9, -29.4, 2.5, 0.8)}${ring(-2, -34, 2.8, 0.75)}${ring(6, -29.6, 2.4, 0.8)}${ring(12, -28, 1.7, 0.9)}${ring(-13.6, -25.8, 1.4, 0.9)}`} fill="#fff" stroke="none" />
+    </g>
+  );
+};
+/** Its back: a dome of spines, each a slim point that leans back. Drawn looking to the right, shown looking to the left. */
+const SPINES = range(3).map((row) => range(17 - row * 3).map((i) => { const a = Math.PI * (1.02 - ((i + row * 0.4) / (16 - row * 3)) * 0.86); const [rx, ry] = [31 - row * 8, 27 - row * 7.4]; const [x, y] = [-4 + Math.cos(a) * rx, -4 - Math.sin(a) * ry]; return `M${n1(x + 2.6 * Math.sin(a))} ${n1(y + 2.6 * Math.cos(a))}L${n1(x + Math.cos(a) * 7 - 5)} ${n1(y - Math.sin(a) * 7 - 1)}L${n1(x - 2.6 * Math.sin(a))} ${n1(y - 2.6 * Math.cos(a))}`; }).join(""));
+const Hedgehog: React.FC<{ x: number; y: number; k: number; t: number; sniff: number; isWalking: boolean }> = ({ x, y, k, t, sniff, isWalking }) => {
+  const step = isWalking ? Math.sin(t * 0.8) * 2.4 : 0;
+  const blink = t % 74 < 4;
+  return (
+    <g transform={`translate(${n1(x)} ${n1(y + Math.abs(step) * -0.3 * k)}) scale(${(-k).toFixed(3)} ${k.toFixed(3)})`} stroke={INK} strokeWidth="2">
+      <path d={`M${n1(-16 + step)} -3v4h6M${n1(6 - step)} -3v4h6M${n1(16 + step)} -4v5h6`} fill="none" strokeWidth="4" />
+      <path d="M-35 -5C-36 -34 18 -46 24 -12L22 -3Q-6 2 -35 -5Z" fill="#6B4A34" /><path d={SPINES[0]} fill="#6B4A34" strokeWidth="1.6" />
+      <path d={SPINES[1]} fill="#8E6848" strokeWidth="1.4" /><path d={SPINES[2]} fill="#B08A63" strokeWidth="1.3" />
+      <path d={`M16 -24C24 -26 31 -19 ${n1(41 + sniff * 0.5)} ${n1(-12 + sniff * 0.4)}Q43 -8 38 -6C32 -3 22 -1 14 -3C9 -8 10 -20 16 -24Z`} fill="#F0CFA2" />
+      <path d="M14 -4C22 -2 32 -3 38 -6Q28 -6.6 14 -4Z" fill="#CFA271" stroke="none" />
+      <circle cx={n1(41.6 + sniff * 0.6)} cy={n1(-11.4 + sniff * 0.5)} r="3" fill={INK} /><path d="M12 -22C10 -29 19 -31 19 -23" fill="#D9A878" />
+      {blink ? <path d="M25 -15.6h5" /> : <><circle cx="27.6" cy="-15.6" r="2.5" fill={INK} stroke="none" /><circle cx="28.5" cy="-16.5" r="0.9" fill="#fff" stroke="none" /></>}
+      <path d="M33 -6.6Q36 -5 38.6 -7.4" fill="none" strokeWidth="1.4" /><ellipse cx="23" cy="-9.4" rx="2.8" ry="1.6" fill="#EE9C86" stroke="none" opacity="0.8" />
+    </g>
+  );
+};
+/** Horse chestnuts: one still in its spiny husk, one shining on the ground. */
+const Chestnuts: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) => (
+  <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`} stroke={INK} strokeWidth="1.9">
+    <path d={range(9).map((i) => { const a = Math.PI * (0.98 + i * 0.13); return `M${n1(Math.cos(a) * 9)} ${n1(-9 + Math.sin(a) * 9)}l${n1(Math.cos(a) * 4)} ${n1(Math.sin(a) * 4)}`; }).join("")} strokeWidth="2.2" /><circle cy="-9" r="9.6" fill="#A9C65C" /><path d="M-7 -9Q0 -17 7 -9Q0 -2 -7 -9Z" fill="#8A3F1C" /><path d="M-3.6 -10.6Q0 -13 3 -11.6" fill="none" stroke="#F0B27A" strokeWidth="1.6" />
+    <path d="M14 -5C14 -13 28 -13 28 -5C28 1 14 1 14 -5Z" fill="#8A3F1C" /><path d="M16.6 -2.4Q21 0.6 25.6 -2.4Q21 -4.6 16.6 -2.4Z" fill="#E9CDA0" strokeWidth="1.2" /><path d="M17.4 -7.8Q19.6 -10.4 23 -10" fill="none" stroke="#F0B27A" strokeWidth="1.8" />
+  </g>
+);
+
+/** A tree grows round the object, holds it on a limb, turns yellow and red and lets its leaves fall; a hedgehog lives in the heap. */
+export const AutumnTree: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const { t, W, H, u, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
+  const k = ((isShort ? 3 : 2.18) * u) / unit;
+  const lawn = foot - (isShort ? 50 : 24) * k;
+  const site: Site = { isShort, half, lawn: lawn + 4 * k, wordsEnd };
+  const tree = treeOf(site);
+  const line = 1.4;
+  const ground = (x: number) => lawn + Math.sin(x / (52 * k) + 1) * 3.4 * k;
+  const heap = isShort ? { x: 100 + half * 0.3, wide: half * 0.62, high: 62 * k } : { x: 100 + half * 0.7, wide: 92 * k, high: 50 * k };
+  const piled = 0.12 * ramp(t, 100, 124) + 0.88 * (1 - Math.exp(-Math.max(0, t - 124) / 62));
+  const heapTop = (x: number) => ground(x) + 6 * k - heap.high * piled * Math.exp(-(((x - heap.x) / (heap.wide * 0.5)) ** 2));
+  const { gone, falling } = fallingAt(t, tree, heapTop, heap, site);
+  const rise = springTo(t + 3, 0.13, 0.85);
+  const spread = Math.min(1, 0.35 + piled);
+  const heapLeaves = HEAP.slice(0, Math.floor(HEAP.length * Math.min(1, piled * 1.15))).map(({ s, high, turn, hue, size: big }) => ({ hue, high, s, ...mapleAt(heap.x + s * heap.wide * spread, ground(heap.x) + 7 * k - high * heap.high * piled, turn, big * 1.25 * k, 0.62) }));
+  const { out, sniff } = hedgehogAt(t);
+  const heapPath = `M${n1(heap.x - heap.wide * spread)} ${n1(ground(heap.x) + 10 * k)}${range(21).map((i) => { const x = heap.x + (i / 10 - 1) * heap.wide * spread; return `L${n1(x)} ${n1(Math.min(ground(heap.x) + 9 * k, heapTop(x) + 4 * k + Math.sin(i * 2.6) * 1.6 * k * piled))}`; }).join("")}L${n1(heap.x + heap.wide * spread)} ${n1(ground(heap.x) + 10 * k)}Z`;
+  const heapPart = (isNear: boolean) => AUTUMN.map((color, hue) => {
+    const mine = heapLeaves.filter((leaf) => leaf.hue === hue && (leaf.high < 0.4 && Math.abs(leaf.s) < 0.5) === isNear);
+    return mine.length > 0 && <g key={hue}><path d={mine.map(({ d }) => d).join("")} fill={color} stroke={INK} strokeWidth={line} /><path d={mine.map(({ veins }) => veins).join("")} stroke={INK} strokeWidth={line * 0.45} opacity="0.5" /></g>;
+  });
+  const hogWay = heap.wide * 0.68; // it comes out on the left, towards the chestnuts
+  const [left, right] = [100 - half - 6, 100 + half + 6];
+  return (
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+        <Puffs tree={tree} t={t} line={line * 1.5} />
+        <Wood tree={tree} t={t} k={k} line={line * 1.1} />
+        <Crown tree={tree} gone={gone} t={t} line={line * 0.75} />
+        <g transform={`translate(0 ${n1((1 - rise) * 70 * k)})`}>
+          <Blades blades={rowOf(41, isShort ? 44 : 84, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 15 * k }))} k={1} shade={0} line={1.2} broad={1.9 * k} at={({ x, born }) => ({ y: ground(x) + 4 * k, angle: 0.12 + Math.sin(t / 15 + x / 30) * 0.08, grown: springTo(t - born * 0.6, 0.14, 0.75) })} />
+          <path d={`M${n1(left)} ${n1(ground(left))}${range(25).map((i) => { const x = mix(left, right, i / 24); return `L${n1(x)} ${n1(ground(x))}`; }).join("")}V${n1(foot + 10)}H${n1(left)}Z`} fill="#8FB455" stroke={INK} strokeWidth="2.4" />
+          <path d={`M${n1(left)} ${n1(lawn + 20 * k)}Q${n1(mix(left, right, 0.3))} ${n1(lawn + 9 * k)} 100 ${n1(lawn + 18 * k)}T${n1(right)} ${n1(lawn + 14 * k)}V${n1(foot + 10)}H${n1(left)}Z`} fill="#6E9A45" />
+          {/* roots run into the ground, a shadow lies beside the trunk */}
+          <ellipse cx={n1(tree.root[0] + 14 * k)} cy={n1(lawn + 7 * k)} rx={n1(44 * k * ramp(t, 4, 60))} ry={n1(5 * k)} fill="#2F5B2C" opacity="0.4" />
+          <path d={[[-1, 34, 7], [1, 40, 9], [1, 22, 13], [-1, 18, 12]].map(([way, long, down]) => { const g = ramp(t, 4, 50) * k; const [x, y] = [tree.root[0], lawn - 2 * k]; return `M${n1(x + way * 5 * g)} ${n1(y - 9 * g)}Q${n1(x + way * 14 * g)} ${n1(y + 2 * g)} ${n1(x + way * long * g)} ${n1(y + down * g)}Q${n1(x + way * 12 * g)} ${n1(y + 8 * g)} ${n1(x - way * 4 * g)} ${n1(y + 6 * g)}Z`; }).join("")} fill={BARK.mid} stroke={INK} strokeWidth="2" />
+          <Toadstool x={tree.root[0] + 34 * k} y={lawn + 13 * k} k={1.05 * k} age={t - 62} /><Toadstool x={tree.root[0] + 53 * k} y={lawn + 17 * k} k={0.68 * k} age={t - 74} />
+          {piled > 0.02 && <path d={heapPath} fill="#A8492A" stroke={INK} strokeWidth="2.2" />}
+          {heapPart(false)}
+          {out > 0.01 && <Hedgehog x={heap.x - hogWay * out} y={ground(heap.x) + 14 * k} k={1.02 * k} t={t} sniff={sniff} isWalking={out > 0.03 && out < 0.97} />}
+          {heapPart(true)}
+          <Chestnuts x={heap.x - hogWay - 66 * k} y={lawn + 25 * k} k={0.9 * k} />
+          <Blades blades={rowOf(42, isShort ? 26 : 56, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.3 * k, high: blade.high * 17 * k }))} k={1} shade={1} line={1.3} broad={2.3 * k} at={({ x, born }) => ({ y: lawn + (isShort ? 47 : 28) * k, angle: 0.1 + Math.sin(t / 15 + x / 30 + 1) * 0.08, grown: springTo(t - 4 - born * 0.6, 0.14, 0.75) })} />
+        </g>
+      </OnObject>
+      <OnObject size={size} opacity={seen}><FallenLeaves leaves={falling} line={line} /></OnObject>
+    </>
+  );
+};
+
 /** Effects of pack 08: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
-export const pack08 = { scene: { flowerBloom: LilyPond, grassWind: Meadow }, object: { flowerBloom: [FlowerBloom, 0], vineGrow: [VineGrow, 4], grassWind: [GrassWind, 2] } } satisfies Pack;
+export const pack08 = {
+  scene: { flowerBloom: LilyPond, grassWind: Meadow },
+  object: { flowerBloom: [FlowerBloom, 0], vineGrow: [VineGrow, 4], grassWind: [GrassWind, 2], dandelion: [Dandelion, 2], autumnTree: [AutumnTree, 2] },
+} satisfies Pack;

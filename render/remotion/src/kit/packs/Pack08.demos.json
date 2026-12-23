@@ -1,5 +1,7 @@
 [
   {"vfx": "flowerBloom", "text": "Your new life opens up", "icon": "house", "dur": 280},
   {"vfx": "vineGrow", "text": "Watch your career grow", "icon": "briefcase", "dur": 280},
-  {"vfx": "grassWind", "text": "Cycle to work in summer", "icon": "bike", "dur": 300}
+  {"vfx": "grassWind", "text": "Cycle to work in summer", "icon": "bike", "dur": 300},
+  {"vfx": "dandelion", "text": "Send your CV out into the world", "icon": "mail", "dur": 330},
+  {"vfx": "autumnTree", "text": "Settle in before winter", "icon": "house", "dur": 330}
 ]
