@@ -255,7 +255,7 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const flight = flightOf(course);
   const cork = flight.at(t);
   const isOut = t > BEAT.pop;
-  const up = (1 - EASE.out(ramp(t, -5, 28))) * (H - page.near);
+  const up = (1 - EASE.camera(ramp(t, 0, 30))) * (H - page.near);
   const kick = ring(t, BEAT.pop, 0.55, 12);
   const tremble = t > BEAT.creep && !isOut ? Math.sin(t * 2.3) * 0.22 * ramp(t, BEAT.creep, BEAT.pop) : 0;
   const degrees = (-lean * 180) / Math.PI + tremble + kick * 1.1;
