@@ -137,8 +137,8 @@ const TubFront: React.FC<{ id: string; glow: number }> = ({ id, glow }) => {
   );
 };
 
-/** A cloth in blue checks on a table seen from above: `back` and `front` edge, then it hangs down in folds. */
-const CheckedTable: React.FC<{ page: Page; back: number; front: number; id: string }> = ({ page, back, front, id }) => {
+/** A cloth in blue checks on a table seen from above: `back` and `front` edge, then it hangs down in folds. The checks (0 to 1) come when it is nearly still: moving fast they would flicker. */
+const CheckedTable: React.FC<{ page: Page; back: number; front: number; id: string; checks: number }> = ({ page, back, front, id, checks }) => {
   const { W, H } = page;
   const vanish = back - (front - back) * 1.7;
   const xAt = (x: number, y: number) => W / 2 + (x - W / 2) * ((y - vanish) / (front - vanish));
@@ -149,7 +149,7 @@ const CheckedTable: React.FC<{ page: Page; back: number; front: number; id: stri
   return (
     <g>
       <path d={`M-12 ${back}H${W + 12}V${H + 20}H-12Z`} fill="#F7F9FF" stroke={INK} strokeWidth="6" />
-      <g fill="#2F6BDB">
+      <g fill="#2F6BDB" opacity={checks.toFixed(3)}>
         <path d={columns.map((x) => poly([[xAt(x, back), back], [xAt(x + wide, back), back], [x + wide, front], [x, front]])).join("")} opacity="0.34" />
         <path d={rows.map(([a, b]) => `M-12 ${n1(a)}H${W + 12}V${n1(b)}H-12Z`).join("")} opacity="0.34" />
         <path d={columns.map((x) => `M${x} ${front}h${wide}V${H + 20}h${-wide}Z`).join("")} opacity="0.42" />
@@ -255,7 +255,7 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const flight = flightOf(course);
   const cork = flight.at(t);
   const isOut = t > BEAT.pop;
-  const up = (1 - EASE.camera(ramp(t, 0, 30))) * (H - page.near);
+  const up = (1 - EASE.out(ramp(t, 0, 24))) * (H - page.near);
   const kick = ring(t, BEAT.pop, 0.55, 12);
   const tremble = t > BEAT.creep && !isOut ? Math.sin(t * 2.3) * 0.22 * ramp(t, BEAT.creep, BEAT.pop) : 0;
   const degrees = (-lean * 180) / Math.PI + tremble + kick * 1.1;
@@ -294,7 +294,7 @@ export const CorkTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       {wallHit > 0 && wallHit < 1 && <path d={range(7).map((i) => { const a = (-75 + i * 25) * (Math.PI / 180); const [r0, r1] = [26 + 50 * EASE.out(wallHit), 26 + 84 * EASE.out(Math.min(1, wallHit * 1.6))]; return `M${n1(Math.cos(a) * r0)} ${n1(course.wall.y + Math.sin(a) * r0)}L${n1(Math.cos(a) * r1)} ${n1(course.wall.y + Math.sin(a) * r1)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(9 * (1 - wallHit))} fill="none" />}
       <g transform={`translate(0 ${n1(up)})`}>
         <g opacity="1">
-          <CheckedTable page={page} back={desk.back} front={desk.front} id={id} />
+          <CheckedTable page={page} back={desk.back} front={desk.front} id={id} checks={ramp(t, 9, 26)} />
           {shadow(tubX + 34, foot + 8, 190 * k, 34 * k)}
           {/* what runs over makes the cloth wet */}
           {puddle > 0 && <g transform={`translate(${n1(tubX + 40 * k)} ${n1(foot + 14)}) scale(${n1(puddle * 100)} ${n1(puddle * 100)}) scale(.01)`}><path d="M-190 4C-196 -16 -120 -26 -40 -24C60 -32 180 -26 196 -4C214 10 180 24 130 22C100 34 50 26 0 30C-60 38 -90 24 -130 26C-170 24 -186 16 -190 4Z" fill="#5E8FE0" opacity="0.5" /><path d="M-150 14Q-60 28 40 20" stroke="#FFFFFF" strokeWidth="5" fill="none" opacity="0.8" /></g>}
@@ -527,7 +527,7 @@ export const MedalMint: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const { unit, bench, foot, k, x, way } = mintOf(page);
   const blows = page.isShort ? 3 : 1; // on 16:9 the way to the rack would lead through the words
   const press = pressAt(t, blows);
-  const up = (1 - EASE.out(ramp(t, -4, 18))) * (H - page.near);
+  const up = (1 - EASE.out(ramp(t, 0, 22))) * (H - page.near);
   const blow = press.since;
   const shock = blow >= 0 ? Math.exp(-blow / 26) * Math.sin(blow * 0.33) : 0;
   const cycle = Math.floor(t / CYCLE);
@@ -741,7 +741,7 @@ export const CannonRing: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const view = viewAt(t);
   const mode = modeAt(t);
   const field = fieldOf(W, H, page.object);
-  const up = (1 - EASE.out(ramp(t, -4, 18))) * (H - page.near);
+  const up = (1 - EASE.out(ramp(t, 0, 22))) * (H - page.near);
   const k = isShort ? 1.1 : 0.86;
   const back = isShort ? H - 270 : Math.max(page.near + 40, H - 170);
   const aim = isShort ? -26 : -12; // degrees
@@ -885,7 +885,7 @@ export const LanternLake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { isShort, near } = page;
-  const come = EASE.out(ramp(t, -4, 20));
+  const come = EASE.out(ramp(t, 0, 24));
   const dusk = EASE.inOut(ramp(t, 10, 96));
   const high = H - near;
   const shore = near + high * (isShort ? 0.43 : 0.5);
@@ -1121,7 +1121,7 @@ export const PopperTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const centre = isShort ? W / 2 : W - 208;
   const gap = isShort ? 160 : 156;
   const xOf = (n: number) => centre + (n - 1) * gap * k;
-  const up = (1 - EASE.out(ramp(t, -4, 18))) * (H - near);
+  const up = (1 - EASE.out(ramp(t, 0, 22))) * (H - near);
   const jolt = POPS.reduce((sum, pop) => sum + ring(t, pop, 0.5, 9), 0); // everything on the table feels each bang
   const mouth = beam - 238 * k;
   const shadow = (x: number, y: number, rx: number, ry: number) => <path d={ellipse(x, y, rx, ry)} fill="#A93A69" opacity="0.26" />;
