@@ -17,6 +17,7 @@ import { PaperPlaneObject } from "./ObjectPaperPlane";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
 import { SunflowerObject } from "./ObjectSunflower";
 import { TypewriterObject } from "./ObjectTypewriter";
+import { WaterLockObject } from "./ObjectWaterLock";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
 
@@ -1114,6 +1115,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   ferriswheel: FerrisObject,
   typewriter: TypewriterObject,
   harbour: CraneObject,
+  canallock: WaterLockObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
