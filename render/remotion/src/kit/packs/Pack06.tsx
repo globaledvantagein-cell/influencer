@@ -171,7 +171,8 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const lines = [near + zoneHigh * 0.2, near + zoneHigh * 0.34, near + zoneHigh * 0.6];
   const tree = { x: isShort ? right - 74 : right - 92, y: lines[2] + (isShort ? 14 : 8) };
   const scope = { x: isShort ? left + 92 : left + 150, y: foot - (isShort ? 26 : 9) };
-  const dusk = { x: SUN.x + (1 - EASE.inOut(ramp(dark, 0.56, 1))) * (isShort ? 420 : 770) * (t < 128 ? 1 : -1), rx: isShort ? 232 : 320, up: SUN.y - ceiling, down: wordsTop - SUN.y - 2 };
+  const shadow = t < 128 ? 1 - EASE.camera(ramp(t, CONTACT.second - 18, CONTACT.second + 10)) : -EASE.camera(ramp(t, CONTACT.third - 8, CONTACT.third + 20)); // 1 = still at the right, 0 = here, -1 = gone to the left
+  const dusk = { x: SUN.x + shadow * (isShort ? 420 : 770), rx: isShort ? 232 : 320, up: SUN.y - ceiling, down: wordsTop - SUN.y - 2 };
   const duskShape = `M${n1(dusk.x - dusk.rx)} ${SUN.y}A${n1(dusk.rx)} ${n1(dusk.up)} 0 0 1 ${n1(dusk.x + dusk.rx)} ${SUN.y}A${n1(dusk.rx)} ${n1(dusk.down)} 0 0 1 ${n1(dusk.x - dusk.rx)} ${SUN.y}Z`;
   const glare = ramp(free, 0.02, 0.5) * come;
   const chill = Math.sin(t * 0.07) * 1.6 + 3.2 * dark; // the wind of the eclipse
@@ -194,7 +195,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       </defs>
       <g transform={page.place}>
         {/* the moon's shadow in the air, with the light of the evening all round it */}
-        {dark > 0.56 && <path d={duskShape} fill={`url(#${id}d)`} opacity={Math.min(1, power)} />}
+        {Math.abs(shadow) < 1 && <path d={duskShape} fill={`url(#${id}d)`} opacity={Math.min(1, power)} />}
         {corona > 0 && <g opacity={corona.toFixed(3)}>
           <path d={STARS.map((s) => ellipse(s.x, s.y, s.wide * (0.55 + 0.1 * Math.sin(t * 0.16 + s.x)))).join("")} fill="#E9F0FF" />
           {PLANETS.map((p, i) => <path key={i} d={sparkle(p.x, p.y, p.r * (1 + 0.08 * Math.sin(t * 0.13 + i * 2)) * corona)} fill={p.color} />)}

@@ -19,7 +19,7 @@ const FAR = 196;
 export const BREAK_AT = 1.02; // angle of the break-up: 0 = right, a quarter turn = in front
 
 export const kepler = (a: number) => OMEGA * (a / ROCHE) ** -1.5;
-export type Spot = { x: number; y: number; isFront: boolean };
+type Spot = { x: number; y: number; isFront: boolean };
 /** A place in the ring plane on the page; `lift` = height above that plane. */
 export const onRing = (a: number, phi: number, lift = 0): Spot => {
   const [u, v] = [a * Math.cos(phi), a * Math.sin(phi) * TILT - lift];

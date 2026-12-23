@@ -76,7 +76,7 @@ const isInside = (x: number, y: number, shape: readonly LonLat[]) => {
   }
   return inside;
 };
-export type Light = { at: LonLat; size: number; isGerman: boolean };
+type Light = { at: LonLat; size: number; isGerman: boolean };
 let lights: Light[] | undefined;
 /** Lights of the towns, with suburbs round them and villages between. */
 export const lightsOf = () => {
@@ -92,7 +92,7 @@ export const lightsOf = () => {
 /** One meteor from the first glow to the last: way (0..1), light (0..1) and what is left of it, per frame. */
 const FLIGHT = 26;
 export type Track = { at: number; x: number; y: number; long: number; light: Float32Array; way: Float32Array; tone: number; big: boolean };
-export const METEORS = 46;
+const METEORS = 46;
 export const BOLIDE = 158;
 let tracks: Track[] | undefined;
 const burn = (start: number, big: boolean) => {

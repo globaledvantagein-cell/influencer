@@ -10,7 +10,7 @@ import { mix, pick, ramp } from "../vfxTools";
  */
 export const PORT = { x: 100, y: 92, r: 102, rim: 118 };
 export const GO = 62;
-export const FULL = 112;
+const FULL = 112;
 export const BRAKE = 172;
 export const STOP = 206;
 const TOP_RAPIDITY = 1.1; // tanh = 0.8
@@ -40,7 +40,7 @@ const wayAt = (t: number) => {
 /** Shares of the light by colour, from ahead (blue) to behind (red). */
 export const SHIFTED = ["#B9A3FF", "#7FB4FF", "#CFE4FF", "#FFFFFF", "#FFE08A", "#FF9A5C", "#FF5F6D"];
 const shiftOf = (factor: number) => Math.max(0, Math.min(SHIFTED.length - 1, Math.round(3 - Math.log2(factor) * 2.1)));
-export type Streak = { x: number; y: number; x2: number; y2: number; color: number; near: number; angle: number };
+type Streak = { x: number; y: number; x2: number; y2: number; color: number; near: number; angle: number };
 /** Stars in the window as streaks: x, y = the newer end. */
 export const streaksAt = (t: number, count = STARS): Streak[] => {
   const speed = speedAt(t);
@@ -68,7 +68,7 @@ export const planetAt = (t: number) => {
   return { r, x: mix(PORT.x, PORT.x - 26, ramp(r, 10, 74)), y: mix(PORT.y, PORT.y + 34, ramp(r, 10, 74)) };
 };
 /** Shaking of the ship by the engine. */
-export const shakeAt = (t: number) => { const power = Math.min(1, Math.abs(pushAt(t))); return { x: (Math.sin(t * 2.3) + Math.sin(t * 3.7 + 1)) * 0.55 * power, y: (Math.sin(t * 2.9 + 2) + Math.sin(t * 4.1)) * 0.5 * power }; };
+export const shakeAt = (t: number) => { const power = Math.min(1, Math.abs(pushAt(t))); return { x: (Math.sin(t * 2.3) + Math.sin(t * 3.7 + 1)) * 0.3 * power, y: (Math.sin(t * 2.9 + 2) + Math.sin(t * 4.1)) * 0.27 * power }; };
 
 /** A spring that follows a jump at `from`: 0 → 1 with overshoot, for levers and needles. */
 export const springAt = (t: number, from: number, quick = 0.32, damp = 0.16) => (t <= from ? 0 : 1 - Math.exp(-(t - from) * damp) * (Math.cos((t - from) * quick) + (damp / quick) * Math.sin((t - from) * quick)));

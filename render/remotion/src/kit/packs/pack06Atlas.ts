@@ -85,7 +85,7 @@ const PLACE_OF = (() => {
   const sides = [-1, 1].map((side) => RING.map((p, i) => ({ i, y: p.y, x: p.x })).filter((p) => (p.x - 100) * side > 0).sort((a, b) => a.y - b.y).map((p) => p.i));
   return LEAVING.map(([page], i) => sides[page][Math.floor(i / 2)]);
 })();
-export type Flight = { index: number; place: number; page: 0 | 1; from: Star; leaves: number; lands: number; magnitude: number };
+type Flight = { index: number; place: number; page: 0 | 1; from: Star; leaves: number; lands: number; magnitude: number };
 export const FLIGHTS: Flight[] = LEAVING.map(([page, figure, star], index) => { const from = (page ? WINTER : NORTH)[figure].stars[star]; const leaves = LEAVE + index * 4.2; return { index, page, from, place: PLACE_OF[index], leaves, lands: leaves + 42, magnitude: from[2] }; });
 /** Time at which the star at place `i` of the ring has landed. */
 export const landedAt = (place: number) => FLIGHTS.find((f) => f.place === place)?.lands ?? 0;
