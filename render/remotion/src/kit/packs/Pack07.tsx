@@ -130,7 +130,7 @@ const Turned: React.FC<{ x: number; rows: readonly (readonly [y: number, half: n
     </g>
   );
 };
-const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line: number; isLite: boolean; cushion?: Bead[] }> = ({ id, lamp, t, foot, line, isLite, cushion }) => {
+const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line: number; isLite: boolean; cushion?: Bead[]; comesFrom?: number }> = ({ id, lamp, t, foot, line, isLite, cushion, comesFrom = 0 }) => {
   const [top, end] = [topOf(lamp), endOf(lamp)];
   const { x } = lamp;
   const wide = Math.max(...lamp.half.map(([, half]) => half));
@@ -139,7 +139,7 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
   const rim = (way: number, inset: number, from = 0, to = 80) => heights.slice(from, to + 1).map((y) => `${n1(x + way * (glassAt(lamp, y) - inset))} ${n1(y)}`);
   const inside = `M${rim(-1, 0).join("L")}L${rim(1, 0).reverse().join("L")}Z`;
   const strip = (way: number, a: number, b: number, from: number, to: number) => `M${rim(way, a, from, to).join("L")}L${rim(way, b, from, to).reverse().join("L")}Z`;
-  const built = EASE.outBack(ramp(t, 0, 34));
+  const built = EASE.out(ramp(t, 0, 40)); // no overshoot: the brand line stands close above the cap
   const lit = ramp(t, BULB_ON, BULB_ON + 26);
   const grid = fillBody(gridOver(x - wide - 4, top - 4, x + wide + 4, end + 12, isLite ? 3.8 : wide > 90 ? 3.2 : 1.7), [...waxAt(lamp, t), ...(cushion ? [cushion] : [])], lamp.size * 0.14);
   const { sx, sy } = slopesOf(grid, lamp.size * 0.95);
@@ -152,7 +152,7 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
   const curve = (from: number, to: number, a: number, b: number) => range(13).map((i) => [mix(from, to, i / 12), mix(a, b, a > b ? Math.sin((i / 24) * Math.PI) : 1 - Math.cos((i / 24) * Math.PI))] as const);
   const footRows = [[end - 2, 104 * k] as const, [end + 3 * k, 110 * k] as const, ...curve(end + 10 * k, neck, 109 * k, 62 * k), [neck + 2 * k, 69 * k] as const, [neck + 8 * k, 69 * k] as const, ...curve(neck + 10 * k, foot - 8 * k, 62 * k, 110 * k), [foot - 6 * k, 117 * k] as const, [foot, 117 * k] as const];
   const capHalf = glassAt(lamp, top);
-  const capRows = [...range(13).map((i) => { const a = 0.24 + (i / 12) * 1.33; return [top - 4 * k - capHalf * 0.24 * Math.cos(a), capHalf * 0.98 * Math.sin(a)] as const; }), [top - 3 * k, capHalf * 1.05] as const, [top + 3 * k, capHalf * 1.05] as const];
+  const capRows = [...range(13).map((i) => { const a = 0.24 + (i / 12) * 1.33; return [top - 4 * k - capHalf * 0.2 * Math.cos(a), capHalf * 0.98 * Math.sin(a)] as const; }), [top - 3 * k, capHalf * 1.05] as const, [top + 3 * k, capHalf * 1.05] as const];
   return (
     <g>
       <defs>
@@ -163,7 +163,7 @@ const OneLamp: React.FC<{ id: string; lamp: Lamp; t: number; foot: number; line:
       </defs>
       <ellipse cx={x + 6 * k} cy={foot + 1} rx={150 * k * built} ry={11 * k} fill="#5C5A8A" opacity="0.28" />
       <ellipse cx={x} cy={foot} rx={190 * k} ry={20 * k} fill={`url(#${id}l)`} opacity={lit} />
-      <g transform={`translate(0 ${n1((1 - built) * (foot - top) * 1.05)})`}>
+      <g transform={comesFrom ? `translate(${n1((1 - built) * comesFrom)} 0)` : `translate(0 ${n1((1 - built) * (foot - top) * 1.05)})`}>
         <path d={inside} fill={`url(#${id}w)`} opacity="0.95" />
         <g clipPath={`url(#${id}g)`}>
           <ellipse cx={x} cy={end} rx={wide * 0.9} ry={(end - top) * 0.3} fill={`url(#${id}l)`} opacity={lit * 0.85} />
@@ -208,10 +208,10 @@ export const LavaLamp: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const paint = (children: React.ReactNode) => <Full opacity={seen}><g transform={`scale(${unit})`}>{children}</g></Full>;
   if (isShort) {
     const belly = Math.min(wide / 2 - 4, Math.max(150, words.half + 23));
-    const top = Math.min(object.y - 6, 116);
+    const top = Math.min(object.y + 1, 122);
     const lamp: Lamp = { x: wide / 2, half: [[top, 72], [mix(top, words.top, 0.32), 112], [words.top - 26, belly - 4], [(words.top + words.bottom) / 2, belly], [words.bottom + 26, belly - 6], [high - 92, 96]], words, size: 21, count: 13, seed: 3 };
     const floor = object.y + object.size * 0.94;
-    const cushion = range(9).map((i): Bead => { const k = (i - 4) / 4; const grown = EASE.out(ramp(t, 14, 44)); return [wide / 2 + k * object.size * 0.42 * grown, floor + 5 + Math.sin(t / 12 + i * 1.1) * 1.1, (9 + 1.6 * Math.sin(t / 19 + i * 1.9)) * grown * (1 - 0.3 * k * k)]; });
+    const cushion = range(9).map((i): Bead => { const k = (i - 4) / 4; const grown = EASE.out(ramp(t, 28, 54)); return [wide / 2 + k * object.size * 0.42 * grown, floor + 5 + Math.sin(t / 12 + i * 1.1) * 1.1, (9 + 1.6 * Math.sin(t / 19 + i * 1.9)) * grown * (1 - 0.3 * k * k)]; });
     return paint(<OneLamp id={id} lamp={lamp} t={t} foot={high - 12} line={2.2} isLite={isLite} cushion={cushion} />);
   }
   // on a wide picture two slim lamps stand beside the words, or above them if the words need the whole width
@@ -223,7 +223,7 @@ export const LavaLamp: React.FC<SceneFx> = ({ zone, ...fx }) => {
     const top = 62;
     const end = mix(top, foot, 0.8);
     const lamp: Lamp = { x: wide / 2 + way * (wide / 2 - half - 15), half: [[top, half * 0.52], [mix(top, end, 0.35), half * 0.74], [mix(top, end, 0.78), half], [end, half * 0.9]], words: null, size: half * 0.32, count: 8, seed: way + 9 };
-    return <OneLamp key={way} id={`${id}${way + 1}`} lamp={lamp} t={Math.max(0, t - (way > 0 ? 8 : 0))} foot={foot} line={1.5} isLite={isLite} />;
+    return <OneLamp key={way} id={`${id}${way + 1}`} lamp={lamp} t={Math.max(0, t - (way > 0 ? 8 : 0))} foot={foot} line={1.5} isLite={isLite} comesFrom={way * (half * 2 + 30)} />;
   }));
 };
 
@@ -267,7 +267,8 @@ export const PaintMarble: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const rims = paintAt(bath, t);
   const { light, shade } = isLite ? { light: "", shade: "" } : reliefOf(rims, 1.5);
   const falling = bath.drops.filter(({ born }) => t < born && t >= born - FALLS);
-  const stylus = stylusAt(bath, t);
+  const pen = stylusAt(bath, t);
+  const stylus = pen && { ...pen, y: Math.min(pen.y, words.top - 5) }; // it turns round before the words
   const { flower } = bath;
   return (
     <Full opacity={seen}>
