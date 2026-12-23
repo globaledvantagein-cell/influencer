@@ -24,6 +24,7 @@ import { SorterObject } from "./ObjectSorter";
 import { PressObject } from "./ObjectPress";
 import { MokaObject } from "./ObjectMoka";
 import { OrreryObject } from "./ObjectOrrery";
+import { RecordObject } from "./ObjectRecord";
 import { TurbineObject } from "./ObjectTurbine";
 import { LocoObject } from "./ObjectLoco";
 import { MarblesObject } from "./ObjectMarbles";
@@ -1117,7 +1118,7 @@ const RocketObject: Draw = ({ t }) => {
 };
 
 /** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230, ferriswheel: 215, typewriter: 285, harbour: 160, canallock: 240, soapbubble: 180, candle: 240, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92, windturbine: 436 };
+export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230, ferriswheel: 215, typewriter: 285, harbour: 160, canallock: 240, soapbubble: 180, candle: 240, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92, windturbine: 436, recordplayer: 174 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
@@ -1152,6 +1153,7 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   mokapot: MokaObject,
   orrery: OrreryObject,
   windturbine: TurbineObject,
+  recordplayer: RecordObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
