@@ -38,13 +38,13 @@ export const meltedSize = (r: number, t: number) => Math.max(0, r - Math.max(0, 
 
 const simulate = (room: HailRoom): Hail => {
   const { isShort, left, right } = room;
-  const count = isShort ? 215 : 240;
+  const count = isShort ? 168 : 220;
   const { floor, potX, potScale } = groundOf(room);
   const pot = { half: POT.half * potScale, tall: POT.tall * potScale };
   const canopyTop = room.top;
   const wind = 0.35;
   const giant = count;
-  const size = [...range(count).map((i) => (isShort ? 3.3 : 3) + 4.4 * pick(i, "hsr") ** 2), GIANT.r];
+  const size = [...range(count).map((i) => (isShort ? 3.9 : 3.1) + 4.6 * pick(i, "hsr") ** 2), GIANT.r];
   // the shower swells and fades: most stones fall in the middle of it
   const born = [...range(count).map((i) => { const k = (i + pick(i, "hsb")) / count; return HAIL_FROM + (HAIL_TO - HAIL_FROM) * (k + 0.1 * Math.sin(2 * Math.PI * k)); }), GIANT.born];
   const top = isShort ? -132 : -96;
@@ -56,7 +56,7 @@ const simulate = (room: HailRoom): Hail => {
   for (let i = 0; i <= count; i++) {
     const k = pick(i, "hsx");
     // on a Short the brand mark stands at the top in the middle: the hail falls from the two clouds beside it
-    x[i] = isShort ? (i % 2 ? mix(left + 4, 6, k) : mix(194, right - 4, k)) : mix(-190, 392, k);
+    x[i] = isShort ? (i % 2 ? mix(left + 4, 6, k) : mix(194, right - 4, k)) : mix(-196, 306, k);
     if (i === giant) x[i] = isShort ? 214 : 214;
     y[i] = top - 12;
     vy[i] = 11;
@@ -81,6 +81,8 @@ const simulate = (room: HailRoom): Hail => {
         vy[i] += (GRAVITY - vy[i] * drag) * h;
         x[i] += vx[i] * h;
         y[i] += vy[i] * h;
+        // friction in the heap: slow stones come to rest
+        if (y[i] > floor - 95 && Math.hypot(vx[i], vy[i]) < 0.7) { vx[i] *= 0.7; vy[i] *= 0.7; }
         turn[i] += (vx[i] / r[i]) * h;
         // canopy
         const across = (x[i] - CANOPY.x) / (CANOPY.half * canopyOpen);

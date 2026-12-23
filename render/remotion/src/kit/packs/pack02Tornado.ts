@@ -72,7 +72,7 @@ const fly = () => {
       x[i] += vx[i] * dt; z[i] += vz[i] * dt; h[i] += vh[i] * dt;
       if (Math.abs(x[i]) > 168) { x[i] = Math.sign(x[i]) * 168; vx[i] *= -0.3; }
       spin[i] += ((vx[i] * 1.9 + flutter * 14) * Math.min(1, h[i] / 10) - spin[i]) * 0.07 * dt;
-      roll[i] += (Math.hypot(vx[i], vz[i], vh[i]) * 0.045 * Math.min(1, h[i] / 12) - roll[i]) * 0.1 * dt;
+      roll[i] += (Math.hypot(vx[i], vz[i], vh[i]) * 0.03 * Math.min(1, h[i] / 12) - roll[i]) * 0.1 * dt;
       if (h[i] < 26) {
         // near the ground everything stays over the patch of earth
         const over = Math.hypot(x[i] / 158, z[i] / 58);

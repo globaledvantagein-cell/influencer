@@ -378,6 +378,7 @@ export const RainbowArc: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             );
           })}
           <path d={bladesPath(100, foot + 9, isShort ? 40 : 120, wideRow, 14, 1200, blow)} fill="#7CC25A" stroke={INK} strokeWidth="1.4" />
+          {!isShort && [40, 84].map((below, row) => <g key={below} stroke={INK} strokeWidth="1.3"><path d={bladesPath(100, foot + below, 90, wideRow, 20 + row * 8, 1500 + row * 300, blow)} fill={row ? "#4E9E50" : "#6DB957"} /><path d={range(13).map((i) => { const x = mix(left - 90, right + 90, (i + pick(i + row * 20, "rlx")) / 13); const y = foot + below - 16 - row * 6 - pick(i + row * 20, "rly") * 9; return range(6).map((p) => ellipse(x + Math.cos(p * 1.047) * 4.2 * sun, y + Math.sin(p * 1.047) * 4.2 * sun, 1 + 1.8 * sun)).join(""); }).join("")} fill={row ? "#FFD23F" : "#fff"} strokeWidth="1.1" /></g>)}
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen}>
@@ -566,7 +567,7 @@ export const Hailstorm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       {melted > 0 && <g><path d={[-1, 1].map((side) => ellipse(100 + side * lawnHalf * (isShort ? 0.62 : 0.66), floor + 3, lawnHalf * 0.27 * Math.sqrt(melted), (isShort ? 7 : 4) * Math.sqrt(melted))).join("")} fill="#8CC6F7" stroke={INK} strokeWidth="1.8" /></g>}
       {marks.map(({ body, shade, core }, q) => (
         <g key={q} opacity={q === LAYERS ? 0.6 : 1}>
-          <path d={body} fill={ICE.body} stroke={q === LAYERS ? ICE.deep : INK} strokeWidth="1.5" />
+          <path d={body} fill={ICE.body} stroke={q === LAYERS ? ICE.deep : "#2B4675"} strokeWidth="1.3" />
           <path d={shade} fill="none" stroke={ICE.shade} strokeWidth="1.7" />
           <path d={core} fill={ICE.core} />
         </g>
@@ -653,8 +654,8 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const zone = foot - near;
   const down = (k: number) => near + zone * k;
   const storm = stormAt(t);
-  const come = ramp(t, 8, 44) * Math.min(1, power);
-  const rise = (late: number) => (1 - EASE.out(ramp(t, late, late + 26))) * (zone + 20);
+  const come = ramp(t, 14, 52) * Math.min(1, power);
+  const rise = (late: number) => (1 - EASE.camera(ramp(t, late, late + 58)) ** 0.75) * (zone + 30);
   const wide = isShort ? 1.2 : 2.1;
   const main = { ...MAIN_CURTAIN, long: MAIN_CURTAIN.long * (isShort ? 1.18 : 1.7), swing: MAIN_CURTAIN.swing * (isShort ? 1 : 1.2) };
   const far = { ...FAR_CURTAIN, long: FAR_CURTAIN.long * wide };
@@ -681,7 +682,7 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   });
   const ripples = range(isShort ? 78 : 130).map((i) => { const k = pick(i, "auy"); const w = mix(6, 34, k) * (0.8 + 0.2 * Math.sin(t * 0.07 + i)); return `M${n1(mix(left, right, pick(i, "aux")) - w / 2 + Math.sin(t * 0.045 + i * 2) * 4)} ${n1(water + 3 + k * (lakeEnd - water))}h${n1(w)}`; });
   const shore = `M${n1(left - 10)} ${n1(down(0.68))}Q${n1(left + half * 0.32)} ${n1(down(0.64))} ${n1(left + half * 0.66)} ${n1(down(0.8))}T${n1(100 + half * 0.36)} ${n1(down(0.86))}Q${n1(right - half * 0.25)} ${n1(down(0.83))} ${n1(right + 10)} ${n1(down(0.7))}V${n1(foot + SPARE)}H${n1(left - 10)}Z`;
-  const trees = isShort ? [[-66, 0.79, 62], [-41, 0.86, 44], [262, 0.82, 74], [236, 0.9, 50], [212, 0.93, 34]] : [[-318, 0.8, 58], [-284, 0.88, 44], [-196, 0.9, 32], [512, 0.8, 62], [474, 0.88, 46], [440, 0.92, 30]];
+  const trees = isShort ? [[-66, 0.79, 62], [-41, 0.86, 44], [262, 0.82, 74], [236, 0.9, 50], [212, 0.93, 34]] : [[-318, 0.8, 58], [-284, 0.88, 44], [-196, 0.9, 32], [512, 0.8, 62], [474, 0.88, 46], [440, 0.92, 30], [-372, 1.62, 92], [-318, 1.78, 66], [566, 1.6, 98], [520, 1.8, 60]];
   const flakes = range(isLite ? 10 : 24).map((i) => { const k = (pick(i, "afp") + t * mix(0.0022, 0.0042, pick(i, "afv"))) % 1; const x = mix(left, right, pick(i, "afx")) + Math.sin(t * 0.03 + i * 2) * 9; return ellipse(x, mix(near + 4, foot, k), mix(0.8, 1.8, pick(i, "afr"))); });
   const stars = range(isShort ? 17 : 30).map((i) => ({ x: mix(left + 6, right - 6, (i + pick(i, "asx") * 0.8) / (isShort ? 17 : 30)), y: mix(ceiling + 10, 150, pick(i, "asy")), r: mix(2, 5, pick(i, "asr") ** 2) * (0.78 + 0.22 * Math.sin(t * 0.06 + i * 1.9)) * EASE.outBack(ramp(t, 4 + i, 18 + i)) })).filter(({ x }) => Math.abs(x - 100) > 66);
   return (
@@ -705,15 +706,16 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <ellipse cx="100" cy="185" rx="70" ry="5" fill="#2A3E78" opacity="0.4" />
           <path d="M-4 186h14M26 189h9M176 187h15M196 184h8" stroke="#fff" strokeWidth="2" />
         </g>
-        <rect x={left - 10} width={half * 2 + 20} y={down(0) - 4} height={zone * 0.4} fill={`url(#${id}haze)`} opacity={(come * mix(0.45, 1, storm)).toFixed(3)} />
         <g transform={`translate(0 ${n1(rise(0))})`}>
+          <rect x={left - 10} width={half * 2 + 20} y={down(0) - 4} height={zone * 0.4} fill={`url(#${id}haze)`} opacity={(come * mix(0.45, 1, storm)).toFixed(3)} />
           <path d={back.body.join("")} fill={NIGHT.far} stroke={INK} strokeWidth="2" /><path d={back.body.join("")} fill={NIGHT.far} /><path d={back.snow} fill={shade} opacity="0.85" />
+          <rect x={left - 10} width={half * 2 + 20} y={down(0.4) - 1} height={zone} fill={NIGHT.far} />
         </g>
-        <g transform={`translate(0 ${n1(rise(3))})`}>
+        <g transform={`translate(0 ${n1(rise(1))})`}>
           {front.body.map((d, i) => <path key={i} d={d} fill={NIGHT.ridge} stroke={INK} strokeWidth="2.2" />)}
-          <path d={front.dark} fill="#1D2856" opacity="0.6" /><path d={front.snow} fill={glow} stroke={INK} strokeWidth="1.2" />
+          <rect x={left - 10} width={half * 2 + 20} y={down(0.44) - 1} height={zone} fill={NIGHT.ridge} /><path d={front.dark} fill="#1D2856" opacity="0.6" /><path d={front.snow} fill={glow} stroke={INK} strokeWidth="1.2" />
         </g>
-        <g transform={`translate(0 ${n1(rise(5))})`}>
+        <g transform={`translate(0 ${n1(rise(2))})`}>
           <rect x={left - 10} width={half * 2 + 20} y={water} height={foot - water + 12} fill={`url(#${id}lake)`} />
           <g clipPath={`url(#${id}l)`}>
             {mirror.map(({ d, opacity }, i) => <path key={i} d={d} fill={`url(#${id}mirror)`} opacity={opacity} />)}
@@ -722,10 +724,10 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           </g>
           <path d={`M${n1(left - 10)} ${n1(water)}H${n1(right + 10)}`} stroke={INK} strokeWidth="2.2" />
         </g>
-        <g transform={`translate(0 ${n1(rise(8))})`}>
+        <g transform={`translate(0 ${n1(rise(3))})`}>
           <path d={shore} fill={shade} stroke={INK} strokeWidth="2.6" />
           <path d={shore} fill={glow} transform={`translate(0 ${n1(zone * 0.035)})`} />
-          <path d={range(isShort ? 9 : 18).map((i) => { const x = mix(left, right, pick(i, "awx")); const y = down(mix(0.93, 1.02, pick(i, "awy"))); const w = mix(12, 30, pick(i, "aww")); return `M${n1(x - w)} ${n1(y)}Q${n1(x)} ${n1(y - 5)} ${n1(x + w)} ${n1(y)}`; }).join("")} fill="none" stroke={shade} strokeWidth="2.6" />
+          <path d={range(isShort ? 9 : 44).map((i) => { const x = mix(left, right, pick(i, "awx")); const y = down(mix(0.93, isShort ? 1.02 : 1.85, pick(i, "awy"))); const w = mix(12, 30, pick(i, "aww")); return `M${n1(x - w)} ${n1(y)}Q${n1(x)} ${n1(y - 5)} ${n1(x + w)} ${n1(y)}`; }).join("")} fill="none" stroke={shade} strokeWidth="2.6" />
           {trees.map(([x, k, h]) => <Spruce key={x} x={x} y={down(k)} h={h * (isShort ? 1.15 : 0.95)} t={t} glow={glow} />)}
           <Cabin x={isShort ? 6 : -240} y={down(isShort ? 0.9 : 0.93)} k={isShort ? 0.98 : 0.8} t={t} snow={glow} />
         </g>
@@ -813,7 +815,7 @@ const StormField: React.FC<{ t: number; left: number; half: number; near: number
   const baleR = 15 * k;
   const arrow = Math.cos(vane);
   const fence = range(isShort ? 13 : 24).map((i) => { const x = left - 6 + i * (half * 2 + 12) / (isShort ? 12 : 23); return { x, y: hill(x), a: Math.sin(t * 0.55 + i) * 1.6 * wind + wind * 4 }; });
-  const bend = (x: number) => wind * 15 + Math.sin(t * 0.33 - x * 0.055) * 5 * wind + Math.sin(t * 0.05 + x * 0.1) * 1.4;
+  const bend = (x: number) => wind * 15 + Math.sin(t * 0.21 - x * 0.055) * 4 * wind + Math.sin(t * 0.05 + x * 0.1) * 1.4;
   return (
     <g>
       {/* streaks of wind over the fields */}
@@ -865,7 +867,7 @@ export const Tornado: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen, power: strength } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const { isShort, half, left, foot, near, ceiling } = roomOf(size, W, H);
-  const base = Math.max(-6, ceiling + 33); // of the cloud
+  const base = Math.max(-2, ceiling + 39); // of the cloud
   const top = base - 14;
   const power = powerAt(t);
   const tip = tipAt(t);
