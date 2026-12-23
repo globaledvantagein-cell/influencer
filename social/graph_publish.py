@@ -108,7 +108,7 @@ def raw_video(vid):
     return RAW.format(id=vid, f="video.mp4")
 
 
-def ig_reel(video, caption, vid=None, url=None):
+def ig_reel(video, caption, vid=None, url=None, cover=None):
     """Reel: first let Instagram fetch the public hand-off file (video_url); if that fails, upload the bytes
     (resumable upload). Every Meta refusal is printed with its message."""
     uid, tok = sec("IG_USER_ID"), sec("IG_ACCESS_TOKEN")
@@ -116,13 +116,14 @@ def ig_reel(video, caption, vid=None, url=None):
     if url:
         try:
             cid = call("POST", f"{GRAPH}/{uid}/media", tok, params={
-                "media_type": "REELS", "video_url": url, "caption": caption,
+                "media_type": "REELS", "video_url": url, "caption": caption, **({"cover_url": cover} if cover else {}),
                 "share_to_feed": "true"})["id"]
             return ig_publish(cid, uid, tok)
         except RuntimeError as e:
             print(f"instagram: video_url route failed ({e}); trying resumable upload", flush=True)
     cid = call("POST", f"{GRAPH}/{uid}/media", tok, params={
-        "media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "true"})["id"]
+        "media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "true",
+        **({"cover_url": cover} if cover else {})})["id"]
     r = requests.post(f"https://rupload.facebook.com/ig-api-upload/{VER}/{cid}",
                       headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(video.stat().st_size)},
                       data=video.read_bytes(), timeout=900)
@@ -220,7 +221,11 @@ def short(vid, d):
     def ig():
         if done(vid, "instagram"):
             return print("instagram: already posted")
-        mid, link = ig_reel(video, caption, vid)
+        # our 1080x1920 cover (render/images/poster.py) as the Reel's cover image, when the hand-off has one
+        cover = None
+        if (Path(d) / "cover.jpg").exists():
+            cover = raw_video(vid).rsplit("/", 1)[0] + "/cover.jpg"
+        mid, link = ig_reel(video, caption, vid, cover=cover)
         log(id=vid, type="reel", platform="instagram", source_video=vid, platform_post_id=mid, url=link, ai_label=True)
         print(json.dumps({"instagram": link}))
 
