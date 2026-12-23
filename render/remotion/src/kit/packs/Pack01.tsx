@@ -4,6 +4,7 @@ import { INK, mix, type ObjectFx, OnObject, pick, ramp, range, useFx } from "../
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
 import { type Drop, dropsOf, FLAT, fallTime, type Finger, fingersOf, flightOf, GRAVITY, jetAt, type Point, RING_SPEED, ringsAt, tipAt, wallAt } from "./pack01Crown";
+import { ageAt, type Fall, foamOf, LEAP, leapAt, LEAVES, LIP, type Lump, outlineOfFall, RUNS, SHELF, sprayOf, threadsOf } from "./pack01Fall";
 import { BANK_AT, BUBBLES, chipsAt, CRACKS, FREEZE, GROUND, grownAt, iceOf, MELT_AT, pieceAt, runnersAt, SNOWDROPS, type Spot } from "./pack01Ice";
 import { type Bead, edgeAt, type Glass, rainOn, strokeAt, strokesOf } from "./pack01Window";
 
@@ -120,7 +121,7 @@ const poolPath = (blobs: Blob[]) => {
   }
   return groups.map((group) => {
     const [from, to] = [group[0].x - group[0].wide, Math.max(...group.map(({ x, wide }) => x + wide))];
-    const columns = 16 + group.length * 14;
+    const columns = 20 + group.length * 24;
     const far: string[] = [];
     const shore: string[] = [];
     for (let i = 1; i < columns; i++) {
@@ -437,7 +438,7 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     { x: 100 - edge * 0.6 * wet, y: FLOOR + 3, wide: (edge * 0.4 - 2) * wet, deep: 11 * wet, born: 50 }, { x: 100 + edge * 0.6 * wet, y: FLOOR + 1, wide: (edge * 0.4 - 2) * wet, deep: 12 * wet, born: 56 },
   ];
   // on a Short they fall just outside the page, clear of the words, and slide back in on the wet floor
-  const side = (way: number) => 100 + way * (room.isShort ? room.half + 46 : 150);
+  const side = (way: number) => 100 + way * (room.isShort ? room.half + 78 : 150);
   const broken = pieces.filter(({ at }) => t >= at).map((piece) => ({ piece, ...pieceAt(piece, t - piece.at, low, side(piece.way), room.isShort ? 1 : -1) }));
   const chips = pieces.flatMap((piece) => chipsAt(piece, t - piece.at)).map(closed).join("");
   // every piece leaves a wet track on the floor and slowly turns into a pool of its own
@@ -587,5 +588,170 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   );
 };
 
+/* ------------------------------------------------------------------ Waterfall */
+const ROCK = { deep: "#56658A", mid: "#8593B3", light: "#B3BED4", moss: "#43A86B", mossLight: "#8AD3A2" };
+const lineOf = (points: readonly (readonly [number, number])[]) => points.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L");
+/** A line through the middles between points, bent at the points: rounds off corners. */
+const smoothOf = (points: readonly (readonly [number, number])[]) => points.slice(1, -1).map(([x, y], i) => `Q${n1(x)} ${n1(y)} ${n1((x + points[i + 2][0]) / 2)} ${n1((y + points[i + 2][1]) / 2)}`).join("");
+const THREAD_TONES = [["#fff", 0.95], [WATER.mid, 0.75], ["#fff", 0.8], [WATER.dark, 0.6]] as const;
+/** Falling water: the sheet with its crooked rims, and the bright and dark threads that travel down in it. */
+const FallingWater: React.FC<{ fall: Fall; t: number; share?: number; line: number }> = ({ fall, t, share = 1, line }) => {
+  const outline = outlineOfFall(fall, t);
+  if (!outline) return null;
+  const { left, right, front, isDown } = outline;
+  const [end, back] = [left[left.length - 1], [...right].reverse()];
+  const down = `M${lineOf(left.slice(0, 1))}${smoothOf(left)}L${lineOf([end])}`;
+  const up = `L${lineOf(back.slice(0, 1))}${smoothOf(back)}L${lineOf(right.slice(0, 1))}`;
+  const lasts = ageAt(fall.high, fall.v0);
+  const threads = threadsOf(fall, Math.min(t, 1e6), THREAD_TONES.length, share).map((mine) => mine.filter(([, y]) => isDown || y < fall.y + fall.high * ((t - fall.from - 9) / lasts) ** 1.6));
+  return (
+    <g>
+      <path d={`${down}${smoothOf([left[left.length - 1], ...front, right[right.length - 1]])}${up}Z`} fill={WATER.light} />
+      {threads.map((mine, i) => mine.length > 0 && <path key={i} d={mine.map(([x, y, long, w]) => `M${n1(x)} ${n1(y - long)}Q${n1(x + w)} ${n1(y - long * 0.3)} ${n1(x)} ${n1(y)}Q${n1(x - w)} ${n1(y - long * 0.3)} ${n1(x)} ${n1(y - long)}Z`).join("")} fill={THREAD_TONES[i][0]} opacity={THREAD_TONES[i][1]} />)}
+      <path d={`M${n1(left[0][0] + line * 1.4)} ${n1(left[0][1])}${smoothOf(left.map(([x, y]) => [x + line * 1.4, y] as const))}M${n1(right[0][0] - line * 1.4)} ${n1(right[0][1])}${smoothOf(right.map(([x, y]) => [x - line * 1.4, y] as const))}`} fill="none" stroke={WATER.mid} strokeWidth={line * 1.2} opacity="0.7" />
+      <path d={isDown ? `${down}M${up.slice(1)}` : `${down}${smoothOf([left[left.length - 1], ...front, right[right.length - 1]])}${up}`} fill="none" stroke={INK} strokeWidth={line} />
+    </g>
+  );
+};
+/** Boiling foam: lumps that melt into one cloud with one outline, each shaded below right. */
+const Foam: React.FC<{ lumps: Lump[]; line: number }> = ({ lumps, line }) => {
+  const d = lumps.map(({ x, y, r }) => ellipse(x, y, r, r * 0.92)).join("");
+  return (
+    <g>
+      <path d={d} fill={INK} stroke={INK} strokeWidth={line * 2} />
+      <path d={d} fill="#fff" />
+      <path d={lumps.map(({ x, y, r }) => `M${n1(x + r * 0.78)} ${n1(y - r * 0.16)}A${n1(r * 0.8)} ${n1(r * 0.74)} 0 0 1 ${n1(x - r * 0.26)} ${n1(y + r * 0.7)}`).join("")} fill="none" stroke={WATER.light} strokeWidth={line * 1.25} />
+    </g>
+  );
+};
+/** A boulder: a lit top, a shaded side, cracks and a cap of moss. `k` = its size. */
+const Boulder: React.FC<{ x: number; y: number; k: number; isTurned?: boolean; hasMoss?: boolean }> = ({ x, y, k, isTurned, hasMoss }) => (
+  <g transform={`translate(${n1(x)} ${n1(y)}) scale(${(isTurned ? -k : k).toFixed(3)} ${k.toFixed(3)})`} stroke={INK} strokeWidth="2.8">
+    <path d="M-31 12L-28 -5L-15 -16L6 -19L23 -10L31 3L29 13Q0 17 -31 12Z" fill={ROCK.mid} />
+    <path d="M-28 -5L-15 -16L6 -19L23 -10L8 -5L-10 -3Z" fill={ROCK.light} stroke="none" />
+    <path d="M23 -10L31 3L29 13Q18 15 9 15L13 3L8 -5Z" fill={ROCK.deep} stroke="none" opacity="0.7" />
+    <path d="M8 -5L13 3L9 15M-10 -3L-15 6M13 3L21 5" fill="none" strokeWidth="1.5" />
+    {hasMoss && <path d="M-26 -7L-15 -16L6 -19L20 -12Q17 -5 12 -10Q8 -3 3 -11Q-2 -4 -7 -11Q-12 -2 -16 -9Q-21 -1 -26 -7Z" fill={ROCK.moss} strokeWidth="1.8" />}
+    {hasMoss && <path d="M-14 -13.4L5 -16" stroke={ROCK.mossLight} strokeWidth="1.8" />}
+    <path d="M-31 12L-28 -5L-15 -16L6 -19L23 -10L31 3L29 13Q0 17 -31 12Z" fill="none" />
+  </g>
+);
+/** The shelf of rock the object stands on, from `half` left to `half` right of it; it is laid from the middle outwards. */
+const Shelf: React.FC<{ half: number }> = ({ half }) => {
+  const steps = Math.round(half / 14);
+  const under = range(steps * 2 + 1).map((i) => { const k = i / steps - 1; return [100 + k * (half - 3), SHELF + 9 + (1 - Math.abs(k) ** 3) * 5 + (i % 2 ? 4 : 0) * pick(i, "shelf")] as const; }).reverse();
+  const body = `M${n1(100 - half)} ${SHELF}H${n1(100 + half)}L${lineOf(under)}Z`;
+  return (
+    <g>
+      <path d={body} fill={ROCK.mid} stroke={INK} strokeWidth="3.6" />
+      <path d={`M${n1(102 - half)} ${SHELF + 3.4}H${n1(98 + half)}`} stroke={ROCK.light} strokeWidth="4" />
+      <path d={range(steps).map((i) => { const x = 100 - half + (i + 0.3 + 0.5 * pick(i, "shelf-crack")) * ((half * 2) / steps); return `M${n1(x)} ${SHELF + 5}l${n1(mix(-4, 4, pick(i, "shelf-lean")))} ${n1(mix(4, 9, pick(i, "shelf-deep")))}`; }).join("")} stroke={INK} strokeWidth="1.5" />
+      <path d={range(steps).map((i) => { const x = 100 - half + (i + pick(i, "shelf-moss")) * ((half * 2) / steps); const w = mix(5, 12, pick(i, "moss-wide")); return pick(i, "moss") < 0.6 ? `M${n1(x)} ${SHELF + 6}q${n1(w * 0.2)} 8 ${n1(w * 0.35)} 1q${n1(w * 0.15)} 11 ${n1(w * 0.35)} 1q${n1(w * 0.15)} 5 ${n1(w * 0.3)} -2Z` : ""; }).join("")} fill={ROCK.moss} stroke={INK} strokeWidth="1.3" />
+    </g>
+  );
+};
+/** A salmon that leaps up the water; its tail beats and it always points the way it flies. */
+const Salmon: React.FC<{ t: number; low: number }> = ({ t, low }) => {
+  const leap = leapAt(t);
+  if (!leap || leap.a > leap.lasts) return null;
+  const beat = Math.sin(leap.a * 0.8) * 16;
+  return (
+    <g transform={`translate(${n1(leap.x)} ${n1(low - leap.up)}) scale(${leap.way} 1) rotate(${n1(leap.turn)}) scale(1.15)`} stroke={INK} strokeWidth="2">
+      <g transform={`rotate(${n1(beat)} -13 0)`}><path d="M-12 -2.6L-27 -10Q-23 0 -27 10L-12 2.6Z" fill="#D8675C" /><path d="M-15 0L-24 -5M-15 0L-24 5" strokeWidth="1" /></g>
+      <path d="M-2 -8L4 -14L11 -7Z" fill="#D8675C" />
+      <path d="M22 0C15 -8 -4 -10 -16 -2.6L-16 2.6C-4 10 15 8 22 0Z" fill="#F2A093" />
+      <path d="M22 0C15 -8 -4 -10 -16 -2.6Q2 -3 22 0Z" fill="#6E83AB" stroke="none" />
+      <path d="M-14 1.8C-3 7.4 10 7 19 1.8Q4 4.6 -14 1.8Z" fill="#FFE3DB" stroke="none" />
+      <path d="M12 -5.4Q8 0 12 5.2" fill="none" strokeWidth="1.4" />
+      <path d="M-6 -5.4h.1M0 -6h.1M5 -4.6h.1M-10 -3.6h.1M-1 -3.8h.1" stroke={INK} strokeWidth="1.8" />
+      <path d="M5 4.6L1 10L9 6Z" fill="#D8675C" strokeWidth="1.5" />
+      <circle cx="16.4" cy="-1.7" r="1.9" fill="#fff" strokeWidth="1.2" /><circle cx="16.8" cy="-1.7" r="0.6" fill={INK} strokeWidth="0.6" />
+      <path d="M22 0C15 -8 -4 -10 -16 -2.6M22 0C15 8 -4 10 -16 2.6" fill="none" />
+    </g>
+  );
+};
+
+/** Water falls behind the object on its shelf of rock, runs off at both ends past the words, and a salmon leaps in the pool. */
+export const Waterfall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, half, foot } = roomOf(size, W, H);
+  const low = foot - (isShort ? 66 : 20);
+  const lane = isShort ? { away: half - 13, wide: 21 } : { away: half - 36, wide: 46 };
+  const ledge = lane.away - lane.wide * 0.32;
+  const curtain: Fall = { x: 100, y: LIP, wide: 232, high: SHELF - 4 - LIP, v0: LEAVES.curtain, from: 14, push: 0, isNarrowing: false, seed: 1 };
+  const lands = curtain.from + ageAt(curtain.high, curtain.v0) + 4;
+  const runs = RUNS * (isShort ? 1 : 1.9); // a wide shelf slopes more
+  const over = lands + (ledge - 100) / runs;
+  const sides = [-1, 1].map((way): Fall => ({ x: 100 + way * lane.away, y: SHELF + 4, wide: lane.wide, high: low - SHELF - 6, v0: LEAVES.side, from: over + (way > 0 ? 3 : 0), push: way * 0.06, isNarrowing: true, seed: 3 + way }));
+  const hits = over + ageAt(low - SHELF, LEAVES.side) + 3;
+  const laid = EASE.outBack(ramp(t, 0, 18));
+  const swells = ramp(t, lands, lands + 16);
+  const wets = Math.min(lane.away + lane.wide / 2 - 0.6, Math.max(0, (t - lands) * runs + 70 * ramp(t, lands - 1, lands + 2)));
+  const boils = ramp(t, hits - 2, hits + 14);
+  const spread = isShort ? half + 12 : half + 20;
+  const pool: Blob[] = [-1, 1].flatMap((way) => [
+    { x: 100 + way * lane.away, y: low, wide: isShort ? 62 : 130, deep: isShort ? 24 : 13, born: hits }, { x: 100 + way * spread * 0.42, y: low + way * 3, wide: spread * 0.52, deep: isShort ? 32 : 13, born: hits + 12 },
+  ]).concat({ x: 100, y: low, wide: spread * 0.4, deep: isShort ? 30 : 12, born: hits + 16 });
+  const leap = leapAt(t);
+  const splashes = leap ? [hitOf(leap.start, 100 - (leap.way * LEAP.far) / 2, low, 0.2, 0.3, leap.n + 20, 0, 9), hitOf(leap.start + leap.lasts, 100 + (leap.way * LEAP.far) / 2, low, 0.3, 0.3, leap.n + 40, 34, 11)].filter(({ at }) => t >= at) : [];
+  const rings = [
+    ...splashes.flatMap((hit) => ringsAt(t - hit.at, 1).map((ring) => ({ ...ring, x: hit.x, y: hit.y }))),
+    ...(t > hits ? sides.flatMap((side, i) => range(3).flatMap((n) => { const age = (t - hits + n * 17 + i * 8) % 51; return t - hits < age ? [] : ringsAt(age, 0.62).slice(0, 1).map((ring) => ({ ...ring, r: ring.r * 0.8 + 14, x: side.x, y: low })); })) : []),
+  ];
+  const streaks = (y: number, long: number) => (wets > 20 ? [-1, 1].flatMap((way) => range(9).map((i) => { const way0 = (t * runs * mix(0.75, 1, pick(i, "run")) + i * 47) % wets; const l = long * mix(0.5, 1, pick(i, "run-long")); return way0 > l ? `M${n1(100 + way * (way0 - l))} ${n1(y + pick(i, "run-y") * 4)}H${n1(100 + way * way0)}` : ""; })).join("") : "");
+  const knee = 2 + 7 * ramp(wets, ledge - 2, ledge + 5);
+  const round = Math.min(13, wets * 0.5);
+  const bend = `Q${n1(100 - wets)} ${SHELF - 5} ${n1(100 - wets + round)} ${SHELF - 5}H${n1(100 + wets - round)}Q${n1(100 + wets)} ${SHELF - 5} ${n1(100 + wets)} ${SHELF + knee}`;
+  const share = isLite ? 0.5 : 1;
+  const splashDrops = splashes.flatMap(({ drops, x, y }) => drops.filter((drop) => t >= drop.born && t < drop.lands).map((drop) => { const p = flightOf(drop, t); return { x: x + p.side, y: y + p.near * 0.3 - p.up, r: drop.size, age: t - drop.born, speed: p.speedUp }; }));
+  return (
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+        <defs>
+          <linearGradient id={`${id}back`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={WATER.light} /><stop offset="1" stopColor={WATER.dark} /></linearGradient>
+          <linearGradient id={`${id}front`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={WATER.pale} stopOpacity="0.8" /><stop offset="1" stopColor={WATER.mid} stopOpacity="0.8" /></linearGradient>
+          <linearGradient id={`${id}side`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0.3" /><stop offset="1" stopColor={WATER.deep} stopOpacity="0.4" /></linearGradient>
+        </defs>
+        {/* the lower page: the pool, two free falls into it, foam, the salmon */}
+        {t > hits && <Pool id={`${id}l`} t={t} blobs={pool} thick={isShort ? 6 : 4}><Rings rings={rings} flat={isShort ? 0.3 : 0.12} /></Pool>}
+        {sides.map((side) => <FallingWater key={side.seed} fall={side} t={t} line={2.4} share={1.4 * share} />)}
+        {isShort && splashes.map((hit) => <g key={hit.at} transform={`translate(${n1(hit.x)} ${n1(hit.y)})`}><CrownHalf id={id} fingers={hit.fingers} age={t - hit.at} k={hit.k} flat={0.3} /></g>)}
+        {isShort && <Salmon t={t} low={low} />}
+        {isShort && splashes.map((hit) => <g key={hit.at} transform={`translate(${n1(hit.x)} ${n1(hit.y)})`}><CrownHalf id={id} fingers={hit.fingers} age={t - hit.at} k={hit.k} flat={0.3} isFront /></g>)}
+        {isShort && splashes.filter(({ jet }) => jet > 0).map((hit) => <Jet key={hit.at} x={hit.x} y={hit.y} age={t - hit.at - 13} high={hit.jet} />)}
+        {isShort && <Drops marks={dropMarks(splashDrops)} line={1.3} />}
+        {boils > 0 && sides.map((side) => <Foam key={side.seed} lumps={foamOf(side.x - lane.wide * 1.1, side.x + lane.wide * 1.1, low + 4, (isShort ? 11 : 9) * boils, 8, t, side.seed)} line={1.9} />)}
+        {t > hits && <Drops marks={dropMarks(sides.flatMap((side) => sprayOf(side.x - lane.wide * 0.7, side.x + lane.wide * 0.7, low, isShort ? 4.6 : 3, 8, t - hits, side.seed)))} line={1.3} />}
+        {/* the river comes over the edge between two boulders and falls behind the object */}
+        <g opacity={ramp(t, 0, 5)}>
+          <FallingWater fall={curtain} t={t} line={2.8} share={share} />
+          <path d={`M-22 ${LIP - 1}Q-18 ${LIP - 12} 4 ${LIP - 13}H196Q218 ${LIP - 12} 222 ${LIP - 1}Q100 ${LIP + 5} -22 ${LIP - 1}Z`} fill={WATER.mid} stroke={INK} strokeWidth="2.8" transform={`translate(100 0) scale(${laid.toFixed(3)} 1) translate(-100 0)`} />
+          <path d={range(8).map((i) => { const x = -6 + ((i * 53 + t * 0.9) % 196); return `M${n1(x)} ${n1(LIP - 4 - (i % 3) * 2.6)}h${n1(10 + (i % 4) * 4)}`; }).join("")} stroke="#fff" strokeWidth="1.8" opacity={ramp(t, 10, 20).toFixed(2)} />
+          <path d={`M-12 ${LIP + 2.4}Q100 ${LIP + 7} 212 ${LIP + 2.4}`} fill="none" stroke="#fff" strokeWidth="2.4" opacity={ramp(t, 14, 20).toFixed(2)} />
+        </g>
+        <Boulder x={-32} y={LIP + 2} k={1.02 * EASE.outBack(ramp(t, 1, 14))} hasMoss /><Boulder x={233} y={LIP + 1} k={1.08 * EASE.outBack(ramp(t, 4, 17))} isTurned hasMoss />
+        <g transform={`translate(100 0) scale(${laid.toFixed(3)} 1) translate(-100 0)`}><Shelf half={ledge} /></g>
+        {wets > 0 && (
+          <g>
+            {/* at both ends the sheet bends over the edge into the free fall */}
+            <path d={`M${n1(100 - wets)} ${SHELF + knee}${bend}V${SHELF + 2}H${n1(100 - ledge)}Z`} fill={WATER.light} />
+            <path d={`M${n1(100 - wets)} ${SHELF + knee}${bend}`} fill="none" stroke={INK} strokeWidth="2.4" />
+            <path d={`M${n1(100 - Math.min(wets, ledge))} ${SHELF + 2}H${n1(100 + Math.min(wets, ledge))}`} stroke={INK} strokeWidth="2" />
+            <path d={streaks(SHELF - 3.4, 26)} stroke="#fff" strokeWidth="1.8" /><path d={streaks(SHELF - 1.6, 17)} stroke={WATER.dark} strokeWidth="1.5" opacity="0.7" />
+          </g>
+        )}
+        {swells > 0 && <Foam lumps={foamOf(-22, 222, SHELF - 3, 12.5 * swells, isLite ? 12 : 22, t, 7)} line={2.1} />}
+        {t > lands && <Drops marks={dropMarks(sprayOf(-20, 220, SHELF - 6, 4.4, isLite ? 8 : 18, t - lands, 9))} line={1.4} />}
+      </OnObject>
+      <OnObject size={size} opacity={seen}>
+        {swells > 0 && <Foam lumps={[...foamOf(-16, 34, SHELF + 2, 7.5 * swells, 6, t, 11), ...foamOf(166, 216, SHELF + 2, 7.5 * swells, 6, t, 12)]} line={1.8} />}
+        {t > lands && <Drops marks={dropMarks(sprayOf(0, 200, SHELF, 3.6, isLite ? 3 : 7, t - lands, 13))} line={1.4} />}
+      </OnObject>
+    </>
+  );
+};
+
 /** Effects of pack 01: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
-export const pack01 = { scene: {}, object: { splashCrown: [SplashCrown, 6], meltingIce: [MeltingIce, 8], rainWindow: [RainWindow, 6] } } satisfies Pack;
+export const pack01 = { scene: {}, object: { splashCrown: [SplashCrown, 6], meltingIce: [MeltingIce, 8], rainWindow: [RainWindow, 6], waterfall: [Waterfall, 6] } } satisfies Pack;

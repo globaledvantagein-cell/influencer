@@ -114,7 +114,7 @@ export const pieceAt = (piece: Piece, age: number, floor: number, side: number, 
   if (age <= falls) return { x: mix(piece.x, side, age / falls), y: piece.y + (GRAVITY / 2) * age * age, shape: turned(piece.shape, (tipped * age) / falls, 0, 1), slid: 0, down: 0 };
   const down = age - falls;
   const hop = [[0, 1.7], [13.6, 0.8]].reduce((high, [from, up]) => { const h = down - from; return h > 0 && h < (2 * up) / GRAVITY ? up * h - (GRAVITY / 2) * h * h : high; }, 0);
-  const speed = 1.34 - 0.06 * piece.way;
+  const speed = 1.5 - 0.05 * piece.way;
   const s = Math.min(down, speed / (FRICTION * GRAVITY));
   const slid = speed * s - (FRICTION * GRAVITY * s * s) / 2;
   const melts = Math.min(1, down / 260);

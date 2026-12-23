@@ -1,5 +1,6 @@
 [
   {"vfx": "splashCrown", "text": "Make a splash in your new job", "icon": "briefcase", "dur": 300},
   {"vfx": "meltingIce", "text": "The hiring freeze is over", "icon": "house", "dur": 270},
-  {"vfx": "rainWindow", "text": "Rainy day? Stay in and apply", "icon": "laptop", "dur": 270}
+  {"vfx": "rainWindow", "text": "Rainy day? Stay in and apply", "icon": "laptop", "dur": 270},
+  {"vfx": "waterfall", "text": "Swim up the career ladder", "icon": "suitcase", "dur": 290}
 ]
