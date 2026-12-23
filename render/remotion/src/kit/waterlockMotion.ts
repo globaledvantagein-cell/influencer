@@ -43,13 +43,14 @@ export const lowerAt = (t: number) => 1 - part(t, SHUT[0], SHUT[1]);
 export const upperAt = (t: number) => part(t, WIDE[0], WIDE[1]) - part(t, 404, 438);
 /** Share of the way in: it glides in evenly and is braked softly by the water it has to push out through the gap. */
 const glide = (() => { const out = [0]; for (let i = 0; i < 200; i++) { const k = (i + 0.5) / 200; out.push(out[i] + smooth(k / 0.22) * (1 - smooth((k - 0.3) / 0.72)) ** 0.9); } return out.map((v) => v / out[200]); })();
-/** Way of the barge in units: in from the left, a little to and fro while the water boils, out to the right. */
+/** Way of the barge in units from its place in the chamber: from the lower water, a little to and fro while the water boils, to the upper water. */
+export const [FROM, TO] = [-58.5, 63.5];
 export const bargeAt = (t: number) => {
   const f = Math.min(199.999, Math.max(0, (t - IN[0]) / (IN[1] - IN[0])) * 200);
   const i = Math.floor(f);
-  const enter = -118 * (1 - (glide[i] + (glide[i + 1] - glide[i]) * (f - i)));
+  const enter = FROM * (1 - (glide[i] + (glide[i + 1] - glide[i]) * (f - i)));
   const surge = t > VALVE && t < EQUAL ? 0.9 * Math.sin((t - VALVE) * 0.32) * streamAt(t) : 0;
-  return enter + surge + (t < OUTGO[0] ? 0 : 150 * Math.min(1.2, (t - OUTGO[0]) / (OUTGO[1] - OUTGO[0])) ** 1.7);
+  return enter + surge + TO * part(t, OUTGO[0], OUTGO[1]);
 };
 export const speedAt = (t: number) => Math.abs(bargeAt(t + 0.5) - bargeAt(t - 0.5));
 export const isGreenIn = (t: number) => t > 22 && t < IN[1];

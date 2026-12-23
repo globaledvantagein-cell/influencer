@@ -1,12 +1,12 @@
-import { FREE, LANDED, LOCKED, LOOP, WAY, bayAt, flipAt, heightAt, lockAt, part, sinkAt, swayAt, trolleyAt, truckAt } from "./craneMotion";
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { FREE, LANDED, LOCKED, ROUND, WAY, flipAt, heightAt, lockAt, part, phaseAt, sunkAt, swayAt, trolleyAt, trucksAt } from "./craneMotion";
+import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 
 /**
- * Container harbour: a crane lifts a box off a ship, rides it over the quay and sets it on a truck. Seen in an oblique
- * view, because a container hangs ACROSS the boom: we see its doors and its long side. The load lags and catches up as
- * craneMotion.ts computes it. Cabins are empty, nothing carries a name.
+ * Container harbour: a crane lifts a box off a ship, rides it over the quay and sets it on a truck; then a second truck
+ * brings a box and the crane loads it into the gap. Seen in an oblique view, because a container hangs ACROSS the boom: we
+ * see its doors and its long side. The load lags and catches up as craneMotion.ts computes it. A whole small ship lies in
+ * its own piece of water at its own piece of quay, free on the page. Cabins are empty, nothing carries a name.
  */
-const [L, T, W, H] = [8, 8, 184, 184];
 type P2 = [number, number];
 const BASE = 158;
 const at = (x: number, y: number, z: number): P2 => [x + y * 0.5, BASE - z - y * 0.32];
@@ -25,6 +25,18 @@ const LANE = 128;
 const BOOM = 108;
 const HIGH = 66;
 const BED = 9;
+const CLOUD = "M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z";
+const smooth = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c); };
+/** Soft line through points (Catmull-Rom); closed unless `isOpen`. */
+const softLine = (p: P2[], isOpen = false): P2[] => { const n = p.length; const g = (i: number) => (isOpen ? p[Math.min(n - 1, Math.max(0, i))] : p[((i % n) + n) % n]); return range(isOpen ? n - 1 : n).flatMap((i) => range(8).map((k): P2 => { const u = k / 8; const f = (a: 0 | 1) => { const [w, x, y, z] = [g(i - 1)[a], g(i)[a], g(i + 1)[a], g(i + 2)[a]]; return 0.5 * (2 * x + (y - w) * u + (2 * w - 5 * x + 4 * y - z) * u * u + (3 * x - w - 3 * y + z) * u ** 3); }; return [f(0), f(1)]; })).concat(isOpen ? [p[n - 1]] : []); };
+/** Outline round a flat shape and its copy `dy` lower: a slab with that thickness. */
+const slabOf = (top: P2[], dy: number) => { const q = top.flatMap(([x, y]): P2[] => [[x, y], [x, y + dy]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = (list: P2[]) => { const h: P2[] = []; for (const c of list) { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (c[1] - h[h.length - 1][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (c[0] - h[h.length - 1][0]) <= 0) h.pop(); h.push(c); } h.pop(); return h; }; return [...half(q), ...half(q.reverse())]; };
+const WATER = softLine(([[1, -12], [9, -40], [38, -64], [70, -64], [104, -56], [104, 176], [64, 190], [24, 184], [4, 164], [-2, 90]] as P2[]).map(([x, y]) => at(x, y, -17)));
+const QUAY = [at(92, -58, 0), at(92, 172, 0), ...softLine(([[92, 172], [106, 171], [126, 140], [147, 104], [165, 66], [177, 28], [178, -12], [167, -45], [140, -61], [112, -63], [92, -58]] as P2[]).map(([x, y]) => at(x, y, 0)), true)];
+/** Side of the hull from the bow (k = 0) to where it runs straight, at the height z. */
+const bow = (side: number, z: number) => range(13).map((i): P2 => { const k = i / 12; const low = (6 - z) / 23; return at(49 + side * (37 - 3 * low) * (1 - (1 - k) ** 1.9), -52 + 11 * low + (44 - 6 * low) * k, z); });
+const hullSide = (z: number) => [...bow(1, z), at(86 - 3 * ((6 - z) / 23), 162, z)];
+const DECK_LINE = poly([...bow(1, 6), at(86, 160, 6), at(78, 169, 6), at(20, 169, 6), at(12, 160, 6), ...bow(-1, 6).reverse()]);
 
 /** A box in the oblique view: front, top and right side. */
 const Slab = ({ x, y, z, w, d, h, c, sw = 2 }: { x: number; y: number; z: number; w: number; d: number; h: number; c: string[]; sw?: number }) => (
@@ -61,7 +73,8 @@ const Truck = ({ y, sink, turn }: { y: number; sink: number; turn: number }) => 
 
 export const CraneObject: Draw = ({ t }) => {
   const up = back(t, 0, 13);
-  const s = Math.max(0, t) % LOOP;
+  const now = Math.max(0, t) % ROUND;
+  const s = phaseAt(now); // the crane loads by the same moves the other way round
   const deck = DECK + BH; // the upper row stands on the lower one
   const from = COLUMNS[PICK];
   const unit = (LANE - from) / WAY; // picture units per metre
@@ -70,20 +83,16 @@ export const CraneObject: Draw = ({ t }) => {
   const z = heightAt(s, deck, HIGH, BED); // lower edge of the box
   const isLoaded = s >= 56 && s < 350;
   const isHeld = s >= LOCKED && s < FREE;
-  const sink = isLoaded || s >= 350 ? sinkAt(s) : 0;
-  const top = z + BH - (s >= LANDED && s < 352 ? sink : 0);
+  const top = z + BH - sunkAt(now);
   const rope = BOOM - 5 - top - 6;
   const x = trolley + Math.sin(sway) * rope;
   const lift = rope * (1 - Math.cos(sway));
-  const truckY = truckAt(s);
-  const bay = bayAt(s);
   const locks = lockAt(s);
   const flip = flipAt(s);
   const lamp = isHeld ? "#E5342B" : (s >= 24 && s < LOCKED) || (s >= FREE && s < 350) ? PAPER : "#2BAA6B";
-  const wave = (i: number, q: number) => Math.sin((s / LOOP) * Math.PI * 2 * q + i * 1.7);
+  const wave = (i: number, q: number) => Math.sin((now / ROUND) * Math.PI * 2 * q + i * 1.7);
   const roll = part(s, 56, 84) * 0.5 * (1 - part(s, 120, 200));
-  const ship = (j: number) => (j - bay) * 48;
-  const Bay = ({ j }: { j: number }) => { const y = ship(j); const isGone = j < 0 || (j === 0 && s >= 56); return <g>{[0, 1].flatMap((row) => COLUMNS.map((cx, i) => (row === 1 && i === PICK && isGone ? null : <Box key={`${row}${i}`} x={cx} y={y} z={DECK + row * BH + roll * (i - 1.5) * 0.12} c={row === 1 && i === PICK ? GOLD : COATS[(i * 2 + row * 3 + j * 6 + 6) % 6]} />)))}</g>; };
+  const Bay = ({ j }: { j: number }) => { const isGone = j === 0 && now >= 56 && now < ROUND - 56; return <g>{[0, 1].flatMap((row) => COLUMNS.map((cx, i) => (row === 1 && i === PICK && isGone ? null : <Box key={`${row}${i}`} x={cx} y={j * 48} z={DECK + row * BH + roll * (i - 1.5) * 0.12} c={row === 1 && i === PICK ? GOLD : COATS[(i * 2 + row * 3 + j * 6 + 6) % 6]} />)))}</g>; };
   const load = (
     <g>
       {/* eight ropes, spread to the bottom; they hang slack for a moment after the landing */}
@@ -98,31 +107,33 @@ export const CraneObject: Draw = ({ t }) => {
     </g>
   );
   const isOverLane = x > 92;
-  const near = truckY !== null && truckY < -4;
-  const truck = truckY !== null && <g><Truck y={truckY} sink={sink} turn={truckY * 14} />{s >= 350 && <Box x={LANE} y={truckY} z={BED - sink} c={GOLD} />}</g>;
+  /** The trucks grow at the far end of the quay and sink away at the near one. */
+  const trucks = trucksAt(now).map((q, i) => { const k = smooth((92 - q.y) / 20) * smooth((q.y + 50) / 22); const [a, b] = at(LANE + BW / 2, q.y + 10, 0); return { near: q.y < -4, node: k > 0.02 ? <g key={i} transform={`translate(${a.toFixed(2)} ${b.toFixed(2)}) scale(${k.toFixed(3)}) translate(${(-a).toFixed(2)} ${(-b).toFixed(2)})`}><Truck y={q.y} sink={q.sink} turn={q.y * 14} />{q.hasBox && <Box x={LANE} y={q.y} z={BED - q.sink} c={GOLD} />}</g> : null }; });
+  const truck = (isNear: boolean) => trucks.filter((q) => q.near === isNear).map((q) => q.node);
   // a round window shows one corner: the mushroom head goes in and turns
-  const zoom = Math.max(back(s, 16, 26) - part(s, 60, 68), back(s, 318, 328) - part(s, 352, 360));
+  const zoom = [[16, 68], [318, 360], [ROUND - 360, ROUND - 318], [ROUND - 68, ROUND - 16]].reduce((m, [a, b]) => Math.max(m, now < b ? back(now, a, a + 10) - part(now, b - 8, b) : 0), 0);
   const gap = s < 200 ? 9 * (1 - part(s, 16, 26)) : s > 344 ? 9 * part(s, 346, 356) : 0;
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><linearGradient id="crane-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CC0F5" /><stop offset="1" stopColor="#F0F6FE" /></linearGradient><clipPath id="crane-frame"><rect x={L} y={T} width={W} height={H} rx="15" /></clipPath><clipPath id="crane-lens"><circle r="21" /></clipPath></defs>
-      <g clipPath="url(#crane-frame)">
-        <rect x={L} y={T} width={W} height={H} fill="url(#crane-sky)" />
-        {[[34, 26, 0.9], [150, 22, 0.8], [92, 36, 0.6]].map(([x0, y, k], i) => <path key={x0} d="M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z" fill={PAPER} transform={`translate(${(x0 + wave(i, 1) * 7).toFixed(2)} ${y}) scale(${k})`} />)}
-        {/* far shore with halls, a church and a bridge */}
-        <path d="M0 122 V112 H18 V106 H34 V112 H44 L47 92 L50 112 H62 V108 H84 V114 H120 V107 H138 V112 H150 V102 H168 V110 H200 V122 Z" fill="#A9BAD6" /><path d="M0 121 Q50 116 100 119 T200 117 V126 H0 Z" fill="#86B697" />
-        {/* water, then the quay with its edge running away from us */}
-        <rect x="0" y="121" width="200" height="80" fill="#5C9FD8" />{range(16).map((i) => { const y = 124 + ((i * 17) % 66); const q = ((rnd(i, 1) * 190 + s * 0.16 * (1 + (i % 3))) % 200) - 6; return <path key={i} d={`M${q.toFixed(1)} ${y} q4 -2 8 0 t8 0`} fill="none" stroke="#BFE0FA" strokeWidth="1.5" strokeLinecap="round" opacity="0.85" />; })}
-        <path d={poly([at(92, 118, 0), at(300, 118, 0), at(300, -120, 0), at(92, -120, 0)])} fill="#C9CED8" {...line} strokeWidth="2.2" /><path d={poly([at(92, 118, 0), at(92, -120, 0), at(92, -120, -16), at(92, 118, -16)])} fill="#8E98A8" {...line} strokeWidth="2.2" />
-        <g fill="none">{[97, 105, 148, 156].map((q) => <path key={q} d={poly([at(q, 118, 0.2), at(q, -120, 0.2)], true)} stroke="#7C8695" strokeWidth="1.3" />)}{[LANE - 4, LANE + BW + 4].map((q) => <path key={q} d={poly([at(q, 118, 0.2), at(q, -120, 0.2)], true)} stroke="#FFF3C4" strokeWidth="2" strokeDasharray="9 7" />)}<path d={poly([at(LANE - 3, -17, 0.2), at(LANE + BW + 3, -17, 0.2)], true)} stroke="#E5484D" strokeWidth="2.4" /></g>
-        {/* ship: hull along the quay, bays of containers */}
-        <path d={poly([at(12, 200, 6), at(86, 200, 6), at(86, -120, 6), at(12, -120, 6)])} fill="#9A5B4A" {...line} strokeWidth="2" /><path d={poly([at(86, 200, 6), at(86, -120, 6), at(83, -120, -17), at(83, 200, -17)])} fill="#33425E" {...line} strokeWidth="2.4" /><path d={poly([at(84.4, 200, -10), at(84.4, -120, -10), at(83, -120, -17), at(83, 200, -17)])} fill="#C4513B" /><path d={poly([at(86, 200, 3), at(86, -120, 3)], true)} stroke={PAPER} strokeWidth="1.2" />
-        {[4, 3, 2, 1].map((j) => <Bay key={j} j={j} />)}
+      <defs><clipPath id="crane-lens"><circle r="21" /></clipPath><clipPath id="crane-quay"><path d={poly(QUAY)} /></clipPath><clipPath id="crane-water"><path d={poly(WATER)} /></clipPath></defs>
+      {[[34, 34, 0.86], [70, 19, 0.6], [172, 22, 0.66]].map(([x0, y, k], i) => <path key={x0} d={CLOUD} fill={PAPER} {...line} strokeWidth={2.4 / k} transform={`translate(${(x0 + wave(i, 1) * 5).toFixed(2)} ${y}) scale(${k})`} />)}
+      <g transform="translate(17 17.5) scale(0.86)">
+        {/* piece of water, then the quay: concrete with rails, lane and mark */}
+        <path d={poly(slabOf(WATER, 7))} fill="#2F6CA8" {...line} strokeWidth="4.6" /><path d={poly(WATER)} fill="#5C9FD8" stroke="#BFE0FA" strokeWidth="1.4" />
+        <g clipPath="url(#crane-water)">{range(16).map((i) => { const u = rnd(i, 1) * 96 - 2; const v = -58 + rnd(i, 2) * 236; const [a, b] = at(u + 3 * wave(i, 4), v, -17); return <path key={i} d={`M${a.toFixed(1)} ${b.toFixed(1)} q3 -1.8 6 0 t6 0`} fill="none" stroke="#D6ECFD" strokeWidth="1.5" strokeLinecap="round" opacity={0.6 + 0.3 * wave(i, 6)} />; })}<path d={poly([...bow(1, -17), at(84, 170, -17), at(92, 172, -17), at(92, -40, -17)])} fill="#2F6CA8" opacity="0.5" /></g>
+        <path d={poly(slabOf(QUAY, 15))} fill="#8E98A8" {...line} strokeWidth="4.6" /><path d={poly(QUAY)} fill="#C9CED8" {...line} strokeWidth="2.4" />
+        <g fill="none" clipPath="url(#crane-quay)"><path d={poly([at(94, 190, 0.2), at(94, -80, 0.2)], true)} stroke="#FFC53D" strokeWidth="2.6" strokeDasharray="6 5" />{[97, 105, 148, 156].map((q) => <path key={q} d={poly([at(q, 190, 0.2), at(q, -80, 0.2)], true)} stroke="#7C8695" strokeWidth="1.3" />)}{[LANE - 4, LANE + BW + 4].map((q) => <path key={q} d={poly([at(q, 190, 0.2), at(q, -80, 0.2)], true)} stroke="#FFF3C4" strokeWidth="2" strokeDasharray="9 7" />)}<path d={poly([at(LANE - 3, -17, 0.2), at(LANE + BW + 3, -17, 0.2)], true)} stroke="#E5484D" strokeWidth="2.4" /></g>
+        {/* the ship: bow towards us, red bottom, dark side, white line, deck, ropes to the bollards, wheelhouse at the stern */}
+        <g {...line}><path d={poly([...bow(-1, 6), ...bow(-1, -17).reverse()])} fill="#4A5B7C" strokeWidth="2.6" /><path d={poly([...bow(-1, -10), ...bow(-1, -17).reverse()])} fill="#C4513B" stroke="none" /><path d={poly([...hullSide(6), ...hullSide(-17).reverse()])} fill="#33425E" strokeWidth="2.6" /><path d={poly([...hullSide(-10), ...hullSide(-17).reverse()])} fill="#A23E2C" stroke="none" /><path d={`${poly(hullSide(2.6), true)}${poly(bow(-1, 2.6), true)}`} fill="none" stroke={PAPER} strokeWidth="1.3" /><path d={`${poly(hullSide(-17), true)}${poly(bow(-1, -17), true)}`} fill="none" stroke="#D6ECFD" strokeWidth="1.8" /><path d={DECK_LINE} fill="#B06A56" strokeWidth="2.6" />
+          <path d={poly([at(49, -49, 6), at(49, -49, 20)], true)} strokeWidth="2.2" /><path d={poly([at(42, -33, 6), at(56, -33, 6), at(56, -33, 11), at(42, -33, 11)])} fill="#8994A4" strokeWidth="1.6" /><path d={poly([at(74, -28, 6), at(93, -44, 1)], true)} fill="none" strokeWidth="1.5" />{[-44, 78, 160].map((q) => { const [a, b] = at(94, q, 0); return <path key={q} d={`M${a - 1.6} ${b} v-4 h3.2 v4 Z`} fill="#33425E" strokeWidth="1.3" />; })}
+          {(() => { const [a, b] = at(61, -40, -3); return <path d={`M${a} ${b - 3} v5 m-2.6 -1.4 q2.6 3 5.2 0`} fill="none" stroke={PAPER} strokeWidth="1.5" />; })()}</g>
+        <Slab x={18} y={146} z={6} w={62} d={12} h={44} c={["#F6F8FB", "#C5CEDF", "#E9EEF6"]} /><Slab x={9} y={144} z={50} w={80} d={12} h={9} c={["#F6F8FB", "#C5CEDF", "#E9EEF6"]} /><path d={range(8).map((i) => poly([at(12.6 + i * 9.4, 144, 53), at(19.6 + i * 9.4, 144, 53), at(19.6 + i * 9.4, 144, 57), at(12.6 + i * 9.4, 144, 57)])).join("")} fill="#24344F" {...line} strokeWidth="1" /><path d={range(6).map((i) => poly([at(24 + i * 9, 146, 42), at(28 + i * 9, 146, 42), at(28 + i * 9, 146, 46), at(24 + i * 9, 146, 46)])).join("")} fill="#9DC3F2" {...line} strokeWidth="0.9" /><Slab x={40} y={150} z={59} w={16} d={8} h={12} c={["#E5484D", "#B52B33", "#F08085"]} />
+        {[2, 1].map((j) => <Bay key={j} j={j} />)}
         <Frame y={42} isBack />
         <Bay j={0} />
         {!isOverLane && load}
-        {!near && truck}
-        {isOverLane && !near && load}
+        {truck(false)}
+        {isOverLane && load}
         {/* boom: two girders, tie bars, trolley with an empty cabin, machine house */}
         <g fill="none" strokeLinecap="round"><path d={`${poly([at(112, 24, 140), at(16, 30, BOOM + 3)], true)}${poly([at(112, 24, 140), at(58, 30, BOOM + 3)], true)}${poly([at(112, 24, 140), at(172, 30, BOOM + 4)], true)}`} stroke={INK} strokeWidth="2.6" /></g>
         <Slab x={4} y={30} z={BOOM - 1} w={176} d={3} h={4.4} c={["#3A6FBE", "#27549B", "#6A97DB"]} sw={1.8} />
@@ -132,23 +143,21 @@ export const CraneObject: Draw = ({ t }) => {
         <Slab x={156} y={8} z={BOOM + 3} w={24} d={20} h={13} c={[PAPER, "#C5CEDF", "#E9EEF6"]} sw={2} /><path d={`${poly([at(160, 8, BOOM + 7), at(166, 8, BOOM + 7), at(166, 8, BOOM + 12), at(160, 8, BOOM + 12)])}${poly([at(170, 8, BOOM + 7), at(176, 8, BOOM + 7), at(176, 8, BOOM + 12), at(170, 8, BOOM + 12)])}`} fill="#9DC3F2" {...line} strokeWidth="1.2" />
         <Frame y={0} isBack={false} />
         {/* the lamp on the mast swells slowly */}
-        {(() => { const [a, b] = at(112, 14, 143); return <g><circle cx={a} cy={b} r="4.4" fill="#E5342B" opacity={0.16 + 0.16 * Math.sin((s / 70) * Math.PI * 2)} /><circle cx={a} cy={b} r="1.8" fill="#E5342B" stroke={INK} strokeWidth="1.1" /></g>; })()}
-        {near && truck}
-        <Bay j={-1} />
+        {(() => { const [a, b] = at(112, 14, 143); return <g><circle cx={a} cy={b} r="4.4" fill="#E5342B" opacity={0.16 + 0.16 * Math.sin((now / 70) * Math.PI * 2)} /><circle cx={a} cy={b} r="1.8" fill="#E5342B" stroke={INK} strokeWidth="1.1" /></g>; })()}
+        {truck(true)}
         {/* water drips from the box that stood on deck */}
-        {s > 66 && s < 130 && range(4).map((i) => { const k = ((s + i * 7) % 26) / 26; const [a, b] = at(x + 2 + i * 3, 0, top - BH); return <path key={i} d={`M${a.toFixed(1)} ${(b + k * k * 40).toFixed(1)} v2.4`} stroke="#5FA8EE" strokeWidth="1.5" strokeLinecap="round" opacity={(1 - k) * part(s, 66, 74) * (1 - part(s, 118, 130))} />; })}
+        {now > 66 && now < 130 && range(4).map((i) => { const k = ((now + i * 7) % 26) / 26; const [a, b] = at(x + 2 + i * 3, 0, top - BH); return <path key={i} d={`M${a.toFixed(1)} ${(b + k * k * 40).toFixed(1)} v2.4`} stroke="#5FA8EE" strokeWidth="1.5" strokeLinecap="round" opacity={(1 - k) * part(now, 66, 74) * (1 - part(now, 118, 130))} />; })}
         {/* gulls */}
-        {[0, 1, 2].map((i) => { const k = (s / LOOP + i * 0.31) % 1; const a = Math.sin(s * 0.42 + i * 2) * 2.6; return <path key={i} d={`M-5 ${a} Q-2.4 -2.4 0 0 Q2.4 -2.4 5 ${a}`} fill="none" {...line} strokeWidth="1.7" transform={`translate(${(-14 + k * 230).toFixed(1)} ${(58 + 14 * Math.sin(k * 9 + i * 2)).toFixed(1)}) scale(${0.9 - i * 0.14})`} />; })}
-        {s > LANDED && s < LANDED + 10 && (() => { const k = (s - LANDED) / 10; const [a, b] = at(LANE + BW, 0, BED); return <path d={`M${a + 3 + k * 4} ${b - 2} l5 -2 M${a + 3 + k * 4} ${b + 3} h5 M${a - BW - 3 - k * 4} ${b} l-5 -1`} {...line} strokeWidth="1.8" opacity={1 - k} />; })()}
+        {[0, 1, 2].map((i) => { const k = ((now / ROUND) * 2 + i * 0.31) % 1; const a = Math.sin((now / ROUND) * Math.PI * 112 + i * 2) * 2.6; return <path key={i} d={`M-5 ${a} Q-2.4 -2.4 0 0 Q2.4 -2.4 5 ${a}`} fill="none" {...line} strokeWidth="1.7" transform={`translate(${(-4 + k * 200).toFixed(1)} ${(30 + 14 * Math.sin(k * 9 + i * 2)).toFixed(1)}) scale(${((1 - i * 0.14) * smooth(k * 9) * smooth((1 - k) * 9)).toFixed(3)})`} />; })}
+        {now > LANDED && now < LANDED + 10 && (() => { const k = (now - LANDED) / 10; const [a, b] = at(LANE + BW, 0, BED); return <path d={`M${a + 3 + k * 4} ${b - 2} l5 -2 M${a + 3 + k * 4} ${b + 3} h5 M${a - BW - 3 - k * 4} ${b} l-5 -1`} {...line} strokeWidth="1.8" opacity={1 - k} />; })()}
       </g>
       {/* lens: twistlock in its corner block */}
       {zoom > 0.02 && (
-        <g transform={`translate(163 163) scale(${zoom.toFixed(3)})`}><circle r="23.4" fill={INK} /><circle r="21" fill="#EAF2FC" /><g clipPath="url(#crane-lens)" {...line}>
+        <g transform={`translate(169 167) scale(${zoom.toFixed(3)})`}><circle r="23.4" fill={INK} /><circle r="21" fill="#EAF2FC" /><g clipPath="url(#crane-lens)" {...line}>
           <path d="M-30 2 H30 V30 H-30 Z" fill={GOLD[0]} strokeWidth="2.4" /><path d="M-14 2 H14 V22 H-14 Z" fill={GOLD[1]} strokeWidth="2.4" /><path d="M-8 2 H8 V7 H-8 Z M-11 7 H11 V17 H-11 Z" fill="#3A2A10" strokeWidth="1.8" />
           <g transform={`translate(0 ${-gap.toFixed(2)})`}><path d="M-30 -18 H30 V1 H-30 Z" fill="#F2A81D" strokeWidth="2.4" /><path d="M0 0 V9" strokeWidth="7" /><path d="M0 0 V9" stroke="#C6CFDC" strokeWidth="4" /><path d={`M${(-2.6 - 6.6 * locks).toFixed(2)} 13.4 L${(-1.6 - 4 * locks).toFixed(2)} 8 H${(1.6 + 4 * locks).toFixed(2)} L${(2.6 + 6.6 * locks).toFixed(2)} 13.4 Z`} fill="#F08A3C" strokeWidth="2.2" /><circle cx="0" cy="-9" r="4.4" fill={lamp} strokeWidth="2" /></g>
         </g></g>
       )}
-      <rect x={L} y={T} width={W} height={H} rx="15" fill="none" {...o} />
     </g>
   );
 };
