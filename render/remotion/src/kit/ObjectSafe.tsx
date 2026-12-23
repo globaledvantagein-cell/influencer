@@ -315,7 +315,7 @@ export const SafeObject: Draw = ({ t }) => {
           {isOut && hinges}
         </g>
 
-        {hazeAt(t) > 0.01 && <rect x="8" y="8" width="184" height="184" fill={t < 150 ? PAINT : "#B4C1D0"} opacity={f2(hazeAt(t))} />}
+        {hazeAt(t) > 0.01 && <rect x="8" y="8" width="184" height="184" fill="#B4C1D0" opacity={f2(hazeAt(t))} />}
 
         {/* what the dial shows meanwhile, and the numbers that are set: blue, orange, green = the wheel each one moved */}
         {panel > 0.01 && (

@@ -120,7 +120,7 @@ export const LOCK = 0.3; // one lock unit in units of the safe
 export const yawAt = (t: number) => 19 * part(t, 300, 392);
 /** The door turns to glass: 0 = steel, 1 = round the dial, 2 = the whole door. */
 export const glassAt = (t: number) => part(t, 32, 62) + part(t, 256, 280) - 2 * part(t, 293, 313);
-const VIEWS = [[0, 100, 104, 0.86], [18, 100, 104, 0.87], [66, 113, 78.6, 4.1], [253, 113, 78.6, 4.14], [286, 98, 100, 1.12], [296, 98, 100, 1.1], [388, 67, 103, 0.78], [436, 68, 103, 0.8]];
+const VIEWS = [[0, 100, 104, 0.86], [18, 100, 104, 0.87], [66, 113, 78.6, 4.1], [250, 113, 78.6, 4.14], [281, 98, 100, 1.12], [296, 98, 100, 1.1], [388, 67, 103, 0.78], [436, 68, 103, 0.8]];
 export const viewAt = (t: number) => {
   const i = Math.max(0, VIEWS.reduce((v, k, n) => (k[0] <= t ? n : v), 0)); const a = VIEWS[i]; const b = VIEWS[Math.min(VIEWS.length - 1, i + 1)];
   if (a === b) return { x: a[1], y: a[2], zoom: a[3] };
@@ -128,5 +128,5 @@ export const viewAt = (t: number) => {
   const w = Math.abs(a[3] / b[3] - 1) < 0.15 ? k : (1 / a[3] - 1 / zoom) / (1 / a[3] - 1 / b[3]);
   return { x: mix(a[1], b[1], w), y: mix(a[2], b[2], w), zoom };
 };
-/** Haze of a fast camera, 0 to 0.68: like the blur of a film it takes the edge off lines that rush past, so nothing flickers. */
-export const hazeAt = (t: number) => { const rush = Math.abs(Math.log(viewAt(t + 0.5).zoom / viewAt(t - 0.5).zoom)); return 0.68 * unit((rush - 0.015) / 0.045); };
+/** Haze of a fast camera, 0 to 0.68: like the blur of a film it takes the edge off lines that rush past, so nothing flickers. The way in is calm enough without. */
+export const hazeAt = (t: number) => { if (t < 150) return 0; const rush = Math.abs(Math.log(viewAt(t + 0.5).zoom / viewAt(t - 0.5).zoom)); return 0.68 * unit((rush - 0.015) / 0.045); };
