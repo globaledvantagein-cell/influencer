@@ -97,13 +97,13 @@ export const SMALL: Ring[] = [
 const CLOSED = { foot: 100, tip: -84 };
 const OPEN = { side: [60, 11], back: [80, 40], front: [88, 50] };
 /** All petals `age` frames after the first one moves; `near` > 0 = in front of the axis. Order: as they must be painted. */
-export const flowerAt = (rings: Ring[], age: number, sway: number): Petal[] => {
+export const flowerAt = (rings: Ring[], age: number): Petal[] => {
   const petals = rings.flatMap(({ count, long, wide, kind, at, every, offset, from = 0 }, r) => range(count).map((i) => {
     const turn = ((i + offset) / count) * Math.PI * 2 + (pick(i + r * 20, "lily-turn") - 0.5) * 0.16;
     const near = Math.cos(turn);
     const order = (i * 0.618) % 1; // golden angle
     const open = springTo(age - at - order * count * every, 0.085, kind === "sepal" ? 0.85 : 0.62);
-    const lean = (pick(i + r * 20, "lily-lean") - 0.5) * 9 + sway * Math.sin(turn) * 2.2;
+    const lean = (pick(i + r * 20, "lily-lean") - 0.5) * 9;
     const openAt = (end: 0 | 1) => mix(OPEN.side[end], OPEN[near > 0 ? "front" : "back"][end], Math.abs(near) ** 1.2);
     const [foot, tip] = kind === "sepal" ? [90, mix(82, 62, Math.max(0, near))] : kind === "stamen" ? [44 + 8 * near, -14] : [openAt(0), openAt(1)];
     const sheet: Sheet = { turn, from, long: long * mix(0.94, 1.05, pick(i + r * 20, "lily-long")) * mix(1, 0.86, Math.max(0, -near)) * mix(near > 0 ? 1.07 : 1, 1, open), wide, foot: mix(kind === "stamen" ? 20 : CLOSED.foot, foot, open) * RAD, tip: (mix(kind === "stamen" ? -40 : CLOSED.tip, tip, open) + lean * open) * RAD, cup: mix(0.75, 0.5, open) };

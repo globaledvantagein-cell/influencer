@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React, { useId, useMemo } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
@@ -21,7 +21,8 @@ const PINK: Skin = { inner: ["#FFF3DF", "#FFC9D8", "#F2709C"], outer: ["#F6B3C7"
 const GREEN: Skin = { inner: ["#E7F5CF", "#9FD48A", "#5FB56A"], outer: ["#4FA763", "#2C8A52"], dark: "#0E4F33", vein: "#2C8A52" };
 const GOLD: Skin = { inner: ["#F79A1E", "#FFC53D", "#FFE07A"], outer: ["#F79A1E", "#FFC53D"], dark: "#9A4A00", vein: "#D9780F" };
 
-const Petals: React.FC<{ id: string; petals: Petal[]; long: number; skin: Skin; line: number; hasVeins?: boolean }> = ({ id, petals, long, skin, line, hasVeins = false }) => {
+/** Drawn anew only while the petals move (memo): once a flower is open it just rocks as a whole. */
+const Petals = React.memo<{ id: string; petals: Petal[]; long: number; skin: Skin; line: number; hasVeins?: boolean }>(function Petals({ id, petals, long, skin, line, hasVeins = false }) {
   const skins = { petal: skin, sepal: GREEN, stamen: GOLD };
   return (
     <g>
@@ -42,13 +43,13 @@ const Petals: React.FC<{ id: string; petals: Petal[]; long: number; skin: Skin; 
             {[inner, outer].map((d, i) => d && <path key={i} d={d} fill={`url(#${id}${kind}${i ? "o" : "i"})`} stroke={`url(#${id}${kind}${i ? "o" : "i"})`} strokeWidth="0.4" />)}
             <path d={parts.filter(({ isDark }) => isDark).map(({ d }) => closed(d)).join("")} fill={skins[kind].dark} opacity="0.16" />
             {hasVeins && kind !== "stamen" && <path d={veins.map(open).join("")} fill="none" stroke={skins[kind].vein} strokeWidth={line * 0.42} opacity="0.5" />}
-            {kind !== "stamen" && <path d={open(lit)} fill="none" stroke="#fff" strokeWidth={line * 0.6} opacity="0.75" />}
+            {kind !== "stamen" && (hasVeins || kind === "petal") && <path d={open(lit)} fill="none" stroke="#fff" strokeWidth={line * 0.6} opacity="0.75" />}
           </g>
         );
       })}
     </g>
   );
-};
+});
 
 const WHITE: Skin = { inner: ["#FFF6D8", "#FFFFFF", "#F3F0FF"], outer: ["#F1F6E4", "#D9DDF2"], dark: "#5A5F9A", vein: "#A9AED0" };
 const APRICOT: Skin = { inner: ["#FFF6CF", "#FFE08A", "#FFB648"], outer: ["#FFD98A", "#F39A3A"], dark: "#A85400", vein: "#DE8A22" };
@@ -57,14 +58,11 @@ const LEAF = { deep: "#1C6B45", dark: "#2C9158", mid: "#46B36E", light: "#A6E3AE
 const ring = (x: number, y: number, r: number, flat: number) => `M${n1(x - r)} ${n1(y)}a${n1(r)} ${n1(r * flat)} 0 1 0 ${n1(r * 2)} 0a${n1(r)} ${n1(r * flat)} 0 1 0 ${n1(-r * 2)} 0Z`;
 const dropPath = (x: number, y: number, r: number, long: number) => `M${n1(x)} ${n1(y - r * long)}C${n1(x + r * 0.35)} ${n1(y - r * 0.9)} ${n1(x + r)} ${n1(y - r * 0.4)} ${n1(x + r)} ${n1(y + r * 0.1)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(x - r)} ${n1(y + r * 0.1)}C${n1(x - r)} ${n1(y - r * 0.4)} ${n1(x - r * 0.35)} ${n1(y - r * 0.9)} ${n1(x)} ${n1(y - r * long)}Z`;
 
-const LilyPad: React.FC<{ pad: Pad; t: number; flat: number; line: number }> = ({ pad, t, flat, line }) => {
-  const grown = springTo(t - pad.at, 0.13);
-  if (grown <= 0.02) return null;
+const PadBody = React.memo<{ pad: Pad; flat: number; line: number }>(function PadBody({ pad, flat, line }) {
   const { rim, veins, light } = padOf(pad, flat);
-  const bob = Math.sin(t / 21 + pad.x) * 1.1;
   const beads = range(3).map((i) => { const a = pad.turn + 1 + i * 1.7; const k = 0.35 + 0.18 * i; return [Math.cos(a) * pad.r * k, Math.sin(a) * pad.r * k * flat, 1.5 + (i % 2) * 0.9]; });
   return (
-    <g transform={`translate(${n1(pad.x)} ${n1(pad.y + bob)}) rotate(${n1(Math.sin(t / 27 + pad.x) * 0.9)}) scale(${grown.toFixed(3)})`}>
+    <>
       <path d={ring(1, 5.5, pad.r * 1.08, flat)} fill={WATER.deep} opacity="0.35" />
       <path d={closed(rim)} transform="translate(0 2.8)" fill="#B9535A" stroke={INK} strokeWidth={line * 1.4} />
       <path d={closed(rim)} fill={LEAF.mid} stroke={INK} strokeWidth={line * 0.6} />
@@ -73,21 +71,30 @@ const LilyPad: React.FC<{ pad: Pad; t: number; flat: number; line: number }> = (
       <path d={light.map((run) => open(run.map(([x, y]): Dot => [x * 0.93, y * 0.9 + 0.4]))).join("")} fill="none" stroke="#D8F5D2" strokeWidth={line * 0.8} />
       <path d={beads.map(([x, y, r]) => ring(x, y, r, 0.82)).join("")} fill="#D9F3FF" stroke={INK} strokeWidth={line * 0.42} />
       <path d={beads.map(([x, y, r]) => ring(x - r * 0.3, y - r * 0.3, r * 0.34, 0.8)).join("")} fill="#fff" />
-    </g>
+    </>
+  );
+}, (a, b) => a.pad.r === b.pad.r && a.pad.turn === b.pad.turn && a.flat === b.flat);
+const LilyPad: React.FC<{ pad: Pad; t: number; flat: number; line: number }> = ({ pad, t, flat, line }) => {
+  const grown = springTo(t - pad.at, 0.13);
+  return grown <= 0.02 ? null : (
+    <g transform={`translate(${n1(pad.x)} ${n1(pad.y + Math.sin(t / 21 + pad.x) * 1.1)}) rotate(${n1(Math.sin(t / 27 + pad.x) * 0.9)}) scale(${grown.toFixed(3)})`}><PadBody pad={pad} flat={flat} line={line} /></g>
   );
 };
+/** Frames after which the last petal has come to rest. */
+const OPENED = { big: 150, small: 120 };
 /** A small flower on the pond: the bud breaks the surface on its stalk, waits, and opens. */
 const SmallLily: React.FC<{ id: string; x: number; y: number; k: number; at: number; skin: Skin; t: number; line: number }> = ({ id, x, y, k, at, skin, t, line }) => {
   const up = springTo(t - at, 0.12, 0.55);
+  const age = Math.min(OPENED.small, t - at - 24);
+  const petals = useMemo(() => flowerAt(SMALL, Math.max(0, age)), [age]);
   if (up <= 0.02) return null;
-  const petals = flowerAt(SMALL, t - at - 24, Math.sin(t / 22 + x));
   return (
     <g transform={`translate(${n1(x)} ${n1(y + Math.sin(t / 21 + x) * 1.2)}) scale(${(k * (0.45 + 0.55 * up)).toFixed(3)})`}>
       <path d={ring(0, 5, 62, 0.3)} fill={WATER.deep} opacity="0.4" />
       {/* the flower in the water: broken into bands by the small waves */}
       <path d={range(6).map((i) => { const w = (40 - i * 5.5) * (0.5 + 0.5 * up); const off = Math.sin(t / 9 + i * 1.9 + x) * 3; return `M${n1(off - w)} ${n1(22 + i * 6)}Q${n1(off)} ${n1(24.4 + i * 6)} ${n1(off + w)} ${n1(22 + i * 6)}`; }).join("")} fill="none" stroke={skin.outer[0]} strokeWidth="3.6" opacity="0.6" />
       <path d={ringsOf(t - at).map(({ r }) => ring(0, 5, r * 1.6, 0.3)).join("")} fill="none" stroke="#fff" strokeWidth="2" opacity={(0.9 * (1 - ramp(t - at, 20, 60))).toFixed(2)} />
-      <Petals id={id} petals={petals} long={84} skin={skin} line={line / k} />
+      <g transform={`rotate(${n1(Math.sin(t / 22 + x) * 1.2)})`}><Petals id={id} petals={petals} long={84} skin={skin} line={line / k} /></g>
     </g>
   );
 };
@@ -185,17 +192,16 @@ const MOTES = 16;
 export const FlowerBloom: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, isOn, seen } = useFx({ ...fx, duration });
+  const age = Math.min(OPENED.big, t - 22);
+  const [petals, back, front] = useMemo(() => { const all = flowerAt(BIG, Math.max(0, age)); return [all, all.filter(({ near }) => near <= 0.05), all.filter(({ near }) => near > 0.05)]; }, [age]);
   if (!isOn) return null;
   const grown = springTo(t + 9, 0.24, 0.75);
-  const petals = flowerAt(BIG, t - 22, Math.sin(t / 24));
-  const back = petals.filter(({ near }) => near <= 0.05);
-  const front = petals.filter(({ near }) => near > 0.05);
   const wet = springTo(t, 0.1, 0.9);
   // beads of dew: they lie on the petals and roll down the middle when the petal tips
   const beads = petals.filter(({ kind, near }, i) => kind === "petal" && near > -0.7 && i % 3 === 0).map(({ veins }, i) => { const way = veins[2]; const at = Math.min(way.length - 1.01, Math.max(1, 8 - 5 * ramp(t, 40 + i * 9, 110 + i * 12))); const q = Math.floor(at); return [mix(way[q][0], way[q + 1][0], at - q), mix(way[q][1], way[q + 1][1], at - q), 2.6 + (i % 3) * 0.7]; });
   // pollen: warm air carries it up from the heart, slower and slower, swinging
   const motes = range(MOTES).map((i) => { const life = 96; const age = t - 74 - i * 6; if (age < 0) return null; const a = (age % life) / life; const seed = i + Math.floor(age / life) * MOTES; return { x: (pick(seed, "mote-x") * 2 - 1) * (60 + 70 * a) + Math.sin(age / 11 + i) * 5, y: -10 - 175 * (1 - (1 - a) ** 1.7), r: (1.6 + 1.7 * pick(seed, "mote-r")) * Math.sin(Math.PI * a) ** 0.5 }; }).filter((m) => m !== null);
-  const flower = `translate(100 178) scale(${grown.toFixed(3)})`;
+  const flower = `translate(100 178) rotate(${(Math.sin(t / 24) * 0.7).toFixed(2)}) scale(${grown.toFixed(3)})`;
   const upperPads: Pad[] = [{ x: -118, y: 6, r: 44, turn: 2.6, at: 4 }, { x: 122, y: 8, r: 46, turn: 0.5, at: 8 }, { x: -46, y: 17, r: 34, turn: 1.4, at: 12 }, { x: 52, y: 18, r: 32, turn: 3.4, at: 15 }];
   return (
     <>
@@ -635,7 +641,7 @@ const Meadow: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const plan = MEADOW[isShort ? "short" : "long"];
   const row = (r: number) => {
     const k = sizeOf(r);
-    const count = Math.round((wide / 1080) * mix(40, 19, r / (ROWS - 1)) * (isLite ? 0.6 : 1));
+    const count = Math.round((wide / 1080) * mix(35, 17, r / (ROWS - 1)) * (isLite ? 0.6 : 1));
     // the feet stand behind the ground of the next row, so no cut ends show
     const deep = (x: number) => ground(r + 1, x) - ground(r, x) + 12;
     const blades = rowOf(r, count, -40, wide + 40, 1).map((blade) => ({ ...blade, wide: blade.wide * BROAD.field, high: (highOf(r, blade.x, mix(150, 215, r / ROWS) * k + beside(blade.x) * (isShort ? 40 : 170)) * blade.high + deep(blade.x)) / k }));
@@ -986,6 +992,7 @@ export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 /* ------------------------------------------------------------------ AutumnTree */
 const BARK = { dark: "#5A3420", mid: "#8A5633", light: "#C08A58" };
 const SPRING = "#5DB45A";
+const GROWN = 140; // the wood has its full thickness and every leaf is out
 /** The last colours of the leaves; their yellow comes first. */
 const AUTUMN = ["#FFC53D", "#F5922A", "#DD4430", "#C96A2B"];
 const PUFF = ["#E9A32B", "#DB7426", "#B93A2C"];
@@ -1001,7 +1008,7 @@ const mapleAt = (x: number, y: number, angle: number, size: number, face = 1) =>
 /** A disc that runs the same way round as the pieces it joins, so that they add up. */
 const knob = (x: number, y: number, r: number) => `M${n1(x - r)} ${n1(y)}a${n1(r)} ${n1(r)} 0 1 1 ${n1(r * 2)} 0a${n1(r)} ${n1(r)} 0 1 1 ${n1(-r * 2)} 0Z`;
 /** Trunk, limbs and twigs as one silhouette with a lit and a shaded side; every piece gets thicker with its age. */
-const Wood: React.FC<{ tree: Tree; t: number; k: number; line: number }> = ({ tree: { nodes, root }, t, k, line }) => {
+const Wood = React.memo<{ tree: Tree; t: number; k: number; line: number }>(function Wood({ tree: { nodes, root }, t, k, line }) {
   const bands = { all: "", rim: "", light: "", dark: "", cracks: "" };
   nodes.forEach((node, n) => {
     const from = nodes[node.up];
@@ -1029,10 +1036,10 @@ const Wood: React.FC<{ tree: Tree; t: number; k: number; line: number }> = ({ tr
       <path d={bands.cracks} stroke={BARK.dark} strokeWidth="1.3" />
     </>
   );
-};
+});
 /** The crown: soft masses at the back, single leaves in front of the twigs. */
 const Puffs: React.FC<{ tree: Tree; t: number; line: number }> = ({ tree, t, line }) => {
-  const now = tree.puffs.map((puff) => ({ ...puff, r: puff.r * springTo(t - puff.born, 0.14, 0.7) * (1 - 0.18 * ramp(t, 140, 300)) })).filter(({ r }) => r > 1);
+  const now = tree.puffs.map((puff) => ({ ...puff, r: puff.r * springTo(t - puff.born, 0.14, 0.7) * (1 - 0.18 * ramp(Math.floor(t / 6) * 6, 140, 300)) })).filter(({ r }) => r > 1);
   const turned = turnedAt(t, 0.35);
   return (
     <g transform={`translate(${n1(Math.sin(t / 25) * 0.8)} 0)`}>
@@ -1043,16 +1050,23 @@ const Puffs: React.FC<{ tree: Tree; t: number; line: number }> = ({ tree, t, lin
   );
 };
 const Crown: React.FC<{ tree: Tree; gone: Set<number>; t: number; line: number }> = ({ tree, gone, t, line }) => {
-  const batches = range(12).map(() => ({ d: "", veins: "" }));
-  tree.leaves.forEach(({ x, y, angle, size, born, hue, sun }, n) => {
-    const open = springTo(t - born, 0.16, 0.7);
-    if (open <= 0.05 || gone.has(n)) return;
-    const { d, veins } = mapleAt(x, y, angle + Math.sin(t / 11 + x / 24 + y / 31) * 0.1, size * open);
-    const batch = batches[hue * 3 + Math.min(2, Math.floor(sun * 3))];
-    batch.d += d;
-    batch.veins += veins;
-  });
-  return <>{batches.map(({ d, veins }, i) => d && <g key={i}><path d={d} fill={turnColor(turnedAt(t, (i % 3) / 2), AUTUMN[Math.floor(i / 3)])} stroke={INK} strokeWidth={line} /><path d={veins} fill="none" stroke={INK} strokeWidth={line * 0.4} opacity="0.4" /></g>)}</>;
+  const age = Math.min(t, GROWN);
+  const fallen = [...gone].join();
+  const batches = useMemo(() => {
+    const away = new Set(fallen.split(",").filter(Boolean).map(Number));
+    const paths = range(12).map(() => ({ d: "", veins: "" }));
+    tree.leaves.forEach(({ x, y, angle, size, born, hue, sun }, n) => {
+      const open = springTo(age - born, 0.16, 0.7);
+      if (open <= 0.05 || away.has(n)) return;
+      const { d, veins } = mapleAt(x, y, angle, size * open);
+      const batch = paths[hue * 3 + Math.min(2, Math.floor(sun * 3))];
+      batch.d += d;
+      batch.veins += veins;
+    });
+    return paths;
+  }, [tree, age, fallen]);
+  // leaves of one batch hang all over the crown, so each batch moving a little on its own looks like a rustle
+  return <>{batches.map(({ d, veins }, i) => d && <g key={i} transform={`translate(${n1(Math.sin(t / 11 + i * 1.9) * 0.9)} ${n1(Math.sin(t / 8 + i * 2.7) * 0.6)})`}><path d={d} fill={turnColor(turnedAt(t, (i % 3) / 2), AUTUMN[Math.floor(i / 3)])} stroke={INK} strokeWidth={line} /><path d={veins} fill="none" stroke={INK} strokeWidth={line * 0.4} opacity="0.4" /></g>)}</>;
 };
 const FallenLeaves: React.FC<{ leaves: Falling[]; line: number }> = ({ leaves, line }) => (
   <>
@@ -1129,7 +1143,7 @@ const TreeOnPage: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const spread = Math.min(1, 0.35 + piled);
   const heapLeaves = HEAP.slice(0, Math.floor(HEAP.length * Math.min(1, piled * 1.15))).map(({ s, high, turn, hue, size: big }) => ({ hue, high, s, ...mapleAt(heap.x + s * heap.wide * spread, ground(heap.x) + 7 * k - high * heap.high * piled, turn, big * 1.25 * k, 0.62) }));
   const { out, sniff } = hedgehogAt(t);
-  const heapPath = `M${n1(heap.x - heap.wide * spread)} ${n1(ground(heap.x) + 10 * k)}${range(21).map((i) => { const x = heap.x + (i / 10 - 1) * heap.wide * spread; return `L${n1(x)} ${n1(Math.min(ground(heap.x) + 9 * k, heapTop(x) + 4 * k + Math.sin(i * 2.6) * 1.6 * k * piled))}`; }).join("")}L${n1(heap.x + heap.wide * spread)} ${n1(ground(heap.x) + 10 * k)}Z`;
+  const heapPath = `M${n1(heap.x - heap.wide * spread * 0.8)} ${n1(ground(heap.x) + 10 * k)}${range(21).map((i) => { const x = heap.x + (i / 10 - 1) * heap.wide * spread * 0.8; return `L${n1(x)} ${n1(Math.min(ground(heap.x) + 9 * k, heapTop(x) + 6 * k + Math.sin(i * 2.6) * 1.6 * k * piled))}`; }).join("")}L${n1(heap.x + heap.wide * spread * 0.8)} ${n1(ground(heap.x) + 10 * k)}Z`;
   const heapPart = (isNear: boolean) => AUTUMN.map((color, hue) => {
     const mine = heapLeaves.filter((leaf) => leaf.hue === hue && (leaf.high < 0.4 && Math.abs(leaf.s) < 0.5) === isNear);
     return mine.length > 0 && <g key={hue}><path d={mine.map(({ d }) => d).join("")} fill={color} stroke={INK} strokeWidth={line * 0.8} /><path d={mine.map(({ veins }) => veins).join("")} stroke={INK} strokeWidth={line * 0.4} opacity="0.35" /></g>;
@@ -1139,7 +1153,7 @@ const TreeOnPage: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   return (
     <OnPage board={board} opacity={seen}>
       <Puffs tree={tree} t={t} line={line * 1.5} />
-      <Wood tree={tree} t={t} k={k} line={line * 1.1} />
+      <Wood tree={tree} t={Math.min(t, GROWN)} k={k} line={line * 1.1} />
       <Crown tree={tree} gone={gone} t={t} line={line * 0.75} />
       <g transform={`translate(0 ${n1((1 - rise) * 70 * k)})`}>
         <Blades blades={rowOf(41, isShort ? 44 : 84, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 15 * k }))} k={1} shade={0} line={1.2} broad={1.9 * k} at={({ x, born }) => ({ y: ground(x) + 4 * k, angle: 0.12 + Math.sin(t / 15 + x / 30) * 0.08, grown: springTo(t - born * 0.6, 0.14, 0.75) })} />
