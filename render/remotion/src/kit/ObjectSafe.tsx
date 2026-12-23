@@ -242,7 +242,7 @@ export const SafeObject: Draw = ({ t }) => {
   const hole: V[] = [[44, 28, 0], [156, 28, 0], [156, 160, 0], [44, 160, 0]];
   const dir = MOVES.reduce((v, [a, b, way]) => (t > a + 1 && t < b - 1 ? Math.sign(way) : v), 0);
   const panel = part(t, 56, 68) - part(t, 246, 256);
-  const ISLAND = range(48).map((i): V => { const a = (i / 48) * Math.PI * 2; const wave = 1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7); const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.36; return [100 + 84 * wave * full(Math.cos(a)), 184, 26 + 148 * wave * full(Math.sin(a))]; }); // a rounded piece, wide enough for all four feet
+  const ISLAND = range(48).map((i): V => { const a = (i / 48) * Math.PI * 2; const wave = 1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7); const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.36; return [102 + 84 * wave * full(Math.cos(a)), 184, 26 + 148 * wave * full(Math.sin(a))]; }); // a rounded piece, wide enough for all four feet
   const shelf = (y: number, node: React.ReactNode, x: number, z = -46) => { const [a, b] = P([x, y, z]); return <g transform={`translate(${f2(a)} ${f2(b)})`}>{node}</g>; };
   return (
     <g opacity={ease(t, 0, 5)}>
