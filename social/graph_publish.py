@@ -108,14 +108,15 @@ def raw_video(vid):
     return RAW.format(id=vid, f="video.mp4")
 
 
-def ig_reel(video, caption, vid=None):
+def ig_reel(video, caption, vid=None, url=None):
     """Reel: first let Instagram fetch the public hand-off file (video_url); if that fails, upload the bytes
     (resumable upload). Every Meta refusal is printed with its message."""
     uid, tok = sec("IG_USER_ID"), sec("IG_ACCESS_TOKEN")
-    if vid:
+    url = url or (raw_video(vid) if vid else None)
+    if url:
         try:
             cid = call("POST", f"{GRAPH}/{uid}/media", tok, params={
-                "media_type": "REELS", "video_url": raw_video(vid), "caption": caption,
+                "media_type": "REELS", "video_url": url, "caption": caption,
                 "share_to_feed": "true"})["id"]
             return ig_publish(cid, uid, tok)
         except RuntimeError as e:
@@ -180,9 +181,18 @@ def post(pid, d):
     caption = (ROOT / "posts" / pid / "caption.md").read_text().strip()
     kind = "carousel" if len(urls) > 1 else "image"
 
+    reel = d / "reel.mp4"
+
     def ig():
         if done(pid, "instagram"):
             return print("instagram: already posted")
+        if CH["instagram"].get("daily_post_as_reel") and reel.exists():
+            try:  # test (config/channel.json _reel_test): the slides as a short Reel; the carousel is the fallback
+                mid, link = ig_reel(reel, caption, url=RAW.format(id=pid, f="reel.mp4"))
+                log(id=pid, type="slide-reel", platform="instagram", platform_post_id=mid, url=link, slides=len(urls))
+                return print(json.dumps({"instagram": link, "as": "reel"}))
+            except RuntimeError as e:
+                print(f"instagram: slide Reel failed ({e}); posting the {kind} instead", flush=True)
         mid, link = ig_images(urls, caption)
         log(id=pid, type=kind, platform="instagram", platform_post_id=mid, url=link, slides=len(urls))
         print(json.dumps({"instagram": link}))

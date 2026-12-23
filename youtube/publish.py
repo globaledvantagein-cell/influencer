@@ -68,6 +68,9 @@ def publish_time(meta):
         hhmm = CH["youtube"]["long_publish_time" if meta["format"] == "long" else "short_publish_time"]
         tz = ZoneInfo(CH["youtube"].get("publish_timezone", CH["timezone"]))
         now = dt.datetime.now(tz)
+        test = CH["youtube"].get("slot_publish_times", {}).get(meta.get("slot", ""))
+        if test and meta["format"] == "short" and now.date().isoformat() <= test.get("until", "0000"):
+            hhmm = test["time"]  # a publish-time test for this slot (config/channel.json)
         h, m = map(int, hhmm.split(":"))
         t = now.replace(hour=h, minute=m, second=0, microsecond=0)
         if t < now + dt.timedelta(minutes=20):

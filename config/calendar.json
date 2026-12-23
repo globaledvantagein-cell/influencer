@@ -24,7 +24,8 @@
       "id": "role-spotlight",
       "series": "What It Pays",
       "format": "short",
-      "source": "web+db"
+      "source": "web+db",
+      "_test": "Owner yes 2026-12-23: publishes 18:40 IST on 24 + 31 Dec (config/channel.json youtube.slot_publish_times)."
     },
     "fri": {
       "id": "study",
@@ -42,7 +43,8 @@
       "id": "product",
       "series": "This Week on English Jobs Germany",
       "format": "long+teaser",
-      "source": "db+site"
+      "source": "db+site",
+      "_test": "Owner yes 2026-12-23: the teaser Short is the main Sunday video (stand-alone, best title/tags); the long video is the explainer. Metric: Sunday total views vs W49 (292)."
     }
   },
   "publish": {

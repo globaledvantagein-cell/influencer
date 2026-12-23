@@ -73,6 +73,7 @@ Do:
 0. **Launch day first:** if `state/overrides.json` has today's date, that entry replaces the slot: slot `launch`,
    topic, angle, facts and sources come from it (facts: only those listed there or on the live page). Id
    `eg<NNN>-launch-<slug>`. Respect its `do_not` list.
+**Sunday (test from 27 Dec, owner yes 2026-12-23): the teaser is the MAIN Sunday video.** Write `videos/<id>/teaser/` as a complete, stand-alone Short (25-45 s): the week's single strongest point with its own hook, proof and payoff, never "watch the full video". It gets the best title and the full 450-500 character tag set, and ends with the tracked site link like every Short. The long video is the explainer for people who want more: same day, same 10:00 IST. Metric: Sunday total views vs W49 (292); Research keeps or rolls back.
 1. Pick the topic (news first on Wednesday). Facts: 2 sources each, 1 official for visa/tax/legal (`CLAUDE.md`).
 2. Write `videos/<id>/` (script, factsheet, cues, metadata incl. `localizations.hi`, assets_sources).
    If a scene needs a visual the kit doesn't have, build it first (`KIT.md` → "Adding a new element"), commit, reuse.
@@ -88,7 +89,7 @@ Do:
    run `produce.yml` (full render in Actions).
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
    -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it (if `gh` fails: push a new `requests/<id>-yt-upload.json`, see `requests/README.md`). **No approval step**
-   (`approval_required` is false): it is scheduled to go public at the slot time: **10:00 IST next morning** (05:30 Berlin in winter), Shorts and the
+   (`approval_required` is false): it is scheduled to go public at the slot time: **10:00 IST next morning** (What It Pays: 18:40 IST until 7 Jan, a test) (05:30 Berlin in winter), Shorts and the
    Sunday long video alike.
    Don't set `publish_at` yourself unless it's a special case — `publish.py` uses the India-time slot.
 7. `state/videos.json` now has it as `scheduled` (the workflow commits it). The social-short job at 17:10 marks it

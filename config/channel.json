@@ -19,7 +19,14 @@
     "hindi_localization": true,
     "_hindi_note": "Adds a Hindi title + description (metadata.json localizations.hi). Turn on auto-dubbing in YouTube Studio once (Settings > Upload defaults > Advanced).",
     "publish_timezone": "Asia/Kolkata",
-    "_publish_note": "Times are INDIA time. Everything publishes 10:00 IST (= 05:30 Berlin winter / 06:30 summer): ~2 h for YouTube to process before Indian late morning, and it's ready when Germany wakes up. Videos are therefore made the EVENING BEFORE (Dispatcher 18:40 Berlin)."
+    "_publish_note": "Times are INDIA time. Everything publishes 10:00 IST (= 05:30 Berlin winter / 06:30 summer): ~2 h for YouTube to process before Indian late morning, and it's ready when Germany wakes up. Videos are therefore made the EVENING BEFORE (Dispatcher 18:40 Berlin).",
+    "slot_publish_times": {
+      "role-spotlight": {
+        "time": "18:40",
+        "until": "2027-01-07"
+      }
+    },
+    "_slot_publish_note": "Owner yes 2026-12-23: publish-time test, What It Pays (Thursday) at 18:40 IST for 2 Thursdays (24 + 31 Dec). Metric: YouTube views at 48 h vs eg004/eg011/eg014. After 'until' it falls back to short_publish_time. Research decides keep/rollback."
   },
   "instagram": {
     "handle": "globaledvantagein",
@@ -29,7 +36,9 @@
     "display_name": "English Jobs",
     "route": "graph",
     "vidiq_platform_account_id": "29331937216433987",
-    "ig_user_id": "17841455217980866"
+    "ig_user_id": "17841455217980866",
+    "daily_post_as_reel": true,
+    "_reel_test": "Owner yes 2026-12-23: the daily image post goes out on Instagram as a 7-15 s slide Reel (social/slide_reel.py, our own music); the carousel is the automatic fallback. Facebook keeps photos. Metric: reach per daily post W52-W53 vs W49-W51. Research keeps or rolls back."
   },
   "formats": {
     "short": {
