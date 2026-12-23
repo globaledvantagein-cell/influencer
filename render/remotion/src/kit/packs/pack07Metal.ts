@@ -52,7 +52,7 @@ const beadsOf = (strokes: readonly Spot[][]): SignBead[] => {
 const SIGN_BEADS = SIGNS.map(beadsOf);
 
 /** Drops leave the pool every EVERY frames; the first ones build the ball, each later pair makes it change its sign. */
-export const DROPS = { first: 24, every: 92, hangs: 18, size: 8.2 };
+export const DROPS = { first: 24, every: 92, hangs: 11, size: 8.2 };
 const ROLL_SPEED = 5.2;
 const PUDDLE = { half: 82 };
 /** Where a stage stands: middle, floor, how high the signs are; its drops come from `edge` to the side at height `from`. */
@@ -146,7 +146,7 @@ export const POOL_FLAT = 0.34;
 export const poolAt = (t: number, y: number, edge: number): Bead[][] => {
   const swing = poolSwing(t);
   const grown = settle(t + 2, 30, 0.55);
-  const film = Math.min(1, Math.max(0, (t - 6) / 20));
+  const film = Math.min(1, Math.max(0, (t - 2) / 13));
   const reach = Math.max(0, edge - 100) * (1 - (1 - film) ** 2);
   const middle = range(17).map((i): Bead => { const k = (i - 8) / 8; return [100 + k * 82 * grown * (1 + swing), y / POOL_FLAT + 3 * Math.sin(i * 2.3 + t / 9) * Math.exp(-t / 30), (22 + 25 * Math.sqrt(1 - k * k * 0.9)) * grown * (1 - swing * 0.7)]; });
   const rims = [-1, 1].map((way) => range(9).map((i): Bead => [100 + way * (90 + (reach + 4) * (i / 8)), y / POOL_FLAT + 4 * Math.sin(i * 1.4 + way + t / 15), (i === 8 ? 17 : 13 + 4 * Math.sin(i * 1.7 + way)) * film]));
