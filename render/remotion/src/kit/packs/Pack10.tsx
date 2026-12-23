@@ -1027,7 +1027,7 @@ const Teleprinter: React.FC<{ t: number; fed: number }> = ({ t, fed }) => {
       <path d={block(-123, -62, 27, 57, 3)} fill="#E6F0FC" stroke={INK} strokeWidth="1.700" />
       {level > 0.3 && <path d={`M-121.500 -7V${n1(-7 - level * 0.8)}Q-109.500 ${n1(-10 - level * 1.7)} -97.500 ${n1(-7 - level * 0.8)}V-7Z`} fill={PAPER.shade} stroke={PAPER.backShade} strokeWidth="1" />}
       <path d={range(Math.floor(level * 2.4)).map((i) => ellipse(-119.5 + pick(i, "tpHeapX") * 20, -8.5 - pick(i, "tpHeapY") * level * 0.8, 1.2)).join("")} fill="#fff" stroke={PAPER.backShade} strokeWidth=".6" />
-      <path d={chads.map(({ i, chad }) => (chad && chad.y < 50 - level ? ellipse(-109.5 + chad.x * 3, -60 + chad.y, 1.3 - (i % 3) * 0.15) : "")).join("")} fill={PAPER.front} stroke="#8A6A2A" strokeWidth=".6" />
+      <path d={chads.map(({ i, chad }) => (chad && chad.y < 50 - level ? ellipse(-109.5 + chad.x * 1.4, -60 + chad.y, 1.3 - (i % 3) * 0.15) : "")).join("")} fill={PAPER.front} stroke="#8A6A2A" strokeWidth=".6" />
       <path d="M-119.500 -58V-24" stroke="#fff" strokeWidth="2.600" opacity="0.9" />
     </g>
   );

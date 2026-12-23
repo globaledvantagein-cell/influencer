@@ -87,7 +87,7 @@ const build = (page: Page): Setting => {
     return { at: [100 + side * Math.cos(a) * radius, mix(start[1], page.y(isShort ? 54 : 74), i / 40) + side * Math.sin(a) * deep] as Vec, up: [0, -1] as Vec, isFront: Math.sin(a) * side > 0 };
   });
   const last = turns[turns.length - 1].at;
-  const tail: { at: Vec; up: Vec }[] = (isShort ? [[40, -5], [66, 4], [100, -8], [150, -4]] : [[-60, -6], [-120, 6], [-190, 22], [-270, 8], [-350, 16], [-460, 40], [-600, 40]]).map(([dx, dy]) => ({ at: [last[0] + dx, last[1] + dy], up: [0, -1] }));
+  const tail: { at: Vec; up: Vec }[] = (isShort ? [[42, -2], [88, 1], [138, 9], [190, 6], [250, 0]] : [[-60, -6], [-120, 6], [-190, 22], [-270, 8], [-350, 16], [-460, 40], [-600, 40]]).map(([dx, dy]) => ({ at: [last[0] + dx, last[1] + dy], up: [0, -1] }));
   const knots = [...lead.map((l) => ({ ...l, isFront: false })), ...turns, ...tail.map((l) => ({ ...l, isFront: !isShort }))];
   // even steps along a smooth curve through all of them
   const fine: { at: Vec; up: Vec; isFront: boolean }[] = [];

@@ -39,7 +39,7 @@ const build = (page: Page): Heap => {
   const words = isShort ? [page.y(196), 330] : [200, 322];
   const foot = page.y(190);
   const lots: Lot[] = isShort
-    ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 26, every: 3.7, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 34, every: 14, isLow: false, dish: 1 }]
+    ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 26, every: 3.9, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 34, every: 14, isLow: false, dish: 1 }]
     : [{ kinds: ERAS.slice(0, 15), from: -250, to: 450, floor: 386, first: 28, every: 6, isLow: true, dish: 0.8 }, { kinds: [...ERAS.slice(2, 24), "chip", "chip"], from: -290, to: 490, floor: foot, first: 24, every: 4.2, isLow: false, dish: 1 }];
   const pieces = lots.flatMap(({ kinds, from, to, floor, first, every, isLow, dish }, l) => {
     const ground = new Float64Array(200); // height of the heap over the floor, one cell = (to - from + 80) / 200
@@ -73,7 +73,7 @@ const build = (page: Page): Heap => {
       const top = isShort || side < 0 ? ceiling : -34;
       const enters = top === ceiling ? start : Math.max(start, 560);
       const way: [number, number][] = isLow ? [[enters, top], [lane, words[0] - 30], [lane, words[1]], [x, y]] : [[enters, top], [x, y]];
-      return { kind, x, y, lean, lands: first + i * every + pick(seed, "mdLand") * 2, lasts: timeFor(y - top, body.final), way, spin: (pick(seed, "mdSpin") - 0.5) * mix(9, 4, body.light), flips: body.light * mix(0.14, 0.2, pick(seed, "mdFlip")), tone: seed };
+      return { kind, x, y, lean, lands: first + i * every + pick(seed, "mdLand") * 2, lasts: timeFor(y - top, body.final), way, spin: (pick(seed, "mdSpin") - 0.5) * mix(9, 4, body.light), flips: body.light * mix(0.07, 0.11, pick(seed, "mdFlip")), tone: seed };
     });
   });
   const top = isShort ? 330 : 322;
