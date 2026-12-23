@@ -155,6 +155,7 @@ const crane = ({ corner, legs, head, wing, bend, puff, sway }: Pose): Facet[] =>
 export type View = { yaw: number; pitch: number; roll: number };
 /** The paper at frame `t` of the folding. */
 export const paperAt = (t: number): Facet[] => {
+  if (t <= FOLD.collapse) return collapsed(0).map((facet) => ({ ...facet, part: "sheet" })); // still one flat sheet
   if (t < FOLD.petal) return collapsed(Math.PI * during(t, FOLD.collapse, 24));
   if (t < FOLD.narrow) return [...petal(Math.PI * during(t, FOLD.petal, 18)), ...petal(Math.PI * during(t, FOLD.petalBack, 18)).map(behind)];
   const beat = beatAt(t - FOLD.fly);
@@ -228,7 +229,8 @@ export const wayAt = (age: number, start: Spot, edge: number, from: number) => {
   if (age < climb) {
     const k = ramp(age, 0, climb);
     const e = k * k * (1.6 - 0.6 * k); // speeds up from rest, joins at the speed of the round
-    const spots: Spot[] = [start, [mix(start[0], edge, 0.9), start[1] + 4], [edge - 12, mix(start[1], ORBIT.y, 0.5)], [ORBIT.x - ORBIT.wide, ORBIT.y + 24], [ORBIT.x - ORBIT.wide, ORBIT.y]];
+    const low = Math.max(0, (start[1] - 330) * 0.55); // under the text of a Short it stays low until it is outside
+    const spots: Spot[] = [start, [mix(start[0], edge, 1.05), start[1] + low], [edge - 12, mix(start[1] + low, ORBIT.y, 0.42)], [ORBIT.x - ORBIT.wide, ORBIT.y + 24], [ORBIT.x - ORBIT.wide, ORBIT.y]];
     const n = spots.length - 1;
     const binomial = [1, 4, 6, 4, 1];
     let [x, y] = [0, 0];

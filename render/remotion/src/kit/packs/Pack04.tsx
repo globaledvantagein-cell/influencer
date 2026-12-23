@@ -834,7 +834,7 @@ const Hint: React.FC<{ t: number; from: number; scale: number; creases: string[]
 const FoldingMat: React.FC<{ t: number; shadows: string }> = ({ t, shadows }) => {
   const wide = (k: number) => mix(172, 136, k); // half width from the front edge to the back
   const deep = (k: number) => -58 * (1 - (1 - k) ** 1.25);
-  const lines = range(13).map((i) => { const x = (i - 6) / 6.5; return `M${at(x * wide(0), 0)}L${at(x * wide(1), deep(1))}`; }).join("") + range(5).map((i) => { const k = (i + 0.6) / 5.2; return `M${at(-wide(k), deep(k))}H${n1(wide(k))}`; }).join("");
+  const lines = range(13).map((i) => { const x = (i - 6) / 6.5; return `M${at(x * wide(0), 0)}L${at(x * wide(1), deep(1))}`; }).join("") + range(5).map((i) => { const k = (i + 0.6) / 5.2; const half = wide(deep(k) / deep(1)); return `M${at(-half, deep(k))}H${n1(half)}`; }).join("");
   const boatRock = 1.2 * Math.sin(t * 0.05);
   return (
     <g stroke={INK} strokeWidth="2.4">
@@ -869,7 +869,7 @@ export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     { x: isShort ? 164 : -128, y: isShort ? near + 78 : 112, scale: 29, delay: 36 },
     { x: isShort ? 237 : -60, y: isShort ? near + 52 : 84, scale: 29, delay: 72 },
   ].slice(0, isLite ? 1 : 3);
-  const edge = isShort ? left - 34 : -290;
+  const edge = isShort ? left - 78 : -290;
   const come = 1 - springTo(t + 2, 30, 0.7);
   const lookYaw = (own: number) => -0.32 * during(own, 8, 30) + 0.14 * Math.sin(own * 0.045) - 0.2 * during(own, FOLD.legs, 20);
   const lookPitch = (own: number) => 0.2 + 0.1 * during(own, FOLD.wings, 16);
@@ -878,7 +878,7 @@ export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const folding = sheets.map(({ x, y, scale, delay }, i) => {
     const own = t - delay;
     if (own < 0 || own >= FOLD.fly) return null;
-    const sail = 1 - ramp(own, FOLD.fall, FOLD.fall + 17); // the sheet sails in from the side, rocking on the air
+    const sail = (1 - ramp(own, FOLD.fall, FOLD.fall + 21)) ** 1.7; // the sheet sails in from the side, rocking on the air, and is braked by it
     const grown = scale * zoom(own);
     const hints = { t: own, scale: grown };
     return (
