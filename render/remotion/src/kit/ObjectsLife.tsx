@@ -9,6 +9,7 @@ import { FlockObject } from "./ObjectFlock";
 import { GlassObject } from "./ObjectGlass";
 import { HourglassObject } from "./ObjectHourglass";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
+import { SunflowerObject } from "./ObjectSunflower";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
 
@@ -1089,12 +1090,16 @@ const RocketObject: Draw = ({ t }) => {
   );
 };
 
+/** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
+export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356 };
+
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
   coin: CoinObject,
   drop: DropObject,
   snowglobe: SnowGlobeObject,
   flock: FlockObject,
+  sunflower: SunflowerObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,

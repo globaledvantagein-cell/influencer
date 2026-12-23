@@ -12,6 +12,8 @@ export type SceneBase = {
   enter: number; // frame (relative) when the transition into this scene has finished
   transition_in?: string; // asks for one transition by name; without it Video.tsx picks one
   transition_shape?: MaskShape; // the opening of `maskReveal`
+  icon_from?: number; // starts the object's story at this frame, e.g. 165 = the flock forms its pin
+  icon_speed?: number; // story frames per film frame, 0.25 to 3
   vfx?: string; // asks for one effect by name (see VfxName in scenes/Scenes.tsx)
   // the cues.json fields for this scene type:
   [key: string]: unknown;
