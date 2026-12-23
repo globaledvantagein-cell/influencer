@@ -4,6 +4,7 @@ import demo from "./demo-props.json";
 import type { VideoProps } from "./types";
 import { FacebookCover, HighlightCover, type HighlightProps, Post, type PostProps } from "./posts";
 import { Video } from "./Video";
+import { Cover, type ThumbProps, Thumbnail } from "./thumbs/Thumbnail";
 
 /**
  * Data-driven template: every video is the same component with different props
@@ -63,5 +64,7 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames={90}
       defaultProps={{ icon: "briefcase", label: "Jobs" } as HighlightProps}
     />
+    <Composition id="Thumbnail" component={Thumbnail} width={1280} height={720} fps={30} durationInFrames={90} defaultProps={{ lines: ["€14.60"], size: 220, accent: "Minimum wage from 1 Jan 2027", icon: "euro", variant: "a" } as ThumbProps} />
+    <Composition id="Cover" component={Cover} width={1080} height={1920} fps={30} durationInFrames={90} defaultProps={{ lines: ["€14.60"], size: 220, accent: "Minimum wage from 1 Jan 2027", icon: "euro", variant: "a" } as ThumbProps} />
   </>
 );

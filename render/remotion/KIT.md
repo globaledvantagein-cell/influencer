@@ -152,6 +152,21 @@ Render: `python render/pipeline/render_post.py posts/<post-id> --out <dir>` (one
 
 Per slide, `source` overrides the post's `source` line. Examples: `render/examples/posts/`.
 
+## Thumbnails (`src/thumbs/Thumbnail.tsx`, compositions `Thumbnail` 1280×720 and `Cover` 1080×1920)
+
+Made for every video by `render/images/poster.py` from `cues.json` → `thumbnail` {`words`, `accent`, `icon`}.
+Python measures the real display font and passes `lines` + `size` (headline ≥ 140 px, so it is readable at
+168 px wide; QA checks it), then renders the stills here. If the kit can't render, poster.py falls back to the
+old simple images.
+
+| Output | Look |
+|---|---|
+| `thumbnail_a.jpg` (= `thumbnail.jpg`) | light board grid, flag stripe, ink headline with numbers on a yellow sign block, ink accent pill, the icon's object on a yellow disc (right) |
+| `thumbnail_b.jpg` | dark departure-board field, cream headline with numbers in LED amber, yellow accent pill, object on a navy disc (left) |
+| `cover.jpg` | Short/Reel cover: object disc, stripe, centred headline + accent, all inside y 285–1635 (Instagram grid crop) |
+
+`icon` is any `SceneObject` name (passport, card, euro, cv, house, rocket …): new objects work in thumbnails automatically.
+
 ## Planned elements (build when a script first needs one)
 
 | Element | For | Idea |
