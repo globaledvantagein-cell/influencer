@@ -37,7 +37,7 @@ export const SplitFlap: React.FC<{
             target={ch}
             index={i}
             start={start + i * stagger}
-            w={isSign ? Math.round(w * (/[,.]/.test(ch) ? 0.42 : 0.7)) : w}
+            w={isSign && ch !== "%" ? Math.round(w * (/[,.]/.test(ch) ? 0.42 : 0.7)) : w} // "%" is as wide as a digit
             h={size}
             flips={ch === " " || isSign ? 0 : flips + (i % 3)}
             cycle={cycle}
