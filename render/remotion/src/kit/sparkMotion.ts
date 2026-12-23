@@ -84,14 +84,14 @@ export const raysOf = (n: number, s: Spark, age: number): (readonly [number, num
     const turn = ahead + ((i + luck(`t${i}`) * 0.7) / count - 0.5) * 2.5;
     const long = (13 + luck(`l${i}`) * 17) * (0.6 + s.size * 0.4);
     const [ux, uy] = [Math.cos(turn), Math.sin(turn)];
-    const [tip, root] = [run(age) * long, run(age - 2.2) * long * 0.92];
+    const [tip, root] = [run(age) * long, run(age - 3.6) * long * 0.94];
     if (tip - root < 0.8) continue;
     out.push([cx + ux * root, cy + uy * root, cx + ux * tip, cy + uy * tip]);
     // forks: a ray bursts again on its way
     if (luck(`f${i}`) > 0.5 && age > 1.6) for (const side of [-1, 1]) {
       const b = turn + side * (0.45 + luck(`g${i}`) * 0.4);
       const [fx, fy] = [cx + ux * long * 0.6, cy + uy * long * 0.6];
-      const [ft, fr] = [run(age - 1.6) * long * 0.5, run(age - 3.6) * long * 0.45];
+      const [ft, fr] = [run(age - 1.6) * long * 0.5, run(age - 4.8) * long * 0.46];
       if (ft - fr > 0.6) out.push([fx + Math.cos(b) * fr, fy + Math.sin(b) * fr, fx + Math.cos(b) * ft, fy + Math.sin(b) * ft]);
     }
   }

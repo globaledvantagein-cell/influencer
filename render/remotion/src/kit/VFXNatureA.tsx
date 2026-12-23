@@ -19,6 +19,12 @@ const line = (points: readonly Point[], every = 1) => points.filter((_, i) => i 
 /** 1 = free, 0 = here is the brand mark (measured from the object's artboard; above it on a Short, upper right on 16:9). */
 const clearOfMark = (x: number, y: number, isWide: boolean) => (isWide ? Math.max(1 - ramp(x, 216, 240), ramp(y, 14, 34)) : ramp(y, -56, -44));
 
+/**
+ * On a Short the brand mark lies above the object, the closer the longer the text is (a long text makes the object
+ * smaller and moves it up). So a drawing that reaches `need` above the object is made smaller, standing on the floor.
+ */
+const belowMark = (size: number, isWide: boolean, need: number) => `translate(100 190) scale(${isWide ? 1 : ((215 + ramp(size, 360, 600) * 11) / (190 + need)).toFixed(4)}) translate(-100 -190)`;
+
 /* ------------------------------------------------------------------ ink in water */
 const TICK = 5.6; // frames per unit of curl time
 const FALL = 9; // frames in the air
@@ -145,6 +151,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
         <clipPath id={`${id}-s`}><rect {...paper} rx="3" /></clipPath>
         <clipPath id={`${id}-r`}><path d={`M${line(restAt(b))}Z`} /></clipPath>
       </defs>
+      <g transform={belowMark(size, W > H, 56)}>
       <g transform={`translate(100 66) rotate(${-3 + (1 - come) * -9}) scale(${mix(0.6, 1, come)}) translate(-100 -66)`} opacity={ramp(t, 0, 5)}>
         <g clipPath={`url(#${id}-r)`}>
           <rect {...paper} rx="3" fill={INK} opacity="0.13" transform="translate(6 8)" />
@@ -196,6 +203,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
           const [x, y] = [x0 + noise2D(`ember${i}`, age / 13, round) * age * 1.5, y0 - age * (1.5 + random(`ember-v${i}`) * 1.6)];
           return <circle key={i} cx={x} cy={y} r={mix(3.4, 1.1, k)} fill={k < 0.4 ? "#FFC53D" : "#F0803A"} stroke="#B9401A" strokeWidth="1.1" opacity={(1 - ramp(k, 0.75, 1)) * clearOfMark(x, y - 3, W > H)} />;
         })}
+      </g>
       </g>
     </OnObject>
   );
@@ -297,7 +305,7 @@ const dropped = (age: number, high: number) => {
  * little: "forget the old rules", a rejected application. `isOpening`: a ball falls in and unfolds behind the object.
  */
 export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ size, isOpening, ...fx }) => {
-  const { t, isLite, isOn, seen } = useFx(fx);
+  const { t, W, H, isLite, isOn, seen } = useFx(fx);
   if (!isOn) return null;
   const middle = { x: 100, y: 62 };
   let [x, y, state, grow, turn] = [middle.x, middle.y, 0, 1, -0.05];
@@ -329,9 +337,11 @@ export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ siz
   const come = isOpening ? 1 : EASE.outBack(ramp(t, 0, 12));
   return (
     <OnObject size={size} isBehind opacity={seen * ramp(t, 0, isOpening ? 1 : 5)}>
+      <g transform={belowMark(size, W > H, 60)}>
       {near > 0 && <ellipse cx={x} cy={REST.y + BALL} rx={BALL * (0.75 + high / 260)} ry={5} fill={INK} opacity={0.2 * near * (1 - Math.min(0.8, high / 220))} />}
       <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(mix(0.7, 1, come) * mix(0.86, 1, ramp(state, 0, SQUEEZED * 0.8))).toFixed(4)})`}>
         <PaperSheet state={state} grow={grow} turn={turn} isLite={isLite} />
+      </g>
       </g>
     </OnObject>
   );
@@ -356,7 +366,7 @@ export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
   const alive = cut <= 0 ? [] : range(Math.ceil(LONGEST * rate)).map((k) => Math.floor(cut * rate) - k).filter((n) => {
     const born = n / rate;
     return n >= 0 && random(`press${n % 977}`) < (0.72 + 0.28 * Math.sin(born / 19) * Math.sin(born / 7.3 + 1)) * ramp(born, -4, 16);
-  }).map((n) => ({ n, s: sparkOf(n), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 14) && (s.isLow || !isWide));
+  }).map((n) => ({ n, s: sparkOf(n), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 11) && (s.isLow || !isWide));
   const streaks = alive.filter(({ s, age }) => age < s.burst);
   const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(1)).join(" ");
   const shower = (isFront: boolean) => HEAT.map(([from, core, rim], h) => {
@@ -375,10 +385,12 @@ export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
   const heat = ramp(cut, 0, 10) * (0.9 + 0.1 * noise2D("grind-heat", t / 9, 0));
   const [wx, wy] = [START.x, START.y - WHEEL + 3];
   const pivot = [-118, START.y - 14];
+  const low = belowMark(size, isWide, 64 - 20 * ramp(size, 360, 600)); // beside a small object the saw itself comes under the brand mark
   return (
     <>
       <OnObject size={size} isBehind opacity={seen * ramp(t, 0, 5)}>
         <defs><radialGradient id={`${id}-g`}><stop offset="0" stopColor="#FFB52E" stopOpacity="0.62" /><stop offset="0.3" stopColor="#FFC04A" stopOpacity="0.36" /><stop offset="0.65" stopColor="#FFD37A" stopOpacity="0.1" /><stop offset="1" stopColor="#FFD37A" stopOpacity="0" /></radialGradient></defs>
+        <g transform={low}>
         <circle cx={START.x + 8} cy={START.y} r="74" fill={`url(#${id}-g)`} opacity={heat} />
         <g fill="none">{shower(false)}{bursts(false)}</g>
         {/* the beam comes in from the side of the picture; its end glows where it is cut */}
@@ -394,9 +406,10 @@ export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
         </g>
         <path d={`M${pivot[0] - 17} ${START.y}L${pivot[0] - 8} ${pivot[1] - 4}H${pivot[0] + 8}L${pivot[0] + 17} ${START.y}Z`} fill="#3C4A66" stroke={INK} strokeWidth="4.6" /><circle cx={pivot[0]} cy={pivot[1]} r="4" fill="#D5DBE6" stroke={INK} strokeWidth="3" />
         {cut > 0 && <path d={range(8).map((i) => { const a = -0.9 + (i / 7) * 1.9; const r = 9 + noise2D(`grind-star${i}`, t / 3, i) * 5 + (i % 2) * 6; return `M${START.x + 3} ${START.y}L${(START.x + 3 + Math.cos(a) * r).toFixed(1)} ${(START.y + Math.sin(a) * r).toFixed(1)}`; }).join("")} stroke="#FFF3B8" strokeWidth="3" opacity={heat} />}
+        </g>
       </OnObject>
       {/* a few fly past in front of the object; the floor ends above the text */}
-      <OnObject size={size} opacity={seen}><g fill="none">{shower(true)}{bursts(true)}</g></OnObject>
+      <OnObject size={size} opacity={seen}><g fill="none" transform={low}>{shower(true)}{bursts(true)}</g></OnObject>
     </>
   );
 };

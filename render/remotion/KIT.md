@@ -316,7 +316,8 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
 
 **Computed from nature** (`src/kit/VFXNatureA.tsx`; the calculations lie in `natureAMotion.ts` (ink), `burnMotion.ts`,
-`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more.
+`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more. All of them stay clear of the brand
+mark and end above the text; next to a small object they are drawn smaller for that.
 
 | Effect | What you see | When to use | Own props |
 |---|---|---|---|
