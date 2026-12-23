@@ -142,7 +142,7 @@ const planOf = (chute: number) => {
   plans.set(chute, made);
   return made;
 };
-export const CAGE_AWAY = 64;
+export const CAGE_AWAY = 24; // rolls less than a metre while it fades: it must not leave its piece of floor
 /** How far the cage of a chute has rolled out: a full one leaves, an empty one comes back. */
 export const cageAt = (chute: number, t: number) => { const q = mod(t - planOf(chute).swap, LOOP); return q < 28 ? CAGE_AWAY * (q / 28) ** 2 : q < 36 ? CAGE_AWAY : q < 64 ? CAGE_AWAY * (1 - soft((q - 36) / 28)) : 0; };
 /** Rest places in a cage: two on the floor, the third on top. */

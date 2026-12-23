@@ -83,6 +83,10 @@ export const radiusAt = (b: number, t: number) => {
 };
 /** Way of the free bubble: carried off by the breath of the fan, then hovering on a slow S. */
 export const centreAt = (t: number): P2 => { const q = Math.max(0, t - SNAP); const free = 1 - Math.exp(-q / 34); const { h, R } = bulgeAt(SNAP); const from: P2 = [RING.x + h - R, RING.y]; return [from[0] + (126 - from[0]) * free + 5 * Math.sin(q / 46) * free, from[1] + (84 - from[1]) * free + 5 * Math.sin(q / 33 + 0.4) * free]; };
+/** The dandelion behind the jar: middle of its head. One seed lets go and is carried up and over to the top of the bubble. */
+export const HEAD: P2 = [68, 124];
+export const LET_GO = 226;
+export const seedAt = (t: number) => { const k = Math.min(1, Math.max(0, (t - LET_GO) / (BURST - LET_GO))); const [bx, by] = centreAt(BURST); const [ex, ey] = [bx - 8, by - BIG - 13]; const u = part(k, 0, 1) * 0.6 + k * 0.4; const v = 1 - u; const q = Math.max(0, t - BURST); return { x: v * v * HEAD[0] + 2 * u * v * 58 + u * u * ex + 4 * Math.sin(t / 11) * k * (1 - k) * 2 + q * 0.35, y: v * v * HEAD[1] + 2 * u * v * -8 + u * u * ey + Math.min(TEAR, q) * 0.5 + q * 0.6, turn: 9 * Math.sin(t / 13) * k }; };
 /** How lively the liquid is stirred. */
 export const knockAt = (t: number) => Math.exp(-Math.max(0, t - SNAP) / 40) + (t > MEET ? 0.8 * Math.exp(-(t - MEET) / 30) : 0);
 /** Two joined bubbles meet at 120 degrees; the small one has more pressure and pushes the wall into the big one. */
@@ -92,10 +96,10 @@ export const SEAT = 0.72; // direction of the small bubble, from the upright, to
 export const smallAt = (t: number): P2 => {
   const [cx, cy] = centreAt(Math.min(t, BURST));
   const seat: P2 = [cx + Math.sin(SEAT) * APART, cy - Math.cos(SEAT) * APART];
-  if (t < MEET) { const k = 1 - part(t, 130, MEET); return [seat[0] + 46 * k + 9 * k * Math.sin(t / 9), seat[1] - 38 * k + 7 * k * Math.sin(t / 13)]; }
+  if (t < MEET) { const k = 1 - part(t, 130, MEET); return [seat[0] + 22 * k + 5 * k * Math.sin(t / 9), seat[1] - 22 * k + 5 * k * Math.sin(t / 13)]; }
   if (t < BURST + 8) return seat;
   const q = t - BURST - 8;
-  return [seat[0] + 0.02 * q * q + 5 * Math.sin(q / 9), seat[1] + 9 * (1 - Math.exp(-q / 8)) - 0.022 * q * q];
+  return [seat[0] + 0.008 * q * q + 5 * Math.sin(q / 9), seat[1] + 9 * (1 - Math.exp(-q / 8)) - 0.015 * q * q];
 };
 /** The hole starts at the top and its edge runs down evenly; what it has not reached stands still. */
 export const tearAt = (t: number) => Math.min(1, Math.max(0, (t - BURST) / TEAR)) * Math.PI;

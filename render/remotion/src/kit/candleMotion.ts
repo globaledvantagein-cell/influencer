@@ -17,7 +17,7 @@ export const SNUFF = 398;
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 export const part = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
 const wrap = (t: number) => ((Math.max(0, t) % LOOP) + LOOP) % LOOP;
-/** Draught, 0 = still: the curtain feels it first. */
+/** Draught, 0 = still: the flame leans first. */
 export const draughtAt = (time: number) => { const t = wrap(time); return 0.05 + 0.95 * part(t, GUST - 9, GUST + 1) * (1 - part(t, GUST + 8, GUST + 46)); };
 const flames = (() => {
   const h: number[] = [];
@@ -55,8 +55,12 @@ export const mattAt = (i: number, time: number) => part(wrap(time), DRIPS[i].at 
 export const emberAt = (time: number) => { const t = wrap(time); const on = flameAt(t) > 0.12 ? 1 : 0; const q = t < AGAIN ? t - GUST - 4 : t - SNUFF; return Math.max(on, q > 0 && q < 60 ? 1 - part(q, 6, 54) : 0); };
 /** Smoke: the thread of vapour, h units over the wick, a = frames since the flame went. null = not there yet. */
 export const smokeAt = (h: number, a: number, t: number) => { if (a <= 0 || h > a * 4.4) return null; const calm = Math.min(13, 0.22 * Math.exp(h / 13.5)); return { x: calm * Math.sin(((h / 23) - t / 15) * Math.PI * 2) + h * 0.05, half: 0.7 + 3.4 * smooth((h - 34) / 60), fade: Math.min(1, (56 - a) / 20 + h / 200) * (1 - smooth((h - 62) / 46)) }; };
-/** Arms: a match that swings in from the right (0 = away, 1 = at its place), and the cap. */
+/** Arms: a match that swings in from the right (0 = away, 1 = at its place), and the cap on its post. */
 export const matchAt = (time: number) => { const t = wrap(time); return part(t, 12, 32) - part(t, 50, 68) + part(t, 302, 322) - part(t, AGAIN + 8, AGAIN + 28); };
-export const capAt = (time: number) => { const t = wrap(time); return part(t, 376, SNUFF) - part(t, SNUFF + 9, LOOP - 6); };
+export const capAt = (time: number) => { const t = wrap(time); return part(t, 356, SNUFF) - part(t, SNUFF + 9, LOOP - 6); };
+/** The bellows, 0 = shut: the spring opens them slowly, then they close in one breath: that is the draught. */
+export const bellowsAt = (time: number) => { const t = wrap(time); return part(t, GUST - 52, GUST - 14) - part(t, GUST - 10, GUST + 16); };
+/** Fire of the match: struck on the box, out after its work. */
+export const matchFireAt = (time: number) => { const t = wrap(time); return part(t, 6, 12) - part(t, 46, 58) + part(t, 294, 302) - part(t, AGAIN + 10, AGAIN + 24); };
 /** The little flame that runs down the smoke. */
 export const runAt = (time: number) => { const t = wrap(time); const k = (t - AGAIN) / 4.5; return k < 0 || k > 1 ? null : 1 - k; };

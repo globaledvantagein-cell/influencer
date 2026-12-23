@@ -3,7 +3,7 @@ import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 
 /**
  * An automatic record player from above: a timer pulls the lever, marks on the platter creep back and stand still when
- * the speed is right, the arm sinks slowly on its oil piston; a magnifier shows the needle riding on both walls of the
+ * the speed is right, the arm sinks slowly on its oil piston (shown from the side in a round glass); a magnifier shows the needle riding on both walls of the
  * groove while the evening goes by; at the end one turn of a cam wheel lifts the arm and brings it home. Exact loop.
  */
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -17,7 +17,7 @@ const METAL_D = "#8E96A3";
 const VINYL = "#17191D";
 const LEFT = "#4F9BFF"; // left channel, left wall
 const RIGHT = "#FF6B5E";
-const S = 0.86;
+const S = 0.87;
 const RIM = 70.7;
 const TAU = Math.PI * 2;
 const text = { fontFamily: "Barlow Condensed", fontWeight: "700", stroke: "none" };
@@ -123,13 +123,12 @@ export const RecordObject: Draw = ({ t: time }) => {
   const needle = [PIVOT[0] + 100 * Math.cos(rad(q)), PIVOT[1] + 100 * Math.sin(rad(q))];
   const plays = clamp01((t - TOUCH) / 6) * clamp01((TRIP + 4 - t) / 6);
 
-  // --- the view: down to the needle, then near the cam wheel
+  // --- the view: the whole player always stays in sight, it only comes a little nearer
   const close = reach(t, [92, 114, 148, 172], [0, 1, 1, 0]);
   const wheel = reach(t, [322, 344, 434, 456], [0, 1, 1, 0]);
-  const zoom = S * (1 + close * 1.25 + wheel * 0.16);
+  const zoom = S * (1 + close * 0.03 + wheel * 0.03);
   const base = [100, 119.8]; // this point of the player is in the middle of the picture
-  const mid = [base[0] + close * 14 + wheel * 5, base[1] + close * 24 - wheel * 17];
-  const [ox, oy] = [100 - mid[0] * zoom, 100 - mid[1] * zoom];
+  const [ox, oy] = [100 - base[0] * zoom, 100 - base[1] * zoom];
   const onPanel = ([x, y]: number[]) => [ox + x * zoom, oy + y * zoom];
 
   // --- light: dusk, lamp, night; before the loop ends the lamp goes out and the day passes
@@ -159,18 +158,16 @@ export const RecordObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <clipPath id="record-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
         <clipPath id="record-look"><circle cx="118" cy="79" r={f(55 * look)} /></clipPath>
         <clipPath id="record-side"><circle r="32" /></clipPath><clipPath id="record-big"><circle r="60" /></clipPath>
         <radialGradient id="record-pool" gradientUnits="userSpaceOnUse" cx="146" cy="62" r="150"><stop offset="0" stopColor="#FFD27A" stopOpacity="0.32" /><stop offset="0.5" stopColor="#FFB44A" stopOpacity="0.12" /><stop offset="1" stopColor="#FFB44A" stopOpacity="0" /></radialGradient>
         <radialGradient id="record-night" gradientUnits="userSpaceOnUse" cx="126" cy="86" r="142"><stop offset="0" stopColor="#141B3A" stopOpacity="0" /><stop offset="0.42" stopColor="#141B3A" stopOpacity="0.14" /><stop offset="1" stopColor="#0E1430" stopOpacity="0.94" /></radialGradient>
       </defs>
-      <g clipPath="url(#record-frame)">
+      <g>
         <g transform={`translate(${f(ox)} ${f(oy)}) scale(${zoom.toFixed(4)})`}>
-          {/* table */}
-          <rect x="-40" y="-40" width="290" height="290" fill="#D9B27C" /><path d={range(9).map((i) => `M-40 ${-8 + i * 28} H250`).join(" ")} stroke="#B98D56" strokeWidth="1.4" /><path d={range(16).map((i) => `M${-20 + rnd(i, 3) * 220} ${6 + Math.floor(rnd(i, 4) * 9) * 28 - 14 + rnd(i, 5) * 12} q12 ${f(-3 + rnd(i, 6) * 6)} 26 0`).join(" ")} fill="none" stroke="#C79E68" strokeWidth="1.2" />
-          {/* record sleeve */}
-          <g transform="translate(98 210) rotate(-7)"><path d="M-33 -22 H33 V44 H-33 Z" fill={INK} opacity="0.22" transform="translate(3 3)" /><path d="M-33 -22 H33 V44 H-33 Z" fill="#2E8C8A" {...line} strokeWidth="2.6" /><circle cx="6" cy="2" r="13" fill="#F6E3C3" /><circle cx="6" cy="2" r="8.6" fill="#E88B2E" /><path d="M-28 -16 H-10 M-28 -10.6 H-14 M-28 -5.2 H-18" stroke="#F6E3C3" strokeWidth="2.6" strokeLinecap="round" /><path d="M-33 -22 H33" stroke="#7FC4BC" strokeWidth="1.2" /></g>
+          {/* record sleeve, half under the player; cable of the loudspeaker */}
+          <path d="M56 206 C70 206 60 188 72 176" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
+          <g transform="translate(102 175) rotate(-7)"><path d="M-33 -22 H33 V44 H-33 Z" fill={INK} opacity="0.22" transform="translate(3 3)" /><path d="M-33 -22 H33 V44 H-33 Z" fill="#2E8C8A" {...line} strokeWidth="2.6" /><circle cx="13" cy="26" r="12" fill="#F6E3C3" /><circle cx="13" cy="26" r="7.8" fill="#E88B2E" /><path d="M-27 22 H-6 M-27 29 H-10 M-27 36 H-15" stroke="#F6E3C3" strokeWidth="2.6" strokeLinecap="round" /><path d="M-33 -22 H33" stroke="#7FC4BC" strokeWidth="1.2" /></g>
           {/* loudspeaker: rings of sound rise from the cloth */}
           {(() => { const beat = plays * 0.7 * Math.sin((t * TAU) / 18); return <g transform="translate(34 202)"><rect x="-26" y="-21" width="52" height="38" rx="4" fill={INK} opacity="0.22" transform="translate(3 3)" /><rect x="-26" y="-21" width="52" height="38" rx="4" fill="#8A5530" {...line} strokeWidth="2.8" /><rect x="-22" y="-17" width="44" height="30" rx="3" fill="#E6D3AC" {...line} strokeWidth="1.4" /><path d={range(10).map((i) => `M${-20 + i * 4.4} -16 V12 M-21 ${-15 + i * 3} H21`).join(" ")} stroke="#C9B07E" strokeWidth="0.8" /><circle cy="-2" r={f(11.5 + beat)} fill="none" stroke="#A5895A" strokeWidth="1.6" /><circle cy="-2" r={f(4.6 + beat * 1.4)} fill="#A5895A" opacity="0.7" /></g>; })()}
           {/* the box of walnut, its lid open at the back */}
@@ -226,6 +223,9 @@ export const RecordObject: Draw = ({ t: time }) => {
           {/* clip of the rest closes over the arm */}
           {(() => { const [x, y] = [PIVOT[0] + 62 * Math.cos(rad(149.6 - REST)), PIVOT[1] + 62 * Math.sin(rad(149.6 - REST))]; const shut = reach(t, [30, 38, 429, 434], [1, 0, 0, 1]); return <g transform={`translate(${f(x + 6)} ${f(y)}) rotate(${f(7 - (1 - shut) * 78)})`}><path d="M0 0 H-12" {...line} strokeWidth="3.8" /><path d="M0 0 H-12" stroke="#E5484D" strokeWidth="1.7" strokeLinecap="round" /><circle r="2" fill={METAL} {...line} strokeWidth="1" /></g>; })()}
 
+          {/* light on the player: a warm pool, towards night darker at the edges */}
+          <g><rect x="3" y="21" width="190" height="158" rx="6" fill="url(#record-pool)" opacity={f(lamp)} /><rect x="3" y="21" width="190" height="158" rx="6" fill="url(#record-night)" opacity={f(lamp * night * 0.5)} /><rect x="3" y="21" width="190" height="158" rx="6" fill="#18214A" opacity={f((1 - lamp) * night * 0.4)} /></g>
+
           {/* 24-hour timer: its yellow pin pulls the lever by a cord */}
           <path d={`M175 189.5 L176 ${f(149 + lever * 12.4)}`} {...line} strokeWidth="2.4" /><path d={`M175 189.5 L176 ${f(149 + lever * 12.4)}`} stroke="#F6E3C3" strokeWidth="1" />
           <g transform="translate(168 202.4) scale(0.86)">
@@ -235,17 +235,14 @@ export const RecordObject: Draw = ({ t: time }) => {
           </g>
         </g>
 
-        {/* light: a warm pool, dark corners */}
-        <rect x="8" y="8" width="184" height="184" fill="url(#record-pool)" opacity={f(lamp)} /><rect x="8" y="8" width="184" height="184" fill="url(#record-night)" opacity={f(lamp * night)} /><rect x="8" y="8" width="184" height="184" fill="#18214A" opacity={f((1 - lamp) * night * 0.62)} />
-        {/* sound is light: it is drawn over the dark */}
-        {plays > 0 && close < 0.9 && range(3).map((i) => { const p = ((t - TOUCH + i * 12) % 36) / 36; const [x, y] = onPanel([34, 200]); return <circle key={i} cx={f(x)} cy={f(y)} r={f(8 + p * 30)} fill="none" stroke="#FFE9A8" strokeWidth={f(2.2 - p * 1.4)} opacity={f(plays * (1 - close) * Math.sin(Math.PI * Math.min(1, p * 1.05)) * 0.75)} />; })}
+        {/* sound runs out over the page */}
+        {plays > 0 && side < 0.9 && range(3).map((i) => { const p = ((t - TOUCH + i * 12) % 36) / 36; const [x, y] = onPanel([34, 200]); return <circle key={i} cx={f(x)} cy={f(y)} r={f(8 + p * 22)} fill="none" stroke="#E88B2E" strokeWidth={f(2.2 - p * 1.4)} opacity={f(plays * (1 - side) * Math.sin(Math.PI * Math.min(1, p * 1.05)) * 0.75)} />; })}
 
         {/* side view of the slow landing */}
-        {side > 0.01 && <g transform={`translate(46 149) scale(${f(side)})`}><circle r="32" fill={PAPER} /><g clipPath="url(#record-side)"><SideView t={t} h={h} /></g><circle r="32" fill="none" {...line} strokeWidth="4" /><path d="M-26.6 -9 A28 28 0 0 1 -10 -26.2" fill="none" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" /></g>}
+        {side > 0.01 && <g><path d={`M56 128 L${onPanel(needle).map(f).join(" ")}`} {...line} strokeWidth="2" opacity={f(side)} /><g transform={`translate(56 128) scale(${f(side * 1.4)})`}><circle r="32" fill={PAPER} /><g clipPath="url(#record-side)"><SideView t={t} h={h} /></g><circle r="33" fill="none" {...line} strokeWidth="6" /><circle r="33" fill="none" stroke="#D6A544" strokeWidth="3" /><path d="M-26.6 -9 A28 28 0 0 1 -10 -26.2" fill="none" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" /></g></g>}
         {/* magnifier over the needle */}
         {magnify > 0.01 && <g><path d={`M${f(bigX)} ${f(bigY)} L${onPanel(needle).map(f).join(" ")}`} {...line} strokeWidth="2" /><g transform={`translate(${f(bigX)} ${f(bigY)}) scale(${f(magnify)})`}><circle r="68" fill={INK} opacity="0.25" transform="translate(3 4)" /><g clipPath="url(#record-big)"><GrooveView t={t} /></g><circle r="62.5" fill="none" {...line} strokeWidth="9" /><circle r="62.5" fill="none" stroke="#D6A544" strokeWidth="4.6" /><path d="M-59 -21 A62.6 62.6 0 0 1 -27 -56.4" fill="none" stroke="#FFF0C4" strokeWidth="1.6" strokeLinecap="round" /><rect x="-32" y="70" width="64" height="14" rx="4" fill={PAPER} {...line} strokeWidth="2.2" /><text y="80.4" textAnchor="middle" fontSize="9.6" fill={INK} {...text}>1000 × slower</text></g></g>}
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
     </g>
   );
 };
