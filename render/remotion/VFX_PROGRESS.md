@@ -7,15 +7,15 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | | Finished and checked | Being built |
 |---|---|---|
-| New effects since the evening of 23 December | 16 | 30 |
+| New effects since the evening of 23 December | 21 | 25 |
 | Objects freed from the square | 30 | 0 |
 
 ## Log
 
 | Time | What |
 |---|---|
-| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave |
-| 02:10 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
+| 02:50 | Effect pack 01, water, accepted: splash crown, melting ice, rain on the window, waterfall, bubble column |
+| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 21 | 25 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
 | 01:46 | Freed from the square: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town. That was the last group |
 | 01:22 | Freed from the square: orrery, printing press, parcel sorter, record player, candle, soap bubble, thunderstorm, wind turbine, paper plane |
 | 01:15 | Freed from the square: airport, bread oven. Softer changes between the stages of letter's journey and tower crane |
