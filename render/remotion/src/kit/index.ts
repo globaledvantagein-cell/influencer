@@ -27,5 +27,6 @@ export { Alps, Autobahn, Bunting, ChristmasMarket, FairyLights, Forest, Harbour,
 export { Frost, GrinderFloor, GrinderSparks, InkWater, PaperBurn, PaperCrumple, PaperOpen } from "./VFXNatureA";
 export { PaperAsh } from "./VFXNatureFloor";
 export { Chladni, IronFilings, Ripples, SmokeRing, Whirlwind } from "./VFXNatureB";
+export { GlassShatter, ParticleForm, Prism, SilkReveal, WaveBreak } from "./VFXPlay";
 export { Card, Chip, Cursor, ICONS, IconBadge, JobCard, LiveDot, SearchBar } from "./UI";
 export { deriveZone, type SceneZone } from "./textZone";

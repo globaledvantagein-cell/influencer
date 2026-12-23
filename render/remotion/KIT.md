@@ -351,6 +351,21 @@ about 5 seconds to tell their story; a longer scene ends calmly or goes on.
 | `Whirlwind` | leaves lie on the ground, a small whirlwind wanders past behind the object, lifts them and dies, they flutter down | autumn, winter semester, a whirl of news, moving |
 | `Ripples` | drops fall into a puddle, their rings cross and add up, a paper boat rides them; never stops | small cause, big effect; reach, rain, calm endings |
 
+**With the object** (`src/kit/VFXPlay.tsx`, one motion file each: `silkMotion.ts`, `shatterMotion.ts`, `grainMotion.ts`, `prismMotion.ts`,
+`waveMotion.ts`): the object is covered, revealed, built, coloured or lifted. They get the object as their child and decide
+when it is seen, so they go round `SceneObject` (props `name`, `start`, `size`; see `PLAY_FX` in Scenes.tsx). Give the scene 5 to 7 seconds.
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `SilkReveal` | a red silk cloth with gold fringe lies over the object, takes its shape; a cord with a tassel pulls it off, it slides over the top, billows and is gone after 3 seconds | "here it is": a new feature, a launch, a surprise |
+| `GlassShatter` | the object is a blur behind frosted glass; a steel ball hits, rays and cross cracks run, the pane comes down in 180 pieces that break again, tip over and lie still | a barrier falls, "finally clear", breakthrough |
+| `ParticleForm` | about 2,700 coloured grains swirl in like water round a drain and build a sand picture of the object; a gust strips it and the object stands there | something is built step by step, data, many small things make one |
+| `Prism` | white light meets a glass prism on a turntable and opens into the true colours; the fan wanders over the grey object and gives it its colours | variety, "all in one", creative and science jobs, from grey to colourful |
+| `WaveBreak` | the object stands on the beach below the words; a sea wave rolls in, curls round a tube of air, breaks over its foot, lifts it, runs up the sand and pours back as foam | a fresh start, summer, "a wave of ...", moving to the coast |
+
+`SilkReveal` and `ParticleForm` know the outline and the colours of every object from `src/kit/objectShapes.json`. Run
+`node tools/buildObjectShapes.mjs` after adding objects; one that is missing there counts as a blue disc.
+
 **On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
 with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
 
@@ -360,9 +375,9 @@ motionBlur trail grain vignette speedLines fireworks godRays spotlight windGust 
 lightning orbit scan viewfinder reflection skyline trainView autobahn harbour alps christmasMarket forest sky bunting
 fairyLights markerCircle markerArrows markerRays clockSpin gearWorks blueprint growArrow shieldDome questionMarks
 notificationPop steam newSticker inkWater paperBurn frost paperCrumple paperOpen grinderSparks ironFilings
-smokeRing chladni whirlwind ripples`, plus `shine` on a
+smokeRing chladni whirlwind ripples silkReveal glassShatter particleForm prism waveBreak`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: 70 scenes with a `vfx` field in `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 80 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 
