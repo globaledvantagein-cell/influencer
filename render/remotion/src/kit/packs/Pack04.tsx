@@ -44,7 +44,7 @@ const Table: React.FC<{ from: number; to: number; top: number; foot: number; woo
 );
 
 /* ------------------------------------------------------------------ RibbonWrap */
-type Satin = { face: string[]; back: string[]; hem: string };
+type Satin = { face: string[]; back: string[]; hem?: string }; // paper has no woven edge
 const RED_SATIN: Satin = { face: ["#8F1420", "#AE1A27", "#CB2330", "#DD303B", "#EC4A50", "#F8736F", "#FFA79C"], back: ["#650D17", "#77121C", "#8B1823", "#9F202B", "#B02D36", "#BE3E45", "#C95357"], hem: "#FFD0C6" };
 
 /** Pieces of ribbon in space: ink edge, seven tones of satin from the light, a fine woven line along both edges, `hasEnd` = cut like a swallow's tail. */
@@ -62,7 +62,7 @@ const RibbonStrip: React.FC<{ runs: Slice[][]; satin: Satin; hasEnd?: boolean; l
   for (const slices of runs) for (let i = 1; i < slices.length; i++) {
     const [a, b] = [slices[i - 1], slices[i]];
     add(`M${at(a.x - a.wx, a.y - a.wy)}L${at(b.x - b.wx, b.y - b.wy)}L${at(b.x + b.wx, b.y + b.wy)}L${at(a.x + a.wx, a.y + a.wy)}Z`, b);
-    if (Math.hypot(b.wx, b.wy) > 3) for (const side of [-0.72, 0.72]) hem += `M${at(a.x + a.wx * side, a.y + a.wy * side)}L${at(b.x + b.wx * side, b.y + b.wy * side)}`;
+    if (satin.hem && Math.hypot(b.wx, b.wy) > 3) for (const side of [-0.72, 0.72]) hem += `M${at(a.x + a.wx * side, a.y + a.wy * side)}L${at(b.x + b.wx * side, b.y + b.wy * side)}`;
   }
   const last = runs[runs.length - 1];
   if (hasEnd && last.length > 1) {
@@ -75,7 +75,7 @@ const RibbonStrip: React.FC<{ runs: Slice[][]; satin: Satin; hasEnd?: boolean; l
     <>
       <path d={all} fill={INK} stroke={INK} strokeWidth={line} />
       {Object.entries(paths).map(([color, d]) => <path key={color} d={d} fill={color} stroke={color} strokeWidth="0.5" />)}
-      <path d={hem} fill="none" stroke={satin.hem} strokeWidth="0.7" strokeOpacity="0.6" strokeLinecap="butt" />
+      {hem && <path d={hem} fill="none" stroke={satin.hem} strokeWidth="0.7" strokeOpacity="0.6" strokeLinecap="butt" />}
     </>
   );
 };
@@ -477,7 +477,7 @@ export const CurtainOpen: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { isShort, left, right, near } = roomOf(size, W, H);
   const [from, to] = [left - 8, right + 8];
   const reach = isShort ? left + 42 : -196;
-  const folds = isShort ? 7 : 16;
+  const folds = isShort ? 7 : 13;
   const come = 1 - springTo(t + 6, 34, 0.7);
   const lamps = [lampAt(t - CURTAIN.opened + 6, 0), lampAt(t - CURTAIN.opened + 6, 5)];
   const glow = (lamps[0] + lamps[1]) / 2;
@@ -883,7 +883,7 @@ export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const hints = { t: own, scale: grown };
     return (
       <g key={i} transform={`translate(${at(x + 230 * sail ** 2 + 26 * Math.sin(sail * 7) * sail, y - centreAt(own) * grown + 1.6 * Math.sin(own * 0.08) - 40 * sail ** 2)})`}>
-        <Folded facets={paperAt(own)} view={{ yaw: lookYaw(own) + sail * 1.1 * Math.cos(sail * 8), pitch: lookPitch(own) + sail * 0.7 * Math.sin(sail * 9), roll: 0.7 * sail * Math.sin(sail * 7 + 1) }} scale={grown} paper={PAPERS[i]} isPrinted={!i} line={i ? 1.5 : 1.9} />
+        <Folded facets={paperAt(own)} view={{ yaw: lookYaw(own) + sail * 0.8 * Math.cos(sail * 5), pitch: lookPitch(own) + sail * 0.45 * Math.sin(sail * 6), roll: 0.4 * sail * Math.sin(sail * 5 + 1) }} scale={grown} paper={PAPERS[i]} isPrinted={!i} line={i ? 1.5 : 1.9} />
         {!i && (
           <>
             <Hint {...hints} from={FOLD.collapse} creases={["M-1.38 0H1.38", "M-0.7 0.7L0.7 -0.7M-0.7 -0.7L0.7 0.7"]} arrow="M0.12 1.2C0.75 1.05 0.8 -0.7 0.2 -1.05" head={[0.2, -1.05, -140]} />
@@ -925,7 +925,7 @@ export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 /** Matt paper: seven tones between a dark, a full and a light one. */
 const paperOf = (dark: string, full: string, light: string): Satin => {
   const tones = (from: string, middle: string, to: string) => range(7).map((i) => interpolateColors(i, [0, 3.5, 6], [from, middle, to]));
-  return { face: tones(dark, full, light), back: tones(interpolateColors(0.35, [0, 1], [dark, INK]), dark, full), hem: light };
+  return { face: tones(dark, full, light), back: tones(interpolateColors(0.35, [0, 1], [dark, INK]), dark, full) };
 };
 const STREAMERS = [
   paperOf("#1449A8", "#2B78F0", "#9CC2FF"), paperOf("#9E1620", "#E8363F", "#FFA59E"), paperOf("#C27B07", "#FFC22E", "#FFEDB0"),

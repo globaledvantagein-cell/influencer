@@ -53,7 +53,7 @@ const rollAt = (t: number, drop: Drop) => {
 type Curl = { half: number; lead: (s: number) => readonly [number, number]; length: number; radius: (s: number) => number; pitch: number; phase: number };
 /** A strip that winds round the line `lead`: pieces in front of the line and behind it. */
 export const curlOf = ({ half, lead, length, radius, pitch, phase }: Curl): { front: Slice[][]; back: Slice[][] } => {
-  const steps = Math.max(8, Math.ceil((length / pitch) * 12));
+  const steps = Math.max(8, Math.ceil((length / pitch) * 8));
   const front: Slice[][] = [];
   const back: Slice[][] = [];
   let run: Slice[] = [];
