@@ -38,11 +38,11 @@ export const leavesOffAt = (i: number, side: number, wind: number) => {
   return Infinity;
 };
 
-export type Flight = { x: number; y: number; tilt: number; isFront: boolean; size: number; landed: number };
+export type Flight = { x: number; y: number; tilt: number; isFront: boolean; size: number; landed: number; isNear: boolean };
 export type Air = { isShort: boolean; half: number; wordsTop: number; wordsEnd: number };
 /** Where seeds come down beside the object, and in what order. */
 export const LANDINGS = [226, 197, -26, 3, 246, -46];
-type Way = { points: Dot[]; lasts: number; isFront: boolean; landing: number | null };
+type Way = { points: Dot[]; near: number; lasts: number; isFront: boolean; landing: number | null };
 /** Every fourth seed comes to the object; the first of them stay there, the others pass it and leave on the far side. */
 const wayOf = (i: number, order: number, side: number, from: Dot, { isShort, half, wordsTop, wordsEnd }: Air): Way => {
   const seed = i + (side > 0 ? 0 : 300);
@@ -55,9 +55,9 @@ const wayOf = (i: number, order: number, side: number, from: Dot, { isShort, hal
   const up: Dot[] = isShort
     ? [[mix(from[0], edge, 0.62), mix(from[1], wordsEnd, at("way-o", 0.2, 0.75))], [edge - side * at("way-a", 5, 17), wordsEnd - 10], [edge - side * at("way-b", 4, 15), (wordsTop + wordsEnd) / 2], [edge - side * at("way-c", 8, 26), wordsTop - 14]]
     : [[mix(from[0], 100 + side * 210, 0.4), from[1] - at("way-a", 20, 70)]];
-  if (!isVisitor) return { points: isShort ? [from, up[0], [edge + side * at("way-d", 30, 60), mix(from[1], wordsEnd, at("way-e", -0.2, 1.5))]] : [from, [from[0] - side * at("way-d", 90, 170), from[1] - at("way-e", 20, 90)], [from[0] - side * at("way-f", 175, 370), -130]], lasts: isShort ? at("way-n", 52, 84) : at("way-n", 90, 140), isFront: i % 2 === 0, landing: null };
-  if (landing) return { points: [from, ...up, [100 + side * at("way-g", 128, 150), at("way-h", 60, 95)], [100 + side * at("way-i", 84, 112), at("way-p", 28, 52)], [mix(100 + side * 120, landing.x, 0.7), at("way-k", 78, 106)], [landing.x, 184]], lasts: isShort ? 112 : 104, isFront: true, landing: landing.n };
-  return { points: [from, ...up, [100 + side * at("way-g", 100, 135), at("way-h", 70, 130)], [100 + side * at("way-i", 10, 50), at("way-j", 24, 70)], [100 - side * at("way-k", 70, 110), at("way-l", 26, 96)], [100 - side * (half + 40), at("way-m", 20, 120)]], lasts: isShort ? 168 : 190, isFront: i % 2 === 0, landing: null };
+  if (!isVisitor) return { points: isShort ? [from, up[0], [edge + side * at("way-d", 30, 60), mix(from[1], wordsEnd, at("way-e", -0.2, 1.5))]] : [from, [from[0] - side * at("way-d", 90, 170), from[1] - at("way-e", 20, 90)], [from[0] - side * at("way-f", 175, 370), -130]], lasts: isShort ? at("way-n", 52, 84) : at("way-n", 90, 140), isFront: i % 2 === 0, landing: null, near: Infinity };
+  if (landing) return { points: [from, ...up, [100 + side * at("way-g", 128, 150), at("way-h", 60, 95)], [100 + side * at("way-i", 84, 112), at("way-p", 28, 52)], [mix(100 + side * 120, landing.x, 0.7), at("way-k", 78, 106)], [landing.x, 184]], lasts: (isShort ? 104 : 96) + (landing.n % 3) * 11, isFront: true, landing: landing.n, near: up.length + 1 };
+  return { points: [from, ...up, [100 + side * at("way-g", 100, 135), at("way-h", 70, 130)], [100 + side * at("way-i", 10, 50), at("way-j", 24, 70)], [100 - side * at("way-k", 70, 110), at("way-l", 26, 96)], [100 - side * (isShort ? half + 40 : 620), at("way-m", 20, 120)]], lasts: isShort ? 168 : 190, isFront: i % 2 === 0, landing: null, near: up.length + 1 };
 };
 const curve = (points: Dot[], s: number): Dot => {
   const at = Math.min(points.length - 1.0001, Math.max(0, s * (points.length - 1)));
@@ -71,7 +71,8 @@ const curve = (points: Dot[], s: number): Dot => {
 export const flightAt = (i: number, order: number, side: number, out: Dot, head: Dot, base: number, air: Air, age: number, size: number): Flight | null => {
   const way = wayOf(i, order, side, head, air);
   const isLander = way.landing !== null;
-  const place = (a: number) => { const s = Math.min(1, a / way.lasts); return curve(way.points, isLander ? 1 - (1 - s) ** 1.35 : s ** 1.12); };
+  const passed = (a: number) => { const s = Math.min(1, a / way.lasts); return isLander ? 1 - (1 - s) ** 1.35 : s ** 1.12; };
+  const place = (a: number) => curve(way.points, passed(a));
   if (age > way.lasts && !isLander) return null;
   const rests = age >= way.lasts;
   const [wx, wy] = place(age);
@@ -81,7 +82,7 @@ export const flightAt = (i: number, order: number, side: number, out: Dot, head:
   const [x, y] = [wx + out[0] * pulled, wy - out[1] * pulled];
   const swing = Math.sin(age * 0.13 + i) * 0.2 + Math.sin(age * 0.31 + i * 2) * 0.05;
   const tilt = rests ? 0.5 * Math.exp(-(age - way.lasts) / 12) * Math.cos((age - way.lasts) * 0.4) * swing * 3 + (i % 2 ? 0.22 : -0.22) : mix(Math.max(-0.9, Math.min(0.9, (wx - bx) * 0.075)) + swing, Math.atan2(out[0], out[1]), Math.exp(-age / 9));
-  return { x: x + (rests ? 0 : Math.sin(age * 0.13 + i) * 2.4), y, tilt, isFront: way.isFront, size, landed: rests ? age - way.lasts : 0 };
+  return { x: x + (rests ? 0 : Math.sin(age * 0.13 + i) * 2.4), y, tilt, isFront: way.isFront, isNear: passed(age) * (way.points.length - 1) >= way.near, size, landed: rests ? age - way.lasts : 0 };
 };
 
 /** The life of a plant: how far its yellow flower and its ball of seeds are open, 0 to 1. */

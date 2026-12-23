@@ -2,10 +2,10 @@ import React, { useId } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
-import { type Air, type Flight, flightAt, gustAt, leavesOffAt, lifeAt, pointsAt, SEEDS } from "./pack08Clock";
+import { type Flight, flightAt, gustAt, leavesOffAt, lifeAt, pointsAt, SEEDS } from "./pack08Clock";
 import { BIG, dewAt, type Dot, DROP, flowerAt, type Pad, padOf, type Petal, ringsOf, SMALL, springTo } from "./pack08Lily";
-import { beetleAt, canAt, CANE, cordAt, FLOWERS, type Layout, type Leaf, leavesAt, passedAt, POUR, shootsOf, stemAt } from "./pack08Vine";
-import { type Falling, fallingAt, halfAt, HEAP, hedgehogAt, type Site, type Tree, treeOf, turnedAt } from "./pack08Tree";
+import { beetleAt, canAt, CANE, climbsOf, cordAt, FLOWERS, type Leaf, leavesAt, passedAt, POUR, screwsOf, type Shoot, stemAt } from "./pack08Vine";
+import { type Falling, fallingAt, halfAt, HEAP, hedgehogAt, type Tree, treeOf, turnedAt } from "./pack08Tree";
 import { bendAt, type Blade, GUST, rodOf, rowOf, tornAt, windAt } from "./pack08Wind";
 
 /**
@@ -227,18 +227,28 @@ export const FlowerBloom: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 };
 
 /* ------------------------------------------------------------------ VineGrow */
-/**
- * Where the page and the words end, in units of the object's board. A scene centres object and words in a box of the page; on a
- * Short a smaller object means a longer text (two lines at 600 px, four at 360 px).
- */
-const roomOf = (size: number, W: number, H: number) => {
+/** The page in units of the object's board: half its width, its lower edge, where the words are. */
+type Page = { isShort: boolean; k: number; half: number; foot: number; wordsHalf: number; wordsTop: number; wordsEnd: number };
+/** Measured by the scene. `k` = how many units make the length that is one unit at a 600 px object on a Short. */
+const pageOf = (zone: SceneFx["zone"], W: number, H: number, u: number): Page & { board: { x: number; y: number; unit: number } } => {
+  const isShort = H > W;
+  const { x, y, size } = zone?.object ?? (isShort ? { x: 240 * u, y: 357 * u, size: 600 * u } : { x: 742 * u, y: 195 * u, size: 436 * u });
+  const words = zone?.text ?? { half: W * 0.42, top: y + size * 1.06, bottom: H * 0.7 };
+  const unit = size / 200;
+  return { isShort, k: ((isShort ? 3 : 2.18) * u) / unit, half: W / 2 / unit, foot: (H - y) / unit, wordsHalf: words.half / unit, wordsTop: (words.top - y) / unit, wordsEnd: (words.bottom - y) / unit, board: { x, y, unit } };
+};
+/** The same page as the object alone can know it: a scene centres object and words, and a smaller object means a longer text. */
+const guessPage = (size: number, W: number, H: number) => {
   const isShort = H > W;
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
   const tall = size * 1.04 + 36 + mix(572, 286, ramp(size, 360, 600));
   const top = isShort ? 830 - tall / 2 : 195;
-  const wordsEnd = isShort ? Math.min(1368, 890 + tall / 2) : 915;
-  return { isShort, unit, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: (wordsEnd - top) / unit };
+  return { isShort, unit, k: (isShort ? 3 : 2.18) / unit, half: (isShort ? 540 : 960) / unit, wordsTop: 214, wordsEnd: ((isShort ? Math.min(1368, 890 + tall / 2) : 915) - top) / unit };
 };
+/** Draws on the page behind the scene, but in the units and at the place of the object's board. */
+const OnPage: React.FC<{ board: { x: number; y: number; unit: number }; opacity: number; children: React.ReactNode }> = ({ board, opacity, children }) => (
+  <Full opacity={opacity}><g transform={`translate(${n1(board.x)} ${n1(board.y)}) scale(${board.unit.toFixed(4)})`}>{children}</g></Full>
+);
 const VINE = { deep: "#155F3C", dark: "#238452", mid: "#3FAE68", light: "#9FE0A4" };
 const FLOWER = [{ rim: "#2D5FE3", mid: "#6C9BFF", dark: "#1B3A9E" }, { rim: "#C22F9B", mid: "#F07BCB", dark: "#7C1465" }];
 const CLAY = { dark: "#A8452A", mid: "#D2693F", light: "#F0A077" };
@@ -417,58 +427,68 @@ const Ladybird: React.FC<{ q: StemDot; k: number; t: number; isWalking: boolean 
   );
 };
 
-/** A pot is watered; two shoots of a morning glory climb past the words, wind round the object and open their flowers. */
-export const VineGrow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+/** Stems, leaves and flowers of some shoots, in front of the object or behind it. */
+const Shoots: React.FC<{ shoots: Shoot[]; isShort: boolean; isFront: boolean; k: number; t: number }> = ({ shoots, isShort, isFront, k, t }) => {
+  const line = 1.5;
+  const thick = mix(1, k, 0.5);
+  return (
+    <>
+      {shoots.map((shoot, s) => {
+        const { way, from, to, path } = shoot;
+        const stem = stemAt(shoot, t);
+        const flowers = FLOWERS[isShort ? "short" : "long"].flatMap(([on, at, big, color, side]) => {
+          const q = on === s && at >= from && at < to ? stem[Math.round(((at - from) / (to - from)) * (path.length - 1))] : undefined;
+          return q && q.isFront === isFront ? [{ at, x: q.x, y: q.y, angle: q.angle + side * 1.05, size: big * (from ? 1.12 : k), color: FLOWER[color], age: t - passedAt(at) - 12 }] : [];
+        });
+        return (
+          <g key={way}>
+            <Stem stem={stem} isFront={isFront} k={thick} line={line} />
+            <Leaves leaves={leavesAt(shoot, t).filter((leaf) => leaf.isFront === isFront)} k={thick} line={line} />
+            {flowers.map(({ at, ...flower }) => <Trumpet key={at} {...flower} t={t} line={line * 1.1} />)}
+          </g>
+        );
+      })}
+    </>
+  );
+};
+/** A pot is watered; two shoots of a morning glory climb past the words to the object. On 16:9 there are two pots with canes. */
+const VineClimb: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, u, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
-  const k = ((isShort ? 3 : 2.18) * u) / unit;
+  const { isShort, k, half, foot, wordsTop, wordsEnd, board } = pageOf(zone, W, H, u);
   const table = foot - (isShort ? 44 : 20) * k;
   const potSize = k * (isShort ? 1.12 : 0.76);
-  const pots = isShort ? [100] : [100 - half + 47, 100 + half - 47];
-  const layout: Layout = { isShort, half, k, pots, soil: table - 71 * potSize, wordsTop: isShort ? 216 : 0, wordsEnd, edge: half - 15 * k };
-  const shoots = shootsOf(layout).map((shoot) => ({ shoot, stem: stemAt(shoot, t), leaves: leavesAt(shoot, t) }));
-  const line = 1.5;
-  const flowers = FLOWERS[isShort ? "short" : "long"].flatMap(([s, at, big, color, side], i) => {
-    const { shoot, stem } = shoots[s];
-    const q = stem[Math.round(at * (shoot.path.length - 1))];
-    return q ? [{ i, q, angle: q.angle + side * 1.05, size: big * (q.y > wordsEnd ? k : 1.12), color: FLOWER[color], age: t - passedAt(at) - 12 }] : [];
-  });
+  const pots = isShort ? [100] : [100 - half + 47 * k, 100 + half - 47 * k];
+  const climbs = climbsOf({ isShort, k, pots, soil: table - 71 * potSize, wordsTop, wordsEnd, edge: half - 15 * k });
   const beetle = beetleAt(t);
-  const walker = beetle && shoots[1].stem[Math.round(beetle.at)];
+  const walker = beetle && stemAt(climbs[1], t)[Math.round(beetle.at)];
   const rise = springTo(t + 6, 0.2, 0.85);
-  const layer = (isFront: boolean) => (
-    <>
-      {shoots.map(({ shoot, stem, leaves }) => (
-        <g key={shoot.way}>
-          <Stem stem={stem} isFront={isFront} k={mix(1, k, 0.5)} line={line} />
-          <Leaves leaves={leaves.filter((leaf) => leaf.isFront === isFront)} k={mix(1, k, 0.5)} line={line} />
-        </g>
-      ))}
-      {flowers.filter(({ q }) => q.isFront === isFront).map(({ i, q, ...flower }) => <Trumpet key={i} x={q.x} y={q.y} {...flower} t={t} line={line * 1.1} />)}
-    </>
-  );
   return (
-    <>
-      <OnObject size={size} opacity={seen} isBehind>
-        <Table half={half} top={table} foot={foot} rise={rise} />
-        {!isShort && pots.map((pot, i) => {
-          const way = i ? 1 : -1;
-          const cord = open(range(16).map((q) => cordAt(pot, way, q / 15)));
-          const cane = `M${n1(pot)} ${n1(table - 40)}L${n1(pot + way * CANE.lean)} ${CANE.top - 10}`;
-          return <g key={pot} fill="none" opacity={ramp(t, 0, 10)}><path d={cord} stroke={INK} strokeWidth="3.4" /><path d={cord} stroke={WOOD.top} strokeWidth="1.6" strokeDasharray="3 1.4" /><path d={cane} stroke={INK} strokeWidth="6.4" /><path d={cane} stroke={WOOD.top} strokeWidth="3.4" /><path d={cane} stroke={WOOD.dark} strokeWidth="3.4" strokeDasharray="1.4 30" /></g>;
-        })}
-        <g transform={`translate(0 ${n1((1 - rise) * 150 * k)})`}>
-          {pots.map((pot, i) => <Pot key={pot} id={`${id}${i}`} x={pot} y={table} k={potSize} t={t} />)}
-          <Can x={pots[0] + 108 * potSize} y={table + 5} k={potSize} t={t} />
-        </g>
-        {layer(false)}
-        {walker && beetle && <Ladybird q={walker} k={k} t={t} isWalking={beetle.isWalking} />}
-      </OnObject>
-      <OnObject size={size} opacity={seen}>{layer(true)}</OnObject>
-    </>
+    <OnPage board={board} opacity={seen}>
+      <Table half={half} top={table} foot={foot} rise={rise} />
+      {!isShort && pots.map((pot, i) => {
+        const way = i ? 1 : -1;
+        const cord = open(range(16).map((q) => cordAt(pot, way, q / 15)));
+        const cane = `M${n1(pot)} ${n1(table - 40)}L${n1(pot + way * CANE.lean)} ${CANE.top - 10}`;
+        return <g key={pot} fill="none" opacity={ramp(t, 0, 10)}><path d={cord} stroke={INK} strokeWidth="3.4" /><path d={cord} stroke={WOOD.top} strokeWidth="1.6" strokeDasharray="3 1.4" /><path d={cane} stroke={INK} strokeWidth="6.4" /><path d={cane} stroke={WOOD.top} strokeWidth="3.4" /><path d={cane} stroke={WOOD.dark} strokeWidth="3.4" strokeDasharray="1.4 30" /></g>;
+      })}
+      <g transform={`translate(0 ${n1((1 - rise) * 150 * k)})`}>
+        {pots.map((pot, i) => <Pot key={pot} id={`${id}${i}`} x={pot} y={table} k={potSize} t={t} />)}
+        <Can x={pots[0] + 108 * potSize} y={table + 5} k={potSize} t={t} />
+      </g>
+      <Shoots shoots={climbs} isShort={isShort} isFront={false} k={k} t={t} />
+      {walker && beetle && <Ladybird q={walker} k={k} t={t} isWalking={beetle.isWalking} />}
+    </OnPage>
   );
+};
+/** The shoots of `VineClimb` arrive at the object, wind round it in front and behind and open their flowers. */
+export const VineGrow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, k } = guessPage(size, W, H);
+  const side = (isFront: boolean) => <Shoots shoots={screwsOf(isShort)} isShort={isShort} isFront={isFront} k={k} t={t} />;
+  return <><OnObject size={size} opacity={seen} isBehind>{side(false)}</OnObject><OnObject size={size} opacity={seen}>{side(true)}</OnObject></>;
 };
 
 /* ------------------------------------------------------------------ GrassWind */
@@ -678,7 +698,7 @@ const SOD_FLOWERS: [Head, number, number, number, number][] = [["poppy", -8, 52,
 export const GrassWind: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, u, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { unit } = roomOf(size, W, H);
+  const { unit } = guessPage(size, W, H);
   const wide = W / u;
   const pageX = (x: number) => wide / 2 + (x - 100) * unit;
   const rise = springTo(t, 0.16, 0.7);
@@ -852,63 +872,54 @@ const Snail: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y,
   );
 };
 
-/** A dandelion blooms, closes and opens as a ball of seeds; gusts carry them past the words to the object, where some take root. */
-export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const id = useId().replace(/:/g, "");
-  const { t, W, H, u, isLite, isOn, seen } = useFx({ ...fx, duration });
-  if (!isOn) return null;
-  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
-  const k = ((isShort ? 3 : 2.18) * u) / unit;
-  const line = 1.5;
+/** Two dandelions on the lawn below; `head` = where each ball is now, `held` = until when each of its seeds stays. */
+const dandelionsAt = (t: number, { isShort, k, half, foot, wordsEnd }: Omit<Page, "wordsHalf" | "wordsTop">) => {
   const lawn = foot - (isShort ? 40 : 26) * k;
   const top = (x: number) => lawn + Math.sin(x / (46 * k)) * 3 * k;
-  const free = lawn - wordsEnd + (isShort ? 16 * k : 0);
+  const free = lawn - wordsEnd;
   const radius = isShort ? Math.min(62 * k, free * 0.34) : 47 * k;
-  const air: Air = { isShort, half, wordsTop: 214, wordsEnd };
   const plants = [1, -1].map((side) => {
     const isYoung = side < 0;
     const life = lifeAt(t, isYoung);
-    const high = (isShort ? (isYoung ? free - radius - 2 * k : free - radius - 16 * k) : (isYoung ? 235 : 210) * k) * life.stem * life.high;
+    const high = (isShort ? free - radius - (isYoung ? 2 : 16) * k : (isYoung ? 235 : 215) * k) * life.stem * life.high;
     const wind = isShort ? side : -side; // outwards on a Short, towards the object on a wide picture
     const root = 100 + side * (isShort ? half * 0.48 : half - 41 * k);
-    const bend = gustAt(t, side) * 0.24 * wind + Math.sin(t / 23 + side) * 0.025 - (isShort ? side * 0.1 : -side * 0.06);
-    const rod = rodOf(Math.max(1, high), bend);
+    const rod = rodOf(Math.max(1, high), gustAt(t, side) * 0.24 * wind + Math.sin(t / 23 + side) * 0.025 - (isShort ? side * 0.1 : -side * 0.06));
     return { side, life, root, wind, rod, isYoung, head: [root + rod.tip[0], top(root) + rod.tip[1]] as Dot };
   });
-  const size1 = k * (isShort ? 0.98 : 0.92);
-  const flights = plants.flatMap(({ side, wind, rod, root }) => {
-    const [hx, hy]: Dot = [root + rod.tip[0], top(root) + rod.tip[1]];
-    const off = range(SEEDS).map((i) => ({ i, at: leavesOffAt(i, side, wind) })).filter(({ at }) => at < Infinity).sort((a, b) => a.at - b.at);
-    return off.flatMap(({ i, at }, order) => {
-      if (t < at || (isLite && order % 2)) return [];
-      const [px, up] = pointsAt(1, side)[i];
-      // it starts where it stood in the ball; the head has swung on since, which matters only for a moment
-      const flight = flightAt(i, order, side, [px, up], [hx, hy], 13 * k, air, t - at, size1 * mix(0.85, 1.15, pick(i, "seed-size")));
-      return flight && (order % 3 === 0 || order % 3 === 1) ? [flight] : [];
-    });
+  return { lawn, top, radius, plants };
+};
+/** All seeds in the air. `isNear` = they have reached the object and belong to its own drawing. */
+const seedsInAir = (t: number, page: Omit<Page, "wordsHalf">, isLite: boolean) => dandelionsAt(t, page).plants.flatMap(({ side, wind, head }) => {
+  const off = range(SEEDS).map((i) => ({ i, at: leavesOffAt(i, side, wind) })).filter(({ at }) => at < Infinity).sort((a, b) => a.at - b.at);
+  return off.flatMap(({ i, at }, order) => {
+    if (t < at || order % 3 === 2 || (isLite && order % 2)) return [];
+    const [px, up] = pointsAt(1, side)[i];
+    const flight = flightAt(i, order, side, [px, up], head, 13 * page.k, page, t - at, page.k * (page.isShort ? 0.98 : 0.92) * mix(0.85, 1.15, pick(i, "seed-size")));
+    return flight ? [flight] : [];
   });
-  // where a seed has come down: it sprouts, and its umbrella blows away
-  const sprouts = flights.filter(({ landed }) => landed > 0);
-  const seeds = flights.filter(({ landed }) => landed < 26).map((seed) => ({ ...seed, size: seed.size * (1 - ramp(seed.landed, 12, 26)) }));
+});
+const leaning = (t: number, isShort: boolean, y: (x: number) => number, born = 0) => ({ x, born: own }: Blade) => ({ y: y(x), angle: 0.1 + Math.sin(t / 14 + x / 30) * 0.08 + (x > 100 ? 1 : -1) * (isShort ? 1 : -1) * gustAt(t - 4, x > 100 ? 1 : -1) * 0.5, grown: springTo(t - born - own, 0.14, 0.75) });
+
+/** A lawn with two dandelions: one blooms, closes and opens as a ball of seeds, the other is one already; gusts empty them. */
+const DandelionLawn: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, u, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { board, ...page } = pageOf(zone, W, H, u);
+  const { isShort, k, half, foot } = page;
+  const { lawn, top, radius, plants } = dandelionsAt(t, page);
+  const line = 1.5;
   const mound = springTo(t, 0.12, 0.85);
-  const hill = (x: number) => 187 + 5 * ((x - 100) / 158) ** 2;
-  const hillPath = `M${n1(100 - 158 * mound)} 195Q${n1(100 - 90 * mound)} ${n1(195 - 8 * mound)} 100 ${n1(195 - 9 * mound)}T${n1(100 + 158 * mound)} 195Q${n1(100 + 100 * mound)} ${n1(195 + 11 * mound)} 100 ${n1(195 + 7 * mound)}T${n1(100 - 158 * mound)} 195Z`;
-  const grassAt = (y: (x: number) => number, born = 0) => ({ x, born: own }: Blade) => ({ y: y(x), angle: 0.1 + Math.sin(t / 14 + x / 30) * 0.08 + (x > 100 ? 1 : -1) * (isShort ? 1 : -1) * gustAt(t - 4, x > 100 ? 1 : -1) * 0.5, grown: springTo(t - born - own, 0.14, 0.75) });
   return (
-    <>
-      <OnObject size={size} opacity={seen} isBehind>
-        <g>
-          <path d={hillPath} transform={`translate(0 ${n1(4.5 * mound)})`} fill="#8A5A34" stroke={INK} strokeWidth="2.6" /><path d={hillPath} fill={TURF[1][1]} stroke={INK} strokeWidth="2.2" /><path d="M-30 198Q100 192 232 198" fill="none" stroke={TURF[3][1]} strokeWidth="2.4" opacity={(0.6 * mound).toFixed(2)} />
-          <Blades blades={rowOf(30, 54, -50, 250, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 13 }))} k={1} shade={1} line={1.2} broad={1.5} at={grassAt((x) => hill(x) + 2)} />
-        </g>
+    <OnPage board={board} opacity={seen}>
         <g transform={`translate(0 ${n1((1 - mound) * 60 * k)})`}>
-        {plants.map(({ side, root, rod, life, head: [hx, hy], isYoung }) => {
+        {plants.map(({ side, root, rod, life, wind, head: [hx, hy], isYoung }) => {
           const [mx, my] = rod.middle;
           const [tx, ty] = rod.tip;
           const y = top(root) + 6 * k;
           const stem = `M${n1(root)} ${n1(y)}Q${n1(root + 2 * mx - tx / 2)} ${n1(y + 2 * my - ty / 2)} ${n1(hx)} ${n1(hy)}`;
-          const wind = isShort ? side : -side;
-          return (
+                    return (
             <g key={side}>
               <path d={stem} fill="none" stroke={INK} strokeWidth={n1(6.4 * k + line * 2)} /><path d={stem} fill="none" stroke="#B7CF7A" strokeWidth={n1(6.4 * k)} /><path d={stem} fill="none" stroke="#C98F7C" strokeWidth={n1(2 * k)} transform={`translate(${n1(2 * k)} 0)`} opacity="0.8" /><path d={stem} fill="none" stroke="#EEF7C8" strokeWidth={n1(1.5 * k)} transform={`translate(${n1(-1.6 * k)} 0)`} />
               <g transform={`translate(${n1(hx)} ${n1(hy)}) rotate(${n1((rod.angle * 180) / Math.PI)}) scale(${(k * 1.05).toFixed(3)})`}>
@@ -919,14 +930,37 @@ export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           );
         })}
           <path d={`M${n1(100 - half - 4)} ${n1(top(100 - half))}${range(25).map((i) => { const x = 100 - half - 4 + ((half * 2 + 8) * i) / 24; return `L${n1(x)} ${n1(top(x))}`; }).join("")}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[1][1]} stroke={INK} strokeWidth="2.6" />
-          <Blades blades={rowOf(31, isShort ? 46 : 90, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 19 * k }))} k={1} shade={1} line={1.3} broad={1.9 * k} at={grassAt((x) => top(x) + 5 * k)} />
+          <Blades blades={rowOf(31, isShort ? 46 : 90, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 19 * k }))} k={1} shade={1} line={1.3} broad={1.9 * k} at={leaning(t, isShort, (x) => top(x) + 5 * k)} />
           <path d={`M${n1(100 - half - 4)} ${n1(top(0) + 15 * k)}Q${n1(100 - half * 0.4)} ${n1(lawn + 8 * k)} 100 ${n1(lawn + 15 * k)}T${n1(100 + half + 4)} ${n1(lawn + 12 * k)}V${n1(foot + 10)}H${n1(100 - half - 4)}Z`} fill={TURF[2][1]} />
-          <Blades blades={rowOf(32, isShort ? 34 : 70, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.4 * k, high: blade.high * 24 * k }))} k={1} shade={2} line={1.4} broad={2.4 * k} at={grassAt(() => lawn + (isShort ? 34 : 27) * k, 4)} />
+          <Blades blades={rowOf(32, isShort ? 34 : 70, 100 - half - 6, 100 + half + 6, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.4 * k, high: blade.high * 24 * k }))} k={1} shade={2} line={1.4} broad={2.4 * k} at={leaning(t, isShort, () => lawn + (isShort ? 34 : 27) * k, 4)} />
           <Snail x={100 - half * 0.24 + t * 0.11 * k} y={lawn + (isShort ? 21 : 17) * k} k={0.95 * k} t={t} />
           <path d={clovers(range(isShort ? 7 : 13).map((i): Dot => [100 - half + ((i + 0.3 + 0.5 * pick(i, "clover-x")) / (isShort ? 7 : 13)) * half * 2, lawn + (20 + 16 * pick(i, "clover-y")) * k]), 1.15 * k)} fill={TURF[1][0]} stroke={INK} strokeWidth="1.2" />
         </g>
+        <FlyingSeeds seeds={seedsInAir(t, page, isLite).filter(({ isNear }) => !isNear)} line={line} />
+    </OnPage>
+  );
+};
+/** The seeds of `DandelionLawn` come to the object: some pass it, some land beside it on its bank of grass, take root and bloom. */
+export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const guess = guessPage(size, W, H);
+  const { isShort } = guess;
+  const line = 1.5;
+  const flights = seedsInAir(t, { ...guess, foot: guess.wordsEnd + 160 * guess.k }, isLite).filter(({ isNear }) => isNear);
+  // where a seed has come down: it sprouts, and its umbrella blows away
+  const sprouts = flights.filter(({ landed }) => landed > 0);
+  const seeds = flights.filter(({ landed }) => landed < 26).map((seed) => ({ ...seed, size: seed.size * (1 - ramp(seed.landed, 12, 26)) }));
+  const mound = springTo(t, 0.12, 0.85);
+  const hill = (x: number) => 187 + 5 * ((x - 100) / 158) ** 2;
+  const hillPath = `M${n1(100 - 158 * mound)} 195Q${n1(100 - 90 * mound)} ${n1(195 - 8 * mound)} 100 ${n1(195 - 9 * mound)}T${n1(100 + 158 * mound)} 195Q${n1(100 + 100 * mound)} ${n1(195 + 11 * mound)} 100 ${n1(195 + 7 * mound)}T${n1(100 - 158 * mound)} 195Z`;
+  return (
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+          <path d={hillPath} transform={`translate(0 ${n1(4.5 * mound)})`} fill="#8A5A34" stroke={INK} strokeWidth="2.6" /><path d={hillPath} fill={TURF[1][1]} stroke={INK} strokeWidth="2.2" /><path d="M-30 198Q100 192 232 198" fill="none" stroke={TURF[3][1]} strokeWidth="2.4" opacity={(0.6 * mound).toFixed(2)} />
+          <Blades blades={rowOf(30, 54, -50, 250, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 13 }))} k={1} shade={1} line={1.2} broad={1.5} at={leaning(t, isShort, (x) => hill(x) + 2)} />
+        <FlyingSeeds seeds={seeds.filter(({ isFront }) => !isFront)} line={line} />
       </OnObject>
-      <OnObject size={size} opacity={seen} isBehind><FlyingSeeds seeds={seeds.filter(({ isFront }) => !isFront)} line={line} /></OnObject>
       <OnObject size={size} opacity={seen}>
         {sprouts.map(({ x, landed }, i) => {
           const leaves = springTo(landed - 6, 0.12, 0.8);
@@ -941,7 +975,7 @@ export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             </g>
           );
         })}
-        <Blades blades={rowOf(33, 50, -48, 248, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 7 }))} k={1} shade={2} line={1.1} broad={1.5} at={grassAt((x) => hill(x) + 6, 3)} />
+        <Blades blades={rowOf(33, 50, -48, 248, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 7 }))} k={1} shade={2} line={1.1} broad={1.5} at={leaning(t, isShort, (x) => hill(x) + 6, 3)} />
         <FlyingSeeds seeds={seeds.filter(({ isFront }) => isFront)} line={line} />
       </OnObject>
     </>
@@ -1071,21 +1105,25 @@ const Chestnuts: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) =
   </g>
 );
 
+/** The tree, its lawn and its heap of leaves at one moment. */
+const autumnAt = (t: number, { isShort, k, half, foot, wordsHalf, wordsEnd }: Page) => {
+  const lawn = foot - (isShort ? 50 : 33) * k;
+  // on a wide picture the trunk stands between the edge of the page and the words
+  const tree = treeOf({ isShort, half, lawn: lawn + 4 * k, wordsEnd, trunk: 100 - half + Math.max(30 * k, Math.min(72 * k, half - wordsHalf - 22 * k)) });
+  const ground = (x: number) => lawn + Math.sin(x / (52 * k) + 1) * 3.4 * k;
+  const heap = isShort ? { x: 100 + half * 0.3, wide: half * 0.62, high: 62 * k } : { x: 100 + half * 0.7, wide: 92 * k, high: 46 * k };
+  const piled = 0.12 * ramp(t, 96, 114) + 0.88 * (1 - Math.exp(-Math.max(0, t - 114) / 62));
+  const heapTop = (x: number) => ground(x) + 6 * k - heap.high * piled * Math.exp(-(((x - heap.x) / (heap.wide * 0.5)) ** 2));
+  return { lawn, tree, ground, heap, piled, heapTop, ...fallingAt(t, tree, heapTop, heap, { isShort, wordsEnd, clear: isShort ? half - 26 : Math.max(half * 0.7, wordsHalf) }) };
+};
 /** A tree grows round the object, holds it on a limb, turns yellow and red and lets its leaves fall; a hedgehog lives in the heap. */
-export const AutumnTree: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+const TreeOnPage: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { t, W, H, u, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
-  const k = ((isShort ? 3 : 2.18) * u) / unit;
-  const lawn = foot - (isShort ? 50 : 24) * k;
-  const site: Site = { isShort, half, lawn: lawn + 4 * k, wordsEnd };
-  const tree = treeOf(site);
+  const { board, ...page } = pageOf(zone, W, H, u);
+  const { isShort, k, half, foot } = page;
+  const { lawn, tree, heap, piled, ground, heapTop, gone, falling } = autumnAt(t, page);
   const line = 1.4;
-  const ground = (x: number) => lawn + Math.sin(x / (52 * k) + 1) * 3.4 * k;
-  const heap = isShort ? { x: 100 + half * 0.3, wide: half * 0.62, high: 62 * k } : { x: 100 + half * 0.7, wide: 92 * k, high: 50 * k };
-  const piled = 0.12 * ramp(t, 100, 124) + 0.88 * (1 - Math.exp(-Math.max(0, t - 124) / 62));
-  const heapTop = (x: number) => ground(x) + 6 * k - heap.high * piled * Math.exp(-(((x - heap.x) / (heap.wide * 0.5)) ** 2));
-  const { gone, falling } = fallingAt(t, tree, heapTop, heap, site);
   const rise = springTo(t + 3, 0.13, 0.85);
   const spread = Math.min(1, 0.35 + piled);
   const heapLeaves = HEAP.slice(0, Math.floor(HEAP.length * Math.min(1, piled * 1.15))).map(({ s, high, turn, hue, size: big }) => ({ hue, high, s, ...mapleAt(heap.x + s * heap.wide * spread, ground(heap.x) + 7 * k - high * heap.high * piled, turn, big * 1.25 * k, 0.62) }));
@@ -1093,13 +1131,12 @@ export const AutumnTree: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const heapPath = `M${n1(heap.x - heap.wide * spread)} ${n1(ground(heap.x) + 10 * k)}${range(21).map((i) => { const x = heap.x + (i / 10 - 1) * heap.wide * spread; return `L${n1(x)} ${n1(Math.min(ground(heap.x) + 9 * k, heapTop(x) + 4 * k + Math.sin(i * 2.6) * 1.6 * k * piled))}`; }).join("")}L${n1(heap.x + heap.wide * spread)} ${n1(ground(heap.x) + 10 * k)}Z`;
   const heapPart = (isNear: boolean) => AUTUMN.map((color, hue) => {
     const mine = heapLeaves.filter((leaf) => leaf.hue === hue && (leaf.high < 0.4 && Math.abs(leaf.s) < 0.5) === isNear);
-    return mine.length > 0 && <g key={hue}><path d={mine.map(({ d }) => d).join("")} fill={color} stroke={INK} strokeWidth={line} /><path d={mine.map(({ veins }) => veins).join("")} stroke={INK} strokeWidth={line * 0.45} opacity="0.5" /></g>;
+    return mine.length > 0 && <g key={hue}><path d={mine.map(({ d }) => d).join("")} fill={color} stroke={INK} strokeWidth={line * 0.8} /><path d={mine.map(({ veins }) => veins).join("")} stroke={INK} strokeWidth={line * 0.4} opacity="0.35" /></g>;
   });
   const hogWay = heap.wide * 0.68; // it comes out on the left, towards the chestnuts
   const [left, right] = [100 - half - 6, 100 + half + 6];
   return (
-    <>
-      <OnObject size={size} opacity={seen} isBehind>
+    <OnPage board={board} opacity={seen}>
         <Puffs tree={tree} t={t} line={line * 1.5} />
         <Wood tree={tree} t={t} k={k} line={line * 1.1} />
         <Crown tree={tree} gone={gone} t={t} line={line * 0.75} />
@@ -1111,21 +1148,28 @@ export const AutumnTree: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <ellipse cx={n1(tree.root[0] + 14 * k)} cy={n1(lawn + 7 * k)} rx={n1(44 * k * ramp(t, 4, 60))} ry={n1(5 * k)} fill="#2F5B2C" opacity="0.4" />
           <path d={[[-1, 34, 7], [1, 40, 9], [1, 22, 13], [-1, 18, 12]].map(([way, long, down]) => { const g = ramp(t, 4, 50) * k; const [x, y] = [tree.root[0], lawn - 2 * k]; return `M${n1(x + way * 5 * g)} ${n1(y - 9 * g)}Q${n1(x + way * 14 * g)} ${n1(y + 2 * g)} ${n1(x + way * long * g)} ${n1(y + down * g)}Q${n1(x + way * 12 * g)} ${n1(y + 8 * g)} ${n1(x - way * 4 * g)} ${n1(y + 6 * g)}Z`; }).join("")} fill={BARK.mid} stroke={INK} strokeWidth="2" />
           <Toadstool x={tree.root[0] + 34 * k} y={lawn + 13 * k} k={1.05 * k} age={t - 62} /><Toadstool x={tree.root[0] + 53 * k} y={lawn + 17 * k} k={0.68 * k} age={t - 74} />
-          {piled > 0.02 && <path d={heapPath} fill="#A8492A" stroke={INK} strokeWidth="2.2" />}
+          {piled > 0.02 && <path d={heapPath} fill="#C9602C" stroke={INK} strokeWidth="2.2" />}
           {heapPart(false)}
           {out > 0.01 && <Hedgehog x={heap.x - hogWay * out} y={ground(heap.x) + 14 * k} k={1.02 * k} t={t} sniff={sniff} isWalking={out > 0.03 && out < 0.97} />}
           {heapPart(true)}
           <Chestnuts x={heap.x - hogWay - 66 * k} y={lawn + 25 * k} k={0.9 * k} />
-          <Blades blades={rowOf(42, isShort ? 26 : 56, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.3 * k, high: blade.high * 17 * k }))} k={1} shade={1} line={1.3} broad={2.3 * k} at={({ x, born }) => ({ y: lawn + (isShort ? 47 : 28) * k, angle: 0.1 + Math.sin(t / 15 + x / 30 + 1) * 0.08, grown: springTo(t - 4 - born * 0.6, 0.14, 0.75) })} />
+          <Blades blades={rowOf(42, isShort ? 26 : 56, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 2.3 * k, high: blade.high * 17 * k }))} k={1} shade={1} line={1.3} broad={2.3 * k} at={({ x, born }) => ({ y: lawn + (isShort ? 47 : 36) * k, angle: 0.1 + Math.sin(t / 15 + x / 30 + 1) * 0.08, grown: springTo(t - 4 - born * 0.6, 0.14, 0.75) })} />
         </g>
-      </OnObject>
-      <OnObject size={size} opacity={seen}><FallenLeaves leaves={falling} line={line} /></OnObject>
-    </>
+        <FallenLeaves leaves={falling.filter(({ isAtObject }) => !isAtObject)} line={line} />
+    </OnPage>
   );
+};
+/** The leaves of `TreeOnPage` that come down at the object: they pass in front of it and lie on its limb. */
+export const AutumnTree: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const guess = guessPage(size, W, H);
+  const { falling } = autumnAt(t, { ...guess, wordsHalf: 0, foot: guess.wordsEnd + 160 * guess.k });
+  return <OnObject size={size} opacity={seen}><FallenLeaves leaves={falling.filter(({ isAtObject }) => isAtObject)} line={1.4} /></OnObject>;
 };
 
 /** Effects of pack 08: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
 export const pack08 = {
-  scene: { flowerBloom: LilyPond, grassWind: Meadow },
+  scene: { flowerBloom: LilyPond, vineGrow: VineClimb, grassWind: Meadow, dandelion: DandelionLawn, autumnTree: TreeOnPage },
   object: { flowerBloom: [FlowerBloom, 0], vineGrow: [VineGrow, 4], grassWind: [GrassWind, 2], dandelion: [Dandelion, 2], autumnTree: [AutumnTree, 2] },
 } satisfies Pack;
