@@ -171,7 +171,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const lines = [near + zoneHigh * 0.2, near + zoneHigh * 0.34, near + zoneHigh * 0.6];
   const tree = { x: isShort ? right - 74 : right - 92, y: lines[2] + (isShort ? 14 : 8) };
   const scope = { x: isShort ? left + 92 : left + 150, y: foot - (isShort ? 26 : 9) };
-  const dusk = { x: SUN.x + (1 - EASE.inOut(ramp(dark, 0.48, 1))) * (isShort ? 400 : 560) * (t < 128 ? 1 : -1), rx: isShort ? 232 : 320, up: SUN.y - ceiling, down: wordsTop - SUN.y - 2 };
+  const dusk = { x: SUN.x + (1 - EASE.inOut(ramp(dark, 0.56, 1))) * (isShort ? 420 : 770) * (t < 128 ? 1 : -1), rx: isShort ? 232 : 320, up: SUN.y - ceiling, down: wordsTop - SUN.y - 2 };
   const duskShape = `M${n1(dusk.x - dusk.rx)} ${SUN.y}A${n1(dusk.rx)} ${n1(dusk.up)} 0 0 1 ${n1(dusk.x + dusk.rx)} ${SUN.y}A${n1(dusk.rx)} ${n1(dusk.down)} 0 0 1 ${n1(dusk.x - dusk.rx)} ${SUN.y}Z`;
   const glare = ramp(free, 0.02, 0.5) * come;
   const chill = Math.sin(t * 0.07) * 1.6 + 3.2 * dark; // the wind of the eclipse
@@ -194,7 +194,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       </defs>
       <g transform={page.place}>
         {/* the moon's shadow in the air, with the light of the evening all round it */}
-        {dark > 0.48 && <path d={duskShape} fill={`url(#${id}d)`} opacity={(ramp(dark, 0.48, 0.6) * Math.min(1, power)).toFixed(3)} />}
+        {dark > 0.56 && <path d={duskShape} fill={`url(#${id}d)`} opacity={Math.min(1, power)} />}
         {corona > 0 && <g opacity={corona.toFixed(3)}>
           <path d={STARS.map((s) => ellipse(s.x, s.y, s.wide * (0.55 + 0.1 * Math.sin(t * 0.16 + s.x)))).join("")} fill="#E9F0FF" />
           {PLANETS.map((p, i) => <path key={i} d={sparkle(p.x, p.y, p.r * (1 + 0.08 * Math.sin(t * 0.13 + i * 2)) * corona)} fill={p.color} />)}
@@ -780,7 +780,7 @@ export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
     const x = mix(isShort ? left + 8 : left + 200, isShort ? 150 : 240, q);
     const y = globe.y - Math.sqrt((globe.r - 8 - 5 * Math.sin(q * 17 + t * 0.045)) ** 2 - (x - globe.x) ** 2);
     const ray = 0.5 + 0.28 * Math.sin(q * 41 - t * 0.06) + 0.22 * Math.sin(q * 97 + t * 0.09);
-    return { x, y, high: (3 + 19 * ray) * k * Math.sin(Math.PI * mix(0.03, 0.97, q)) ** 0.6 };
+    return { x, y, high: (9 + 11 * ray) * k * Math.sin(Math.PI * mix(0.03, 0.97, q)) ** 0.6 };
   });
   const probe = { x: mix(left - 60, right + 60, ((t + 40) % 420) / 420), y: top + (isShort ? 34 : 20) };
   const storm = Math.max(0, Math.sin(t * 0.11)) ** 14;
@@ -788,7 +788,7 @@ export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   return (
     <Full opacity={seen}>
       <defs>
-        <clipPath id={`${id}s`}><rect x={left - 5} y={ceiling + 4} width={right - left + 10} height={wordsTop - ceiling - 4} /></clipPath><clipPath id={`${id}e`}><circle cx={globe.x} cy={globe.y} r={globe.r} /></clipPath>
+        <clipPath id={`${id}s`}><path d={`M${n1(left - 5)} ${n1(ceiling + 4)}H${n1(isShort ? right + 5 : right - 210)}V${n1(isShort ? ceiling + 4 : ceiling + 56)}H${n1(right + 5)}V${n1(wordsTop)}H${n1(left - 5)}Z`} /></clipPath><clipPath id={`${id}e`}><circle cx={globe.x} cy={globe.y} r={globe.r} /></clipPath>
         <radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx={comet.x} cy={comet.y} r={isShort ? 200 : 260}><stop offset="0" stopColor="#2F7DF0" /><stop offset="0.45" stopColor="#5AA2FF" stopOpacity="0.75" /><stop offset="1" stopColor="#9CC8FF" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}d`} gradientUnits="userSpaceOnUse" cx={comet.x} cy={comet.y} r={isShort ? 215 : 290}><stop offset="0" stopColor="#FFB02E" /><stop offset="0.4" stopColor="#FFBE5C" stopOpacity="0.8" /><stop offset="1" stopColor="#FFDDA0" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}c`} gradientUnits="userSpaceOnUse" cx={comet.x} cy={comet.y} r="25"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.35" stopColor="#A8F5DA" /><stop offset="0.7" stopColor="#3CCFA8" stopOpacity="0.6" /><stop offset="1" stopColor="#3CCFA8" stopOpacity="0" /></radialGradient>

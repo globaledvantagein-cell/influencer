@@ -100,7 +100,7 @@ const bend = (a: Point, b: Point, c: Point, d: Point, k: number): Point => {
 /** The gate beside the words through which all stars of one side pass. */
 export const gateOf = (page: 0 | 1, edge: number): Point => [page ? edge - 11 : edge + 11, 214];
 /** First half of the flight: out of the book, up beside the words. k 0..1. */
-export const riseAt = (from: Point, gate: Point, k: number): Point => bend(from, [(from[0] + gate[0]) / 2, from[1] - 34], [gate[0], gate[1] + 86], gate, k ** 1.5);
+export const riseAt = (from: Point, gate: Point, k: number): Point => bend(from, [gate[0], from[1] - 12], [gate[0], gate[1] + 112], gate, k ** 1.5);
 /** Second half: from the gate to the place round the object, past it and back on a spring. */
 export const settleAt = (gate: Point, place: number, age: number): Point => {
   const { x, y } = RING[place];
