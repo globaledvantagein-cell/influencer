@@ -1,0 +1,7 @@
+[
+  {"vfx": "ribbonWrap", "text": "A contract is a gift. Read it first", "icon": "contract", "dur": 230},
+  {"vfx": "curtainOpen", "text": "Your new job is waiting for you", "icon": "briefcase", "dur": 220},
+  {"vfx": "waxSeal", "text": "Signed, sealed and in the post", "icon": "mail", "dur": 250},
+  {"vfx": "origamiFold", "text": "Step by step to your degree", "icon": "university", "dur": 270},
+  {"vfx": "paperStreamers", "text": "Probation passed. Time to celebrate", "icon": "calendar", "dur": 230}
+]
