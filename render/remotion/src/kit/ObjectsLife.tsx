@@ -5,8 +5,10 @@ import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
 import { CoinObject } from "./ObjectCoin";
 import { DropObject } from "./ObjectDrop";
+import { FlockObject } from "./ObjectFlock";
 import { GlassObject } from "./ObjectGlass";
 import { HourglassObject } from "./ObjectHourglass";
+import { SnowGlobeObject } from "./ObjectSnowGlobe";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
 
@@ -1091,6 +1093,8 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
   coin: CoinObject,
   drop: DropObject,
+  snowglobe: SnowGlobeObject,
+  flock: FlockObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
