@@ -366,6 +366,7 @@ const lightOn = (name: string, road: Road, t: number, from: number, to: number, 
     for (let g = a; g <= b; g++) {
       const i = spotOf(car, g);
       if (i < from || i >= to) { was = -1; continue; }
+      if (road.spots[i].isPlain && g > a && g < b && i > from && i < to - 1) continue;
       const kind = drawn.kinds[i];
       const p = `${line[i][0].toFixed(1)} ${line[i][1].toFixed(1)}`;
       if (kind === was) into[kind] += `L${p}`;
@@ -553,7 +554,7 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const isShort = H > W;
-  const room: Room = isShort ? { x: 0.488 * W, horizon: 900 * u, far: 1420 * u, near: 1862 * u, half: 456 * u } : { x: 0.5 * W, horizon: 760 * u, far: 918 * u, near: 1050 * u, half: 800 * u };
+  const room: Room = isShort ? { x: 0.488 * W, horizon: 900 * u, far: 1420 * u, near: 1862 * u, half: 456 * u } : { x: 0.486 * W, horizon: 760 * u, far: 918 * u, near: 1050 * u, half: 800 * u };
   const [long, broad] = isShort ? [2.5, 1.9] : [5, 1.5]; // half the length and half the breadth of the pool in metres
   const strong = 0.12 + 0.88 * EASE.inOut(ramp(t, 8, 62)); // the water wakes up, the light gathers
   const sun = ramp(t, 6, 44);
@@ -578,7 +579,7 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
   const wall = isShort ? { x: 0.5 * W, y: 655 * u, rx: 505 * u, ry: 385 * u } : { x: 0.5 * W, y: 400 * u, rx: 700 * u, ry: 330 * u };
   const shown = EASE.inOut(ramp(t, 34, 76));
   const side = isShort ? 1.9 : 2.5;
-  const wallNet = shown > 0 && !isLite ? netOf({ x0: -side, x1: side, z0: -side * (wall.ry / wall.rx), z1: side * (wall.ry / wall.rx), w: 96, h: Math.round((96 * wall.ry) / wall.rx) }, t * 0.8 + 400, strong, WALL_LEVELS).net : [];
+  const wallNet = shown > 0 && !isLite ? netOf({ x0: -side, x1: side, z0: -side * (wall.ry / wall.rx), z1: side * (wall.ry / wall.rx), w: 96, h: Math.round((96 * wall.ry) / wall.rx) }, t * 0.8 + 400, strong, WALL_LEVELS, undefined, (x, z) => 1.3 - 1.1 * Math.min(1, Math.hypot(x / side, (z * wall.rx) / (side * wall.ry))) ** 4).net : [];
   const stones = poolEdge(1.045, 40);
   const float = ring && { ...ring, water: t < DROP_IN ? 0 : waterAt(ring.x, ring.z, t, strong).h };
   const m = float ? sizeAt(float.z) : 0;
@@ -596,8 +597,6 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
     <Full opacity={seen}>
       <defs>
         <radialGradient id={`${id}a`}><stop offset="0" stopColor="#8FD0F2" stopOpacity="0.95" /><stop offset="0.7" stopColor="#9FD8F6" stopOpacity="0.8" /><stop offset="1" stopColor="#C5E8FA" stopOpacity="0" /></radialGradient>
-        <radialGradient id={`${id}b`}><stop offset="0.6" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
-        <mask id={`${id}m`} maskUnits="userSpaceOnUse" x={wall.x - wall.rx} y={wall.y - wall.ry} width={wall.rx * 2} height={wall.ry * 2}><ellipse cx={wall.x} cy={wall.y} rx={wall.rx} ry={wall.ry} fill={`url(#${id}b)`} /></mask>
         <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1C8FC4" /><stop offset="0.55" stopColor="#1FA9D2" /><stop offset="1" stopColor="#35BFDC" /></linearGradient>
         <linearGradient id={`${id}k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#CFEBFA" stopOpacity="0.75" /><stop offset="0.3" stopColor="#CFEBFA" stopOpacity="0" /></linearGradient>
         <clipPath id={`${id}c`}><path d={rim(1)} /></clipPath>
@@ -607,9 +606,7 @@ const Caustics: React.FC<SceneFx> = ({ duration, ...fx }) => {
       {shown > 0 && (
         <g opacity={shown}>
           <ellipse cx={wall.x} cy={wall.y} rx={wall.rx} ry={wall.ry} fill={`url(#${id}a)`} />
-          <g mask={`url(#${id}m)`}>
-            {wallNet.map((shapes, i) => <path key={i} d={shapes.map((l) => toPath(l.map(([x, z]): Point => [wall.x + (x / side) * wall.rx, wall.y - (z / side) * wall.rx]), true)).join("")} fill={i ? "#FFFFFF" : "#FFF3C4"} opacity={i ? 0.95 : 0.7} />)}
-          </g>
+          {wallNet.map((shapes, i) => <path key={i} d={shapes.map((l) => toPath(l.map(([x, z]): Point => [wall.x + (x / side) * wall.rx, wall.y - (z / side) * wall.rx]), true)).join("")} fill={i ? "#FFFFFF" : "#E3F6FF"} opacity={i ? 1 : 0.85} />)}
         </g>
       )}
 

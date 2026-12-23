@@ -48,8 +48,8 @@ export const waterAt = (x: number, z: number, t: number, strong: number, splash?
 export const seenAt = (x: number, z: number, t: number, strong: number, splash?: Splash): Point => { const { gx, gz } = waterAt(x, z, t, strong, splash); return [x + BEND * gx * 0.8, z + BEND * gz * 0.8]; };
 
 export type Area = { x0: number; x1: number; z0: number; z1: number; w: number; h: number };
-/** The net as outlines of equal brightness (one list per level) on the floor, and the glints on the water. */
-export const netOf = (area: Area, t: number, strong: number, levels: readonly number[], splash?: Splash) => {
+/** The net as outlines of equal brightness (one list per level) on the floor, and the glints on the water. `fade` = 1 full light .. 0 none. */
+export const netOf = (area: Area, t: number, strong: number, levels: readonly number[], splash?: Splash, fade?: (x: number, z: number) => number) => {
   const { x0, x1, z0, z1, w, h } = area;
   const light = new Float32Array(w * h);
   const slope = new Float32Array(w * h);
@@ -59,7 +59,7 @@ export const netOf = (area: Area, t: number, strong: number, levels: readonly nu
     const a = waterAt(x, z, t, strong, splash);
     const squeezed = (1 + BEND * a.xx) * (1 + BEND * a.zz) - (BEND * a.xz) ** 2;
     const n = j * w + i;
-    light[n] = Math.min(7, 1 / Math.max(0.05, Math.abs(squeezed)));
+    light[n] = Math.min(7, 1 / Math.max(0.05, Math.abs(squeezed))) * (fade ? fade(x, z) : 1);
     slope[n] = a.gz + a.gx * 0.4;
     side[2 * n] = BEND * a.gx;
     side[2 * n + 1] = BEND * a.gz;

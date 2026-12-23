@@ -19,7 +19,7 @@ const round = (mid: Point, r: (a: number) => number, n: number): Point[] => rang
 /** A petal between two radii: narrow at the inner end, a round arch at the outer one; `from`..`to` = the part of its length. */
 const petal = (at: number, inner: number, outer: number, wide: number, from = 0, to = 1): Point[] => {
   const half = (k: number) => wide * (k < 0.72 ? 0.42 + 0.58 * Math.sin((k / 0.72) * (Math.PI / 2)) : Math.sqrt(Math.max(0, 1 - ((k - 0.72) / 0.28) ** 2)));
-  const side = range(13).map((i) => from + ((to - from) * i) / 12);
+  const side = range(8).map((i) => from + ((to - from) * i) / 7);
   const point = (k: number, s: number): Point => { const [r, w] = [inner + (outer - inner) * k, half(k) * s]; return [Math.sin(at) * r + Math.cos(at) * w, Math.cos(at) * r - Math.sin(at) * w]; };
   return [...side.map((k) => point(k, -1)), ...[...side].reverse().map((k) => point(k, 1))];
 };
@@ -50,7 +50,7 @@ const made = (): Pane[] => {
     const a = (i * DOZEN) / 2;
     const mid = polar(104.5, a);
     const foil = (k: number) => (b: number) => k * (0.72 + 0.28 * Math.abs(Math.cos(2 * (b - a))) ** 0.7);
-    add([1, 0, 1, 3][i % 4], round(mid, () => 11.2, 24), round(mid, foil(9.2), 24));
+    add([1, 0, 1, 3][i % 4], round(mid, () => 11.2, 18), round(mid, foil(9.2), 24));
     add([2, 5, 2, 6][i % 4], round(mid, foil(8), 24));
     add(i % 2 ? 0 : 4, wedge(a + DOZEN / 4, 0.055, 108, 116.6, false));
     add(i % 2 ? 2 : 1, wedge(a + DOZEN / 4, 0.055, 92.5, 101, true));
@@ -66,7 +66,7 @@ export const setIn = (pane: Pane, t: number) => { const age = t - pane.bornAt; r
 /** The sun behind the window: it comes from the left, wanders and slows down; a cloud passes once. `up` = tangent of its height. */
 export const sunAt = (t: number) => {
   const way = 1 - Math.exp(-Math.max(0, t - 46) / 95);
-  const cloud = 0.5 * Math.exp(-(((t - 128) / 13) ** 2));
+  const cloud = 0.36 * Math.exp(-(((t - 128) / 13) ** 2));
   return { x: -98 + 178 * way, y: 26 + 34 * Math.sin(way * 2.2), light: smooth((t - 46) / 26) * (1 - cloud), side: 0.62 - 1.12 * way, up: 0.8 + 0.3 * way };
 };
 /** The floor seen with one eye: `across` and `away` on the ground (away 0 = the middle of the round floor, 1 = its far edge). */

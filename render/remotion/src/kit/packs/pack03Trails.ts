@@ -8,14 +8,17 @@ import type { Point } from "./pack03Neon";
  *  - In a bend a car may only be as fast as sqrt(3 m/s2 x radius): it slows down on the loop and pulls away on the straight.
  *  - An indicator blinks 1.5 times a second, a blue light 2 times: they draw dashes, not lines.
  */
-export type Spot = { x: number; z: number; h: number; dx: number; dz: number };
+export type Spot = { x: number; z: number; h: number; dx: number; dz: number; isPlain: boolean };
 export type Road = { spots: Spot[]; place: (x: number, z: number, h: number) => Point; half: number };
-const STEP = 1.6;
+const STEP = 2;
 
 const withHeading = (line: [number, number, number][]): Spot[] => line.map(([x, z, h], i) => {
   const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return { x, z, h, dx: (b[0] - a[0]) / long, dz: (b[1] - a[1]) / long };
+  const c = line[Math.min(line.length - 1, i + 2)];
+  // plain = in the middle of a straight and level piece: lines do not need a point here
+  const isPlain = i % 5 !== 0 && Math.abs((b[0] - a[0]) * (c[1] - z) - (b[1] - a[1]) * (c[0] - x)) < 1e-6 && Math.abs(c[2] - a[2]) < 1e-6;
+  return { x, z, h, dx: (b[0] - a[0]) / long, dz: (b[1] - a[1]) / long, isPlain };
 });
 export const LOOP = { radius: 46, wider: 7, height: 21, unit: 3.1 };
 const ROUND_SPOTS = Math.round((2 * Math.PI * LOOP.radius) / STEP);

@@ -45,7 +45,22 @@ const star = (cx: number, cy: number, r: number, turn: number): Point[] => {
   const tips = range(11).map((i): Point => { const a = ((i * 36 + turn - 90) * Math.PI) / 180; const far = i % 2 ? r * 0.46 : r; return [cx + Math.cos(a) * far, cy + Math.sin(a) * far]; });
   return soften(evenly(tips, 1.5).slice(0, -1), 1, true);
 };
-export const toPath = (line: Point[], isClosed = false) => `M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}${isClosed ? "Z" : ""}`;
+const FLAT = 0.04; // a point this near to the straight line between its neighbours cannot be seen and is left out
+export const toPath = (line: Point[], isClosed = false) => {
+  let d = "";
+  let was = line[0];
+  for (let i = 0; i < line.length; i++) {
+    const [p, next] = [line[i], line[i + 1]];
+    if (i && next) {
+      const [dx, dy] = [next[0] - was[0], next[1] - was[1]];
+      const long = Math.hypot(dx, dy);
+      if (long > 1e-6 && Math.abs(dx * (p[1] - was[1]) - dy * (p[0] - was[0])) < FLAT * long && dx * (p[0] - was[0]) + dy * (p[1] - was[1]) > 0 && (next[0] - p[0]) * dx + (next[1] - p[1]) * dy > 0) continue;
+    }
+    d += `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    was = p;
+  }
+  return isClosed ? `${d}Z` : d;
+};
 
 const OUTLINE: Point[] = [[LEFT + 4, 188], [LEFT + TUBE_OFF, 200], ...arch(-TUBE_OFF).slice(1), [RIGHT - 31, 116], [RIGHT, 166], [RIGHT + 31, 116], ...[...arch(TUBE_OFF)].reverse().slice(0, -1), [LEFT - TUBE_OFF, 200], [LEFT - 4, 188]];
 export type Tube = { line: Point[]; isClosed: boolean; color: string; hot: string; litAt: number };
@@ -79,7 +94,7 @@ export const glowAt = (tube: Tube, t: number) => {
   const age = t - tube.litAt;
   if (age <= 0) return { filled: 0, bright: 0 };
   const sag = 0.45 * Math.exp(-(((age - 13) / 3.4) ** 2));
-  return { filled: ease(age / 14), bright: Math.min(1, age / 7) * (1 - sag) * (1 - 0.03 * (0.5 + 0.5 * Math.sin(t * 0.9))) };
+  return { filled: ease(age / 14), bright: age > 30 ? 1 : Math.min(1, age / 7) * (1 - sag) };
 };
 const WAVE = 46; // frames between two runs of the running light
 /** Brightness of bulb `i`: they come on one after the other from the tail to the head, later light keeps running that way. */
