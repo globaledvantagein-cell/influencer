@@ -17,7 +17,7 @@ on:
         description: "what to do"
         required: true
         type: choice
-        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, social-post, social-short, ig-reel, fb-video, meta-check, social-audit]
+        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, yt-thumbnail, social-post, social-short, ig-reel, fb-video, meta-check, social-audit]
 
 permissions:
   contents: write
@@ -49,7 +49,7 @@ jobs:
           else
             id="${{ inputs.id }}"; action="${{ inputs.action }}"
           fi
-          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|social-post|social-short|ig-reel|fb-video|meta-check|social-audit) ;; *) echo "bad action"; exit 1 ;; esac
+          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|yt-thumbnail|social-post|social-short|ig-reel|fb-video|meta-check|social-audit) ;; *) echo "bad action"; exit 1 ;; esac
           [[ "$id" =~ ^(eg[0-9]{3}|ig[0-9]{8})-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
           echo "ID=$id" >> "$GITHUB_ENV"; echo "ACTION=$action" >> "$GITHUB_ENV"
 
@@ -61,6 +61,14 @@ jobs:
           mkdir -p handoff && git --work-tree=handoff checkout FETCH_HEAD -- .
           git reset -q
           if [ "$id" != "$base" ]; then echo "DIR=handoff/teaser" >> "$GITHUB_ENV"; else echo "DIR=handoff" >> "$GITHUB_ENV"; fi
+
+      - name: Fetch new thumbnail
+        if: env.ACTION == 'yt-thumbnail'
+        run: |
+          git fetch -q --depth=1 origin "thumbs/$ID"
+          mkdir -p handoff && git --work-tree=handoff checkout FETCH_HEAD -- .
+          git reset -q
+          echo "DIR=handoff" >> "$GITHUB_ENV"
 
       - name: Run
         env:
@@ -78,6 +86,7 @@ jobs:
             yt-after-live)  python youtube/publish.py after-live "$ID" ;;
             yt-update-meta) python youtube/publish.py update-meta "$ID" ;;
             yt-reschedule)  python youtube/publish.py reschedule "$ID" ;;
+            yt-thumbnail)   python youtube/publish.py thumbnail "$ID" --dir "$DIR" ;;
             ig-reel)        python instagram/publish.py reel "$ID" --dir "$DIR" ;;
             fb-video)       python facebook/publish.py video "$ID" --dir "$DIR" ;;
             meta-check)     python facebook/publish.py check ;;

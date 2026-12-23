@@ -189,9 +189,34 @@ def cmd_update_meta(vid):
     print(json.dumps({"id": vid, "updated": parts, "tags_chars": client.tags_chars(meta["tags"])}))
 
 
+def cmd_thumbnail(vid, d):
+    """Replace the thumbnail of an uploaded video with <dir>/thumbnail.jpg (e.g. after a thumbnail redesign).
+    Batch: when <dir> has no thumbnail.jpg, every <video-id>.jpg in it is set on that video."""
+    if not (Path(d) / "thumbnail.jpg").exists():
+        done, failed = [], []
+        for f in sorted(Path(d).glob("eg*.jpg")):
+            try:
+                rec = record(f.stem)
+                client.set_thumbnail(rec["youtube_id"], f)
+                save_record(f.stem, thumbnail_updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+                done.append(f.stem)
+            except Exception as e:  # one bad video must not stop the rest
+                failed.append(f"{f.stem}: {type(e).__name__} {str(e)[:120]}")
+        print(json.dumps({"updated": done, "failed": failed}, indent=1))
+        if failed and not done:
+            raise SystemExit("no thumbnail could be set")
+        return
+    rec = record(vid)
+    if not rec.get("youtube_id"):
+        raise SystemExit(f"{vid} has no youtube_id")
+    client.set_thumbnail(rec["youtube_id"], Path(d) / "thumbnail.jpg")
+    save_record(vid, thumbnail_updated=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
+    print(json.dumps({"id": vid, "thumbnail": "updated"}))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta", "reschedule"])
+    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta", "reschedule", "thumbnail"])
     ap.add_argument("id")
     ap.add_argument("--dir")
     a = ap.parse_args()
@@ -203,6 +228,8 @@ def main():
         cmd_reschedule(a.id)
     elif a.action == "update-meta":
         cmd_update_meta(a.id)
+    elif a.action == "thumbnail":
+        cmd_thumbnail(a.id, a.dir or "handoff")
     elif a.action == "make-public":
         cmd_make_public(a.id)
     else:
