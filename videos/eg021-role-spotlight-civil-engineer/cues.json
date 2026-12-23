@@ -1,0 +1,129 @@
+{
+ "id": "eg021-role-spotlight-civil-engineer",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "What does a",
+   "kicker": "What It Pays",
+   "headline": "Civil engineer pay in *Germany*",
+   "flap": "SALARY",
+   "icon": "euro"
+  },
+  {
+   "type": "quote",
+   "on": "Salary sites all",
+   "text": "Salary sites all guess differently",
+   "by": "So we checked the official data",
+   "icon": "search"
+  },
+  {
+   "type": "stat",
+   "on": "the middle salary",
+   "value": "€6,038",
+   "label": "middle salary a month",
+   "sub": "Gross, full time · Federal Employment Agency",
+   "icon": "euro"
+  },
+  {
+   "type": "salary",
+   "on": "A quarter earn under",
+   "kicker": "Civil engineers",
+   "title": "Half earn *in between*",
+   "min": 4932,
+   "max": 7324,
+   "axisMin": 4000,
+   "axisMax": 8000,
+   "unit": " / month",
+   "labels": [
+    "LOWER QUARTER",
+    "UPPER QUARTER"
+   ],
+   "marker": {
+    "value": 6038,
+    "label": "MIDDLE",
+    "color": "ink"
+   },
+   "note": "Gross per month, full time, degree-level roles"
+  },
+  {
+   "type": "bars",
+   "on": "the city matters",
+   "title": "Middle salary by *city*",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Düsseldorf",
+     "value": 6809,
+     "display": "€6,809",
+     "highlight": true,
+     "on": "Düsseldorf, about"
+    },
+    {
+     "label": "Stuttgart",
+     "value": 6543,
+     "display": "€6,543",
+     "on": "Stuttgart, about"
+    },
+    {
+     "label": "Berlin",
+     "value": 5786,
+     "display": "€5,786",
+     "on": "Berlin, about"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "Good news. Even",
+   "value": "€4,932",
+   "label": "lower quarter, a month",
+   "sub": "× 12 = €59,184 a year: above the Blue Card line",
+   "icon": "check"
+  },
+  {
+   "type": "stat",
+   "on": "That's 50,700 euros",
+   "value": "€50,700",
+   "label": "Blue Card salary line, per year",
+   "sub": "Regular EU Blue Card · 2026",
+   "icon": "card"
+  },
+  {
+   "type": "list",
+   "on": "set to rise in",
+   "title": "Before you *apply*",
+   "items": [
+    {
+     "text": "The line rises in January",
+     "on": "set to rise in",
+     "icon": "check"
+    },
+    {
+     "text": "Check make-it-in-germany.com",
+     "on": "Rules can change",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking engineering",
+   "line": "Find English-speaking engineering jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "8,174 technical jobs · 311 with visa sponsorship"
+  },
+  {
+   "type": "quote",
+   "on": "Which city would",
+   "text": "Which city would you pick?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "€6,038",
+  "accent": "Civil engineer pay · official",
+  "icon": "euro"
+ }
+}
