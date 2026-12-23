@@ -203,8 +203,8 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const f = leavesOf(room)[Math.min(WHIRL_FRAMES - 1, Math.round(t))];
   const whirl = whirlAt(t, room);
   const { words: board } = room;
-  // the threads of air go out before they come to the words
-  const clear = (x: number, z: number) => Math.min(1, Math.max(ramp(Math.abs(x), board.half - 6, board.half + 46), ramp(z, board.high - 10, board.high + 60), 1 - ramp(z, board.low - 130, board.low - 50)));
+  // the threads of air go out before they come to the words, and on 16:9 before the brand mark in the upper right corner
+  const clear = (x: number, z: number) => W > H && x > room.half - 560 && z > 780 ? 0 : Math.min(1, Math.max(ramp(Math.abs(x), board.half - 6, board.half + 46), ramp(z, board.high - 10, board.high + 60), 1 - ramp(z, board.low - 130, board.low - 50)));
   const TILT = 0.24; // the ground is seen from a little above
   const at = (x: number, d: number, z: number) => [x, d * TILT - z] as const;
   const ROWS = isLite ? 11 : 24;
@@ -214,7 +214,7 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
     const axis = axisAt(t, high * room.tall, room);
     const r = coreAt(high * room.tall, room.tall) * mix(0.85, 1.25, pick(i, "wr"));
     const from = i * 2.4 + t * 0.27;
-    const see = whirl.power * Math.sin(Math.PI * high) ** 0.6 * clear(Math.abs(axis.x) + r * 0.75, high * room.tall);
+    const see = whirl.power * Math.sin(Math.PI * high) ** 0.6 * clear(axis.x + Math.sign(axis.x) * r * 0.75, high * room.tall);
     return [0, 1].map((half) => {
       const runs: (readonly [number, number])[][] = [];
       range(23).forEach((q) => {

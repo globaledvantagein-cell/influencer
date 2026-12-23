@@ -209,11 +209,11 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
 
 /* ------------------------------------------------------------------ frost on the glass */
 /** Ice flowers grow in from the edges of the picture, as on a window: winter, cold, "applications are frozen". */
-export const Frost: React.FC<SceneFx> = (fx) => {
+export const Frost: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
   const id = `frost-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
-  const twigs = frostOn(W, H);
+  const twigs = frostOn(W, H, zone?.text);
   // neighbours share a path: a few middle-sized paths are painted far faster than one with thousands of lines
   const beds: string[][] = [[], [], []];
   for (const q of twigs) {
