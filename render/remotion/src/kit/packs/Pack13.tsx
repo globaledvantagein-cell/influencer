@@ -420,7 +420,7 @@ const TrainSmoke: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <g transform={`translate(${n1(places[2])} ${n1(rail + jolt(2))}) scale(${k})`}><Coach t={t} k={k} seed={0} isLast={false} /></g>
         <g transform={`translate(${n1(places[1])} ${n1(rail)}) scale(${k})`}><Tender t={t} k={k} /></g>
         <g transform={`translate(${n1(places[0])} ${n1(rail + jolt(0) * 0.5)}) scale(${k})`}><Engine t={t} k={k} fire={0.6 + 0.25 * Math.sin(t * 0.17) + 0.15 * Math.sin(t * 0.41)} /></g>
-        {jets.length > 0 && <path d={jets.map((s) => ellipse(s.x, s.y, s.r)).join("")} fill="#FFFFFF" stroke="#8DA3D0" strokeWidth="1.200" />}
+        {jets.length > 0 && (() => { const d = jets.map((s) => ellipse(s.x, s.y, s.r)).join(""); return <><path d={d} fill="#7F95C8" stroke="#7F95C8" strokeWidth="2.400" /><path d={d} fill="#FFFFFF" /></>; })()}
         {/* the viaduct in front: track, cornice, brick, shops, street */}
         <g transform={`translate(0 ${n1((1 - come) * (foot - near + 40))})`}>
           <path d={`M${n1(left - 5)} ${n1(rail + 5 * k)}H${n1(right + 5)}V${n1(foot + 10)}H${n1(left - 5)}Z`} fill={`url(#${id}b)`} stroke={INK} strokeWidth="1.600" />
@@ -571,7 +571,7 @@ const ContrailLoop: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <path d={landPath(page, runway + (isShort ? 40 : 24), (x) => Math.sin(x * 0.024) * 3 * k)} fill="#4C9E4E" stroke={INK} strokeWidth="1.500" />
           <path d={range(isShort ? 46 : 100).map((i) => { const [x, y] = [mix(left, right, pick(i, "lgx")), mix(runway + (isShort ? 50 : 29), foot + 2, pick(i, "lgy"))]; const lean = blow * 3 + Math.sin(t * 0.15 + x * 0.05) * 1.200; return `M${n1(x - 2)} ${n1(y)}l${n1(lean * 0.6)} ${n1(-5 * k)}M${n1(x)} ${n1(y)}l${n1(lean)} ${n1(-7.500 * k)}M${n1(x + 2)} ${n1(y)}l${n1(lean * 0.7)} ${n1(-5 * k)}`; }).join("")} fill="none" stroke="#2F7A3C" strokeWidth="1.300" />
           {range(isShort ? 9 : 20).map((i) => { const [x, y] = [mix(left, right, pick(i, "lfx")), mix(runway + (isShort ? 48 : 28), foot - 2, pick(i, "lfy"))]; return <g key={i} stroke={INK} strokeWidth=".8"><path d={range(5).map((q) => ellipse(x + Math.cos(q * 1.257) * 2.100 * k, y + Math.sin(q * 1.257) * 2.100 * k, 1.500 * k)).join("")} fill={["#FFFFFF", "#F2683C", "#FFD23F"][i % 3]} /><circle cx={n1(x)} cy={n1(y)} r={n1(1.200 * k)} fill="#F6B21B" stroke="none" /></g>; })}
-          <g transform={`translate(${n1(isShort ? 66 : 60)} ${n1(foot - (isShort ? 7 : 4))}) scale(${isShort ? 1.150 : 0.700})`} stroke={INK} strokeWidth="1.500">
+          <g transform={`translate(${n1(isShort ? 66 : 60)} ${n1(foot - (isShort ? 13 : 6))}) scale(${isShort ? 1.150 : 0.700})`} stroke={INK} strokeWidth="1.500">
             {[-26, 17].map((x, i) => <g key={x} transform={`translate(${x} 0)`}><path d="M-9 0L9 -17M-1 0L-9 -8M9 0L-6 -6" strokeWidth="2.600" stroke="#8A5A34" /><path d={`M10.500 -19Q6 -7 -8 -6.500L-7 -4Q8 -4 12.500 -18Z`} fill={i ? "#1F6FEB" : "#DD1F26"} /><path d="M9.500 -15.500L11.500 -14M7 -11.500L9 -10M3.500 -8.700L5 -7M-1 -7.200L0 -5" stroke="#FFFFFF" strokeWidth="1.600" /></g>)}
             <path d="M-4 -8H8M2 -8V0M-2 0H6" strokeWidth="1.800" /><path d="M-2 -14.500H1.500L1 -8.500H-1.500Z" fill="#FFD23F" strokeWidth="1.100" /><path d="M0 -14.500L2 -18" stroke="#DD1F26" strokeWidth="1.200" /><path d="M4 -13H7L6.700 -8.500H4.300Z" fill="#FFD23F" strokeWidth="1.100" />
           </g>
@@ -642,16 +642,16 @@ const BoatWake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const sky = near + (isShort ? 44 : 24);
   const line = sky + (isShort ? 76 : 36);
   const boat = boatAt(t);
-  const lake: Lake = { sky, line, boatX: isShort ? right - 80 : wordsRight + 14, middle: isShort ? (left + right) / 2 : wordsRight - 90 };
+  const lake: Lake = { sky, line, boatX: isShort ? right - 80 : wordsRight + 14, middle: isShort ? (left + right) / 2 : wordsRight - 90, tilt: isShort ? 0.56 : 0.3 };
   const power = Math.min(1, boat.speed / SPEED);
   const come = EASE.out(ramp(t, 0, 22));
   /** From the water to the page; along the boat's course lengths are drawn at the size of the boat. */
   const spot = (x: number, z: number) => onPage(lake, x * k, z * k);
   const path = (points: { x: number; z: number }[]) => points.map((p) => { const q = spot(p.x, p.z); return `${n1(q.x)} ${n1(q.y)}`; }).join("L");
-  const curve = (points: { x: number; z: number }[]) => (points.length > 1 ? `M${path(points)}` : "");
+  const curve = (lines: { x: number; z: number }[][]) => lines.map((points) => `M${path(points)}`).join("");
   const here = spot(0, 0);
   const place = onPage(lake, 0, boat.z * k * 0.6);
-  const count = isLite ? 5 : isShort ? 7 : 10;
+  const count = isLite ? 5 : isShort ? 7 : 9;
   const strong = ramp(power, 0.24, 0.6);
   // the boat keeps its place on the page, so its waves are moved with it
   const lift = place.y - here.y;
@@ -664,7 +664,7 @@ const BoatWake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   /** A thing that floats at a fixed place on the lake; it comes round again far behind the edge of the page. */
   const float = (x: number, z: number, every: number) => { const wide = every; const rel = ((((x - boat.x) % wide) + wide) % wide) - wide * 0.62; const p = spot(rel, z); return { ...p, rock: rockAt(t, rel, z - boat.z) }; };
   const swims = [float(2050, 118, 1100), float(2560, 170, 1250), float(1700, 84, 1350)];
-  const buoys = [float(1950, 52, 760), float(2330, -46, 760)];
+  const buoys = [float(1950, 52, 760), float(2190, -46, 760)];
   const family = range(4).map((i) => float(2085 - i * (i ? 17 : 0) - (i ? 9 : 0), (isShort ? -36 : -30) - (i % 2) * 4, 1500));
   const glints = GLINTS.filter((i) => !isLite || i % 2).map((i) => { const z = mix(-104, 420, pick(i, "bgz") ** 1.8); const p = float(pick(i, "bgx") * 1800, z, 900 * (1 + Math.max(0, z) / 150)); return { ...p, wide: mix(5, 15, pick(i, "bgw")) * p.size * k }; }).filter((g) => g.x > left - 10 && g.x < right + 10 && g.y < foot + 5);
   const mast = { x: place.x + (-20 * Math.cos((rise * Math.PI) / 180) + 40 * Math.sin((rise * Math.PI) / 180)) * k * place.size, y: place.y + hop - 40 * k * place.size };
@@ -674,7 +674,7 @@ const BoatWake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const bend = { x: isShort ? Math.min(right - 6, Math.max(wordsRight + 14, 250)) : wordsRight + 34, y: wordsTop + (isShort ? 22 : 8) };
   const rope = `M${hook.x} ${hook.y}C${n1(mix(hook.x, bend.x, 0.6))} ${n1(hook.y + 3 + slack * 8)} ${n1(bend.x)} ${n1(bend.y - 26)} ${n1(bend.x)} ${n1(bend.y + 14)}S${n1(mix(bend.x, mast.x, 0.45) + slack * 10)} ${n1(mix(bend.y, mast.y, 0.8) + slack * 26)} ${n1(mast.x)} ${n1(mast.y)}`;
   const taut = ramp(t, 20, 34);
-  const gulls = range(isShort ? 3 : 5).map((i) => { const a = t * (0.022 + i * 0.004) + i * 2.1; return { x: mix(left + 50, right - 120, i / (isShort ? 2 : 4)) + Math.cos(a) * 26 * k, y: near + (isShort ? 26 : 13) + Math.sin(a * 2) * 6 * k, wing: Math.sin(t * 0.34 + i * 2) * (Math.sin(t * 0.05 + i) > -0.2 ? 1 : 0.15), k: k * mix(0.8, 1.150, pick(i, "bgk")) }; });
+  const gulls = range(isShort ? 3 : 5).map((i) => { const a = t * (0.022 + i * 0.004) + i * 2.1; return { x: mix(left + 50, right - 120, i / (isShort ? 2 : 4)) + Math.cos(a) * 26 * k, y: near + (isShort ? 9 : 5) + Math.sin(a * 2) * 5 * k, wing: Math.sin(t * 0.34 + i * 2) * (Math.sin(t * 0.05 + i) > -0.2 ? 1 : 0.15), k: k * mix(0.8, 1.150, pick(i, "bgk")) }; });
   return (
     <Full opacity={seen}>
       <defs>
@@ -686,7 +686,7 @@ const BoatWake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <rect x={left - 5} y={near - 12} width={right - left + 10} height={sky - near + 14} fill={`url(#${id}s)`} opacity={come} />
         <g transform={`translate(0 ${n1((1 - come) * (foot - near + 40))})`}>
           <Shore page={page} y={sky} k={k} shift={(boat.x - 1900) * 0.055 * k} />
-          <path d={gulls.map((g) => `M${n1(g.x - 8 * g.k)} ${n1(g.y - 1 - g.wing * 4 * g.k)}Q${n1(g.x - 4 * g.k)} ${n1(g.y - 4.500 * g.k - g.wing * 2)} ${n1(g.x)} ${n1(g.y)}Q${n1(g.x + 4 * g.k)} ${n1(g.y - 4.500 * g.k - g.wing * 2)} ${n1(g.x + 8 * g.k)} ${n1(g.y - 1 - g.wing * 4 * g.k)}`).join("")} fill="none" stroke={INK} strokeWidth={n1(2 * k)} />
+          {[INK, "#FFFFFF"].map((color, i) => <path key={color} d={gulls.map((g) => `M${n1(g.x - 8 * g.k)} ${n1(g.y - 1 - g.wing * 4 * g.k)}Q${n1(g.x - 4 * g.k)} ${n1(g.y - 4.500 * g.k - g.wing * 2)} ${n1(g.x)} ${n1(g.y)}Q${n1(g.x + 4 * g.k)} ${n1(g.y - 4.500 * g.k - g.wing * 2)} ${n1(g.x + 8 * g.k)} ${n1(g.y - 1 - g.wing * 4 * g.k)}`).join("")} fill="none" stroke={color} strokeWidth={n1((i ? 1.700 : 4) * k)} />)}
           <rect x={left - 5} y={sky} width={right - left + 10} height={foot - sky + 10} fill={`url(#${id}w)`} /><path d={`M${n1(left - 5)} ${n1(sky)}H${n1(right + 5)}`} stroke={INK} strokeWidth="1.500" />
           <g clipPath={`url(#${id}c)`}>
             {/* the hills lie on the water, broken into strips */}

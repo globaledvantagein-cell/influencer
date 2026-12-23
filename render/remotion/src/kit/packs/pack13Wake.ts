@@ -36,25 +36,29 @@ export const boatAt = (t: number): Place => {
   const [a, b, k] = [all[Math.floor(at)], all[Math.floor(at) + 1], at % 1];
   return { x: mix(a.x, b.x, k), z: mix(a.z, b.z, k), speed: mix(a.speed, b.speed, k), angle: mix(a.angle, b.angle, k) };
 };
-export type Lake = { sky: number; line: number; boatX: number; middle: number };
+export type Lake = { sky: number; line: number; boatX: number; middle: number; tilt: number }; // tilt = sine of the angle at which we look down
 /** From the water (x relative to the boat, z away from us) to the page; `size` = how large things look there. */
 export const onPage = (lake: Lake, x: number, z: number) => {
-  const deep = (lake.line - lake.sky) / 0.56; // looked at under about 34 degrees
+  const deep = (lake.line - lake.sky) / lake.tilt;
   const size = deep / Math.max(20, deep + z);
   return { x: lake.middle + (lake.boatX + x - lake.middle) * size, y: lake.sky + (lake.line - lake.sky) * size, size };
 };
-/** Crest number `n` for angles from `from` to `to` (radians), as points on the water relative to the boat. */
+/** Crest number `n` for angles from `from` to `to` (radians), as lines of points on the water relative to the boat. */
 export const crestAt = (t: number, n: number, from: number, to: number, steps: number) => {
   const now = boatAt(t);
-  return range(steps + 1).flatMap((i) => {
+  const lines: { x: number; z: number }[][] = [[]];
+  for (let i = 0; i <= steps; i++) {
     const a = mix(from, to, i / steps);
-    let s = (4 * Math.PI * n * now.speed * Math.cos(a)) / GRAVITY;
-    for (let q = 0; q < 6; q++) s = 0.5 * s + (0.5 * 4 * Math.PI * n * boatAt(t - s).speed * Math.cos(a)) / GRAVITY;
+    const wish = (s: number) => (4 * Math.PI * n * boatAt(t - s).speed * Math.cos(a)) / GRAVITY;
+    let s = wish(0);
+    for (let q = 0; q < 8; q++) s = 0.5 * s + 0.5 * wish(s);
     const then = boatAt(t - s);
+    // while the boat was slow it made no waves worth drawing; there the line ends
+    if (then.speed < SPEED * 0.62 || Math.abs(wish(s) - s) > 4) { if (lines[lines.length - 1].length) lines.push([]); continue; }
     const way = (then.speed * Math.cos(a) * s) / 2;
-    // at a walking pace a boat makes no waves worth drawing
-    return then.speed < SPEED * 0.4 ? [] : [{ x: then.x + Math.cos(then.angle + a) * way - now.x, z: then.z + Math.sin(then.angle + a) * way - now.z }];
-  });
+    lines[lines.length - 1].push({ x: then.x + Math.cos(then.angle + a) * way - now.x, z: then.z + Math.sin(then.angle + a) * way - now.z });
+  }
+  return lines.filter((l) => l.length > 2);
 };
 /** The white water behind the screw: it widens with the root of its age. Both edges, on the water relative to the boat. */
 export const foamAt = (t: number, ages: number, grow: number) => {
@@ -84,10 +88,10 @@ export const sprayAt = (t: number) => {
     if (force < 0.12) return [];
     const isStern = i % 4 === 0;
     const up = (isStern ? mix(1.1, 1.9, pick(i, "bsu")) : mix(0.9, 2.2, pick(i, "bsu"))) * force;
-    const from = isStern ? -36 : mix(12, 30, pick(i, "bsf"));
+    const from = isStern ? -36 : mix(24, 34, pick(i, "bsf"));
     const high = up * age - 0.5 * 0.21 * age * age;
     if (high < -1) return [];
-    return [{ x: born.x - now.x + from + age * now.speed * (isStern ? 0.35 : 0.42), y: -high - 1, z: (i % 2 ? -1 : 1) * age * 0.5 * force, r: mix(0.8, 2.1, pick(i, "bsr")) * (1 - (age / life) * 0.6) }];
+    return [{ x: born.x - now.x + from + age * now.speed * (isStern ? 0.35 : 0.3), y: -high - 1, z: (i % 3 ? -1 : 1) * age * 0.9 * force, r: mix(0.8, 2.1, pick(i, "bsr")) * (1 - (age / life) * 0.6) }];
   });
 };
 let canopy: number[] | undefined;
