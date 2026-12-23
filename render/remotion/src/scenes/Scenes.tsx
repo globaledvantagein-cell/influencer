@@ -55,7 +55,7 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
     >
       {/* everything a scene draws must fit this box: 920×1060 on Shorts (64 px+ side margins, clear of the
           watermark above and the app buttons below), 1600×760 on 16:9 */}
-      <FitBox maxWidth={isShort ? 920 : 1600} maxHeight={isShort ? 1060 : 760} gap={isShort ? gap : gap * LONG_SCALE}>
+      <FitBox maxWidth={isShort ? 920 : 1600} maxHeight={isShort ? 1060 : 760} gap={isShort ? gap : gap * LONG_SCALE} maxGrow={isShort ? 1 : LONG_GROW}>
         {children}
       </FitBox>
     </AbsoluteFill>
@@ -64,6 +64,8 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
 
 // 16:9 scenes are the Shorts scenes scaled down; 0.82 keeps type readable on a TV or laptop (FitBox still guards the frame)
 const LONG_SCALE = 0.82;
+// 16:9 has room the vertical layout doesn't use: a scene may grow up to this much to fill the 1600×760 safe box
+const LONG_GROW = 1.5;
 const kOf = (format: "short" | "long") => (format === "short" ? 1 : LONG_SCALE);
 
 /* ---------------------------------------------------------------- hook */
