@@ -1,0 +1,55 @@
+{
+ "ratio": 0.888,
+ "misheard": [
+  {
+   "said": "checked",
+   "heard": "chapped",
+   "at": 4.84
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 9.04
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 13.36
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 17.36
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 19.68
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 21.92
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 24.76
+  },
+  {
+   "said": "fifty thousand",
+   "heard": "five",
+   "at": 27.96
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 33.02
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsdermany",
+   "at": 36.98
+  }
+ ]
+}
