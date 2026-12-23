@@ -321,6 +321,18 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `Steam` | steam curls up | coffee, food, a hot topic |
 | `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
 
+**Computed from nature** (`src/kit/VFXNatureA.tsx`; the calculations lie in `natureAMotion.ts` (ink), `burnMotion.ts`,
+`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more.
+
+| Effect | What you see | When to use | Own props |
+|---|---|---|---|
+| `InkWater` | ink drops sink into water, open into umbrellas, break into 4-6 smaller ones, dissolve; a new drop every second | something spreads, creative jobs, "one drop at a time" | `color`, `dark` |
+| `PaperBurn` | a sheet behind the object burns away from a corner: glowing edge, brown rim, flames, ash and embers; gone after 140 frames | old rules, a contract ends, debts, going paperless | - |
+| `Frost` | ice flowers grow in from all edges with branches at 60°, single faces glint; object and text stay clear | winter, cold, "frozen" | - |
+| `PaperCrumple` | a printed sheet is squeezed into a ball in three goes, drops beside the object and jumps | a rejected application, "forget that rule" | `isOpening` |
+| `PaperOpen` | the other way round: a paper ball falls in, jumps up and unfolds behind the object | a second chance, news, "look what we found" | - |
+| `GrinderSparks` | a cut-off saw on a steel beam throws sparks over the object: they slow down in the air, burst, jump on the floor | trades, metal, hard work | - |
+
 **On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
 with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
 
@@ -329,9 +341,9 @@ snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow st
 motionBlur trail grain vignette speedLines fireworks godRays spotlight windGust fog comicBurst radar inkSplash flames smokePuff
 lightning orbit scan viewfinder reflection skyline trainView autobahn harbour alps christmasMarket forest sky bunting
 fairyLights markerCircle markerArrows markerRays clockSpin gearWorks blueprint growArrow shieldDome questionMarks
-notificationPop steam newSticker`, plus `shine` on a
+notificationPop steam newSticker inkWater paperBurn frost paperCrumple paperOpen grinderSparks`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: 64 scenes with a `vfx` field in `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 70 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 

@@ -10,6 +10,7 @@ import {
   Card,
   Chip,
   ChristmasMarket,
+  clamp,
   ClockSpin,
   COLORS,
   ComicBurst,
@@ -23,20 +24,24 @@ import {
   FairyLights,
   Fireworks,
   FitBox,
+  fitFlapSize,
   FlagStripe,
   Flames,
   Fog,
   FONT,
   Forest,
+  Frost,
   GearWorks,
   Glow,
   GodRays,
   Grain,
+  GrinderSparks,
   GrowArrow,
   HandheldDrift,
   Harbour,
   ImpactFlash,
   InkSplash,
+  InkWater,
   JobCard,
   Kinetic,
   LensStreak,
@@ -50,6 +55,9 @@ import {
   NewSticker,
   NotificationPop,
   Orbit,
+  PaperBurn,
+  PaperCrumple,
+  PaperOpen,
   type ParticlePreset,
   Particles,
   QuestionMarks,
@@ -75,8 +83,6 @@ import {
   Viewfinder,
   Vignette,
   WindGust,
-  clamp,
-  fitFlapSize,
 } from "../kit";
 import { TOUCH as ANMELDUNG_TOUCH } from "../kit/anmeldungMotion";
 import type { SceneBase } from "../types";
@@ -94,8 +100,8 @@ const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 /** Effects a scene can ask for in cues.json (`"vfx": "confetti"`); "none" switches off the ones it has by itself. */
 export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | "reflection" | "none";
 /** Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears. */
-const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights };
-const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22] } as const;
+const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights, inkWater: InkWater, frost: Frost };
+const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22], paperBurn: [PaperBurn, 2], paperCrumple: [PaperCrumple, 0], paperOpen: [PaperOpen, 0], grinderSparks: [GrinderSparks, 4] } as const;
 const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
 const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
 const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
@@ -104,9 +110,13 @@ const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) =
 const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
 const isMoney = (s: SceneBase) => s.icon === "euro" || /€/.test(str(s.value));
 
+const isShortText = (s: SceneBase) => `${str(s.headline)}${str(s.text)}${str(s.label)}${str(s.sub)}`.length < 40;
+
 /** Layers behind the content of a scene; nothing here can lie over text. */
 const SceneBack: React.FC<{ s: SceneBase; at: number }> = ({ s, at }) => {
   if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
+  // a long text makes the object smaller and starts higher up: the ink has to be gone above it
+  if (s.vfx === "inkWater") return <InkWater start={Math.max(0, at - 8)} floor={isShortText(s) ? undefined : 0.37} />;
   if (isKeyOf(SCENE_FX, s.vfx)) {
     const Effect = SCENE_FX[s.vfx];
     return <Effect start={Math.max(0, at - 8)} />;
