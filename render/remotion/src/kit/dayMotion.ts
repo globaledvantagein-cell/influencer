@@ -28,12 +28,9 @@ export const castAt = (v: V3): [number, number] => { const flat = Math.hypot(v[0
 type RGB = [number, number, number];
 const hex = (c: string): RGB => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as RGB;
 const mix = (a: RGB, b: RGB, k: number): RGB => a.map((v, i) => v + (b[i] - v) * k) as RGB;
-/** Colours by the height of the sun: top of the sky, lower sky, sunlight, light in the shade. */
-const LIGHT: [number, RGB, RGB, RGB, RGB][] = ([
-  [-18, "#101A3C", "#1F2D5A", "#000000", "#56689F"], [-8, "#243A78", "#5F639F", "#000000", "#6676AC"], [-4, "#3F5AA0", "#CB8DA0", "#000000", "#8089C8"], [0, "#6C88C4", "#FF9A66", "#8A4522", "#B2AED0"],
-  [4, "#7FA6D8", "#FFC580", "#8C5C30", "#CFC6DA"], [15, "#6FB2EC", "#E8E6D2", "#74623F", "#C4C6D4"], [50, "#5AA9EE", "#C4E3FB", "#5C584E", "#C2C8D8"],
-] as [number, string, string, string, string][]).map((r) => [r[0], hex(r[1]), hex(r[2]), hex(r[3]), hex(r[4])]);
-export const lightAt = (el: number) => { let i = 0; while (i < LIGHT.length - 2 && el > LIGHT[i + 1][0]) i++; const [p, q] = [LIGHT[i], LIGHT[i + 1]]; const k = Math.min(1, Math.max(0, (el - p[0]) / (q[0] - p[0]))); return { top: mix(p[1], q[1], k), low: mix(p[2], q[2], k), sun: mix(p[3], q[3], k), shade: mix(p[4], q[4], k) }; };
+/** Colours by the height of the sun: sunlight, light in the shade. */
+const LIGHT: [number, RGB, RGB][] = ([[-18, "#000000", "#56689F"], [-8, "#000000", "#6676AC"], [-4, "#000000", "#8089C8"], [0, "#8A4522", "#B2AED0"], [4, "#8C5C30", "#CFC6DA"], [15, "#74623F", "#C4C6D4"], [50, "#5C584E", "#C2C8D8"]] as [number, string, string][]).map((r) => [r[0], hex(r[1]), hex(r[2])]);
+export const lightAt = (el: number) => { let i = 0; while (i < LIGHT.length - 2 && el > LIGHT[i + 1][0]) i++; const [p, q] = [LIGHT[i], LIGHT[i + 1]]; const k = Math.min(1, Math.max(0, (el - p[0]) / (q[0] - p[0]))); return { sun: mix(p[1], q[1], k), shade: mix(p[2], q[2], k) }; };
 export const css = (c: RGB) => `rgb(${c.map((v) => Math.round(Math.min(255, Math.max(0, v)))).join(" ")})`;
 /** Colour of a surface: its paint in the light of the shade plus what the sun adds at this angle. */
 export const paint = (colour: string, light: ReturnType<typeof lightAt>, facing: number, moon = 0) => { const c = hex(colour); return css(c.map((v, i) => (v / 255) * (light.shade[i] + light.sun[i] * 1.12 * Math.max(0, facing) + [46, 52, 70][i] * moon)) as RGB); };
