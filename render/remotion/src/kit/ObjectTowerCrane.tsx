@@ -280,7 +280,7 @@ export const TowerCraneObject: Draw = ({ t }) => {
   const shot = CLOSE_UPS.findIndex((c) => t >= c.from && t < c.to);
   const lens = shot < 0 ? null : (() => {
     const c = CLOSE_UPS[shot];
-    const open = back(t, c.from, c.from + 9) * (1 - ease(t, c.to - 7, c.to));
+    const open = back(t, c.from, c.from + 9) * (1 - part(t, c.to - 9, c.to));
     const at: [number, number] = shot === 0 ? [reach(t, [30, 62], [100, 118]), 176] : shot === 1 ? [topX(t) + 1, 153] : [65, jibAt(t) + 17];
     return { ...c, open, at };
   })();

@@ -169,7 +169,7 @@ const BagIcon = () => <g><path d="M-5 -9 h10 l-1 9 h-8 Z" fill="#7F8898" {...lin
 /** A piece of road for the van, with a pavement for the box. */
 const Road = ({ dash }: { dash: number }) => <g><path d="M16 149 Q100 141 184 149 Q197 160 189 176 Q100 189 11 176 Q3 160 16 149 Z" fill="#6C7382" {...line} strokeWidth="2.8" /><path d="M9 171 Q100 182 191 171 Q190 178 184 180 Q100 192 16 180 Q9 178 9 171 Z" fill="#CDBFAE" {...line} strokeWidth="2" /><path d="M24 164 Q100 159 178 163" fill="none" stroke="#E3E7EE" strokeWidth="2.2" strokeDasharray="13 11" strokeDashoffset={f2(dash)} strokeLinecap="round" /></g>;
 const Plate = ({ t }: { t: number }) => {
-  const k = back(t, 78, 88) * (1 - ease(t, 103, 109));
+  const k = back(t, 78, 88) * (1 - part(t, 101, 111));
   if (k <= 0) return null;
   const out = part(t, 87, 93);
   const into = part(t, 90, 97);
@@ -341,8 +341,8 @@ const Machine = ({ t, stage, bold }: { t: number; stage: "line" | "back" | "fron
 /* ------------------------------------------------------------------ night drive */
 const Cloud = ({ x, y, k }: { x: number; y: number; k: number }) => <path transform={`translate(${f2(x)} ${f2(y)}) scale(${k})`} d="M-14 6 q-5 -7 4 -8 q3 -9 11 -4 q9 -3 9 5 q8 0 5 7 Z" fill={PAPER} {...line} strokeWidth={f2(2.2 / k)} opacity={f2(clamp01((x - 8) / 24) * clamp01((192 - x) / 24))} />;
 const Truck = ({ t }: { t: number }) => {
-  const x = 22 - 66 * (1 - ease(t, 309, 321)) + 0.9 * Math.max(0, t - 341) ** 2;
-  const seenTruck = ease(t, 309, 316) * (1 - part(t, 343, 350));
+  const x = 22 - 66 * (1 - ease(t, 309, 321)) + 0.55 * Math.max(0, t - 338) ** 2;
+  const seenTruck = part(t, 308, 318) * (1 - part(t, 340, 351));
   const run = (t - 304) * 3.1;
   const bounce = Math.sin(t * 0.9) * 0.3;
   const wheel = (cx: number) => <g key={cx} transform={`translate(${cx} 0)`}><circle r="6.4" fill={DARK} {...line} strokeWidth="1.6" /><circle r="2.8" fill={STEEL} stroke="none" /><path d="M0 -2.6 V2.6" stroke={INK} strokeWidth="1.1" transform={`rotate(${f2((run / 6.4) * 57.3)})`} /></g>;
@@ -354,7 +354,7 @@ const Truck = ({ t }: { t: number }) => {
   const sun = part(t, 318, 324) * (1 - part(t, 344, 350));
   return (
     <g>
-      <g opacity={f2(Math.min(ease(t, 311, 318), 1 - part(t, 342, 349)))}>
+      <g opacity={f2(Math.min(part(t, 309, 319), 1 - part(t, 340, 351)))}>
         <Road dash={run} /><path d="M18 74 A82 48 0 0 1 182 74" fill="none" stroke="#9FB0C8" strokeWidth="1.6" strokeDasharray="1 6" strokeLinecap="round" />
         {[[40, 30, 3.4], [76, 48, 2.4], [122, 48, 3], [176, 60, 2.2], [112, 14, 2.6]].map(([a, c, r], i) => <path key={i} d={`M${a} ${c - r} L${a + r * 0.3} ${f2(c - r * 0.3)} L${a + r} ${c} L${a + r * 0.3} ${f2(c + r * 0.3)} L${a} ${c + r} L${a - r * 0.3} ${f2(c + r * 0.3)} L${a - r} ${c} L${a - r * 0.3} ${f2(c - r * 0.3)} Z`} fill="#FFD466" {...line} strokeWidth="1.1" opacity={f2(moon)} />)}
         <g transform={`translate(${f2(mx)} ${f2(my)})`} opacity={f2(moon)}><path d="M3.6 -12 A12 12 0 1 0 12 3.6 A10 10 0 0 1 3.6 -12 Z" fill="#FFF3D0" {...line} strokeWidth="2.2" /></g>
@@ -389,12 +389,12 @@ const inRow = (x: number, y: number): [number, number] => [100 + (x - 100) * ROW
 const HAND = 373; // the letter leaves the pocket and goes to its door
 const Tour = ({ t }: { t: number }) => {
   const move = t * 1.9;
-  const come = back(t, 343, 354);
+  const come = back(t, 346, 356);
   const away = part(t, 374, 383);
   return (
     <g transform={`translate(${f2(100 - 100 * ROW)} ${f2(101 - 100 * ROW)}) scale(${ROW})`} opacity={f2(1 - away)}>
-      <path d="M8 184 H192 Q198 188 191 193 Q100 199 9 193 Q2 188 8 184 Z" fill="#CDBFAE" {...line} strokeWidth="2.4" opacity={f2(ease(t, 343, 348))} />
-      {HOUSES.map((h, i) => { const up = back(t, 344 + i * 1.6, 354 + i * 1.6); return up > 0 ? <g key={h.no} transform={`translate(${houseX(i)} 184) scale(1 ${f2(up)})`}><path d="M-19 0 V-58 H19 V0 Z" fill={h.wall} {...line} strokeWidth="2.2" /><path d="M-20 -58 L-15 -72 H15 L20 -58 Z" fill={i % 2 ? "#8E4334" : "#B4503C"} {...line} strokeWidth="2.2" /><g transform="translate(-10 0) scale(0.2222)"><DoorFace color={h.door} dark={h.dark} w={8} hole="#201B12" knob={80} /></g><path d="M-8 -51 h16 v11 h-16 Z" fill="#1F4E9C" stroke={INK} strokeWidth="1.3" /><text y="-42.4" textAnchor="middle" fontSize="8.6" fontWeight="800" fontFamily="Arial, sans-serif" fill={PAPER} stroke="none">{h.no}</text></g> : null; })}
+      <path d="M8 184 H192 Q198 188 191 193 Q100 199 9 193 Q2 188 8 184 Z" fill="#CDBFAE" {...line} strokeWidth="2.4" opacity={f2(ease(t, 345, 350))} />
+      {HOUSES.map((h, i) => { const up = back(t, 346 + i * 1.5, 355 + i * 1.5); return up > 0 ? <g key={h.no} transform={`translate(${houseX(i)} 184) scale(1 ${f2(up)})`}><path d="M-19 0 V-58 H19 V0 Z" fill={h.wall} {...line} strokeWidth="2.2" /><path d="M-20 -58 L-15 -72 H15 L20 -58 Z" fill={i % 2 ? "#8E4334" : "#B4503C"} {...line} strokeWidth="2.2" /><g transform="translate(-10 0) scale(0.2222)"><DoorFace color={h.door} dark={h.dark} w={8} hole="#201B12" knob={80} /></g><path d="M-8 -51 h16 v11 h-16 Z" fill="#1F4E9C" stroke={INK} strokeWidth="1.3" /><text y="-42.4" textAnchor="middle" fontSize="8.6" fontWeight="800" fontFamily="Arial, sans-serif" fill={PAPER} stroke="none">{h.no}</text></g> : null; })}
       <path d={`M${houseX(0)} 189 H${houseX(4)}`} stroke="#E2262D" strokeWidth="2" strokeDasharray="3 3.4" strokeDashoffset={f2(-t * 0.5)} strokeLinecap="round" opacity={f2(ease(t, 352, 358))} />
       {/* belt with letters on edge, a chute and a pocket for every house */}
       <g transform={`translate(0 ${f2(-70 * (1 - come))})`} opacity={f2(clamp01(come * 1.5))}>
@@ -514,7 +514,7 @@ const pocketView = (x: number, y: number): [number, number] => [100 + (x - GATE 
 const BOLD = 2.5;
 /** Round magnifier over the machine: shows the place where the letter is being touched. */
 const Glass = ({ t }: { t: number }) => {
-  const k = back(t, 120, 130) * (1 - ease(t, 231, 237));
+  const k = back(t, 120, 130) * (1 - part(t, 228, 239));
   if (k <= 0.01) return null;
   const keys = [166, 174, 186, 194];
   const size = reach(t, keys, [1, 0.92, 0.92, 1.5]);
@@ -561,20 +561,19 @@ export const LetterObject: Draw = ({ t }) => {
         {range(81).map((i) => <clipPath key={i} id={`letter-print-${i}`}><rect x={220 - i} y="-2" width={i + 2} height="60" /></clipPath>)}{range(SLICES).map((i) => <clipPath key={i} id={`letter-strip-${i}`}><rect x={i * 20 - (i ? 0.7 : 10)} y="-10" width={i === 0 || i === SLICES - 1 ? 31 : 21.4} height="130" /></clipPath>)}
       </defs>
       {/* 1: post box, 2: van */}
+      {t > 48 && t < 116 && <g transform={`translate(${f2(-46 * leave)} 0)`} opacity={f2(ease(t, 50, 59) * (1 - leave))}><Road dash={0} /></g>}{t >= VAN.arrive - 4 && t < 116 && <Van t={t} />}
       {t < 116 && <g transform={`translate(${f2(-46 * leave)} 0)`} opacity={f2(1 - leave)}>
-        {t > 48 && <g opacity={f2(ease(t, 50, 59))}><Road dash={0} /></g>}{t >= VAN.arrive - 4 && t < VAN.leave && <Van t={t} />}
         <g transform={`translate(${f2(bx)} ${f2(by)}) scale(${bk.toFixed(4)})`}>{out < 0.9 && <g opacity={f2(1 - ease(out, 0.1, 0.8))}><Corner t={t} /></g>}<PostBox t={t} w={mix(1, 3, out)} isEmpty={t > 82} doors={part(t, 76, 82) - part(t, 92, 98)} /></g>
         {t < 44 && <Gust t={t} />}
         {t > 81 && t < 97 && (() => { const long = part(t, 80, 84) - part(t, 93, 97); const d = `M150 171 H${f2(mix(150, 70, long))} V${f2(171 - 24 * lift)}`; return <g><path d={d} {...line} strokeWidth="4.6" fill="none" /><path d={d} stroke={STEEL} strokeWidth="1.8" fill="none" />{t < 94 && <g transform={`translate(${f2(mix(148, 72, bag))} ${f2(169 - 24 * lift)}) scale(1.7)`}><BagIcon /></g>}</g>; })()}
         <Plate t={t} />
       </g>}
-      {t >= VAN.leave && t < 116 && <Van t={t} />}
       {/* 3: machine with magnifier */}
       {t >= 106 && t < 244 && <g transform={`translate(${f2(50 * (1 - come) - 70 * lineGone)} 0)`} opacity={f2(Math.min(1, ease(t, 106, 113)) * (1 - lineGone))}><g transform={`translate(${f2(100 - 104 * LINE_SIZE)} 166) scale(${LINE_SIZE})`}><Machine t={t} stage="line" bold={BOLD} /></g><Glass t={t} /></g>}
       {/* 4: pockets */}
       {t >= 238 && pack < 1 && <g opacity={f2(1 - part(pack, 0.15, 0.8))}><g transform={pocketAt} opacity={f2(pockets)}><Machine t={t} stage="back" bold={BOLD} /></g>{q < 0 && <g transform={hero}><Letter w={1.9 * BOLD} print={80} marks={28} dent={1} /></g>}<g transform={pocketAt} opacity={f2(bays)}><Machine t={t} stage="front" bold={BOLD} /></g></g>}
       {/* 5: truck, 6: houses, 7: door */}
-      {t >= 309 && t < 351 && <Truck t={t} />}{t >= 343 && t < 383 && <Tour t={t} />}{t >= HAND && <HomeDoor t={t} />}
+      {t >= 308 && t < 352 && <Truck t={t} />}{t >= 343 && t < 383 && <Tour t={t} />}{t >= HAND && <HomeDoor t={t} />}
     </g>
   );
 };
