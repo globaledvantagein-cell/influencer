@@ -25,7 +25,7 @@ export const MokaObject: Draw = ({ t }) => {
   const b = brewAt(t);
   const cut = reach(t, [18, 38, OFF + 2, OFF + 16], [0, 1, 1, 0]);
   const near = reach(t, [40, 84, 330, 356], [0, 1, 1, 0]);
-  const zoom = 1 + near * 0.34;
+  const zoom = 1 + near * 0.1;
   const cx = 100 + near * 12;
   const cy = 100 + near * 5;
   const tip = reach(t, [POUR, POUR + 22, POUR + 44, POUR + 66], [0, 1, 1, 0]);
@@ -126,21 +126,15 @@ export const MokaObject: Draw = ({ t }) => {
   return (
     <g opacity={ease(t, 0, 5)}>
       <defs>
-        <clipPath id="moka-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
         <clipPath id="moka-closed"><path d={`M-70 -160 H${(-52 * cut).toFixed(2)} V10 H-70 Z M${(66 * cut).toFixed(2)} -160 H80 V10 H${(66 * cut).toFixed(2)} Z`} /></clipPath>
         <pattern id="moka-cut" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#DCE0E6" /><path d="M0 0 V3" stroke="#8E96A3" strokeWidth="1.1" /></pattern>
-        <linearGradient id="moka-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8EC5F4" /><stop offset="0.7" stopColor="#FFE3B0" /><stop offset="1" stopColor="#FFC98A" /></linearGradient>
       </defs>
-      <g clipPath="url(#moka-frame)">
+      <g>
         <g transform={`translate(${(100 - cx * zoom + near * 3).toFixed(3)} ${(100 - cy * zoom).toFixed(3)}) scale(${zoom.toFixed(4)})`}>
-          {/* kitchen wall with tiles, window with the morning */}
-          <rect x="0" y="0" width="200" height="200" fill="#F2E6D2" /><path d={`${range(8).map((i) => `M0 ${22 + i * 20} H200`).join(" ")} ${range(8).flatMap((r) => range(9).map((c) => `M${c * 24 + (r % 2) * 12} ${2 + r * 20} v20`)).join(" ")}`} stroke="#DFCDB0" strokeWidth="1.4" />
-          <path d="M18 18 H78 V92 H18 Z" fill="url(#moka-dawn)" {...line} strokeWidth="3.4" /><circle cx={40 + t * 0.012} cy={(74 - t * 0.055).toFixed(2)} r="7" fill="#FFF3C4" /><path d="M19.6 82 L30 74 L40 80 L52 71 L64 79 L76.4 73 V90.4 H19.6 Z" fill="#7FA98B" /><path d="M48 18 V92 M18 52 H78" stroke={INK} strokeWidth="4.4" /><path d="M48 18 V92 M18 52 H78" stroke={PAPER} strokeWidth="2" /><path d="M14 92 H82 V97 H14 Z" fill={PAPER} {...line} strokeWidth="2.4" />
-          <path d="M22 91 v-7 h10 v7 Z" fill="#E5684A" {...line} strokeWidth="1.8" /><path d={`M27 84 q-7 -3 -7 -10 q6 1 7 8 q-1 -9 4 -13 q4 6 -3 14`} fill="#2E9E5B" {...line} strokeWidth="1.4" transform={`rotate(${Math.sin(t * 0.05).toFixed(2)} 27 84)`} />
-          {/* stand with the tilting arm */}
+                    {/* stand with the tilting arm */}
           <path d="M173 176 V60 H179 V176 Z" fill={METAL_D} {...line} strokeWidth="2.6" /><path d="M175 172 V64" stroke={METAL_L} strokeWidth="1.2" /><circle cx="176" cy="58" r="4" fill="#E5484D" {...line} strokeWidth="2" />
           {/* counter and stove */}
-          <path d="M0 176 H200 V200 H0 Z" fill="#C98D55" {...line} strokeWidth="3" /><path d="M0 182 q50 -2 100 1 t100 -1" fill="none" stroke="#A56C42" strokeWidth="1.2" />
+          <path d="M12 176 H188 Q193 176 192 181 Q190 193 182 193 H18 Q10 193 8 181 Q7 176 12 176 Z" fill="#C98D55" {...line} strokeWidth="3.6" /><path d="M14 183 q30 -1.6 60 0.6 M168 183 q10 -1 19 0" fill="none" stroke="#A56C42" strokeWidth="1.2" />
           <path d="M78 176 H164 L161 193 H81 Z" fill="#3A4152" {...line} strokeWidth="3.2" /><path d="M82 178.6 H160" stroke="#6B7488" strokeWidth="1.6" />
           <g transform="translate(121 185.6)"><circle r="5" fill={METAL} {...line} strokeWidth="1.8" /><path d="M0 0 V-4" stroke={INK} strokeWidth="1.8" strokeLinecap="round" transform={`rotate(${(120 * ease(t, 6, LIT) - 120 * ease(t, LIT + 10, OFF)).toFixed(1)})`} />{range(5).map((i) => <path key={i} d="M0 -6.4 V-7.4" stroke={METAL_L} strokeWidth="1" transform={`rotate(${i * 30})`} />)}</g>
           <path d="M104 176 L107 170 H131 L134 176 Z" fill="#59627A" {...line} strokeWidth="2" /><path d="M106 170 H132" stroke="#20242E" strokeWidth="2" strokeDasharray="1.6 1.4" />
@@ -170,7 +164,6 @@ export const MokaObject: Draw = ({ t }) => {
           {t > POUR + 26 && [0, 1, 2].map((i) => <Steam key={i} x={36 + i * 4} y={148} t={t} i={i} power={Math.min(1, (t - POUR - 26) / 30)} />)}
         </g>
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
     </g>
   );
 };

@@ -61,10 +61,10 @@ export const MusicBoxObject: Draw = ({ t }) => {
   // the view never slides sideways over the comb (moving stripes would flicker): it goes out and comes in again
   const atComb = reach(c, [78, 122, 182, 212], [0, 1, 1, 0]);
   const atFan = reach(c, [218, 250, 296, 342], [0, 1, 1, 0]);
-  const zoom = 1 + atComb * 0.95 + atFan * 1.3;
+  const zoom = 1 + atComb * 0.12 + atFan * 0.12;
   const fx = 100 + atComb * 34 - atFan * 42;
   const fy = 100 + atComb * 26 + atFan * 29;
-  const hold = (v: number) => 100 - Math.min(Math.max(v, 8 + 92 / zoom), 192 - 92 / zoom) * zoom;
+  const hold = (v: number) => 100 - (100 + (v - 100) * 0.35) * zoom + (v - 100) * 0.35; // leans in a little, the whole box stays in view
   // lid: its free edge swings from the front over to the back
   const swing = open * 144 * RAD;
   const edge = 82 + 84 * Math.cos(swing);
@@ -78,19 +78,14 @@ export const MusicBoxObject: Draw = ({ t }) => {
   return (
     <g opacity={ease(t, 0, 5)}>
       <defs>
-        <clipPath id="mbox-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
         <clipPath id="mbox-lid"><path d={frame(0.12, 0.86, 11)} /></clipPath>
         <clipPath id="mbox-cyl"><rect x={X0} y={CY - CR - 5} width={X1 - X0} height={TIP - CY + CR + 5} /></clipPath>
         <linearGradient id="mbox-roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={BRASS_D} /><stop offset="0.32" stopColor={BRASS_L} /><stop offset="0.55" stopColor={BRASS} /><stop offset="1" stopColor="#7E5A18" /></linearGradient>
         <linearGradient id="mbox-tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F1F4F8" /><stop offset="0.5" stopColor={STEEL} /><stop offset="1" stopColor="#A5AFBD" /></linearGradient>
         <linearGradient id="mbox-sun" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFD27A" stopOpacity="0" /><stop offset="0.5" stopColor="#FFD27A" stopOpacity="0.75" /><stop offset="1" stopColor="#FFD27A" stopOpacity="0" /></linearGradient>
       </defs>
-      <g clipPath="url(#mbox-frame)">
-        <rect x="8" y="8" width="184" height="184" fill="#2B5563" />
+      <g>
         <g transform={`translate(${hold(fx).toFixed(3)} ${hold(fy).toFixed(3)}) scale(${zoom.toFixed(4)})`}>
-          <path d="M8 8 H192 V150 H8 Z" fill="#2B5563" />{range(10).map((i) => <path key={i} d={`M${17 + i * 19} 8 V150`} stroke="#356675" strokeWidth="7" />)}
-          <path d="M8 146 H192 V192 H8 Z" fill="#C98D55" /><path d="M8 146 H192" stroke={INK} strokeWidth="2.4" /><path d="M8 156 q40 -3 90 1 t94 -1 M8 170 h12 M180 176 h12 M8 184 q8 2 12 0" fill="none" stroke="#A56C42" strokeWidth="1.2" />
-          <path d="M10 190 L16 180 H190 L192 192 H10 Z" fill="#7F5130" opacity="0.55" />
 
           {/* lid behind, once it stands */}
           {inside && (
@@ -176,7 +171,6 @@ export const MusicBoxObject: Draw = ({ t }) => {
           <path d="M100 170.6 q8 1.6 7 8 q-2 6.6 -7 8 q-5 -1.4 -7 -8 q-1 -6.4 7 -8 Z" fill={BRASS} {...line} strokeWidth="1.5" /><path d="M100 175.4 a1.9 1.9 0 0 1 1 3.4 l0.8 3.6 h-3.6 l0.8 -3.6 a1.9 1.9 0 0 1 1 -3.4 Z" fill={INK} />
         </g>
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
     </g>
   );
 };
