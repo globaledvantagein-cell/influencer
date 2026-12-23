@@ -16,12 +16,17 @@ const WATER = { deep: "#1C56C4", dark: "#2F72DE", mid: "#5B9DF3", light: "#A6CCF
 const n1 = (v: number) => v.toFixed(1);
 const ellipse = (x: number, y: number, rx: number, ry: number) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 
-/** Where the page ends, in units of the object's board: a scene centres object and text in a box of the page. */
+/**
+ * Where the page and the words end, in units of the object's board. A scene centres object and words in a box of the page; on a
+ * Short a smaller object means a longer text (two lines at 600 px, four at 360 px).
+ */
 const roomOf = (size: number, W: number, H: number) => {
   const isShort = H > W;
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
-  const top = isShort ? 812 - (size * 1.04 + mix(400, 250, ramp(size, 360, 600))) / 2 : 195;
-  return { isShort, unit, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: ((isShort ? 1362 : 915) - top) / unit };
+  const tall = size * 1.04 + 36 + mix(572, 286, ramp(size, 360, 600));
+  const top = isShort ? 830 - tall / 2 : 195;
+  const wordsEnd = isShort ? Math.min(1368, 890 + tall / 2) : 915;
+  return { isShort, unit, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: (wordsEnd - top) / unit };
 };
 
 /* ------------------------------------------------------------------ SplashCrown */
@@ -604,7 +609,7 @@ const FallingWater: React.FC<{ fall: Fall; t: number; share?: number; line: numb
   const down = `M${lineOf(left.slice(0, 1))}${smoothOf(left)}L${lineOf([end])}`;
   const up = `L${lineOf(back.slice(0, 1))}${smoothOf(back)}L${lineOf(right.slice(0, 1))}`;
   const lasts = ageAt(fall.high, fall.v0);
-  const threads = threadsOf(fall, Math.min(t, 1e6), THREAD_TONES.length, share).map((mine) => mine.filter(([, y]) => isDown || y < fall.y + fall.high * ((t - fall.from - 9) / lasts) ** 1.6));
+  const threads = threadsOf(fall, t, THREAD_TONES.length, share).map((mine) => mine.filter(([, y]) => isDown || y < fall.y + fall.high * ((t - fall.from - 9) / lasts) ** 1.6));
   return (
     <g>
       <path d={`${down}${smoothOf([left[left.length - 1], ...front, right[right.length - 1]])}${up}Z`} fill={WATER.light} />
