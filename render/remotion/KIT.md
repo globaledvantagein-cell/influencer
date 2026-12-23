@@ -328,16 +328,17 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
 
 **Computed from nature** (`src/kit/VFXNatureA.tsx`; the calculations lie in `natureAMotion.ts` (ink), `burnMotion.ts`,
-`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more.
+`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more. All of them stay clear of the brand
+mark and end above the text; next to a small object they are drawn smaller for that.
 
 | Effect | What you see | When to use | Own props |
 |---|---|---|---|
-| `InkWater` | ink drops sink into water, open into umbrellas, break into 4-6 smaller ones, dissolve; a new drop every second | something spreads, creative jobs, "one drop at a time" | `color`, `dark` |
-| `PaperBurn` | a sheet behind the object burns away from a corner: glowing edge, brown rim, flames, ash and embers; gone after 140 frames | old rules, a contract ends, debts, going paperless | - |
+| `InkWater` | ink drops sink into water, open into umbrellas, break into 4-6 smaller ones, dissolve; heavy ones sink past the words on both sides and spread as a dark layer on the floor | something spreads, creative jobs, "one drop at a time" | `color`, `dark` |
+| `PaperBurn` + `PaperAsh` | a sheet behind the object burns away from a corner: glowing edge, brown rim, flames; ash and embers fall beside the words and gather low in the picture | old rules, a contract ends, debts, going paperless | - |
 | `Frost` | ice flowers grow in from all edges with branches at 60°, single faces glint; object and text stay clear | winter, cold, "frozen" | - |
 | `PaperCrumple` | a printed sheet is squeezed into a ball in three goes, drops beside the object and jumps | a rejected application, "forget that rule" | `isOpening` |
 | `PaperOpen` | the other way round: a paper ball falls in, jumps up and unfolds behind the object | a second chance, news, "look what we found" | - |
-| `GrinderSparks` | a cut-off saw on a steel beam throws sparks over the object: they slow down in the air, burst, jump on the floor | trades, metal, hard work | - |
+| `GrinderSparks` / `GrinderFloor` | a cut-off saw on a steel beam throws sparks: they slow down in the air, burst, jump on the floor. On a Short under the words, on 16:9 beside the object | trades, metal, hard work | - |
 
 **Nature by the book** (`src/kit/VFXNatureB.tsx`, laws and numbers in one motion file each): computed, not drawn by eye. They need
 about 5 seconds to tell their story; a longer scene ends calmly or goes on.
@@ -345,7 +346,7 @@ about 5 seconds to tell their story; a longer scene ends calmly or goes on.
 | Effect | What you see | When to use |
 |---|---|---|
 | `IronFilings` | filings strewn round the object, a bar magnet slides in behind it, taps on the sheet: the field lines appear, then follow the turning magnet | attraction, "what draws people here", networks, physics and engineering |
-| `SmokeRing` | smoke rings fly up from behind, pass round the object, widen, get wavy and dissolve; one from each side in turn, for ever | a statement that should hang in the air, trains and kitchens, "ta-da" without noise |
+| `SmokeRing` | firm smoke rings rise round the object from its foot to its shoulders, one after the other: they roll, widen, get wavy and dissolve; half behind it, half in front | a statement that should hang in the air, trains and kitchens, "ta-da" without noise |
 | `Chladni` | sand on a metal plate runs to the lines that stand still and finds new ones with every tone (1479 to 4543 Hz). Two plates on 16:9 | sound, music, languages, order out of chaos, science jobs |
 | `Whirlwind` | leaves lie on the ground, a small whirlwind wanders past behind the object, lifts them and dies, they flutter down | autumn, winter semester, a whirl of news, moving |
 | `Ripples` | drops fall into a puddle, their rings cross and add up, a paper boat rides them; never stops | small cause, big effect; reach, rain, calm endings |
@@ -367,6 +368,9 @@ Rules when adding one:
 
 - **Text is never blurred or covered.** Particles, glows, flashes and grain lie before the text in the page, so text is
   drawn over them. Only `Shine` crosses text, and never stronger than 40 % (contrast stays at 4.8 : 1).
+- **A scene effect gets `zone`** (`src/kit/textZone.ts`): where the words and the object of this scene stand, in pixels. What falls
+  or flies must go past the words on their left and right, or stay under them. An object effect gets `room`: the free units
+  above the object up to the brand mark. An effect may have two parts with one name (in `SCENE_FX` and in `OBJECT_FX`).
 - The background is almost white and light cannot be added to white: glows and flares are tinted, in normal blending.
 - Nothing flashes more than once a second.
 - Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.

@@ -1,4 +1,5 @@
 import { random } from "remotion";
+import type { SceneZone } from "./textZone";
 
 /**
  * Frost flowers on a window. Ice is a six-sided crystal: whatever a branch does, its side branches leave it at 60°, and
@@ -14,7 +15,7 @@ const FILM = 72;
 export const waterUsed = (t: number) => FILM * (1 - Math.exp(-Math.max(0, t) / FILM));
 const DEG = Math.PI / 180;
 
-const solve = (W: number, H: number, u: number, name: string) => {
+const solve = (W: number, H: number, u: number, name: string, words?: SceneZone["text"]) => {
   const cell = CELL * u;
   const [nx, ny] = [Math.ceil(W / cell) + 4, Math.ceil(H / cell) + 4];
   const owner = new Int32Array(nx * ny).fill(-1);
@@ -24,6 +25,7 @@ const solve = (W: number, H: number, u: number, name: string) => {
   const free = (x: number, y: number, crystal: number) => {
     // the brand mark keeps clear glass too
     if (isWide ? x > W - 500 * u && x < W - 48 * u && y > 26 * u && y < 170 * u : Math.abs(x - W / 2) < 340 * u && y > 128 * u && y < 330 * u) return true;
+    if (words && Math.abs(x - W / 2) < words.half + 14 * u && y > words.top - 20 * u && y < words.bottom + 20 * u) return true;
     const wide = 0.93 + random(`${name}-w${crystal}`) * 0.2;
     const [a, b] = isWide ? [0.31, 0.45] : [0.44, 0.375];
     const [dx, dy] = [(x / W - 0.5) / (a * wide), (y / H - 0.46) / (b * wide)];
@@ -77,10 +79,10 @@ const solve = (W: number, H: number, u: number, name: string) => {
   return tips.filter((q) => q.long > 3 * u).map(({ x, y, ux, uy, long, born, speed, level, crystal }) => ({ x, y, ux, uy, long, born, speed, level, crystal }));
 };
 const panes = new Map<string, Twig[]>();
-export const frostOn = (W: number, H: number, name = "frost") => {
-  const key = `${W}x${H}-${name}`;
+export const frostOn = (W: number, H: number, words?: SceneZone["text"], name = "frost") => {
+  const key = `${W}x${H}-${name}-${words ? [words.half, words.top, words.bottom].map(Math.round).join("-") : ""}`;
   let found = panes.get(key);
-  if (!found) { found = solve(W, H, Math.min(W, H) / 1080, name); panes.set(key, found); }
+  if (!found) { found = solve(W, H, Math.min(W, H) / 1080, name, words); panes.set(key, found); }
   return found;
 };
 /** Length of a branch at a time: the same speed law as in the race. */

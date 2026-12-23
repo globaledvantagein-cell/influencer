@@ -4,7 +4,7 @@ import { BAR, barAt, filingsOf, FILINGS, FRAMES } from "./filingsMotion";
 import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE } from "./motion";
 import { dropsAt, type Fallen, outlinesOf, ringHeight } from "./ripplesMotion";
-import { EVERY, type Flight, isSeen, LIFE, litTurn, type Ring, ringAt, seenAt, smokeAt } from "./smokeRingMotion";
+import { EVERY, isSeen, LIFE, type Ring, ringAt, smokeAt } from "./smokeRingMotion";
 import { COLORS, FONT } from "./theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
 import { axisAt, coreAt, FRAMES as WHIRL_FRAMES, LEAF_COUNT, LEAF_FIELDS, leavesOf, type Room, whirlAt } from "./whirlwindMotion";
@@ -54,71 +54,70 @@ export const IronFilings: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 };
 
 /* ------------------------------------------------------------------ SmokeRing */
-const SMOKE = { deep: "#6F82A6", mid: "#A3B1CB", pale: "#FFFFFF" };
-const ROUND = 72; // points round the ring
-/** One line of smoke all the way round: `turnAt` = where on the core it lies, `loose` = how far it has come off. */
-const thread = (flight: Flight, ring: Ring, deep: number, turnAt: (angle: number) => number, loose = 0, seed = 0, isFrontOnly = false) => {
+/** Firm greys: the page is almost white, so the tube has a dark rim and only its lit side is pale. */
+const SMOKE = { rim: "#5A6C92", body: "#8696B8", mid: "#A5B2CD", light: "#C6D0E3", shine: "#EEF3FB" };
+const HALF_ROUND = 44; // points of half a ring
+/** One line of smoke along half the ring (the near or the far one): `turnAt` = where on the core it lies, `loose` = how far it has come off. */
+const thread = (ring: Ring, isNear: boolean, deep: number, turnAt: (angle: number) => number, loose = 0, seed = 0, isFrontOnly = false) => {
   let d = "";
   let isDown = false;
-  for (let i = 0; i <= ROUND; i++) {
-    const a = (i / ROUND) * Math.PI * 2;
+  for (let i = 0; i <= HALF_ROUND; i++) {
+    const a = (i / HALF_ROUND) * Math.PI + (isNear ? 0 : Math.PI);
     const turn = turnAt(a);
-    if (isFrontOnly && !isSeen(flight, a, turn)) { isDown = false; continue; }
-    const [x, y] = smokeAt(flight, ring, a, deep + loose * (Math.sin(3 * a + seed * 2.1) + 0.7 * Math.sin(5 * a - seed * 1.3)), turn);
+    if (isFrontOnly && !isSeen(a, turn)) { isDown = false; continue; }
+    const [x, y] = smokeAt(ring, a, deep + loose * (Math.sin(3 * a + seed * 2.1) + 0.7 * Math.sin(5 * a - seed * 1.3)), turn);
     d += `${isDown ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
     isDown = true;
   }
   return d;
 };
-const OneRing: React.FC<{ flight: Flight; age: number; seed: number; isLite: boolean; id: string }> = ({ flight, age, seed, isLite, id }) => {
+/** Half a ring. The far half lies behind the object, the near one in front of it. */
+const HalfRing: React.FC<{ age: number; seed: number; isNear: boolean; isLite: boolean }> = ({ age, seed, isNear, isLite }) => {
   const ring = ringAt(age);
-  const comes = ramp(age, 0, 9);
-  const goes = ramp(age, 84, LIFE); // it gets thin, wide and pale
-  const [, , k] = seenAt(flight, ring.way, 0, 0);
-  const thick = ring.core * 2 * k * (1 + goes * 0.8);
-  const dense = comes * (1 - goes) ** 1.25;
-  const [px, py, pk] = seenAt(flight, 6, 0, 0);
-  const middle = thread(flight, ring, 0, () => 0);
-  const dark = thread(flight, ring, 0.46, (a) => litTurn(flight, a) + Math.PI);
-  const lit = thread(flight, ring, 0.5, (a) => litTurn(flight, a));
-  // the tail: smoke the ring could not carry along
-  const tail = `M${range(16).map((i) => { const b = i / 15; const [x, y] = seenAt(flight, mix(ring.way + 6, Math.max(0, ring.way - 230), b), 0, 0); return `${x.toFixed(1)} ${(y + Math.sin(b * 7 - age / 9 + seed) * b * 13).toFixed(1)}`; }).join("L")}`;
-  const soft = (d: string, color: keyof typeof SMOKE, widths: number[], each: number) => widths.map((w) => <path key={`${color}${w}`} d={d} stroke={`url(#${id}${color})`} strokeWidth={(thick * w).toFixed(1)} strokeOpacity={(dense * each).toFixed(3)} />);
+  const goes = ramp(age, 72, LIFE); // it gets thin, wide and pale
+  const core = ring.core * (1 + goes * 0.6) * mix(0.4, 1, EASE.out(ramp(age, 0, 14)));
+  const dense = ramp(age, 0, 8) * (1 - goes) ** 1.15 * (isNear ? 0.86 : 0.92);
+  // the tube is a row of balls of smoke in one outline: no seams, and soft lumps that roll along with it
+  const N = isLite ? 30 : 46;
+  const balls = range(N + 1).map((i) => {
+    const a = (i / N) * Math.PI + (isNear ? 0 : Math.PI);
+    const [x, y, k] = smokeAt(ring, a, 0, 0);
+    return { x, y, r: core * k * (1 + 0.09 * Math.sin(9 * a + ring.roll + seed) + 0.06 * Math.sin(17 * a - ring.roll * 1.4)) };
+  });
+  const tube = (wide: number, dx = 0, dy = 0) => balls.map((q) => { const r = q.r * wide; return `M${(q.x + dx * q.r - r).toFixed(1)} ${(q.y + dy * q.r).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(-2 * r).toFixed(1)} 0Z`; }).join("");
   return (
-    <g>
-      {age < 40 && range(9).map((i) => {
-        const grown = Math.sqrt(age + 1) * mix(4, 8, pick(i + seed * 9, "ps")) * pk;
-        const w = pick(i + seed * 9, "pa") * 6.28;
-        const out = Math.sqrt(age) * mix(2, 9, pick(i + seed * 9, "po"));
-        return <circle key={i} cx={px + Math.cos(w) * out} cy={py + Math.sin(w) * out - age * 0.3} r={grown} fill={`url(#${id}p)`} opacity={(0.75 * (1 - age / 40) * Math.min(1, (age + 2) / 4)).toFixed(3)} />;
-      })}
-      <g fill="none" strokeLinejoin="bevel">
-        {[10, 5].map((w) => <path key={w} d={tail} stroke={SMOKE.mid} strokeWidth={w * k} strokeLinecap="round" strokeOpacity={(0.13 * comes * (1 - ramp(age, 36, 84))).toFixed(3)} />)}
-        {/* a soft tube: smoke wide and thin outside, dense in the core; then its side away from the light, then the lit one */}
-        {soft(middle, "mid", isLite ? [1.6, 1.15, 0.8] : [1.9, 1.72, 1.55, 1.39, 1.23, 1.07, 0.9], isLite ? 0.3 : 0.15)}
-        {soft(dark, "deep", isLite ? [0.62, 0.3] : [0.9, 0.62, 0.34], isLite ? 0.24 : 0.17)}
-        {soft(lit, "pale", isLite ? [0.55, 0.26] : [0.78, 0.5, 0.24], isLite ? 0.36 : 0.26)}
-        {/* three broad folds wind round the tube: they show how it rolls, out at the front and back at the rim */}
-        {!isLite && range(3).map((i) => <path key={i} d={thread(flight, ring, 0.72, (a) => (i / 3) * Math.PI * 2 + ring.roll + 3 * a, goes * 0.5, i + seed, true)} stroke={`url(#${id}${i === 1 ? "pale" : "deep"})`} strokeWidth={((i === 1 ? 5 : 4) * k * (1 + goes)).toFixed(1)} strokeLinecap="round" strokeOpacity={(dense * (i === 1 ? 0.3 : 0.16)).toFixed(3)} />)}
-      </g>
+    <g opacity={dense.toFixed(3)}>
+      {/* loose smoke outside, then the firm tube: dark rim, body, and three steps up to the side that is lit */}
+      {!isLite && <path d={tube(1.55)} fill={SMOKE.body} opacity="0.12" />}
+      {!isLite && <path d={tube(1.28)} fill={SMOKE.body} opacity="0.2" />}
+      <path d={tube(1.06)} fill={SMOKE.rim} />
+      <path d={tube(0.92, -0.03, -0.05)} fill={SMOKE.body} />
+      <path d={tube(0.68, -0.12, -0.2)} fill={SMOKE.mid} />
+      <path d={tube(0.42, -0.2, -0.36)} fill={SMOKE.light} />
+      {!isLite && <path d={tube(0.17, -0.25, -0.5)} fill={SMOKE.shine} opacity="0.85" />}
+      {/* folds wind round the tube and show how it rolls: out through the hole, back at the rim */}
+      {!isLite && <g fill="none" strokeLinecap="round">{range(4).map((i) => <path key={i} d={thread(ring, isNear, 0.8 * (core / ring.core), (a) => (i / 4) * Math.PI * 2 + ring.roll + 3 * a, goes * 0.5, i + seed, true)} stroke={SMOKE.rim} strokeWidth={i % 2 ? 2.2 : 3.2} strokeOpacity="0.38" />)}</g>}
     </g>
   );
 };
-/** Smoke rings fly up from behind and pass round the object: they widen, get wavy and dissolve. One from each side in turn. */
-export const SmokeRing: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+/** Smoke rings rise round the object, one after the other: they roll, widen, get wavy and dissolve above it. */
+export const SmokeRing: React.FC<ObjectFx> = ({ size, duration, room, ...fx }) => {
+  const { t, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const last = Math.floor(t / EVERY);
+  const rings = [last - 1, last].filter((n) => n >= 0 && t - n * EVERY <= LIFE);
+  const half = (isNear: boolean) => rings.map((n) => <HalfRing key={n} age={t - n * EVERY} seed={n + 1} isNear={isNear} isLite={isLite} />);
+  // the rings end 14 above the object: less where the brand mark is closer
+  const fit = `translate(100 190) scale(${Math.min(1, (190 + (room ?? 99)) / 204).toFixed(4)}) translate(-100 -190)`;
   return (
-    <OnObject size={size} opacity={seen} isBehind>
-      <defs>
-        {/* fades above the object, so that the line at the top of the picture stays easy to read */}
-        {(Object.keys(SMOKE) as (keyof typeof SMOKE)[]).map((name) => <linearGradient key={name} id={`${id}${name}`} gradientUnits="userSpaceOnUse" x1="0" y1="-54" x2="0" y2="-22"><stop offset="0" stopColor={SMOKE[name]} stopOpacity="0.06" /><stop offset="1" stopColor={SMOKE[name]} /></linearGradient>)}
-        <radialGradient id={`${id}p`}><stop offset="0" stopColor={SMOKE.mid} stopOpacity="0.75" /><stop offset="0.6" stopColor={SMOKE.mid} stopOpacity="0.35" /><stop offset="1" stopColor={SMOKE.mid} stopOpacity="0" /></radialGradient>
-      </defs>
-      {[last - 1, last].filter((n) => n >= 0 && t - n * EVERY <= LIFE).map((n) => <g key={n} transform={n % 2 ? "translate(200 0) scale(-1 1)" : undefined}><OneRing flight={H > W ? "short" : "wide"} age={t - n * EVERY} seed={n + 1} isLite={isLite} id={id} /></g>)}
-    </OnObject>
+    <>
+      <OnObject size={size} opacity={seen} isBehind>
+        {/* the puff that throws the first ring out at the foot of the object */}
+        {rings.map((n) => { const age = t - n * EVERY; return age < 26 && range(10).map((i) => { const side = i % 2 ? 1 : -1; const way = Math.sqrt(age + 1) * mix(7, 20, pick(i + n * 10, "po")); return <circle key={`${n}-${i}`} cx={100 + side * (52 + way)} cy={172 - pick(i, "ph") * 16 - age * 0.5} r={mix(7, 13, pick(i + n * 10, "ps")) * (0.5 + age / 30)} fill={SMOKE.body} opacity={0.4 * (1 - age / 26)} />; }); })}
+        <g transform={fit}>{half(false)}</g>
+      </OnObject>
+      <OnObject size={size} opacity={seen}><g transform={fit}>{half(true)}</g></OnObject>
+    </>
   );
 };
 
@@ -194,12 +193,18 @@ export const Chladni: React.FC<SceneFx> = ({ duration, ...fx }) => {
 const AIR = "#8CA3CC";
 const arc = (points: (readonly [number, number])[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`;
 /** Leaves lie on the ground, a small whirlwind wanders past behind the object, lifts them, dies, and they flutter down. */
-export const Whirlwind: React.FC<SceneFx> = ({ duration, ...fx }) => {
+export const Whirlwind: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen, power } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const room: Room = { half: W / 2 / u, tall: H > W ? 1250 : 860 };
+  const ground = H * 0.945;
+  // the words in the measures of the whirl: from its ground upwards
+  const words = zone?.text ?? { half: 480 * u, top: H * 0.4, bottom: H * 0.71 };
+  const room: Room = { half: W / 2 / u, tall: H > W ? 1250 : 860, words: { half: words.half / u, low: (ground - words.bottom) / u, high: (ground - words.top) / u } };
   const f = leavesOf(room)[Math.min(WHIRL_FRAMES - 1, Math.round(t))];
   const whirl = whirlAt(t, room);
+  const { words: board } = room;
+  // the threads of air go out before they come to the words, and on 16:9 before the brand mark in the upper right corner
+  const clear = (x: number, z: number) => W > H && x > room.half - 560 && z > 780 ? 0 : Math.min(1, Math.max(ramp(Math.abs(x), board.half - 6, board.half + 46), ramp(z, board.high - 10, board.high + 60), 1 - ramp(z, board.low - 130, board.low - 50)));
   const TILT = 0.24; // the ground is seen from a little above
   const at = (x: number, d: number, z: number) => [x, d * TILT - z] as const;
   const ROWS = isLite ? 11 : 24;
@@ -209,14 +214,15 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, ...fx }) => {
     const axis = axisAt(t, high * room.tall, room);
     const r = coreAt(high * room.tall, room.tall) * mix(0.85, 1.25, pick(i, "wr"));
     const from = i * 2.4 + t * 0.27;
-    const see = whirl.power * Math.sin(Math.PI * high) ** 0.6;
+    const see = whirl.power * Math.sin(Math.PI * high) ** 0.6 * clear(axis.x + Math.sign(axis.x) * r * 0.75, high * room.tall);
     return [0, 1].map((half) => {
       const runs: (readonly [number, number])[][] = [];
       range(23).forEach((q) => {
         const a = from + (q / 22) * mix(2.2, 3.6, pick(i, "wl"));
-        if (Math.sin(a) >= 0 !== (half === 1)) { runs.push([]); return; }
+        const z = high * room.tall + q * 2.4;
+        if (Math.sin(a) >= 0 !== (half === 1) || clear(axis.x + Math.cos(a) * r, z) < 0.5) { runs.push([]); return; }
         if (!runs.length) runs.push([]);
-        runs[runs.length - 1].push(at(axis.x + Math.cos(a) * r, axis.d + Math.sin(a) * r, high * room.tall + q * 2.4));
+        runs[runs.length - 1].push(at(axis.x + Math.cos(a) * r, axis.d + Math.sin(a) * r, z));
       });
       return { half, key: `${i}-${half}`, d: runs.filter((p) => p.length > 1).map(arc).join(""), see, wide: mix(3, 9, pick(i, "ww") ** 1.5) };
     });
@@ -240,7 +246,7 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, ...fx }) => {
   const foot = at(whirl.x, whirl.d, 0);
   return (
     <Full opacity={seen * ramp(t, 0, 12)}>
-      <g transform={`translate(${W / 2} ${H * 0.945}) scale(${u})`}>
+      <g transform={`translate(${W / 2} ${ground}) scale(${u})`}>
         <g fill="#E9DCC0" stroke="#C5AF82" strokeWidth="4" opacity={whirl.power.toFixed(3)}>
           <ellipse cx={foot[0]} cy={foot[1]} rx="132" ry="26" stroke="none" opacity="0.55" />
           {range(9).map((i) => { const a = i * 0.7 + t * 0.21; const r = 92 + 38 * pick(i, "wd"); const [x, y] = at(whirl.x + Math.cos(a) * r, whirl.d + Math.sin(a) * r, 8 + 16 * pick(i, "wz")); return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={(13 + 13 * pick(i, "wq") * (1 + 0.2 * Math.sin(t / 5 + i))).toFixed(1)} />; })}

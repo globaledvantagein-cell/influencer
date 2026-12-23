@@ -6,25 +6,28 @@ import { FACETS, paperAt, PRINT, SQUEEZED, TIGHT } from "./crumpleMotion";
 import { frostOn, lengthAt } from "./frostMotion";
 import { EASE } from "./motion";
 import { childrenAt, CURL_END, curlAt, LIFE, type Point, ringAt } from "./natureAMotion";
-import { LONGEST, placeOf, raysOf, sparkOf, START } from "./sparkMotion";
+import { FLOOR, LONGEST, placeOf, raysOf, sparkOf, START } from "./sparkMotion";
 import { COLORS } from "./theme";
-import { Full, INK, mix, type ObjectFx, OnObject, ramp, range, type SceneFx, useFx } from "./vfxTools";
+import { Full, INK, mix, type ObjectFx, OnObject, ramp, range, type SceneFx, line, useFx } from "./vfxTools";
+import { InkFloor } from "./VFXNatureFloor";
 
 /**
  * Effects taken from nature, each one computed from its law (natureAMotion.ts and friends). Same rules as VFX.tsx:
  * `start`, `intensity`, `lite`; never over text; no strobe.
  */
-const line = (points: readonly Point[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L");
 
 /** 1 = free, 0 = here is the brand mark (measured from the object's artboard; above it on a Short, upper right on 16:9). */
 const clearOfMark = (x: number, y: number, isWide: boolean) => (isWide ? Math.max(1 - ramp(x, 216, 240), ramp(y, 14, 34)) : ramp(y, -56, -44));
+
+/** A drawing that reaches `need` above the object, made smaller where there is only `room` up to the brand mark; it keeps standing on the floor. */
+const belowMark = (room: number | undefined, need: number) => `translate(100 190) scale(${room === undefined ? 1 : Math.min(1, (190 + room) / (190 + need)).toFixed(4)}) translate(-100 -190)`;
 
 /* ------------------------------------------------------------------ ink in water */
 const TICK = 5.6; // frames per unit of curl time
 const FALL = 9; // frames in the air
 const EVERY = 30; // frames between two drops
 /** Drops of ink fall into water, open like umbrellas, break into smaller ones and dissolve. Creative work, "it spreads". */
-export const InkWater: React.FC<SceneFx & { color?: string; dark?: string; floor?: number }> = ({ color = COLORS.blue, dark = COLORS.blueDeep, floor, ...fx }) => {
+export const InkWater: React.FC<SceneFx & { color?: string; dark?: string }> = ({ color = COLORS.blue, dark = COLORS.blueDeep, zone, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
   const id = `ink-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
@@ -33,7 +36,7 @@ export const InkWater: React.FC<SceneFx & { color?: string; dark?: string; floor
   const r0 = (isWide ? 30 : 38) * u;
   // places in the order in which the drops come: beside the object, never through the brand mark
   const places = isWide ? [0.24, 0.7, 0.09, 0.5, 0.17, 0.68, 0.32] : [0.14, 0.86, 0.17, 0.83, 0.11, 0.89];
-  const end = H * (floor ?? (isWide ? 0.5 : 0.47)); // the ink is gone above the line of text
+  const end = Math.min(H * 0.5, (zone?.text.top ?? H) - 10 * u); // what dissolves is gone above the words
   const long = Math.ceil((LIFE * TICK + FALL) / EVERY);
   const newest = Math.floor(t / EVERY);
   const drops = range(long + 1).map((k) => newest - k).filter((n) => n >= 0 && (!isLite || n % 2 === 0)).map((n) => {
@@ -57,13 +60,14 @@ export const InkWater: React.FC<SceneFx & { color?: string; dark?: string; floor
   return (
     <Full opacity={seen}>
       <defs>
-        <linearGradient id={`${id}-w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9CBF7" stopOpacity="0.17" /><stop offset={isWide ? 0.12 : 0.16} stopColor="#A9CBF7" stopOpacity="0.17" /><stop offset="0.36" stopColor="#8DBBF5" stopOpacity="0.32" /><stop offset="0.6" stopColor="#A9CBF7" stopOpacity="0.14" /><stop offset="1" stopColor="#C6DCFA" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`${id}-w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A9CBF7" stopOpacity="0.17" /><stop offset={isWide ? 0.12 : 0.16} stopColor="#A9CBF7" stopOpacity="0.17" /><stop offset="0.36" stopColor="#8DBBF5" stopOpacity="0.32" /><stop offset="0.6" stopColor="#A9CBF7" stopOpacity="0.14" /><stop offset="0.72" stopColor="#A9CBF7" stopOpacity="0.16" /><stop offset="1" stopColor="#8DBBF5" stopOpacity="0.36" /></linearGradient>
         <radialGradient id={`${id}-c`}><stop offset="0" stopColor={color} stopOpacity="0.34" /><stop offset="0.5" stopColor={color} stopOpacity="0.17" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>
         <clipPath id={`${id}-in`}><path d={`M${line(surface)}L${W + 20} ${end}L-20 ${end}Z`} /></clipPath>
       </defs>
       <path d={`M${line(surface)}L${W + 20} ${H}L-20 ${H}Z`} fill={`url(#${id}-w)`} opacity={come} />
       {drops.map((d) => d.age < FALL && <path key={d.n} d={`M0 ${-d.r * 1.7}C${d.r * 0.3} ${-d.r * 0.9} ${d.r * 0.85} ${-d.r * 0.5} ${d.r * 0.85} 0A${d.r * 0.85} ${d.r * 0.85} 0 0 1 ${-d.r * 0.85} 0C${-d.r * 0.85} ${-d.r * 0.5} ${-d.r * 0.3} ${-d.r * 0.9} 0 ${-d.r * 1.7}Z`} fill={color} stroke={dark} strokeWidth={d.r * 0.12} transform={`translate(${d.x} ${mix(-d.r, top + d.r, (d.age / FALL) ** 2)})`} />)}
       <g clipPath={`url(#${id}-in)`}>{drops.map((d) => d.age >= FALL && <InkDrop key={d.n} {...d} t={t} u={u} top={top} floor={end} color={color} dark={dark} cloud={`${id}-c`} isLite={isLite} />)}</g>
+      <InkFloor t={t} W={W} H={H} u={u} top={top} half={zone?.text.half ?? 480 * u} bottom={zone?.text.bottom ?? H * 0.71} color={color} dark={dark} isLite={isLite} />
       <path d={`M${line(surface)}`} fill="none" stroke="#4E86D8" strokeWidth={5 * u} opacity={come} />
     </Full>
   );
@@ -120,7 +124,7 @@ const InkDrop: React.FC<{ n: number; t: number; u: number; age: number; x: numbe
 /** How far the heat runs before the edge, in frames, with the colour of the paper there: from singed to coal. */
 const SINGED = [[15, "#F3E2B8"], [10, "#DDAE68"], [6, "#A5672F"], [3, "#5B3018"], [1.2, "#24130D"]] as const;
 /** A sheet of paper behind the object burns away from a corner: glowing edge, brown rim, ash that curls and flies off. */
-export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
+export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
   const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
   const id = `burn-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
@@ -145,6 +149,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
         <clipPath id={`${id}-s`}><rect {...paper} rx="3" /></clipPath>
         <clipPath id={`${id}-r`}><path d={`M${line(restAt(b))}Z`} /></clipPath>
       </defs>
+      <g transform={belowMark(room, 56)}>
       <g transform={`translate(100 66) rotate(${-3 + (1 - come) * -9}) scale(${mix(0.6, 1, come)}) translate(-100 -66)`} opacity={ramp(t, 0, 5)}>
         <g clipPath={`url(#${id}-r)`}>
           <rect {...paper} rx="3" fill={INK} opacity="0.13" transform="translate(6 8)" />
@@ -197,17 +202,18 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
           return <circle key={i} cx={x} cy={y} r={mix(3.4, 1.1, k)} fill={k < 0.4 ? "#FFC53D" : "#F0803A"} stroke="#B9401A" strokeWidth="1.1" opacity={(1 - ramp(k, 0.75, 1)) * clearOfMark(x, y - 3, W > H)} />;
         })}
       </g>
+      </g>
     </OnObject>
   );
 };
 
 /* ------------------------------------------------------------------ frost on the glass */
 /** Ice flowers grow in from the edges of the picture, as on a window: winter, cold, "applications are frozen". */
-export const Frost: React.FC<SceneFx> = (fx) => {
+export const Frost: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
   const id = `frost-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
-  const twigs = frostOn(W, H);
+  const twigs = frostOn(W, H, zone?.text);
   // neighbours share a path: a few middle-sized paths are painted far faster than one with thousands of lines
   const beds: string[][] = [[], [], []];
   for (const q of twigs) {
@@ -296,7 +302,7 @@ const dropped = (age: number, high: number) => {
  * A sheet of paper behind the object is squeezed into a ball, which drops beside it, jumps twice and springs open a
  * little: "forget the old rules", a rejected application. `isOpening`: a ball falls in and unfolds behind the object.
  */
-export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ size, isOpening, ...fx }) => {
+export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ size, room, isOpening, ...fx }) => {
   const { t, isLite, isOn, seen } = useFx(fx);
   if (!isOn) return null;
   const middle = { x: 100, y: 62 };
@@ -329,9 +335,11 @@ export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ siz
   const come = isOpening ? 1 : EASE.outBack(ramp(t, 0, 12));
   return (
     <OnObject size={size} isBehind opacity={seen * ramp(t, 0, isOpening ? 1 : 5)}>
+      <g transform={belowMark(room, 60)}>
       {near > 0 && <ellipse cx={x} cy={REST.y + BALL} rx={BALL * (0.75 + high / 260)} ry={5} fill={INK} opacity={0.2 * near * (1 - Math.min(0.8, high / 220))} />}
       <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(mix(0.7, 1, come) * mix(0.86, 1, ramp(state, 0, SQUEEZED * 0.8))).toFixed(4)})`}>
         <PaperSheet state={state} grow={grow} turn={turn} isLite={isLite} />
+      </g>
       </g>
     </OnObject>
   );
@@ -343,20 +351,16 @@ export const PaperOpen: React.FC<ObjectFx> = (fx) => <PaperCrumple {...fx} isOpe
 const HEAT = [[0, "#FFF3B8", "#F29A2E"], [0.2, "#FFC53D", "#E0701F"], [0.48, "#F58A32", "#B9401A"], [0.76, "#C8482A", "#7E2413"]] as const;
 const WHEEL = 25;
 const PER_FRAME = 5.6;
-/** A cut-off saw comes down on a steel beam and throws a shower of sparks over the object: trades, metal, hard work. */
-export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
-  const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
-  const id = `grind-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  if (!isOn) return null;
+/** Beam, saw and sparks on the artboard, for a floor at height `ground`: `back` lies behind the object, `front` before it. */
+const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power: number; isLite: boolean; isLow: boolean; ground: number; id: string }) => {
   const down = EASE.inOut(ramp(t, 0, 13));
   const cut = t - 13; // from here the wheel touches the steel
   const rate = PER_FRAME * (isLite ? 0.45 : 1) * power;
   // pressed harder and softer, as by a real arm; every spark has its number, so nothing changes between two frames
-  const isWide = W > H;
   const alive = cut <= 0 ? [] : range(Math.ceil(LONGEST * rate)).map((k) => Math.floor(cut * rate) - k).filter((n) => {
     const born = n / rate;
     return n >= 0 && random(`press${n % 977}`) < (0.72 + 0.28 * Math.sin(born / 19) * Math.sin(born / 7.3 + 1)) * ramp(born, -4, 16);
-  }).map((n) => ({ n, s: sparkOf(n), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 14) && (s.isLow || !isWide));
+  }).map((n) => ({ n, s: sparkOf(n, ground), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 11) && (s.isLow || !isLow));
   const streaks = alive.filter(({ s, age }) => age < s.burst);
   const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(1)).join(" ");
   const shower = (isFront: boolean) => HEAT.map(([from, core, rim], h) => {
@@ -375,9 +379,8 @@ export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
   const heat = ramp(cut, 0, 10) * (0.9 + 0.1 * noise2D("grind-heat", t / 9, 0));
   const [wx, wy] = [START.x, START.y - WHEEL + 3];
   const pivot = [-118, START.y - 14];
-  return (
+  const back = (
     <>
-      <OnObject size={size} isBehind opacity={seen * ramp(t, 0, 5)}>
         <defs><radialGradient id={`${id}-g`}><stop offset="0" stopColor="#FFB52E" stopOpacity="0.62" /><stop offset="0.3" stopColor="#FFC04A" stopOpacity="0.36" /><stop offset="0.65" stopColor="#FFD37A" stopOpacity="0.1" /><stop offset="1" stopColor="#FFD37A" stopOpacity="0" /></radialGradient></defs>
         <circle cx={START.x + 8} cy={START.y} r="74" fill={`url(#${id}-g)`} opacity={heat} />
         <g fill="none">{shower(false)}{bursts(false)}</g>
@@ -394,9 +397,42 @@ export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
         </g>
         <path d={`M${pivot[0] - 17} ${START.y}L${pivot[0] - 8} ${pivot[1] - 4}H${pivot[0] + 8}L${pivot[0] + 17} ${START.y}Z`} fill="#3C4A66" stroke={INK} strokeWidth="4.6" /><circle cx={pivot[0]} cy={pivot[1]} r="4" fill="#D5DBE6" stroke={INK} strokeWidth="3" />
         {cut > 0 && <path d={range(8).map((i) => { const a = -0.9 + (i / 7) * 1.9; const r = 9 + noise2D(`grind-star${i}`, t / 3, i) * 5 + (i % 2) * 6; return `M${START.x + 3} ${START.y}L${(START.x + 3 + Math.cos(a) * r).toFixed(1)} ${(START.y + Math.sin(a) * r).toFixed(1)}`; }).join("")} stroke="#FFF3B8" strokeWidth="3" opacity={heat} />}
-      </OnObject>
-      {/* a few fly past in front of the object; the floor ends above the text */}
-      <OnObject size={size} opacity={seen}><g fill="none">{shower(true)}{bursts(true)}</g></OnObject>
     </>
+  );
+  return { cut, back, front: <g fill="none">{shower(true)}{bursts(true)}</g> };
+};
+/** A cut-off saw comes down on a steel beam and throws a shower of sparks: trades, metal, hard work. This one works beside the object of a 16:9 scene. */
+export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
+  const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
+  const id = `grind-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  if (!isOn || H > W) return null;
+  const { back, front } = drawGrinder({ t, power, isLite, isLow: true, ground: FLOOR, id });
+  return (
+    <>
+      <OnObject size={size} isBehind opacity={seen * ramp(t, 0, 5)}>{back}</OnObject>
+      {/* a few fly past in front of the object; the floor ends above the text */}
+      <OnObject size={size} opacity={seen}>{front}</OnObject>
+    </>
+  );
+};
+/** The same on a Short, where the room is: under the words, the whole width of the picture. */
+export const GrinderFloor: React.FC<SceneFx> = (fx) => {
+  const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
+  const id = `grind-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  if (!isOn || W > H) return null;
+  const DROP = 104; // from the wheel down to the floor
+  const k = 2.6 * u;
+  const { cut, back, front } = drawGrinder({ t, power, isLite, isLow: false, ground: START.y + DROP, id });
+  // what has gone out lies on the floor as black grit, more and more of it
+  const grit = range(Math.min(90, Math.max(0, Math.floor((cut - 40) * 0.8)))).map((i) => `M${(START.x + 40 + random(`grit-x${i}`) ** 0.8 * 290).toFixed(1)} ${(START.y + DROP + (random(`grit-y${i}`) - 0.4) * 9).toFixed(1)}h.01`).join("");
+  return (
+    <Full opacity={seen * ramp(t, 0, 5)}>
+      <g transform={`translate(${285 * u} ${H * 0.945}) scale(${k}) translate(${-START.x} ${-START.y - DROP})`}>
+        <ellipse cx={START.x + 150} cy={START.y + DROP + 1} rx="170" ry="8" fill={INK} opacity="0.1" />
+        {back}
+        <path d={grit} stroke="#4A3B36" strokeWidth="2" />
+        {front}
+      </g>
+    </Full>
   );
 };
