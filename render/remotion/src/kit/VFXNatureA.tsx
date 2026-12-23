@@ -16,20 +16,24 @@ import { Full, INK, mix, type ObjectFx, OnObject, ramp, range, type SceneFx, use
  */
 const line = (points: readonly Point[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L");
 
+/** 1 = free, 0 = here is the brand mark (measured from the object's artboard; above it on a Short, upper right on 16:9). */
+const clearOfMark = (x: number, y: number, isWide: boolean) => (isWide ? Math.max(1 - ramp(x, 216, 240), ramp(y, 14, 34)) : ramp(y, -56, -44));
+
 /* ------------------------------------------------------------------ ink in water */
 const TICK = 5.6; // frames per unit of curl time
 const FALL = 9; // frames in the air
 const EVERY = 30; // frames between two drops
 /** Drops of ink fall into water, open like umbrellas, break into smaller ones and dissolve. Creative work, "it spreads". */
-export const InkWater: React.FC<SceneFx & { color?: string; dark?: string }> = ({ color = COLORS.blue, dark = COLORS.blueDeep, ...fx }) => {
+export const InkWater: React.FC<SceneFx & { color?: string; dark?: string; floor?: number }> = ({ color = COLORS.blue, dark = COLORS.blueDeep, floor, ...fx }) => {
   const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
   const id = `ink-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const isWide = W > H;
   const top = isWide ? H * 0.03 : H * 0.066;
-  const r0 = (isWide ? 34 : 44) * u;
+  const r0 = (isWide ? 30 : 38) * u;
   // places in the order in which the drops come: beside the object, never through the brand mark
-  const places = isWide ? [0.24, 0.7, 0.09, 0.5, 0.17, 0.68, 0.32] : [0.15, 0.85, 0.2, 0.8, 0.12, 0.88];
+  const places = isWide ? [0.24, 0.7, 0.09, 0.5, 0.17, 0.68, 0.32] : [0.14, 0.86, 0.17, 0.83, 0.11, 0.89];
+  const end = H * (floor ?? (isWide ? 0.5 : 0.47)); // the ink is gone above the line of text
   const long = Math.ceil((LIFE * TICK + FALL) / EVERY);
   const newest = Math.floor(t / EVERY);
   const drops = range(long + 1).map((k) => newest - k).filter((n) => n >= 0 && (!isLite || n % 2 === 0)).map((n) => {
@@ -55,11 +59,11 @@ export const InkWater: React.FC<SceneFx & { color?: string; dark?: string }> = (
       <defs>
         <linearGradient id={`${id}-w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8DBBF5" stopOpacity="0.42" /><stop offset="0.45" stopColor="#A9CBF7" stopOpacity="0.2" /><stop offset="1" stopColor="#C6DCFA" stopOpacity="0" /></linearGradient>
         <radialGradient id={`${id}-c`}><stop offset="0" stopColor={color} stopOpacity="0.34" /><stop offset="0.5" stopColor={color} stopOpacity="0.17" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>
-        <clipPath id={`${id}-in`}><path d={`M${line(surface)}L${W + 20} ${H}L-20 ${H}Z`} /></clipPath>
+        <clipPath id={`${id}-in`}><path d={`M${line(surface)}L${W + 20} ${end}L-20 ${end}Z`} /></clipPath>
       </defs>
       <path d={`M${line(surface)}L${W + 20} ${H}L-20 ${H}Z`} fill={`url(#${id}-w)`} opacity={come} />
       {drops.map((d) => d.age < FALL && <path key={d.n} d={`M0 ${-d.r * 1.7}C${d.r * 0.3} ${-d.r * 0.9} ${d.r * 0.85} ${-d.r * 0.5} ${d.r * 0.85} 0A${d.r * 0.85} ${d.r * 0.85} 0 0 1 ${-d.r * 0.85} 0C${-d.r * 0.85} ${-d.r * 0.5} ${-d.r * 0.3} ${-d.r * 0.9} 0 ${-d.r * 1.7}Z`} fill={color} stroke={dark} strokeWidth={d.r * 0.12} transform={`translate(${d.x} ${mix(-d.r, top + d.r, (d.age / FALL) ** 2)})`} />)}
-      <g clipPath={`url(#${id}-in)`}>{drops.map((d) => d.age >= FALL && <InkDrop key={d.n} {...d} t={t} u={u} top={top} floor={H * (isWide ? 0.64 : 0.56)} color={color} dark={dark} cloud={`${id}-c`} isLite={isLite} />)}</g>
+      <g clipPath={`url(#${id}-in)`}>{drops.map((d) => d.age >= FALL && <InkDrop key={d.n} {...d} t={t} u={u} top={top} floor={end} color={color} dark={dark} cloud={`${id}-c`} isLite={isLite} />)}</g>
       <path d={`M${line(surface)}`} fill="none" stroke="#4E86D8" strokeWidth={5 * u} opacity={come} />
     </Full>
   );
@@ -88,7 +92,7 @@ const InkDrop: React.FC<{ n: number; t: number; u: number; age: number; x: numbe
   const ringLine = range(41).map((i) => { const g = (i / 40) * Math.PI * 2; return [x + Math.cos(g) * ring.wide * r, y0 + (ring.deep + Math.sin(g) * ring.wide * 0.26) * r] as const; }).map(sway);
   const middle = sway([x, y0 + (ring.deep + 0.6 + ramp(a, 6, LIFE) * 3) * r]);
   const kid = (q: (typeof kids)[number], i: number) => {
-    const fade = gone * (q.isFront ? 1 : 0.72) * (1 - ramp(y0 + (q.y + ringAt(q.age).deep * q.r) * r, floor - 190 * u, floor)); // gone before it comes to the text
+    const fade = gone * (q.isFront ? 1 : 0.72) * (1 - ramp(y0 + (q.y + (ringAt(q.age).deep + 2.4) * q.r) * r, floor - 240 * u, floor - 10 * u)); // gone before it comes to the text
     const second = isLite ? [] : childrenAt(q.age, 3, uneven(i, "turn2") * 6, (j, what) => uneven(i * 7 + j, what));
     const own = ringAt(q.age);
     const s = q.r * r;
@@ -103,7 +107,7 @@ const InkDrop: React.FC<{ n: number; t: number; u: number; age: number; x: numbe
   return (
     <g strokeLinejoin="round">
       {/* what has already dissolved: a pale cloud that keeps growing */}
-      {a > 3 && <ellipse cx={middle[0]} cy={middle[1]} rx={(ring.wide + 1.5) * r} ry={(1.6 + ramp(a, 5, LIFE) * 5) * r} fill={`url(#${cloud})`} opacity={ramp(a, 3, 10) * gone} />}
+      {a > 3 && <ellipse cx={middle[0]} cy={middle[1]} rx={(ring.wide + 1.5) * r} ry={(1.6 + ramp(a, 5, LIFE) * 5) * r} fill={`url(#${cloud})`} opacity={ramp(a, 3, 10) * gone * (1 - ramp(middle[1] + (1.6 + ramp(a, 5, LIFE) * 5) * r, floor - 240 * u, floor))} />}
       {kids.map((q, i) => (q.isFront ? null : kid(q, i)))}
       <path d={`M${line(cap)}Z`} fill={color} fillOpacity={gone * mix(0.88, 0.08, thin)} stroke={dark} strokeOpacity={gone * mix(1, 0.28, thin)} strokeWidth={r * mix(0.1, 0.06, thin)} />
       {a > 4 && <path d={`M${line(ringLine)}Z`} fill="none" stroke={dark} strokeOpacity={gone * ramp(a, 4, 6.4) * mix(0.75, 0.35, thin)} strokeWidth={r * mix(0.13, 0.05, thin)} />}
@@ -117,7 +121,7 @@ const InkDrop: React.FC<{ n: number; t: number; u: number; age: number; x: numbe
 const SINGED = [[15, "#F3E2B8"], [10, "#DDAE68"], [6, "#A5672F"], [3, "#5B3018"], [1.2, "#24130D"]] as const;
 /** A sheet of paper behind the object burns away from a corner: glowing edge, brown rim, ash that curls and flies off. */
 export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
-  const { t, isLite, isOn, seen, power } = useFx(fx);
+  const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
   const id = `burn-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const come = EASE.outBack(ramp(t, 0, 12));
@@ -131,7 +135,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
     const q = (i - (isLite ? 3.5 : 8)) * (isLite ? 44 : 21) + noise2D(`burn-q${i}`, t / 30, 3) * 12;
     const [x, y] = onEdge(q, b);
     const high = Math.max(0, 0.55 + noise2D(`burn-h${i}`, t / 10, i) * 0.6) * 34 * ramp(b, 0, 16) * (0.7 + 0.3 * power);
-    return { i, x, y, high, lean: noise2D(`burn-l${i}`, t / 12, i) * 9 };
+    return { i, x, y, high: Math.min(high, y + 56), lean: noise2D(`burn-l${i}`, t / 12, i) * 9 };
   }).filter((q) => isOnSheet(q.x, q.y) && q.high > 5);
   const tongue = (q: (typeof flames)[number], k: number) => { const [w, h, l] = [q.high * 0.27 * k, q.high * k, q.lean * k]; return `M${(q.x - w).toFixed(1)} ${q.y.toFixed(1)}c${-w * 0.5} ${-h * 0.36} ${w * 0.5 + l * 0.2} ${-h * 0.55} ${w + l} ${-h}c${w * 0.35} ${h * 0.4} ${w * 1.6 - l * 0.6} ${h * 0.6} ${w - l} ${h}a${w} ${w * 0.8} 0 0 1 ${-w * 2} 0Z`; };
   const ash = isLite ? [] : ashFlakes().map((q) => ({ ...q, age: b - q.born })).filter((q) => q.age > 0 && q.age < (q.isLoose ? 40 : 15));
@@ -171,7 +175,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
           const r = q.r * (1 - (q.isLoose ? ramp(q.age, 16, 40) * 0.8 : ramp(q.age, 5, 15)));
           const flat = mix(1, 0.34, EASE.inOut(curl)) * (loose ? 0.62 + 0.38 * Math.abs(Math.cos(q.age / 6 + q.i)) : 1);
           return (
-            <g key={q.i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(38 + q.i * 47 * (0.12 + curl * 0.06) + loose * (q.i % 2 ? 4 : -4)).toFixed(1)}) scale(${(r / 10).toFixed(3)} ${((r / 10) * flat).toFixed(3)})`} opacity={1 - ramp(q.age, 30, 40)}>
+            <g key={q.i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(38 + q.i * 47 * (0.12 + curl * 0.06) + loose * (q.i % 2 ? 4 : -4)).toFixed(1)}) scale(${(r / 10).toFixed(3)} ${((r / 10) * flat).toFixed(3)})`} opacity={(1 - ramp(q.age, 30, 40)) * clearOfMark(x, y - r, W > H)}>
               <path d="M-9 -3L-3 -9L5 -8L10 -1L6 8L-2 7L-8 5Z" fill="#37322F" stroke={q.age < 9 ? "#E5542A" : "#1B1614"} strokeWidth="1.8" />
               <path d="M-7 3C-3 8 4 8 8 2C4 4 -3 4 -7 3Z" fill="#8C8681" opacity={curl} />
             </g>
@@ -189,7 +193,8 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, ...fx }) => {
           const [x0, y0] = onEdge((random(`ember-q${i}-${round}`) - 0.5) * 330, born);
           if (!isOnSheet(x0, y0)) return null;
           const k = age / life;
-          return <circle key={i} cx={x0 + noise2D(`ember${i}`, age / 13, round) * age * 1.5} cy={y0 - age * (1.5 + random(`ember-v${i}`) * 1.6)} r={mix(3.4, 1.1, k)} fill={k < 0.4 ? "#FFC53D" : "#F0803A"} stroke="#B9401A" strokeWidth="1.1" opacity={1 - ramp(k, 0.75, 1)} />;
+          const [x, y] = [x0 + noise2D(`ember${i}`, age / 13, round) * age * 1.5, y0 - age * (1.5 + random(`ember-v${i}`) * 1.6)];
+          return <circle key={i} cx={x} cy={y} r={mix(3.4, 1.1, k)} fill={k < 0.4 ? "#FFC53D" : "#F0803A"} stroke="#B9401A" strokeWidth="1.1" opacity={(1 - ramp(k, 0.75, 1)) * clearOfMark(x, y - 3, W > H)} />;
         })}
       </g>
     </OnObject>
@@ -208,7 +213,7 @@ export const Frost: React.FC<SceneFx> = (fx) => {
     return long < 1.5 * u ? "" : `M${q.x.toFixed(0)} ${q.y.toFixed(0)}l${(q.ux * long).toFixed(1)} ${(q.uy * long).toFixed(1)}`;
   }).join(""));
   const cold = EASE.inOut(ramp(t, 0, 80));
-  const rims = [[0, 0, W, H * 0.13, "y"], [0, H * 0.84, W, H * 0.16, "yr"], [0, 0, W * 0.13, H, "x"], [W * 0.87, 0, W * 0.13, H, "xr"]] as const;
+  const rims = [[0, 0, W, H * 0.085, "y"], [0, H * 0.84, W, H * 0.16, "yr"], [0, 0, W * 0.13, H, "x"], [W * 0.87, 0, W * 0.13, H, "xr"]] as const;
   return (
     <Full opacity={seen}>
       <defs>
@@ -292,11 +297,12 @@ export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ siz
   const middle = { x: 100, y: 62 };
   let [x, y, state, grow, turn] = [middle.x, middle.y, 0, 1, -0.05];
   if (isOpening) {
-    // in it falls, rests, jumps up behind the object and opens; the folds stay in the paper
+    // in it falls, rests, jumps up to the shoulder of the object, opens and slides behind it; the folds stay in the paper
     const jump = ramp(t, 34, 52);
-    const open = EASE.inOut(ramp(t, 48, 96));
+    const open = EASE.inOut(ramp(t, 50, 98));
+    const slide = EASE.inOut(ramp(t, 58, 98));
     const fall = dropped(t, 330);
-    x = mix(REST.x, middle.x, jump); y = mix(REST.y - fall, middle.y, jump) - Math.sin(Math.PI * jump) * 62;
+    x = mix(mix(REST.x, 192, jump), middle.x, slide); y = mix(mix(REST.y - fall, 2, EASE.out(jump)), middle.y, slide);
     state = mix(SQUEEZED, 5, open); grow = 1 + 0.12 * (1 - open);
     turn = -0.05 - 1.9 * (1 - jump) + (t < 34 ? (1 - ramp(t, 0, 30)) * -1.4 : 0) + Math.sin(t / 26) * 0.012 * open;
   } else {
@@ -306,7 +312,9 @@ export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ siz
     const away = EASE.inOut(ramp(t, 13, 48));
     const loose = Math.max(0, t - 73);
     const roll = EASE.out(ramp(t, 85, 113)) * 7;
-    x = mix(middle.x, REST.x - 7, away) + roll;
+    // while it is still big it stays far enough inside the picture of a Short
+    const wide = TIGHT + 126 * (1 - squeeze) ** 2.1;
+    x = -6 * Math.log(Math.exp(-mix(middle.x, REST.x - 7, away) / 6) + Math.exp((wide - 272) / 6)) + roll; // the smaller of the two, without a corner
     y = t < 73 ? mix(middle.y, 6, away) : REST.y - dropped(loose, REST.y - 6);
     grow = 1 + 0.13 * (loose ? 1 - Math.exp(-loose / 16) : 0); // the folds are springs
     turn = -0.05 + away * 0.5 + ramp(t, 73, 91) * 0.55 + roll / BALL + Math.sin(t / 7) * 0.02 * ramp(t, 14, 24) * (1 - ramp(t, 62, 71));
@@ -332,29 +340,32 @@ const WHEEL = 25;
 const PER_FRAME = 5.6;
 /** A cut-off saw comes down on a steel beam and throws a shower of sparks over the object: trades, metal, hard work. */
 export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
-  const { t, isLite, isOn, seen, power } = useFx(fx);
+  const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
   const id = `grind-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const down = EASE.inOut(ramp(t, 0, 13));
   const cut = t - 13; // from here the wheel touches the steel
   const rate = PER_FRAME * (isLite ? 0.45 : 1) * power;
   // pressed harder and softer, as by a real arm; every spark has its number, so nothing changes between two frames
+  const isWide = W > H;
   const alive = cut <= 0 ? [] : range(Math.ceil(LONGEST * rate)).map((k) => Math.floor(cut * rate) - k).filter((n) => {
     const born = n / rate;
     return n >= 0 && random(`press${n % 977}`) < (0.72 + 0.28 * Math.sin(born / 19) * Math.sin(born / 7.3 + 1)) * ramp(born, -4, 16);
-  }).map((n) => ({ n, s: sparkOf(n), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 14));
+  }).map((n) => ({ n, s: sparkOf(n), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 14) && (s.isLow || !isWide));
   const streaks = alive.filter(({ s, age }) => age < s.burst);
   const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(1)).join(" ");
   const shower = (isFront: boolean) => HEAT.map(([from, core, rim], h) => {
     const list = streaks.filter(({ s, age }) => { const k = age / s.life; return s.isFront === isFront && k >= from && k < (HEAT[h + 1]?.[0] ?? 2); });
-    // a streak is the piece of the way flown while the shutter is open; the eye sees sparks even longer than a film does
-    const d = list.map(({ s, age }) => `M${at(s, Math.max(0, age - 2.7))}L${at(s, Math.max(0, age - 1.35))}L${at(s, age)}`).join("");
-    const w = [1.5, 1.4, 1.25, 1][h];
-    return d && <g key={h}><path d={d} stroke={rim} strokeWidth={w + 1.5} /><path d={d} stroke={core} strokeWidth={w} /></g>;
+    // a streak is the way flown while the shutter is open: long and bright near the wheel, short at the end, thin at its tail
+    const open = [3.4, 2.8, 2.1, 1.5][h];
+    const tail = list.map(({ s, age }) => `M${at(s, Math.max(0, age - open))}L${at(s, Math.max(0, age - open * 0.5))}`).join("");
+    const head = list.map(({ s, age }) => `M${at(s, Math.max(0, age - open * 0.55))}L${at(s, Math.max(0, age - open * 0.25))}L${at(s, age)}`).join("");
+    const w = [1.5, 1.4, 1.2, 0.95][h];
+    return head && <g key={h}><path d={tail} stroke={rim} strokeWidth={w * 0.55 + 0.7} /><path d={head} stroke={rim} strokeWidth={w + 1.2} /><path d={`${tail}${head}`} stroke={core} strokeWidth={w * 0.8} /></g>;
   });
   const bursts = (isFront: boolean) => {
     const d = alive.filter(({ s, age }) => s.isFront === isFront && age >= s.burst).flatMap(({ n, s, age }) => raysOf(n, s, age - s.burst)).map((q) => `M${q[0].toFixed(1)} ${q[1].toFixed(1)}L${q[2].toFixed(1)} ${q[3].toFixed(1)}`).join("");
-    return d && <><path d={d} stroke="#E0701F" strokeWidth="2.8" /><path d={d} stroke="#FFE07A" strokeWidth="1.3" /></>;
+    return d && <><path d={d} stroke="#E0701F" strokeWidth="2" /><path d={d} stroke="#FFE07A" strokeWidth="0.95" /></>;
   };
   const heat = ramp(cut, 0, 10) * (0.9 + 0.1 * noise2D("grind-heat", t / 9, 0));
   const [wx, wy] = [START.x, START.y - WHEEL + 3];

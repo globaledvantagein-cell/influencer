@@ -110,9 +110,13 @@ const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) =
 const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
 const isMoney = (s: SceneBase) => s.icon === "euro" || /€/.test(str(s.value));
 
+const isShortText = (s: SceneBase) => `${str(s.headline)}${str(s.text)}${str(s.label)}${str(s.sub)}`.length < 40;
+
 /** Layers behind the content of a scene; nothing here can lie over text. */
 const SceneBack: React.FC<{ s: SceneBase; at: number }> = ({ s, at }) => {
   if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
+  // a long text makes the object smaller and starts higher up: the ink has to be gone above it
+  if (s.vfx === "inkWater") return <InkWater start={Math.max(0, at - 8)} floor={isShortText(s) ? undefined : 0.37} />;
   if (isKeyOf(SCENE_FX, s.vfx)) {
     const Effect = SCENE_FX[s.vfx];
     return <Effect start={Math.max(0, at - 8)} />;

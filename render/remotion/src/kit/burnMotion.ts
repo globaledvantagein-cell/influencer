@@ -7,7 +7,7 @@ import { random } from "remotion";
  * measured on burning paper by Maunuksela and Myllys). So it gets rougher with time, but never tears apart.
  * Everything is told in the front's own axes: q along the edge, s in the direction of burning. 1 unit = 1 mm of an A4 sheet.
  */
-export const SHEET = { x: -46, y: -44, w: 292, h: 226 };
+export const SHEET = { x: -46, y: -38, w: 292, h: 220 };
 const TURN = (-142 * Math.PI) / 180; // burns from the lower right corner to the upper left
 const [CX, CY] = [SHEET.x + SHEET.w, SHEET.y + SHEET.h];
 const [SX, SY] = [Math.cos(TURN), Math.sin(TURN)];

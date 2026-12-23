@@ -23,7 +23,7 @@ const solve = (W: number, H: number, u: number, name: string) => {
   // how far the frost may come in: the middle, with the object and the text, stays clear glass
   const free = (x: number, y: number, crystal: number) => {
     // the brand mark keeps clear glass too
-    if (isWide ? x > W - 510 * u && x < W - 60 * u && y > 34 * u && y < 134 * u : Math.abs(x - W / 2) < 260 * u && y > 168 * u && y < 280 * u) return true;
+    if (isWide ? x > W - 500 * u && x < W - 48 * u && y > 26 * u && y < 170 * u : Math.abs(x - W / 2) < 340 * u && y > 128 * u && y < 330 * u) return true;
     const wide = 0.93 + random(`${name}-w${crystal}`) * 0.2;
     const [a, b] = isWide ? [0.31, 0.45] : [0.44, 0.375];
     const [dx, dy] = [(x / W - 0.5) / (a * wide), (y / H - 0.46) / (b * wide)];
