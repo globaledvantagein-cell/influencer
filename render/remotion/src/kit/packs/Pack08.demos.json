@@ -1,3 +1,5 @@
 [
-  {"vfx": "flowerBloom", "text": "Your new life opens up", "icon": "house", "dur": 280}
+  {"vfx": "flowerBloom", "text": "Your new life opens up", "icon": "house", "dur": 280},
+  {"vfx": "vineGrow", "text": "Watch your career grow", "icon": "briefcase", "dur": 280},
+  {"vfx": "grassWind", "text": "Cycle to work in summer", "icon": "bike", "dur": 300}
 ]
