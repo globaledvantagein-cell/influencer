@@ -9,7 +9,7 @@ import { burstAt, dustedAt, flourHopAt, HOP_HIGH, mixerAt, plateLiftAt, POUR, pr
 import { type Art, artAt, BUBBLES, DROPS, jugAt, milkBand, mixedAt, POUR_LONG, PULL_LONG, WHISK_ON, whiskAt } from "./pack14Milk";
 import { boilAt, bubblesAt, FIRST, type Grain, grainsAt, needleAt, panAt, PER_SHAKER, PINCH, pinchAt, READY, shakeAt, sneezeAt, type Spice, SPLASH, THROW } from "./pack14Salt";
 import { drumAt, FORK, forkAt, LETTERS, lettersAt, MEET, NEST, nestAt, nestTopAt, plateAngleAt, PRESS, STRANDS } from "./pack14Noodles";
-import { brownAt, BUTTER_ON, butterAt, crumbsAt, glowAt, LEVER_DOWN, leverAt, objectHopAt, POP, slotOf, toastAt, toasterHopAt, TOASTS } from "./pack14Toast";
+import { brownAt, BUTTER_ON, butterAt, crumbsAt, glowAt, GRAVITY, LEVER_DOWN, leverAt, objectHopAt, POP, slotOf, toastAt, toasterHopAt, TOASTS } from "./pack14Toast";
 
 /**
  * Kitchen. A worktop stands in the free part of the page, machines, springs and gravity do the work.
@@ -165,6 +165,19 @@ const CoffeeCup: React.FC<{ t: number }> = ({ t }) => (
     <ellipse cx="0" cy="-40" rx="26" ry="7" fill="#EDF3FF" /><ellipse cx="0" cy="-39" rx="21.500" ry="4.900" fill="#5A2F16" strokeWidth="1.500" /><path d="M-13 -39.500Q-4 -42.500 8 -41" fill="none" stroke="#A86B3C" strokeWidth="1.800" />
   </g>
 );
+/** Rail on the wall with a pan, a ladle, a whisk and a cloth: the bang of the toaster sets them swinging, long ones slower than short ones. */
+const HANGING = [
+  { x: -30, long: 44, much: 9, thing: <><path d="M0 6V30" strokeWidth="5.500" /><path d="M0 6V30" stroke="#5A6B91" strokeWidth="2.200" /><circle cx="0" cy="43" r="15" fill="#33415F" /><circle cx="0" cy="43" r="11" fill="#4E5F87" strokeWidth="1.400" /><path d="M-8 39A9 9 0 0 1 0 34.500" fill="none" stroke="#B9C9EA" strokeWidth="2.400" /></> },
+  { x: 2, long: 52, much: 12, thing: <><path d="M0 6V46" strokeWidth="5" /><path d="M0 6V46" stroke="#C9D3E6" strokeWidth="2.200" /><path d="M-11 46H11Q10 58 0 58T-11 46Z" fill="#C9D3E6" /><path d="M4 56.500Q9 54 10 47H4Z" fill="#8896B4" stroke="none" /><path d="M-7 49Q-6 53 -3 55" fill="none" stroke="#fff" strokeWidth="2" /></> },
+  { x: 28, long: 46, much: 14, thing: <><path d="M-2.500 6H2.500V24H-2.500Z" fill={COLORS.red} strokeWidth="2" /><path d="M0 24C-13 34 -11 56 0 56S13 34 0 24C-6 36 -5 56 0 56S6 36 0 24V56" fill="none" strokeWidth="1.900" /></> },
+  { x: 62, long: 40, much: 5, thing: <><path d="M-16 4H16L18 52H-18Z" fill="#FFFDF6" /><path d="M-9 4L-10 52M1 4V52M11 4L12 52" stroke="#E5534B" strokeWidth="3" opacity="0.75" /><path d="M-16.500 16H16.500M-17 28H17M-17.500 40H17.500" stroke="#E5534B" strokeWidth="3" opacity="0.75" /><path d="M8 4H16L18 52H10Z" fill={INK} stroke="none" opacity="0.1" /><path d="M-16 4H16L18 52H-18Z" fill="none" /></> },
+];
+const HangingRail: React.FC<{ t: number }> = ({ t }) => (
+  <g stroke={INK} strokeWidth="2.200">
+    <path d="M-46 -184H84" strokeWidth="6" /><path d="M-46 -184H84" stroke="#E9B23C" strokeWidth="2.600" /><path d="M-41 -191v9M79 -191v9" strokeWidth="5" />
+    {HANGING.map(({ x, long, much, thing }, i) => <g key={x} transform={`translate(${x} -184) rotate(${n1(swing(t - POP - 2 - i, much, Math.sqrt(GRAVITY / long), 0.06) + Math.sin(t * 0.05 + i * 2) * 0.7)})`}><path d="M0 -3a4 4 0 0 1 4 4q0 4 -4 5" fill="none" strokeWidth="2.400" />{thing}</g>)}
+  </g>
+);
 /** Bread is toasted below while the big slice behind the object gets brown with it; at the pop toast and object jump. */
 const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = cleanId(useId());
@@ -219,6 +232,7 @@ const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         </g>
         <Worktop kitchen={kitchen} t={t}>
           <Place kitchen={kitchen} at="b" pop={arrive(12)}>
+            <HangingRail t={t} />
             <g transform="translate(26 -4) scale(.98)"><Newspaper /></g>
             <Shadow x={2} y={2} rx={62} />
             {/* rack: foot, back wires, the slices, front wires */}
@@ -268,7 +282,7 @@ const ToastFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, .
 /* ------------------------------------------------------------------ FlourCloud */
 /** A cloud in the flat style: all puffs together in four layers, outline, shade, body and light, so they become one shape. */
 const Cloud: React.FC<{ puffs: Puff[]; opacity?: number }> = ({ puffs, opacity }) => {
-  const all = (grow: number, k: number, dx: number, dy: number) => puffs.filter(({ r }) => r > 0.8).map(({ x, y, r }) => ellipse(x + r * dx, y + r * dy, r * k + grow)).join("");
+  const all = (grow: number, k: number, dx: number, dy: number) => puffs.filter(({ r }) => r > 2.400).map(({ x, y, r }) => ellipse(x + r * dx, y + r * dy, r * k + grow)).join("");
   if (!puffs.length) return null;
   return <g opacity={opacity}><path d={all(1.700, 1, 0, 0)} fill="#57607E" /><path d={all(0, 1, 0, 0)} fill="#DCD2C2" /><path d={all(0, 0.86, -0.12, -0.13)} fill="#F4EDE0" /><path d={all(0, 0.62, -0.24, -0.28)} fill="#FFFFFF" /></g>;
 };
