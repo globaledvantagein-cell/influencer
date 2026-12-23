@@ -125,7 +125,7 @@ export const windowAt = (t: number) => {
   const radius = 66 * part(t, 30, 62) + 46 * wide - 112 * part(t, 293, 313);
   return { radius, x: 78 - 22 * Math.max(near, wide), y: SPINDLE.y + 9 * Math.max(near, wide), zoom: Math.exp(Math.log(2.73) * near), drop: 9 * near };
 };
-const VIEWS = [[0, 100, 105, 0.88], [18, 100, 105, 0.88], [64, 100, 106, 0.97], [250, 100, 106, 0.97], [284, 100, 106, 0.94], [300, 100, 106, 0.94], [392, 72, 105, 0.77]];
+const VIEWS = [[0, 100, 105, 0.88], [18, 100, 105, 0.88], [64, 100, 106, 0.97], [250, 100, 106, 0.97], [284, 100, 106, 0.94], [300, 100, 106, 0.94], [392, 74, 105, 0.75]];
 /** The safe is always seen whole; it only steps back a little to make room for the swinging door. */
 export const viewAt = (t: number) => {
   const i = Math.max(0, VIEWS.reduce((v, k, n) => (k[0] <= t ? n : v), 0)); const a = VIEWS[i]; const b = VIEWS[Math.min(VIEWS.length - 1, i + 1)];
