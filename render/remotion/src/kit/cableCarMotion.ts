@@ -4,8 +4,6 @@
  * and all cabins follow ONE path function, so the picture repeats exactly after 420 frames.
  * Units: 10 = one metre, real time at 30 frames a second. x to the mountain, y down, z = depth (0 near track, GAUGE far).
  */
-import { viewAlong } from "./cameraPath";
-
 export const LOOP = 420;
 export const LINE_SPEED = 5 / 3; // 5 m/s
 export const CRAWL = 0.1; // 0.3 m/s
@@ -30,21 +28,21 @@ export const mod = (v: number, n: number) => ((v % n) + n) % n;
 export const soft = (p: number) => { const k = Math.min(1, Math.max(0, p)); return k * k * (3 - 2 * k); };
 const cubic = (p: number, len: number, y0: number, s0: number, y1: number, s1: number) => { const a = p * p; const b = a * p; return (2 * b - 3 * a + 1) * y0 + (b - 2 * a + p) * len * s0 + (3 * a - 2 * b) * y1 + (b - a) * len * s1; };
 
-/* ---- the rope outside: mouth of the station, short span, eight rollers of the tower, long span ---- */
+/* ---- the rope outside: mouth of the station, short span, four rollers of the tower, long span ---- */
 const PULL = 300_000; // newton
 const ROPE_WEIGHT = 98.1; // newton per metre
 export const CABIN_WEIGHT = 1300 * 9.81;
 /** How far the rope hangs under the straight line, in metres. x and loads in metres from the lower end. */
 export const sagAt = (x: number, span: number, loads: number[], weight = CABIN_WEIGHT) => (ROPE_WEIGHT * x * (span - x) / 2 + loads.reduce((sum, a) => sum + weight * (x < a ? (x * (span - a)) / span : (a * (span - x)) / span), 0)) / PULL;
-export const MOUTH = [160, 196];
-export const TOWER_X = 300;
-export const ROLLER_GAP = 12;
-export const ROLLER_XS = Array.from({ length: 8 }, (_, i) => TOWER_X + (i - 3.5) * ROLLER_GAP);
-const HEAD = [TOWER_X - 3.5 * ROLLER_GAP, TOWER_X + 3.5 * ROLLER_GAP];
-const HEAD_Y = [64.6, 36];
-const MOUTH_Y = 92.2;
+export const MOUTH = [160, 190];
+export const TOWER_X = 214;
+export const ROLLER_GAP = 9;
+export const ROLLER_XS = Array.from({ length: 4 }, (_, i) => TOWER_X + (i - 1.5) * ROLLER_GAP);
+const HEAD = [ROLLER_XS[0], ROLLER_XS[3]];
+const HEAD_Y = [89.6, 77.6];
+const MOUTH_Y = 93.6;
 const SPAN = 1800;
-const RISE = 600;
+const RISE = 810;
 const SHORT = HEAD[0] - MOUTH[1];
 
 /** Height of the near rope at x with cabins hanging at `loads` (the far rope is the same, moved up by the tilt). */
@@ -54,9 +52,9 @@ export const ropeAt = (x: number, loads: number[]) => {
   const high = loads.filter((a) => a > HEAD[1] && a < HEAD[1] + SPAN).map((a) => (a - HEAD[1]) / 10);
   const lowAt = (v: number) => MOUTH_Y + ((HEAD_Y[0] - MOUTH_Y) * (v - MOUTH[1])) / SHORT + 10 * sagAt((v - MOUTH[1]) / 10, SHORT / 10, low);
   const highAt = (v: number) => HEAD_Y[1] - (RISE * (v - HEAD[1])) / SPAN + 10 * sagAt((v - HEAD[1]) / 10, SPAN / 10, high);
-  if (x < MOUTH[1]) return cubic((x - MOUTH[0]) / 36, 36, ROPE_Y, 0, MOUTH_Y, (lowAt(MOUTH[1] + 0.5) - MOUTH_Y) * 2);
+  if (x < MOUTH[1]) return cubic((x - MOUTH[0]) / 30, 30, ROPE_Y, 0, MOUTH_Y, (lowAt(MOUTH[1] + 0.5) - MOUTH_Y) * 2);
   if (x <= HEAD[0]) return lowAt(x);
-  if (x < HEAD[1]) return cubic((x - HEAD[0]) / 84, 84, HEAD_Y[0], (HEAD_Y[0] - lowAt(HEAD[0] - 0.5)) * 2, HEAD_Y[1], (highAt(HEAD[1] + 0.5) - HEAD_Y[1]) * 2);
+  if (x < HEAD[1]) return cubic((x - HEAD[0]) / 27, 27, HEAD_Y[0], (HEAD_Y[0] - lowAt(HEAD[0] - 0.5)) * 2, HEAD_Y[1], (highAt(HEAD[1] + 0.5) - HEAD_Y[1]) * 2);
   return highAt(x);
 };
 
@@ -105,11 +103,12 @@ const stationSwing = (a: number) => {
 /** Frames since the grip met the first roller of the tower (negative before). */
 let towerWays: [number, number] | null = null;
 export const towerAge = (a: number) => {
-  if (!towerWays) { const find = (x: number) => { let i = 0; while (lineX(i) < x) i++; return i / LINE_SPEED; }; towerWays = [find(ROLLER_XS[0]), find(ROLLER_XS[7])]; }
+  if (!towerWays) { const find = (x: number) => { let i = 0; while (lineX(i) < x) i++; return i / LINE_SPEED; }; towerWays = [find(ROLLER_XS[0]), find(ROLLER_XS[3])]; }
   return a < 0 ? a + towerWays[1] : a - STAY - towerWays[0];
 };
-/** Eight small ticks, seven frames apart, while the grip runs over the rollers. */
-export const tickAt = (a: number) => { if (a > -14 && a < STAY + 8) return 0; const f = towerAge(a); const q = mod(f, 7.2); return f < 0 || f > 58 ? 0 : -0.15 * Math.sin(Math.min(1, q / 4) * Math.PI) * 1.6; };
+/** Four small ticks, five to six frames apart, while the grip runs over the rollers. */
+const TICK = ROLLER_GAP / LINE_SPEED;
+export const tickAt = (a: number) => { if (a > -14 && a < STAY + 8) return 0; const f = towerAge(a); const q = mod(f, TICK); return f < 0 || f > 4 * TICK ? 0 : -0.15 * Math.sin(Math.min(1, q / 4) * Math.PI) * 1.6; };
 export const swingAt = (a: number) => {
   const f = towerAge(a);
   const nod = f > 0 ? 1.5 * Math.sin((f / BRAKE) * 2 * Math.PI) * Math.exp(-f / 150) * (a < 0 ? soft(-a / 60) : 1) : 0;
@@ -137,21 +136,6 @@ export const TYRES = Array.from({ length: 20 }, (_, i) => {
   return { x, v, turn: (Math.round((turn * LOOP) / 72) * 72) / LOOP }; // five holes: whole fifths of a turn in one loop
 });
 
-/* ---- view: whole station, jaw, braking, up the line with the cabin that leaves, back down with the one that comes ---- */
-const VIEW = [
-  { f: 0, x: 108, y: 84, zoom: 0.84 },
-  { f: 74, x: 92, y: 83, zoom: 1.15 },
-  { f: 134, x: 92, y: 83, zoom: 1.15 },
-  { f: 182, x: 87, y: 96, zoom: 1.3 },
-  { f: 192, x: 89, y: 95.5, zoom: 1.29 },
-  { f: 252, x: 142, y: 82, zoom: 1.03 },
-  { f: 300, x: 240, y: 82, zoom: 0.84 },
-  { f: 345, x: 318, y: 66, zoom: 0.76 },
-  { f: 376, x: 345, y: 52, zoom: 0.46 },
-  { f: 392, x: 290, y: 56, zoom: 0.46 },
-];
-export const viewAt = (f: number) => viewAlong(VIEW, LOOP, f);
-
 /** Ground under the line. */
-const GROUND = [[-700, 214], [-300, 186], [-40, 156], [168, 156], [225, 172], [300, 166], [420, 136], [700, 48], [1300, -150], [2400, -520]];
+const GROUND = [[-700, 156], [-40, 156], [168, 156], [214, 162], [262, 152], [700, 40]];
 export const groundAt = (x: number) => { let i = 0; while (i < GROUND.length - 2 && x > GROUND[i + 1][0]) i++; const [a, b] = [GROUND[i], GROUND[i + 1]]; const s = (j: number) => (j <= 0 || j >= GROUND.length - 1 ? 0 : (GROUND[j + 1][1] - GROUND[j - 1][1]) / (GROUND[j + 1][0] - GROUND[j - 1][0])); return cubic(Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))), b[0] - a[0], a[1], s(i), b[1], s(i + 1)); };
