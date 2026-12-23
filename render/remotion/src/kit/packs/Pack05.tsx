@@ -289,8 +289,7 @@ const PlasmaFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
 /** Height of a knot as colour: valleys deep blue, rest pale, crests yellow to red. */
 const WIRE = "#0E3180";
 const HEAT = ["#3A74DE", "#5589EA", "#7BA7F3", "#A9C8FA", "#D6E5FC", "#FCE7AE", "#FFD25A", "#FFAC30", "#F4702F"];
-/** Mist: from the middle to the edge of the cloud, how much it hides. */
-const MIST = [[0, 0.92], [0.52, 0.9], [0.68, 0.7], [0.84, 0.3], [1, 0]] as const;
+const MIST = { sheets: 14, each: 0.165 }; // together they hide 92 %
 const HEAT_STEPS = [-10, -7, -4.500, -2.400, 3, 5.500, 9, 14];
 const HUB_Y = 193;
 const tenth = (v: number) => Math.round(v * 10) / 10; // thousands of points: faster than toFixed
@@ -383,7 +382,9 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
     const [px, py, k] = onPage(x, d, z + (1 - (1 - drop) ** 2) * 90);
     return { i, d, x: px, y: py, r: 4.500 * k, lift: (z - floor + drop * 60) * k, ground: onPage(x, d, floor)[1], roll: x * 14 + d * 5, isIn: t > 24 + i * 1.500 };
   });
-  const ballsIn = (from: number, until: number) => balls.filter(({ d, isIn }) => isIn && d >= from && d < until).map(({ i, x, y, r, roll, lift: high, ground }) => <Marble key={`b${i}`} {...{ i, x, y, r, roll, ground }} lift={high} />);
+  // marbles that fly past the words fade there on their own
+  const beside = (x: number, y: number) => ramp(y, words.top - 16, words.top - 2) * (1 - ramp(y, words.bottom + 2, words.bottom + 20)) * ramp(x, words.left - 24, words.left - 8) * (1 - ramp(x, words.right + 8, words.right + 24));
+  const ballsIn = (from: number, until: number) => balls.filter(({ d, isIn }) => isIn && d >= from && d < until).map(({ i, x, y, r, roll, lift: high, ground }) => <g key={`b${i}`} opacity={mix(1, 0.1, beside(x, y - r)).toFixed(2)}><Marble {...{ i, x, y, r, roll, ground }} lift={high} /></g>);
   const lift = plateAt(t);
   const oval = (r: number, z = 0) => { const [, up] = onPage(0, EYE + r, z); const [, down] = onPage(0, EYE - r, z); return ellipse(100, (up + down) / 2, r * 1.01, (down - up) / 2); };
   const farD = from + (rows - 1) * cell;
@@ -407,23 +408,18 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         {layer.warm && <path d={layer.warm} fill="#D92B12" fillOpacity={0.2 * Number(clear ?? 1)} />}
         <path d={layer.wires} fill="none" stroke={WIRE} strokeOpacity={clear} strokeWidth={(0.44 * k).toFixed(2)} />
         {layer.beads && <path d={layer.beads} stroke={INK} strokeOpacity={clear} strokeWidth={n1(1.900 * k)} />}
-        {clear && Number(clear) < 1 ? <g opacity={clear}>{ballsIn(layer.d, until)}</g> : ballsIn(layer.d, until)}
+        {ballsIn(layer.d, until)}
       </React.Fragment>
     );
   });
   return (
     <Full opacity={seen}>
       <defs>
-        {/* 16:9: a cloud of mist behind the words, a bar with two round ends */}
-        {!isShort && <>
-          <linearGradient id={`${id}bar`} x1="0" x2="0" y1="0" y2="1">{MIST.map(([at, k]) => [0.5 - at / 2, 0.5 + at / 2].map((y) => ({ y, k }))).flat().sort((a, b) => a.y - b.y).map(({ y, k }, i) => <stop key={i} offset={y} stopColor="#000" stopOpacity={k} />)}</linearGradient>
-          {[words.left + 10, words.right - 10].map((x, i) => <radialGradient key={x} id={`${id}end${i}`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform={`translate(${n1(x)} ${n1(mist.top + mist.high / 2)}) scale(${n1(mist.high * 0.7)} ${n1(mist.high / 2)})`}>{MIST.map(([at, k]) => <stop key={at} offset={at} stopColor="#000" stopOpacity={k} />)}</radialGradient>)}
-          <mask id={`${id}words`} maskUnits="userSpaceOnUse" {...veil}>
-            <rect {...veil} fill="#fff" />
-            <rect x={words.left + 10} y={mist.top} width={words.right - words.left - 20} height={mist.high} fill={`url(#${id}bar)`} />
-            {[words.left + 10, words.right - 10].map((x, i) => <path key={x} d={`M${n1(x)} ${n1(mist.top)}A${n1(mist.high * 0.7)} ${n1(mist.high / 2)} 0 0 ${i} ${n1(x)} ${n1(mist.top + mist.high)}Z`} fill={`url(#${id}end${i})`} />)}
-          </mask>
-        </>}
+        {/* 16:9: a cloud of mist behind the words, thin sheets on top of each other */}
+        {!isShort && <mask id={`${id}words`} maskUnits="userSpaceOnUse" {...veil}>
+          <rect {...veil} fill="#fff" />
+          {range(MIST.sheets).map((i) => <path key={i} d={`M${n1(words.left + 14)} ${n1(mist.top + mist.high / 2)}H${n1(words.right - 14)}`} stroke="#000" strokeWidth={n1(mist.high * mix(1, 0.52, i / (MIST.sheets - 1)))} opacity={MIST.each} />)}
+        </mask>}
         <linearGradient id={`${id}steel`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#56658A" /><stop offset="0.3" stopColor="#DCE5F5" /><stop offset="0.55" stopColor="#8B9ABB" /><stop offset="1" stopColor="#3B486A" /></linearGradient>
       </defs>
       <g transform={board.place}>
