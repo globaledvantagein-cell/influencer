@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
 import { clamp } from "./motion";
+import type { SceneZone } from "./textZone";
 import { useLite, type VfxProps } from "./VFX";
 
 /** What the effect files share (VFXMore.tsx, VFXScenery.tsx, VFXMarks.tsx): timing, strength and drawing boards. */
@@ -10,8 +11,12 @@ export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const ramp = (t: number, from: number, to: number) => interpolate(t, [from, to], [0, 1], clamp);
 export const pick = (i: number, what: string) => random(`vfx-${what}-${i}`);
 
-export type SceneFx = VfxProps & { duration?: number };
-export type ObjectFx = VfxProps & { size: number; duration?: number };
+/** Points as the inside of a path, every `every`-th of them. */
+export const line = (points: readonly (readonly [number, number])[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L");
+
+/** `zone`: where the scene has its words and its object (pixels), for effects that must keep away from them. */
+export type SceneFx = VfxProps & { duration?: number; zone?: SceneZone };
+export type ObjectFx = VfxProps & { size: number; duration?: number; room?: number }; // room = free units above the object, up to the brand mark
 
 /** Time since `start`, the strength for drawing, and nothing before the start or after the end. */
 export const useFx = ({ start = 0, intensity = 1, lite, duration }: SceneFx, fade = 12) => {
