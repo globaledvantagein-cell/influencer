@@ -308,7 +308,7 @@ export const RibbonWrap: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 
 /* ------------------------------------------------------------------ CurtainOpen */
 const VELVET = ["#560812", "#78101B", "#991824", "#BB2230", "#D83842", "#F06A69"];
-const FOLD_TONES = [3, 4, 5, 4, 3, 2, 1, 0, 1, 2]; // across one fold: a round front lit from the left, then the dark valley
+const FOLD_TONES = [3, 4, 5, 4, 3, 2, 1, 0, 1]; // across one fold: a round front lit from the left, then the dark valley
 const GOLD = { deep: "#B9780C", mid: "#EBA91F", light: "#FFD968", pale: "#FFF1BF" };
 const RAIL = -27;
 const HEM = 193;
@@ -332,7 +332,7 @@ const CurtainHalf: React.FC<{ t: number; outer: number; reach: number; folds: nu
   });
   const depth = rows.map((i) => foldDepth(closed, Math.max(10, edge[i] - outer), folds));
   const spot = (u: number, i: number) => {
-    const wave = Math.sin(u * folds * Math.PI * 2) * (edge[i] - outer) * 0.006 + Math.sin(i * 0.5 - t * 0.045 + u * 9) * 0.9 * (i / NODES);
+    const wave = Math.sin(u * folds * Math.PI * 2) * (edge[i] - outer) * 0.006 + Math.sin((i / NODES) * 10 - t * 0.045 + u * 9) * 0.9 * (i / NODES);
     const sag = i === NODES - 1 ? Math.min(5, depth[i] * 0.13) * Math.cos((u * folds - 0.25) * Math.PI * 2) : 0;
     return [mix(outer, edge[i], u) + wave, yOf(i) + sag] as const;
   };
@@ -360,7 +360,7 @@ const CurtainHalf: React.FC<{ t: number; outer: number; reach: number; folds: nu
       {paths.map((d, i) => <path key={i} d={d} fill={VELVET[i]} stroke={VELVET[i]} strokeWidth="0.35" />)}
       {/* lines in the valleys, not all the way: velvet has soft folds */}
       <path d={range(folds).map((q) => line((q + 0.76) / folds, q % 2 ? 3 : 0)).join("")} fill="none" stroke={INK} strokeWidth="1.3" strokeOpacity="0.55" />
-      <path d={range(folds).map((q) => `M${rows.slice(2 + (q % 3), 12 + (q % 5)).map((i) => at(...spot((q + 0.27) / folds, i))).join("L")}`).join("")} fill="none" stroke="#FFA59C" strokeWidth="1.2" strokeOpacity="0.6" />
+      <path d={range(folds).map((q) => `M${rows.slice(1 + (q % 3), 9 + (q % 4)).map((i) => at(...spot((q + 0.27) / folds, i))).join("L")}`).join("")} fill="none" stroke="#FFA59C" strokeWidth="1.2" strokeOpacity="0.6" />
       {/* the stage light falls on the edge that faces it */}
       <path d={line(0.992)} fill="none" stroke={GOLD.light} strokeWidth="3.2" strokeOpacity={(0.85 * glow).toFixed(2)} />
       <path d={band(15, 5)} fill={GOLD.mid} stroke={INK} strokeWidth="1.4" />

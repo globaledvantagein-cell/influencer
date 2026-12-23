@@ -11,7 +11,7 @@ import { mix, ramp, range } from "../vfxTools";
  *  - The tie-back is a cord that pulls one point of the edge outwards, a spring with damping ratio 0.45.
  */
 export const CURTAIN = { open: 24, opened: 74, tie: 70, frames: 330 };
-export const NODES = 20; // points of the hanging edge, 0 = at the rail
+export const NODES = 15; // points of the hanging edge, 0 = at the rail
 const GRAVITY = 0.545;
 const DRAG = 0.06;
 const FULLNESS = 1.6;
