@@ -83,16 +83,17 @@ export const coilsAt = (t: number, share: number) => range(Math.round(14 * share
 export type Vector = readonly [x: number, y: number, z: number];
 export type Flyer = { kind: "glider" | "stork"; at: Vector; ahead: Vector; inward: Vector; up: Vector; k: number; id: number; time: number };
 const TOUR = 430; // coming, circling, leaving
+/** Half circles more than whole ones: they come from the left and leave to the right, both times behind the object. */
 const FLYERS = [
-  { kind: "glider", from: 74, turn: 104, wide: 124, k: 1.38, bank: 0.52, phase: 0.2 }, { kind: "stork", from: 58, turn: 76, wide: 104, k: 1.62, bank: 0.32, phase: 3.3 },
-  { kind: "stork", from: 88, turn: 81, wide: 116, k: 1.4, bank: 0.32, phase: 1.2 }, { kind: "stork", from: 118, turn: 73, wide: 96, k: 1.52, bank: 0.32, phase: 5.2 },
+  { kind: "glider", from: 74, circles: 4.5, wide: 124, k: 1.38, bank: 0.52 }, { kind: "stork", from: 58, circles: 5.5, wide: 104, k: 1.62, bank: 0.32 },
+  { kind: "stork", from: 92, circles: 5.5, wide: 116, k: 1.4, bank: 0.32 }, { kind: "stork", from: 121, circles: 6.5, wide: 96, k: 1.52, bank: 0.32 },
 ] as const;
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
-export const flyersAt = (t: number, half: number, top: number): Flyer[] => FLYERS.flatMap((flyer, id) => {
-  const { kind, from, turn, wide, k, bank, phase } = flyer;
+export const flyersAt = (t: number, half: number, top: number, large: number): Flyer[] => FLYERS.flatMap((flyer, id) => {
+  const { kind, from, circles, wide, k, bank } = flyer;
   if (t < from) return [];
   const time = (t - from) % TOUR;
-  const angle = phase + (time / turn) * Math.PI * 2;
+  const angle = Math.PI * (1 + (2 * circles * time) / TOUR);
   const away = half + 60 - wide;
   // it comes in from far out in a narrowing curve and leaves at the base of the cloud
   const r = wide + away * ((1 - smooth(time / 62)) + smooth((time - TOUR + 66) / 66));
@@ -101,7 +102,7 @@ export const flyersAt = (t: number, half: number, top: number): Flyer[] => FLYER
   const lean = bank * (1 - 0.7 * smooth((r - wide) / 80));
   const inward: Vector = [-c * Math.cos(lean), -Math.sin(lean), -s * Math.cos(lean)];
   const up: Vector = [-c * Math.sin(lean), Math.cos(lean), -s * Math.sin(lean)];
-  return [{ kind, id, k, time, at: [100 + r * c, y, r * s] as const, ahead: [-s, 0.06, c] as const, inward, up }];
+  return [{ kind, id, k: k * large, time, at: [100 + r * c, y, (wide + 0.25 * (r - wide)) * s] as const, ahead: [-s, 0.06, c] as const, inward, up }];
 });
 /** A point of a flyer (ahead, inward, up) on the picture, as the eye sees it from a little above. */
 export const seen = ({ at, ahead, inward, up, k }: Flyer, [a, w, h]: Vector, scale: number): Spot => {

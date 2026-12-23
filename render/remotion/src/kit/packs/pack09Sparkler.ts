@@ -14,7 +14,7 @@ export const LIGHTS = 34;
 export const DRAWS = 40;
 const LASTS = 186;
 export const ENDS = DRAWS + LASTS;
-export const DIPS = ENDS + 34; // the wire hits the water
+export const DIPS = ENDS + 56; // the wire hits the water
 const GRAVITY = 0.25;
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 
@@ -61,7 +61,7 @@ export const trailOf = ({ isShort, candle }: Stage, half: number, foot: number, 
     even.push([last[0] + ((p[0] - last[0]) / long) * STEP, last[1] + ((p[1] - last[1]) / long) * STEP]);
   }
   const bend = even.map((_, i) => { const [a, b, c] = [even[Math.max(0, i - 2)], even[i], even[Math.min(even.length - 1, i + 2)]]; const turn = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); return Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) / (STEP * 2); });
-  const cost = bend.map((_, i) => { const near = bend.slice(Math.max(0, i - 3), i + 4); return (0.012 + near.reduce((sum, v) => sum + v, 0) / near.length) ** (1 / 3) * (1 + 1.6 * Math.exp(-i / 9) + 1.4 * Math.exp(-(even.length - i) / 9)); });
+  const cost = bend.map((_, i) => { const near = bend.slice(Math.max(0, i - 3), i + 4); return (0.03 + near.reduce((sum, v) => sum + v, 0) / near.length) ** (1 / 3) * (1 + 1.6 * Math.exp(-i / 9) + 1.4 * Math.exp(-(even.length - i) / 9)); });
   const total = cost.reduce((sum, v) => sum + v, 0);
   let spent = 0;
   return even.map(([x, y], i) => {
@@ -80,7 +80,7 @@ export type Wire = { x: number; y: number; turn: number; burnt: number; isWet: b
 const headOf = (trail: Trail, t: number): Spot => { const n = drawnAt(trail, t); const [a, b] = [trail[Math.max(0, n - 1)], trail[Math.min(trail.length - 1, n)]]; const k = b.at > a.at ? Math.min(1, Math.max(0, (t - a.at) / (b.at - a.at))) : 0; return [mix(a.x, b.x, k), mix(a.y, b.y, k)]; };
 export const burntAt = (t: number) => 0.94 * ramp(t, LIGHTS, ENDS + 4);
 export const wireAt = (stage: Stage, trail: Trail, t: number): Wire => {
-  const { jar, glass, isShort } = stage;
+  const { jar, glass } = stage;
   const burnt = burntAt(t);
   const start = trail[0];
   if (t < DRAWS) {
@@ -88,9 +88,9 @@ export const wireAt = (stage: Stage, trail: Trail, t: number): Wire => {
     const k = smooth((t - 10) / 20);
     return { x: mix(jar[0] + 7, start.x, k), y: mix(jar[1] - 78, start.y, k) - 16 * Math.sin(Math.PI * k), turn: mix(1.72, 2.55, k), burnt, isWet: false };
   }
-  const gripOf = (time: number) => { const [x, y] = headOf(trail, time); const isHigh = 1 - smooth((y - 150) / 90); return Math.atan2(mix(60, 38, isHigh), (isShort ? 24 : 18) + (x - 100) * 0.55 * isHigh); };
-  // the grip follows the hand a little late
-  const turn = range(5).reduce((sum, i) => sum + gripOf(t - i * 1.6), 0) / 5;
+  const gripOf = (time: number) => { const [x, y] = headOf(trail, time); const long = (1 - burntAt(time)) * COAT + GRIP; const free = Math.abs(x - 100) < 150 && y < 212 ? Math.min(0.75, (202 - y) / long) : 0.93; return Math.asin(Math.max(-0.3, free)); };
+  // it points down to the right, but never into the words below the object; it follows the hand a little late
+  const turn = mix(2.55, range(5).reduce((sum, i) => sum + gripOf(t - i * 1.6), 0) / 5, smooth((t - DRAWS) / 18));
   if (t <= ENDS + 6) { const [x, y] = headOf(trail, t); return { x, y, turn, burnt, isWet: false }; }
   const end = trail[trail.length - 1];
   const long = COAT + GRIP;
@@ -101,7 +101,7 @@ export const wireAt = (stage: Stage, trail: Trail, t: number): Wire => {
   const drop = Math.max(0, t - DIPS + falls);
   const fallen = Math.min(51 + 4 * ramp(t, DIPS, DIPS + 14), (GRAVITY / 2) * drop * drop);
   const lean = 0.2 * (1 - Math.exp(-Math.max(0, t - DIPS) / 7)) + 0.06 * Math.sin((t - DIPS) * 0.7) * Math.exp(-Math.max(0, t - DIPS) / 9) * (t > DIPS ? 1 : 0);
-  return { x: mix(end.x, over[0], go), y: mix(end.y, over[1], go) - 0.3 * long * Math.sin(Math.PI * go) + fallen, turn: mix(turn, -Math.PI / 2, smooth(go * 1.2)) + lean, burnt, isWet: t > DIPS };
+  return { x: mix(end.x, over[0], go), y: mix(end.y, over[1], go) - 0.3 * long * Math.sin(Math.PI * go) + fallen, turn: mix(turn, -Math.PI / 2, go) + lean, burnt, isWet: t > DIPS };
 };
 
 export type Ray = { from: Spot; to: Spot; stars: Spot[]; heat: number };

@@ -312,7 +312,7 @@ const Bombs: React.FC<{ bombs: Bomb[] }> = ({ bombs }) => (
 const LavaStream: React.FC<{ stream: (typeof STREAMS)[number]; t: number }> = ({ stream, t }) => {
   const front = frontAt(stream, t);
   if (front <= 0.02) return null;
-  const bed = (to: number, k: number, isToe = true) => ribbon(range(25).map((i) => { const s = (i / 24) * to; const [x, y, w] = bedAt(stream, s); const toe = isToe ? 1 + 0.45 * Math.exp(-(((s - to * 0.95) / 0.05) ** 2)) : 1; return [x, y, w * k * toe * Math.min(1, isToe ? Math.sqrt(Math.max(0.02, (to - s) * 24)) : 1 - 0.75 * (i / 24))]; }));
+  const bed = (to: number, k: number, isToe = true) => ribbon(range(25).map((i) => { const s = (i / 24) * to; const [x, y, w] = bedAt(stream, s); const toe = isToe ? 1 + 0.12 * Math.exp(-(((s - to * 0.95) / 0.05) ** 2)) : 1; return [x, y, w * k * toe * Math.min(1, isToe ? Math.sqrt(Math.max(0.02, (to - s) * 24)) : 1 - 0.75 * (i / 24))]; }));
   const plates = platesAt(stream, t);
   const [x, y, w] = bedAt(stream, front);
   // the front swells into round toes, a new one where the crust of the old one breaks
@@ -372,10 +372,11 @@ const Chamber: React.FC<{ id: string; t: number; under: ReturnType<typeof underO
   }).join("");
   const rolls = range(4).map((i) => {
     const [cx, rx, ry] = [x + (i - 1.5) * wide * 0.42, wide * 0.17, deep * 0.46];
-    return range(2).map((n) => { const from = (i % 2 ? -1 : 1) * t / 24 + n * 2.9 + i; return `M${lineOf(range(12).map((q): Spot => { const a = from + q * 0.15 * (i % 2 ? -1 : 1); const k = 1 - 0.32 * n; return [cx + rx * k * Math.cos(a), y + 2 + ry * k * Math.sin(a)]; }))}`; }).join("");
+    return range(2).map((n) => { const from = (i % 2 ? -1 : 1) * t / 24 + n * 2.9 + i; return ribbon(range(15).map((q) => { const a = from + q * 0.17 * (i % 2 ? -1 : 1); const k = (1 - 0.36 * n) * (1 - 0.012 * q); return [cx + rx * k * Math.cos(a), y + 2 + ry * k * Math.sin(a), (deep > 30 ? 2.3 : 1.4) * Math.sin(Math.PI * (q + 0.5) / 15)]; })); }).join("");
   }).join("");
   return (
     <>
+      {climbed > 0 && <path d={channel(2)} fill={ROCK.dark} stroke={INK} strokeWidth="1.8" />}
       <g transform={`translate(${n1(x)} ${n1(y)}) scale(${opens.toFixed(3)}) translate(${n1(-x)} ${n1(-y)})`}>
         <path d={`M${lineOf(chamberOf(under, t, deep > 30 ? 7 : 5))}Z`} fill={ROCK.dark} stroke={INK} strokeWidth="2.6" />
         <path d={`M${lineOf(chamberOf(under, t, deep > 30 ? 2.8 : 2))}Z`} fill={LAVA.red} />
@@ -383,11 +384,11 @@ const Chamber: React.FC<{ id: string; t: number; under: ReturnType<typeof underO
         <clipPath id={`${id}room`}><path d={wall} /></clipPath>
         <g clipPath={`url(#${id}room)`}>
           <ellipse cx={n1(x)} cy={n1(y - deep * 0.95)} rx={n1(wide * 0.86)} ry={n1(deep * 0.42)} fill={LAVA.pale} opacity="0.55" />
-          <path d={rolls} fill="none" stroke={LAVA.pale} strokeWidth={deep > 30 ? 3 : 2} opacity="0.75" />
+          <path d={rolls} fill={LAVA.pale} opacity="0.7" />
           <path d={range(15).map((i) => { const a = t / 60 + i * 1.3; const [px, py, r] = [x + (pick(i, "crystal-x") - 0.5) * wide * 1.7 + 4 * Math.sin(t / 40 + i), y + deep * mix(0.15, 0.82, pick(i, "crystal-y")) + 2 * Math.sin(t / 33 + i * 2), mix(1.6, 3.8, pick(i, "crystal-r"))]; return `M${lineOf([0, 1.9, 3.14, 5.04].map((q): Spot => [px + r * 1.4 * Math.cos(a + q), py + r * Math.sin(a + q)]))}Z`; }).join("")} fill="#8E1B1C" opacity="0.8" />
         </g>
       </g>
-      {climbed > 0 && <><path d={channel(2)} fill={ROCK.dark} stroke={INK} strokeWidth="1.8" /><path d={channel(1.25)} fill={LAVA.red} /><path d={channel(0.86)} fill={LAVA.orange} /><path d={channel(0.4)} fill={LAVA.yellow} /></>}
+      {climbed > 0 && <><path d={channel(1.25)} fill={LAVA.red} /><path d={channel(0.86)} fill={LAVA.orange} /><path d={channel(0.4)} fill={LAVA.yellow} /></>}
       {gas.length > 0 && <path d={gas.map(({ x: gx, y: gy, r }) => ellipse(gx, gy, r * opens, r * 0.9 * opens)).join("")} fill={LAVA.pale} stroke="#D9481C" strokeWidth="1.1" />}
       {slugs && <path d={slugs} fill={LAVA.pale} stroke="#D9481C" strokeWidth="1.2" />}
     </>
@@ -571,9 +572,9 @@ const Embers: React.FC<{ embers: Ember[] }> = ({ embers }) => {
       <path d={hot.map(({ x, y, r, dx, dy }) => `M${n1(x - dx * 2.6)} ${n1(y - dy * 2.6)}L${n1(x - dy * 0.12 * r)} ${n1(y + dx * 0.12 * r)}L${n1(x + dy * 0.12 * r)} ${n1(y - dx * 0.12 * r)}Z`).join("")} fill={FIRE.orange} stroke={FIRE.orange} strokeWidth="1" opacity="0.6" />
       {([[-1, 0.15, "#8A8794", "#4B4857"], [0.15, 0.34, "#C4301D", "#6E1710"], [0.34, 0.62, FIRE.orange, "#A8330F"], [0.62, 2, FIRE.yellow, "#C5491A"]] as const).map(([from, to, fill, edge]) => {
         const mine = embers.filter(({ heat }) => heat > from && heat <= to);
-        return mine.length > 0 && <path key={from} d={mine.map((e) => flake(e)).join("")} fill={fill} stroke={edge} strokeWidth="1.1" />;
+        return mine.length > 0 && <path key={from} d={mine.map((e) => flake(e)).join("")} fill={fill} stroke={edge} strokeWidth="0.8" />;
       })}
-      <path d={hot.filter(({ r }) => r > 1.7).map((e) => flake(e, 0.42)).join("")} fill={FIRE.pale} />
+      <path d={hot.filter(({ r }) => r > 1.7).map((e) => flake(e, 0.6)).join("")} fill={FIRE.pale} />
     </>
   );
 };
@@ -595,7 +596,6 @@ export const EmberRise: React.FC<ObjectFx> = ({ size, duration, room: free = 40,
   const smokes = [LANDS, 168].map((at) => ({ age: t - at, fade: 1 - ramp(t - at, 40, 78) })).filter(({ age, fade }) => age > 2 && fade > 0);
   const ground = foot - 18;
   const stands = EASE.out(ramp(t, 0, 16));
-  const baked = bakedAt(t);
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
@@ -621,7 +621,6 @@ export const EmberRise: React.FC<ObjectFx> = ({ size, duration, room: free = 40,
               <path d="M-13 -25L-12 -2Q0 3 12 -2L13 -25Z" fill={COLORS.blue} stroke={INK} strokeWidth="2.6" /><path d="M4 -22L4 0Q9 -0.5 12 -2L13 -25Z" fill="#1554C0" />
               <path d="M-8 -18h0.1M-4 -10h0.1M-9 -6h0.1M0 -16h0.1M-1 -4h0.1M7 -12h0.1" stroke="#fff" strokeWidth="1.9" /><ellipse cx="0" cy="-25" rx="13" ry="3.6" fill="#fff" stroke={INK} strokeWidth="2.4" /><ellipse cx="0" cy="-24.6" rx="9.6" ry="2.2" fill="#7A3F1E" />
             </g>
-            {baked > 0.15 && [-1, 1].map((side) => <path key={side} d={ribbon(smokeAt([100 + side * 58, ground - 92], 200 + (t % 1000), 26).map(([x, y, w]) => [x, y, w * 0.7]))} fill="#fff" opacity={(0.75 * Math.sin(Math.PI * Math.min(1, baked)) ** 0.5).toFixed(2)} />)}
           </>
         )}
         {smokes.map(({ age, fade }) => fires.map((fire) => <path key={`${fire.x}-${fade}`} d={ribbon(smokeAt([fire.x + 14 * fire.k, fire.y - 40 * fire.k], age, isShort ? 105 : 90))} fill="#8D97AB" opacity={(0.42 * fade).toFixed(2)} />))}
@@ -875,7 +874,7 @@ const Fields: React.FC<{ half: number; foot: number; horizon: number; t: number;
   const rows = (u0: number, u1: number, d0: number, d1: number, count: number) => range(count).map((i) => { const u = mix(u0, u1, (i + 0.5) / count); return `M${lineOf([at(u, d0 + 0.01), at(u, d1 - 0.01)])}`; }).join("");
   const warmth = ramp(t, SUN, SUN + 34) * (1 - 0.45 * ramp(t, CLOUD + 90, CLOUD + 150));
   const soils = isShort ? [[-0.36, 0.34]] : [[-0.95, -0.62], [0.62, 0.95]];
-  const trees = range(isShort ? 15 : 26).map((i) => { const [u, d] = [[-0.38, 0.36, -0.75, 0.76][i % 4] + 0.03 * (pick(i, "tree-u") - 0.5), 0.16 + 0.78 * pick(i, "tree-d")]; const [x, y] = at(u, d); return { x, y, r: (isShort ? 7.6 : 5) * (1 - 0.68 * d) }; }).sort((a, b) => a.y - b.y);
+  const trees = range(isShort ? 15 : 26).map((i) => { const [u, d] = [isShort ? [-0.38, 0.36, -0.75, 0.76][i % 4] : [-0.38, 0.36, -0.58, 0.6][i % 4] + 0.03 * (pick(i, "tree-u") - 0.5), 0.16 + 0.78 * pick(i, "tree-d")]; const [x, y] = at(u, d); return { x, y, r: (isShort ? 7.6 : 5) * (1 - 0.68 * d) }; }).sort((a, b) => a.y - b.y);
   const [vx, vy] = isShort ? [100 - half * 0.7, horizon + 3] : [100 - half * 0.52, horizon + 3];
   const vk = isShort ? 1 : 0.62;
   return (
@@ -964,7 +963,7 @@ export const ThermalRise: React.FC<ObjectFx> = ({ size, duration, room: free = 4
     return { d: parts.map((part) => ribbon(part)).join(""), heat };
   });
   const base = 34;
-  const flyers = flyersAt(t, half, 34).sort((a, b) => a.at[2] - b.at[2]);
+  const flyers = flyersAt(t, half, 34, isShort ? 1 : 1.35).sort((a, b) => a.at[2] - b.at[2]);
   const draw = (flyer: Flyer) => (flyer.kind === "glider" ? <Glider key={flyer.id} flyer={flyer} /> : <Stork key={flyer.id} flyer={flyer} t={t} />);
   const straw = strawAt(t, ways, share, isShort ? 1 : 1.5).map(({ x, y, dx, dy }) => `M${n1(x - dx)} ${n1(y - dy)}L${n1(x + dx)} ${n1(y + dy)}`).join("");
   const comes = EASE.out(ramp(t, 0, 20));

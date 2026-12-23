@@ -83,7 +83,7 @@ export const frontAt = ({ at }: Stream, t: number) => (t < at ? 0 : Math.min(1, 
 export const bedAt = ({ side, from, to, wide, seed }: Stream, s: number) => {
   const across = mix(from, to, Math.min(1, s * 1.7)) + 0.035 * Math.sin(s * 13 + seed * 2);
   const w = wideAt(s);
-  return [100 + side * across * w, GROUND - HIGH * (1 - s) + 5.4 * (1 - across * across) * (0.4 + s), wide * (0.62 + 0.45 * s + 0.12 * Math.sin(s * 21 + seed)) + (s > 0.9 ? (s - 0.9) * 14 : 0)] as const;
+  return [100 + side * across * w, GROUND - HIGH * (1 - s) + 5.4 * (1 - across * across) * (0.4 + s), wide * (0.62 + 0.45 * s + 0.12 * Math.sin(s * 21 + seed)) + (s > 0.9 ? (s - 0.9) * 6 : 0)] as const;
 };
 /** Plates of crust that swim down: place, size, tilt. They speed along the middle and stop near the front. */
 export const platesAt = (stream: Stream, t: number) => {
@@ -129,7 +129,7 @@ export const chamberOf = ({ x, y, wide, deep }: Under, t: number, grow: number):
 };
 /** Middle line of a crack from the chamber to the foot of the cone (side -1 or 1), 0 = below, 1 = above. */
 export const crackOf = ({ x, y, wide, deep, lane }: Under, side: number): Spot[] => {
-  const [fromX, fromY] = [x + side * wide * 0.74, y - deep * 0.5];
+  const [fromX, fromY] = [x + side * wide * 0.79, y - deep * 0.56];
   const stops: Spot[] = [[fromX, fromY], [100 + side * lane * 0.97, fromY - deep * 0.75], [100 + side * lane, 300], [100 + side * lane, lane > 200 ? 203 : 226], [100 + side * Math.min(lane, 150), GROUND + 3]];
   // rock breaks in straight pieces of uneven length, so the crack has corners and no waves
   return stops.slice(1).flatMap((b, i) => range(6).map((n): Spot => { const [a, k, seed] = [stops[i], n / 6, i * 6 + n + (side > 0 ? 40 : 0)]; const off = n === 0 && i !== 2 ? 0 : 6.4 * (pick(seed, "crack") - 0.5); const isFlat = Math.abs(b[0] - a[0]) > Math.abs(b[1] - a[1]); return [mix(a[0], b[0], k) + (isFlat ? 0 : off), mix(a[1], b[1], k) + (isFlat ? off : 0)]; })).concat([stops[4]]);

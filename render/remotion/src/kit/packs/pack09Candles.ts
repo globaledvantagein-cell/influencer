@@ -23,11 +23,11 @@ const PLACES: readonly (readonly [degrees: number, kind: Kind, high: number, wid
 ];
 const BIG: readonly (readonly [x: number, y: number, high: number, wide: number, tone: number])[] = [[52, -5, 66, 17, 1], [16, -13, 104, 18.5, 0], [-27, -1, 44, 20, 2]];
 
-export const STRIKE = 34; // the match catches fire
-const RISES = 26; // from the box up to the ring
+export const STRIKE = 30; // the match catches fire
+const RISES = 36; // from the box up to the ring
 const STEP = 9.5; // from wick to wick
 export const RING_LIT = STRIKE + RISES + STEP * (PLACES.length - 1);
-const DOWN = 32;
+const DOWN = 40;
 const ACROSS = 46; // on a wide picture: under the words to the other side
 
 export const wickOf = ({ x, y, high, kind }: Candle): Spot => [x, y - high - (kind === "tealight" ? 1.5 : 4)];
@@ -59,9 +59,9 @@ const stopsOf = ({ candles, box, rest, lane, out, isShort }: Layout): Stop[] => 
   const big = candles.slice(9);
   return [
     { t: 0, x: box[0] - 22, y: box[1] - 40, turn: 40 }, { t: 14, x: box[0] - 25, y: box[1] - 15, turn: -24 }, { t: 21, x: box[0] - 27, y: box[1] - 13, turn: -27 },
-    { t: STRIKE, x: box[0] + 21, y: box[1] - 13, turn: -36 }, { t: STRIKE + 7, x: side - 6, y: box[1] - 44, turn: 62 }, { t: STRIKE + 16, x: side, y: isShort ? 262 : 250, turn: 84 }, { t: first.at - 4, x: first.x + 17, y: wickOf(first)[1] - 8, turn: 0 },
+    { t: STRIKE, x: box[0] + 21, y: box[1] - 13, turn: -36 }, { t: STRIKE + 10, x: side - 6, y: box[1] - 44, turn: 62 }, { t: STRIKE + 22, x: side, y: isShort ? 262 : 250, turn: 84 }, { t: first.at - 5, x: first.x + 17, y: wickOf(first)[1] - 8, turn: 0 },
     ...candles.slice(0, 9).map(touch),
-    { t: last.at + 9, x: side - 2, y: 168, turn: 30 }, { t: last.at + 18, x: side, y: 262, turn: 80 }, { t: big[0].at - 6, x: Math.max(big[0].x + 26, 100), y: wickOf(big[0])[1] - 10, turn: -10 },
+    { t: last.at + 11, x: side - 2, y: 168, turn: 30 }, { t: last.at + 23, x: side, y: 262, turn: 80 }, { t: big[0].at - 6, x: Math.max(big[0].x + 26, 100), y: wickOf(big[0])[1] - 10, turn: -10 },
     ...big.map(touch),
     ...(isShort ? [] : [{ t: big[1].at + 13, x: big[1].x - 70, y: 352, turn: 24 }, { t: big[2].at - 11, x: big[2].x + 110, y: 350, turn: 24 }]),
     { t: out - 3, x: rest[0] + 3, y: rest[1] - 62, turn: -34 }, { t: out + 8, x: rest[0], y: rest[1] - 66, turn: -34 },

@@ -30,7 +30,7 @@ export const sparkAt = (t: number, side: number, fire: Fire, lane: number, isSho
   return [x + 4 * Math.sin(t / 4), y];
 };
 /** Strength of the fire: tinder first, then the logs catch, a push of air when one falls. */
-export const heatAt = (t: number) => { const age = t - LANDS; return age <= 0 ? 0 : 0.2 * smooth(age / 8) + 0.8 * smooth((age - 14) / 46) + 0.24 * Math.exp(-(((t - FALLS - 10) / 9) ** 2)); };
+export const heatAt = (t: number) => { const age = t - LANDS; return age <= 0 ? 0 : 0.2 * smooth(age / 8) + 0.8 * smooth((age - 14) / 46) + 0.1 * Math.exp(-(((t - FALLS - 10) / 9) ** 2)); };
 /** Turn of the log that falls (degrees from its place, 0 ... 52), with two small jumps on the ground. */
 export const logAt = (t: number) => { const age = t - FALLS; if (age <= 0) return 0; const down = 52 * (age / 13) ** 2.4; return age < 13 ? down : 52 - 6 * Math.abs(Math.sin((age - 13) * 0.42)) * Math.exp(-(age - 13) / 5); };
 
@@ -57,7 +57,7 @@ export const tornAt = (t: number, heat: number, lean: number) => range(2).flatMa
   const age = t - n * PUFF;
   const k = age / (PUFF * 1.7);
   if (k >= 1 || heat < 0.6) return [];
-  const [x, y] = [(pick(n, "torn") - 0.5) * 24 + lean * 100, -heat * mix(112, 160, 1 - (1 - k) ** 2)];
+  const [x, y] = [(pick(n, "torn") - 0.5) * 24 + lean * 100, -heat * mix(104, 132, 1 - (1 - k) ** 2)];
   const size = 9.5 * (1 - k) * heat;
   return [range(7).map((q) => { const s = q / 6; return [x + 2.5 * Math.sin(s * 4 - t / 3), y - s * size * 2.4, size * 0.62 * Math.sin(Math.PI * Math.min(1, 0.12 + s * 0.88)) ** 0.8] as const; })];
 });
@@ -112,5 +112,5 @@ export const jumpersAt = (t: number) => range(9).flatMap((i) => {
   const a = Math.min(age, lands);
   return [{ x: vx * a, y: -20 + vy * a + 0.08 * a * a, r: 2 * (1 - ramp(age, 46, 68)), heat: Math.exp(-age / 24) }];
 });
-/** How brown the dough on the sticks is, and how much steam it gives off. */
+/** How brown the dough on the sticks is. */
 export const bakedAt = (t: number) => smooth((t - 80) / 170);
