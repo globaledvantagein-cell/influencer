@@ -17,7 +17,9 @@ type Way = { x: number; y: number; wide: number }[];
 export const wayOf = (from: number, ground: number, lane: number, words: readonly [number, number], surface: number, side: number): Way => {
   const stops = [
     { x: from, y: ground, wide: 8 }, { x: mix(from, 100 + side * lane, 0.35), y: ground - 34, wide: 10 }, { x: 100 + side * lane, y: words[1] - 8, wide: 9 }, { x: 100 + side * lane, y: words[0] + 14, wide: 8 },
-    { x: 100 + side * Math.min(lane, 128), y: words[0] - 32, wide: 15 }, { x: 100 + side * 98, y: 92, wide: 25 }, { x: 100 + side * 92, y: surface, wide: 40 },
+    // on a wide picture they come from far away and are drawn in little by little, still climbing
+    ...(lane > 200 ? [{ x: 100 + side * lane * 0.86, y: words[0] - 38, wide: 14 }, { x: 100 + side * lane * 0.58, y: 104, wide: 18 }, { x: 100 + side * 126, y: 48, wide: 22 }] : [{ x: 100 + side * lane * 0.92, y: words[0] - 32, wide: 15 }, { x: 100 + side * 98, y: 92, wide: 25 }]),
+    { x: 100 + side * 92, y: surface, wide: 40 },
   ];
   const at = (i: number) => stops[Math.max(0, Math.min(stops.length - 1, i))];
   // a smooth line through all stops (Catmull and Rom)
