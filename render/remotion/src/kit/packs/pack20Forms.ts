@@ -18,7 +18,7 @@ export const STARTLE = 46;
 const UP = 32; // frames from the wire up to the ring round the object, then round it, then down to the loft
 const ROUND = 78;
 const FLIGHT = UP + ROUND + 32;
-const GAP = 3; // delay from one form to the next: closer together they would flicker
+const GAP = 2.8; // delay from one form to the next, tried out so that the page does not flicker
 const JOIN = 24; // frames from the wire into the swarm
 const DIVE = 20; // from the swarm into the hole
 export const HOLE = { dx: 23, dy: 23.5, top: -130 };
@@ -156,7 +156,7 @@ const wingsOf = (at: (t: number) => Place, i: number, t: number, start: number, 
   const flat = Math.hypot(v[0], v[2]) || 1;
   const across = (bend[0] * v[2] - bend[1] * v[0]) / flat;
   const climb = Math.max(0, -v[1] / fast);
-  const beat = mix(0.28, 0.85, climb) + 0.35 * (1 - ramp(t, start, start + 30)) + settle * 0.3;
+  const beat = mix(0.24, 0.62, climb) + 0.35 * (1 - ramp(t, start, start + 30)) + settle * 0.3;
   const phase = t * 0.46 + pick(i, "fmp") * 6.28;
   return {
     ...now, head, lean: Math.max(-0.9, Math.min(0.9, Math.atan(across / PULL))),
