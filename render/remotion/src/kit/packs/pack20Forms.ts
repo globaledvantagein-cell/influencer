@@ -30,7 +30,7 @@ export const LOFT_SCALE = 0.89; // with its weathercock it is 212 high, the land
 /** Wire `row`: it hangs in a catenary (a parabola is close enough) and springs up when the weight of the forms goes. */
 export const wireOf = ({ left, ground, b, size, isShort }: Land) => {
   const from = isShort ? left + 30 : left + 60;
-  const to = b - 66 * size;
+  const to = b; // the next pole stands hidden behind the loft
   const at = (x: number, row: number, t: number) => {
     const q = (x - from) / (to - from);
     const load = 1 - ramp(t, STARTLE, STARTLE + 24);
@@ -71,7 +71,7 @@ const swarmOf = (land: Land): Swarm => {
   if (known?.key === key) return known;
   const { isShort, a, b, ground, lane, words, size, top } = land;
   const wire = wireOf(land);
-  const reach = Math.min(wire.to - 8, wire.from + 190) - wire.from;
+  const reach = Math.min(wire.to - 74 * size, wire.from + 190) - wire.from;
   const seats = range(FORMS).map((i) => {
     const row = i < DOWN_THE_LINE[0] ? 0 : i < DOWN_THE_LINE[0] + DOWN_THE_LINE[1] ? 1 : 2;
     const place = i - row * 7;
@@ -228,7 +228,7 @@ export const NOTE = { wake: STARTLE + 80, home: LAST_HOME + 42 };
 export const noteAt = (land: Land, t: number): Form & { isAsleep: boolean } => {
   const swarm = swarmOf(land);
   const wire = wireOf(land);
-  const x0 = Math.min(wire.to - 12, wire.from + 128);
+  const x0 = Math.min(wire.to - 78 * land.size, wire.from + 128);
   const sit = { x: x0, y: wire.at(x0, 2, t), z: 0.3 };
   const base = { lean: 0, big: 0.78, isHome: t >= NOTE.home, seen: 1 - ramp(t, NOTE.home - 1, NOTE.home + 3) };
   if (t < NOTE.wake) { const start = ramp(t, NOTE.wake - 8, NOTE.wake); return { ...base, ...sit, y: sit.y + swing(t - NOTE.wake + 24, 1.6, 0.9, 0.1) - start, head: [1, 0, 0.12], flap: -1.3 + start * 0.5, tip: -1.4 + start * 0.3, isAsleep: t < NOTE.wake - 24 }; }
