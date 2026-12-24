@@ -1,0 +1,122 @@
+{
+ "id": "eg029-career-guide-questions-for-us",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 37.06666666666667,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 6.9,
+   "events": [],
+   "texts": [
+    "\"Any *questions* for us?\"",
+    "Career Tuesday",
+    "LAST Q",
+    "Don't say this. Say that."
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 6.433333333333334,
+   "t1": 9.8,
+   "events": [],
+   "texts": [
+    "\"No, *nothing*.\"",
+    "A chance you just skipped"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 9.333333333333334,
+   "t1": 12.7,
+   "events": [
+    9.633333333333333,
+    10.966666666666667
+   ],
+   "texts": [
+    "Good questions *show*",
+    "Your motivation",
+    "Your interest"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 12.233333333333333,
+   "t1": 13.966666666666667,
+   "events": [],
+   "texts": [
+    "Don't say / *say instead*",
+    "Don't say",
+    "No, nothing",
+    "a skipped chance",
+    "Say instead",
+    "Ask 2-3",
+    "questions you prepared"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 13.5,
+   "t1": 21.366666666666667,
+   "events": [
+    13.766666666666667,
+    15.933333333333334,
+    18.466666666666665
+   ],
+   "texts": [
+    "Get *ready*",
+    "Prepare questions before",
+    "Have more than one",
+    "Job, team or conditions"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 20.9,
+   "t1": 25.933333333333334,
+   "events": [
+    22.033333333333335,
+    23.766666666666666
+   ],
+   "texts": [
+    "Ask *this*",
+    "How does onboarding work?",
+    "How is overtime handled?"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 25.466666666666665,
+   "t1": 29.233333333333334,
+   "events": [],
+   "texts": [
+    "What are the *next steps*?",
+    "...and when will I hear back?"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 28.766666666666666,
+   "t1": 33.4,
+   "events": [],
+   "texts": [
+    "Go in with your questions ready",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 32.93333333333333,
+   "t1": 37.06666666666667,
+   "events": [],
+   "texts": [
+    "What would *you* ask them?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
