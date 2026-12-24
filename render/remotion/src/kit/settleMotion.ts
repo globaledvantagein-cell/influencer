@@ -22,7 +22,7 @@ export const DROPS = 40;
 export const sunkAt = (age: number) => { const k = Math.min(1, Math.max(0, age / SINKS)); return 1 - (1 - k) ** 1.4; };
 const CELLS = 72;
 const LAST = 900;
-const STEPS = 50;
+const STEPS = 50; // at least; a thick layer runs faster and needs finer steps to stay stable
 const layers = new Map<string, Float32Array[]>();
 /**
  * Height of the ink on the floor (share of its greatest height) at `CELLS` places: a thin heavy layer runs from where it
@@ -43,12 +43,13 @@ export const layerAt = (t: number, left: number, right: number) => {
       const at = (n % 2 ? right : left) * (CELLS - 1);
       for (let i = 0; i < CELLS; i++) source[i] += 0.1 * Math.exp(-(((i - at) / 2.7) ** 2));
     }
-    for (let s = 0; s < STEPS; s++) {
+    const steps = Math.max(STEPS, Math.ceil(64 * Math.max(...h)));
+    for (let s = 0; s < steps; s++) {
       const next = new Float32Array(CELLS);
       for (let i = 0; i < CELLS; i++) {
         const [a, b] = [h[Math.max(0, i - 1)], h[Math.min(CELLS - 1, i + 1)]];
         const runs = 24 * (((b + h[i]) / 2) * (b - h[i]) - ((h[i] + a) / 2) * (h[i] - a));
-        next[i] = Math.max(0, h[i] + (source[i] + runs - 0.0022 * h[i]) / STEPS);
+        next[i] = Math.max(0, h[i] + (source[i] + runs - (0.0022 + 0.004 * h[i]) * h[i]) / steps); // the thicker, the more of it mixes away: it never reaches the words
       }
       h = next;
     }
