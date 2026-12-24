@@ -1,5 +1,5 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
-import { BOTTLES, type BottleKind, LENGTH, LIE, LOOP, NEXT_CRATE, accepted, beltRun, crateHeight, crateIn, crateLift, euro, fall, flight, insert, lifted, slip, total, turn } from "./pfandMotion";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
+import { BOTTLES, type BottleKind, LENGTH, LIE, LOOP, NEXT_CRATE, READ, STOP, accepted, beltRun, crateHeight, crateIn, crateLift, euro, fall, flight, insert, lifted, slip, total, turn } from "./pfandMotion";
 
 /**
  * Bottle deposit machine (Pfandautomat), standing free, its side cut open. Bottles rise out of the crate and go into the
@@ -189,7 +189,7 @@ const Slip = ({ c }: { c: number }) => {
           <g clipPath={s.y > 0 ? undefined : "url(#pfand-slip)"}>
             <g transform={`translate(0 ${114.6 - long * (1 - s.out)})`}>
               <path d={`M42 0 H67 V${long - 2} l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 Z`} fill={PAPER} {...thin} strokeWidth={2.4} />
-              <text x="54.5" y="8.6" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="6.6" fill={INK}>PFANDBON</text>
+              <text x="54.5" y="8.6" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="5.5" fill={INK}>PFANDBON</text>
               {[0, 1.6, 2.4, 4, 5.4, 6.2, 8, 9.2, 10.6, 11.6, 13.2, 14.8, 15.6, 17].map((k, i) => <rect key={k} x={46 + k} y="11.4" width={i % 3 ? 0.7 : 1.1} height="6.6" fill={INK} />)}
               <path d="M45 21.4 H64" stroke={STEEL_D} strokeWidth="1" strokeDasharray="2 1.4" />
               <text x="54.5" y="32" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="8.8" fill={GREEN_D}>{euro(s.cents)}</text>
@@ -206,6 +206,9 @@ export const PfandObject: Draw = ({ t }) => {
   const rise = t < 14 ? 1 - back(t, 0, 12) : 0;
   const land = t < 14 ? 1 - back(t, 3, 13) : 0;
   const tag = accepted(c);
+  const tagSize = tag ? Math.min(back(tag.age, 0, 8), 1 - ease(tag.age, 25, 32)) : 0;
+  const read = BOTTLES.find((b) => c > b.start + STOP - 2 && c < b.start + READ + 8);
+  const readAge = read ? c - read.start : 0;
   /* the crate: on the floor in front; lifted and pushed through its opening; then the next full one is set down */
   const isNext = c >= NEXT_CRATE;
   const push = isNext ? 0 : crateIn(c);
@@ -256,6 +259,17 @@ export const PfandObject: Draw = ({ t }) => {
         <clipPath id="pfand-cut-page"><path d={CUT} transform={SIDE} /></clipPath>
         <g clipPath="url(#pfand-cut-page)">
           {flying.filter((b) => !b.isWaiting && b.age > 14 && !fall(b.age).isDown).map(bottle)}
+          {/* a red line looks for the code while the bottle turns; four corners close round it when it is found */}
+          {read && (
+            <g transform={SIDE}>
+              <path d={`M${LIE.u - 15} ${LIE.v - 2 + Math.sin((readAge - STOP) / 4.2) * 5.4} h30`} stroke={RED} strokeWidth="1.7" strokeLinecap="round" opacity={lifted(readAge)} />
+              {readAge > READ - 1 && (
+                <g transform={`translate(${LIE.u + (read.kind === "water" ? 10 : 5.4) + Math.max(0, fall(readAge).u - LIE.u)} ${LIE.v - 2 * lifted(readAge) - 1}) scale(${1.7 - 0.7 * ease(readAge, READ - 1, READ + 4)})`} opacity={ease(readAge, READ - 1, READ + 2) - ease(readAge, READ + 5, READ + 8)}>
+                  <path d="M-8 -4.6 V-8 H-4.6 M4.6 -8 H8 V-4.6 M8 4.6 V8 H4.6 M-4.6 8 H-8 V4.6" fill="none" stroke={GREEN} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                </g>
+              )}
+            </g>
+          )}
           <g transform={SIDE}>
             {PILE.map(([u, v, a, kind]) => <g key={u} transform={`translate(${u} ${v}) rotate(${a - 90})`}><PfandBottle kind={kind} spin={a * 2} /></g>)}
             <path d="M9 91 H72 V102 H9 Z" fill={BLUE_D} {...thin} />
@@ -288,8 +302,8 @@ export const PfandObject: Draw = ({ t }) => {
       <clipPath id="pfand-out"><path d={`M${HOLE[0] + 3} ${HOLE[1] + 12} L${HOLE[0] - 3} ${HOLE[1] - 12} L-20 60 V200 H60 Z`} /></clipPath>
       {inAir.filter((b) => b.age >= 7).map((b) => (b.age > 14 ? <g key={b.start} clipPath="url(#pfand-out)">{bottle(b)}</g> : bottle(b)))}
       {/* what the last piece was worth */}
-      {tag && (
-        <g transform={`translate(148 ${27 - ease(tag.age, 0, 10) * 5}) scale(${Math.min(back(tag.age, 0, 8), 1 - ease(tag.age, 25, 32))})`}>
+      {tagSize > 0.04 && tag && (
+        <g transform={`translate(148 ${27 - ease(tag.age, 0, 10) * 5}) scale(${tagSize})`}>
           <rect x="-32" y="-10.5" width="64" height="21" rx="10.5" fill={GREEN} {...o} strokeWidth={3.6} />
           <path d="M-24 0.4 L-20.4 4 L-14 -4" fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
           <text x="8.6" y="4.9" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="14" fill={PAPER}>+{euro(tag.cents)}</text>

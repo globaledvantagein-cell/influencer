@@ -8,7 +8,7 @@ import { type State, simulate, stateAt } from "./physics";
  * Deposits: single-use 0.25; refillable beer bottle 0.08; refillable water bottle 0.15; empty crate 1.50.
  * All money is counted in cents. Lengths are artboard units: a 260 mm bottle is 34 units long.
  */
-export const LOOP = 352;
+export const LOOP = 356;
 const PACE = 42;
 export type BottleKind = "single" | "beer" | "water";
 export type Bottle = { kind: BottleKind; cents: number; start: number };
@@ -43,12 +43,12 @@ export const lifted = (b: number) => move(b, STOP - 2, STOP + 2) - move(b, READ,
  * u to the right, v down, tilt in radians (foot down), measured on the cut side of the machine.
  */
 export const LIE = { u: 28, v: 53 };
-const EDGE = 45; // end of the belt
+const EDGE = 42; // end of the belt
 const FLOOR = 97; // where the middle of a lying bottle comes to rest
 const WALL = 70.5; // the far side of the bin stops the foot
 const HALF = 16;
 const G = (9.81 * 34) / 0.26 / 900; // units per frame²
-const BELT = 2.4; // units per frame
+const BELT = 3.4; // units per frame
 const drop = simulate(70, [LIE.u, LIE.v, 0, 0, 0, 0, 0], (s: State, _time, dt) => {
   // s: u, v, tilt, speeds of the three, 0 = on the belt / 1 = in the air / 2 = foot on the floor / 3 = at rest
   if (s[6] === 0) {
@@ -56,7 +56,7 @@ const drop = simulate(70, [LIE.u, LIE.v, 0, 0, 0, 0, 0], (s: State, _time, dt) =
     const over = s[0] - EDGE;
     if (over > 0) { s[5] += ((G * over * Math.cos(s[2])) / ((HALF * HALF) / 3 + over * over)) * dt; s[2] += s[5] * dt; s[1] = LIE.v + over * Math.sin(s[2]); }
     s[0] += s[3] * dt;
-    if (s[2] > 0.5) { s[6] = 1; s[4] = 0.9; }
+    if (s[2] > 0.2) { s[6] = 1; s[4] = 0.4; }
   } else if (s[6] === 1) {
     s[4] += G * dt;
     s[0] = Math.min(WALL - HALF * Math.cos(s[2]), s[0] + s[3] * dt); s[1] += s[4] * dt; s[2] += s[5] * dt;
@@ -77,9 +77,9 @@ export const beltRun = (c: number) => BOTTLES.reduce((sum, { start }) => sum + i
 export const crateLift = (c: number) => move(c, CRATE.start, CRATE.start + 9);
 export const crateIn = (c: number) => move(c, CRATE.start + 6, CRATE.start + 34);
 const CRATE_READ = CRATE.start + 32;
-export const PRINTS = [{ at: 47, to: 59, off: 82, cents: 25 }, { at: 272, to: 288, off: 322, cents: 198 }];
+export const PRINTS = [{ at: 47, to: 59, off: 82, cents: 25 }, { at: 272, to: 288, off: 314, cents: 198 }];
 /** The next full crate is set down, `c` = frame of the loop: height above the floor, falling freely with two small bounces. */
-export const NEXT_CRATE = 302;
+export const NEXT_CRATE = 330;
 const crateDrop = simulate(50, [16, 0], (s, _time, dt) => { s[1] += G * dt; s[0] -= s[1] * dt; if (s[0] < 0) { s[0] = 0; s[1] = s[1] < 0.8 ? 0 : -s[1] * 0.28; } });
 export const crateHeight = (c: number) => stateAt(crateDrop, 0, c - NEXT_CRATE);
 
