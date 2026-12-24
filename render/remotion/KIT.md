@@ -578,6 +578,16 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `geeseFormation` | two wild geese pick up the cords of a swing on which the object stands and carry it; under the words Germany passes by from the Alps over the Rhine and an old town to the lighthouse on the North Sea, while seven more geese find their V and change the leader | moving to Germany, relocation, a long way made together, teamwork, travelling |
 | `beeTrails` | a swarm of bees hangs in an apple tree; scouts look at a boot, a nest box and the house (dashed trails), dance on the bunch for the house, then the whole swarm lets go, flies round it and moves in at the round window (made for `house`) | looking for a flat, moving in, word of mouth, deciding together |
 
+**Money** (pack 19)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `coinFountain` | a coin is tossed into a stone fountain; after a gurgle water and coins rise: a water bell carries the coin of the wish, two arcs leap up beside the object, fall past the words and splash into the basin, the object floats on its own jet in a dish; a pigeon on the rim moves over | wishes and plans, new year, a fresh start, "what if" |
+| `banknoteWhirl` | a fan takes the month's pay out of a tin box, the notes fly up the edge of the page, whirl round the object in space and land in four envelopes: home, food, way to work, trip; each full one gets a tick | budget, what the pay is for, fixed costs, planning a month |
+| `savingsJar` | the object stands in a big preserving jar that fills with coins until the last one runs round the rim; below a calendar loses a page a month, three coins roll down a sorting rail and each finds the gap of its size and the jar of its goal | saving, monthly habits, goals, patience, deposits |
+| `coinTowerRise` | a dispenser on a gantry builds five towers of coins along a pencilled plan, a step higher each; with every step a big coin slides in under the object, which hops up on it; the last tower sways, then gets a flag (on 16:9 a room is furnished as well) | steps to a goal, a flat of one's own, moving up, progress |
+| `priceTagRain` | price tags with signs (no amounts) rain on the object and jump off it, fall past the words and catch the thing they belong to on a shop conveyor; the scanner reads them, the till prints the list, at the end tick and open drawer | cost of living, shopping, first weeks, being prepared, insurance (umbrella) |
+
 <!-- packs:end -->
 
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
