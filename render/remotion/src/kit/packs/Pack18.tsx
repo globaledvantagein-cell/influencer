@@ -869,7 +869,7 @@ const FireflyNight: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { isShort } = page;
   const { left, right, foot } = edgesOf(page, zone, W);
   const night = nightOf(isShort);
-  const come = (1 - ramp(t, 0, 30)) ** 3;
+  const come = 1 - minJerk(ramp(t, 0, 44));
   const flies = firefliesAt(page, t).filter(({ isAtObject }) => !isAtObject);
   const inLamp = flies.filter(({ k }) => k < 1);
   const lamp = lampAt(t).light;
@@ -1045,7 +1045,7 @@ const SchoolSea: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const page = pageOf(zone, W, H);
   const { isShort } = page;
   const { left, right, foot, words } = edgesOf(page, zone, W);
-  const come = (1 - ramp(t, 0, 26)) ** 3;
+  const come = 1 - minJerk(ramp(t, 0, 36));
   const level = levelAt(page, t);
   const fish = schoolAt(page, t).filter(({ layer }) => layer === "page");
   const bed = foot - (isShort ? 24 : 18);

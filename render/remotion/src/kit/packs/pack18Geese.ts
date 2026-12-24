@@ -15,10 +15,10 @@ import type { Dot } from "./pack18Shapes";
  *  - A slack cord hangs in a curve whose sag follows from its length: sag = sqrt(3/8 * w * (length - w)); when it is pulled
  *    tight it hums like a string.
  */
-export const BEAT = 13.6;
+const BEAT = 13.6;
 const LATE = 0.35;
 type Spot3 = readonly [x: number, y: number, z: number];
-export type Wing = { upper: { flight: Dot[][]; covert: Dot[][] }; under: { flight: Dot[][]; covert: Dot[][] }; lines: Dot[][] };
+type Wing = { upper: { flight: Dot[][]; covert: Dot[][] }; under: { flight: Dot[][]; covert: Dot[][] }; lines: Dot[][] };
 
 /** Wing plan: how far out, front edge, end of the coverts and back edge there (behind the shoulder is positive). */
 const PLAN: [out: number, front: number, covert: number, back: number][] = [
@@ -109,7 +109,7 @@ export const cordAt = (t: number, from: Dot, to: Dot, long: number, since: numbe
 /** The flock: places in the V, 0 = the leader, odd numbers fly in the near arm, even ones in the far arm. */
 const FLOCK = 7;
 const SLOT_OF = (n: number) => ({ arm: n === 0 ? 0 : n % 2 ? 1 : -1, back: Math.ceil(n / 2) });
-export const CHANGE = { from: 178, to: 236 };
+const CHANGE = { from: 178, to: 236 };
 type Field = { x: number; y: number; step: number; near: number; far: number; size: number };
 export const flockAt = (t: number, field: Field): (Goose & { depth: number })[] => range(FLOCK).map((i) => {
   // after the change the old leader is last in the near arm and everybody there has moved up by one place

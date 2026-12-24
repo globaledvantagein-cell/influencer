@@ -132,7 +132,7 @@ export const schoolAt = (page: Page, t: number): Fish[] => {
 };
 /** Height of the water: first only the sea under the words, then the tide comes and the object stands in it too. */
 export const levelAt = (page: Page, t: number) => {
-  const [low, high] = page.isShort ? [350, Math.min(-12, page.y(-10))] : [326, -40];
+  const [low, high] = page.isShort ? [350, Math.min(-12, page.y(-10))] : [326, -30];
   return mix(low, high, minJerk(ramp(t, TIDE.from, TIDE.to)));
 };
 export const surfaceAt = (x: number, t: number, level: number) => { const rising = ramp(t, TIDE.from, TIDE.from + 20) * (1 - ramp(t, TIDE.to - 10, TIDE.to + 40)); return level + (2.6 + 2.6 * rising) * Math.sin(x / 26 + t / 10) + 1.5 * Math.sin(x / 11 - t / 7) + 2 * rising * Math.sin(x / 61 - t / 13); };

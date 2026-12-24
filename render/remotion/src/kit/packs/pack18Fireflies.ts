@@ -13,7 +13,7 @@ import type { Dot } from "./pack18Shapes";
  *  - A flash comes up in a tenth of a second and dies away three times slower. While it shines the insect flies upwards.
  *  - In a big swarm the flash runs through the crowd as a wave; round the object it climbs from below to the top.
  */
-export const COUNT = 38;
+const COUNT = 38;
 const RING = 20; // so many sit down round the object
 const LAMP = 5; // and so many move into the old lantern
 const FRAMES = 1200;
@@ -34,14 +34,13 @@ const clocksOf = () => {
   return out;
 };
 /** Light of a firefly, 0..1; `late` = frames by which the wave reaches it later. */
-export const lightOf = (i: number, t: number, late = 0) => {
+const lightOf = (i: number, t: number, late = 0) => {
   const f = Math.min(FRAMES - 1, Math.max(0, t - late));
   const turn = clocksOf()[i][Math.floor(f)] / (Math.PI * 2);
   const u = turn - Math.floor(turn);
   return u < 0.07 ? minJerk(u / 0.07) : Math.exp(-(u - 0.07) / 0.17);
 };
-/** How well they agree, 0..1, and the light of the whole swarm. */
-export const harmonyAt = (t: number) => { const f = Math.min(FRAMES - 1, Math.max(0, Math.floor(t))); const all = clocksOf(); const sum = all.reduce(([x, y], c) => [x + Math.cos(c[f]), y + Math.sin(c[f])], [0, 0]); return Math.hypot(...sum) / COUNT; };
+/** The light of all that sit round the object together. */
 export const swarmLightAt = (t: number) => range(RING).reduce((sum, i) => sum + lightOf(i, t, 4), 0) / RING;
 
 export type Night = { lamp: Dot; owl: Dot; post: number; ground: number; hills: number };
@@ -53,12 +52,11 @@ const seatOf = (i: number): { at: Dot; high: number } => {
   const r = (Math.abs(c) ** 3.4 + Math.abs(s) ** 3.4) ** (-1 / 3.4);
   return { at: [98 + c * r * 101 + (pick(i, "seat") - 0.5) * 6, 97 + s * r * 86], high: (1 - s) / 2 };
 };
-export const LIT = { lamp: 150, ring: 205 };
 export type Fly = { i: number; x: number; y: number; light: number; way: 1 | -1; k: number; isSitting: boolean; isAtObject: boolean };
 export const firefliesAt = (page: Page, t: number): Fly[] => {
   const night = nightOf(page.isShort);
   const [left, right] = page.isShort ? [-74, 274] : [-330, 530];
-  const [top, low] = page.isShort ? [372, 500] : [322, 394];
+  const [top, low] = page.isShort ? [372, 500] : [336, 394];
   return range(COUNT).flatMap((i): Fly[] => {
     const own = (what: string) => pick(i, `firefly-${what}`);
     const born = 14 + own("born") * 50;
@@ -84,7 +82,7 @@ export const firefliesAt = (page: Page, t: number): Fly[] => {
       const [sx, sy] = [page.x(seat[0]), page.y(seat[1])];
       const keys: Key[] = page.isShort
         ? [[go, ...start], [go + 22, 100 + side * 171, 344], [go + 40, 100 + side * 172, 206], [go + 58, sx + side * 22, sy + 16], [land, sx, sy]]
-        : [[go, ...start], [go + 24, 100 + side * 420 * mix(0.55, 0.95, own("arc")), 262], [go + 44, 100 + side * 190, page.y(120)], [land, sx, sy]];
+        : [[go, ...start], [go + 24, 100 + side * mix(392, 424, own("arc")), 262], [go + 44, 100 + side * 190, page.y(120)], [land, sx, sy]];
       const calm = 1 - ramp(t, land - 16, land);
       from = (u) => { const [x, y] = along(keys, u); return [x + Math.sin(u / 6.1 + i) * 3 * calm * ramp(u, go, go + 10), y + Math.sin(u / 4.7 + i * 2) * 2.6 * calm * ramp(u, go, go + 10)]; };
       if (t > go) at = from(t);

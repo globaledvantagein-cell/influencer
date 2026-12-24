@@ -19,7 +19,7 @@ import type { Dot } from "./pack18Shapes";
  */
 /** The stem lies across the page: `at` = its lower end, `turn` = its slope in degrees. Places on it are counted from that end. */
 export const stemOf = (isShort: boolean) => (isShort ? { at: [-88, 492] as Dot, turn: -20, long: 246, scale: 1.3 } : { at: [-352, 190] as Dot, turn: -23, long: 246, scale: 1.22 });
-export const onStem = (isShort: boolean, s: number, up = 0): Dot => { const { at, turn, scale } = stemOf(isShort); const a = (turn * Math.PI) / 180; [s, up] = [s * scale, up * scale]; return [at[0] + s * Math.cos(a) + up * Math.sin(a), at[1] + s * Math.sin(a) - up * Math.cos(a)]; };
+const onStem = (isShort: boolean, s: number, up = 0): Dot => { const { at, turn, scale } = stemOf(isShort); const a = (turn * Math.PI) / 180; [s, up] = [s * scale, up * scale]; return [at[0] + s * Math.cos(a) + up * Math.sin(a), at[1] + s * Math.sin(a) - up * Math.cos(a)]; };
 
 export const TIMES = { stops: 78, skin: 98, bare: 122, ripe: 136, opens: 160, out: 178, under: 194, full: 226, flies: 246, lands: 302 };
 export const SPOT = { tail: 104, hang: 182 };

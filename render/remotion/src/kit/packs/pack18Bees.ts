@@ -32,7 +32,7 @@ export const planOf = (isShort: boolean) => isShort
 type Plan = ReturnType<typeof planOf>;
 export const LET_GO = { from: 196, to: 246 };
 
-export type Bee = { i: number; x: number; y: number; angle: number; group: number; leaves: number };
+type Bee = { i: number; x: number; y: number; angle: number; group: number; leaves: number };
 const LONG = 100;
 const wideAt = (q: number) => 35 * Math.min(1, 0.72 + q * 1.6) * Math.sqrt(Math.max(0, 1 - ((q - 0.22) / 0.8) ** 2));
 /** The bees on the outside of the bunch: rows like shingles. Neighbours are in different groups, so that each keeps its outline. */
@@ -97,7 +97,7 @@ export const scoutsOf = (page: Page): Scout[] => {
     ...[[150, 1], [161, -1], [171, 1], [179, -1]].map(([t, side], i): Scout => ({ key: `d${i}`, size: 1.15, color: "gold", keys: beeline(t, side as 1 | -1), near: [t + (page.isShort ? 29 : 24), t + 60] })),
   ];
 };
-export const placeOf = (scout: Scout, t: number) => { const [x, y] = along(scout.keys, t); return { x, y }; };
+const placeOf = (scout: Scout, t: number) => { const [x, y] = along(scout.keys, t); return { x, y }; };
 const isInside = ({ inside }: Scout, t: number) => inside !== undefined && t > inside[0] && t < inside[1];
 export const scoutAt = (scout: Scout, t: number): Flyer | null => {
   const [from, to] = [scout.keys[0][0], scout.keys[scout.keys.length - 1][0]];
@@ -122,6 +122,7 @@ export const trailOf = (scout: Scout, t: number, layer: Flyer["layer"]): Dot[][]
 };
 
 const CENTRE: Dot = [100, 92];
+const ROUND = 80; // frames for one round of the house
 /** The swarm: each bee leaves the bunch, joins the cloud, flies round the house once or twice and slips in at the round window. */
 export const swarmAt = (page: Page, t: number): Flyer[] => {
   const { hang } = planOf(page.isShort);
@@ -132,13 +133,12 @@ export const swarmAt = (page: Page, t: number): Flyer[] => {
     const side = page.isShort ? (own("side") < 0.5 ? -1 : 1) : -1;
     const start: Dot = [hang[0] + bee.x, hang[1] + bee.y];
     const arrive = bee.leaves + (page.isShort ? 46 : 34) + own("late") * 12;
-    const turns = mix(0.6, 1.35, own("turns"));
-    const flight = turns * 62;
+    const flight = mix(0.5, 1.1, own("turns")) * ROUND;
     const enter = arrive + flight;
     if (t < bee.leaves || t > enter + 10) return [];
     const [rx, ry] = [mix(98, page.isShort ? 150 : 165, own("rx")) * page.k, mix(16, 62, own("ry")) * page.k];
     const spin = side; // those from the left go round one way, those from the right the other
-    const orbit = (u: number): Dot => { const a = (side < 0 ? Math.PI : 0) + spin * ((u - arrive) / 62) * Math.PI * 2; return [cx + rx * Math.cos(a), cy + (own("high") - 0.62) * 70 * page.k + ry * Math.sin(a)]; };
+    const orbit = (u: number): Dot => { const a = (side < 0 ? Math.PI : 0) + spin * ((u - arrive) / ROUND) * Math.PI * 2; return [cx + rx * Math.cos(a), cy + (own("high") - 0.62) * 70 * page.k + ry * Math.sin(a)]; };
     const gateX = 100 + side * mix(164, 178, own("gate"));
     const cloud: Dot = [start[0] + (own("cx") - 0.5) * 90, start[1] + (own("cy") - 0.55) * 70];
     const at = (u: number): Dot => {
@@ -153,7 +153,7 @@ export const swarmAt = (page: Page, t: number): Flyer[] => {
     };
     const [[x, y], [px], [, qy]] = [at(t), at(t - 2), at(t + 1)];
     const isPage = page.isShort ? t < arrive - 4 : x < 0;
-    const isBack = !isPage && t < enter - 10 && Math.sin((side < 0 ? Math.PI : 0) + spin * ((t - arrive) / 62) * Math.PI * 2) < 0;
+    const isBack = !isPage && t < enter - 10 && Math.sin((side < 0 ? Math.PI : 0) + spin * ((t - arrive) / ROUND) * Math.PI * 2) < 0;
     return [{ key: `s${bee.i}`, x, y, k: mix(1.22, 0.5, ramp(t, enter, enter + 10)) * (isBack ? 0.85 : 1), way: x >= px ? 1 : -1, tilt: Math.max(-0.6, Math.min(0.6, (qy - y) / 5)), layer: isPage ? "page" : isBack ? "back" : "front" }];
   });
 };
