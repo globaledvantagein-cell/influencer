@@ -386,6 +386,16 @@
    "publish_at": "2027-01-02T04:30:00Z",
    "url": "https://youtube.com/watch?v=7-LZ-n8ci8g",
    "updated": "2026-12-24T19:31:22+00:00"
+  },
+  {
+   "id": "eg029-career-guide-questions-for-us",
+   "slot": "career-guide",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "XBUmm3jzwqU",
+   "publish_at": "2027-01-05T04:30:00Z",
+   "url": "https://youtube.com/watch?v=XBUmm3jzwqU",
+   "updated": "2026-12-24T20:01:18+00:00"
   }
  ]
 }
