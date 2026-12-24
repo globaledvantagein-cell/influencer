@@ -1,0 +1,310 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8595,
+   "misheard": [
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 7.72
+    },
+    {
+     "said": "earn",
+     "heard": "earned",
+     "at": 11.22
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.24
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 16.38
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 18.42
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.62
+    },
+    {
+     "said": "five thousand four hundred",
+     "heard": "5t400",
+     "at": 22.66
+    },
+    {
+     "said": "three thousand",
+     "heard": "",
+     "at": 27.6
+    },
+    {
+     "said": "dot",
+     "heard": "",
+     "at": 31.56
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 35.2
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.8512,
+   "misheard": [
+    {
+     "said": "checked",
+     "heard": "chapped",
+     "at": 4.6
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 7.44
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.26
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 16.18
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 18.36
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.34
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 22.8
+    },
+    {
+     "said": "three thousand",
+     "heard": "",
+     "at": 27.42
+    },
+    {
+     "said": "make it in germany dot",
+     "heard": "makeitingermany",
+     "at": 30.42
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 34.94
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "word check failed",
+   "ratio": 0.8264,
+   "misheard": [
+    {
+     "said": "guess",
+     "heard": "guessed",
+     "at": 3.78
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 7.88
+    },
+    {
+     "said": "earn",
+     "heard": "earned",
+     "at": 11.46
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.64
+    },
+    {
+     "said": "munich",
+     "heard": "hunnic",
+     "at": 15.28
+    },
+    {
+     "said": "thousand frankfurt",
+     "heard": "zero",
+     "at": 16.22
+    },
+    {
+     "said": "thousand berlin",
+     "heard": "zero",
+     "at": 18.38
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.5
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 22.84
+    },
+    {
+     "said": "card",
+     "heard": "cards",
+     "at": 24.52
+    },
+    {
+     "said": "set to",
+     "heard": "such a",
+     "at": 27.04
+    },
+    {
+     "said": "three thousand",
+     "heard": "",
+     "at": 28.06
+    },
+    {
+     "said": "dot",
+     "heard": "",
+     "at": 32.18
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 35.72
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8926,
+   "misheard": [
+    {
+     "said": "checked",
+     "heard": "check",
+     "at": 4.48
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 7.88
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.76
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 16.24
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 18.32
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 20.32
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 23.1
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 29.16
+    },
+    {
+     "said": "dot",
+     "heard": "",
+     "at": 33.58
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 37.74
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 7.72
+  },
+  {
+   "said": "earn",
+   "heard": "earned",
+   "at": 11.22
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 12.24
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 16.38
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 18.42
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 20.62
+  },
+  {
+   "said": "five thousand four hundred",
+   "heard": "5t400",
+   "at": 22.66
+  },
+  {
+   "said": "three thousand",
+   "heard": "",
+   "at": 27.6
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 31.56
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 35.2
+  }
+ ],
+ "seconds": 39.82
+}
