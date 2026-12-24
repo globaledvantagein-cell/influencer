@@ -1,0 +1,180 @@
+{
+ "engine": "kokoro",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.907,
+   "misheard": [
+    {
+     "said": "ausbildung",
+     "heard": "osbildung",
+     "at": 0.0
+    },
+    {
+     "said": "ausbildung",
+     "heard": "osbildung",
+     "at": 10.96
+    },
+    {
+     "said": "one thousand",
+     "heard": "",
+     "at": 23.54
+    },
+    {
+     "said": "arbeitsagentur dot de",
+     "heard": "our bytsajentour d",
+     "at": 34.62
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.72
+    },
+    {
+     "said": "ausbildung",
+     "heard": "osbildung",
+     "at": 41.74
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9147,
+   "misheard": [
+    {
+     "said": "ausbildung",
+     "heard": "osbildung",
+     "at": 0.0
+    },
+    {
+     "said": "ausbildung",
+     "heard": "osbildung",
+     "at": 10.84
+    },
+    {
+     "said": "rules",
+     "heard": "roles",
+     "at": 33.92
+    },
+    {
+     "said": "arbeitsagentur dot de",
+     "heard": "rba2genter d",
+     "at": 35.44
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englissjobsgermany",
+     "at": 40.02
+    },
+    {
+     "said": "ausbildung",
+     "heard": "osbildung",
+     "at": 42.1
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9147,
+   "misheard": [
+    {
+     "said": "ausbildung",
+     "heard": "ausbuilding",
+     "at": 0.0
+    },
+    {
+     "said": "ausbildung",
+     "heard": "ausbuilding",
+     "at": 11.08
+    },
+    {
+     "said": "b1",
+     "heard": "to be one",
+     "at": 28.88
+    },
+    {
+     "said": "arbeitsagentur dot de",
+     "heard": "arbidesagentre d",
+     "at": 34.46
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 39.6
+    },
+    {
+     "said": "ausbildung",
+     "heard": "ausbuilding",
+     "at": 41.72
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9302,
+   "misheard": [
+    {
+     "said": "ausbildung",
+     "heard": "ospildung",
+     "at": 0.0
+    },
+    {
+     "said": "ausbildung",
+     "heard": "ospildung",
+     "at": 11.52
+    },
+    {
+     "said": "arbeitsagentur dot",
+     "heard": "our batesagentre",
+     "at": 35.9
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 40.98
+    },
+    {
+     "said": "ausbildung",
+     "heard": "ospildung",
+     "at": 43.04
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "ausbildung",
+   "heard": "ospildung",
+   "at": 0.0
+  },
+  {
+   "said": "ausbildung",
+   "heard": "ospildung",
+   "at": 11.52
+  },
+  {
+   "said": "arbeitsagentur dot",
+   "heard": "our batesagentre",
+   "at": 35.9
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 40.98
+  },
+  {
+   "said": "ausbildung",
+   "heard": "ospildung",
+   "at": 43.04
+  }
+ ],
+ "seconds": 45.38
+}

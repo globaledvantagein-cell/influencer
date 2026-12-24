@@ -1,0 +1,30 @@
+{
+ "ratio": 0.9302,
+ "misheard": [
+  {
+   "said": "ausbildung",
+   "heard": "ospildung",
+   "at": 0.0
+  },
+  {
+   "said": "ausbildung",
+   "heard": "ospildung",
+   "at": 11.52
+  },
+  {
+   "said": "arbeitsagentur dot",
+   "heard": "our batesagentre",
+   "at": 35.9
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 40.98
+  },
+  {
+   "said": "ausbildung",
+   "heard": "ospildung",
+   "at": 43.04
+  }
+ ]
+}
