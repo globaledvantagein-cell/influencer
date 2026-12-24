@@ -89,6 +89,8 @@ Do:
      scenery on moving and living. Particles fall behind words: keep them off text-heavy scenes.
    - ≥ 2 scenes (long: ≥ 4) get a seamless `transition_in` (not lift/push/slide/zoom/wipe/flap), chosen by meaning
      (`stampSlam` for a rule, `calendarFlip` for a date, `tramPass` / `movingVan` for moving, `coinRoll` for money).
+   - **Variety:** look at the last 3 videos' `cues.json`; don't reuse an effect or transition they used, unless
+     nothing else fits the meaning (eg022–eg031 overused `questionMarks` and `stampSlam`).
    - Every `icon` uses the most specific object (127 of them: `tram`, `anmeldung`, `calculator`, `healthcard`,
      `nurse`, `engineer`, `berlin` …), not the generic `euro` / `doc` / `chat` when a better one fits.
 3. `python meta/check_package.py videos/<id>` until PASS (it fails a package without the motion pass). Commit + push to `main` → `voice.yml` starts.
