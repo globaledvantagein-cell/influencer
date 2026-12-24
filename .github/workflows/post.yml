@@ -40,7 +40,7 @@ jobs:
         if: steps.ids.outputs.ids != ''
         with:
           python-version: "3.11"
-      - run: pip install -q pillow numpy
+      - run: pip install -q pillow numpy && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null  # ffmpeg: slide Reel (not on ubuntu-latest)
         if: steps.ids.outputs.ids != ''
       - uses: actions/setup-node@v4
         if: steps.ids.outputs.ids != ''
