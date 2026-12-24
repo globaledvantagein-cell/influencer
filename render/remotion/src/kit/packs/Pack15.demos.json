@@ -1,0 +1,7 @@
+[
+  {"vfx": "organStops", "text": "Pull out all the stops", "icon": "cv", "dur": 330},
+  {"vfx": "bellTower", "text": "Good news travels fast", "icon": "mail", "dur": 330},
+  {"vfx": "inStep", "text": "Find your team's rhythm", "icon": "clock", "dur": 360},
+  {"vfx": "wireSong", "text": "Write your own melody", "icon": "suitcase", "dur": 360},
+  {"vfx": "soundDesk", "text": "Turn up your chances", "icon": "laptop", "dur": 330}
+]
