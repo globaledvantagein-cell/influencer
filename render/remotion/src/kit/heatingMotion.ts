@@ -91,29 +91,29 @@ export const heatAt = (time: number): HeatState => {
   return { room: n("room"), sensor: n("sensor"), lift: n("lift"), flow: n("flow"), phase: n("phase") + per("phase"), units: n("units") + per("units"), pipe: n("pipe"), mean: n("mean"), top: a.top.map((v, r) => mix(v, b.top[r], k)), ribs: a.ribs.map((r, x) => r.map((v, y) => mix(v, b.ribs[x][y], k))) };
 };
 /** Lift of the warm air over the radiator, 0..1. */
-export const airAt = (t: number) => { const s = heatAt(t); return Math.min(1, giveOff(s.mean - s.room) * 1.5); };
+export const airAt = (t: number) => { const s = heatAt(t); return Math.min(1, giveOff((s.mean + s.top.reduce((a, b) => a + b, 0) / RIBS) / 2 - s.room) * 1.4); };
 
 /** A ribbon of rising air: smooth over the ribs, it speeds up, draws together and starts to swing higher up. */
 export const RISE = 74; // height it reaches
 export const WISPS = 9;
-const LIFE = 84;
+const LIFE = 66;
 export type Point = { x: number; y: number; half: number };
 export const wispAt = (n: number, t: number, middle: number): { points: Point[]; power: number } | null => {
   const at = t + ((n * 0.618) % 1) * LIFE;
   const age = at % LIFE;
   const born = t - age;
   if (born < 0) return null;
-  const power = airAt(born + 6);
+  const power = airAt(born + 16);
   const lane = (n * 4) % WISPS;
   const x0 = middle - 45 + (lane * 90) / (WISPS - 1);
-  const head = RISE * 1.42 * (age / LIFE) ** 1.25;
-  const long = 14 + 20 * (age / LIFE);
+  const head = RISE * 1.62 * (age / LIFE) ** 1.1;
+  const long = 30 + 16 * (age / LIFE);
   const points: Point[] = [];
-  for (let k = 0; k <= 14; k++) {
-    const h = head - long * (1 - k / 14);
+  for (let k = 0; k <= 18; k++) {
+    const h = head - long * (1 - k / 18);
     if (h < 0 || h > RISE) continue;
     const s = h / RISE;
-    points.push({ x: x0 + (middle - x0) * 0.2 * s + 5.2 * s ** 1.3 * Math.sin((h / 36 - t / 46 + n * 0.37) * Math.PI * 2) + 9 * windowAt(t) * s * s, y: h, half: 2.5 * Math.sin((Math.PI * k) / 14) ** 0.8 * (1 - 0.35 * s) * Math.min(1, (RISE - h) / 16) * Math.min(1, h / 5 + 0.3) });
+    points.push({ x: x0 + (middle - x0) * 0.2 * s + (1.2 + 4.6 * s) * Math.sin((h / 30 - t / 46 + n * 0.37) * Math.PI * 2) + 9 * windowAt(t) * s * s, y: h, half: 2.3 * Math.sin((Math.PI * k) / 18) ** 0.4 * (1 - 0.35 * s) * Math.min(1, (RISE - h) / 16) * Math.min(1, h / 4 + 0.6) });
   }
   return points.length > 3 ? { points, power } : null;
 };
