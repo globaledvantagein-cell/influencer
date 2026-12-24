@@ -21,7 +21,7 @@ export const MIDDLE: Spot = [100, 89];
 const [WIDE, TALL] = [138, 118];
 const FOOT = 190; // it stands where the object stands
 /** Smaller where the brand mark is close above the object. */
-export const fitOf = (page: Page) => Math.min(1, (FOOT + page.room) / (FOOT + 34));
+export const fitOf = (page: Page) => Math.min(1, (FOOT + page.room - 8) / (FOOT + 34));
 /** Spot on the big stone: `k` = 1 at its outside, 0 in the middle. The inner layers get rounder waves of their own. */
 export const rim = (angle: number, k: number): Spot => {
   const r = k * lump(angle, 1.3) + k * (1 - k) * 0.24 * Math.cos(4 * angle + 0.6 + k * 2);

@@ -14,7 +14,7 @@ import type { ScenePage } from "./pack17Page";
 export const FRAMES = 420;
 export const degreesAt = (t: number) => {
   const soft = (from: number, to: number) => { const s = Math.max(0, Math.min(1, (t - from) / (to - from))); return s * s * (3 - 2 * s); };
-  return -2 - 13 * soft(12, 34) + 4 * soft(82, 104);
+  return -2 - 13 * soft(8, 26) + 4 * soft(82, 104);
 };
 type Growth = { arm: Float32Array; plate: Float32Array };
 let growth: Growth | undefined;
@@ -25,7 +25,7 @@ const growthOf = () => (growth ??= (() => {
   let [a, p] = [0, 0];
   for (let t = 0; t < FRAMES; t++) {
     const at = degreesAt(t);
-    if (t > 8) { a = Math.min(1, a + 0.021 * bell(at, -15, 3.4) + 0.0022 * bell(at, -2, 2)); if (t > 70) p = Math.min(1, p + 0.021 * bell(at, -11, 1.7)); }
+    if (t > 5) { a = Math.min(1, a + 0.021 * bell(at, -15, 3.4) + 0.0022 * bell(at, -2, 2)); if (t > 70) p = Math.min(1, p + 0.021 * bell(at, -11, 1.7)); }
     arm[t] = a; plate[t] = p;
   }
   return { arm, plate };
