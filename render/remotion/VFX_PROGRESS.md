@@ -14,6 +14,7 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | Time | What |
 |---|---|
+| 07:56 | Repaired: the smoke ring is real smoke now, the punched tape leaves the screen free |
 | 07:54 | Effect pack 25, sea, accepted: ABSAGE becomes ZUSAGE in the sand, whirlpool of forms with a rescue, glowing jellyfish, growing reef, message in a bottle to Hamburg |
 | 07:42 | Effect pack 20, paperwork, accepted: snail mail with a yes, peacock of folders, forms that fly home, stamp carousel, checklist watered by rain |
 | 07:34 | Effect pack 21, travel, accepted: road map that unfolds with landmarks, stamps for Anmeldung, Steuer-ID, Konto and job, baggage belt, compass, hiking route to the job |
