@@ -318,10 +318,11 @@
    "slot": "study",
    "format": "short",
    "status": "scheduled",
-   "youtube_id": "mlk9kgfx4Bk",
+   "youtube_id": "ikzti2sbr4k",
    "publish_at": "2026-12-25T04:30:00Z",
-   "url": "https://youtube.com/watch?v=mlk9kgfx4Bk",
-   "updated": "2026-12-24T15:09:15+00:00"
+   "url": "https://youtube.com/watch?v=ikzti2sbr4k",
+   "updated": "2026-12-24T17:38:57+00:00",
+   "replaced_youtube_id": "mlk9kgfx4Bk"
   },
   {
    "id": "eg023-living-deutschlandticket-2027",
