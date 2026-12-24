@@ -127,7 +127,6 @@ const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "
 const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) => name === v);
 /** Frame of an object's own story in which something heavy lands. The picture shakes with it. */
 const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
-const isMoney = (s: SceneBase) => s.icon === "euro" || /€/.test(str(s.value));
 
 /** Where the words and the object of a scene stand; only hooks without a board and quotes are known in detail. */
 const zoneOf = (s: SceneBase, format: "short" | "long") => {
@@ -330,8 +329,7 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
     <Stage
       format={format}
       gap={26}
-      // money: when the number stands, coins jump up behind it
-      back={isMoney(s) && !s.vfx ? <Particles preset="coins" start={e + 24} seed={`v${s.from}`} origin={{ x: 0.5, y: 0.5 }} /> : <SceneBack s={s} format={format} at={e + 10} objectStart={e} />}
+      back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />}
       shakeAt={shakeOf(s, e)}
       isHandheld={s.vfx === "handheld"}
     >
@@ -568,7 +566,7 @@ export const SalaryScene: React.FC<Props> = ({ s, format }) => {
   const m = s.marker as Marker | undefined;
   const labels = arr<string>(s.labels);
   return (
-    <Stage format={format} gap={44} back={s.vfx ? <SceneBack s={s} format={format} at={e + 10} objectStart={e} /> : <Particles preset="coins" start={e + 34} count={12} seed={`v${s.from}`} origin={{ x: 0.5, y: 0.5 }} />}>
+    <Stage format={format} gap={44} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />}>
       {str(s.kicker) && <Chip label={str(s.kicker)} variant="dark" size={40 * k} icon="euro" start={e} />}
       {str(s.title) && <Kinetic text={str(s.title)} start={e + 4} size={96 * k} maxWidth={W} />}
       <div style={{ width: W, opacity: interpolate(frame, [e + 8, e + 18], [0, 1], clamp) }}>

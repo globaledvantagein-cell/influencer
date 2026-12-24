@@ -366,8 +366,8 @@ when it is seen, so they go round `SceneObject` (props `name`, `start`, `size`; 
 `SilkReveal` and `ParticleForm` know the outline and the colours of every object from `src/kit/objectShapes.json`. Run
 `node tools/buildObjectShapes.mjs` after adding objects; one that is missing there counts as a blue disc.
 
-**On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
-with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
+**On without asking:** `Grain` + `Vignette` on the background; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
+Coins only come on request (`"vfx": "coins"`): they fall through the words, so use them where little text stands.
 
 **On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
 snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow streak shake handheld depthBlur shockwave flash
