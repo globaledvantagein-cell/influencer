@@ -56,8 +56,8 @@ export const foldsOf = (g: number, seed: number) => {
   const rows = Math.max(1, Math.round(5 * g));
   return range(rows).map((j) => {
     const v = (j + 0.6) / rows;
-    return range(25).map((i): P => {
-      const u = mix(-1, 1, i / 24) * 1.42;
+    return range(49).map((i): P => {
+      const u = mix(-1, 1, i / 48) * 1.42;
       const w = v + (0.34 / rows) * Math.sin(u * (5 + 2 * rows * 0.6) + j * 2 + seed);
       const a = Math.min(0.98, Math.max(0.05, w)) * (Math.PI / 2);
       return [Math.sin(u) * Math.sin(a) ** 0.8 * 0.95, -Math.cos(a) * 0.8 * Math.cos(u * 0.25) - 0.02];

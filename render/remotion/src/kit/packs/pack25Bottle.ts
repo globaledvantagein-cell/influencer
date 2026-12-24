@@ -31,7 +31,11 @@ export const floatAt = (x: number, t: number, wind: number, shift: number, long:
 /** Light of the day, 0 = day, 1 = night. */
 export const nightAt = (t: number) => { const s = ramp(t, NIGHT - 16, NIGHT + 14) * (1 - ramp(t, DAWN - 8, DAWN + 24)); return s * s * (3 - 2 * s); };
 /** The cork: shot up by the pressure, then only gravity; it falls into the sea and stays there. */
-export const corkAt = (t: number) => { const a = Math.max(0, t - POPS); return { x: 5.6 * a, y: -15 * a + 0.5 * GRAVITY * a * a, turn: a * 23 }; };
+export const corkAt = (t: number) => {
+  const a = Math.min(34, Math.max(0, t - POPS));
+  const swims = Math.max(0, t - POPS - 34);
+  return { x: 3.4 * a + 14 * Math.sin(swims / 40), y: -15 * a + 0.5 * GRAVITY * a * a + (swims ? 7 * Math.sin(swims * 0.11) - 12 * Math.exp(-swims / 7) * Math.sin(swims * 0.4) : 0), turn: a * 23 + 9 * Math.sin(swims * 0.09) };
+};
 /** The letter opens like a spring blind: over its width once, then still. */
 export const openAt = (t: number) => { const a = t - OPENS - 8; return a < 0 ? 0 : 1 - Math.exp(-a / 6.5) * Math.cos(a * 0.24); };
 /** Sun and moon rise and set on an arc: 0 = just up, 1 = down again. */
