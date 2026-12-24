@@ -359,7 +359,7 @@ const EnvelopeFront: React.FC<{ job: number; t: number }> = ({ job, t }) => {
   );
 };
 /** Streaks of air on the ring, long where the wind is fast. */
-const windLines = (t: number, isFront: boolean, on: number) => range(9).flatMap((i) => {
+const windLines = (t: number, isFront: boolean, on: number) => range(6).flatMap((i) => {
   const w = t * 0.118 + i * 2.35;
   const k = 0.78 + pick(i, "wlr") * 0.4;
   const long = mix(0.2, 0.5, pick(i, "wll")) * on;

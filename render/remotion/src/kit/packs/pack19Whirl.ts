@@ -14,13 +14,13 @@ const FAN_ON = 8;
 export const NOTES = 12;
 export const JOBS = 4;
 const FIRST = 20;
-const GUST = 25; // the wind comes in gusts and takes three notes at a time, close behind each other: calmer to look at than an even stream
+const GUST = 27; // the wind comes in gusts and takes three notes at a time, close behind each other: calmer to look at than an even stream
 /** Frames of each part: out of the box, up to the ring, round the object, down to the mouth, into the envelope. */
 const [OUT, UP, ROUND, DOWN, IN] = [14, 34, 78, 34, 9];
 const FLIGHT = OUT + UP + ROUND + DOWN + IN;
 export const RING = { x: 100, y: 88, rx: 134, ry: 76 };
 const TURN = (3 * Math.PI) / ROUND;
-export const startOf = (i: number) => FIRST + Math.floor(i / 3) * GUST + (i % 3) * 5.5;
+export const startOf = (i: number) => FIRST + Math.floor(i / 3) * GUST + (i % 3) * 4;
 export const landOf = (i: number) => startOf(i) + FLIGHT;
 const jobOf = (i: number) => [0, 2, 1, 3][i % JOBS];
 export const FULL = range(JOBS).map((job) => landOf(range(NOTES).filter((i) => jobOf(i) === job).pop()!)); // an envelope has all its notes
