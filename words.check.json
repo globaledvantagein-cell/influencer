@@ -1,0 +1,35 @@
+{
+ "ratio": 0.8976,
+ "misheard": [
+  {
+   "said": "the anmeldung",
+   "heard": "dionmeldung",
+   "at": 7.74
+  },
+  {
+   "said": "eid",
+   "heard": "id",
+   "at": 21.0
+  },
+  {
+   "said": "bundid account",
+   "heard": "bund idea count",
+   "at": 25.72
+  },
+  {
+   "said": "wohnsitzanmeldung dot",
+   "heard": "onceits a meldung",
+   "at": 34.82
+  },
+  {
+   "said": "dot de",
+   "heard": "d",
+   "at": 36.08
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 38.8
+  }
+ ]
+}
