@@ -1,0 +1,88 @@
+{
+ "id": "eg024-career-guide-why-work-here",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 6.5s (aim ≤ 4)",
+  "only 0 numbers on screen (aim ≥ 3)"
+ ],
+ "info": {
+  "duration": 42.99,
+  "size_mb": 17.19,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 0
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9593,
+    "misheard": [
+     {
+      "said": "german",
+      "heard": "drumming",
+      "at": 32.1
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.72
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9593,
+    "misheard": [
+     {
+      "said": "warn",
+      "heard": "worn",
+      "at": 32.36
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 34.98
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9675,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.86
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9593,
+    "misheard": [
+     {
+      "said": "and",
+      "heard": "in",
+      "at": 19.5
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 35.2
+     }
+    ]
+   }
+  ]
+ }
+}

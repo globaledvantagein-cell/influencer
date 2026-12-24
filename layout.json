@@ -1,0 +1,108 @@
+{
+ "id": "eg024-career-guide-why-work-here",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 42.96666666666667,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 6.166666666666667,
+   "events": [],
+   "texts": [
+    "\"Why do you want to work *here*?\"",
+    "Career Tuesday",
+    "WHY US",
+    "Don't say this. Say that."
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 5.7,
+   "t1": 10.5,
+   "events": [],
+   "texts": [
+    "\"Germany is a great *country*\"",
+    "A general phrase: says nothing about you"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 10.033333333333333,
+   "t1": 13.766666666666667,
+   "events": [
+    10.333333333333334,
+    11.966666666666667
+   ],
+   "texts": [
+    "What they *check*",
+    "Your motivation",
+    "Do you fit the company?"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 13.3,
+   "t1": 19.866666666666667,
+   "events": [],
+   "texts": [
+    "Don't say / *say instead*",
+    "Don't say",
+    "Great country",
+    "a general phrase",
+    "Say instead",
+    "Job + you",
+    "This job, this company, your skills"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 19.4,
+   "t1": 28.866666666666667,
+   "events": [
+    19.666666666666668,
+    22.7,
+    24.866666666666667
+   ],
+   "texts": [
+    "Build *your* answer",
+    "Read the job ad + company website",
+    "Pick one point that fits you",
+    "Prove it: a problem + what you did"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 28.4,
+   "t1": 35.36666666666667,
+   "events": [],
+   "texts": [
+    "Don't learn it by *heart*",
+    "German university career services"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 34.9,
+   "t1": 39.2,
+   "events": [],
+   "texts": [
+    "Apply with a real answer",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 38.733333333333334,
+   "t1": 42.96666666666667,
+   "events": [],
+   "texts": [
+    "Why do *you* want this job?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
