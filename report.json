@@ -1,0 +1,133 @@
+{
+ "id": "eg027-study-entry-level-jobs",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 7.3s (aim ≤ 4)",
+  "only 2 numbers on screen (aim ≥ 3)"
+ ],
+ "info": {
+  "duration": 40.62,
+  "size_mb": 16.35,
+  "lufs": -14.3,
+  "true_peak": -3.0,
+  "numbers_on_screen": 2
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9167,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 3.42
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 14.28
+     },
+     {
+      "said": "programmes",
+      "heard": "programs",
+      "at": 22.4
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 34.36
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9167,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 3.46
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 14.84
+     },
+     {
+      "said": "programmes",
+      "heard": "programs",
+      "at": 23.8
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.34
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9167,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 3.14
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 13.78
+     },
+     {
+      "said": "programmes",
+      "heard": "programs",
+      "at": 21.8
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 33.96
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9167,
+    "misheard": [
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 3.46
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 14.52
+     },
+     {
+      "said": "programmes",
+      "heard": "programs",
+      "at": 23.32
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 35.28
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "id": "eg027-study-entry-level-jobs",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 40.6,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 7.366666666666666,
+   "events": [],
+   "texts": [
+    "First job, *no German* yet?",
+    "Study & First Job",
+    "1,400+",
+    "Entry-level jobs on englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 6.9,
+   "t1": 13.1,
+   "events": [],
+   "texts": [
+    "\"Fluent German *required*\"",
+    "The line you read again and again"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 12.633333333333333,
+   "t1": 20.366666666666667,
+   "events": [],
+   "texts": [
+    "englishjobsgermany.com/entry-level-jobs",
+    "1,400+",
+    "Entry-level jobs, German not required"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 19.9,
+   "t1": 24.633333333333333,
+   "events": [
+    20.166666666666668,
+    21.7,
+    22.033333333333335,
+    22.566666666666666
+   ],
+   "texts": [
+    "What you'll *find*",
+    "Junior roles",
+    "Graduate programmes",
+    "Trainee programmes",
+    "First jobs"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 24.166666666666668,
+   "t1": 33.36666666666667,
+   "events": [
+    24.433333333333334,
+    26.433333333333334,
+    27.666666666666668
+   ],
+   "texts": [
+    "Find it in *3 steps*",
+    "Search by your city",
+    "Pick your field",
+    "Turn on weekly job alerts"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 32.9,
+   "t1": 36.6,
+   "events": [],
+   "texts": [
+    "Entry-level jobs, no German needed",
+    "Find your first job",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 36.13333333333333,
+   "t1": 40.6,
+   "events": [],
+   "texts": [
+    "Which *city* for your first job?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
