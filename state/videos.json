@@ -332,6 +332,16 @@
    "publish_at": "2026-12-26T04:30:00Z",
    "url": "https://youtube.com/watch?v=asgSnl687sY",
    "updated": "2026-12-24T15:43:27+00:00"
+  },
+  {
+   "id": "eg024-career-guide-why-work-here",
+   "slot": "career-guide",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "jYAzdE8ljfE",
+   "publish_at": "2026-12-29T04:30:00Z",
+   "url": "https://youtube.com/watch?v=jYAzdE8ljfE",
+   "updated": "2026-12-24T16:33:26+00:00"
   }
  ]
 }
