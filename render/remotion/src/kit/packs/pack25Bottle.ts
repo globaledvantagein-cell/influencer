@@ -1,0 +1,38 @@
+import { mix, ramp } from "../vfxTools";
+
+/**
+ * A bottle that crosses the sea. Time in frames, lengths in pixels of a Short (90 px = 1 m).
+ *  - Waves in deep water: every length has its own speed, w = sqrt(g k), so three trains always make new shapes. Steep waves have
+ *    sharp crests and flat valleys (second term after Stokes, half of k A).
+ *  - A bottle is small against the waves: it goes up and down with the water under it, turns with its slope, and swings a little
+ *    longer than the wave (its heavy end is the thick bottom).
+ *  - The wind drops at the coast; from then on the water stops the bottle: its speed falls like exp(-t / 16).
+ */
+const GRAVITY = 0.98; // pixels per frame²
+const TRAINS = [{ k: 0.0128, high: 24, at: 0 }, { k: 0.0241, high: 11, at: 1.7 }, { k: 0.043, high: 4.6, at: 4.1 }] as const;
+export const [NIGHT, DAWN, COAST, POPS, OPENS] = [96, 172, 206, 244, 252];
+const SPEED = 7.4;
+/** How far the bottle has come. */
+export const travelled = (t: number) => SPEED * Math.min(t, COAST) + (t > COAST ? SPEED * 16 * (1 - Math.exp(-(t - COAST) / 16)) : 0);
+export const JOURNEY = travelled(400);
+/** Weather: fresh wind, a storm before the night, calm at the coast. */
+export const windAt = (t: number) => 0.85 + 0.75 * ramp(t, 34, 66) * (1 - ramp(t, 92, 124)) - 0.4 * ramp(t, 178, 222);
+/** Height of the sea above its middle at the place x (world), `shift` tells the layers apart. */
+export const seaAt = (x: number, t: number, wind: number, shift: number) => TRAINS.reduce((sum, { k, high, at }) => {
+  const a = high * wind;
+  const p = k * x - Math.sqrt(GRAVITY * k) * t + at + shift * 2.3;
+  return sum + a * (Math.cos(p) + 0.5 * k * a * 2.2 * Math.cos(2 * p));
+}, 0);
+/** Height and slope of the water under something `long` pixels long. */
+export const floatAt = (x: number, t: number, wind: number, shift: number, long: number) => {
+  const h = (d: number) => seaAt(x + d * long, t, wind, shift);
+  return { up: (h(-0.4) + h(-0.15) + h(0.15) + h(0.4)) / 4, tilt: (Math.atan2(h(-0.4) - h(0.4), long * 0.8) * 180) / Math.PI };
+};
+/** Light of the day, 0 = day, 1 = night. */
+export const nightAt = (t: number) => { const s = ramp(t, NIGHT - 16, NIGHT + 14) * (1 - ramp(t, DAWN - 8, DAWN + 24)); return s * s * (3 - 2 * s); };
+/** The cork: shot up by the pressure, then only gravity; it falls into the sea and stays there. */
+export const corkAt = (t: number) => { const a = Math.max(0, t - POPS); return { x: 5.6 * a, y: -15 * a + 0.5 * GRAVITY * a * a, turn: a * 23 }; };
+/** The letter opens like a spring blind: over its width once, then still. */
+export const openAt = (t: number) => { const a = t - OPENS - 8; return a < 0 ? 0 : 1 - Math.exp(-a / 6.5) * Math.cos(a * 0.24); };
+/** Sun and moon rise and set on an arc: 0 = just up, 1 = down again. */
+export const arcAt = (t: number, from: number, to: number) => { const s = (t - from) / (to - from); return s < -0.1 || s > 1.1 ? null : { x: mix(0.12, 0.88, s), up: Math.sin(Math.PI * s) }; };
