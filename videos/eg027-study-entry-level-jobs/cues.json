@@ -1,0 +1,23 @@
+{
+  "id": "eg027-study-entry-level-jobs",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "First job in Germany", "kicker": "Study & First Job", "headline": "First job, *no German* yet?", "flap": "1,400+", "sub": "Entry-level jobs on englishjobsgermany.com", "icon": "cap", "vfx": "questionMarks"},
+    {"type": "quote", "on": "Here's the thing", "text": "\"Fluent German *required*\"", "by": "The line you read again and again", "icon": "language", "vfx": "comicBurst", "transition_in": "stampSlam"},
+    {"type": "stat", "on": "Good news. Go", "value": "1,400+", "label": "Entry-level jobs, German not required", "sub": "englishjobsgermany.com/entry-level-jobs", "icon": "search", "vfx": "confetti", "transition_in": "zoomThrough"},
+    {"type": "list", "on": "You'll find junior", "title": "What you'll *find*", "items": [
+      {"text": "Junior roles", "on": "You'll find junior", "icon": "briefcase"},
+      {"text": "Graduate programmes", "on": "graduate and trainee", "icon": "university"},
+      {"text": "Trainee programmes", "on": "trainee programmes", "icon": "teacher"},
+      {"text": "First jobs", "on": "and first jobs", "icon": "key"}
+    ], "transition_in": "pagePeel"},
+    {"type": "steps", "on": "Step one, search", "title": "Find it in *3 steps*", "items": [
+      {"text": "Search by your city", "on": "Step one, search"},
+      {"text": "Pick your field", "on": "Step two, pick"},
+      {"text": "Turn on weekly job alerts", "on": "Step three, turn"}
+    ], "vfx": "routeDraw", "transition_in": "mapFold"},
+    {"type": "cta", "on": "Find your first job", "line": "Find your first job", "url": "englishjobsgermany.com", "sub": "Entry-level jobs, no German needed"},
+    {"type": "quote", "on": "Which city do", "text": "Which *city* for your first job?", "by": "Tell us in the comments", "icon": "pin"}
+  ],
+  "thumbnail": {"words": "FIRST JOB, NO GERMAN", "accent": "1,400+ entry-level jobs", "icon": "cap"}
+}
