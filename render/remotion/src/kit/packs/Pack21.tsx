@@ -490,7 +490,7 @@ const RoadMap: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const start = onMap(CITIES.leipzig);
   const spotOf = ([x, y]: readonly [number, number]): readonly [number, number] => [100 + x * k, foot + y * k];
   const s = spotOf(start);
-  const side = isShort ? right - 17 : Math.min(right - 24, page.wordsRight + 22);
+  const side = isShort ? right - 21 : Math.min(right - 34, page.wordsRight + 14);
   const way: readonly (readonly [number, number])[] = [s, [side, near + (isShort ? 6 : 12)], [side + 2, page.wordsTop], isShort ? [right - 27, 34] : [right - 215, 92]];
   const balloon = balloonAt(t, way);
   const trail = range(27).map((i) => i / 26).filter((q) => q < balloon.k - 0.09).map((q) => { const [x, y] = throughAt(way, q); return ellipse(x, y, 1.700 + q * 0.8); }).join("");
@@ -833,7 +833,7 @@ const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duratio
             <circle r={r} fill="#D99653" strokeWidth="2.600" /><path d={arc(r - 6, 95, 205)} stroke="#A8682F" strokeWidth="9" fill="none" strokeLinecap="butt" /><path d={arc(r - 5, 285, 352)} stroke="#F4CDA0" strokeWidth="4" fill="none" />
             <path d={range(7).map((i) => { const q = 96 - i * 7.500; return `${arc(q, 12 + i * 31, 150 + i * 43)}${arc(q - 2.500, 200 + i * 23, 330 + i * 27)}`; }).join("")} fill="none" stroke="#B0733A" strokeWidth="1.300" />
             <circle r="52" fill="#FFD75E" strokeWidth="2" /><circle r="46" fill="#C97F42" strokeWidth="1.800" /><path d={arc(40, 100, 200)} stroke="#94562A" strokeWidth="9" fill="none" /><circle cx="-3" cy="-4" r="29" fill="#DB9558" stroke="none" /><path d="M-20 -8A21 21 0 0 1 -5 -24" stroke="#FBE3C4" strokeWidth="6" fill="none" />
-            <path d="M-32 -92H32V-72H-32Z" fill="#FFFDF4" strokeWidth="1.500" /><text y="-76.500" fontFamily={FONT.display} fontWeight="700" fontSize="15" textAnchor="middle" fill={INK} stroke="none">WILLKOMMEN</text>
+            <path d="M-40 -92H40V-72H-40Z" fill="#FFFDF4" strokeWidth="1.500" /><text y="-76.500" fontFamily={FONT.display} fontWeight="700" fontSize="15" textAnchor="middle" fill={INK} stroke="none">WILLKOMMEN</text>
           </g>
         </g>
       </OnObject>
