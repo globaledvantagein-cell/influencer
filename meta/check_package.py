@@ -178,6 +178,33 @@ def check_factsheet(pkg):
     return text
 
 
+BASIC_TRANSITIONS = {"lift", "push", "slide", "zoom", "wipe", "flap"}
+
+
+def check_motion(scenes, fmt):
+    """Owner, 24 Dec: every video uses the kit's VFX and seamless transitions, not just the basics.
+    Names must exist in render/remotion/kit_names.json (made by render/remotion/tools/listNames.tsx)."""
+    names = json.loads((ROOT / "render" / "remotion" / "kit_names.json").read_text())
+    vfx_ok = {n for group in names["vfx"].values() for n in group} | {"none"}
+    for i, s in enumerate(scenes):
+        if s.get("vfx") and s["vfx"] not in vfx_ok:
+            err(f"cues.json scene {i}: unknown vfx '{s['vfx']}' (see render/remotion/kit_names.json)")
+        if s.get("transition_in") and s["transition_in"] not in names["transitions"]:
+            err(f"cues.json scene {i}: unknown transition_in '{s['transition_in']}'")
+        if s.get("icon") and s["icon"] not in names["objects"]:
+            warn(f"cues.json scene {i}: icon '{s['icon']}' has no object (falls back to a pictogram)")
+    with_vfx = [s for s in scenes if s.get("vfx") and s["vfx"] != "none"]
+    seamless = [s for s in scenes[1:] if s.get("transition_in") and s["transition_in"] not in BASIC_TRANSITIONS]
+    need_vfx, need_tr = (2, 2) if fmt == "short" else (4, 4)
+    if scenes and not (scenes[0].get("vfx") and scenes[0]["vfx"] != "none"):
+        err("cues.json: the hook needs a 'vfx' (AGENTS.md → Job: video → motion pass)")
+    if len(with_vfx) < need_vfx:
+        err(f"cues.json: {len(with_vfx)} scenes with 'vfx', need ≥ {need_vfx} for {fmt} (motion pass)")
+    if len(seamless) < need_tr:
+        err(f"cues.json: {len(seamless)} seamless 'transition_in', need ≥ {need_tr} for {fmt} "
+            f"(any name in kit_names.json except {', '.join(sorted(BASIC_TRANSITIONS))})")
+
+
 def check_cues(pkg, fmt, script_text, fact_text):
     c = json.loads((pkg / "cues.json").read_text())
     if c.get("format") != fmt:
@@ -195,6 +222,7 @@ def check_cues(pkg, fmt, script_text, fact_text):
         return -1
 
     scenes = c.get("scenes") or []
+    check_motion(scenes, fmt)
     if len(scenes) < 4:
         err(f"cues.json: only {len(scenes)} scenes, need ≥ 4")
     if scenes and scenes[0].get("type") != "hook":

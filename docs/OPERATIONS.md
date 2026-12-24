@@ -86,4 +86,7 @@ Social's timers: 11:40 ig-post · 17:10 social-short · 21:10 safety net (posts 
   queued/running; after, wait for it to finish.
 - Diagnostics: `publish.yml` `social-audit` with id `ig<date>-…`; `ig<date>-fb-diagnose` runs the Facebook check.
 - `produce.yml` (render in Actions) is retired since 29 Nov: never use it.
+- Every video gets the **motion pass** (VFX + seamless transitions + the most specific objects, AGENTS.md step 2);
+  `check_package.py` fails without it. After merging kit work, Mind runs `npx tsx tools/listNames.tsx` in
+  `render/remotion` so `kit_names.json` lists the new names.
 - Hand-offs = git branches + one short message. Learnings → `state/learnings.md`, newest first.

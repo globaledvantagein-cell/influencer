@@ -81,7 +81,17 @@ Do:
 1. Pick the topic (news first on Wednesday). Facts: 2 sources each, 1 official for visa/tax/legal (`CLAUDE.md`).
 2. Write `videos/<id>/` (script, factsheet, cues, metadata incl. `localizations.hi`, assets_sources).
    If a scene needs a visual the kit doesn't have, build it first (`KIT.md` → "Adding a new element"), commit, reuse.
-3. `python meta/check_package.py videos/<id>` until PASS. Commit + push to `main` → `voice.yml` starts.
+   **Motion pass (owner, 24 Dec — every video):** pick names from `render/remotion/kit_names.json` (meanings:
+   `KIT.md` → "VFX", "Effect packs", "Seamless transitions"; read only those sections, e.g. with `grep -A`).
+   - The hook gets a `vfx`; Shorts need ≥ 2 scenes with `vfx`, long videos ≥ 4. Choose by meaning: `coins` /
+     `growArrow` on money, `confetti` / `fireworks` on good news, `rain` / `snow` / `frost` on weather or winter,
+     `comicBurst` / `shockwave` when a rule lands, `questionMarks` on a question, `trainView` / `skyline` / city
+     scenery on moving and living. Particles fall behind words: keep them off text-heavy scenes.
+   - ≥ 2 scenes (long: ≥ 4) get a seamless `transition_in` (not lift/push/slide/zoom/wipe/flap), chosen by meaning
+     (`stampSlam` for a rule, `calendarFlip` for a date, `tramPass` / `movingVan` for moving, `coinRoll` for money).
+   - Every `icon` uses the most specific object (127 of them: `tram`, `anmeldung`, `calculator`, `healthcard`,
+     `nurse`, `engineer`, `berlin` …), not the generic `euro` / `doc` / `chat` when a better one fits.
+3. `python meta/check_package.py videos/<id>` until PASS (it fails a package without the motion pass). Commit + push to `main` → `voice.yml` starts.
    **GitHub Actions makes only the audio** (voice, word check, music mix) → branch `voice/<id>` (≈ 5–8 min).
 4. **You build the video yourself, in this chat.** While the voice runs, design the scenes: if the script needs a
    visual the kit doesn't have, build the new component in `render/remotion/src/kit/` (+ `KIT.md`), commit it so
@@ -89,8 +99,7 @@ Do:
    `python render/pipeline/builder.py <id> --no-push` → renders here on the real voice timings + QA.
 5. Look only at `build/<id>/contact.jpg` + `report.json`. Fix cues/kit and re-run step 4 (no new voice needed unless
    `script.md` changed) until QA passes and it looks right (max 3 tries, then report). Then
-   `python render/pipeline/builder.py <id>` pushes `handoff/<id>`. Backup only if rendering here is impossible:
-   run `produce.yml` (full render in Actions).
+   `python render/pipeline/builder.py <id>` pushes `handoff/<id>`. Never render in Actions (`produce.yml` is retired).
 6. Upload: `gh api -X POST repos/globaledvantagein-cell/influencer/actions/workflows/publish.yml/dispatches
    -f ref=main -f 'inputs[id]=<id>' -f 'inputs[action]=yt-upload'` and wait for it (if `gh` fails: push a new `requests/<id>-yt-upload.json`, see `requests/README.md`). **No approval step**
    (`approval_required` is false): it is scheduled to go public at the slot time: **10:00 IST next morning** (What It Pays: 18:40 IST until 7 Jan, a test) (05:30 Berlin in winter), Shorts and the
