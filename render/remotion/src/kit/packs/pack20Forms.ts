@@ -18,7 +18,7 @@ export const STARTLE = 46;
 const UP = 32; // frames from the wire up to the ring round the object, then round it, then down to the loft
 const ROUND = 78;
 const FLIGHT = UP + ROUND + 32;
-const GAP = 2.5; // delay from one form to the next
+const GAP = 3; // delay from one form to the next: closer together they would flicker
 const JOIN = 24; // frames from the wire into the swarm
 const DIVE = 20; // from the swarm into the hole
 export const HOLE = { dx: 23, dy: 23.5, top: -130 };
@@ -103,10 +103,16 @@ const flown = (swarm: Swarm, i: number, age: number, much: number): Place => {
   const [p, q] = [swarm.way.at(s), swarm.way.at(Math.min(swarm.way.long, s + 3))];
   const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
   const long = Math.hypot(dx, dy) || 1;
-  const off = (pick(i, "fmo") * 2 - 1) * 20 * p[3] * much + Math.sin(age * 0.07 + i * 1.7) * 7 * p[3];
+  const off = (pick(i, "fmo") * 2 - 1) * 25 * p[3] * much + Math.sin(age * 0.07 + i * 1.7) * 7 * p[3];
   return { x: p[0] - (dy / long) * off, y: p[1] + (dx / long) * off, z: p[2] };
 };
 const startOf = (i: number) => STARTLE + ORDER[i] * GAP;
+/** On a Short the way to the wires and the loft must not cut across the words: it is pressed into the free lane beside them. */
+const besideWords = ({ isShort, lane, words, top }: Land, isLeft: boolean, p: Place): Place => {
+  if (!isShort || p.y < words.top) return p;
+  const press = 1 - ramp(p.y, top + 4, top + 34);
+  return { ...p, x: mix(p.x, isLeft ? Math.min(p.x, lane[0] + 3) : Math.max(p.x, lane[1] - 3), press * ramp(p.y, words.top, words.top + 20)) };
+};
 export const homeAt = (i: number) => startOf(i) + FLIGHT + 6;
 export const LAST_HOME = STARTLE + FORMS * GAP + FLIGHT + 6;
 /** Everything about form `i` at time t. */
@@ -132,7 +138,7 @@ export const formAt = (land: Land, i: number, t: number): Form => {
     const p = flown(swarm, i, age, 1);
     const hop = Math.sin(ramp(age, 0, JOIN) * Math.PI) * 9;
     const [x, y, z] = [mix(sit.x, p.x, join), mix(sit.y, p.y, join) - hop, mix(sit.z, p.z, join)];
-    return { x: mix(x, door.x, dive), y: mix(y, door.y, dive), z: mix(z, door.z, dive) };
+    return besideWords(land, age < FLIGHT / 2, { x: mix(x, door.x, dive), y: mix(y, door.y, dive), z: mix(z, door.z, dive) });
   };
   const settle = ramp(t, end - 9, end);
   return { ...wingsOf(at, i, t, start, seat.looks, settle), isHome: t >= end, seen: 1 - ramp(t, end - 1, end + 2) };
@@ -218,7 +224,7 @@ export const noteInFront = (t: number): Form | null => {
   return note.z > NEAR ? { ...note, isHome: false, seen: 1 } : null;
 };
 /** The small yellow note overslept: it follows late, wobbles, looks for a hole that is free, and finds the one under the roof. */
-export const NOTE = { wake: STARTLE + 62, home: LAST_HOME + 44 };
+export const NOTE = { wake: STARTLE + 72, home: LAST_HOME + 44 };
 export const noteAt = (land: Land, t: number): Form & { isAsleep: boolean } => {
   const swarm = swarmOf(land);
   const wire = wireOf(land);
@@ -236,7 +242,7 @@ export const noteAt = (land: Land, t: number): Form & { isAsleep: boolean } => {
       const [join, stop] = [EASE.inOut(ramp(age, 0, 22)), EASE.inOut(ramp(time, arrive - 22, arrive))];
       const p = noteFlown(swarm, age, stop);
       const [x, y, z] = [mix(sit.x, p.x, join), mix(sit.y, p.y, join), mix(sit.z, p.z, join)];
-      return { x: mix(x, stops[0][1].x, stop), y: mix(y, stops[0][1].y, stop), z: mix(z, 0.8, stop) };
+      return besideWords(land, age < NOTE_FLIGHT / 2, { x: mix(x, stops[0][1].x, stop), y: mix(y, stops[0][1].y, stop), z: mix(z, 0.8, stop) });
     }
     const i = Math.max(0, stops.findIndex(([from], q) => time >= from && time < (stops[q + 1]?.[0] ?? Infinity)));
     const [from, p] = stops[i];

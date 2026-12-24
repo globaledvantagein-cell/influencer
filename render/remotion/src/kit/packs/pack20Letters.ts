@@ -65,4 +65,4 @@ export const BIG_BURST = TRIP.burst + 10; // the good news needs a moment to com
 export const flapAt = (t: number) => (t < BIG_BURST ? 0.05 * swellAt(t) + 0.05 * Math.abs(shakeAt(t)) : stateAt(flap, 0, t - BIG_BURST));
 export const swellAt = (t: number) => (t < BIG_BURST ? EASE.inOut(ramp(t, 30, BIG_BURST)) : Math.exp(-(t - BIG_BURST) / 7));
 /** Short fits of shaking, every one a little stronger. */
-export const shakeAt = (t: number) => [56, 104, 150, 190, 206].reduce((sum, from, i) => sum + swing(t - from, 0.7 + i * 0.6, 1.15, 0.05), 0) * (1 - ramp(t, BIG_BURST, BIG_BURST + 6)) + swing(t - BIG_BURST, 3, 0.7, 0.1);
+export const shakeAt = (t: number) => [56, 104, 150, 194].reduce((sum, from, i) => sum + swing(t - from, 0.7 + i * 0.35, 0.62, 0.1), 0) * (1 - ramp(t, BIG_BURST, BIG_BURST + 6)) + swing(t - BIG_BURST, 2.2, 0.5, 0.14);

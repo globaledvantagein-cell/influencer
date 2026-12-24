@@ -54,8 +54,8 @@ const arrive = (t: number, from: number, long = 18) => EASE.outBack(ramp(t, from
 
 /* ------------------------------------------------------------------ formsFly */
 const PAPERS = [
-  { face: "#FFFFFF", back: "#DDE4F1", head: "#1F6FEB" }, { face: "#FFE3E9", back: "#EFC0CC", head: "#D8425F" }, { face: "#E2F5E6", back: "#B9DDC2", head: "#1F9A55" },
-  { face: "#E1EEFF", back: "#B7CDEE", head: "#234A9C" }, { face: "#FFF2CC", back: "#EBD594", head: "#E08A12" },
+  { face: "#FFFFFF", back: "#E6EBF5", head: "#1F6FEB" }, { face: "#FFE3E9", back: "#F6D3DC", head: "#D8425F" }, { face: "#E2F5E6", back: "#CFEAD5", head: "#1F9A55" },
+  { face: "#E1EEFF", back: "#CDDDF5", head: "#234A9C" }, { face: "#FFF2CC", back: "#F3E2AE", head: "#E08A12" },
 ] as const;
 const NOTE_PAPER = { face: "#FFE04A", back: "#E8B91F", head: "#C47F00" };
 /** One sheet in the air: two wings with their folds, the print on the upper side, a dot for an eye. The far wing is drawn first. */
@@ -68,9 +68,9 @@ const FlyingForm: React.FC<{ form: Form; paper: { face: string; back: string; he
     <g opacity={form.seen < 1 ? form.seen.toFixed(2) : undefined}>
       {wings.map(({ side, isTop, light }) => (
         <g key={side}>
-          <path d={`${to([[1, 0], [1, 0.5], [1, 1], [-1, 1], [-1, 0.5], [-1, 0]], side)}Z`} fill={interpolateColors(light, [0, 0.6, 1], [paper.back, isTop ? paper.face : paper.back, isTop ? paper.face : "#F4F6FB"])} stroke={INK} strokeWidth={n1(1.9 * line)} />
-          {isTop && !isNote && <path d={to([[0.62, 0.12], [0.62, 0.5], [0.62, 0.9]], side)} stroke={paper.head} strokeWidth={n1(3.4 * line)} fill="none" strokeLinecap="butt" />}
-          {isTop && <path d={[0.12, -0.24, -0.6].map((u, i) => to([[u, 0.14], [u, 0.5], [u, i === 2 ? 0.62 : 0.88]], side)).join("")} stroke={isNote ? paper.head : "#8C9AB8"} strokeWidth={n1(1.3 * line)} fill="none" />}
+          <path d={`${to([[1, 0], [1, 0.5], [1, 1], [-1, 1], [-1, 0.5], [-1, 0]], side)}Z`} fill={interpolateColors(light, [0, 0.6, 1], [paper.back, isTop ? paper.face : paper.back, isTop ? paper.face : "#F4F6FB"])} stroke={INK} strokeWidth={n1(1.5 * line)} />
+          {isTop && !isNote && <path d={to([[0.62, 0.12], [0.62, 0.5], [0.62, 0.9]], side)} stroke={paper.head} strokeWidth={n1(2.8 * line)} fill="none" strokeLinecap="butt" />}
+          {isTop && <path d={[0.12, -0.24, -0.6].map((u, i) => to([[u, 0.14], [u, 0.5], [u, i === 2 ? 0.62 : 0.88]], side)).join("")} stroke={isNote ? paper.head : "#A9B4CC"} strokeWidth={n1(1.2 * line)} fill="none" />}
         </g>
       ))}
       <path d={open([at(0.92, 0.1, wings[1].side), at(0.94, 0.12, wings[1].side)])} stroke={INK} strokeWidth={n1(2.9 * line)} />
@@ -389,9 +389,10 @@ const StampBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const storm = ramp(swingOutAt(t), 0.1, 0.9);
   const rise = (1 - arrive(t, 0, 20)) * 70;
   const thud = swing(t - LANDED, 2.200, 0.9, 0.14);
-  // a string of lamps from the ride to the lid
-  const string = { from: [a + 52 * size, ground - 150 * size], to: [b + (isShort ? 92 : 80) * size, ground - 158 * size] } as const;
+  // a string of lamps from the ride to the edge of the page, away from the prints
+  const string = { from: [a + (isShort ? 52 : -52) * size, ground - 150 * size], to: [isShort ? right + SPARE : left - SPARE, ground - 160 * size] } as const;
   const hang = (q: number) => [mix(string.from[0], string.to[0], q), mix(string.from[1], string.to[1], q) + 4 * q * (1 - q) * (14 + Math.sin(t * 0.13) * 2 + thud * 2)] as const;
+  const bulbs = Math.round(Math.abs(string.to[0] - string.from[0]) / 17);
   // tickets in the wind of the ride
   const scraps = storm > 0.05 && !isLite ? range(16).map((i) => { const age = (t * (1 + pick(i, "scv") * 0.5) + i * 23) % 90; const angle = age * 0.16 + i * 2.4; const r = 52 + age * 0.42; const [x, y] = [a + Math.cos(angle) * r * size, ground - (20 + age * 1.150) * size + Math.sin(angle) * r * 0.2]; const s = Math.sin(age * 0.35 + i); return y > top + 10 && x > left - 10 ? `M${n1(x - 3)} ${n1(y - 2 * s)}l6 ${n1(s)}l${n1(-1.500 * s)} ${n1(4 * s)}l-6 ${n1(-s)}Z` : ""; }).join("") : "";
   const night = isShort ? ["#A9A3E0", "#6C66BC", "#5458A8", "#7F62AE", "#D9869B"] : ["#E4E0F6", "#D5D0F0", "#C9B8E0", "#EBC3CC"];
@@ -406,8 +407,8 @@ const StampBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <g transform={`translate(0 ${n1(rise + thud)})`}>
           <Ground id={id} land={land} color={isShort ? "#4E7A58" : "#7FA873"} edge="#33573F" />
           <path d={range(isShort ? 22 : 44).map((i) => { const n = isShort ? 22 : 44; const x = mix(left, right, (i + pick(i, "tkx")) / n); const y = ground + 4 + pick(i, "tky") * (isShort ? 18 : 6); return `M${n1(x)} ${n1(y)}l5 ${n1(pick(i, "tka") * 2 - 1)}l-.6 2.600l-5 ${n1(1 - pick(i, "tka") * 2)}Z`; }).join("")} fill="#F6E3BC" opacity="0.8" />
-          <path d={open(range(15).map((i) => hang(i / 14)))} fill="none" stroke={INK} strokeWidth="1.400" />
-          {["#FF7A6B", "#FFD95A", "#7BE0C3"].map((c, k) => <path key={c} d={range(13).filter((i) => i % 3 === k).map((i) => { const [x, y] = hang((i + 1) / 14); return ellipse(x, y + 4, 2.600, 3.200); }).join("")} fill={c} stroke={INK} strokeWidth="1.100" />)}
+          <path d={open(range(25).map((i) => hang(i / 24)))} fill="none" stroke={INK} strokeWidth="1.400" />
+          {["#FF7A6B", "#FFD95A", "#7BE0C3"].map((c, k) => <path key={c} d={range(bulbs).filter((i) => i % 3 === k).map((i) => { const [x, y] = hang((i + 1) / (bulbs + 1)); return ellipse(x, y + 4, 2.600, 3.200); }).join("")} fill={c} stroke={INK} strokeWidth="1.100" />)}
           <g transform={`translate(${n1(a)} ${n1(ground)}) scale(${size.toFixed(3)})`}><Carousel id={id} t={t} count={count} isLite={isLite} /></g>
           <g transform={`translate(${n1(b)} ${n1(ground)}) scale(${size.toFixed(3)})`}><InkPad t={t} /></g>
           {scraps && <path d={scraps} fill="#FFF8E6" stroke={INK} strokeWidth="0.900" opacity={storm.toFixed(2)} />}
