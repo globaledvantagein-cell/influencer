@@ -431,8 +431,8 @@ const Whirlpool: React.FC<SceneFx> = ({ zone, ...fx }) => {
       <g transform={`translate(0 ${n1(come * (H - horizon + 90))})`}>
         {/* the far shore: harbour cranes, a lighthouse, a church, dikes */}
         <path d={`M-10 ${n1(horizon + 6)}V${n1(horizon - 20 * k)}Q${W * 0.12} ${n1(horizon - 46 * k)} ${W * 0.26} ${n1(horizon - 20 * k)}T${W * 0.52} ${n1(horizon - 18 * k)}T${W * 0.8} ${n1(horizon - 24 * k)}T${W + 10} ${n1(horizon - 16 * k)}V${n1(horizon + 6)}Z`} fill="#8CC79A" stroke={INK} strokeWidth={4 * k} />
-        <g transform={`translate(${n1(W * (isShort ? 0.1 : 0.17))} ${n1(horizon - 26 * k)}) scale(${0.62 * k})`} stroke={INK} strokeWidth="6"><path d="M-15 0L-10 -92H10L15 0Z" fill="#FFFFFF" /><path d="M-13.5 -24H13.5L12 -46H-12.3ZM-11 -68H11L10 -88H-10Z" fill="#DD1F26" stroke="none" /><path d="M-10 -92V-114H10V-92ZM-15 -92H15M-13 -114L0 -128L13 -114Z" fill="#FFC53D" /></g>
-        <g transform={`translate(${n1(W * (isShort ? 0.3 : 0.05))} ${n1(horizon - 20 * k)}) scale(${0.6 * k})`} stroke={INK} strokeWidth="6" fill="none">{[0, 116].map((x) => <path key={x} d={`M${x} 0V-74H${x + 44}V0M${x - 44} -74H${x + 92}M${x + 22} -74V-112L${x - 40} -76M${x + 22} -112L${x + 88} -76`} stroke={x ? "#2B6FD6" : INK} strokeWidth="8" />)}<path d="M-30 2V-18H4V2ZM52 2V-18H86V2ZM60 -18V-36H94V-18Z" fill="#F0803C" /></g>
+        <g transform={`translate(${n1(isShort ? W * 0.1 : page.wordsLeft - 24)} ${n1(horizon - 26 * k)}) scale(${0.62 * k})`} stroke={INK} strokeWidth="6"><path d="M-15 0L-10 -92H10L15 0Z" fill="#FFFFFF" /><path d="M-13.5 -24H13.5L12 -46H-12.3ZM-11 -68H11L10 -88H-10Z" fill="#DD1F26" stroke="none" /><path d="M-10 -92V-114H10V-92ZM-15 -92H15M-13 -114L0 -128L13 -114Z" fill="#FFC53D" /></g>
+        <g transform={`translate(${n1(isShort ? W * 0.3 : page.wordsLeft - 130)} ${n1(horizon - 20 * k)}) scale(${0.6 * k})`} stroke={INK} strokeWidth="6" fill="none">{[0, 116].map((x) => <path key={x} d={`M${x} 0V-74H${x + 44}V0M${x - 44} -74H${x + 92}M${x + 22} -74V-112L${x - 40} -76M${x + 22} -112L${x + 88} -76`} stroke={x ? "#2B6FD6" : INK} strokeWidth="8" />)}<path d="M-30 2V-18H4V2ZM52 2V-18H86V2ZM60 -18V-36H94V-18Z" fill="#F0803C" /></g>
         <path d={`${open(range(46).map((i): P => { const x = (i / 45) * (W + 20) - 10; return [x, horizon + swell(x, 0) * 0.5]; }))}V${H + 20}H-10Z`} fill={`url(#${id}sea)`} stroke={INK} strokeWidth={5 * k} />
         <path d={range(isShort ? 9 : 14).map((i) => { const y = mix(horizon + 46 * k, H - 24 * k, (i * 0.618 + 0.2) % 1); const x = ((pick(i, "lensx") * (W + 400) + t * 0.8 * k) % (W + 400)) - 200; const l = mix(90, 190, pick(i, "lensl")) * k * far(y); return `M${n1(x - l)} ${n1(y)}Q${n1(x)} ${n1(y - 26 * k * far(y))} ${n1(x + l)} ${n1(y)}Q${n1(x)} ${n1(y + 7 * k)} ${n1(x - l)} ${n1(y)}Z`; }).join("")} fill="#2A97BE" opacity="0.55" />
         {/* swell of the open sea; it dies away towards the hole */}
@@ -446,7 +446,7 @@ const Whirlpool: React.FC<SceneFx> = ({ zone, ...fx }) => {
           const lie = lyingAt(view, q, f.r, f.a, f.spin, wide);
           if (isHidden(view, q, f.r, lie.p)) return null;
           // the file is open: the last forms jump into it, one after the other
-          const jump = ramp(t, RISES + 12 + n * 3.4, RISES + 26 + n * 3.4);
+          const jump = ramp(t, RISES + 12 + n * 2.6, RISES + 26 + n * 2.6);
           if (jump >= 1) return null;
           if (jump > 0) return <g key={f.i} transform={`translate(${n1(mix(lie.p[0], view.x + 14 * k, jump))} ${n1(mix(lie.p[1], view.y - 100 * filed, jump) - (isShort ? 130 : 18) * Math.sin(jump * Math.PI))}) rotate(${n1((1 - jump) * 200)}) scale(${(filed * 0.86).toFixed(2)})`}><Form i={f.i} /></g>;
           return <g key={f.i}><path d={ellipse(lie.p[0] + 4 * k, lie.p[1] + 8 * k, 40 * wide, 20 * wide)} fill="#063A63" opacity="0.35" /><g transform={lie.matrix}><Form i={f.i} /></g></g>;
@@ -526,8 +526,8 @@ const Jelly: React.FC<{ id: string; swim: Swim; t: number; lit: number; skin: Sk
       <path d={open(out(edge))} stroke={light} strokeWidth={n1(ink * 0.9)} transform={`translate(0 ${n1(-ink * 0.95)})`} />
       <path d={edge.filter((_, i) => i % 4 === 2).map(([x, y]) => ellipse(x * r, (y - 0.075) * r, r * 0.034)).join("")} fill={blend("#8FA9D0", "#FFFFFF", lit)} stroke={dark} strokeWidth={n1(ink * 0.35)} />
       <path d={open(out(range(7).map((j) => on(-0.66, 0.3 + j * 0.075))))} stroke="#FFFFFF" strokeWidth={n1(ink * 1.5)} opacity={n1(mix(0.35, 0.95, lit))} /><path d={ellipse(on(-0.5, 0.22)[0] * r, on(-0.5, 0.22)[1] * r, r * 0.035)} fill="#FFFFFF" stroke="none" opacity={n1(mix(0.35, 0.95, lit))} />
-      <path d={front.map((l) => open(out(l))).join("")} strokeWidth={n1(ink * 1.05)} /><path d={front.map((l) => open(out(l))).join("")} stroke={light} strokeWidth={n1(ink * 0.5)} />
-      {lit > 0.05 && <path d={beads} fill={skin.light} stroke="none" opacity={n1(lit)} />}
+      <path d={front.map((l) => open(out(l))).join("")} strokeWidth={n1(ink * 1.05)} /><path d={front.map((l) => open(out(l))).join("")} stroke={isBig ? main : light} strokeWidth={n1(ink * 0.5)} />
+      {lit > 0.05 && <path d={beads} fill={isBig ? skin.dark : skin.light} stroke="none" opacity={n1(lit)} />}
     </g>
   );
 };
@@ -971,7 +971,7 @@ const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
       {t > OPENS - 4 && (
         <g transform={`translate(${n1(letter[0])} ${n1(letter[1])}) rotate(${n1((1 - rise) * 160 + 1.2 * Math.sin(t * 0.06))})`} stroke={INK} strokeWidth={n1(5 * (isShort ? 1 : 0.6))}>
           <path d={`M${n1(-half)} ${-tall}Q0 ${n1(-tall - 7)} ${n1(half)} ${-tall}V${tall}Q0 ${n1(tall + 7)} ${n1(-half)} ${tall}Z`} fill="#FFF9E8" />
-          {wide > 0.55 && <g transform={`scale(${(tall / 66).toFixed(2)})`} opacity={n1(ramp(wide, 0.55, 0.9))}><path d="M-232 -48H232M-232 48H232" stroke="#E4D3A8" strokeWidth="4" /><text x="-36" y="29" fontSize="82" fill="#14509E" {...LETTERS}>WILLKOMMEN</text><circle cx="196" cy="0" r="32" fill="#22A05A" strokeWidth="5" /><path d="M181 1l11 12l20 -25" stroke="#FFFFFF" strokeWidth="9" fill="none" /></g>}
+          {wide > 0.55 && <g transform={`scale(${(tall / 66).toFixed(2)})`} opacity={n1(ramp(wide, 0.55, 0.9))}><path d="M-232 -48H232M-232 48H232" stroke="#E4D3A8" strokeWidth="4" /><text x="-46" y="29" fontSize="82" fill="#14509E" {...LETTERS}>WILLKOMMEN</text><circle cx="196" cy="0" r="32" fill="#22A05A" strokeWidth="5" /><path d="M181 1l11 12l20 -25" stroke="#FFFFFF" strokeWidth="9" fill="none" /></g>}
           {[-1, 1].map((s) => <g key={s}><path d={`M${n1(s * half - tall * 0.22)} ${n1(-tall * 1.14)}h${n1(tall * 0.44)}v${n1(tall * 2.28)}h${n1(-tall * 0.44)}Z`} fill="#F3E6C4" /><path d={`M${n1(s * half + tall * 0.1)} ${n1(-tall * 1.04)}v${n1(tall * 2.08)}`} stroke="#CDB67E" strokeWidth={n1(tall * 0.12)} /><path d={ellipse(s * half, -tall * 1.14, tall * 0.22, tall * 0.09) + ellipse(s * half, tall * 1.14, tall * 0.22, tall * 0.09)} fill="#E4D3A8" /></g>)}
         </g>
       )}
