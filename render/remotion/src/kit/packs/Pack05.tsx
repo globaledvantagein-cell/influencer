@@ -6,7 +6,7 @@ import { COLORS, FONT } from "../theme";
 import { Full, INK, line, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
 import { CONE, coneAt, CROWN, crownSpikes, edgeSpikes, fieldAt, FIELD_ON, heightsAt, partAt, PARTS, POOL, poolSpikes, type Spike } from "./pack05Ferro";
-import { chargeAt, EYE, HUB, MARBLES, momentOf, netOf, plateAt, RING, sinceRing } from "./pack05Grid";
+import { arrivalOf, CABLE_WAY, chargeAt, EYE, hopAt, MARBLES, momentOf, type Net, netOf, plateAt, sinceRing } from "./pack05Grid";
 import { BUILD, LAYERS, SOLID, slipsAt, solidAt, TILT, townAt, TOWN_TOP, writtenAt } from "./pack05Hologram";
 import { arcStrands, BALL, ballAt, DOME, type Filament, filamentsAt, leverAt, needleAt, onGlass, POWER_ON, pullAt, TOUCH, tubeAt, TUBES, type Tube, voltsAt } from "./pack05Plasma";
 import { clickAt, energyAt, frogAt, gearPath, HOPS, isRunning, keyAt, kickAt, landings, mainspringOf, RELEASE, roundOf, stepsAt, TEETH, wayAt, woundAt } from "./pack05WindUp";
@@ -288,14 +288,56 @@ const PlasmaFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
 /* ------------------------------------------------------------------ GridShock */
 /** Height of a knot as colour: valleys deep blue, rest pale, crests yellow to red. */
 const WIRE = "#0E3180";
-const HEAT = ["#3A74DE", "#5589EA", "#7BA7F3", "#A9C8FA", "#D6E5FC", "#FCE7AE", "#FFD25A", "#FFAC30", "#F4702F"];
-const MIST = { sheets: 14, each: 0.165 }; // together they hide 92 %
-const HEAT_STEPS = [-10, -7, -4.500, -2.400, 3, 5.500, 9, 14];
-const HUB_Y = 193;
+const HEAT = ["#3A74DE", "#6F9FF1", "#D6E5FC", "#FCE7AE", "#FFD25A", "#FFAC30", "#F4702F"];
+const HEAT_STEPS = [-6, -2.400, 3, 5.500, 9, 14];
 const tenth = (v: number) => Math.round(v * 10) / 10; // thousands of points: faster than toFixed
-const SIGHT = 150; // the eye is this much above the net
+/** How the net is seen: `sky` = line where it would end in the far, `sight` = height of the eye above it. */
+type View = { sky: number; sight: number };
 /** Page point of a place on the net: `x` to the side, `d` from the eye, `z` up. */
-const onPage = (x: number, d: number, z: number) => { const k = EYE / d; return [100 + x * k, HUB_Y - SIGHT + (SIGHT - z) * k, k] as const; };
+const onPage = ({ sky, sight }: View, x: number, d: number, z: number) => { const k = EYE / d; return [100 + x * k, sky + (sight - z) * k, k] as const; };
+/** On a Short the net starts under the words and runs out of the picture; on 16:9 it lies round the object and ends above the words. */
+const viewOf = ({ isShort, words, foot }: Board, net: Net): View => {
+  if (!isShort) return { sky: 52, sight: 130 };
+  const [far, near] = [EYE / net.to, EYE / (net.from + net.cell)];
+  const sight = (foot + 6 - (words.bottom + 42)) / (near - far);
+  return { sky: words.bottom + 42 - sight * far, sight };
+};
+/** An oval line round a coil, `r` from its middle and `z` up. */
+type Oval = (r: number, z?: number) => string;
+const PAD: Oval = (r, z = 0) => ellipse(100, 194 - z, r, r * 0.17); // the flat coil under the object on a Short
+const PAD_HUB = 72;
+const netOval = (view: View): Oval => (r, z = 0) => { const [, up] = onPage(view, 0, EYE + r, z); const [, down] = onPage(view, 0, EYE - r, z); return ellipse(100, (up + down) / 2, r * 1.01, (down - up) / 2); };
+/** Iron base, copper winding, steel core, and the ring that is thrown up. */
+const Coil: React.FC<{ oval: Oval; hub: number; lift: number; full: number; steel: string }> = ({ oval, hub, lift, full, steel }) => {
+  const k = hub / 72;
+  return (
+    <g stroke={INK} strokeWidth="2.200">
+      {lift > 2 && <path d={oval(hub + 6, lift)} fill="#8C2A12" />}
+      <path d={oval(hub, -5)} fill="#1C2A4A" /><path d={oval(hub)} fill={interpolateColors(full, [0, 1], ["#A8581F", "#FF9A3D"])} />
+      <path d={[66, 61, 56, 51].map((r) => oval(r * k)).join("")} fill="none" stroke="#5E2A0B" strokeWidth={n1(0.7 + 0.8 * k)} />
+      <path d={oval(47 * k, 1)} fill={steel} /><path d={oval(38 * k, 2)} fill="#C9D5EA" strokeWidth="1.300" />
+      <path d={oval(hub + 6, lift)} fill="none" strokeWidth={n1(5 + 5 * k)} /><path d={oval(hub + 6, lift)} fill="none" stroke={steel} strokeWidth={n1(2.500 + 3.500 * k)} />
+    </g>
+  );
+};
+/** Eight lamps in the front rim of a coil count its charge. */
+const CoilLamps: React.FC<{ at: (side: number, front: number) => readonly [number, number]; r: number; full: number; age: number }> = ({ at, r, full, age }) => (
+  <g stroke={INK} strokeWidth="1.300">
+    {[true, false].map((isLit) => <path key={`${isLit}`} d={range(8).filter((i) => (age < 8 || full * 8 > 7 - i) === isLit).map((i) => { const a = mix(0.16, Math.PI - 0.16, i / 7); const [x, y] = at(Math.cos(a), Math.sin(a)); return ellipse(x, y, r); }).join("")} fill={isLit ? "#FFD23F" : "#40506F"} />)}
+  </g>
+);
+/** Sparks that jump off a coil at every stroke: thrown up and out, they fall back in an arc. */
+const CoilSparks: React.FC<{ x: number; y: number; hub: number; flat: number; age: number }> = ({ x, y, hub, flat, age }) => {
+  if (age >= 22) return null;
+  const k = hub / 72;
+  const sparks = range(16).map((i) => {
+    const a = mix(-0.25, Math.PI + 0.25, (i + 0.5) / 16);
+    const out = 74 + age * mix(1.800, 4.200, pick(i, "gso"));
+    const at = (n: number) => { const r = (out - n * 3) * k; const g = age - n * 0.9; return `${n1(x + Math.cos(a) * r)} ${n1(y + Math.sin(a) * r * flat - Math.max(0, g * mix(2.200, 5, pick(i, "gsu")) - g * g * 0.2) * k)}`; };
+    return `M${at(0)}L${at(2.200)}`;
+  }).join("");
+  return <g fill="none" opacity={(1 - ramp(age, 12, 22)).toFixed(3)}><path d={sparks} stroke={INK} strokeWidth={n1(2 + 3 * k)} /><path d={sparks} stroke="#FFD23F" strokeWidth={n1(1 + 1.600 * k)} /></g>;
+};
 const MARBLE_COLORS = [[COLORS.red, "#8E1712", "#FFC2B8"], [COLORS.yellow, "#B97A0B", "#FFF3CC"], [COLORS.green, "#116238", "#C9F3DA"], ["#8B5BE0", "#4B2A94", "#E5D8FF"]];
 const Marble: React.FC<{ i: number; x: number; y: number; r: number; roll: number; lift: number; ground: number }> = ({ i, x, y, r, roll, lift, ground }) => {
   const [body, dark, light] = MARBLE_COLORS[i % MARBLE_COLORS.length];
@@ -314,133 +356,159 @@ const Marble: React.FC<{ i: number; x: number; y: number; r: number; roll: numbe
 /** A lattice mast of a power line, foot at 0 0, 60 high. */
 const MAST = "M-9 0L-3 -34V-58L0 -63L3 -58V-34L9 0M-7.500 -8L6 -17L-5 -24L4 -31L-3 -36L3 -44L-3 -51L3 -57M7.500 -8L-6 -17L5 -24L-4 -31M-19 -44H19L3 -49H-3ZM-14 -55H14L2 -59H-2Z";
 
-/** A net of cords in space: a coil under the object throws ring after ring into it, marbles jump, a power line lights up. */
+/** Two cables from the coil under the object, down the margins beside the words, to the net; every shock runs through them as a bulge. */
+const ShockCables: React.FC<{ board: Board; t: number }> = ({ board: { left, right, words }, t }) => {
+  const [top, end] = [words.top + 6, words.bottom + 44];
+  const ways = [[-1, left + 7], [1, right - 7]].map(([side, x]) => `M${100 + side * 76} 197C${n1(100 + side * 104)} 200 ${n1(x)} 190 ${n1(x)} ${n1(top + 8)}V${n1(end)}`);
+  const laid = EASE.inOut(ramp(t, 2, 24));
+  const k = ramp(chargeAt(t + CABLE_WAY).age, 0, CABLE_WAY);
+  const clips = [0.12, 0.5, 0.88].map((q) => mix(top, words.bottom, q));
+  return (
+    <g fill="none">
+      {ways.map((d) => <g key={d}><path d={d} pathLength={100} strokeDasharray={`${n1(laid * 100)} 200`} stroke={INK} strokeWidth="6" /><path d={d} pathLength={100} strokeDasharray={`${n1(laid * 100)} 200`} stroke="#E2622B" strokeWidth="3" /></g>)}
+      {k > 0 && k < 1 && ways.map((d) => <g key={d} strokeDasharray="9 200" strokeDashoffset={n1(-mix(-9, 100, k))}><path d={d} pathLength={100} stroke={INK} strokeWidth="10" /><path d={d} pathLength={100} stroke="#FFD23F" strokeWidth="6.500" /></g>)}
+      {laid > 0.9 && <path d={[left + 7, right - 7].map((x) => clips.map((y) => `M${n1(x - 5)} ${n1(y)}h10`).join("")).join("")} stroke={INK} strokeWidth="3" />}
+    </g>
+  );
+};
+const HOUSE_PAINTS = ["#F4EBD8", "#F7D9C4", "#DDE9F7"];
+const ROOFS = ["#C8432B", "#8E3A2A", "#4A5C86"];
+/** Power line and small houses behind the far edge. A ring makes the lamps flare; each house keeps its light once a ring has reached it. */
+const FarTown: React.FC<{ t: number; net: Net; view: View; wide: number; masts: number; perGap: number }> = ({ t, net, view, wide, masts: count, perGap }) => {
+  const depth = net.from + Math.round((net.to - net.from) / net.cell) * net.cell;
+  const spotOf = (q: number) => { const x = q * wide * (depth / EYE); const [px, py, k] = onPage(view, x, depth, 0); return { px, py, k, far: Math.hypot(x, depth - EYE) }; };
+  const masts = range(count).map((i) => {
+    const spot = spotOf((i + 0.5) / count - 0.5);
+    const age = sinceRing(net, t, spot.far);
+    const late = 14 + Math.abs(i - (count - 1) / 2) * 3;
+    return { ...spot, k: Math.min(0.6, spot.k) * 0.95, lit: age > 900 ? 0 : Math.exp(-age / 22), up: EASE.outBack(ramp(t, late, late + 18)) };
+  });
+  const houses = range((count - 1) * perGap).map((i) => {
+    const gap = Math.floor(i / perGap);
+    const spot = spotOf((gap + 0.5 + (((i % perGap) + 1) / (perGap + 1)) ** 1.05) / count - 0.5);
+    const late = 20 + pick(i, "ghl") * 14;
+    return { ...spot, i, k: Math.min(0.62, spot.k * 1.4) * mix(0.85, 1.25, pick(i, "ghs")), up: EASE.outBack(ramp(t, late, late + 14)), light: ramp(t - arrivalOf(net, (i * 2 + 1) % 3, spot.far), 0, 8) };
+  });
+  return (
+    <>
+      <g fill="none" stroke={INK} opacity={ramp(t, 14, 24)}>
+        <path d={masts.slice(1).map((next, i) => { const m = masts[i]; return [-44, -55].map((h) => `M${n1(m.px)} ${n1(m.py + h * m.k * m.up)}Q${n1((m.px + next.px) / 2)} ${n1((m.py + next.py) / 2 + (h + 13) * m.k * Math.min(m.up, next.up))} ${n1(next.px)} ${n1(next.py + h * next.k * next.up)}`).join(""); }).join("")} strokeWidth="1" />
+        {masts.map(({ px, py, k, up }) => <path key={px} d={MAST} transform={`translate(${n1(px)} ${n1(py + 1)}) scale(${k.toFixed(3)} ${(k * Math.max(0.01, up)).toFixed(3)})`} strokeWidth="2" />)}
+      </g>
+      {masts.map(({ px, py, k, up, lit }) => up > 0.6 && <g key={px}>{lit > 0.03 && <circle cx={n1(px)} cy={n1(py - 63 * k)} r={n1(5 + 5 * lit)} fill="#FFB52E" opacity={(0.55 * lit).toFixed(2)} />}<circle cx={n1(px)} cy={n1(py - 63 * k)} r="2.600" fill={interpolateColors(lit, [0, 1], ["#F4F7FF", "#FFD23F"])} stroke={INK} strokeWidth="1.300" /></g>)}
+      {houses.map(({ i, px, py, k, up, light }) => up > 0.02 && (
+        <g key={i} transform={`translate(${n1(px)} ${n1(py + 1.500)}) scale(${(k * (i % 2 ? 1 : -1)).toFixed(3)} ${(k * up).toFixed(3)})`} stroke={INK} strokeWidth="2.200">
+          <path d="M11 -30v-14h6v18" fill="#B65A3C" />
+          <path d="M-20 0V-22L0 -40L20 -22V0Z" fill={HOUSE_PAINTS[i % 3]} /><path d="M9 0V-31L20 -22V0Z" fill={INK} stroke="none" opacity="0.13" />
+          <path d="M-25 -19L0 -42L25 -19" fill="none" strokeWidth="7" /><path d="M-25 -19L0 -42L25 -19" fill="none" stroke={ROOFS[i % 3]} strokeWidth="3.400" />
+          <path d="M-14 -18h9v9h-9ZM5 -18h9v9h-9ZM-3.500 -31h7v7h-7Z" fill={interpolateColors(light, [0, 1], ["#5F6F92", "#FFD23F"])} strokeWidth="1.600" /><path d="M-3 0v-9h6v9" fill="#7A4A2B" strokeWidth="1.600" />
+        </g>
+      ))}
+    </>
+  );
+};
+type Band = { d: number; cells: string[]; cool: string; warm: string; wires: string };
+/** The net from the far edge to the near one, in bands of rows that hide each other: one shape for each colour, one for all cords. */
+const bandsOf = (run: ReturnType<typeof netOf>, knots: Float32Array, { left, right, foot }: Board, view: View, woven: number, power: number, rowsPerBand: number) => {
+  const { net: { cell, half, from, hub }, cols, rows } = run;
+  const bands: Band[] = [];
+  for (let j = rows - 2; j >= 0; j--) {
+    const [far, near] = [from + (j + 1) * cell, from + j * cell];
+    const [kf, kn] = [EYE / far, EYE / near];
+    if (Math.abs((far + near) / 2 - EYE) > woven || view.sky + (view.sight - 40) * kf > foot + SPARE) continue;
+    const last = bands[bands.length - 1];
+    const isPastCoil = near < EYE - hub && last?.d >= EYE - hub;
+    if (!last || isPastCoil || (rows - 2 - j) % rowsPerBand === 0) bands.push({ d: near, cells: HEAT.map(() => ""), cool: "", warm: "", wires: "" });
+    const band = bands[bands.length - 1];
+    band.d = near;
+    const reach = Math.min(woven, half);
+    const a = Math.max(0, Math.floor((Math.max((left - SPARE - 100) / kf, -reach) + half) / cell));
+    const b = Math.min(cols - 1, Math.ceil((Math.min((right + SPARE - 100) / kf, reach) + half) / cell));
+    const spot = (o: number, i: number, k: number) => `${tenth(100 + (i * cell - half) * k)} ${tenth(view.sky + (view.sight - knots[o]) * k)}`;
+    const [back, front]: [string[], string[]] = [[], []];
+    for (let i = a; i <= b; i++) { back.push(spot((j + 1) * cols + i, i, kf)); front.push(spot(j * cols + i, i, kn)); }
+    let [first, level] = [0, -1];
+    for (let q = 0; q <= b - a; q++) {
+      const o = j * cols + a + q;
+      let next = -1;
+      const way = Math.hypot((a + q + 0.5) * cell - half, (far + near) / 2 - EYE);
+      if (q < b - a && way >= hub - 2) {
+        const [z0, z1, z2, z3] = [knots[o + cols], knots[o + cols + 1], knots[o + 1], knots[o]];
+        // a ring gets lower with the root of its way: the colour makes up for that
+        const heat = ((z0 + z1 + z2 + z3) / 4) * Math.sqrt(Math.max(1, way / hub)) * power;
+        next = 0;
+        while (next < HEAT_STEPS.length && heat > HEAT_STEPS[next]) next++;
+        // the light comes from behind on the left
+        if (z0 + z1 - z2 - z3 + (z0 + z3 - z1 - z2) * 0.6 > 6) band[z0 + z1 + z2 + z3 > 4 ? "warm" : "cool"] += `M${back[q]}L${back[q + 1]}L${front[q + 1]}L${front[q]}Z`;
+        band.wires += `M${back[q + 1]}L${back[q]}L${front[q]}`;
+      }
+      if (next === level) continue;
+      if (level >= 0) band.cells[level] += `M${back.slice(first, q + 1).join("L")}L${front.slice(first, q + 1).reverse().join("L")}Z`;
+      [first, level] = [q, next];
+    }
+  }
+  return bands;
+};
+/** A net of cords in space: a coil throws ring after ring into it, marbles jump, a sleeping town behind it gets its light. */
 const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
-  const { isShort, left, right, foot, words } = board;
+  const { isShort, left, right, words } = board;
   const run = netOf(isShort ? "short" : "long");
-  const { net: { cell, half, from }, cols, rows } = run;
+  const { net } = run;
+  const view = viewOf(board, net);
   const { knots, marbles, heightAt } = momentOf(run, t);
   const { full, age } = chargeAt(t);
+  const pad = chargeAt(t + CABLE_WAY);
   // the net is woven from the coil outwards
-  const woven = EASE.inOut(ramp(t, 0, 34)) * 1250;
-  type Row = { d: number; cells: string[]; cool: string; warm: string; wires: string; beads: string };
-  const layers: Row[] = [];
-  for (let j = rows - 2; j >= 0; j--) {
-    const [far, near] = [from + (j + 1) * cell, from + j * cell];
-    const isNew = !layers.length || near < (isShort ? 440 : 390) || (rows - 2 - j) % 3 === 0;
-    if (isNew) layers.push({ d: near, cells: HEAT.map(() => ""), cool: "", warm: "", wires: "", beads: "" });
-    const layer = layers[layers.length - 1];
-    layer.d = near;
-    const [kf, kn] = [EYE / far, EYE / near];
-    const [a, b] = [Math.max(0, Math.floor(((left - SPARE - 100) / kf + half) / cell)), Math.min(cols - 2, Math.ceil(((right + SPARE - 100) / kf + half) / cell))];
-    if (HUB_Y - SIGHT + (SIGHT - 40) * kf > foot + SPARE) continue;
-    // big near meshes are coloured in smaller parts, not where the mist lies over them
-    const y = HUB_Y - SIGHT + SIGHT * kn;
-    const parts = kn < 1.4 || (isShort && y > words.top + 12 && y < words.bottom - 6) ? 1 : kn < 2.2 ? 2 : 3;
-    const across = (b - a + 1) * parts;
-    const heights = range(parts + 1).map((v) => range(across + 1).map((q) => {
-      const [o, u] = [j * cols + a + Math.min(b - a, Math.floor(q / parts)), q / parts - Math.min(b - a, Math.floor(q / parts))];
-      return mix(mix(knots[o + cols], knots[o + cols + 1], u), mix(knots[o], knots[o + 1], u), v / parts);
-    }));
-    const spots = heights.map((row, v) => { const k = EYE / mix(far, near, v / parts); return row.map((z, q) => `${tenth(100 + ((a + q / parts) * cell - half) * k)} ${tenth(HUB_Y - SIGHT + (SIGHT - z) * k)}`); });
-    const reach = range(b - a + 1).map((q) => Math.hypot((a + q + 0.5) * cell - half, (far + near) / 2 - EYE));
-    const isMesh = reach.map((r) => r <= woven && r >= HUB - 4);
-    // neighbours of one colour become one shape
-    for (let v = 0; v < parts; v++) {
-      let [first, level] = [0, -1];
-      for (let q = 0; q <= across; q++) {
-        const mesh = Math.floor(q / parts);
-        let next = -1;
-        if (q < across && isMesh[mesh]) {
-          // a ring gets lower with the root of its way: the colour makes up for that
-          const heat = ((heights[v][q] + heights[v][q + 1] + heights[v + 1][q] + heights[v + 1][q + 1]) / 4) * Math.sqrt(Math.max(1, reach[mesh] / HUB)) * power;
-          next = 0;
-          while (next < HEAT_STEPS.length && heat > HEAT_STEPS[next]) next++;
-        }
-        if (next === level) continue;
-        if (level >= 0) layer.cells[level] += `M${spots[v].slice(first, q + 1).join("L")}L${spots[v + 1].slice(first, q + 1).reverse().join("L")}Z`;
-        [first, level] = [q, next];
-      }
-    }
-    isMesh.forEach((isIn, q) => {
-      if (!isIn) return;
-      const [u0, u1] = [q * parts, (q + 1) * parts];
-      const [z0, z1, z2, z3] = [heights[0][u0], heights[0][u1], heights[parts][u1], heights[parts][u0]];
-      layer.wires += `M${spots[0][u1]}L${spots[0][u0]}L${spots[parts][u0]}`;
-      if (z0 + z1 - z2 - z3 + (z0 + z3 - z1 - z2) * 0.6 > 4.500) layer[z0 + z1 + z2 + z3 > 4 ? "warm" : "cool"] += `M${spots[0][u0]}L${spots[0][u1]}L${spots[parts][u1]}L${spots[parts][u0]}Z`; // the light comes from behind on the left
-      if (kn > 1.5) layer.beads += `M${spots[parts][u0]}h.01`;
-    });
-  }
+  const bands = bandsOf(run, knots, board, view, EASE.inOut(ramp(t, 0, 34)) * 1300, power, isShort ? 5 : 7);
   const balls = range(isLite ? 6 : MARBLES).map((i) => {
     const [x, d, z] = [marbles[i * 3], marbles[i * 3 + 1], marbles[i * 3 + 2]];
     const drop = 1 - ramp(t, 24 + i * 1.500, 38 + i * 1.500); // they fall onto the finished net
     const floor = heightAt(x, d);
-    const [px, py, k] = onPage(x, d, z + (1 - (1 - drop) ** 2) * 90);
-    return { i, d, x: px, y: py, r: 4.500 * k, lift: (z - floor + drop * 60) * k, ground: onPage(x, d, floor)[1], roll: x * 14 + d * 5, isIn: t > 24 + i * 1.500 };
+    const [px, py, k] = onPage(view, x, d, z);
+    const r = (isShort ? 6.500 : 7) * k;
+    const free = isShort ? py - words.bottom - r * 2 - 6 : 80; // they stay under the words
+    const fall = (1 - (1 - drop) ** 2) * Math.min(80, free);
+    return { i, d, x: px, y: py - fall + Math.max(0, -free), r, lift: (z - floor) * k + fall, ground: onPage(view, x, d, floor)[1], roll: x * 10 + d * 4, isIn: t > 24 + i * 1.500 };
   });
-  // marbles that fly past the words fade there on their own
-  const beside = (x: number, y: number) => ramp(y, words.top - 16, words.top - 2) * (1 - ramp(y, words.bottom + 2, words.bottom + 20)) * ramp(x, words.left - 24, words.left - 8) * (1 - ramp(x, words.right + 8, words.right + 24));
-  const ballsIn = (from: number, until: number) => balls.filter(({ d, isIn }) => isIn && d >= from && d < until).map(({ i, x, y, r, roll, lift: high, ground }) => <g key={`b${i}`} opacity={mix(1, 0.1, beside(x, y - r)).toFixed(2)}><Marble {...{ i, x, y, r, roll, ground }} lift={high} /></g>);
-  const lift = plateAt(t);
-  const oval = (r: number, z = 0) => { const [, up] = onPage(0, EYE + r, z); const [, down] = onPage(0, EYE - r, z); return ellipse(100, (up + down) / 2, r * 1.01, (down - up) / 2); };
-  const farD = from + (rows - 1) * cell;
-  const masts = range(isShort ? 6 : 11).map((i) => { const n = isShort ? 6 : 11; const x = ((i + 0.5) / n - 0.5) * (right - left + 60) * (farD / EYE); const [px, py, k] = onPage(x, farD, 0); const lit = Math.exp(-Math.max(0, sinceRing(t, Math.hypot(x, farD - EYE))) / 22); return { px, py, k: k * 0.95, lit: sinceRing(t, Math.hypot(x, farD - EYE)) > 900 ? 0 : lit, up: EASE.outBack(ramp(t, 14 + Math.abs(i - (n - 1) / 2) * 3, 32 + Math.abs(i - (n - 1) / 2) * 3)) }; });
-  const isHub = (d: number) => d < EYE - HUB;
-  const firstNear = layers.findIndex(({ d }) => isHub(d));
-  const mist = { top: words.top - 24, high: words.bottom - words.top + 46 };
-  const lastMisty = layers.filter(({ d }) => HUB_Y - SIGHT + ((SIGHT - 34) * EYE) / d < mist.top + mist.high).length;
-  // the mask must reach down to the lowest point of those rows, a valley 30 deep
-  const veil = { x: left - SPARE, y: mist.top - 60, width: right - left + SPARE * 2, height: HUB_Y - SIGHT + ((SIGHT + 30) * EYE) / layers[Math.max(0, lastMisty - 1)].d - mist.top + 60 };
-  const draw = (list: Row[], first: number) => list.map((layer, n) => {
-    const k = EYE / layer.d;
-    // on a Short the whole net sinks into a belt of mist behind the words, also where a ring lifts it up to them
-    const hidden = [0, heightAt(0, layer.d)].map((z) => { const y = HUB_Y - SIGHT + (SIGHT - z) * k; return ramp(y, words.top - 9, words.top + 9) * (1 - ramp(y, words.bottom - 6, words.bottom + 14)); });
-    const clear = isShort ? mix(1, 0.08, Math.max(...hidden)).toFixed(2) : undefined;
-    const until = first + n === 0 ? 1e4 : layers[first + n - 1].d;
+  const isFar = ({ d }: Band) => d >= EYE - net.hub;
+  const draw = (list: Band[], start: number) => list.map((band, n) => {
+    const k = EYE / band.d;
+    const until = start + n === 0 ? 1e4 : bands[start + n - 1].d;
     return (
-      <React.Fragment key={layer.d}>
-        {layer.cells.map((d, i) => d && <path key={i} d={d} fill={HEAT[i]} fillOpacity={clear} stroke={clear === undefined || clear === "1.00" ? HEAT[i] : "none"} strokeWidth="0.500" />)}
-        {layer.cool && <path d={layer.cool} fill="#0A2566" fillOpacity={0.2 * Number(clear ?? 1)} />}
-        {layer.warm && <path d={layer.warm} fill="#D92B12" fillOpacity={0.2 * Number(clear ?? 1)} />}
-        <path d={layer.wires} fill="none" stroke={WIRE} strokeOpacity={clear} strokeWidth={(0.44 * k).toFixed(2)} />
-        {layer.beads && <path d={layer.beads} stroke={INK} strokeOpacity={clear} strokeWidth={n1(1.900 * k)} />}
-        {ballsIn(layer.d, until)}
+      <React.Fragment key={band.d}>
+        {band.cells.map((d, i) => d && <path key={i} d={d} fill={HEAT[i]} />)}
+        {band.cool && <path d={band.cool} fill="#0A2566" opacity="0.2" />}
+        {band.warm && <path d={band.warm} fill="#D92B12" opacity="0.2" />}
+        <path d={band.wires} fill="none" stroke={WIRE} strokeWidth={(0.6 * k).toFixed(2)} />
+        {balls.filter(({ d, isIn }) => isIn && d >= band.d && d < until).map(({ i, x, y, r, roll, lift, ground }) => <Marble key={i} {...{ i, x, y, r, roll, lift, ground }} />)}
       </React.Fragment>
     );
   });
+  const farBands = bands.filter(isFar);
+  const oval = netOval(view);
+  const [, hubY] = onPage(view, 0, EYE, 0);
+  const edge = !isShort && t > 34 ? range(run.cols).map((i) => onPage(view, i * net.cell - net.half, net.from, knots[i])).filter(([x]) => x > left - SPARE && x < right + SPARE).map(([x, y]) => [x, y] as const) : [];
   return (
     <Full opacity={seen}>
-      <defs>
-        {/* 16:9: a cloud of mist behind the words, thin sheets on top of each other */}
-        {!isShort && <mask id={`${id}words`} maskUnits="userSpaceOnUse" {...veil}>
-          <rect {...veil} fill="#fff" />
-          {range(MIST.sheets).map((i) => <path key={i} d={`M${n1(words.left + 14)} ${n1(mist.top + mist.high / 2)}H${n1(words.right - 14)}`} stroke="#000" strokeWidth={n1(mist.high * mix(1, 0.52, i / (MIST.sheets - 1)))} opacity={MIST.each} />)}
-        </mask>}
-        <linearGradient id={`${id}steel`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#56658A" /><stop offset="0.3" stopColor="#DCE5F5" /><stop offset="0.55" stopColor="#8B9ABB" /><stop offset="1" stopColor="#3B486A" /></linearGradient>
-      </defs>
+      <defs><linearGradient id={`${id}steel`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#56658A" /><stop offset="0.3" stopColor="#DCE5F5" /><stop offset="0.55" stopColor="#8B9ABB" /><stop offset="1" stopColor="#3B486A" /></linearGradient></defs>
       <g transform={board.place}>
-        {/* power line behind the far edge; its lamps flare up when a ring arrives */}
-        <g fill="none" stroke={INK} opacity={ramp(t, 14, 24)}>
-          {masts.map((m, i) => { const next = masts[i + 1]; return next && <path key={i} d={[-44, -55].map((h) => `M${n1(m.px)} ${n1(m.py + h * m.k * m.up)}Q${n1((m.px + next.px) / 2)} ${n1((m.py + next.py) / 2 + (h + 13) * m.k * Math.min(m.up, next.up))} ${n1(next.px)} ${n1(next.py + h * next.k * next.up)}`).join("")} strokeWidth="1" />; })}
-          {masts.map(({ px, py, k, up }) => <path key={px} d={MAST} transform={`translate(${n1(px)} ${n1(py + 1)}) scale(${k.toFixed(3)} ${(k * Math.max(0.01, up)).toFixed(3)})`} strokeWidth="2" />)}
-        </g>
-        {masts.map(({ px, py, k, up, lit }) => up > 0.6 && <g key={px}>{lit > 0.03 && <circle cx={px} cy={py - 63 * k} r={7 + 6 * lit} fill="#FFB52E" opacity={(0.55 * lit).toFixed(2)} />}<circle cx={px} cy={py - 63 * k} r="3.300" fill={interpolateColors(lit, [0, 1], ["#F4F7FF", "#FFD23F"])} stroke={INK} strokeWidth="1.600" /></g>)}
-        {draw(firstNear < 0 ? layers : layers.slice(0, firstNear), 0)}
-        {/* the coil: iron base, copper winding, lamps that count the charge, and the ring it throws up */}
-        <g stroke={INK} strokeWidth="2.200" opacity={ramp(t, 0, 8)}>
-          <path d={oval(HUB + RING * 0.5, lift)} fill="none" strokeWidth="11" /><path d={oval(HUB + RING * 0.5, lift)} fill="none" stroke={`url(#${id}steel)`} strokeWidth="7" />
-          <path d={oval(HUB, -5)} fill="#1C2A4A" /><path d={oval(HUB, 0)} fill={interpolateColors(full, [0, 1], ["#A8581F", "#FF9A3D"])} />
-          <path d={[66, 61, 56, 51].map((r) => oval(r)).join("")} fill="none" stroke="#5E2A0B" strokeWidth="1.500" />
-          <path d={oval(47, 1)} fill={`url(#${id}steel)`} /><path d={oval(40, 2)} fill="#C9D5EA" strokeWidth="1.300" />
-        </g>
-        {/* only the rows that can reach the words, also when a ring lifts them, go through the mask: a big mask is slow */}
-        {firstNear >= 0 && <g mask={isShort ? undefined : `url(#${id}words)`}>{draw(layers.slice(firstNear, lastMisty), firstNear)}</g>}
-        {firstNear >= 0 && draw(layers.slice(lastMisty), lastMisty)}
-      <g opacity={ramp(t, 6, 16)}>{range(3).map((i) => <ChargeRing key={i} i={i} full={full} age={age} isNear={false} />)}</g>
+        {isShort && <ShockCables board={board} t={t} />}
+        <FarTown {...{ t, net, view }} wide={right - left + (isShort ? 20 : 60)} masts={isShort ? 4 : 8} perGap={2} />
+        {draw(farBands, 0)}
+        <g opacity={ramp(t, 0, 8)}><Coil oval={oval} hub={net.hub} lift={plateAt(t)} full={full} steel={`url(#${id}steel)`} /></g>
+        {isShort && <g opacity={ramp(t, 0, 8)}><Coil oval={PAD} hub={PAD_HUB} lift={plateAt(t + CABLE_WAY) * 0.4} full={pad.full} steel={`url(#${id}steel)`} /></g>}
+        {draw(bands.slice(farBands.length), farBands.length)}
+        {isShort && <>
+          <CoilLamps at={(side, front) => { const [x, y] = onPage(view, side * (net.hub - 3), EYE - front * (net.hub - 3), 0); return [x, y + 1.500]; }} r={1.900} full={full} age={age} />
+          <CoilSparks x={100} y={hubY} hub={net.hub} flat={view.sight / EYE} age={age} />
+        </>}
+        {/* 16:9: the near edge is a rope on pegs */}
+        {edge.length > 0 && <g fill="none"><path d={edge.filter((_, i) => i % 3 === 0).map(([x, y]) => `M${n1(x)} ${n1(y)}l2 6`).join("")} stroke={INK} strokeWidth="3.400" /><path d={open(edge)} stroke={INK} strokeWidth="4.600" /><path d={open(edge)} stroke="#F2B632" strokeWidth="2.200" /></g>}
+        <g opacity={ramp(t, 6, 16)}>{range(3).map((i) => <ChargeRing key={i} i={i} full={pad.full} age={pad.age} isNear={false} />)}</g>
       </g>
     </Full>
   );
@@ -453,24 +521,25 @@ const ChargeRing: React.FC<{ i: number; full: number; age: number; isNear: boole
   const rx = mix(118, 78, k);
   return <path d={`M${n1(100 - rx)} ${n1(y)}A${n1(rx)} ${n1(rx * 0.2)} 0 0 ${isNear ? 0 : 1} ${n1(100 + rx)} ${n1(y)}`} fill="none" stroke={interpolateColors(k, [0, 1], ["#6FA3F7", "#FF8A1F"])} strokeWidth={n1(mix(1.500, 4.500, k))} opacity={(Math.min(1, k * 5, (1 - k) * 8) * ramp(full, 0, 0.15) * (isNear ? 0.95 : 0.6)).toFixed(3)} />;
 };
-const GridFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const { t, isOn, seen } = useFx({ ...fx, duration });
+/** In front of the object: rings of field, lamps and sparks of the coil it stands on; every stroke throws it up. */
+const GridFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { full, age } = chargeAt(t);
-  // sparks that jump off the coil at every pulse: thrown up and out, they fall back in an arc
-  const sparks = age < 22 ? range(16).map((i) => {
-    const a = mix(-0.25, Math.PI + 0.25, (i + 0.5) / 16);
-    const out = 74 + age * mix(1.800, 4.200, pick(i, "gso"));
-    const at = (n: number) => { const r = out - n * 3; const g = age - n * 0.9; return `${n1(100 + Math.cos(a) * r)} ${n1(HUB_Y + Math.sin(a) * r * 0.25 - Math.max(0, g * mix(2.200, 5, pick(i, "gsu")) - g * g * 0.2))}`; };
-    return `M${at(0)}L${at(2.200)}`;
-  }).join("") : "";
+  const isShort = H > W;
+  const now = isShort ? t + CABLE_WAY : t;
+  const { full, age } = chargeAt(now);
+  const [y, flat] = isShort ? [194, 0.17] : [182, 130 / EYE];
   return (
-    <OnObject size={size} opacity={seen}>
-      {range(3).map((i) => <ChargeRing key={i} i={i} full={full} age={age} isNear />)}
-      {sparks && <g fill="none" opacity={(1 - ramp(age, 12, 22)).toFixed(3)}><path d={sparks} stroke={INK} strokeWidth="5" /><path d={sparks} stroke="#FFD23F" strokeWidth="2.600" /></g>}
-      {/* eight lamps in the rim of the coil count the charge */}
-      {range(8).map((i) => { const a = mix(0.16, Math.PI - 0.16, i / 7); const isLit = age < 8 || full * 8 > 7 - i; return <circle key={i} cx={n1(100 + Math.cos(a) * (HUB - 3))} cy={n1(HUB_Y + 2 + Math.sin(a) * (HUB - 3) * 0.255)} r="2.800" fill={isLit ? "#FFD23F" : "#40506F"} stroke={INK} strokeWidth="1.300" opacity={ramp(t, 4, 12)} />; })}
-    </OnObject>
+    <>
+      <i id={id} style={{ display: "none" }} />
+      <style>{`[data-scene-object]:has(~ #${id}) { translate: 0 ${((-hopAt(now, Math.min(20, room * 0.5)) * size) / 200).toFixed(2)}px; }`}</style>
+      <OnObject size={size} opacity={seen}>
+        {range(3).map((i) => <ChargeRing key={i} i={i} full={full} age={age} isNear />)}
+        <CoilSparks x={100} y={y} hub={PAD_HUB} flat={flat} age={age} />
+        <g opacity={ramp(t, 4, 12)}><CoilLamps at={(side, front) => [100 + side * (PAD_HUB - 3), y + 2 + front * (PAD_HUB - 3) * flat * (isShort ? 1 : 1.120)]} r={2.800} full={full} age={age} /></g>
+      </OnObject>
+    </>
   );
 };
 
