@@ -1,11 +1,12 @@
 import { AnmeldungObject } from "./ObjectAnmeldung";
 import { AtmObject } from "./ObjectAtm";
+import { TramObject } from "./ObjectTram";
 import { PostboxObject } from "./ObjectPostbox";
 import { FridgeObject } from "./ObjectFridge";
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, reach, settle } from "./objectStyle";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_L, back, d, ease, none, o, reach, settle } from "./objectStyle";
 
 /**
- * Around town and at home in Germany. Tram, döner grill and heating are drawn here; the four objects built from photos
+ * Around town and at home in Germany. Döner grill and heating are drawn here; the objects built from photos
  * and simulated physics have a file each (Object<Name>.tsx, with their movement in <name>Motion.ts).
  */
 const WOOD = "#C98B52";
@@ -19,118 +20,6 @@ const MINT = "#7ED6A3";
 const Ground = () => <path d="M4 186 H196" {...o} />;
 const part = (c: number, at: number, len: number) => Math.min(1, Math.max(0, (c - at) / len));
 const bell = (p: number) => Math.sin(Math.min(1, Math.max(0, p)) * Math.PI);
-/**
- * Tram: glides into the stop under its wire, brakes with a little nod, the doors slide open and the light falls out,
- * the button blinks, the doors close and it leaves for the next one to come. The green-on-yellow H marks the stop.
- */
-const TramObject: Draw = ({ t }) => {
-  const LOOP = 180;
-  const c = t % LOOP;
-  const x = c < 120 ? (1 - reach(c, [0, 34], [0, 1])) * -210 : reach(c, [132, 180], [0, 1]) * 210;
-  const isStill = c > 34 && c < 132;
-  const open = reach(c, [42, 54, 108, 120], [0, 1, 1, 0]);
-  const nod = settle(c, 31, 22, 1.4, 0.5);
-  const ride = isStill ? 0 : Math.sin(t * 0.9) * 0.5;
-  const wheel = (x / 5.4) * 57.3;
-  const spark = !isStill && t % 13 < 4;
-  return (
-    <>
-      {/* houses behind */}
-      <g opacity={ease(t, 0, 10)}>
-        {[[6, 58, "#F6E3C4"], [46, 74, SKY], [92, 62, "#F4CDBE"], [136, 80, "#D5F0DF"]].map(([hx, h, fill], i) => (
-          <g key={i}>
-            <path d={`M${hx} 160 V${(150 - (h as number))} L${(hx as number) + 20} ${132 - (h as number)} L${(hx as number) + 40} ${150 - (h as number)} V160 Z`} fill={fill as string} stroke={GREY} strokeWidth="2.6" strokeLinejoin="round" />
-            {[0, 1, 2, 3].map((k) => <rect key={k} x={(hx as number) + 8 + (k % 2) * 15} y={156 - (h as number) + Math.floor(k / 2) * 18} width="9" height="11" rx="1" fill={(k + i + Math.floor(t / 50)) % 3 ? PAPER : YELLOW_L} stroke={GREY} strokeWidth="1.8" />)}
-          </g>
-        ))}
-      </g>
-      {/* wire and masts */}
-      <path d="M4 52 Q100 58 196 52" fill="none" {...d} strokeWidth={2.4} />
-      <path d="M190 160 V44 M190 48 L170 53" fill="none" {...o} strokeWidth={5} />
-      {/* rails and pavement */}
-      <rect x="4" y="172" width="192" height="13" fill={STEEL} {...d} />
-      <path d="M4 172 H196" {...o} strokeWidth={6} />
-      <path d="M6 171 H194" stroke={STEEL} strokeWidth="2" />
-      {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${12 + i * 16} 178 h8`} stroke={STEEL_D} strokeWidth="2.6" strokeLinecap="round" />)}
-      <clipPath id="town-track"><rect x="4" y="20" width="180" height="156" /></clipPath>
-      <g clipPath="url(#town-track)">
-        <g transform={`translate(${x} ${ride}) rotate(${nod} 96 170)`}>
-          {/* pantograph */}
-          <path d="M84 80 L98 66 L84 57 M70 56 H100" fill="none" {...o} strokeWidth={4} />
-          <path d="M70 56 H100" stroke={GREY} strokeWidth="1.6" />
-          {spark && [-50, -15, 20].map((a) => <path key={a} d="M0 -4 V-11" stroke={YELLOW} strokeWidth="3" strokeLinecap="round" transform={`translate(84 55) rotate(${a})`} />)}
-          <rect x="52" y="78" width="46" height="8" rx="3" fill={GREY} {...d} />
-          <rect x="116" y="80" width="26" height="6" rx="3" fill={GREY} {...d} />
-          {/* body */}
-          <path d="M14 98 Q16 85 30 85 H158 Q172 85 176 100 L180 130 V154 Q180 162 172 162 H20 Q12 162 12 154 V108 Z" fill={YELLOW} {...o} />
-          <path d="M14.6 144 H177.6 V154 Q177.6 159.6 172 159.6 H20 Q14.6 159.6 14.6 154 Z" fill={YELLOW_D} {...none} />
-          <path d="M24 90 H120" stroke={YELLOW_L} strokeWidth="3" strokeLinecap="round" />
-          {/* destination display, running text */}
-          <rect x="82" y="89" width="50" height="11" rx="2" fill={INK} />
-          <clipPath id="town-display"><rect x="84" y="90" width="46" height="9" /></clipPath>
-          <g clipPath="url(#town-display)">
-            {[0, 1].map((k) => <text key={k} x={84 + (((k * 54 - t * 0.55) % 108) + 108) % 108 - 54} y="98" fontFamily="Barlow Condensed" fontWeight="700" fontSize="10" letterSpacing="1" fill={ORANGE}>ZENTRUM</text>)}
-          </g>
-          {/* windows with seats, poles and a sheen that moves with the ride */}
-          <clipPath id="town-windows"><path d="M20 104 H50 V130 H20 Z M100 104 H130 V130 H100 Z M156 104 H168 Q172 104 172.6 108 L176 130 H156 Z" /></clipPath>
-          <path d="M20 104 H50 V130 H20 Z M100 104 H130 V130 H100 Z M156 104 H168 Q172 104 172.6 108 L176 130 H156 Z" fill={SKY} />
-          <g clipPath="url(#town-windows)">
-            {[24, 37, 104, 117].map((sx) => <path key={sx} d={`M${sx} 131 V120 Q${sx} 116 ${sx + 4} 116 Q${sx + 8} 116 ${sx + 8} 120 V131 Z`} fill={BLUE} stroke={INK} strokeWidth="1.8" />)}
-            <path d="M35 104 V131 M115 104 V131" stroke={YELLOW} strokeWidth="2" />
-            {[0, 1, 2].map((k) => <path key={k} d={`M${((((k * 70 - x * 0.5) % 210) + 210) % 210) - 10} 100 l-14 34 h10 l14 -34 Z`} fill={PAPER} opacity="0.6" />)}
-          </g>
-          <path d="M20 104 H50 V130 H20 Z M100 104 H130 V130 H100 Z M156 104 H168 Q172 104 172.6 108 L176 130 H156 Z" fill="none" {...d} />
-          <path d="M22 137 H52 M98 137 H130" stroke={RED} strokeWidth="4" strokeLinecap="round" />
-          {/* doors: dark opening with warm light, two leaves with glass sliding aside */}
-          {[56, 134].map((dx, k) => {
-            const w = k ? 18 : 38;
-            const leaf = w / 2;
-            return (
-              <g key={dx}>
-                <rect x={dx} y="102" width={w} height="56" rx="2" fill={INK} />
-                <rect x={dx + 2} y="104" width={w - 4} height="52" fill={YELLOW_L} />
-                <path d={`M${dx + 2} 150 H${dx + w - 2} V156 H${dx + 2} Z`} fill={GREY} />
-                <path d={`M${dx + w / 2} 104 V150`} stroke={RED} strokeWidth="2.4" />
-                <clipPath id={`town-door-${k}`}><rect x={dx - leaf * 0.8} y="100" width={w + leaf * 1.6} height="60" /></clipPath>
-                <g clipPath={`url(#town-door-${k})`}>
-                  {[-1, 1].map((s) => (
-                    <g key={s} transform={`translate(${s * open * leaf * 0.86} 0)`}>
-                      <rect x={s < 0 ? dx : dx + leaf} y="102" width={leaf} height="56" rx="1.6" fill={PAPER} {...d} strokeWidth={2.6} />
-                      <rect x={(s < 0 ? dx : dx + leaf) + 3} y="107" width={leaf - 6} height="32" rx="1.6" fill={SKY} stroke={INK} strokeWidth="1.6" />
-                    </g>
-                  ))}
-                </g>
-                <circle cx={dx + w / 2} cy="98" r="2" fill={open > 0.1 && open < 0.95 && t % 8 < 4 ? RED : "#5C1216"} stroke={INK} strokeWidth="1" />
-              </g>
-            );
-          })}
-          {/* lamps, stripe, bogies */}
-          <path d="M172 140 Q178 140 178 146 Q178 150 172 150 Q168 150 168 145 Q168 140 172 140 Z" fill={YELLOW_L} {...d} strokeWidth={2.4} />
-          <path d="M14 142 h7 v7 h-7 Z" fill={RED} {...d} strokeWidth={2.4} />
-          <path d="M24 160 H78 L74 168 H28 Z M112 160 H166 L162 168 H116 Z" fill="#3A3F4B" {...d} />
-          {[36, 66, 124, 154].map((wx) => (
-            <g key={wx} transform={`translate(${wx} 165) rotate(${wheel})`}>
-              <circle r="6.4" fill={STEEL} {...d} />
-              <path d="M-4 0 H4 M0 -4 V4" stroke={INK} strokeWidth="1.6" />
-            </g>
-          ))}
-        </g>
-      </g>
-      {/* stop sign */}
-      <g transform={`rotate(${settle(t, 12, 40, 6, 0.4) + Math.sin(t / 19) * 0.6} 20 184)`} opacity={ease(t, 3, 8)}>
-        <path d="M20 184 V40" {...o} strokeWidth={8} />
-        <path d="M20 182 V41" stroke={STEEL} strokeWidth="3" />
-        <circle cx="20" cy="26" r="19" fill={YELLOW} {...o} strokeWidth={4} />
-        <circle cx="20" cy="26" r="14" fill="none" stroke={GREEN} strokeWidth="4" />
-        <path d="M14.6 18.6 V33.4 M25.4 18.6 V33.4 M14.6 26 H25.4" stroke={GREEN} strokeWidth="4.2" strokeLinecap="round" />
-        <rect x="9" y="62" width="22" height="30" rx="2" fill={PAPER} {...d} />
-        <path d="M13 68 h14 M13 74 h10 M13 80 h14 M13 86 h7" stroke={BLUE} strokeWidth="2.2" strokeLinecap="round" />
-      </g>
-      <path d="M8 184 H32" {...o} strokeWidth={7} />
-    </>
-  );
-};
-
 /**
  * Döner: the spit turns in front of glowing heaters, the long knife runs down it, thin slices curl off and tumble into
  * the open bread, which fills with salad, tomato and onion, and gets its sauce.

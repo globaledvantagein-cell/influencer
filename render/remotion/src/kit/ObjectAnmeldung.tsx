@@ -1,4 +1,5 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, back, d, ease, none, o, reach } from "./objectStyle";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_D, back, d, ease, none, o, reach } from "./objectStyle";
+import { P, type Point, SIN, Shadow, Turned, type Turning, flat, lying, path, sizeAt } from "./desk";
 import { DESK, LEAVE, LOOP, PAD, SEAL, TOUCH, sheetLift, stampHeight, stampPlace } from "./anmeldungMotion";
 
 /**
@@ -15,27 +16,6 @@ const POLISH = "#8E4F27";
 const POLISH_D = "#66351A";
 const POLISH_L = "#D08E58";
 const INK_BLUE = "#2B3F9E";
-
-/* ---------------------------------------------------------------- the desk as a plane in space */
-const TILT = (59 * Math.PI) / 180;
-const [SIN, COS] = [Math.sin(TILT), Math.cos(TILT)];
-const FAR = 820;
-type Point = [number, number];
-const sizeAt = (y: number, z = 0) => FAR / (FAR + y * COS - z * SIN);
-/** x to the right, y away from us, z up; in artboard units at the front edge of the desk. */
-const P = (x: number, y: number, z = 0): Point => {
-  const s = sizeAt(y, z);
-  return [100 + x * s, 181 - (y * SIN + z * COS) * s];
-};
-const path = (points: Point[], isOpen = false) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L")}${isOpen ? "" : " Z"}`;
-const flat = (x0: number, y0: number, x1: number, y1: number, z = 0) => path([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)]);
-/** Transform that lays a flat drawing (origin at its middle) onto the desk at (x, y). */
-const lying = (x: number, y: number, z = 0) => {
-  const [a, b] = P(x, y, z);
-  const [ax, ay] = P(x + 1, y, z);
-  const [bx, by] = P(x, y - 1, z);
-  return `matrix(${ax - a} ${ay - b} ${bx - a} ${by - b} ${a} ${b})`;
-};
 
 /* ---------------------------------------------------------------- the sheet: u to the right, v down, 120 × 168 */
 const [SW, SH] = [120, 168];
@@ -101,35 +81,8 @@ const Seal = ({ wet }: { wet: number }) => {
 };
 
 /* ---------------------------------------------------------------- turned wood: [height, radius] from bottom to top */
-type Turning = [number, number][];
 const BASE: Turning = [[2.4, 21], [3, 22.4], [13, 22.4], [15.4, 20.8], [16.2, 17.6]];
 const GRIP: Turning = [[16, 9.6], [18.6, 10.4], [21, 8.4], [26, 6.4], [34, 6.2], [42, 8.2], [50, 11.4], [58, 13.6], [65, 13.8], [71, 11.8], [75, 8], [77, 3.6]];
-const radiusAt = (shape: Turning, z: number) => {
-  for (let i = 1; i < shape.length; i++) if (z <= shape[i][0]) { const p = (z - shape[i - 1][0]) / (shape[i][0] - shape[i - 1][0]); return shape[i - 1][1] + (shape[i][1] - shape[i - 1][1]) * p; }
-  return shape[shape.length - 1][1];
-};
-/** A turned body standing at (x, y): stacked discs seen from above at the desk's angle, shaded on the right. */
-const Turned = ({ shape, x, y, z, fill, shade, light }: { shape: Turning; x: number; y: number; z: number; fill: string; shade: string; light: string }) => {
-  const [from, to] = [shape[0][0], shape[shape.length - 1][0]];
-  const n = Math.max(6, Math.ceil((to - from) / 1.4));
-  const discs = Array.from({ length: n + 1 }, (_, i) => {
-    const h = from + ((to - from) * i) / n;
-    const r = radiusAt(shape, h) * sizeAt(y, z + h);
-    const [cx, cy] = P(x, y, z + h);
-    return { cx, cy, r };
-  });
-  // the visible side of the body lies on the front half of every disc
-  const side = (deg: number, k = 0.98) => discs.map(({ cx, cy, r }): Point => [cx + r * k * Math.cos((deg * Math.PI) / 180), cy + r * k * SIN * Math.sin((deg * Math.PI) / 180)]);
-  return (
-    <>
-      {discs.map((q, i) => <ellipse key={i} cx={q.cx} cy={q.cy} rx={q.r} ry={q.r * SIN} fill={INK} stroke={INK} strokeWidth="5" />)}
-      {discs.map((q, i) => <ellipse key={i} cx={q.cx} cy={q.cy} rx={q.r} ry={q.r * SIN} fill={fill} />)}
-      <path d={path([...side(58), ...side(30).reverse(), ...side(30), ...side(-4).reverse()])} fill={shade} stroke={shade} strokeWidth="0.8" strokeLinejoin="round" />
-      <path d={path(side(138, 0.86), true)} fill="none" stroke={light} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </>
-  );
-};
-
 const Stamp = ({ x, y, z, tip, inked, squeeze }: { x: number; y: number; z: number; tip: number; inked: number; squeeze: number }) => {
   const [bx, by] = P(x, y, z);
   const s = sizeAt(y, z);
@@ -153,12 +106,6 @@ const Stamp = ({ x, y, z, tip, inked, squeeze }: { x: number; y: number; z: numb
     </g>
   );
 };
-/** Shadow on the desk: light comes from the upper left, so it moves off to the right and pales as the thing rises. */
-const Shadow = ({ x, y, z, r, on = 0 }: { x: number; y: number; z: number; r: number; on?: number }) => {
-  const [cx, cy] = P(x + z * 0.42 + 3, y - z * 0.2 - 2, on);
-  return <ellipse cx={cx} cy={cy} rx={r * (1 + z * 0.004)} ry={r * SIN * (1 + z * 0.004)} fill={INK} opacity={0.3 / (1 + z * 0.045)} />;
-};
-
 export const AnmeldungObject: Draw = ({ t }) => {
   const c = t % LOOP;
   const again = t >= LOOP;
@@ -345,8 +292,6 @@ export const AnmeldungObject: Draw = ({ t }) => {
       {/* stamp */}
       <Shadow x={x} y={y} z={Math.max(0, isOnPad ? z - 5 : z)} r={22} on={isOnPad ? 5 : 0} />
       {stamp}
-      {/* the moment of contact: a short ring on the paper */}
-      {c >= TOUCH && c < TOUCH + 9 && (() => { const [cx, cy] = P(SEAL[0], SEAL[1], 0.4); const k = (c - TOUCH) / 9; return <ellipse cx={cx} cy={cy} rx={24 + k * 12} ry={(24 + k * 12) * SIN} fill="none" stroke={SKY} strokeWidth={3 * (1 - k) + 0.4} opacity={1 - k} />; })()}
     </g>
   );
 };
