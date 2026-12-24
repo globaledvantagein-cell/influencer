@@ -22,7 +22,7 @@ const Steam: React.FC<{ t: number; x: number; y: number; high: number; threads?:
     const every = 62;
     const age = (t + (i * every) / threads + pick(i, seed) * 9) % every;
     const head = 1 - Math.exp(-age / 24);
-    const tail = ramp(age, 18, every) ** 1.4;
+    const tail = ramp(age, 26, every) ** 1.4;
     const at = (q: number) => [x + (i - (threads - 1) / 2) * wide + Math.sin(q * 7 - age * 0.09 + i * 2.1) * (1.5 + q * 7), y - q * high] as const;
     return { i, d: open(range(9).map((n) => at(mix(tail, head, n / 8)))), seen: Math.min(1, age / 8) * (1 - ramp(age, every - 20, every)) };
   });
@@ -149,7 +149,7 @@ const Newspaper: React.FC = () => (
   <g stroke={INK} strokeWidth="2.200">
     <path d="M-78 -6L-70 -96L22 -104L30 -6Z" fill="#DAD6CB" /><path d="M-74 -5L-67 -92L26 -99L33 -5Z" fill="#FBF8EF" />
     <g transform="translate(-20 -52) skewX(-3) skewY(-4.500)" strokeWidth="1.500" fill="none">
-      <text x="0" y="-25" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="21" letterSpacing="1.500" fill={INK} stroke="none">JOBS TODAY</text>
+      <text x="0" y="-25" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="18" letterSpacing="0.800" fill={INK} stroke="none">JOBS TODAY</text>
       <path d="M-41 -21.500H41M-41 -19H41" strokeWidth="1.100" />
       <path d={range(7).map((i) => `M-41 ${-13 + i * 5.400}h${i % 3 === 2 ? 15 : 24}M17 ${-13 + i * 5.400}h${i % 3 === 1 ? 17 : 24}`).join("")} stroke="#8A8776" />
       <path d="M-12 -14h24v20h-24Z" fill="#CFE0FB" /><path d="M-7 -5h14v8h-14ZM-3 -5v-3h6v3" fill={COLORS.blue} strokeWidth="1.300" /><path d={range(4).map((i) => `M-12 ${11 + i * 5.400}h${i === 3 ? 14 : 24}`).join("")} stroke="#8A8776" />
@@ -670,7 +670,7 @@ const PinchScale: React.FC<{ id: string; t: number; children: React.ReactNode }>
         {/* dial: a sector with the one mark that counts */}
         <path d="M-46 -9Q-52 -9 -51 -15Q-46 -57 0 -58T51 -15Q52 -9 46 -9Z" fill="#FFFDF4" />
         <path d={mark(1, 30, 41)} stroke={COLORS.green} strokeWidth="6" /><path d={[0, 0.2, 0.4, 0.6, 0.8, 1.2, 1.333].map((q) => mark(q, q === 0 ? 31 : 35, 41)).join("")} strokeWidth="1.800" />
-        <text x="25" y="-14" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="13.500" fill={isReady ? COLORS.green : INK} stroke="none">1 PINCH</text>
+        <text x="27" y="-14" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="12" fill={isReady ? COLORS.green : INK} stroke="none">1 PINCH</text>
         <g transform={`rotate(${n1(-60 + value * 90)} 0 -24)`}><path d="M0 -20V-60" strokeWidth="4.500" stroke={INK} transform="translate(0 2) scale(1 1)" /><path d="M0 -24V-57" stroke={COLORS.red} strokeWidth="2.200" /></g><circle cx="0" cy="-24" r="5" fill="#33415F" strokeWidth="2" />
         <circle cx="-34" cy="-16" r="4" fill={isReady ? "#4BD07E" : "#7C8AA8"} strokeWidth="1.800" />{isReady && <circle cx="-34" cy="-16" r="8.500" fill="#4BD07E" stroke="none" opacity="0.35" />}
         {/* pan, a lever with its hinge on the right */}
@@ -773,7 +773,7 @@ const ForkOnMotor: React.FC<{ angle: number; wound: number; t: number }> = ({ an
   const w = Math.max(3.500, Math.abs(Math.cos(angle)) * 11);
   const [rx, h] = [7 + wound * 23, 16 + wound * 27];
   const body = `M0 ${n1(-h - 4)}C${n1(rx * 0.9)} ${n1(-h - 2)} ${n1(rx * 1.150)} ${n1(-h * 0.55)} ${n1(rx)} ${n1(-h * 0.36)}Q${n1(rx * 0.7)} 2 0 4Q${n1(-rx * 0.7)} 2 ${n1(-rx)} ${n1(-h * 0.36)}C${n1(-rx * 1.150)} ${n1(-h * 0.55)} ${n1(-rx * 0.9)} ${n1(-h - 2)} 0 ${n1(-h - 4)}Z`;
-  const edgeAt = (y: number) => { const v = (y + h + 4) / (h + 8); return rx * 1.020 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, v ** 0.8)))); };
+  const edgeAt = (y: number) => { const v = (y + h + 4) / (h + 8); return rx * 0.93 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, v ** 0.8)))); };
   const count = 5 + Math.round(wound * 5);
   const wraps = range(count).map((i) => { const v = ((i + (angle / (Math.PI * 2)) * 1) % count) / count; const y = -h - 2 + v * (h + 4); const e = edgeAt(y); return e < 3 ? "" : `M${n1(-e)} ${n1(y - 2)}Q0 ${n1(y + 6)} ${n1(e)} ${n1(y + 3 - 2)}`; }).join("");
   return (
@@ -946,7 +946,7 @@ const NoodleFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
     const front = Math.abs(pick(i, "chx") * 2 - 1);
     const floor = mix(186, 176, pick(i, "chf")) + (1 - front) * 10;
     const v = 3.600; // a flake falls at one speed after a moment, it is all air resistance
-    const y = Math.min(floor, -room * 0.5 + v * (a - 5 * (1 - Math.exp(-a / 5))));
+    const y = Math.min(floor, -room * 0.3 + v * (a - 5 * (1 - Math.exp(-a / 5))));
     const lies = y >= floor;
     const turn = (lies ? i : a * 0.22 + i) * 1.300;
     return `M${n1(mix(14, 186, pick(i, "chx")) + (lies ? 0 : Math.sin(a * 0.2 + i) * 4))} ${n1(y)}l${n1(Math.cos(turn) * 6)} ${n1(Math.sin(turn) * (lies ? 2 : 5))}`;
@@ -957,7 +957,7 @@ const NoodleFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
     <OnObject size={size} opacity={seen}>
       {nestAt(t).map(({ ring, front }) => <Strings key={ring} d={nestPath(front)} />)}
       {cheese && <><path d={cheese} stroke={INK} strokeWidth="4.600" /><path d={cheese} stroke="#FFF2B8" strokeWidth="2.600" /></>}
-      {leaf > 0 && <g transform={`translate(${n1(150 + Math.sin(q * 10) * 26 * (1 - q))} ${n1(mix(-room * 0.6, 180, q))}) rotate(${n1(-18 + Math.sin(q * 10 + 1.200) * 42 * (1 - q))})`} stroke={INK} strokeWidth="2" opacity={ramp(leaf, 0, 0.1)}><path d="M0 0Q4 -17 23 -15Q22 3 0 0Z" fill="#3F9A48" /><path d="M0 0Q-17 -9 -11 -22Q5 -17 0 0Z" fill="#58B45D" /><path d="M0 0Q-20 6 -22 -4Q-10 -10 0 0Z" fill="#2F8240" /><path d="M2 -2L17 -11M-1 -4L-8 -16M-3 -.5L-17 -2.500" strokeWidth="1.200" /></g>}
+      {leaf > 0 && <g transform={`translate(${n1(150 + Math.sin(q * 10) * 26 * (1 - q))} ${n1(mix(-room * 0.1, 180, q))}) rotate(${n1(-18 + Math.sin(q * 10 + 1.200) * 42 * (1 - q))})`} stroke={INK} strokeWidth="2" opacity={ramp(leaf, 0, 0.1)}><path d="M0 0Q4 -17 23 -15Q22 3 0 0Z" fill="#3F9A48" /><path d="M0 0Q-17 -9 -11 -22Q5 -17 0 0Z" fill="#58B45D" /><path d="M0 0Q-20 6 -22 -4Q-10 -10 0 0Z" fill="#2F8240" /><path d="M2 -2L17 -11M-1 -4L-8 -16M-3 -.5L-17 -2.500" strokeWidth="1.200" /></g>}
     </OnObject>
   );
 };

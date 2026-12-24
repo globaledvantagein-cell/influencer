@@ -14,7 +14,7 @@ export const swing = (age: number, size: number, w: number, z: number) => (age <
 
 export const SPARE = 30; // the worktop goes on past the edges, for the slow push of the camera
 export const ROOM_ON_LONG = 60;
-const HALF = 180;
+const HALF = 187; // half the width of the page for one place, with some air for the slow push of the camera
 export const kitchenOf = (zone: SceneZone | undefined, W: number, H: number) => {
   const isShort = H > W;
   const { object, text } = zone ?? deriveZone(isShort ? "short" : "long", null);
@@ -24,7 +24,7 @@ export const kitchenOf = (zone: SceneZone | undefined, W: number, H: number) => 
   const words = { left: x(W / 2 - text.half), right: x(W / 2 + text.half), top: y(text.top), bottom: y(text.bottom) };
   const ground = isShort ? foot - 21 : words.top - 18; // the line things stand on
   const size = isShort ? Math.min(1.1, (ground - words.bottom - 4) / 194, (right - left) / 2 / HALF) : Math.min(1.3, -left / 212, (ground + 40) / 190);
-  const away = isShort ? (right - left) / 4 : 100 - left / 2;
+  const away = isShort ? (right - left) / 4 - 2 : 100 - left / 2;
   return { isShort, left, right, foot, words, ground, size, a: 100 - away, b: 100 + away, room: isShort ? Math.max(6, (object.y - 268) / k) : ROOM_ON_LONG, place: `translate(${n1(object.x)} ${n1(object.y)}) scale(${k.toFixed(4)})` };
 };
 export type Kitchen = ReturnType<typeof kitchenOf>;
