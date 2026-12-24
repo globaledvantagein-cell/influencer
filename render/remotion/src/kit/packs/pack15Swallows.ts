@@ -11,7 +11,7 @@ import { type Page, type Spot, springAt } from "./pack15Page";
  */
 const SONG: [step: number, beats: number][] = [[1, 1.5], [3, 0.5], [5, 1], [8, 1], [6, 1], [8, 0.5], [6, 0.5], [5, 2], [4, 1.5], [5, 0.5], [3, 1], [1, 1], [2, 2], [1, 2]];
 const BEAT = 11;
-export const SINGS = 124;
+export const SINGS = 104;
 const ROUND = SONG.reduce((sum, [, beats]) => sum + beats, 0) * BEAT;
 export const NOTES = SONG.map(([step, beats], i) => ({ step, beats, from: SONG.slice(0, i).reduce((sum, [, b]) => sum + b, 0) * BEAT, line: Math.min(4, Math.floor(step / 2)) }));
 export const NOTE_TONES = ["#1F6FEB", "#22A05A", "#8A55D6", "#E5383B", "#F08A1D"];
@@ -28,19 +28,19 @@ export const songAt = (i: number, t: number) => {
 export type Wires = { half: number; top: number; gap: number; k: number };
 /** The wires in units of the floor. On a Short in the lower page, on a wide picture behind the object, where the page is free. */
 export const wiresOf = ({ isShort, floor, toFloor }: Page): Wires => {
-  if (!isShort) return { half: floor.half - 24, top: toFloor([0, 34])[1], gap: 25, k: 1.45 };
+  if (!isShort) return { half: floor.edge - 18, top: toFloor([0, 34])[1], gap: 25, k: 1.45 };
   const top = Math.min(floor.high - 26, 158);
   return { half: 158, top: -top, gap: Math.min(15.5, (top - 84) / 4.6), k: 0.98 };
 };
 /** On a wide picture the middle stays free for the object. */
 export const seatOf = ({ half }: Wires, isShort: boolean, i: number) => {
-  if (isShort) return mix(-half + 34, half - 17, i / (NOTES.length - 1));
+  if (isShort) return mix(-half + 52, half - 15, i / (NOTES.length - 1));
   const left = i < NOTES.length / 2;
   const n = NOTES.length / 2;
   return left ? mix(-half + 74, -150, i / (n - 1)) : mix(150, half - 34, (i - n) / (n - 1));
 };
-const FLIGHT = 40;
-const landsAt = (i: number) => 58 + i * 4 + 7 * pick(i, "swallow-late");
+const FLIGHT = 34;
+const landsAt = (i: number) => 50 + i * 3.4 + 7 * pick(i, "swallow-late");
 /** Height of wire `line` (0 = lowest) at `x`, with the weight of the birds on it. */
 export const wireAt = (wires: Wires, isShort: boolean, line: number, x: number, t: number) => {
   const s = (x + wires.half) / (2 * wires.half);
@@ -74,7 +74,7 @@ export const swallowAt = (wires: Wires, isShort: boolean, i: number, t: number):
 };
 
 /* ---------------------------------------------------------------- the staff round the object */
-const RING = { y: 146, rx: 119, ry: 23, gap: 7.4 };
+const RING = { y: 146, rx: 126, ry: 25, gap: 7.4 };
 const turnAt = (t: number) => (t - SINGS) * 0.0195;
 /** Place on the ring at angle `a` (0 = right, a quarter turn = in front) and `step` on the staff; `grown` = how high the staff is open. */
 export const ringAt = (a: number, step: number, t: number, grown: number): Spot => {
@@ -92,7 +92,7 @@ export const riseAt = (i: number, t: number, from: Spot, page: Page): { at: Spot
   const k = since / RISES;
   const s = k * k * (3 - 2 * k);
   const side = from[0] < 100 ? -1 : 1;
-  const edge = side < 0 ? page.board.left + 13 : page.board.right - 13;
+  const edge = side < 0 ? page.board.left + 14 : page.board.right - 16;
   const end = ringAt(angleOf(i, t), NOTES[i].step, t, 1);
   const stops: Spot[] = page.isShort ? [from, [edge, page.board.textTop + 104], [edge, page.board.textTop - 8], end] : [from, [mix(from[0], end[0], 0.35), from[1] - 26], end];
   const all = [stops[0], ...stops, stops[stops.length - 1]];

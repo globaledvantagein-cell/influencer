@@ -12,7 +12,7 @@ export type Spot = readonly [number, number];
 export type Page = {
   isShort: boolean;
   board: { x: number; y: number; k: number; left: number; right: number; top: number; textTop: number }; // x, y, k: where it lies in the picture
-  floor: { x: number; y: number; k: number; half: number; high: number; words: number }; // words = half their width
+  floor: { x: number; y: number; k: number; half: number; edge: number; high: number; words: number }; // edge = how far out things may stand: a scene comes 4 % closer; words = half their width
   /** A place of the board in units of the floor. */
   toFloor: (at: Spot) => Spot;
 };
@@ -28,7 +28,7 @@ export const usePage = (zone: SceneFx["zone"]): Page => {
   return {
     isShort,
     board: { x: object.x, y: object.y, k, left: -object.x / k, right: (W - object.x) / k, top: (BRAND_FOOT[isShort ? "short" : "long"] - object.y) / k, textTop: (text.top - object.y) / k },
-    floor: { x: W / 2, y: H, k: f, half: W / 2 / f, high: (H - text.bottom) / f, words: text.half / f },
+    floor: { x: W / 2, y: H, k: f, half: W / 2 / f, edge: W / 2 / f - (isShort ? 0 : 13), high: (H - text.bottom) / f, words: text.half / f },
     toFloor: ([x, y]) => [(object.x + x * k - W / 2) / f, (object.y + y * k - H) / f],
   };
 };

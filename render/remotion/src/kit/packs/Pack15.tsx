@@ -249,7 +249,7 @@ const Console: React.FC<{ t: number }> = ({ t }) => {
       ))}
       {KNOBS.map(([x, y], i) => {
         const out = pulledAt(i, t);
-        const [dx, dy] = [(x < 0 ? 5 : -5) * out, 6.5 * out];
+        const [dx, dy] = [(x < 0 ? 7 : -7) * out, 2.4 * out];
         return (
           <g key={i}>
             <circle cx={x} cy={y} r="5" fill={OAK.deep} />
@@ -257,7 +257,7 @@ const Console: React.FC<{ t: number }> = ({ t }) => {
             <ellipse cx={n1(x + dx * 1.5 + 1.4)} cy={n1(y + dy * 1.25 + 2)} rx="11.4" ry="10.8" fill={INK} opacity="0.3" />
             <circle cx={n1(x + dx)} cy={n1(y + dy)} r="11.2" fill="#3A2417" stroke={INK} strokeWidth="1.8" /><circle cx={n1(x + dx)} cy={n1(y + dy)} r="9.4" fill={out > 0.5 ? "#FFF3C9" : "#FFFDF6"} />
             <path d={`M${n1(x + dx - 7.6)} ${n1(y + dy - 7)}A10.3 10.3 0 0 1 ${n1(x + dx + 3)} ${n1(y + dy - 9.9)}`} fill="none" stroke="#A9764A" strokeWidth="1.3" />
-            <text {...LETTERS} fontSize="5.4" fill={INK} x={n1(x + dx)} y={n1(y + dy - 0.4)}>{STOPS[i].name[0]}</text><text {...LETTERS} fontSize="5.4" fill={COLORS.red} x={n1(x + dx)} y={n1(y + dy + 5.2)}>{STOPS[i].name[1]}</text>
+            <text {...LETTERS} fontSize={STOPS[i].name[0].length > 7 ? 4.9 : 5.6} fill={INK} x={n1(x + dx)} y={n1(y + dy - 0.4)}>{STOPS[i].name[0]}</text><text {...LETTERS} fontSize="5.4" fill={COLORS.red} x={n1(x + dx)} y={n1(y + dy + 5.2)}>{STOPS[i].name[1]}</text>
           </g>
         );
       })}
@@ -295,11 +295,11 @@ export const OrganStops: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const comes = EASE.out(ramp(t, 0, 26));
   const rise = (1 - comes) * 200;
   // the console: in the middle of a Short, in the right corner of a wide picture, as large as fits beside the words
-  const scale = isShort ? Math.min(1, (floor.high - 6) / 154) : Math.min(0.8, Math.max(0.5, (floor.half - floor.words - 8) / 208));
-  const consoleX = isShort ? 0 : floor.half - 106 * scale;
+  const scale = isShort ? Math.min(1, (floor.high - 6) / 154) : Math.min(0.8, Math.max(0.5, (floor.edge - floor.words - 8) / 208));
+  const consoleX = isShort ? 0 : floor.edge - 104 * scale;
   const [, ledge] = page.toFloor([0, BASE + 14]);
   const wind = bellowsAt(t, 0);
-  const edge = floor.half - 9;
+  const edge = floor.edge - 9;
   const loudest = Math.max(0, ...loud);
   const beam = pulledAt(2, t);
   const starY = Math.max(board.top + 19, -25);
@@ -311,7 +311,7 @@ export const OrganStops: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g transform={`translate(0 ${n1(rise)})`}><Tiles half={floor.half} high={isShort ? 42 : 40} /></g>
         <g transform={`translate(0 ${n1((1 - EASE.out(ramp(t, 8, 34))) * (90 - ledge))})`}>{[-1, 1].map((side) => <Duct key={side} x={side * edge} from={isShort || side < 0 ? -34 : -12} to={ledge} t={t + side * 20} wind={ramp(t, 36, 60)} />)}</g>
         {isShort ? [0, 1].map((i) => <Bellows key={i} x={(i ? 1 : -1) * 184} side={i ? -1 : 1} open={i ? bellowsAt(t, 1) : wind} up={EASE.outBack(ramp(t, 4 + i * 4, 26 + i * 4))} />)
-          : [1, 0].map((i) => <g key={i} transform={`translate(${n1(-floor.half + 2 + i * 78 * scale * 1.2)} 0) scale(${n2(scale * 1.2)})`}><Bellows x={0} side={1} open={bellowsAt(t, i as 0 | 1)} up={EASE.outBack(ramp(t, 4 + i * 4, 26 + i * 4))} /></g>)}
+          : [1, 0].map((i) => <g key={i} transform={`translate(${n1(-floor.edge + 2 + i * 78 * scale * 1.2)} 0) scale(${n2(scale * 1.2)})`}><Bellows x={0} side={1} open={bellowsAt(t, i as 0 | 1)} up={EASE.outBack(ramp(t, 4 + i * 4, 26 + i * 4))} /></g>)}
         <g transform={`translate(${n1(consoleX)} ${n1(rise)}) scale(${n2(scale)})`}><Console t={t} /></g>
       </g>
       <g transform={placeOf(board)}>
@@ -488,12 +488,12 @@ const StreetLamp: React.FC<{ x: number; k: number; lit: number; halo: string }> 
  */
 export const BellTower: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, isLite, seen, W, H } = useFx(fx);
+  const { t, isOn, isLite, seen, H } = useFx(fx);
   const page = usePage(zone);
   if (!isOn) return null;
   const { board, floor, isShort, toFloor } = page;
   const bells = bellsOf(page);
-  const beamY = Math.max(board.top + 15, -40);
+  const beamY = Math.max(board.top + 20, -36);
   const axle = beamY + 17;
   const mouth = axle + 58;
   const come = EASE.out(ramp(t, 0, 24));
@@ -505,14 +505,17 @@ export const BellTower: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const ratio = board.k / floor.k;
   const heard = bells.map((bell) => ({ ...bell, x: toFloor([bell.x, 0])[0], r: bell.r * ratio }));
   const hear = (at: Spot) => heardAt(heard, soundY, at, t);
-  const rings = ringsAt(bells, t, mouth, 620);
-  const post = Math.min(isShort ? 200 : 999, (board.right - board.left) / 2 - 7);
+  const rings = ringsAt(bells, t, mouth, isShort ? 620 : 400);
+  const post = (board.right - board.left) / 2 - (isShort ? 7 : 20);
   const deep = (H - board.y) / board.k;
   const rise = (1 - come) * 170;
-  const seats = range(isLite ? 3 : 6).map((i): Spot => [100 + (isShort ? [-58, -30, -8, 214, 236, 262] : [-190, -90, 24, 180, 270, 318])[i], beamY - 6]);
+  const seats = range(isLite ? 3 : 6).map((i): Spot => [100 + (isShort ? [-58, -30, -8, 214, 236, 262] : [-190, -90, 24, 128, 152, 176])[i], beamY - 6]);
   const startle = swingOf(bells[0]).strikes[0];
-  const pigeons = pigeonsAt(t, startle, seats, { x: 100, y: isShort ? 84 : 70, rx: isShort ? 150 : 270, ry: isShort ? 96 : 74 });
-  const words = { x: floor.x - floor.words * floor.k, y: board.y + board.textTop * board.k, w: floor.words * 2 * floor.k, h: H - floor.high * floor.k - board.y - board.textTop * board.k };
+  const pigeons = pigeonsAt(t, startle, seats, { x: 100, y: isShort ? 84 : 70, rx: isShort ? 150 : 270, ry: isShort ? 80 : 74 });
+  // the rings fade out round the words and round the brand line
+  const foot = (H - floor.high * floor.k - board.y) / board.k;
+  const wide = floor.words * floor.k / board.k;
+  const quiet = [{ x: 100, y: (board.textTop + foot) / 2, rx: wide * 1.3, ry: (foot - board.textTop) * 0.82 }, { x: ((isShort ? 526 : 1632) - board.x) / board.k, y: ((isShort ? 215 : 80) - board.y) / board.k, rx: (isShort ? 330 : 240) / board.k, ry: 76 / board.k }];
   const lampsLit = ramp(hear([0, -40]).since, 0, 14);
   // each half of the frame is pushed in from its side, with everything that hangs on it
   const away = (1 - EASE.out(ramp(t, 3, 30))) * ((board.right - board.left) / 2 + 60);
@@ -520,12 +523,13 @@ export const BellTower: React.FC<SceneFx> = ({ zone, ...fx }) => {
     <Full opacity={seen}>
       <defs>
         <radialGradient id={`${id}halo`}><stop offset="0" stopColor="#FFD35E" stopOpacity="0.85" /><stop offset="1" stopColor="#FFD35E" stopOpacity="0" /></radialGradient>
-        <clipPath id={`${id}free`}><path clipRule="evenodd" d={`M0 0H${W}V${H}H0Z${box(words.x, words.y, words.w, words.h)}${isShort ? box(270, 0, 540, 262) : box(1440, 0, 480, 116)}`} /></clipPath>
       </defs>
-      <g clipPath={`url(#${id}free)`}>
-        <g transform={placeOf(board)}>
-          {rings.map(({ x, y, r, strong }, i) => <g key={i} fill="none" opacity={n2(Math.min(1, strong * 1.25))}><circle cx={n1(x)} cy={n1(y)} r={n1(r)} stroke="#F0A92A" strokeWidth={n1(1.4 + 3.6 * strong)} /><circle cx={n1(x)} cy={n1(y)} r={n1(r - 3 - 3 * strong)} stroke={COLORS.red} strokeWidth="1.2" opacity="0.7" /></g>)}
-        </g>
+      <g transform={placeOf(board)} fill="none">
+        {rings.map(({ x, y, r, strong }, i) => {
+          const seenArcs = (radius: number) => openArcs({ x, y, r: radius }, quiet);
+          const [outer, inner] = [seenArcs(r), seenArcs(r - 3 - 3 * strong)];
+          return <g key={i} opacity={n2(Math.min(1, strong * (isShort ? 1.25 : 0.9)))}>{[1, 0.6, 0.25].map((share, n) => <g key={n} opacity={share}><path d={outer[n]} stroke="#F0A92A" strokeWidth={n1(1.4 + (isShort ? 3.6 : 2.2) * strong)} strokeLinecap="butt" /><path d={inner[n]} stroke={COLORS.red} strokeWidth="1.2" opacity="0.7" strokeLinecap="butt" /></g>)}</g>;
+        })}
       </g>
       <g transform={placeOf(board)}>
         {[-1, 1].map((side) => (
@@ -549,7 +553,7 @@ export const BellTower: React.FC<SceneFx> = ({ zone, ...fx }) => {
           </g>
         ))}
         <g opacity={n2(ramp(t, 26, 31))}><path d={box(92, beamY - 7.4, 16, 14.8)} fill="#5B667C" stroke={INK} strokeWidth="2" /><path d={oval(96, beamY - 3, 1.3) + oval(104, beamY - 3, 1.3) + oval(96, beamY + 3, 1.3) + oval(104, beamY + 3, 1.3)} fill="#DCE3EE" /></g>
-        {pigeons.map((bird, i) => <PigeonBird key={i} bird={{ ...bird, x: bird.x + (i < seats.length / 2 ? -away : away), y: Math.max(bird.y, beamY - 6) }} t={t} seed={i} k={isShort ? 0.86 : 1.1} />)}
+        {pigeons.map((bird, i) => <PigeonBird key={i} bird={{ ...bird, x: bird.x + (i < seats.length / 2 ? -away : away), y: Math.max(bird.y, beamY - 6) }} t={t} seed={i} k={isShort ? 0.76 : 1.1} />)}
       </g>
       <g transform={placeOf(floor)}>
         <g transform={`translate(0 ${n1(rise)})`}>
@@ -561,6 +565,23 @@ export const BellTower: React.FC<SceneFx> = ({ zone, ...fx }) => {
       </g>
     </Full>
   );
+};
+/** A ring of sound without the parts that would run through quiet places: its full, its fading and its faint arcs. */
+const openArcs = ({ x, y, r }: { x: number; y: number; r: number }, quiet: { x: number; y: number; rx: number; ry: number }[]) => {
+  const arcs = ["", "", ""];
+  const count = Math.max(72, Math.round(r / 1.6));
+  let last = -1;
+  for (let i = 0; i <= count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    const [px, py] = [x + r * Math.cos(a), y + r * Math.sin(a)];
+    const near = Math.min(...quiet.map((q) => ((px - q.x) / q.rx) ** 2 + ((py - q.y) / q.ry) ** 2));
+    const kind = near < 1 ? -1 : near < 1.18 ? 2 : near < 1.36 ? 1 : 0;
+    const at = `${n1(px)} ${n1(py)}`;
+    if (last >= 0) arcs[last] += `L${at}`;
+    if (kind >= 0 && kind !== last) arcs[kind] += `M${at}`;
+    last = kind;
+  }
+  return arcs;
 };
 /** Pale hills with a line of firs behind a town. */
 const Hills: React.FC<{ half: number; high: number }> = ({ half, high }) => {
@@ -640,11 +661,13 @@ export const InStep: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const page = usePage(zone);
   if (!isOn) return null;
   const { board, floor, isShort } = page;
-  const count = isShort ? 5 : 6;
+  const corner = floor.edge - floor.words - 8;
+  // a wide picture has three in each corner, or two larger ones beside a long headline
+  const perSide = corner / 200 > 0.62 ? 3 : 2;
+  const count = isShort ? 5 : perSide * 2;
   const run = runOf(count);
-  const corner = floor.half - floor.words - 8;
-  const k = isShort ? Math.min(1, (floor.high - 8) / 158) : Math.min(0.92, Math.max(0.5, corner / 200));
-  const places = isShort ? range(5).map((i) => (i - 2) * 68 * k) : [-1, 1].flatMap((side) => range(3).map((i) => side * (floor.half - 36 * k - 6 - (side < 0 ? i : 2 - i) * 66 * k)));
+  const k = isShort ? Math.min(1, (floor.high - 8) / 158) : Math.min(0.92, Math.max(0.5, corner / (2 + 66 * perSide)));
+  const places = isShort ? range(5).map((i) => (i - 2) * 68 * k) : [-1, 1].flatMap((side) => range(perSide).map((i) => side * (floor.edge - 36 * k - (side < 0 ? i : perSide - 1 - i) * 66 * k)));
   const push = valueAt(run.board, t);
   const shift = push * 2.1 * k * ramp(t, FREED[0], FREED[0] + 20);
   const tinR = 8.5 * k + 1;
@@ -652,21 +675,21 @@ export const InStep: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const half = isShort ? places[4] + 38 * k : floor.half - 4;
   const comes = EASE.out(ramp(t, 0, 26));
   const onBoard = ([x, y]: Spot): Spot => [(floor.x + x * floor.k - board.x) / board.k, (floor.y + y * floor.k - board.y) / board.k];
-  const starts = [-1, 1].map((side) => onBoard([isShort ? side * places[4] : side * (floor.half - 102 * k), deck - 118 * k]));
+  const starts = [-1, 1].map((side) => onBoard([isShort ? side * places[4] : side * (floor.edge - (3 + 33 * perSide) * k), deck - 118 * k]));
   const ways = [-1, 1].map((side, i) => wayOf(page, side, starts[i]));
   // on a wide picture each stream takes the lines of its own side: the others would have to cross the words
-  const strands = range(count).flatMap((i) => ways.filter((_, side) => isShort || (i < 3) === (side === 0)).map((way) => ({ tone: TONES[i], d: wire(strandAt(way, { angles: run.angles[i], freed: FREED[i], lane: isShort ? i - 2 : (i < 3 ? 1 : -1) * ((i % 3) - 1), from: onBoard([places[i], 0])[0], t })) })));
+  const strands = range(count).flatMap((i) => ways.filter((_, side) => isShort || (i < perSide) === (side === 0)).map((way) => ({ tone: TONES[i], d: wire(strandAt(way, { angles: run.angles[i], freed: FREED[i], lane: isShort ? i - 2 : (i < perSide ? 1 : -1) * ((i % perSide) - (perSide - 1) / 2), from: onBoard([places[i], 0])[0], t })) })));
   const together = togetherAt(run);
   const beat = together.filter((at) => at <= t).pop();
   const calm = ramp(t, together[0] ?? 999, (together[0] ?? 999) + 90);
-  const bars = together.flatMap((at) => ways.flatMap((way) => { const spot = onWay(way, (t - at) * FLOW); const next = onWay(way, (t - at) * FLOW + 2); return spot && next ? [{ spot, turn: (Math.atan2(next[1] - spot[1], next[0] - spot[0]) * 180) / Math.PI, far: (t - at) * FLOW }] : []; }));
+  const bars = together.flatMap((at) => ways.flatMap((way) => { const spot = onWay(way, (t - at) * FLOW); const next = onWay(way, (t - at) * FLOW + 2); return spot && next && (t - at) * FLOW > 74 ? [{ spot, turn: (Math.atan2(next[1] - spot[1], next[0] - spot[0]) * 180) / Math.PI, far: (t - at) * FLOW }] : []; }));
   return (
     <Full opacity={seen}>
       <defs><radialGradient id={`${id}glow`}><stop offset="0" stopColor="#FFD35E" stopOpacity="0.8" /><stop offset="0.6" stopColor="#FFE08A" stopOpacity="0.35" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></radialGradient></defs>
       <g transform={placeOf(board)}>
         <ellipse cx="100" cy="95" rx={n1(150 * calm)} ry={n1(106 * calm)} fill={`url(#${id}glow)`} />
         {[2.8, 0].map((edge2) => strands.map(({ d, tone }, i) => <path key={`${edge2}${i}`} d={d} fill="none" stroke={edge2 ? INK : tone} strokeWidth={LANE + 0.1 + edge2} />))}
-        {bars.map(({ spot, turn, far }, i) => <g key={i} transform={`translate(${n1(spot[0])} ${n1(spot[1])}) rotate(${n1(turn)}) scale(${n2(ramp(far, 6, 40))})`}><path d="M0 -11L5 0L0 11L-5 0Z" fill={COLORS.yellow} stroke={INK} strokeWidth="1.8" /><path d="M0 -7.6L-2.8 0H0Z" fill="#fff" /></g>)}
+        {bars.map(({ spot, turn, far }, i) => <g key={i} transform={`translate(${n1(spot[0])} ${n1(spot[1])}) rotate(${n1(turn)}) scale(${n2(ramp(far, 74, 100))})`}><path d="M0 -11L5 0L0 11L-5 0Z" fill={COLORS.yellow} stroke={INK} strokeWidth="1.8" /><path d="M0 -7.6L-2.8 0H0Z" fill="#fff" /></g>)}
       </g>
       <g transform={`${placeOf(floor)} translate(0 ${n1((1 - comes) * 190)})`}>
         {/* the table */}
@@ -675,7 +698,7 @@ export const InStep: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g transform={`translate(${n1(shift)} ${n1(deck)})`}>
           <path d={box(-half, 0, half * 2, 9 * k)} fill={OAK.body} stroke={INK} strokeWidth="2.6" /><path d={`M${n1(-half + 3)} ${n1(2.2)}H${n1(half - 3)}`} stroke={OAK.lit} strokeWidth="1.8" /><path d={range(16).map((i) => `M${n1(mix(-half + 4, half - 30, pick(i, "deck")))} ${n1((4 + 3 * pick(i, "deck-y")) * k)}h${n1(8 + 18 * pick(i, "deck-l"))}`).join("")} stroke={OAK.dark} strokeWidth="1.1" />
           <g transform={`scale(${n2(k)})`}>
-            {!isShort && <><Mug x={-(floor.words * 0.5) / k} tilt={push * 3.4} /><Books x={(floor.words * 0.5) / k} /></>}
+            {!isShort && <g transform={`scale(${n2(1.05 / k)})`}><Mug x={-floor.words * 0.5} tilt={push * 3.4} /><Books x={floor.words * 0.5} /></g>}
             {places.map((x, i) => {
               const last = run.ticks[i].filter((at) => at <= t && at > FREED[i]).pop();
               return <Metronome key={i} x={x / k} tone={TONES[i]} turn={valueAt(run.angles[i], t)} weight={50 + (i % 3) * 3} tick={last === undefined ? 0 : Math.exp(-(t - last) / 3.5)} wound={t / 40 + i} />;
@@ -826,11 +849,11 @@ export const WireSong: React.FC<SceneFx> = ({ zone, ...fx }) => {
       <g transform={placeOf(floor)}>
         {[-1, 1].map((side, i) => <g key={side} transform={`translate(0 ${n1(up(i))})`}><WirePole x={side * (wires.half + 4)} top={wires.top - 12 * wires.k} foot={foot} wires={ends} side={side} k={isShort ? 1 : 1.35} /></g>)}
         {t > 34 && <PageWires wires={wires} isShort={isShort} t={t} grown={EASE.inOut(ramp(t, 34, 56))} />}
-        {t > 50 && <g transform={`translate(${n1(-wires.half + (isShort ? 15 : 34))} ${n1(wireAt(wires, isShort, 1, -wires.half + 15, t))}) scale(${n2(wires.gap)})`} fill="none"><path d={CLEF} pathLength={1} strokeDasharray="1 1" strokeDashoffset={n2(1 - EASE.inOut(ramp(t, 50, 84)))} stroke={INK} strokeWidth="0.3" /></g>}
+        {t > 50 && <g transform={`translate(${n1(-wires.half + (isShort ? 26 : 40))} ${n1(wireAt(wires, isShort, 1, -wires.half + 15, t))}) scale(${n2(wires.gap)})`} fill="none"><path d={CLEF} pathLength={1} strokeDasharray="1 1" strokeDashoffset={n2(1 - EASE.inOut(ramp(t, 50, 84)))} stroke={INK} strokeWidth="0.3" /></g>}
         {birds.map((bird, i) => bird && <SwallowBird key={i} bird={bird} k={wires.k} />)}
       </g>
       <g transform={placeOf(board)}>
-        {!isLite && NOTES.map((_, i) => { const bird = birds[i]; const way = bird && riseAt(i, t, onBoard([bird.x + 9 * bird.look * wires.k, bird.y - 16 * wires.k]), page); return way && <Note key={i} at={way.at} i={i} k={mix(0.4, 1.3, ramp(way.k, 0, 0.3)) * mix(1, 0.85, ramp(way.k, 0.8, 1))} turn={16 * Math.sin(way.k * 9 + i)} />; })}
+        {!isLite && NOTES.map((_, i) => { const bird = birds[i]; const way = bird && riseAt(i, t, onBoard([bird.x + 9 * bird.look * wires.k, bird.y - 16 * wires.k]), page); return way && <Note key={i} at={way.at} i={i} k={mix(0.4, 1.15, ramp(way.k, 0, 0.3)) * mix(1, 0.85, ramp(way.k, 0.8, 1))} turn={16 * Math.sin(way.k * 9 + i)} />; })}
         <StaffRing t={t} isFront={false} />
       </g>
     </Full>
@@ -942,7 +965,7 @@ const Equalizer: React.FC<{ left: number; right: number; top: number; foot: numb
   const dark = blocks.filter(({ isOn }) => !isOn);
   return (
     <>
-      <path d={dark.map(({ x, y }) => box(x, y, w, h)).join("")} fill="#C9D2E3" opacity="0.55" />
+      <path d={dark.map(({ x, y }) => box(x, y, w, h)).join("")} fill="#C9D2E3" opacity="0.4" />
       {LED.map((color, tone) => {
         const lit = blocks.filter((b) => b.isOn && b.tone === tone);
         return (
@@ -969,13 +992,13 @@ export const SoundDesk: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const { board, floor, isShort } = page;
   const comes = EASE.out(ramp(t, 0, 28));
   const cone = coneAt(t);
-  const corner = floor.half - floor.words - 8;
+  const corner = floor.edge - floor.words - 8;
   const k = isShort ? Math.min(1, (floor.high - 4) / 160) : Math.min(0.86, Math.max(0.5, corner / 240));
-  const deskX = isShort ? 0 : floor.half - 122 * k;
-  const speakers = isShort ? [-148, 148] : [-floor.half + 40 * k * 1.1, -floor.half + 112 * k * 1.1];
+  const deskX = isShort ? 0 : floor.edge - 120 * k;
+  const speakers = isShort ? [-148, 148] : [-floor.edge + 36 * k * 1.1, -floor.edge + 108 * k * 1.1];
   const [, stage] = page.toFloor([0, 203]);
-  const [foot, top] = [189, Math.max(board.top + 2, -38)];
-  const cables = isShort ? [-1, 1].map((side) => ({ side, from: [side * 148, -100] as Spot, x: side * (floor.half - 9) })) : [-1, 1].map((side) => ({ side, from: [side < 0 ? speakers[0] : deskX + 60 * k, -90 * k] as Spot, x: side * (floor.half - 9) }));
+  const [foot, top] = [189, Math.max(board.top + 8, -34)];
+  const cables = isShort ? [-1, 1].map((side) => ({ side, from: [side * 148, -100] as Spot, x: side * (floor.edge - 9) })) : [-1, 1].map((side) => ({ side, from: [side < 0 ? speakers[0] : deskX + 60 * k, -90 * k] as Spot, x: side * (floor.edge - 9) }));
   const pulse = Math.max(0, cone);
   return (
     <Full opacity={seen}>
