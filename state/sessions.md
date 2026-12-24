@@ -1,4 +1,3 @@
-- 2026-12-09 22:40 video-check: eg011-role-spotlight-mechanical-engineer rendered, NOT uploaded (YouTube token expired)
 - 2026-12-10 18:40 video-short (for 2026-12-11) → session_01G6gkTXHQvDUJANUx2HtVZa · EJG · video-short · 2026-12-11 study
 - 2026-12-11 backlog: eg008 public 11 Dec; eg009 12th, eg010 14th, eg011 15th, eg012 16th scheduled (overrides)
 - 2026-12-12 16:10 video-long (for 2026-12-13) → session_01G6gkTX5yLJ3fiEzCCpB3d5 · EJG · video-long · 2026-12-13 product
@@ -28,3 +27,4 @@
 - 2026-12-24 20:33 advance video-short (for 2027-01-05) → session_01G6gkTXJKEnw66qR3EMQ9Mj · EJG · video-short · 2027-01-05 career-guide (advance); 2 Jan done: eg028
 - 2026-12-24 21:03 advance video-short (for 2027-01-06) → session_01G6gkTV37PR5Wh1hpypJ6ke · EJG · video-short · 2027-01-06 news (advance); 5 Jan done: eg029
 - 2026-12-24 21:44 advance video-short (for 2027-01-07) → session_01G6gkTTbpaUM8gtSv6gLMir · EJG · video-short · 2027-01-07 role-spotlight (advance); 6 Jan done: eg030
+- 2026-12-24 22:20 advance batch done: eg026–eg031 scheduled (31 Dec–7 Jan), eg022–eg025 replaced; summary sent to Mind. Evening-before only: 27/28 Dec, 3/4 Jan (add motion pass to prompts)
