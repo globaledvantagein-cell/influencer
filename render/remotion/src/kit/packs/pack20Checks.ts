@@ -11,7 +11,7 @@ import { ellipse, n1, swing } from "./pack14Board";
  */
 export const ROWS = 4;
 const TIPS = [70, 106, 142, 178];
-export const RAIN = { from: 14, to: 206 };
+const RAIN = { from: 14, to: 206 };
 export const CLEAR = RAIN.to + 6;
 const FLOW_FROM = 34; // the first water arrives at the bucket
 export const rainAt = (t: number) => ramp(t, RAIN.from, RAIN.from + 26) * (1 - ramp(t, RAIN.to - 24, RAIN.to));
@@ -105,14 +105,14 @@ export const dropsAt = (seed: string, t: number, count: number, area: { left: nu
 };
 
 /** The frog on the barrel enjoys the rain; when the sun comes it jumps in. */
-export const FROG_JUMP = CLEAR + 30;
+const FROG_JUMP = CLEAR + 30;
 export const frogAt = (t: number) => {
   const age = t - FROG_JUMP;
   const flight = 19;
   const calls = range(ROWS).map((row) => t - tickedAt(row) - 4).filter((a) => a > 0 && a < 26)[0];
   const sac = calls === undefined ? 0 : Math.abs(Math.sin((calls / 26) * Math.PI * 2));
   if (age < 0) return { x: 0, y: 0, turn: 0, squash: 0.16 * ramp(age, -9, -1), sac, isIn: false, splash: -1, calls };
-  if (age < flight) { const k = age / flight; return { x: -25 * k, y: -(3.6 * age - (3.6 / flight + 0.055) * age * age) - 0, turn: -100 * EASE.inOut(k), squash: -0.12, sac: 0, isIn: false, splash: -1, calls: undefined }; }
+  if (age < flight) { const k = age / flight; return { x: -25 * k, y: -(3.6 * age - (3.6 / flight + 0.055) * age * age), turn: -100 * EASE.inOut(k), squash: -0.12, sac: 0, isIn: false, splash: -1, calls: undefined }; }
   return { x: -25, y: 0, turn: 0, squash: 0, sac: 0, isIn: true, splash: age - flight, calls: undefined };
 };
 /** A butterfly comes with the sun: in loops, and settles on the tip of the big tick. Place, and how far its wings are open. */

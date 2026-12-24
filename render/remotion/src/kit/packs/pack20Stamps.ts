@@ -67,9 +67,9 @@ export const timesOf = (i: number) => {
   const wall = pad + ON_PAD + TO_WALL;
   return { go, pad, up: pad + ON_PAD, wall, hit: wall + AIM, off: wall + AIM + 5, home: wall + AIM + 5 + TO_GROUND };
 };
-export const LAST_HIT = Math.max(...range(STAMPS).map((i) => timesOf(i).hit));
+const LAST_HIT = Math.max(...range(STAMPS).map((i) => timesOf(i).hit));
 /** Then the object itself is the last stamp: it ducks, jumps, and lands with a print. */
-export const JUMP = { duck: LAST_HIT + 14, up: LAST_HIT + 24, high: 27 };
+const JUMP = { duck: LAST_HIT + 14, up: LAST_HIT + 24, high: 27 };
 const JUMP_G = 0.42;
 const FLIGHT = Math.sqrt((8 * JUMP.high) / JUMP_G);
 export const LANDED = JUMP.up + FLIGHT;
@@ -84,7 +84,7 @@ export const objectAt = (t: number, room: number) => {
 /** The ink pad: its felt is pressed in by every landing, the tin rocks on its springs. */
 export const PAD = { y: -31, half: 44 };
 export const padAt = (t: number) => range(STAMPS).reduce((sum, i) => { const { pad, up } = timesOf(i); return sum + (t > pad && t < up ? Math.sin(((t - pad) / ON_PAD) * Math.PI) * 7 : 0) + swing(t - up, 2.4, 0.9, 0.16); }, 0);
-export const landingX = (i: number) => ((ORDER.indexOf(i) * 0.618) % 1) * 52 - 26;
+const landingX = (i: number) => ((ORDER.indexOf(i) * 0.618) % 1) * 52 - 26;
 
 export type Flying = { i: number; x: number; y: number; turn: number; near: number; face: "side" | "top"; flat: number; big: number; squash: number; lift: number };
 /** Where stamp `i` is after it has let go, in page units: over the pad to the wall round the object and down to its place in the row. */
@@ -143,7 +143,7 @@ export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
   return { ...base, x, y, turn: isTop ? print.turn : mix(isLeft ? -300 : 300, 0, ramp(q, 0.2, 1)), face: isTop ? "top" : "side", flat: isTop ? 1 - 0.7 * ramp(q, 0.05, 0.2) : mix(0.3, 1, ramp(q, 0.2, 0.36)), big, near: 1, lift: 1 };
 };
 /** The stamps end up in a row in front, those from the left side on the left. */
-export const rowOf = ({ left, right, ground, isShort, a, b }: Land, i: number) => {
+const rowOf = ({ left, right, ground, isShort, a, b }: Land, i: number) => {
   const isLeft = printOf(i).x < 100;
   const same = ORDER.filter((q) => printOf(q).x < 100 === isLeft);
   const k = same.indexOf(i);

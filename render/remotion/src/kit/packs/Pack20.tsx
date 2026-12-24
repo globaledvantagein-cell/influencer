@@ -553,7 +553,7 @@ const PunchFountain: React.FC<{ t: number; high: number; isLite: boolean }> = ({
       <path d="M-22 0L-13 -14H13L22 0Z" fill="#D8D3C8" /><path d="M4 0L6 -14H13L22 0Z" fill="#A8A294" stroke="none" opacity="0.7" />
       {/* the punch stands behind the rim of the bowl */}
       <path d="M-30 -20H30V-27H-30Z" fill="#33415F" /><path d="M-24 -27H26V-32H-24Z" fill="#C9D3E6" /><path d="M-16 -32v-14h5v14M11 -32v-14h5v14" fill="#9FAECB" /><path d={`M-20 ${n1(-44 + press * 3)}h40v6h-40Z`} fill="#33415F" />
-      <g transform={`translate(22 -45) rotate(${n1(-lever * -0.5)})`}><path d="M5 5L-44 -9Q-52 -11 -52 -5T-44 2L5 8Z" fill="#E5533D" /><path d="M-46 -6L-6 4" stroke="#FFB4A2" strokeWidth="2.200" /><circle r="4.500" cx="1" cy="4" fill="#C9D3E6" strokeWidth="1.500" /></g>
+      <g transform={`translate(22 -45) rotate(${n1(lever * 0.5)})`}><path d="M5 5L-44 -9Q-52 -11 -52 -5T-44 2L5 8Z" fill="#E5533D" /><path d="M-46 -6L-6 4" stroke="#FFB4A2" strokeWidth="2.200" /><circle r="4.500" cx="1" cy="4" fill="#C9D3E6" strokeWidth="1.500" /></g>
       <Dots dots={dotsAt(t, isLite ? 7 : 13, high).map((d) => ({ ...d, y: d.y - 50 }))} />
       <Dots dots={heap} />
       <path d="M-54 -23Q-48 -10 -20 -9H20Q48 -10 54 -23Z" fill="#EDE8DC" /><path d="M20 -9Q48 -10 54 -23H40Q34 -14 8 -9Z" fill="#B9B3A4" stroke="none" opacity="0.75" /><path d="M-57 -26H57V-20H-57Z" fill="#FBF8F0" /><path d={range(7).map((i) => `M${-30 + i * 10} -18q-1 5 2 8`).join("")} fill="none" stroke="#B9B3A4" strokeWidth="1.500" />
@@ -582,9 +582,9 @@ const FolderBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const land = landOf(zone, W, H);
   const { a, b, left, right, ground, size, isShort, top, room } = land;
   const rise = (1 - arrive(t, 0, 20)) * 60;
-  const stand = isShort ? a + 4 : a + 26;
+  const stand = isShort ? a + 4 : a - 22;
   const walk = walkAt(t, isShort ? left - 26 : left - 40, stand);
-  const hen = { x: isShort ? mix(a, b, 0.6) : a + 118, y: ground + (isShort ? 9 : 4) };
+  const hen = { x: isShort ? mix(a, b, 0.6) : a + 86, y: ground + (isShort ? 9 : 4) };
   const LATE = 8;
   const feathers = range(FEATHERS).map((i) => { const angle = featherAt(i, t, LATE) * 0.89; return { i, angle, long: reachOf(angle, isShort ? 158 : 172, Math.min(214, 172 + room)) }; });
   const up = EASE.out(ramp(t, SHOW.open - 14, SHOW.open + 14));
@@ -600,7 +600,7 @@ const FolderBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <path d={box(left - SPARE, ground - 9, right - left + 2 * SPARE, 10)} fill="#5FAE62" stroke="#2F6B3C" strokeWidth="1.300" />
         </g>
         {/* the big fan behind the object */}
-        {up > 0 && <g transform={`translate(100 ${n1(188 + (1 - up) * 40)}) scale(${up.toFixed(3)})`}>{feathers.map(({ i, angle, long }) => <g key={i} transform={`rotate(${degrees(angle)})`}><Feather i={i} long={long} wide={42} shake={sheetShake(i, t, LATE)} isLite={isLite} /></g>)}</g>}
+        {up > 0 && <g transform={`translate(100 ${n1((isShort ? 188 : ground - 21) + (1 - up) * 40)}) scale(${up.toFixed(3)})`}>{feathers.map(({ i, angle, long }) => <g key={i} transform={`rotate(${degrees(angle)})`}><Feather i={i} long={long} wide={42} shake={sheetShake(i, t, LATE)} isLite={isLite} /></g>)}</g>}
         <g transform={`translate(0 ${n1(rise)})`}>
           <Ground id={id} land={land} color="#EBD9B4" edge="#D3BC8C" />
           <path d={range(isShort ? 34 : 70).map((i) => { const x = mix(left, right, (i + pick(i, "gvx")) / (isShort ? 34 : 70)); const y = ground + 3 + pick(i, "gvy") * (isShort ? 20 : 7); return `M${n1(x)} ${n1(y)}h${n1(1.500 + pick(i, "gvw") * 3)}`; }).join("")} stroke="#B79A66" strokeWidth="1.500" />
@@ -721,7 +721,7 @@ const LetterBox: React.FC<{ t: number; isBack?: boolean; day: number }> = ({ t, 
 const YesCard: React.FC<{ t: number }> = ({ t }) => {
   const { high, side } = cardAt(t);
   if (high <= 0) return null;
-  const long = high * 46;
+  const long = high * 43;
   const steps = 7;
   return (
     <g transform={`translate(0 -92) rotate(${n1(side * 0.6)})`} stroke={INK} strokeWidth="1.700">
@@ -824,7 +824,7 @@ const LetterBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <g transform={`translate(0 ${n1(rise)})`}>
           <Ground id={id} land={land} color={tone("#86C25F", "#34567A")} edge={tone("#5E9E4A", "#24406A")} />
           <path d={trail} fill="none" stroke={tone("#F4FFF0", "#BFD2F7")} strokeWidth="4" opacity="0.75" /><path d={trail} fill="none" stroke="#fff" strokeWidth="1.500" strokeDasharray="7 5 2 9" />
-          {milestones.map(({ n, x }) => <g key={n} transform={`translate(${n1(x)} ${n1(ground + 1)}) scale(${size.toFixed(3)})`} stroke={INK} strokeWidth="1.700"><path d="M-12 1V-14Q-12 -23 0 -23T12 -14V1Z" fill={tone("#E9E4D8", "#A9AECB")} /><path d="M6 1V-21Q12 -19 12 -14V1Z" fill={INK} stroke="none" opacity="0.18" /><text y="-7" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="10.500" fill={INK} stroke="none">{n} cm</text></g>)}
+          {milestones.map(({ n, x }) => <g key={n} transform={`translate(${n1(x)} ${n1(ground + 1)}) scale(${size.toFixed(3)})`} stroke={INK} strokeWidth="1.700"><path d="M-2 1V-27H2V1Z" fill="#9A6A44" /><path d="M-15 -24H9L17 -17L9 -10H-15L-11 -17Z" fill={tone("#FFD04A", "#B9A46C")} /><path d="M-10 -21.500H8" stroke="#fff" strokeWidth="1.300" opacity="0.6" /><text x="0" y="-13.300" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="10" fill={INK} stroke="none">{n} cm</text></g>)}
           <g transform={`translate(${n1(boxAt)} ${n1(floor)}) scale(${size.toFixed(3)})`}><LetterBox t={t} day={day} isBack /><YesCard t={t} /></g>
           {hand > 0 && hand < 1 && <g transform={`translate(${n1(letter.x)} ${n1(letter.y)}) rotate(${n1(letter.turn)}) scale(${size.toFixed(3)})`} stroke={INK} strokeWidth="2"><path d="M-17 -11H17V11H-17Z" fill="#FFFDF6" /><path d="M-17 11L-4 0M17 11L4 0M-17 -11L0 4L17 -11" fill="none" strokeWidth="1.500" /><path d={HEART_PATH(0, 2, 4)} fill="#E5533D" strokeWidth="1.300" /></g>}
           <g transform={`translate(${n1(boxAt)} ${n1(floor)}) scale(${size.toFixed(3)})`}><LetterBox t={t} day={day} /></g>
@@ -983,11 +983,11 @@ const CheckBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const low = dropsAt("rnl", t, isLite ? 20 : isShort ? 60 : 110, { left: left - 6, right: right + 10, top: isShort ? top + 14 : -20, floorAt: (i) => ground + 3 + pick(i, "rnf") * (isShort ? 17 : 8) });
   const eaves = 200; // the gutter under the object, on a Short
   const high = isShort ? dropsAt("rnh", t, isLite ? 18 : 52, { left: left + 2, right: right + 8, top: 12, floorAt: () => eaves }) : null;
-  const clouds = [{ x: 14, y: 12, s: 1.250 }, { x: 196, y: 6, s: 1.150 }, { x: 106, y: 0, s: 1.050 }, { x: -58, y: 2, s: 0.8 }, { x: 262, y: 14, s: 0.850 }].map((c, i) => ({ ...c, y: Math.max(c.y, 38 * c.s + 7 - room),  x: c.x + Math.sin(t * 0.02 + i * 2) * 4 + (c.x < 100 ? -1 : 1) * 250 * EASE.in(ramp(t, CLEAR - 26 + i * 3, CLEAR + 40 + i * 3)) - (1 - EASE.out(ramp(t, 2, 26))) * (c.x < 100 ? 180 : -180) }));
+  const clouds = [{ x: 14, y: 12, s: 1.250 }, { x: 196, y: 6, s: 1.150 }, { x: 106, y: 0, s: 1.050 }, { x: -58, y: 2, s: 0.8 }, { x: 262, y: 14, s: 0.850 }].map((c, i) => ({ ...c, y: Math.max(c.y, 38 * c.s + 7 - Math.min(40, room)), x: c.x + Math.sin(t * 0.02 + i * 2) * 4 + (c.x < 100 ? -1 : 1) * (right - 20) * EASE.in(ramp(t, CLEAR - 26 + i * 3, CLEAR + 44 + i * 3)) - (1 - EASE.out(ramp(t, 2, 26))) * (c.x < 100 ? 180 : -180) }));
   const grown = bigGrowthAt(t);
   const sway = Math.sin(t * 0.045) * 0.012 + swing(t - CLEAR, 0.03, 0.2, 0.08);
   const short = leafOf(86, 196, -2.420 + sway, 138, 21, ramp(grown, 0, 0.5), -0.55);
-  const long = leafOf(86, 196, -0.900 + sway, Math.min(274, 236 + room), 27, ramp(grown, 0.2, 1), 0.42);
+  const long = leafOf(86, 196, -0.900 + sway, isShort ? Math.min(274, 236 + room) : 252, 27, ramp(grown, 0.2, 1), 0.42);
   const pearls = grown > 0.5 ? [short.at(0.4), short.at(0.72), long.at(0.45), long.at(0.68), long.at(0.86)].map(([x, y], i) => ({ x: x + (i % 2 ? 5 : -6), y: y + 3, r: (2 + pick(i, "prl") * 1.600) * ramp(grown, 0.5 + i * 0.08, 0.62 + i * 0.08) })) : [];
   const bow = ramp(t, CLEAR + 4, CLEAR + 44);
   return (

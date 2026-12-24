@@ -37,7 +37,7 @@ const lid = simulate(140, [0, 0], (s, time, dt) => { const push = time < 3 ? 0.1
 export const lidAt = (t: number) => (t < TRIP.burst ? 0.42 * Math.sin(ramp(t, TRIP.slot - 6, TRIP.gulp - 2) * Math.PI) + Math.abs(swing(t - TRIP.gulp - 8, 0.09, 0.9, 0.04)) + 0.1 * ramp(t, TRIP.burst - 10, TRIP.burst) * Math.abs(Math.sin(t * 1.3)) : stateAt(lid, 0, t - TRIP.burst));
 export const rumbleAt = (t: number) => (t < TRIP.gulp ? 0 : t < TRIP.burst ? Math.sin(t * 2.3) * mix(0.4, 2, ramp(t, TRIP.gulp, TRIP.burst)) : swing(t - TRIP.burst, 3.4, 0.7, 0.1));
 /** Card on its paper spring: height over the box (0 to about 1) and swing to the side in degrees. */
-export const cardAt = (t: number) => { const age = t - TRIP.burst - 1; if (age <= 0) return { high: 0, side: 0 }; return { high: 1 - Math.exp(-0.055 * age) * (Math.cos(0.42 * age) + 0.13 * Math.sin(0.42 * age)), side: 13 * Math.exp(-0.022 * age) * Math.sin(0.23 * age) }; };
+export const cardAt = (t: number) => { const age = t - TRIP.burst - 1; if (age <= 0) return { high: 0, side: 0 }; return { high: 1 - Math.exp(-0.12 * age) * (Math.cos(0.42 * age) + 0.28 * Math.sin(0.42 * age)), side: 13 * Math.exp(-0.022 * age) * Math.sin(0.23 * age) }; };
 
 export type Letter = { i: number; x: number; y: number; turn: number; flip: number; big: number; lies: boolean };
 /** Letters thrown out of a box: `angle` from upright, `far` = how far they get before the air has stopped them. */
@@ -50,7 +50,7 @@ export const lettersAt = (seed: string, age: number, count: number, shot: { x: n
   const sink = mix(0.95, 1.5, pick(i, `${seed}s`));
   const falls = Math.max(0, a - 12 + 12 * Math.exp(-a / 12) - 4);
   const floor = mix(shot.floor[0], shot.floor[1], pick(i, `${seed}g`));
-  const free = shot.y - Math.max(shot.low * Math.cos(angle), 0.25) * Math.min(1.25, gone / 90) * 90 + sink * falls * 1.15;
+  const free = shot.y - Math.max(shot.low * Math.cos(angle), 0.25) * Math.min(1.25, gone / 90) * 90 + sink * falls * 1.5;
   const lies = free >= floor;
   const swingTime = a * 0.15 + i * 2.1;
   const sway = Math.sin(swingTime) * 7 * Math.min(1, a / 24);

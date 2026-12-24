@@ -12,7 +12,7 @@ import { swing } from "./pack14Board";
  * - Uphill they beat hard, downhill they glide with raised wings.
  */
 export const FORMS = 20;
-export const COLS = 5;
+const COLS = 5;
 const DOWN_THE_LINE = [7, 7, 6]; // so many sit on each wire
 export const STARTLE = 46;
 const UP = 32; // frames from the wire up to the ring round the object, then round it, then down to the loft
@@ -165,7 +165,7 @@ export const isInFront = (i: number, t: number, z: number) => isOnRing(t - start
 /** The forms that pass in front of the object, worked out without knowing the page. */
 export const formsInFront = (t: number): (Form & { i: number })[] => range(FORMS).filter((i) => isOnRing(t - startOf(i))).map((i) => ({ i, ...wingsOf((time) => flown(RING_ONLY, i, time - startOf(i), 1), i, t, startOf(i)), isHome: false, seen: 1 })).filter((f) => f.z > NEAR);
 /** A corner of the sheet: `u` = -1 at the back to 1 at the front, `v` = 0 at the fold to 1 at the tip, `side` = -1 left, 1 right. */
-export const SHEET = { chord: 11.6, half: 16.6 };
+const SHEET = { chord: 11.6, half: 16.6 };
 const TILT = [0.89, 0.46] as const; // the camera looks down on it a little
 export const sheetOf = ({ x, y, head, lean, flap, tip, big }: Form, k: number) => {
   const long = Math.hypot(...head) || 1;
