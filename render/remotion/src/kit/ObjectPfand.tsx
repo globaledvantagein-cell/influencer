@@ -239,9 +239,10 @@ export const PfandObject: Draw = ({ t }) => {
     <>
       {/* a patch of shop floor */}
       <g transform={`translate(100 180) scale(${0.6 + 0.4 * ease(t, 0, 9)}) translate(-100 -180)`} opacity={ease(t, 0, 3)}>
-        <path d={FLOOR_PATCH} fill="#CBD3E1" {...o} strokeWidth={4} />
+        <path d={FLOOR_PATCH} fill="#CBD3E1" />
         <clipPath id="pfand-floor"><path d={FLOOR_PATCH} /></clipPath>
         <g clipPath="url(#pfand-floor)"><path d="M0 186.5 H200 M0 176 H200 M-14 200 L66 180 M34 200 L114 180 M82 200 L190 173 M130 200 L210 180" stroke="#AEB8CA" strokeWidth="1.4" /></g>
+        <path d={FLOOR_PATCH} fill="none" {...o} strokeWidth={4} />
       </g>
       <g transform={`translate(0 ${rise * 46})`} opacity={ease(t, 0, 3)}>
         {/* case: top, side, cut-open window */}
