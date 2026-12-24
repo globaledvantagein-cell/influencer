@@ -42,7 +42,7 @@ const contour = (grid: Float64Array, columns: number, rows: number, level: numbe
     const loop: [number, number][] = [];
     for (let step = next.get(key); step; step = next.get(key)) { loop.push([step.x, step.y]); next.delete(key); key = step.to; }
     if (loop.length < 8) continue;
-    const thin = loop.filter((_, i) => i % 2 === 0);
+    const thin = loop.filter((_, i) => i % (columns > 200 ? 3 : 2) === 0); // the wide relief is seen smaller
     const between = (i: number) => { const [a, b] = [thin[i % thin.length], thin[(i + 1) % thin.length]]; return `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`; };
     path += `M${between(0)}${thin.map((_, i) => { const q = thin[(i + 1) % thin.length]; return `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${between(i + 1)}`; }).join("")}Z`;
   }

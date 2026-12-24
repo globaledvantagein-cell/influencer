@@ -642,7 +642,7 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
               const thick = step * Math.max(0, lifts[i] - (lifts[i - 1] * (i - 1)) / i);
               return (
                 <g key={i} transform={`translate(0 ${n1(levelY[i])})`}>
-                  {thick > 0.4 && <><use href={`#${id}p${i}`} transform={`translate(4 ${n1(thick + 2)})`} fill={INK} opacity="0.2" /><use href={`#${id}p${i}`} transform={`translate(0 ${n1(thick)})`} fill={side} stroke={INK} strokeWidth="1.300" /></>}
+                  {thick > 0.4 && <>{isShort && <use href={`#${id}p${i}`} transform={`translate(4 ${n1(thick + 2)})`} fill={INK} opacity="0.2" />}<use href={`#${id}p${i}`} transform={`translate(0 ${n1(thick)})`} fill={side} stroke={INK} strokeWidth="1.300" /></>}
                   <use href={`#${id}p${i}`} fill={top} stroke={thick > 0.4 ? INK : "#8A5A2E"} strokeWidth={thick > 0.4 ? 0.9 : 0.7} />
                 </g>
               );
@@ -818,11 +818,11 @@ const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
 /** The largest stamp of all comes down on the object itself, and leaves it standing in a round print: welcome. */
 const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duration, isFront, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const [cx, cy, r] = [100, 95, 113];
   if (isFront) {
-    const { x, high, isGone } = largeAt(t);
+    const { x, high, isGone } = largeAt(t, H > W ? 305 : 570);
     if (isGone) return null;
     return (
       <OnObject size={size} opacity={seen}>

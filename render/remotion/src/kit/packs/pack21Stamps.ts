@@ -31,11 +31,12 @@ export const carouselAt = (t: number) => { let turn = 20; for (let i = 0; i < ST
 export const wetAt = (age: number) => Math.exp(-Math.max(0, age) / 24);
 /** The large stamp at the object: slides in, is pressed, springs up, flies off to the side. */
 export const LARGE = { in: 18, press: 22, up: 31, off: 62 } as const;
-export const largeAt = (t: number) => {
+/** `far` = way to the edge of the page, so that it comes from outside and leaves completely. */
+export const largeAt = (t: number, far: number) => {
   const come = 1 - ramp(t, 0, LARGE.in);
   const go = ramp(t, LARGE.up + 3, LARGE.off);
   const high = Math.max(come > 0 ? 1 : 1 - ramp(t, LARGE.in, LARGE.press) ** 2, ramp(t, LARGE.up, LARGE.up + 5)); // 1 = in the air
-  return { x: 300 * come ** 2 + 330 * go ** 2, high, isGone: t >= LARGE.off };
+  return { x: far * (come ** 2 + 1.05 * go ** 2), high, isGone: t >= LARGE.off };
 };
 /** The bell at the end: struck once, its sound dies away; the button goes down and up. */
 export const bellAt = (t: number) => { const age = t - DONE; return { button: age < 0 || age > 8 ? 0 : Math.sin((age / 8) * Math.PI), shake: age < 0 ? 0 : Math.exp(-age / 14) * Math.sin(age * 1.1), age }; };
