@@ -80,6 +80,10 @@ def set_status(video_id, status):
     yt().videos().update(part="status", body={"id": video_id, "status": status}).execute()
 
 
+def delete_video(video_id):
+    yt().videos().delete(id=video_id).execute()
+
+
 def get_status(video_id):
     r = yt().videos().list(part="status,snippet", id=video_id).execute()
     return r["items"][0] if r.get("items") else None

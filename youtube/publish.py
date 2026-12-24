@@ -93,7 +93,7 @@ def status_body(privacy, publish_at=None):
     return s
 
 
-def cmd_upload(vid, d):
+def cmd_upload(vid, d, when_override=None):
     d = Path(d)
     verify(d)
     rec = record(vid)
@@ -103,7 +103,7 @@ def cmd_upload(vid, d):
     if CH["approval_required"]:
         privacy, when, state = "private", None, "private"
     else:
-        privacy, when, state = "private", publish_time(meta), "scheduled"
+        privacy, when, state = "private", when_override or publish_time(meta), "scheduled"
     body = {
         "snippet": {"title": meta["title"], "description": meta["description"], "tags": meta["tags"],
                     "categoryId": CH["youtube"]["category_id"], "defaultLanguage": CH["youtube"]["default_language"],
@@ -135,6 +135,29 @@ def cmd_upload(vid, d):
         notes.append(f"captions not set ({type(e).__name__})")
     print(json.dumps({"id": vid, "youtube_id": yid, "status": state, "publish_at": when,
                       "studio": f"https://studio.youtube.com/video/{yid}/edit", "notes": notes}))
+
+
+def cmd_replace(vid, d):
+    """Swap a SCHEDULED, never-public upload for a re-rendered video (owner, 24 Dec: scheduled videos get the VFX).
+    Refuses anything that is public or already went live: those are never deleted."""
+    rec = record(vid)
+    old = rec.get("youtube_id")
+    if not old:
+        raise SystemExit(f"{vid} has no upload to replace — use yt-upload")
+    if rec.get("status") != "scheduled":
+        raise SystemExit(f"{vid} is '{rec.get('status')}', not scheduled — never replaced")
+    item = client.get_status(old)
+    st = (item or {}).get("status", {})
+    if item and st.get("privacyStatus") != "private":
+        raise SystemExit(f"{vid} ({old}) is {st.get('privacyStatus')} on YouTube — never replaced")
+    when = st.get("publishAt")
+    if when and dt.datetime.fromisoformat(when.replace("Z", "+00:00")) <= dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=30):
+        raise SystemExit(f"{vid} goes public at {when}, too soon to replace safely")
+    if item:
+        client.delete_video(old)
+    save_record(vid, youtube_id=None, replaced_youtube_id=old, status="replacing")
+    print(json.dumps({"id": vid, "deleted_scheduled": old}))
+    cmd_upload(vid, d, when_override=when)  # same go-live time as the upload it replaces
 
 
 def cmd_make_public(vid):
@@ -218,7 +241,7 @@ def cmd_thumbnail(vid, d):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta", "reschedule", "thumbnail"])
+    ap.add_argument("action", choices=["upload", "make-public", "after-live", "update-meta", "reschedule", "thumbnail", "replace"])
     ap.add_argument("id")
     ap.add_argument("--dir")
     a = ap.parse_args()
@@ -230,6 +253,8 @@ def main():
         cmd_reschedule(a.id)
     elif a.action == "update-meta":
         cmd_update_meta(a.id)
+    elif a.action == "replace":
+        cmd_replace(a.id, a.dir or "handoff")
     elif a.action == "thumbnail":
         cmd_thumbnail(a.id, a.dir or "handoff")
     elif a.action == "make-public":

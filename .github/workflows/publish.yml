@@ -17,7 +17,7 @@ on:
         description: "what to do"
         required: true
         type: choice
-        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, yt-thumbnail, social-post, social-short, ig-reel, fb-video, meta-check, social-audit]
+        options: [yt-upload, yt-make-public, yt-after-live, yt-update-meta, yt-reschedule, yt-thumbnail, yt-replace, social-post, social-short, ig-reel, fb-video, meta-check, social-audit]
 
 permissions:
   contents: write
@@ -49,12 +49,12 @@ jobs:
           else
             id="${{ inputs.id }}"; action="${{ inputs.action }}"
           fi
-          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|yt-thumbnail|social-post|social-short|ig-reel|fb-video|meta-check|social-audit) ;; *) echo "bad action"; exit 1 ;; esac
+          case "$action" in yt-upload|yt-make-public|yt-after-live|yt-update-meta|yt-reschedule|yt-thumbnail|yt-replace|social-post|social-short|ig-reel|fb-video|meta-check|social-audit) ;; *) echo "bad action"; exit 1 ;; esac
           [[ "$id" =~ ^(eg[0-9]{3}|ig[0-9]{8})-[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
           echo "ID=$id" >> "$GITHUB_ENV"; echo "ACTION=$action" >> "$GITHUB_ENV"
 
       - name: Fetch hand-off files
-        if: env.ACTION == 'yt-upload' || env.ACTION == 'ig-reel' || env.ACTION == 'fb-video' || env.ACTION == 'social-post' || env.ACTION == 'social-short'
+        if: env.ACTION == 'yt-upload' || env.ACTION == 'yt-replace' || env.ACTION == 'ig-reel' || env.ACTION == 'fb-video' || env.ACTION == 'social-post' || env.ACTION == 'social-short'
         run: |
           id="$ID"; base="${id%-teaser}"
           git fetch -q --depth=1 origin "handoff/$base"
@@ -82,6 +82,7 @@ jobs:
         run: |
           case "$ACTION" in
             yt-upload)      python youtube/publish.py upload "$ID" --dir "$DIR" ;;
+            yt-replace)     python youtube/publish.py replace "$ID" --dir "$DIR" ;;
             yt-make-public) python youtube/publish.py make-public "$ID" ;;
             yt-after-live)  python youtube/publish.py after-live "$ID" ;;
             yt-update-meta) python youtube/publish.py update-meta "$ID" ;;
