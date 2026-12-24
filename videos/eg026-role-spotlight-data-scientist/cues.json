@@ -8,7 +8,8 @@
    "kicker": "What It Pays",
    "headline": "Data scientist pay in *Germany*",
    "flap": "SALARY",
-   "icon": "euro"
+   "icon": "scientist",
+   "vfx": "dataRain"
   },
   {
    "type": "quote",
@@ -23,7 +24,8 @@
    "value": "€6,702",
    "label": "middle salary a month",
    "sub": "Gross, full time · Federal Employment Agency",
-   "icon": "euro"
+   "icon": "payslip",
+   "vfx": "notes"
   },
   {
    "type": "salary",
@@ -44,7 +46,8 @@
     "label": "MIDDLE",
     "color": "ink"
    },
-   "note": "Gross per month, full time, degree-level roles"
+   "note": "Gross per month, full time, degree-level roles",
+   "transition_in": "coinRoll"
   },
   {
    "type": "bars",
@@ -71,7 +74,8 @@
      "display": "€6,767",
      "on": "Berlin, about"
     }
-   ]
+   ],
+   "transition_in": "mapHop"
   },
   {
    "type": "stat",
@@ -79,7 +83,8 @@
    "value": "€5,413",
    "label": "lower quarter, a month",
    "sub": "× 12 = €64,956 a year: above the Blue Card line",
-   "icon": "check"
+   "icon": "check",
+   "vfx": "confetti"
   },
   {
    "type": "stat",
@@ -87,7 +92,8 @@
    "value": "€53,100",
    "label": "Blue Card salary line from January",
    "sub": "Regular EU Blue Card · 2027 (2026: €50,700)",
-   "icon": "card"
+   "icon": "card",
+   "transition_in": "stampSlam"
   },
   {
    "type": "list",
@@ -118,12 +124,13 @@
    "on": "Which city would",
    "text": "Which city would you pick?",
    "by": "Tell us in the comments",
-   "icon": "chat"
+   "icon": "question",
+   "vfx": "questionMarks"
   }
  ],
  "thumbnail": {
   "words": "€6,702",
   "accent": "Data scientist pay · official",
-  "icon": "euro"
+  "icon": "scientist"
  }
 }
