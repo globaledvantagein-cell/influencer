@@ -1,0 +1,108 @@
+{
+ "id": "eg028-living-holiday-rights",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 38.766666666666666,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 4.333333333333333,
+   "events": [],
+   "texts": [
+    "How many *paid days off* do you get?",
+    "Life & Work in Germany",
+    "URLAUB",
+    "Your holiday by law"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 3.8666666666666667,
+   "t1": 9.2,
+   "events": [],
+   "texts": [
+    "No holiday in *year one*?",
+    "Or a sick day eats your holiday?"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 8.733333333333333,
+   "t1": 15.766666666666667,
+   "events": [],
+   "texts": [
+    "Five-day week (six-day week: 24)",
+    "20",
+    "paid days off a year, at least"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 15.3,
+   "t1": 20.5,
+   "events": [
+    15.566666666666666,
+    18.333333333333332
+   ],
+   "texts": [
+    "When it's *yours*",
+    "Full holiday after 6 months",
+    "Before that: month by month"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 20.033333333333335,
+   "t1": 25.066666666666666,
+   "events": [],
+   "texts": [
+    "Sick? Get a *doctor's note*",
+    "Those days don't count as holiday"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 24.6,
+   "t1": 27.366666666666667,
+   "events": [],
+   "texts": [
+    "More, *never less*",
+    "Your contract vs the legal minimum"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 26.9,
+   "t1": 30.766666666666666,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "Check gesetze-im-internet.de"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 30.3,
+   "t1": 34.333333333333336,
+   "events": [],
+   "texts": [
+    "18,363 jobs on the site",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 33.86666666666667,
+   "t1": 38.766666666666666,
+   "events": [],
+   "texts": [
+    "How many days off do *you* get?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
