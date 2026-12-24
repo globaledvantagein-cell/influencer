@@ -2,21 +2,105 @@
   "id": "eg024-career-guide-why-work-here",
   "format": "short",
   "scenes": [
-    {"type": "hook", "on": "Your German interviewer", "kicker": "Career Tuesday", "headline": "\"Why do you want to work *here*?\"", "flap": "WHY US", "sub": "Don't say this. Say that.", "icon": "interview"},
-    {"type": "quote", "on": "Here's the thing", "text": "\"Germany is a great *country*\"", "by": "A general phrase: says nothing about you", "icon": "question"},
-    {"type": "list", "on": "They want your", "title": "What they *check*", "items": [
-      {"text": "Your motivation", "on": "They want your", "icon": "star"},
-      {"text": "Do you fit the company?", "on": "see if you", "icon": "users"}
-    ]},
-    {"type": "compare", "on": "So don't say", "title": "Don't say / *say instead*", "left": {"label": "Don't say", "value": "Great country", "note": "a general phrase"}, "right": {"label": "Say instead", "value": "Job + you", "note": "This job, this company, your skills"}},
-    {"type": "steps", "on": "First, read the", "title": "Build *your* answer", "items": [
-      {"text": "Read the job ad + company website", "on": "First, read the"},
-      {"text": "Pick one point that fits you", "on": "Pick one point"},
-      {"text": "Prove it: a problem + what you did", "on": "Then prove it"}
-    ]},
-    {"type": "quote", "on": "Honestly", "text": "Don't learn it by *heart*", "by": "German university career services", "icon": "cv"},
-    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "Apply with a real answer"},
-    {"type": "quote", "on": "So, why do", "text": "Why do *you* want this job?", "by": "Tell us in the comments", "icon": "chat"}
+    {
+      "type": "hook",
+      "on": "Your German interviewer",
+      "kicker": "Career Tuesday",
+      "headline": "\"Why do you want to work *here*?\"",
+      "flap": "WHY US",
+      "sub": "Don't say this. Say that.",
+      "icon": "interview",
+      "vfx": "questionMarks"
+    },
+    {
+      "type": "quote",
+      "on": "Here's the thing",
+      "text": "\"Germany is a great *country*\"",
+      "by": "A general phrase: says nothing about you",
+      "icon": "question",
+      "vfx": "paperCrumple"
+    },
+    {
+      "type": "list",
+      "on": "They want your",
+      "title": "What they *check*",
+      "items": [
+        {
+          "text": "Your motivation",
+          "on": "They want your",
+          "icon": "star"
+        },
+        {
+          "text": "Do you fit the company?",
+          "on": "see if you",
+          "icon": "users"
+        }
+      ]
+    },
+    {
+      "type": "compare",
+      "on": "So don't say",
+      "title": "Don't say / *say instead*",
+      "left": {
+        "label": "Don't say",
+        "value": "Great country",
+        "note": "a general phrase"
+      },
+      "right": {
+        "label": "Say instead",
+        "value": "Job + you",
+        "note": "This job, this company, your skills"
+      },
+      "transition_in": "stampSlam"
+    },
+    {
+      "type": "steps",
+      "on": "First, read the",
+      "title": "Build *your* answer",
+      "items": [
+        {
+          "text": "Read the job ad + company website",
+          "on": "First, read the"
+        },
+        {
+          "text": "Pick one point that fits you",
+          "on": "Pick one point"
+        },
+        {
+          "text": "Prove it: a problem + what you did",
+          "on": "Then prove it"
+        }
+      ],
+      "transition_in": "pagePeel"
+    },
+    {
+      "type": "quote",
+      "on": "Honestly",
+      "text": "Don't learn it by *heart*",
+      "by": "German university career services",
+      "icon": "university",
+      "vfx": "markerCircle"
+    },
+    {
+      "type": "cta",
+      "on": "Find English-speaking jobs",
+      "line": "Find English-speaking jobs",
+      "url": "englishjobsgermany.com",
+      "sub": "Apply with a real answer",
+      "transition_in": "phoneSwipe"
+    },
+    {
+      "type": "quote",
+      "on": "So, why do",
+      "text": "Why do *you* want this job?",
+      "by": "Tell us in the comments",
+      "icon": "chat",
+      "vfx": "notificationPop"
+    }
   ],
-  "thumbnail": {"words": "SAY THIS", "accent": "Why work here? Interview in Germany", "icon": "interview"}
+  "thumbnail": {
+    "words": "SAY THIS",
+    "accent": "Why work here? Interview in Germany",
+    "icon": "interview"
+  }
 }
