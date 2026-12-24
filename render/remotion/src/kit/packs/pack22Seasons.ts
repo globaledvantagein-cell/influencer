@@ -9,16 +9,16 @@ import { type Page, type Spot } from "./pack15Page";
  *  - The arch over the object changes from the right to the left while the world turns.
  *  - Petals, leaves and flakes fall with the end speed of their kind and swing from side to side on the way.
  */
-export const REST = 46; // frames between two pushes
-const TURN = 42;
-export const STEP = REST + TURN;
-const START = 34; // rest of the first spring before the pattern begins
+const REST = 40; // frames between two pushes
+const TURN = 60;
+const STEP = REST + TURN;
+const START = 40; // rest of the first spring before the pattern begins
 /** Quarters turned so far: 0 = spring on top, 1 = summer, ... 4 = spring again. */
 export const yearAt = (t: number) => {
   const time = Math.max(0, t - START - 12);
   const n = Math.floor(time / STEP);
   const age = time - n * STEP;
-  const [rate, damp] = [0.092, 0.085];
+  const [rate, damp] = [0.058, 0.062];
   // the push builds up over a few frames, so the start is soft as well
   const soft = age < 8 ? age * age / 16 : age - 4;
   const settled = 1 - Math.exp(-damp * soft) * (Math.cos(rate * soft) + (damp / rate) * Math.sin(rate * soft));
@@ -27,7 +27,7 @@ export const yearAt = (t: number) => {
 export const leanAt = (t: number) => Math.max(-9, Math.min(9, 520 * (yearAt(t + 1) - 2 * yearAt(t) + yearAt(t - 1)) - 34 * (yearAt(t) - yearAt(t - 1))));
 /** Season of one place of the arch, `s` = 0 at the right foot ... 1 at the left foot: whole number, and how far the change to the next is. */
 export const placeSeason = (t: number, s: number) => {
-  const time = t - START - 14 - s * 26;
+  const time = t - START - 14 - s * 34;
   const n = Math.max(0, Math.floor(time / STEP) + 1);
   return { season: time < 0 ? 0 : n, age: time < 0 ? 99 : time - (n - 1) * STEP };
 };
@@ -90,4 +90,4 @@ export const fallAt = (season: 0 | 2 | 3, t: number, strong: number, count: numb
 };
 /** Frames in which season `n` (0 = first spring) rules the weather. */
 const seasonSpan = (n: number) => ({ from: n === 0 ? 4 : START + 12 + (n - 1) * STEP + 12, to: START + 12 + n * STEP + 2 });
-export const isSeen = (t: number, n: number) => { const { from, to } = seasonSpan(n); return ramp(t, from, from + 14) * (1 - ramp(t, to, to + 30)); };
+export const isSeen = (t: number, n: number) => { const { from, to } = seasonSpan(n); return ramp(t, from, from + 20) * (1 - ramp(t, to, to + 30)); };

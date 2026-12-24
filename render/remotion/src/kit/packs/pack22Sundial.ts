@@ -75,16 +75,16 @@ export const shadowAt = (hour: number): Spot[] => {
 /** `petals`, width of a petal, colours; `closes`: hour at which the flower shuts again. */
 export type Kind = { petals: number; wide: number; r: number; tone: string; dark: string; heart: string; high: number; closes?: number };
 const KINDS: Kind[] = [
-  { petals: 13, wide: 0.3, r: 7.4, tone: "#FFC62E", dark: "#D98A12", heart: "#E88A1A", high: 20, closes: 16.5 }, // cat's-ear, 6
+  { petals: 11, wide: 0.34, r: 7.4, tone: "#FFC62E", dark: "#D98A12", heart: "#E88A1A", high: 20, closes: 16.5 }, // cat's-ear, 6
   { petals: 6, wide: 0.42, r: 8.2, tone: "#FFFFFF", dark: "#AEBBD3", heart: "#F5B82E", high: 24 }, // St Bernard's lily, 7
   { petals: 5, wide: 0.86, r: 6.8, tone: "#F0512F", dark: "#B12E18", heart: "#7A2350", high: 16 }, // scarlet pimpernel, 8
   { petals: 5, wide: 0.8, r: 7.6, tone: "#F58FB4", dark: "#C5527F", heart: "#FFF3C9", high: 20, closes: 14.5 }, // pink, 9
-  { petals: 18, wide: 0.17, r: 8.4, tone: "#C43FA6", dark: "#8A2478", heart: "#FFE16B", high: 16, closes: 15.6 }, // ice plant, 10
+  { petals: 13, wide: 0.24, r: 8.4, tone: "#C43FA6", dark: "#8A2478", heart: "#FFE16B", high: 16, closes: 15.6 }, // ice plant, 10
   { petals: 6, wide: 0.5, r: 8, tone: "#FFFDF2", dark: "#8DBB7C", heart: "#9CCB62", high: 18 }, // star of Bethlehem, 11
   { petals: 11, wide: 0.42, r: 9.2, tone: "#3E7BEB", dark: "#1C4DA8", heart: "#FFFFFF", high: 24 },
   { petals: 8, wide: 0.55, r: 8.4, tone: "#FF8A2B", dark: "#C9560B", heart: "#6B2A12", high: 20 },
   { petals: 5, wide: 0.9, r: 7.8, tone: "#8D6BE8", dark: "#5638AE", heart: "#FFD84D", high: 20 },
-  { petals: 14, wide: 0.27, r: 8.4, tone: "#FFFFFF", dark: "#B7C1D6", heart: "#FFC62E", high: 22 },
+  { petals: 11, wide: 0.34, r: 8.4, tone: "#FFFFFF", dark: "#B7C1D6", heart: "#FFC62E", high: 22 },
   { petals: 5, wide: 0.84, r: 7.8, tone: "#E8447E", dark: "#A81F53", heart: "#FFF0B0", high: 22 },
   { petals: 6, wide: 0.6, r: 8.8, tone: "#6FC3F2", dark: "#2F83BC", heart: "#FFF7D1", high: 24 },
   { petals: 4, wide: 1, r: 9, tone: "#FFE45C", dark: "#D3A514", heart: "#E7B81F", high: 26 }, // evening primrose, 18

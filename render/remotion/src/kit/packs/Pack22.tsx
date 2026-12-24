@@ -202,7 +202,7 @@ const Sunflower: React.FC<{ root: Spot; head: Spot; r: number; yaw: number; grow
         <g transform={`translate(${n1(face)} 0) scale(${n2(turn)} 1)`}>
           <circle r={n1(r * 0.54)} fill="#6B3A1C" stroke={INK} strokeWidth="1.8" /><circle r={n1(r * 0.3)} fill="#8E5A2A" />
           {/* seeds in the golden angle */}
-          <path d={range(58).map((i) => { const [a, q] = [i * 2.39996, r * 0.066 * Math.sqrt(i + 0.6)]; return oval(q * Math.cos(a), q * Math.sin(a), 0.75); }).join("")} fill="#E3A54B" />
+          <path d={range(44).map((i) => { const [a, q] = [i * 2.39996, r * 0.076 * Math.sqrt(i + 0.6)]; return oval(q * Math.cos(a), q * Math.sin(a), 0.75); }).join("")} fill="#E3A54B" />
         </g>
       </g>
     </>
@@ -278,12 +278,12 @@ export const SundialShadow: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <Hedge from={-floor.half - 8} to={floor.half + 8} y={-lawn + 4} high={isShort ? 24 + spare * 0.3 : 20} balls={isShort ? [-floor.half + 24, floor.half - 24] : [-corner - 100, -floor.words + 8, floor.words - 8, floor.edge - 16].slice(1, 3)} />
         <path d={box(-floor.half - 8, -lawn, floor.half * 2 + 16, lawn + 8)} fill={`url(#${id}lawn)`} stroke={INK} strokeWidth="2.2" />
         <path d={range(9).filter((i) => i % 2 === 0).map((i) => { const [a, b] = [(i - 4.5) / 9, (i - 3.5) / 9]; const w = floor.half * 2; return poly([[a * w, -lawn + 1], [b * w, -lawn + 1], [b * w * 1.7, 6], [a * w * 1.7, 6]]); }).join("")} fill="#5FA348" opacity="0.35" />
-        <path d={range(isShort ? 26 : 60).map((i) => { const [x, y] = [mix(-floor.half, floor.half, pick(i, "tuft-x")), -(lawn - 6) * pick(i, "tuft-y")]; return `M${n1(x - 3)} ${n1(y - 4)}L${n1(x - 1)} ${n1(y)}L${n1(x)} ${n1(y - 6)}L${n1(x + 1)} ${n1(y)}L${n1(x + 3.4)} ${n1(y - 4.4)}`; }).join("")} fill="none" stroke={GREEN.dark} strokeWidth="1.2" />
+        <path d={range(isShort ? 20 : 44).map((i) => { const [x, y] = [mix(-floor.half, floor.half, pick(i, "tuft-x")), -(lawn - 6) * pick(i, "tuft-y")]; return `M${n1(x - 3)} ${n1(y - 4)}L${n1(x - 1)} ${n1(y)}L${n1(x)} ${n1(y - 6)}L${n1(x + 1)} ${n1(y)}L${n1(x + 3.4)} ${n1(y - 4.4)}`; }).join("")} fill="none" stroke={GREEN.dark} strokeWidth="1.2" />
         <path d={daisies.map(([x, y]) => blossom(x, y, 3.2, x)).join("")} fill="#FFFFFF" stroke={GREEN.dark} strokeWidth="0.7" /><path d={daisies.map(([x, y]) => oval(x, y, 1.1)).join("")} fill={GOLD.body} />
         <Skep {...skep} />
         {/* lavender along the hedge */}
         <path d={spikes.map(({ x, y, h, lean }) => `M${n1(x)} ${n1(y)}Q${n1(x)} ${n1(y - h * 0.6)} ${n1(x + lean + sway * 0.8)} ${n1(y - h)}`).join("")} fill="none" stroke={GREEN.dark} strokeWidth="1.2" />
-        <path d={spikes.map(({ x, y, h, lean }) => range(3).map((n) => oval(x + (lean + sway * 0.8) * (0.72 + n * 0.14), y - h * (0.74 + n * 0.14), 2.1 - n * 0.4, 1.9)).join("")).join("")} fill="#8D6BE8" stroke="#4B3390" strokeWidth="0.7" />
+        <path d={spikes.map(({ x, y, h, lean }) => range(2).map((n) => oval(x + (lean + sway * 0.8) * (0.76 + n * 0.2), y - h * (0.76 + n * 0.2), 2.1 - n * 0.6, 2.4)).join("")).join("")} fill="#8D6BE8" stroke="#4B3390" strokeWidth="0.7" />
         <g transform={`translate(${n1(clock[0])} ${n1(clock[1])}) scale(${n2(scale)})`}><FlowerClock t={t} bright={bright} isLite={isLite} /></g>
       </g>
       <g transform={placeOf(floor)}>
