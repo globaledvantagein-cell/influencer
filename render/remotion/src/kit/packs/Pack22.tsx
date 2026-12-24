@@ -8,7 +8,7 @@ import { bowlsOf, colourAt, COLUMNS, DEEP, ENDS, EPOCHS, FLOWS, grainsAt, HALF, 
 import { BASE, type Bed, bedsOf, beeAt, brightAt, butterflyAt, type Cloud, cloudsAt, DIAL, FOOT, frameOf, HIGH, hourAt, HOURS, INNER, onLine, openAt, OUTER, petalsOf, PLINTH, plotOf, seen as onGround, shadowAt, sunAt, sunSpot, TILT } from "./pack22Sundial";
 import { camPath, crankAt, gearPath, liftAt, type Machine, machinesOf, opensAt, petalOpen, PETALS, petalsAround, petalShape, PITCH, ratchetAt, type Unit } from "./pack22Bloom";
 import { cordsOf, cordY, COUNT, crumbsAt, type Day, DAYS, dayTime, flightAt, GENDER, hangsAt, hopAt, ripOf, SHEET_H, SHEET_W, swingOf, tornAt, turnedAt } from "./pack22Calendar";
-import { archOf, fallAt, type Flake, isSeen, leanAt, placeSeason, R as YEAR_R, type Twig, type World, worldsOf, yearAt } from "./pack22Seasons";
+import { archOf, calmAt, fallAt, type Flake, isSeen, leanAt, placeSeason, R as YEAR_R, type Twig, type World, worldsOf, yearAt } from "./pack22Seasons";
 
 /**
  * Time passes: a garden that tells the hour, a year that turns, a calendar that teaches. The laws and numbers are in the
@@ -492,6 +492,7 @@ const ringPiece = (r0: number, r1: number, half: number) => { const [s, c] = [Ma
 const YearWorld: React.FC<{ world: World; t: number; id: string }> = ({ world: { x, y, k, tilt, from, to }, t, id }) => {
   const year = yearAt(t);
   const lean = leanAt(t);
+  const calm = n2(calmAt(t));
   const quarters = QUARTERS.map((quarter, q) => ({ ...quarter, q, angle: ((((q - year) % 4) + 6) % 4) - 2 })).filter(({ angle }) => angle * RIGHT_ANGLE + tilt + RIGHT_ANGLE / 2 > from && angle * RIGHT_ANGLE + tilt - RIGHT_ANGLE / 2 < to);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(k)}) rotate(${n2(tilt * 57.3)})`}>
@@ -501,10 +502,10 @@ const YearWorld: React.FC<{ world: World; t: number; id: string }> = ({ world: {
       {quarters.map(({ Scene, name, months, top, lit, band, q, angle }) => (
         <g key={q} transform={`rotate(${n2(angle * 90)})`}>
           {/* roots, stones and what else lies in the ground */}
-          <path d={range(15).map((i) => { const [a, r] = [(i - 7) * 0.105 + 0.05 * pick(i + q * 20, "stone-a"), YEAR_R - 16 - 6 * pick(i + q * 20, "stone-r")]; return oval(r * Math.sin(a), -r * Math.cos(a), 2 + 3 * pick(i + q * 20, "stone-s"), 1.6 + 1.8 * pick(i + q * 20, "stone-t")); }).join("")} fill="#C7A27A" stroke={INK} strokeWidth="1.1" />
+          <path d={range(15).map((i) => { const [a, r] = [(i - 7) * 0.105 + 0.05 * pick(i + q * 20, "stone-a"), YEAR_R - 16 - 6 * pick(i + q * 20, "stone-r")]; return oval(r * Math.sin(a), -r * Math.cos(a), 2 + 3 * pick(i + q * 20, "stone-s"), 1.6 + 1.8 * pick(i + q * 20, "stone-t")); }).join("")} fill="#B98D62" stroke="#5B3820" strokeWidth="1.1" />
           <path d={range(7).map((i) => { const a = (i - 3) * 0.23 + 0.04; return `M${n1((YEAR_R - 8) * Math.sin(a))} ${n1(-(YEAR_R - 8) * Math.cos(a))}q-3 7 1 11t-2 8`; }).join("")} fill="none" stroke="#5B3820" strokeWidth="1.8" />
           <path d={ringPiece(YEAR_R - 56, YEAR_R - 27, Math.PI / 4)} fill={band} stroke={INK} strokeWidth="2" /><path d={ringPiece(YEAR_R - 77, YEAR_R - 59, Math.PI / 4)} fill="#FFF8E8" stroke={INK} strokeWidth="1.8" />
-          <text {...LETTERS} fontSize="25" letterSpacing="5" fill={INK}><textPath href={`#${id}name`} startOffset="50%">{name}</textPath></text><text {...LETTERS} fontSize="11.4" letterSpacing="1.1" fill={INK}><textPath href={`#${id}months`} startOffset="50%">{months}</textPath></text>
+          <g opacity={calm}><text {...LETTERS} fontSize="25" letterSpacing="5" fill={INK}><textPath href={`#${id}name`} startOffset="50%">{name}</textPath></text><text {...LETTERS} fontSize="11.4" letterSpacing="1.1" fill={INK}><textPath href={`#${id}months`} startOffset="50%">{months}</textPath></text></g>
           <InPicture.Provider value={[from - tilt - angle * RIGHT_ANGLE, to - tilt - angle * RIGHT_ANGLE]}><Scene t={t} lean={lean} /></InPicture.Provider>
           {/* turf, sand, stubble or snow with an uneven lower edge */}
           <path d={`${ringPiece(YEAR_R - 7, YEAR_R, Math.PI / 4).split("L")[0]}L${range(37).map((i) => { const a = Math.PI / 4 - (i / 36) * (Math.PI / 2); const r = YEAR_R - (i % 2 ? 11 : 7) - 2 * pick(i + q * 40, "turf"); return `${n1(r * Math.sin(a))} ${n1(-r * Math.cos(a))}`; }).join("L")}Z`} fill={top} stroke={INK} strokeWidth="2.2" mask={q === 1 ? `url(#${id}lake)` : undefined} />

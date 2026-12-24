@@ -9,21 +9,19 @@ import { type Page, type Spot } from "./pack15Page";
  *  - The arch over the object changes from the right to the left while the world turns.
  *  - Petals, leaves and flakes fall with the end speed of their kind and swing from side to side on the way.
  */
-const REST = 40; // frames between two pushes
-const TURN = 60;
-const STEP = REST + TURN;
+const [PUSH, STEP] = [56, 118]; // frames of one push, frames from one push to the next
 const START = 40; // rest of the first spring before the pattern begins
-/** Quarters turned so far: 0 = spring on top, 1 = summer, ... 4 = spring again. */
+/** Answer of the heavy world to a sudden step: one small swing too far, then rest. */
+const answer = (age: number) => { const [rate, damp] = [0.085, 0.085]; return age <= 0 ? 0 : 1 - Math.exp(-damp * age) * (Math.cos(rate * age) + (damp / rate) * Math.sin(rate * age)); };
+/** Quarters turned so far: 0 = spring on top, 1 = summer, ... 4 = spring again. The push is even, so the answers to its parts add up. */
 export const yearAt = (t: number) => {
   const time = Math.max(0, t - START - 12);
   const n = Math.floor(time / STEP);
-  const age = time - n * STEP;
-  const [rate, damp] = [0.058, 0.062];
-  // the push builds up over a few frames, so the start is soft as well
-  const soft = age < 8 ? age * age / 16 : age - 4;
-  const settled = 1 - Math.exp(-damp * soft) * (Math.cos(rate * soft) + (damp / rate) * Math.sin(rate * soft));
-  return n + settled;
+  const parts = 12;
+  return n + Array.from({ length: parts }, (_, i) => answer(time - n * STEP - (i * PUSH) / parts)).reduce((sum, part) => sum + part, 0) / parts;
 };
+/** 1 while the world rests, 0 while it turns: what is written on it can only be read at rest. */
+export const calmAt = (t: number) => 1 - ramp(Math.abs(yearAt(t + 1) - yearAt(t - 1)) / 2, 0.0025, 0.012);
 export const leanAt = (t: number) => Math.max(-9, Math.min(9, 520 * (yearAt(t + 1) - 2 * yearAt(t) + yearAt(t - 1)) - 34 * (yearAt(t) - yearAt(t - 1))));
 /** Season of one place of the arch, `s` = 0 at the right foot ... 1 at the left foot: whole number, and how far the change to the next is. */
 export const placeSeason = (t: number, s: number) => {
