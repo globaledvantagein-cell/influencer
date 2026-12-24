@@ -1,0 +1,111 @@
+{
+ "id": "eg023-living-deutschlandticket-2027",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Your Deutschlandticket costs",
+   "kicker": "Life & Work in Germany",
+   "headline": "*Deutschlandticket* costs more in 2027",
+   "flap": "€66.80",
+   "sub": "A month from 1 January (now €63)",
+   "icon": "ticket"
+  },
+  {
+   "type": "quote",
+   "on": "Careful here",
+   "text": "Some subscriptions need *your yes*",
+   "by": "If your provider asks, answer",
+   "icon": "doc"
+  },
+  {
+   "type": "list",
+   "on": "Good news",
+   "title": "Still *valid*",
+   "items": [
+    {
+     "text": "Local buses and trams",
+     "on": "It still covers",
+     "icon": "check"
+    },
+    {
+     "text": "U-Bahn and S-Bahn",
+     "on": "U-Bahn, S-Bahn and",
+     "icon": "check"
+    },
+    {
+     "text": "Regional trains",
+     "on": "regional trains across",
+     "icon": "check"
+    },
+    {
+     "text": "Not ICE, IC or FlixBus",
+     "on": "But not ICE",
+     "icon": "cross"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "on": "And it's only",
+   "text": "Only for *you*",
+   "by": "You can't lend it out",
+   "icon": "card"
+  },
+  {
+   "type": "stat",
+   "on": "Ask your employer",
+   "value": "25%",
+   "label": "Your employer pays at least",
+   "sub": "Then you get another 5% off",
+   "icon": "briefcase"
+  },
+  {
+   "type": "bars",
+   "on": "You pay at",
+   "title": "You pay *a month* from 2027",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Deutschlandticket",
+     "value": 66.8,
+     "display": "€66.80",
+     "on": "You pay at"
+    },
+    {
+     "label": "As a Jobticket",
+     "value": 46.76,
+     "display": "max €46.76",
+     "highlight": true,
+     "on": "at most"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "on": "Prices can change",
+   "text": "Prices can change",
+   "by": "Check bundesregierung.de",
+   "icon": "shield"
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking jobs",
+   "line": "Find English-speaking jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "18,303 jobs on the site"
+  },
+  {
+   "type": "quote",
+   "on": "Does your employer",
+   "text": "Does your employer *pay* for it?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "€66.80 A MONTH",
+  "accent": "Deutschlandticket from 2027",
+  "icon": "ticket"
+ }
+}
