@@ -406,6 +406,16 @@
    "publish_at": "2027-01-06T04:30:00Z",
    "url": "https://youtube.com/watch?v=61MggKjkSyk",
    "updated": "2026-12-24T20:42:00+00:00"
+  },
+  {
+   "id": "eg031-role-spotlight-financial-controller",
+   "slot": "role-spotlight",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "arZAf3iVfuk",
+   "publish_at": "2027-01-07T13:10:00Z",
+   "url": "https://youtube.com/watch?v=arZAf3iVfuk",
+   "updated": "2026-12-24T21:17:45+00:00"
   }
  ]
 }
