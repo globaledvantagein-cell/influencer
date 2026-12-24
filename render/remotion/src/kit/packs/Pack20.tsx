@@ -68,7 +68,7 @@ const FlyingForm: React.FC<{ form: Form; paper: { face: string; back: string; he
     <g opacity={form.seen < 1 ? form.seen.toFixed(2) : undefined}>
       {wings.map(({ side, isTop, light }) => (
         <g key={side}>
-          <path d={`${to([[1, 0], [1, 0.5], [1, 1], [-1, 1], [-1, 0.5], [-1, 0]], side)}Z`} fill={interpolateColors(light, [0, 0.6, 1], [paper.back, isTop ? paper.face : paper.back, isTop ? paper.face : "#F4F6FB"])} stroke={INK} strokeWidth={n1(1.5 * line)} />
+          <path d={`${to([[1, 0], [1, 0.5], [1, 1], [-1, 1], [-1, 0.5], [-1, 0]], side)}Z`} fill={interpolateColors(light, [0, 0.6, 1], [paper.back, isTop ? paper.face : paper.back, isTop ? paper.face : "#F4F6FB"])} stroke={INK} strokeWidth={n1(1.35 * line)} />
           {isTop && !isNote && <path d={to([[0.62, 0.12], [0.62, 0.5], [0.62, 0.9]], side)} stroke={paper.head} strokeWidth={n1(2.8 * line)} fill="none" strokeLinecap="butt" />}
           {isTop && <path d={[0.12, -0.24, -0.6].map((u, i) => to([[u, 0.14], [u, 0.5], [u, i === 2 ? 0.62 : 0.88]], side)).join("")} stroke={isNote ? paper.head : "#A9B4CC"} strokeWidth={n1(1.2 * line)} fill="none" />}
         </g>
@@ -166,7 +166,7 @@ const Village: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => 
   </g>
 );
 /** On the wires and at the loft the sheets have the size of the scene, up at the object they are nearer to us. */
-const paperSize = ({ y }: { y: number }, { isShort, words, top, size }: Land) => (isShort ? mix(1.12, 0.86 * size, ramp(y, words.top, top + 30)) : 1.12);
+const paperSize = ({ y }: { y: number }, { isShort, words, top, size }: Land) => (isShort ? mix(1.02, 0.86 * size, ramp(y, words.top, top + 30)) : 1.02);
 /** Forms sit on the wires, fly round the object as a swarm and home into their holes; the last one is a sleepy small note. */
 const FormsBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = cleanId(useId());
@@ -223,7 +223,7 @@ const FormsFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   return (
     <>
       <MoveObject id={id} size={size} x={Math.sin(t * 0.115) * 2.4 * pass} turn={Math.sin(t * 0.115 + 0.6) * 2.6 * pass + swing(t - NOTE.home, 2, 0.6, 0.1)} />
-      <OnObject size={size} opacity={seen}>{formsInFront(t).sort((p, q) => p.z - q.z).map((f) => <FlyingForm key={f.i} form={f} paper={PAPERS[f.i % PAPERS.length]} k={1.12} />)}{note && <FlyingForm form={note} paper={NOTE_PAPER} k={1.12} isNote />}</OnObject>
+      <OnObject size={size} opacity={seen}>{formsInFront(t).sort((p, q) => p.z - q.z).map((f) => <FlyingForm key={f.i} form={f} paper={PAPERS[f.i % PAPERS.length]} k={1.02} />)}{note && <FlyingForm form={note} paper={NOTE_PAPER} k={1.02} isNote />}</OnObject>
     </>
   );
 };

@@ -93,6 +93,7 @@ export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
   if (t < go) return null;
   const { a, b, ground, size, lane, words, isShort, top } = land;
   const print = printOf(i);
+  const reach = print.y < 0 ? 0.1 : 0.35; // how far it swings back; close to the brand mark only a little
   const spot = { x: b + landingX(i) * size, y: ground + PAD.y * size };
   const base = { i, near: 0, face: "side" as const, flat: 1, big: size, squash: 0, lift: 0 };
   if (t < pad) {
@@ -115,11 +116,11 @@ export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
     const steps = points.slice(1).map((p, n) => Math.hypot(p[0] - points[n][0], p[1] - points[n][1]));
     const swap = isShort ? Math.min(0.82, steps.slice(0, 3).reduce((sum, v) => sum + v, 0) / steps.reduce((sum, v) => sum + v, 0)) : 0.55;
     const isTop = q > swap;
-    return { ...base, x, y, turn: isTop ? mix(print.turn + 160, print.turn, ramp(q, swap, 1)) : q * 520, face: isTop ? "top" : "side", flat: isTop ? 0.3 + 0.7 * ramp(q, swap, swap + 0.14) : 1 - 0.75 * ramp(q, swap - 0.16, swap), big: mix(size * 0.95, 1.35, ramp(q, swap, 1)), near: ramp(q, swap - 0.05, 1), lift: 1 };
+    return { ...base, x, y, turn: isTop ? mix(print.turn + 160, print.turn, ramp(q, swap, 1)) : q * 520, face: isTop ? "top" : "side", flat: isTop ? 0.3 + 0.7 * ramp(q, swap, swap + 0.14) : 1 - 0.75 * ramp(q, swap - 0.16, swap), big: mix(size * 0.95, 1 + reach, ramp(q, swap, 1)), near: ramp(q, swap - 0.05, 1), lift: 1 };
   }
   if (t < off) {
     const pull = t < hit ? 1 + 0.35 * Math.sin(ramp(t, wall, hit - 2) * Math.PI) - ramp(t, hit - 3, hit) ** 2 : 0;
-    return { ...base, x: print.x, y: print.y, turn: print.turn, face: "top", big: 1 + 0.35 * pull, near: 1, squash: t >= hit ? Math.sin(ramp(t, hit, off) * Math.PI) * 0.1 : 0, lift: Math.max(0, pull) };
+    return { ...base, x: print.x, y: print.y, turn: print.turn, face: "top", big: 1 + reach * pull, near: 1, squash: t >= hit ? Math.sin(ramp(t, hit, off) * Math.PI) * 0.1 : 0, lift: Math.max(0, pull) };
   }
   // off the wall, down beside the words, into the row in front
   const place = ORDER.indexOf(i);

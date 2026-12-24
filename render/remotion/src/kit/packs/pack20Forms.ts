@@ -103,7 +103,7 @@ const flown = (swarm: Swarm, i: number, age: number, much: number): Place => {
   const [p, q] = [swarm.way.at(s), swarm.way.at(Math.min(swarm.way.long, s + 3))];
   const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
   const long = Math.hypot(dx, dy) || 1;
-  const off = (pick(i, "fmo") * 2 - 1) * 25 * p[3] * much + Math.sin(age * 0.07 + i * 1.7) * 7 * p[3];
+  const off = (pick(i, "fmo") * 2 - 1) * 14 * p[3] * much + Math.sin(age * 0.07 + i * 1.7) * 7 * p[3];
   return { x: p[0] - (dy / long) * off, y: p[1] + (dx / long) * off, z: p[2] };
 };
 const startOf = (i: number) => STARTLE + ORDER[i] * GAP;
@@ -157,7 +157,7 @@ const wingsOf = (at: (t: number) => Place, i: number, t: number, start: number, 
   const across = (bend[0] * v[2] - bend[1] * v[0]) / flat;
   const climb = Math.max(0, -v[1] / fast);
   const beat = mix(0.28, 0.85, climb) + 0.35 * (1 - ramp(t, start, start + 30)) + settle * 0.3;
-  const phase = t * 0.62 + pick(i, "fmp") * 6.28;
+  const phase = t * 0.46 + pick(i, "fmp") * 6.28;
   return {
     ...now, head, lean: Math.max(-0.9, Math.min(0.9, Math.atan(across / PULL))),
     flap: mix(mix(-1.36, 0.2 + beat * Math.sin(phase), wake), 1.25, settle), tip: mix(mix(-1.44, 0.26 + beat * 1.35 * Math.sin(phase - 0.9), wake), 1.35, settle),
@@ -224,7 +224,7 @@ export const noteInFront = (t: number): Form | null => {
   return note.z > NEAR ? { ...note, isHome: false, seen: 1 } : null;
 };
 /** The small yellow note overslept: it follows late, wobbles, looks for a hole that is free, and finds the one under the roof. */
-export const NOTE = { wake: STARTLE + 72, home: LAST_HOME + 44 };
+export const NOTE = { wake: STARTLE + 80, home: LAST_HOME + 42 };
 export const noteAt = (land: Land, t: number): Form & { isAsleep: boolean } => {
   const swarm = swarmOf(land);
   const wire = wireOf(land);
