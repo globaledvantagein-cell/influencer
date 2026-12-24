@@ -148,7 +148,7 @@ const poolPath = (blobs: Blob[]) => {
 };
 /** A pool: round puddles that spread and flow into each other, with a thick edge, a clip for its rings and streaks of light. */
 const Pool: React.FC<{ id: string; t: number; blobs: Blob[]; thick: number; children?: React.ReactNode }> = ({ id, t, blobs, thick, children }) => {
-  const now = blobs.filter(({ born }) => t > born).map((b) => { const grown = 1 - Math.exp(-(t - b.born) / 9); return { ...b, wide: b.wide * grown, deep: b.deep * grown }; });
+  const now = blobs.filter(({ born }) => t > born).map((b) => { const grown = 1 - Math.exp(-(t - b.born) / 9); return { ...b, wide: b.wide * grown, deep: b.deep * grown }; }).filter(({ wide }) => wide > 0.1);
   if (!now.length) return null;
   const top = poolPath(now);
   const glints = now.filter(({ wide }) => wide > 16).map((b) => `M${n1(b.x - b.wide * 0.82)} ${n1(b.y - b.deep * 0.12)}A${n1(b.wide * 0.86)} ${n1(b.deep * 0.82)} 0 0 1 ${n1(b.x - b.wide * 0.36)} ${n1(b.y - b.deep * 0.74)}`).join("");
@@ -484,11 +484,11 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             <Ice id={`${id}b`} outline={outline} bevel={mix(3, 12, shrinks)} line={3.4}>
               <path d={BUBBLES.map(({ x, y, dx, dy, long }) => `M${n1(x)} ${n1(y)}l${n1(dx * long)} ${n1(dy * long)}`).join("")} stroke="#fff" strokeWidth="2.6" opacity="0.85" />
               <path d={BUBBLES.filter(({ long }) => long < 3).map(({ x, y, r }) => ellipse(x, y, r + 1, r + 1)).join("")} fill="none" stroke={ICE.deep} strokeWidth="0.9" opacity="0.6" />
-              {CRACKS.filter(({ at }) => t > at).map(({ at, line }) => {
+              {CRACKS.filter(({ at }) => t > at).map(({ at, line }) => { // two cracks may start together
                 const shown = line.slice(0, Math.max(2, Math.ceil(line.length * ramp(t, at, at + 6))));
                 const d = `M${shown.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`;
                 return (
-                  <g key={at} fill="none">
+                  <g key={`${at}-${line[0][0]}`} fill="none">
                     <path d={`${d}L${[...shown].reverse().map(([x, y]) => `${n1(x + 7)} ${n1(y + 5)}`).join("L")}Z`} fill="#fff" opacity="0.32" />
                     <path d={d} stroke={ICE.deep} strokeWidth="2.6" transform="translate(1 1.2)" opacity="0.8" /><path d={d} stroke="#fff" strokeWidth="1.8" />
                   </g>
