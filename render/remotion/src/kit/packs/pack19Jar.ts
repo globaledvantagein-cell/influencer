@@ -16,7 +16,7 @@ const PULL = (2 / 3) * GRAVITY * SLOPE;
 const fallTime = (h: number) => Math.sqrt((2 * h) / GRAVITY);
 
 /* ---- below: calendar, rail, three jars. Own board, 340 wide, foot at y = 0 */
-export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL"];
+export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN"];
 const FLIP = 30; // the first page comes off
 export const EACH_MONTH = 34;
 export const flipOf = (n: number) => FLIP + n * EACH_MONTH;
@@ -50,7 +50,7 @@ const landing = (month: number, kind: number) => {
   const long = fallTime(seat.y - from);
   return { x, a, v, seat, r, from, long, at: outOf(month, kind) + a + long };
 };
-export const LAST_MONTH = 5;
+export const LAST_MONTH = 4;
 export const jarCoinsAt = (t: number): JarCoin[] => [
   ...SIZES.flatMap((r, kind) => range(OLD[kind]).map((n) => { const seat = seatOf(kind, n); return { kind, n, isIn: true, r, ...seat, x: JARS[kind] + seat.x }; })),
   ...range(LAST_MONTH + 1).flatMap((month) => SIZES.flatMap((r, kind) => {
