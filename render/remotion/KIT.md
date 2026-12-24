@@ -608,6 +608,16 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `compassNeedle` | a brass compass behind the object swings to north; then you turn on the spot: sea, wind farm, capital, Alps go by until the green mark meets the home town (needs 260 frames) | finding your way, career direction, choosing where to go |
 | `routeDraw` | a flat map grows into a relief of card plates, the best way up draws itself past the stations CV, interview and contract, and a cabin rides from the summit to the object, where the goal flag goes up (needs 290 frames) | step by step to the job, roadmap, application process |
 
+**Sea** (pack 25)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `tideFoam` | the word ABSAGE stands in the sand of a North Sea beach. A big wave wipes out AB, the next one leaves ZU behind in shells: ZUSAGE. Sanderlings run before the foam, a crab cheers, round the object the same waves lap at a sandbank with two gulls. Small waves keep coming. Needs 290 frames | a refusal is not the end, applications, "try again", good news by mail |
+| `whirlpool` | forms and a paper boat circle in a whirlpool. From the quay under the object a rescue crane lets down a ring buoy, pulls the boat out, the hole closes and a file marked ERLEDIGT comes up; the last forms jump into it. Needs 290 frames | paperwork, visa, taxes, Anmeldung, "we help you out" |
+| `jellyfish` | in the dark sea one jellyfish starts to glow, its ring of light wakes the next one and so on; sparks rise beside the words and the big one behind the object lights up last. Even the angler fish switches its lamp on. Never stops. Needs 260 frames | talent, ideas, learning from each other, confidence |
+| `coralGrow` | a larva settles on a bare stone, year by year (a board counts) a reef grows from it, fish, a clown fish and a turtle move in; the same reef grows round the object, some of it in front. Never stops. Needs 280 frames | building a home, small steps, a network, the first years in Germany |
+| `messageBottle` | a letter in a bottle crosses the sea: palm island, storm, night with moon and whale, dawn, the lighthouse and the quay of Hamburg, a buoy counts the kilometres. The cork pops and the letter opens: WILLKOMMEN. Round the object a small bottle goes round on a ring of sea; best with the globe. Needs 310 frames | applying from abroad, moving to Germany, "your message arrives" |
+
 <!-- packs:end -->
 
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
