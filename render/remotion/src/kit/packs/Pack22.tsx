@@ -783,18 +783,19 @@ export const CalendarPages: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const cords = cordsOf(page);
   const [from, to] = [board.left - 10, board.right + 10];
   const ratio = board.k / floor.k; // a unit of the board in units of the floor
-  const corner = Math.max(floor.words + 66, (floor.edge + floor.words) / 2 + 6);
-  const scale = isShort ? Math.min(1.08, (floor.high - 30) / 142) : Math.min(1, (floor.edge - corner) / 60);
+  // a wide picture: beside short words, or else below them, always in the right corner
+  const scale = isShort ? Math.min(1.08, (floor.high - 30) / 142) : Math.min(1, Math.max((floor.edge - floor.words - 10) / 124, (floor.high - 32) / 142));
+  const corner = floor.edge - 62 * scale;
   const calendar: Spot = isShort ? [-6, -30] : [corner, -26];
   const desk = isShort ? 50 : 40;
   const start: Spot = [calendar[0], calendar[1] - (SHEET_H * 1.75 + 13) * scale];
   const [, wordsTop] = page.toFloor([0, board.textTop]);
   const hooks = cords.hooks.map((hook, i) => { const y = cordY(hook.x, hook.row, cords.rows[hook.row], cords, from, to, t); return { ...hook, i, spot: page.toFloor([hook.x, y + 5]) }; });
-  const beside = Math.max(floor.words + 13, isShort ? 0 : corner - 20);
+  const beside = Math.max(floor.words + 13, isShort ? 0 : corner);
   const wayOf = (i: number, spot: Spot): Spot[] => {
     const side = isShort ? (Math.abs(spot[0]) < 20 ? 1 : Math.sign(spot[0])) : 1;
     const x = side * Math.min(floor.half - 7, beside);
-    return isShort ? [start, [side * 104, start[1] - 28], [x, -floor.high - 6], [x, wordsTop - 14], spot] : [start, [x, start[1] - 60], [mix(x, spot[0], 0.35), spot[1] + 34], spot];
+    return isShort ? [start, [side * 104, start[1] - 28], [x, -floor.high - 6], [x, wordsTop - 14], spot] : [start, [x, wordsTop - 12], [mix(x, spot[0], 0.35), spot[1] + 34], spot];
   };
   const light = dayTime(t);
   const pull = EASE.out(ramp(t, 6, 34));
