@@ -1,0 +1,110 @@
+{
+ "id": "eg030-news-private-health-insurance-2027",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 41.733333333333334,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 4.7,
+   "events": [],
+   "texts": [
+    "Private health insurance: *higher* bar",
+    "Visa & News",
+    "1 JAN 2027",
+    "You need to earn more"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 4.233333333333333,
+   "t1": 10.466666666666667,
+   "events": [],
+   "texts": [
+    "It depends on your *income*",
+    "Below the line",
+    "Public",
+    "Compulsory",
+    "Above the line",
+    "Your choice",
+    "Public or private"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 10.0,
+   "t1": 16.766666666666666,
+   "events": [],
+   "texts": [
+    "2026: €77,400",
+    "€84,150",
+    "a year: the line from 2027"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 16.3,
+   "t1": 20.3,
+   "events": [],
+   "texts": [
+    "Normal rise *+ €300* a month",
+    "€7,012.50 a month in 2027"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 19.833333333333332,
+   "t1": 23.8,
+   "events": [],
+   "texts": [
+    "Above it from *day one*? Choose right away",
+    "New job, regular pay over the line"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 23.333333333333332,
+   "t1": 30.733333333333334,
+   "events": [],
+   "texts": [
+    "Lower line for people already private",
+    "€80,550",
+    "Your line if private at end of 2026"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 30.266666666666666,
+   "t1": 33.333333333333336,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "bmas.de"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 32.86666666666667,
+   "t1": 37.63333333333333,
+   "events": [],
+   "texts": [
+    "Jobs in Germany, in English",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 37.166666666666664,
+   "t1": 41.733333333333334,
+   "events": [],
+   "texts": [
+    "Public or *private*?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
