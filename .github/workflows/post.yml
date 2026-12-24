@@ -40,7 +40,7 @@ jobs:
         if: steps.ids.outputs.ids != ''
         with:
           python-version: "3.11"
-      - run: pip install -q pillow numpy && sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null  # ffmpeg: slide Reel (not on ubuntu-latest)
+      - run: pip install -q pillow numpy
         if: steps.ids.outputs.ids != ''
       - uses: actions/setup-node@v4
         if: steps.ids.outputs.ids != ''
@@ -59,8 +59,6 @@ jobs:
           for id in ${{ steps.ids.outputs.ids }}; do
             python meta/check_post.py "posts/$id" || { status=1; continue; }
             python render/pipeline/render_post.py "posts/$id" --out "build/$id" || status=1
-            # slide Reel for Instagram (test, config/channel.json instagram.daily_post_as_reel); never blocks the post
-            python social/slide_reel.py "$id" "build/$id" || echo "slide reel skipped for $id"
             cp "posts/$id/spec.json" "posts/$id/caption.md" "build/$id/" 2>/dev/null || true
           done
           exit $status

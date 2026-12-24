@@ -133,7 +133,10 @@ Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Ins
 **Launch day first:** if `state/overrides.json` has today's date, today's image post is about that launch instead
 (its `image_post` type, facts and `do_not` list), whatever the calendar says.
 Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
-`post.yml` → check `contact.jpg` → `publish.yml` `social-post <id>` (it goes out right away, ~12:20).
+`post.yml` → check `contact.jpg` → **make the slide Reel here in the chat** (Actions only makes audio): fetch
+`handoff/<id>` into `build/<id>`, `python social/slide_reel.py <id> build/<id>`, commit `reel.mp4` onto
+`handoff/<id>` and push → `publish.yml` `social-post <id>` (it goes out right away, ~12:20; it posts the Reel when
+`reel.mp4` is on the branch, else the carousel).
 **No approval step**; the checks are the gate. Final reply: what went out + links. Instagram never gets its own videos.
 
 ## Job: social-short (17:10 — the day's Short on Instagram + Facebook)
