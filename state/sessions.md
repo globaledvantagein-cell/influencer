@@ -1,4 +1,3 @@
-- 2026-11-30 08:40 video-short (launch override) → session_01G6gkTU5EM2hYrMXgXvw6i2 · EJG · video-short · 2026-11-30 launch
 - 2026-11-30 session_01G6gkTU5EM2hYrMXgXvw6i2 died (5-hour usage limit) before render
 - 2026-12-01 08:40 video-short (finish eg002, override) → session_01G6gkTVwV4vXqqmU3tD7k1u · EJG · video-short · 2026-12-01 eg002 finish
 - 2026-12-02 08:41 video-short → session_01G6gkTUnQrL1cpoxRLfLWcU · EJG · video-short · 2026-12-02 news
@@ -28,3 +27,4 @@
 - 2026-12-24 15:24 advance video-short (for 2026-12-25, Mind/owner: advance week) → session_01G6gkTVZn7KXtcvmJBzg8ZK · EJG · video-short · 2026-12-25 study (advance); queue: 26 living, 29 career-guide, 30 news, 31 role-spotlight
 - 2026-12-24 16:10 advance video-short (for 2026-12-26) → session_01G6gkTUgPwN7eJytdZtKPLg · EJG · video-short · 2026-12-26 living (advance); 25 Dec done: eg022
 - 2026-12-24 16:45 advance video-short (for 2026-12-29) → session_01G6gkTW3s3my92jXWK61Yst · EJG · video-short · 2026-12-29 career-guide (advance); 26 Dec done: eg023
+- 2026-12-24 17:35 advance video-short (for 2026-12-30) → session_01G6gkTT1PPHL2nn3k9B6HRh · EJG · video-short · 2026-12-30 news (advance); 29 Dec done: eg024; flagged jobs_active_total jump to Mind
