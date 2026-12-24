@@ -52,3 +52,4 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 - Smoke ring: clear and in the right place now, but it still looks more like a tube than like smoke
 - For you to decide: `skyLanterns` (pack 11). Its builder reports that letting real sky lanterns fly is forbidden in nearly all German states (not checked with an official source). Use it only as a dream picture, or tell me to remove it
 - Slow to render, use once per video: `autumnTree` and `flowerBloom` (pack 08), about 45-80 % slower than a plain scene
+- `formsFly` (pack 20) is exactly at the flicker limit in a Short (6 light changes per second, counted on only a tenth of the picture); the others are below

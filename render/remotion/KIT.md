@@ -588,6 +588,16 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `coinTowerRise` | a dispenser on a gantry builds five towers of coins along a pencilled plan, a step higher each; with every step a big coin slides in under the object, which hops up on it; the last tower sways, then gets a flag (on 16:9 a room is furnished as well) | steps to a goal, a flat of one's own, moving up, progress |
 | `priceTagRain` | price tags with signs (no amounts) rain on the object and jump off it, fall past the words and catch the thing they belong to on a shop conveyor; the scanner reads them, the till prints the list, at the end tick and open drawer | cost of living, shopping, first weeks, being prepared, insurance (umbrella) |
 
+**Paperwork** (pack 20)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `formsFly` | forms of all colours sit on telephone wires like swallows, get a fright, fly round the object as a swarm (behind it and in front of it) and home into a loft with a hole for each; lamps go on, a cat looks after them, and a small yellow note that overslept finds the last hole, the heart under the roof. Needs 325 frames | registering, applications sent, "everything in its place", a home, arriving |
+| `stampStorm` | rubber stamps ride a chairoplane (a stamp carousel), let go, bounce on an ink pad and print a wreath of real German desk words round the object; at last the object jumps and prints the big ring "Angekommen" itself. Needs 280 frames | approved, visa, Anmeldung, many steps to one aim, "you have arrived" |
+| `folderFan` | a peacock made of a ring binder walks through a castle park and spreads folders for feathers; the same fan, big and with tabs (CV, B.Sc., Deutsch B1 ...), opens behind the object; a hole punch is the fountain, and the hen answers with her own small fan. Needs 260 frames | qualifications, CV, strengths, applications, "show what you can do" |
+| `envelopeBurst` | snail mail: a snail with a lamp carries one letter through a day and a night, past the signs 3 cm, 2 cm, 1 cm, up the post and into the letter box, which bursts with letters and a card "JA!"; the big envelope behind the object swells with it and flies open. Needs 310 frames | waiting for an answer, good news, an offer, patience |
+| `checklistRain` | rain runs through gutter, tipping bucket and rain chain into the four boxes of a list (a home, a job, German, friends); a green tick grows in each, a big one behind the object; then sun, rainbow, a butterfly, and the frog goes for a swim. Needs 290 frames | checklists, first weeks, step by step, settling in, patience |
+
 **Travel** (pack 21)
 
 | Effect | What you see | When to use |
