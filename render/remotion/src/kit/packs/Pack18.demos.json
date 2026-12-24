@@ -1,5 +1,7 @@
 [
   {"vfx": "butterflies", "text": "Time for a career change", "icon": "briefcase", "dur": 380},
+  {"vfx": "fireflies", "text": "Stop searching in the dark", "icon": "search", "dur": 340},
+  {"vfx": "fishSchool", "text": "Find a school for your kids", "icon": "books", "dur": 340},
   {"vfx": "geeseFormation", "text": "Your big move to Germany", "icon": "suitcase", "dur": 330},
   {"vfx": "beeTrails", "text": "Find your new home", "icon": "house", "dur": 380}
 ]

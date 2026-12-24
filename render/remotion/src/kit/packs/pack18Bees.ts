@@ -27,7 +27,7 @@ export const along = (keys: readonly Key[], t: number): Dot => {
 
 /** Where things are: the bunch hangs at `hang`; the scouts look into a boot in the grass and a nest box on a pole. */
 export const planOf = (isShort: boolean) => isShort
-  ? { hang: [66, 374] as Dot, root: [-86, 366] as Dot, tip: [164, 370] as Dot, boot: [150, 503] as Dot, box: [232, 404] as Dot, lawn: 500 }
+  ? { hang: [66, 370] as Dot, root: [-86, 366] as Dot, tip: [164, 370] as Dot, boot: [150, 503] as Dot, box: [232, 404] as Dot, lawn: 500 }
   : { hang: [-214, 8] as Dot, root: [-346, 6] as Dot, tip: [-96, 2] as Dot, boot: [36, 386] as Dot, box: [506, 146] as Dot, lawn: 382 };
 type Plan = ReturnType<typeof planOf>;
 export const LET_GO = { from: 196, to: 246 };
