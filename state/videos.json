@@ -342,6 +342,16 @@
    "publish_at": "2026-12-29T04:30:00Z",
    "url": "https://youtube.com/watch?v=jYAzdE8ljfE",
    "updated": "2026-12-24T16:33:26+00:00"
+  },
+  {
+   "id": "eg025-news-online-anmeldung-2027",
+   "slot": "news",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "ICXOLIV9tVg",
+   "publish_at": "2026-12-30T04:30:00Z",
+   "url": "https://youtube.com/watch?v=ICXOLIV9tVg",
+   "updated": "2026-12-24T17:17:43+00:00"
   }
  ]
 }
