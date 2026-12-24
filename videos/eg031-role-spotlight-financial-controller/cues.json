@@ -1,0 +1,136 @@
+{
+ "id": "eg031-role-spotlight-financial-controller",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "What does a",
+   "kicker": "What It Pays",
+   "headline": "Financial controller pay in *Germany*",
+   "flap": "SALARY",
+   "icon": "calculator",
+   "vfx": "banknoteWhirl"
+  },
+  {
+   "type": "quote",
+   "on": "Salary sites all",
+   "text": "Salary sites all guess differently",
+   "by": "So we checked the official data",
+   "icon": "search"
+  },
+  {
+   "type": "stat",
+   "on": "The middle salary",
+   "value": "€6,611",
+   "label": "middle salary a month",
+   "sub": "Gross, full time · Federal Employment Agency",
+   "icon": "payslip",
+   "vfx": "coins"
+  },
+  {
+   "type": "salary",
+   "on": "A quarter earn under",
+   "kicker": "Financial controllers",
+   "title": "Half earn *in between*",
+   "min": 5234,
+   "max": 7964,
+   "axisMin": 4500,
+   "axisMax": 8500,
+   "unit": " / month",
+   "labels": [
+    "LOWER QUARTER",
+    "UPPER QUARTER"
+   ],
+   "marker": {
+    "value": 6611,
+    "label": "MIDDLE",
+    "color": "ink"
+   },
+   "note": "Gross per month, full time, degree-level roles",
+   "transition_in": "coinRoll"
+  },
+  {
+   "type": "bars",
+   "on": "the city matters",
+   "title": "Middle salary by *city*",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Munich",
+     "value": 7584,
+     "display": "€7,584",
+     "highlight": true,
+     "on": "Munich, about"
+    },
+    {
+     "label": "Frankfurt",
+     "value": 7275,
+     "display": "€7,275",
+     "on": "Frankfurt, about"
+    },
+    {
+     "label": "Berlin",
+     "value": 6153,
+     "display": "€6,153",
+     "on": "Berlin, about"
+    }
+   ],
+   "transition_in": "mapHop"
+  },
+  {
+   "type": "stat",
+   "on": "Good news. Even",
+   "value": "€5,234",
+   "label": "lower quarter, a month",
+   "sub": "× 12 = €62,808 a year: above the Blue Card line",
+   "icon": "check",
+   "vfx": "confetti"
+  },
+  {
+   "type": "stat",
+   "on": "In January, it's",
+   "value": "€53,100",
+   "label": "Blue Card salary line from January",
+   "sub": "Regular EU Blue Card · 2027 (2026: €50,700)",
+   "icon": "card",
+   "transition_in": "stampSlam"
+  },
+  {
+   "type": "list",
+   "on": "Rules can change",
+   "title": "Before you *apply*",
+   "items": [
+    {
+     "text": "The line is set to rise in January",
+     "on": "Rules can change",
+     "icon": "calendar"
+    },
+    {
+     "text": "Check make-it-in-germany.com",
+     "on": "check make it",
+     "icon": "search"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Over 18,000 jobs",
+   "line": "Find English-speaking jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "18,363 open jobs · 307 with visa sponsorship · 24 Dec"
+  },
+  {
+   "type": "quote",
+   "on": "Which city would",
+   "text": "Which city would you pick?",
+   "by": "Tell us in the comments",
+   "icon": "question",
+   "vfx": "questionMarks"
+  }
+ ],
+ "thumbnail": {
+  "words": "€6,611",
+  "accent": "Financial controller pay · official",
+  "icon": "calculator"
+ }
+}
