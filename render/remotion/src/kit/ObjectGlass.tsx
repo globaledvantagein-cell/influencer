@@ -1,0 +1,122 @@
+import { FLOOR, HIT, LOOP, PANE, T_HIT, ballAt, debris, poseAt, rayLines, shards, story } from "./glassMotion";
+import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+
+/**
+ * A steel ball goes through a window: the pane stands still, cracks, hangs in pieces, falls, and then the film runs
+ * backwards and it is whole again. Whole glass is hardly seen, only its tint and a slanting reflection; broken glass is
+ * seen by its dark green edges, and by the reflection that falls apart into facets before anything drops. Teeth stay in
+ * the putty. Which piece moves when and how comes from glassMotion.ts.
+ */
+const WOOD = "#F4F6FA";
+const WOOD_D = "#C5CEDF";
+const EDGE = "#2F7A63";
+const GLASS = "#BFE0D4";
+type P2 = [number, number];
+const poly = (p: P2[], isOpen = false) => `M${p.map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L")}${isOpen ? "" : "Z"}`;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+const rnd = (i: number, k: number) => { const v = Math.sin(i * 91.7 + k * 47.3) * 23421.631; return v - Math.floor(v); };
+const { x: X, y: Y, w: PW, h: PH } = PANE;
+
+/** What is outside: hills, a tree, a house. Seen through glass it is a little paler than through the hole. */
+const Outside = ({ t }: { t: number }) => (
+  <g strokeLinejoin="round" strokeLinecap="round">
+    <rect x={X} y={Y} width={PW} height={PH} fill="#BFDCFB" /><rect x={X} y={Y + 58} width={PW} height={PH - 58} fill="#DCEBFF" />
+    {[[52, 34, 1], [138, 26, 0.8]].map(([x, y, k], i) => <path key={x} d="M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z" fill={PAPER} stroke="#9FB4DA" strokeWidth="1.6" transform={`translate(${x + Math.sin(t / 90 + i) * 5} ${y}) scale(${k})`} />)}
+    <path d={`M${X} 104 Q58 78 92 98 T${X + PW} 86 V${Y + PH} H${X} Z`} fill="#8FCB9B" stroke={INK} strokeWidth="2" /><path d={`M${X} 118 Q80 102 120 114 T${X + PW} 108 V${Y + PH} H${X} Z`} fill="#6DB57E" stroke={INK} strokeWidth="2" />
+    <g transform="translate(142 104)"><path d="M-13 6 V-12 H13 V6 Z" fill="#F6D9A8" stroke={INK} strokeWidth="2" /><path d="M-17 -11 L0 -25 L17 -11 Z" fill="#C4513B" stroke={INK} strokeWidth="2" /><path d="M-8 -7 h6 v6 h-6 Z M4 -8 h6 V6 H4 Z" fill="#FFE08A" stroke={INK} strokeWidth="1.4" /></g>
+    <g transform="translate(50 112)"><path d="M0 8 V-12" stroke={INK} strokeWidth="5" /><path d="M0 8 V-12" stroke="#8A5A33" strokeWidth="2.4" /><path d="M-12 -10 C-19 -18 -12 -28 -7 -27 C-5 -35 8 -34 8 -26 C16 -25 17 -13 10 -11 C4 -7 -6 -7 -12 -10 Z" fill="#4FA873" stroke={INK} strokeWidth="2" /></g>
+  </g>
+);
+
+export const GlassObject: Draw = ({ t }) => {
+  const up = back(t, 0, 13);
+  const s = story(t);
+  const c = Math.max(0, t) % LOOP;
+  const since = s - T_HIT;
+  const isWhole = since < 2;
+  // before it breaks the pane gives way by a hair; rays that arrive make the frame tremble
+  const bulge = since > 0 ? Math.min(1, since / 5) : 0;
+  const shiver = since > 22 && since < 62 ? Math.sin(s * 2.4) * 0.4 * (1 - (since - 22) / 40) : 0;
+  const lines = rayLines(s);
+  const ball = ballAt(t);
+  const sweep = X - 60 + ((c * 0.62) % 330); // light wanders over the pane
+  const glint = c % 26;
+
+  const list = shards.map((q) => ({ q, p: poseAt(q, t) }));
+  const inFrame = list.filter(({ p }) => p.y < 0.6 && Math.abs(p.x) < 0.6 && p.piece < 0 && p.tilt < 0.02);
+  const inAir = list.filter(({ q, p }) => p.piece < 0 && !inFrame.some((f) => f.q === q)).sort((a, b) => a.p.near - b.p.near);
+  const fallen = list.filter(({ p }) => p.piece >= 0).sort((a, b) => b.p.piece - a.p.piece);
+  const isCracked = (q: (typeof shards)[number]) => s > q.cracked;
+
+  const facet = (id: number, angle = 0) => 0.1 + 0.34 * Math.max(0, Math.sin(rnd(id, 1) * 6.3 + s / 34 + angle * 3));
+  const steel = ball.isSeen && (
+    <g transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)}) scale(${(ball.r / 10).toFixed(3)})`}><circle r="10" fill="#AEB8C8" stroke={INK} strokeWidth="3" /><path d="M-7 2 Q0 7.6 7 2 A7.4 7.4 0 0 1 -7 2 Z" fill="#6F7A8E" /><path d="M-5.4 -3.6 Q-3.6 -6.8 0 -7" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" /></g>
+  );
+  return (
+    <g opacity={ease(t, 0, 5)}>
+      <path d={`M6 ${FLOOR + 2} H194`} {...o} />
+      <g transform={`translate(${shiver.toFixed(2)} ${((1 - up) * 44).toFixed(2)})`}>
+        {/* frame: outer case, mitred corners, sill */}
+        <rect x={X - 15} y={Y - 15} width={PW + 30} height={PH + 30} rx="2" fill={WOOD} {...o} strokeWidth={4.4} />
+        <path d={`M${X - 15} ${Y - 15} L${X} ${Y} M${X + PW + 15} ${Y - 15} L${X + PW} ${Y} M${X - 15} ${Y + PH + 15} L${X} ${Y + PH} M${X + PW + 15} ${Y + PH + 15} L${X + PW} ${Y + PH}`} stroke={INK} strokeWidth="1.6" />
+        <path d={`M${X + PW + 3} ${Y + 2} L${X + PW + 12} ${Y - 9} V${Y + PH + 9} L${X + PW + 3} ${Y + PH} Z M${X + 3} ${Y + PH + 4} H${X + PW - 2} L${X + PW + 9} ${Y + PH + 12} H${X - 9} Z`} fill={WOOD_D} opacity="0.7" />
+        <clipPath id="glass-pane"><rect x={X} y={Y} width={PW} height={PH} /></clipPath>
+        <g clipPath="url(#glass-pane)">
+          <Outside t={c} />
+          {ball.isBehind && s > 112 && steel}
+          {/* what still stands in the frame */}
+          {isWhole ? <rect x={X} y={Y} width={PW} height={PH} fill={GLASS} opacity="0.3" /> : inFrame.map(({ q }) => {
+            // the pieces shift against each other by less than a unit, and every one mirrors another bit of the sky
+            const k = isCracked(q) ? 1 : 0;
+            const [dx, dy] = [k * (rnd(q.id, 2) - 0.5) * 0.9, k * (rnd(q.id, 3) - 0.5) * 0.9];
+            return <g key={q.id} transform={k ? `translate(${dx.toFixed(2)} ${dy.toFixed(2)})` : undefined}><path d={poly(q.shape)} fill={GLASS} opacity="0.3" />{k ? <path d={poly(q.shape)} fill={PAPER} opacity={facet(q.id).toFixed(3)} /> : null}</g>;
+          })}
+          {/* reflection: two slanting bands, bent round the point that is pushed in; it lives only on unbroken glass */}
+          {s < 104 && [0, 26].map((d, i) => { const x = sweep + d; const near = Math.max(0, 1 - Math.abs(x - 10 - HIT[0]) / 40) * bulge * 5; return <path key={d} d={`M${x + 40} ${Y - 2} Q${x + 18 - near} ${HIT[1]} ${x - 14} ${Y + PH + 2} H${x - 14 + (i ? 7 : 16)} Q${x + 18 + (i ? 7 : 16) - near} ${HIT[1]} ${x + 40 + (i ? 7 : 16)} ${Y - 2} Z`} fill={PAPER} opacity={0.42 * (1 - Math.min(1, Math.max(0, (s - 60) / 40)))} />; })}
+          {!isWhole && s < 330.5 && (
+            <>
+              {/* cross cracks appear between the rays from the inside out, each as a pair of light and dark edge */}
+              {inFrame.filter(({ q }) => isCracked(q)).map(({ q }) => { const k = Math.min(1, (s - q.cracked) / 3); return <path key={q.id} d={poly(q.shape)} fill="none" stroke={EDGE} strokeWidth="1" strokeLinejoin="round" opacity={k} />; })}
+              {inFrame.filter(({ q }) => isCracked(q) && rnd(q.id, 4) > 0.45).map(({ q }) => <path key={q.id} d={poly(q.shape.slice(0, Math.ceil(q.shape.length * 0.6)), true)} fill="none" stroke={PAPER} strokeWidth="0.9" transform="translate(-0.6 -0.5)" opacity="0.95" />)}
+              {s < 112 && lines.map(({ line, isRunning }, i) => line.length > 1 && (
+                <g key={i} fill="none" strokeLinecap="round"><path d={poly(line, true)} stroke={EDGE} strokeWidth="1.5" /><path d={poly(line, true)} stroke={PAPER} strokeWidth="0.8" transform="translate(-0.7 -0.6)" />
+                  {isRunning && (() => { const [a, b] = [line[Math.max(0, line.length - 2)], line[line.length - 1]]; return <path d={`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`} stroke={PAPER} strokeWidth="2.6" />; })()}
+                </g>
+              ))}
+              {/* white crushed spot */}
+              {s < 118 && <circle cx={HIT[0]} cy={HIT[1]} r={Math.min(3.4, 1 + since * 0.4)} fill={PAPER} stroke={EDGE} strokeWidth="0.8" />}
+            </>
+          )}
+        </g>
+        {ball.isBehind && s <= 112 && steel}
+        {/* putty and the inner edge of the frame */}
+        <rect x={X} y={Y} width={PW} height={PH} fill="none" stroke={INK} strokeWidth="3" /><rect x={X + 2} y={Y + 2} width={PW - 4} height={PH - 4} fill="none" stroke="#E4DFCF" strokeWidth="1.4" opacity="0.8" />
+        <path d={`M${X - 21} ${Y + PH + 14} H${X + PW + 21} V${Y + PH + 22} H${X - 21} Z`} fill={WOOD} {...o} strokeWidth={3.8} /><path d={`M${X - 18} ${Y + PH + 19.4} H${X + PW + 18}`} stroke={WOOD_D} strokeWidth="2.6" />
+      </g>
+      {/* pieces on the floor: broken again, sliding apart, lying flat */}
+      {fallen.map(({ q, p }) => debris(q, p.piece).map((d, i) => (
+        <g key={`${q.id}-${i}`} transform={`translate(${d.x.toFixed(2)} ${(d.y - (d.isLying ? rnd(q.id, 6) * 3.4 : 2)).toFixed(2)}) scale(1 ${d.flat.toFixed(3)}) rotate(${d.spin.toFixed(1)})`}><path d={poly(d.shape)} fill="#DDF0E9" stroke={EDGE} strokeWidth={1.5} strokeLinejoin="round" vectorEffect="non-scaling-stroke" opacity="0.95" /></g>
+      )))}
+      {/* pieces in the air; edge-on they are for a moment nothing but a bright green line */}
+      {inAir.map(({ q, p }) => {
+        const flat = Math.cos(p.tilt);
+        const k = 1 + p.near;
+        const shape = q.shape.map((v): P2 => [v[0] - q.middle[0], v[1] - q.middle[1]]);
+        const isEdge = Math.abs(flat) < 0.2;
+        return (
+          <g key={q.id} transform={`translate(${(q.middle[0] + p.x).toFixed(2)} ${(q.middle[1] + p.y).toFixed(2)}) rotate(${p.spin.toFixed(1)}) scale(${k.toFixed(3)} ${(k * (Math.sign(flat) || 1) * Math.max(0.09, Math.abs(flat))).toFixed(3)})`} strokeLinejoin="round">
+            <path d={poly(shape)} fill={isEdge ? "#7FE0B8" : "#D3ECE3"} opacity={isEdge ? 1 : 0.78} stroke={INK} strokeWidth="2.6" vectorEffect="non-scaling-stroke" />
+            {!isEdge && <path d={poly(shape)} fill={PAPER} opacity={(facet(q.id, p.tilt) * 1.7).toFixed(3)} />}
+            <path d={poly(shape)} fill="none" stroke={EDGE} strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+            {q.area > 150 && !isEdge && <path d={`M${shape[0].map((v) => (v * 0.7).toFixed(1)).join(" ")} L${shape[Math.floor(shape.length / 2)].map((v) => (v * 0.5).toFixed(1)).join(" ")}`} stroke={PAPER} strokeWidth="2" strokeLinecap="round" opacity="0.9" />}
+          </g>
+        );
+      })}
+      {/* fine splinters thrown back towards us, and dust that hangs in the light */}
+      {since > 60 && s < 240 && range(16).map((i) => { const k = (s - 98) / 90; if (k <= 0 || k >= 1) return null; const a = rnd(i, 7) * Math.PI * 2; const v = 26 + rnd(i, 8) * 70; const x = HIT[0] + Math.cos(a) * v * (1 - (1 - k) ** 2); const y = HIT[1] + Math.sin(a) * v * 0.7 * (1 - (1 - k) ** 2) + 70 * k * k; return y < FLOOR ? <path key={i} d="M-1.8 1 L0 -2.6 L1.7 0.9 Z" fill={PAPER} stroke={EDGE} strokeWidth="0.9" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${s * (9 + i)}) scale(${0.8 + rnd(i, 9) * 0.9})`} opacity={1 - k * 0.5} /> : null; })}
+      {/* one sparkle at a time on the broken edges */}
+      {s > 66 && glint < 9 && (() => { const n = Math.floor(c / 26); const q = shards[Math.floor(rnd(n, 10) * shards.length)]; const p = poseAt(q, t); if (p.piece >= 0) return null; const [x, y] = [q.shape[0][0] + p.x, q.shape[0][1] + p.y]; const k = Math.sin((glint / 9) * Math.PI) * 5.6; return <path d="M0 -1 L0.17 -0.17 L1 0 L0.17 0.17 L0 1 L-0.17 0.17 L-1 0 L-0.17 -0.17 Z" fill={PAPER} stroke={INK} strokeWidth="0.16" transform={`translate(${x} ${y}) scale(${k})`} />; })()}
+      {!ball.isBehind && steel}
+    </g>
+  );
+};

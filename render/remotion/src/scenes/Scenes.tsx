@@ -164,14 +164,20 @@ const FlyIn: React.FC<{ start: number; children: React.ReactNode }> = ({ start, 
   const p = interpolate(frame, [start, start + FLIGHT], [0, 1], { ...clamp, easing: EASE.out });
   return <AbsoluteFill style={{ translate: `${((1 - p) * -900).toFixed(1)}px 0px`, rotate: `${((1 - p) * -7).toFixed(2)}deg` }}>{children}</AbsoluteFill>;
 };
+type Story = { from?: number; speed?: number };
+/** A scene may show a later part of a long object story (`icon_from`, in frames) or run it faster or slower (`icon_speed`). */
+const storyOf = (s: SceneBase): Story => ({
+  from: typeof s.icon_from === "number" ? Math.max(0, s.icon_from) : undefined,
+  speed: typeof s.icon_speed === "number" ? Math.min(3, Math.max(0.25, s.icon_speed)) : undefined,
+});
 /** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
-const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string }> = ({ name, start, size, vfx }) => {
-  const hero = <SceneObject name={name} start={start} size={size} />;
+const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; story: Story }> = ({ name, start, size, vfx, story }) => {
+  const hero = <SceneObject name={name} start={start} size={size} {...story} />;
   const box = { width: size, height: size * 1.04 };
   if (vfx === "motionBlur" || vfx === "trail") return (
     <MotionTrail kind={vfx === "trail" ? "trail" : "blur"} start={start} duration={FLIGHT + 2} {...box}>
       <FlyIn start={start}>
-        <SceneObject name={name} start={start - 20} size={size} />
+        <SceneObject name={name} start={start - 20} size={size} {...story} />
       </FlyIn>
     </MotionTrail>
   );
@@ -240,7 +246,7 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
   const W = isShort ? 920 : 1500;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} at={Math.max(0, e + 10)} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
-      {str(s.icon) && <Hero vfx={s.vfx} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
+      {str(s.icon) && <Hero vfx={s.vfx} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
       <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 126 : 150) * k} maxWidth={W} />
       <FlagStripe start={e + 18} width={200 * k} height={14 * k} isSettled={isOpening} />
@@ -281,7 +287,7 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
       shakeAt={shakeOf(s, e)}
       isHandheld={s.vfx === "handheld"}
     >
-      {str(s.icon) && <Hero vfx={s.vfx} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
+      {str(s.icon) && <Hero vfx={s.vfx} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
         <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={7} cycle={2} stagger={3} />
@@ -576,7 +582,7 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const dots = Math.floor((frame - e) / 6) % 4;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} at={e + 10} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
-      <Hero vfx={s.vfx} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
+      <Hero vfx={s.vfx} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
       {str(s.by) && (
         <div style={{ position: "relative" }}>

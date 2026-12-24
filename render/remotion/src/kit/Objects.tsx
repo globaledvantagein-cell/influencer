@@ -948,7 +948,8 @@ export const OBJECTS: Record<string, Draw> = {
  * A scene's hero object. It drops in with a spring and a small turn, casts a flat ground shadow, then plays its
  * own animation and keeps a slow idle sway. Names without an illustrated object get the pictogram sign instead.
  */
-export const SceneObject: React.FC<{ name: string; start?: number; size?: number }> = ({ name, start = 0, size = 300 }) => {
+/** `from` and `speed`: which part of a long story (snow globe, flock, splash) is shown, and how fast; it still pops in. */
+export const SceneObject: React.FC<{ name: string; start?: number; size?: number; from?: number; speed?: number }> = ({ name, start = 0, size = 300, from = 0, speed = 1 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const Draw = OBJECTS[name];
@@ -966,7 +967,7 @@ export const SceneObject: React.FC<{ name: string; start?: number; size?: number
         viewBox="0 0 200 200"
         style={{ position: "absolute", left: 0, top: 0, overflow: "visible", scale: String(s), rotate: `${(1 - s) * -14 + sway}deg`, transformOrigin: "50% 90%", opacity: Math.min(1, s * 2) }}
       >
-        <Draw t={Math.max(0, t)} />
+        <Draw t={from + Math.max(0, t) * speed} />
       </svg>
     </div>
   );

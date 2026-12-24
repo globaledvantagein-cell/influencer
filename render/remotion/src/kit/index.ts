@@ -14,6 +14,7 @@ export { JobPoster, type JobPosterData } from "./JobPoster";
 export { MythFact } from "./MythFact";
 export { Globe3D } from "./Globe3D";
 export { OBJECTS, SceneObject } from "./Objects";
+export { STILL_AT } from "./ObjectsLife";
 export { SalaryRange } from "./SalaryRange";
 export { Counter, Kinetic, Line } from "./Text";
 export { COLORS, EDGE, FONT, RADIUS, SHADOW } from "./theme";

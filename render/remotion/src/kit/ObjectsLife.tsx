@@ -1,6 +1,16 @@
 import React from "react";
 import { interpolate } from "remotion";
 import { clamp } from "./motion";
+import { CradleObject } from "./ObjectCradle";
+import { FlagObject } from "./ObjectFlag";
+import { CoinObject } from "./ObjectCoin";
+import { DropObject } from "./ObjectDrop";
+import { FlockObject } from "./ObjectFlock";
+import { GlassObject } from "./ObjectGlass";
+import { HourglassObject } from "./ObjectHourglass";
+import { SnowGlobeObject } from "./ObjectSnowGlobe";
+import { SunflowerObject } from "./ObjectSunflower";
+import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
 
 /** Object library, part: moving and living objects (suitcase, train, keys, flat …). Same drawing style as Objects.tsx (see objectStyle.tsx). */
@@ -1007,113 +1017,6 @@ const EASE_FLIP = (p: number) => {
   return k * k * (3 - 2 * k);
 };
 
-const CLOTH_STEPS = 22;
-
-/**
- * Flag: the German flag is hoisted on a white pole and fills with wind. The cloth is computed as a surface: a
- * wave runs from the hoist to the fly and grows on the way, and each strip is lit by its slope, so the folds
- * travel. Gilded finial, pulley and halyard, clips, a cleat with a coiled rope, a bolted base and trimmed hedges.
- */
-const FlagObject: Draw = ({ t }) => {
-  const pole = back(t, 0, 14);
-  const base = back(t, 4, 16);
-  const hoist = ease(t, 16, 44);
-  const wind = 0.35 + 0.65 * ease(t, 34, 56);
-  const top = 92 - 64 * hoist; // upper edge of the cloth
-  const gust = Math.sin(t / 23) * 0.18;
-  const at = (k: number) => {
-    const reach = k ** 1.15;
-    const phase = k * 7.4 - t / 5.2;
-    return {
-      x: 50 + k * (134 - reach * 7 * wind),
-      y: Math.sin(phase) * (1 + reach * 8.4) * wind * (1 + gust) + reach * (1 - wind) * 34 + reach * 3,
-      slope: Math.cos(phase) * reach,
-    };
-  };
-  const points = Array.from({ length: CLOTH_STEPS + 1 }, (_, i) => at(i / CLOTH_STEPS));
-  const edge = (dy: number) => points.map((p) => `${p.x.toFixed(1)} ${(top + p.y + dy).toFixed(1)}`);
-  const band = (from: number, to: number) => `M${edge(from).join(" L")} L${edge(to).reverse().join(" L")} Z`;
-  const BAND = 25;
-  return (
-    <>
-      <path d="M14 184 H186" {...o} opacity={ease(t, 0, 6)} />
-      {/* pole: shaded cylinder with joint rings, finial and pulley */}
-      <g transform={`translate(40 180) scale(1 ${pole}) translate(-40 -180)`} opacity={Math.min(1, pole * 3)}>
-        <path d="M40 178 V18" stroke={INK} strokeWidth="11" strokeLinecap="round" />
-        <path d="M40 178 V18" stroke={PAPER} strokeWidth="6" />
-        <path d="M42 178 V18" stroke={PAPER_D} strokeWidth="2" />
-        <path d="M35.4 70 H44.6 M35.4 122 H44.6" stroke={INK} strokeWidth="2" />
-        <circle cx="40" cy="12" r="6.6" fill={YELLOW} {...d} />
-        <path d="M41.6 6.6 A5.4 5.4 0 0 1 41.6 17.4 A8 8 0 0 0 41.6 6.6 Z" fill={YELLOW_D} />
-        <circle cx="38" cy="9.8" r="1.4" fill={PAPER} />
-        <path d="M34 19.6 H46" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-        <circle cx="48.4" cy="22" r="3" fill={GREY} stroke={INK} strokeWidth="1.6" />
-      </g>
-      {/* halyard */}
-      <path d={`M50 23 Q${52 + Math.sin(t / 9) * 1.6} 90 47 148`} fill="none" stroke={INK} strokeWidth="1.7" opacity={pole} />
-      {/* cloth */}
-      <g opacity={ease(t, 14, 18)}>
-        <path d={band(0, BAND)} fill="#1A1A1A" />
-        <path d={band(BAND, BAND * 2)} fill={RED} />
-        <path d={band(BAND * 2, BAND * 3)} fill="#FFCE00" />
-        {/* light and shade by slope: folds that face up catch light, folds that face down go dark */}
-        {points.slice(0, -1).map((p, i) => {
-          const q = points[i + 1];
-          const slope = (p.slope + q.slope) / 2;
-          return (
-            <path
-              key={i}
-              d={`M${p.x} ${top + p.y} L${q.x + 0.3} ${top + q.y} V${top + q.y + BAND * 3} L${p.x} ${top + p.y + BAND * 3} Z`}
-              fill={slope > 0 ? INK : PAPER}
-              opacity={Math.abs(slope) * (slope > 0 ? 0.3 : 0.26) * wind}
-            />
-          );
-        })}
-        {/* hems and stitching */}
-        <path d={`M${edge(BAND).join(" L")}`} fill="none" stroke={INK} strokeWidth="1" opacity="0.5" />
-        <path d={`M${edge(BAND * 2).join(" L")}`} fill="none" stroke={INK} strokeWidth="1" opacity="0.5" />
-        <path d={`M54.6 ${top + 1.5} V${top + BAND * 3 - 1}`} stroke={PAPER} strokeWidth="1.3" strokeDasharray="2.6 2.4" opacity="0.8" />
-        <path d={band(0, BAND * 3)} fill="none" {...o} strokeWidth={4.4} />
-        {/* clips on the halyard */}
-        {[4, BAND * 3 - 4].map((dy) => (
-          <g key={dy}>
-            <path d={`M45 ${top + dy} H51`} stroke={INK} strokeWidth="4.6" strokeLinecap="round" />
-            <path d={`M46 ${top + dy} H50`} stroke={GREY} strokeWidth="1.7" strokeLinecap="round" />
-          </g>
-        ))}
-      </g>
-      {/* cleat with the coiled rope */}
-      <g opacity={base}>
-        <path d="M45 146 q9 2 6 10 q-4 7 -7 0 q-1 -7 6 -8 q7 2 3 12 q-4 6 -7 1" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" />
-        <path d="M45 146 q9 2 6 10 q-4 7 -7 0 q-1 -7 6 -8 q7 2 3 12 q-4 6 -7 1" fill="none" stroke="#E6D3A8" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M46 143.6 h6 M46 152 h6" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-      </g>
-      {/* bolted base on a stone plinth */}
-      <g transform={`translate(0 ${(1 - base) * 24})`} opacity={Math.min(1, base * 2)}>
-        <path d="M32 172 L35 160 H45 L48 172 Z" fill={GREY} {...d} />
-        <path d="M42 162 H44 L46.6 171 H42 Z" fill="#7C8594" />
-        <rect x="18" y="171" width="44" height="11" rx="2" fill={STONE} {...d} />
-        <rect x="52" y="172.6" width="8.6" height="8" fill="#BFA675" />
-        <path d="M22 175 H40" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" opacity="0.8" />
-        {[26, 54].map((x) => (
-          <path key={x} d={`M${x - 3} 171 h6 v-3 h-6 Z`} fill={YELLOW} stroke={INK} strokeWidth="1.5" />
-        ))}
-      </g>
-      {/* hedge and flowers along the bed */}
-      <g transform={`translate(124 184) scale(${back(t, 12, 26)}) translate(-124 -184)`}>
-        <path d="M76 183 Q71 168 84 168 Q88 157 101 163 Q112 153 124 162 Q137 154 146 164 Q160 159 164 170 Q176 171 171 183 Z" fill={GREEN} {...o} strokeWidth={4} />
-        <path d="M80 181 Q106 171 128 176 Q150 170 170 181 Z" fill="#17804A" />
-        <path d="M92 168 q5 -4 10 -1 M118 167 q5 -4 10 0 M145 170 q5 -4 9 -1" fill="none" stroke="#7FD3A2" strokeWidth="2.2" strokeLinecap="round" />
-        {[90, 107, 125, 142, 158].map((x, i) => (
-          <g key={x} transform={`rotate(${Math.sin(t / 8 + i) * 3} ${x} 184)`}>
-            <circle cx={x} cy={175 - (i % 2) * 3} r="3.4" fill={[YELLOW, RED, PAPER, YELLOW, RED][i]} stroke={INK} strokeWidth="1.4" />
-            <circle cx={x} cy={175 - (i % 2) * 3} r="1.2" fill={INK} />
-          </g>
-        ))}
-      </g>
-    </>
-  );
-};
 
 /** Rocket: a small launcher stands up on its pad (stage, fins, nose cone assemble), the engine lights with a flickering
  *  flame and smoke puffs, then it lifts a little and hovers. Drawn generic: no company markings. */
@@ -1187,7 +1090,19 @@ const RocketObject: Draw = ({ t }) => {
   );
 };
 
+/** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
+export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356 };
+
 export const LIFE_OBJECTS: Record<string, Draw> = {
+  cradle: CradleObject,
+  coin: CoinObject,
+  drop: DropObject,
+  snowglobe: SnowGlobeObject,
+  flock: FlockObject,
+  sunflower: SunflowerObject,
+  glass: GlassObject,
+  hourglass: HourglassObject,
+  watch: WatchObject,
   suitcase: SuitcaseObject,
   train: TrainObject,
   flat: FlatObject,
