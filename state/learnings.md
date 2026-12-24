@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-24 — eg026 (Thu 31 Dec, What It Pays: data scientist, BERUFENET 'Data Scientist' id 129987 = KldB 43104 Experte; median €6,702, Q25 €5,413, Q75 €7,969; Munich €7,970) scheduled 18:40 IST via publish_at 2026-12-31T14:10 (advance build), YouTube zumbKYFAdvM. Entgeltatlas header is X-API-Key: infosysbub-ega (infosysbub-entgeltatlas → 403). The motion pass landed while my package was in voice.yml: the push-triggered voice run failed check_package; a cues-only fix doesn't re-trigger voice.yml (paths = script.md), so dispatch voice.yml by hand with inputs[id]. Voice ~25 min, render here ~5 min.
 - 2026-12-24 eg023 motion pass: trainView on hook, stampSlam/tramPass/coinRoll/calendarFlip transitions; QA PASS first try, yt-replace ok.
 - 2026-12-24: new publish.yml action yt-replace: deletes a still-scheduled, private upload and re-uploads handoff/<id> at the SAME publishAt; refuses live/public or <30 min to go. Used to give eg022+ scheduled videos the motion pass (owner: live ones stay).
 - 2026-12-24: eg020–eg025 used no VFX or seamless transitions and mostly old objects: the video job never asked for them and KIT.md is ~100 KB. Now a required motion pass (AGENTS.md step 2) checked by check_package.py against render/remotion/kit_names.json (regenerate with tools/listNames.tsx after kit merges).
