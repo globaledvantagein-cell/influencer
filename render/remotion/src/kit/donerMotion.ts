@@ -19,7 +19,7 @@ export const spin = (t: number) => t * 0.5; // degrees; the surface repeats afte
 /** Half width of the cone at height y: flat dome, widest near the top (0.62 of the height), 0.41 of that at the bottom. */
 export const coneAt = (y: number) => {
   const u = Math.min(1, Math.max(0, (y - MEAT[0]) / (MEAT[1] - MEAT[0])));
-  const side = 26.6 - 15 * Math.max(0, u - 0.13) ** 1.12;
+  const side = 26.6 - 18.3 * Math.max(0, u - 0.13) ** 1.12;
   const dome = u < 0.13 ? (1 - ((0.13 - u) / 0.13) ** 2.4) ** 0.5 : 1;
   const foot = u > 0.95 ? (1 - ((u - 0.95) / 0.05) ** 2 * 0.75) ** 0.5 : 1;
   return side * dome * foot;

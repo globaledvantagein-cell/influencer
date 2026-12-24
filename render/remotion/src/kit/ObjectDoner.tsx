@@ -318,12 +318,6 @@ export const DonerObject: Draw = ({ t }) => {
           {range(20).map((k) => { const v = ((k * 7) % 20) / 20; const y = 5 - v * (tip - 5); return <ellipse key={k} cx={(pick(k, 10) - 0.5) * 34 * (1 - v * 0.8)} cy={y} rx={0.8 + pick(k, 8) * 1.3} ry={0.6 + pick(k, 7) * 0.7} fill="#CFA469" />; })}
         </g>
 
-        {/* strips still hanging from the uncut end, then falling and lying in the pan */}
-        {chunks.map(({ k, place: where, points }) => {
-          if (where === "tray") return <Meat key={k} points={points} i={k} />;
-          const n = where === "meat" ? loose(k, c) : 0;
-          return n > 0 ? <Meat key={k} points={points.slice(0, Math.min(POINTS, n + 1))} i={k} /> : null;
-        })}
         {/* shovel: under the meat, over to the bread, tipping */}
         <g transform={`translate(${pan.x} ${pan.y}) rotate(${-pan.tilt})`} strokeLinejoin="round">
           <path d="M26 -0.6 H40" stroke={INK} strokeWidth="6.4" strokeLinecap="round" />
@@ -332,7 +326,6 @@ export const DonerObject: Draw = ({ t }) => {
           <path d="M0 1.8 L4 -4 H27 V1.8 Z" fill={STEEL_D} {...thin} />
           <path d="M-1 1.8 H27" stroke={STEEL_L} strokeWidth="1.6" />
         </g>
-        {chunks.map(({ k, place: where, points }) => (where === "shovel" ? <Meat key={k} points={points} i={k} /> : null))}
         {/* the long knife */}
         <g transform={`translate(${blade.x} ${blade.y}) rotate(${blade.turn}) translate(0 ${blade.saw})`} strokeLinejoin="round">
           <path d="M0 -31 Q1 -36 6 -34.4 L6.6 -30 V13 H0 Z" fill={STEEL_L} {...thin} />
@@ -342,6 +335,13 @@ export const DonerObject: Draw = ({ t }) => {
           <path d="M-0.6 16 H7 L6.4 31 Q3.4 34 0 31 Z" fill={INK} {...thin} />
           {[19.6, 24, 28.4].map((y) => <circle key={y} cx="3.2" cy={y} r="1" fill={STEEL} />)}
         </g>
+
+        {/* strips slide over the blade, hang from the uncut end, fall into the pan and are lifted on the shovel */}
+        {chunks.map(({ k, place: where, points }) => {
+          if (where === "tray" || where === "shovel") return <Meat key={k} points={points} i={k} />;
+          const n = where === "meat" ? loose(k, c) : 0;
+          return n > 0 ? <Meat key={k} points={points.slice(0, Math.min(POINTS, n + 1))} i={k} /> : null;
+        })}
 
         {/* ---- counter: granite, boxes, front ---- */}
         <path d="M6 140 H194 L198 162 H2 Z" fill="#B7AEA8" {...o} strokeWidth={4} />
