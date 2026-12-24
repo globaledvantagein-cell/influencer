@@ -1,4 +1,3 @@
-- 2026-12-06 22:40 video-check: eg008-jobs-week-visa-sponsorship rendered, NOT uploaded (YouTube token expired; owner action needed)
 - 2026-12-07 18:40 video-short (for 2026-12-08) → session_01G6gkTVpqUN2rdU2pvmHGEQ · EJG · video-short · 2026-12-08 career-guide
 - 2026-12-07 22:40 video-check: eg009-career-guide-probezeit rendered, NOT uploaded (YouTube token expired)
 - 2026-12-08 18:40 video-short (for 2026-12-09) → session_01G6gkTWZZjrSdH8rwnsPRGK · EJG · video-short · 2026-12-09 news
@@ -28,3 +27,4 @@
 - 2026-12-24 18:40 video-fix eg023 motion pass + yt-replace → session_01G6gkTWbLQHGS2YXRpsQatV; eg022 replaced → ikzti2sbr4k
 - 2026-12-24 18:56 video-fix eg024 motion pass + yt-replace → session_01G6gkTTmEsBNvcBKvj3LA7B; eg023 replaced → HHM9L03jN6w
 - 2026-12-24 19:07 advance video-short (for 2027-01-01) → session_01G6gkTTUN7ZhHC7CXcCxLYo · EJG · video-short · 2027-01-01 study (advance); 31 Dec done: eg026 (motion pass)
+- 2026-12-24 19:12 video-fix eg025 motion pass + yt-replace → session_01G6gkTWM9NheVmf9Jzd9ZmB; eg024 replaced → 2Mk5XK3mLwI
