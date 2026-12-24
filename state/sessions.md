@@ -1,4 +1,3 @@
-- 2026-12-02 18:41 video-short (for 2026-12-03) → session_01G6gkTWsi99t1xh9JwRvqao · EJG · video-short · 2026-12-03 role-spotlight
 - 2026-12-03 18:41 video-short (for 2026-12-04) → session_01G6gkTUhTgqR8pLbCxpm9hY · EJG · video-short · 2026-12-04 study
 - 2026-12-04 18:40 video-short (for 2026-12-05) → session_01G6gkTWw6YNFsvc42BKjYZL · EJG · video-short · 2026-12-05 living
 - 2026-12-05 16:10 video-long (for 2026-12-06) → session_01G6gkTXXcC3RWsHheWgtiLT · EJG · video-long · 2026-12-06 product
@@ -28,3 +27,4 @@
 - 2026-12-24 17:38 Mind: keep site job TOTALS off screen in all videos until Mind says otherwise (per-job facts + visa-sponsorship count ok); add to 27/28/31 prompts
 - 2026-12-24 18:16 Mind: owner confirmed job totals real → hold lifted (quote "on englishjobsgermany.com" + snapshot date); told 30 Dec session
 - 2026-12-24 18:19 advance video-short (for 2026-12-31) → session_01G6gkTWsfufMPDyqbMwuQv4 · EJG · video-short · 2026-12-31 role-spotlight (advance); 30 Dec done: eg025
+- 2026-12-24 18:21 Mind: motion pass required (AGENTS step 2) in every video prompt; advance queue extended: 1 Jan study, 2 living, 5 career-guide, 6 news, 7 role-spotlight 18:40 IST; told 31 Dec session
