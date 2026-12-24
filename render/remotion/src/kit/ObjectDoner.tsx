@@ -30,12 +30,6 @@ const rad = Math.PI / 180;
 type Point = [number, number];
 const line = (points: Point[]) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" L")}`;
 const area = (points: Point[]) => `${line(points)} Z`;
-/** Runs softly through the middles of the given points. */
-const soft = (p: Point[]) => {
-  let path = `M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`;
-  for (let i = 1; i < p.length - 1; i++) path += ` Q${p[i][0].toFixed(2)} ${p[i][1].toFixed(2)} ${((p[i][0] + p[i + 1][0]) / 2).toFixed(2)} ${((p[i][1] + p[i + 1][1]) / 2).toFixed(2)}`;
-  return `${path} L${p[p.length - 1][0].toFixed(2)} ${p[p.length - 1][1].toFixed(2)}`;
-};
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** A steady pick from 0 to 1 for thing number `i`. */
 const pick = (i: number, salt = 0) => { const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -86,10 +80,11 @@ const Cone = ({ t }: { t: number }) => {
             </g>
           ));
         })}
-        {/* juice that ran down */}
-        {range(6).map((k) => front(k * 30 + pick(k, 5) * 16).map((p) => {
-          const from = 34 + pick(k, 6) * 26;
-          return <path key={`${k}${p}`} d={line(range(9).map((i) => onMeat(p + Math.sin(i + k) * 1.6, from + (18 + pick(k, 7) * 22) * (i / 8), turn)))} stroke={CRACK} strokeWidth="1.5" opacity={0.75 * Math.cos(p * rad)} />;
+        {/* juice that ran down from a crack: few, short, thin at the top, with a drop at the end */}
+        {range(4).map((k) => front(k * 45 + pick(k, 5) * 26).map((p) => {
+          const [from, long, wide] = [LAYERS[2 + ((k * 5) % 8)] + 1, 7 + pick(k, 7) * 8, 0.9 + pick(k, 8) * 0.5];
+          const side = (w: number) => range(6).map((i) => { const [x, y] = onMeat(p + Math.sin(i * 1.1 + k) * 1.2, from + (long * i) / 5, turn); return [x + w * wide * (0.25 + 0.75 * (i / 5) ** 1.5) * Math.cos(p * rad), y] as Point; });
+          return <path key={`${k}${p}`} d={`${line(side(-1))} q${wide * Math.cos(p * rad)} 2.2 ${2 * wide * Math.cos(p * rad)} 0 ${line(side(1).reverse()).replace("M", "L")} Z`} fill="#F6CF8C" {...none} opacity={0.8 * Math.cos(p * rad)} />;
         }))}
         {/* what the knife uncovered: straight edges, pale, slowly roasting again */}
         {CUTS.map(([a, b], i) => {
@@ -149,15 +144,31 @@ const Wing = ({ s, t }: { s: 1 | -1; t: number }) => {
   );
 };
 
-/** A strip of döner: roasted on one long side, pale where the knife went. */
-const Meat = ({ points, i }: { points: Point[]; i: number }) => (
-  <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path d={soft(points)} stroke={INK} strokeWidth="7.6" />
-    <path d={soft(points)} stroke={i % 2 ? "#D08A54" : "#C4773C"} strokeWidth="4.6" />
-    <path d={soft(points)} stroke={MEAT_D} strokeWidth="1.3" transform="translate(0.5 1.3)" />
-    <path d={soft(points)} stroke={FRESH} strokeWidth="1.2" transform="translate(-0.4 -1.2)" strokeDasharray="5 2.4" />
-  </g>
-);
+/** A strip of döner: a thin torn ribbon with ragged edges, roasted on one long side, pale where the knife went. */
+const Meat = ({ points, i }: { points: Point[]; i: number }) => {
+  const last = points.length - 1;
+  const n = last * 3;
+  const middle = range(n + 1).map((j): Point => { // a smooth curve through all the points (Catmull-Rom)
+    const a = Math.min(last - 1, Math.floor(j / 3));
+    const f = j / 3 - a;
+    const [p0, p1, p2, p3] = [points[Math.max(0, a - 1)], points[a], points[a + 1], points[Math.min(last, a + 2)]];
+    const at = (m: 0 | 1) => 0.5 * (2 * p1[m] + (p2[m] - p0[m]) * f + (2 * p0[m] - 5 * p1[m] + 4 * p2[m] - p3[m]) * f * f + (3 * p1[m] - p0[m] - 3 * p2[m] + p3[m]) * f ** 3);
+    return [at(0), at(1)];
+  });
+  const side = (s: number, share: number) => middle.map(([x, y], j): Point => {
+    const [a, b] = [middle[Math.max(0, j - 1)], middle[Math.min(n, j + 1)]];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const w = s * share * (j === 0 || j === n ? 1.3 : 2.3 + pick(i * 20 + j, s + 3) * 1.7);
+    return [x - ((b[1] - a[1]) / long) * w, y + ((b[0] - a[0]) / long) * w];
+  });
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={area([...side(1, 1), ...side(-1, 1).reverse()])} fill={["#C4773C", "#D08A54", "#B2652F"][i % 3]} stroke={INK} strokeWidth="1.9" />
+      <path d={area([...side(1, 0.8), ...side(1, 0.15).reverse()])} fill={MEAT_D} {...none} />
+      <path d={line(side(-1, 0.5))} stroke={FRESH} strokeWidth="1.1" strokeDasharray="5 2.4" />
+    </g>
+  );
+};
 
 const Salad = ({ bit, i }: { bit: Bit; i: number }) => {
   if (bit.kind === "tomato") return (
@@ -243,14 +254,14 @@ export const DonerObject: Draw = ({ t }) => {
   const bread = breadAt(t);
   const isFull = !bread.isNew;
   const chunks = range(STRIPS).map((k) => ({ k, ...strip(k, t) }));
-  const squash = 0.84 + 0.16 * Math.min(1, Math.max(0, bread.open));
-  const lid = -(3.5 + 7.5 * Math.max(0, bread.open));
-  const rim = 2.4 + 2.6 * Math.max(0, bread.open);
+  const open = Math.max(0, bread.open);
+  const squash = 0.84 + 0.16 * Math.min(1, open);
+  const tip = 25 + 4 * open; // height of the back flap; it leans over the filling when the pocket closes
+  const rim = 0.8 + 2.4 * open;
   const place = `translate(${MOUTH[0] + bread.x} ${MOUTH[1] + bread.y})`;
-  const FRONT = `M-26 ${rim} Q-13 ${rim + 2.6} 0 ${rim + 2.6} Q13 ${rim + 2.6} 26 ${rim} C27.5 19 15 33 0 33 C-15 33 -27.5 19 -26 ${rim} Z`;
   return (
     <g opacity={ease(t, 0, 5)}>
-      <g transform={`translate(0 ${(1 - appear) * 50})`}>
+      <g transform={`translate(4 ${4 + (1 - appear) * 50}) scale(0.96)`}>
         {/* ---- grill: back wall, wings, hood with the motor ---- */}
         <path d="M34 122 H134 V142 H34 Z" fill={STEEL_D} {...o} strokeWidth={4} />
         <path d="M52 16 H116 V126 H52 Z" fill="#747E8F" {...thin} />
@@ -280,8 +291,12 @@ export const DonerObject: Draw = ({ t }) => {
         <ellipse cx={SPIT_X} cy="115.6" rx="15.6" ry="3.6" fill={STEEL_D} {...thin} />
         <Cone t={t} />
 
-        {/* knife rail on the wall */}
+        {/* knife rail on its own post behind the counter; hook for the tongs on the left wing */}
         <g>
+          <path d="M171.5 20 V142" stroke={INK} strokeWidth="7" strokeLinecap="round" />
+          <path d="M171.5 20 V142" stroke={STEEL} strokeWidth="3" strokeLinecap="round" />
+          <path d="M27 55 H15 V60" fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M27 55 H15 V60" fill="none" stroke={STEEL} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M156 22 H195" stroke={INK} strokeWidth="9" strokeLinecap="round" />
           <path d="M156 22 H195" stroke={STEEL_D} strokeWidth="4.4" strokeLinecap="round" />
           {/* a second, shorter knife that stays */}
@@ -293,6 +308,16 @@ export const DonerObject: Draw = ({ t }) => {
           <circle cx={RAIL[0] - 9} cy="22" r="1.1" fill={STEEL_L} />
         </g>
 
+        {/* the back half of the bread stands behind the shovel and the filling: a quarter of a flat loaf, its tip up, cut face to us */}
+        <g opacity={bread.seen} transform={place} strokeLinejoin="round">
+          <path d="M-27 9 L-30.5 -8 L-10 4 H10 L30 -5 L27 11 Z" fill={PAPER} {...o} strokeWidth={3.4} />
+          <path d={`M-25.6 10 C-28 4 -26 0 -22 -3 L-5.4 ${3 - tip} Q0 ${-tip - 1.4} 5.4 ${3 - tip} L22 -3 C26 0 28 4 25.6 10 L16 20 H-16 Z`} fill={CRUST} {...o} strokeWidth={4} />
+          <path d={`M-21.8 11 C-23.4 5.4 -22 2 -18.6 -0.6 L-3.8 ${6.6 - tip} Q0 ${3.6 - tip} 3.8 ${6.6 - tip} L18.6 -0.6 C22 2 23.4 5.4 21.8 11 L14 18 H-14 Z`} fill={CRUMB} stroke={CRUST_L} strokeWidth="1.8" />
+          {/* toast marks of the contact grill, then the open pores of the crumb */}
+          {range(4).map((k) => { const y = -tip + 11 + k * 5.6; const w = 3.4 + k * 3.6; return <path key={k} d={`M${-w} ${y + 1} Q${-w * 0.3} ${y - 1} ${w * 0.1} ${y + 0.4} M${w * 0.45} ${y - 0.2} Q${w * 0.7} ${y - 0.8} ${w} ${y + 0.8}`} stroke={CRUST_L} strokeWidth="2.6" strokeLinecap="round" fill="none" opacity="0.75" />; })}
+          {range(20).map((k) => { const v = ((k * 7) % 20) / 20; const y = 5 - v * (tip - 5); return <ellipse key={k} cx={(pick(k, 10) - 0.5) * 34 * (1 - v * 0.8)} cy={y} rx={0.8 + pick(k, 8) * 1.3} ry={0.6 + pick(k, 7) * 0.7} fill="#CFA469" />; })}
+        </g>
+
         {/* strips still hanging from the uncut end, then falling and lying in the pan */}
         {chunks.map(({ k, place: where, points }) => {
           if (where === "tray") return <Meat key={k} points={points} i={k} />;
@@ -301,8 +326,8 @@ export const DonerObject: Draw = ({ t }) => {
         })}
         {/* shovel: under the meat, over to the bread, tipping */}
         <g transform={`translate(${pan.x} ${pan.y}) rotate(${-pan.tilt})`} strokeLinejoin="round">
-          <path d="M26 -0.6 H45" stroke={INK} strokeWidth="6.4" strokeLinecap="round" />
-          <path d="M34 -0.6 H45" stroke="#3B4250" strokeWidth="3" strokeLinecap="round" />
+          <path d="M26 -0.6 H40" stroke={INK} strokeWidth="6.4" strokeLinecap="round" />
+          <path d="M34 -0.6 H40" stroke="#3B4250" strokeWidth="3" strokeLinecap="round" />
           <path d="M26 -0.6 H32" stroke={STEEL} strokeWidth="2.6" />
           <path d="M0 1.8 L4 -4 H27 V1.8 Z" fill={STEEL_D} {...thin} />
           <path d="M-1 1.8 H27" stroke={STEEL_L} strokeWidth="1.6" />
@@ -330,14 +355,10 @@ export const DonerObject: Draw = ({ t }) => {
         <path d="M12 177 H36 M164 177 H184" stroke={YELLOW_L} strokeWidth="2.4" strokeLinecap="round" />
 
         {/* ---- bread in its stand ---- */}
-        <ellipse cx={MOUTH[0]} cy="156.6" rx="19" ry="3.6" fill={STEEL_D} {...thin} />
-        <path d={`M${MOUTH[0] - 15} 156 V141 M${MOUTH[0] + 15} 156 V141`} stroke={INK} strokeWidth="5.6" strokeLinecap="round" />
-        <path d={`M${MOUTH[0] - 15} 156 V141 M${MOUTH[0] + 15} 156 V141`} stroke={STEEL} strokeWidth="2.6" strokeLinecap="round" />
+        <ellipse cx={MOUTH[0]} cy="157" rx="15" ry="3.4" fill={STEEL_D} {...thin} />
+        {[-1, 1].map((s) => <g key={s} strokeLinecap="round"><path d={`M${MOUTH[0] + s * 11} 156.6 L${MOUTH[0] + s * 20} 143`} stroke={INK} strokeWidth="5" /><path d={`M${MOUTH[0] + s * 11} 156.6 L${MOUTH[0] + s * 20} 143`} stroke={STEEL} strokeWidth="2.2" /></g>)}
         <g opacity={bread.seen}>
           <g transform={place}>
-            <path d={`M-26 6 C-28 ${lid + 3} -24 ${lid} -18 ${lid - 0.6} Q0 ${lid - 3.4} 18 ${lid - 0.6} C24 ${lid} 28 ${lid + 3} 26 6 L18 18 H-18 Z`} fill={CRUST} {...o} strokeWidth={4} />
-            <path d={`M-23.4 8 C-25 ${lid + 5.6} -21 ${lid + 3} -17 ${lid + 2.4} Q0 ${lid - 0.2} 17 ${lid + 2.4} C21 ${lid + 3} 25 ${lid + 5.6} 23.4 8 L16 16 H-16 Z`} fill={CRUMB} {...none} />
-            {range(9).map((k) => <ellipse key={k} cx={-19 + k * 4.8} cy={lid + 5 + pick(k, 9) * 3} rx={0.8 + pick(k, 8)} ry="0.8" fill="#DDBF8C" />)}
             <g transform={`translate(0 4) scale(1 ${squash}) translate(0 -4)`}>
               {chunks.map(({ k, place: where }) => (isFull || where === "bread" ? <Meat key={k} points={bedded(k)} i={k} /> : null))}
               <Sauce points={drizzle(SAUCES[0], isFull ? LOOP : c)} fill={HERB} />
@@ -347,22 +368,24 @@ export const DonerObject: Draw = ({ t }) => {
           </g>
           {chunks.map(({ k, place: where, points }) => (where === "air" ? <Meat key={k} points={points} i={k} /> : null))}
           <g transform={place}>
-            {/* front half: cut edge, crust with sesame and black cumin, paper pocket */}
-            <path d={FRONT} fill={CRUST} {...o} strokeWidth={4} />
-            <path d={`M-24 ${rim + 2} Q-13 ${rim + 4.4} 0 ${rim + 4.4} Q13 ${rim + 4.4} 24 ${rim + 2}`} fill="none" stroke={CRUMB} strokeWidth="2.6" strokeLinecap="round" />
-            <path d={`M-22.6 ${rim + 6} Q-22 ${rim + 12} -18 ${rim + 15}`} fill="none" stroke={CRUST_L} strokeWidth="3.4" strokeLinecap="round" />
-            {[[-12, 0], [4, 1], [16, -1]].map(([x, y]) => <path key={x} d={`M${x} ${rim + 9 + y} q3 -2 6 0`} fill="none" stroke={CRUST_D} strokeWidth="2.2" strokeLinecap="round" />)}
-            {range(13).map((k) => <ellipse key={k} cx={-20 + k * 3.4} cy={rim + 7.4 + pick(k, 3) * 5} rx="1.4" ry="0.8" fill={k % 4 === 3 ? INK : "#FFF6DF"} transform={`rotate(${pick(k, 4) * 120} ${-20 + k * 3.4} ${rim + 7.4 + pick(k, 3) * 5})`} />)}
-            <path d="M-26.4 13 Q-12 18.6 2 15.6 T26.4 13 C25 26 14 35 0 35 C-14 35 -25 26 -26.4 13 Z" fill={PAPER} {...o} strokeWidth={3.6} />
-            <path d="M14 16.4 Q20 15.4 24.4 14.8 C22.6 26 13 33 3 33.4 Q13 28 14 16.4 Z" fill={PAPER_D} {...none} />
-            <path d="M-22.4 22.6 Q-11 26.4 1 24 T22.4 22.4" fill="none" stroke={RED} strokeWidth="2.6" />
-            <path d="M-17.4 28.4 Q-8 31 1 29.4 T17.4 28.2" fill="none" stroke={RED} strokeWidth="1.8" />
+            {/* front half: thin cut edge, crust with sesame and black cumin */}
+            <path d={`M-25.6 ${rim} Q0 ${rim + 8} 25.6 ${rim} C25 13 14 28 0 31 C-14 28 -25 13 -25.6 ${rim} Z`} fill={CRUST} {...o} strokeWidth={4} />
+            <path d={`M-23 ${rim + 2.9} Q0 ${rim + 9.8} 23 ${rim + 2.9}`} fill="none" stroke={CRUMB} strokeWidth="2.4" strokeLinecap="round" />
+            <path d={`M-14 ${rim + 8.6} Q-6 ${rim + 10.6} 2 ${rim + 10.6}`} fill="none" stroke={CRUST_L} strokeWidth="2.6" strokeLinecap="round" />
+            <path d={`M-19 ${rim + 6.4} q2.4 1 4.4 1.4 M8 ${rim + 8.6} q3.4 -0.4 6 -1.4`} fill="none" stroke={CRUST_D} strokeWidth="2.2" strokeLinecap="round" />
+            {range(15).map((k) => { const x = -17 + k * 2.45; const y = rim + 9 + pick(k, 3) * 8 - Math.abs(x) * 0.12; return <ellipse key={k} cx={x} cy={y} rx="1.4" ry="0.8" fill={k % 3 === 2 ? INK : "#FFF6DF"} transform={`rotate(${pick(k, 4) * 120} ${x} ${y})`} />; })}
+            {/* paper bag: two flat sheets folded over each other to a point, so the crust shows in the notch */}
+            <path d="M-28.6 4 L7 23 L4 35 Q0 36.4 -4 35 Q-23 23.4 -28.6 4 Z" fill={PAPER} {...o} strokeWidth={3.4} />
+            <path d="M-24.6 12.2 L4.4 27.8 M-19.6 19.4 L2.6 31.2" fill="none" stroke={RED} strokeWidth="2.3" />
+            <path d="M28.6 6 L-7 25 L-4 35 Q0 36.4 4 35 Q23 24.4 28.6 6 Z" fill={PAPER} {...o} strokeWidth={3.4} />
+            <path d="M25.4 12 Q19 26 3.6 33.6 L-1 33.4 Q14 27 21 14.2 Z" fill={PAPER_D} {...none} />
+            <path d="M24.6 14 L-4.4 29.6 M19.4 20.8 L-2.6 32.4" fill="none" stroke={RED} strokeWidth="2.3" />
           </g>
           {/* steam from the fresh one */}
           {(isFull || c > 312) && range(3).map((k) => { const p = ((t + k * 15) % 45) / 45; return <path key={k} d="M0 0 q-3.4 -4 0 -8 t0 -8" fill="none" stroke={PAPER_D} strokeWidth="2.8" strokeLinecap="round" opacity={Math.sin(p * Math.PI) * 0.8 * (isFull ? 1 : ease(c, 312, 324))} transform={`translate(${MOUTH[0] - 13 + k * 13 + bread.x} ${103 - p * 15 + bread.y})`} />; })}
         </g>
-        <path d={`M${MOUTH[0] - 20} 147 Q${MOUTH[0]} 160 ${MOUTH[0] + 20} 147`} fill="none" stroke={INK} strokeWidth="5.6" strokeLinecap="round" />
-        <path d={`M${MOUTH[0] - 20} 147 Q${MOUTH[0]} 160 ${MOUTH[0] + 20} 147`} fill="none" stroke={STEEL} strokeWidth="2.6" strokeLinecap="round" />
+        <path d={`M${MOUTH[0] - 20} 143 Q${MOUTH[0]} 154 ${MOUTH[0] + 20} 143`} fill="none" stroke={INK} strokeWidth="5.6" strokeLinecap="round" />
+        <path d={`M${MOUTH[0] - 20} 143 Q${MOUTH[0]} 154 ${MOUTH[0] + 20} 143`} fill="none" stroke={STEEL} strokeWidth="2.6" strokeLinecap="round" />
 
         {/* ladles; the orange one stays in its box */}
         <g transform="translate(55 151) rotate(14)"><Stick /></g>

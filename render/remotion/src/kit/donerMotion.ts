@@ -33,7 +33,7 @@ export const CUT_ANGLE = 62; // where on the cone the blade works, degrees to th
 export const cutAt = (i: number, c: number) => CUT_TOP - 1 + (CUT_END - CUT_TOP + 2) * minJerk(Math.min(1, Math.max(0, (c - CUTS[i][0]) / (CUTS[i][1] - CUTS[i][0]))));
 export const flankAt = (y: number) => SPIT_X + coneAt(y) * 0.93;
 /** The knife hangs on a magnet rail beside the grill; `x, y` is the spot on the edge that cuts, `turn` leans the blade on the flank. */
-export const RAIL: [number, number] = [180, 42];
+export const RAIL: [number, number] = [180, 38];
 const AWAY = LOOP - 16;
 export const knife = (t: number) => {
   const c = t < 0 ? 0 : t % LOOP;
@@ -94,7 +94,7 @@ const chain = simulate(REST, Array.from({ length: STRIPS }, (_, k) => Array.from
       for (let p = 0; p < POINTS - 1; p++) pull(p, p + 1, LINK, 1);
       for (let p = 0; p < POINTS - 2; p++) pull(p, p + 2, 2 * LINK * Math.cos((14 * Math.PI) / 180), 0.12);
     }
-        for (let p = 0; p < POINTS; p++) {
+    for (let p = 0; p < POINTS; p++) {
       if (!isFree[p]) continue;
       const i = at + p * 4;
       const wall = s[i + 1] < MEAT[1] ? flankAt(s[i + 1]) + 1 : SPIT_X + 6;
@@ -114,8 +114,8 @@ const AT = [98, 110, 114, 134, 142, 154, 172];
 export const shovel = (t: number) => {
   const c = t % LOOP;
   return {
-    x: reach(c, AT, [127, 93, 93, 157, 158, 158, 127]),
-    y: reach(c, AT, [131, 132, 132, 98, 100, 100, 131]),
+    x: reach(c, AT, [120, 93, 93, 157, 158, 158, 120]),
+    y: reach(c, AT, [131, 132, 132, 98, 106, 106, 131]),
     tilt: reach(c, AT, [10, 3, 3, 6, 47, 47, 10]) + (c > 142 && c < 154 ? Math.sin((c - 142) * 1.6) * 1.6 : 0),
   };
 };
@@ -213,13 +213,13 @@ export const drizzle = (sauce: Sauce, c: number) => {
 };
 
 /* ------------------------------------------------------------------ tongs and salad */
+/** The tongs hang on a hook at the left wing. They wait in the cabbage until the ladle has gone by, and go home above the next ladle. */
 export const tongs = (t: number) => {
   const c = t % LOOP;
-  const at = [192, 199, 214, 222, 232, 236, 251, 259, 276];
   return {
-    x: reach(c, at, [104, 104, 166, 166, 76, 76, 166, 166, 104]),
-    y: reach(c, at, [146, 112, 90, 90, 143, 143, 90, 90, 146]),
-    open: reach(c, [190, 194, 214, 217, 230, 236, 251, 254, 270], [0.6, 0.12, 0.12, 1, 1, 0.16, 0.16, 1, 0.6]),
+    x: reach(c, [170, 191, 203, 215, 222, 232, 236, 251, 259, 292], [15, 104, 104, 166, 166, 76, 76, 166, 166, 15]),
+    y: reach(c, [170, 191, 200, 208, 215, 222, 232, 236, 251, 258, 270, 278, 294], [94, 143, 143, 112, 90, 90, 143, 143, 90, 90, 56, 56, 94]),
+    open: reach(c, [172, 188, 194, 214, 217, 230, 236, 251, 254, 264, 284], [0.1, 0.8, 0.12, 0.12, 1, 1, 0.16, 0.16, 1, 1, 0.1]),
     load: c > 193 && c < 215 ? "cabbage" : c > 235 && c < 252 ? "tomato" : null,
   };
 };
@@ -265,7 +265,7 @@ export const breadAt = (t: number) => {
   const k = Math.min(1, Math.max(0, (c - NEW) / FALL));
   return {
     x: isNew ? 0 : out * 13,
-    y: (isNew ? -26 * (1 - k * k) : -out * 9) + stateAt(bread, 0, c),
+    y: (isNew ? -10 * (1 - k * k) : -out * 9) + stateAt(bread, 0, c),
     open: stateAt(bread, 2, c),
     seen: isNew ? Math.min(1, Math.max(0, (c - NEW + 2) / 4)) : 1 - Math.min(1, Math.max(0, (c - TAKEN - 5) / 8)),
     isNew,
