@@ -66,10 +66,21 @@ export const panelsAt = (t: number, view: View) => {
 };
 /** A pop-up part stands up on its paper hinge: a stiff spring, 14 frames a swing, a third of it lost each time. */
 export const standAt = (t: number, from: number) => { const age = t - from; return age <= 0 ? 0 : 1 - Math.exp(-age / 6.5) * Math.cos((age * 2 * Math.PI) / 17); };
-/** The balloon: along a soft bend from the map up beside the words to the object. */
+/** A soft line through four places (Catmull-Rom): `k` runs evenly along the places by their distance. */
+export const throughAt = (way: readonly (readonly [number, number])[], k: number): readonly [number, number] => {
+  const long = way.slice(1).map((b, i) => Math.hypot(b[0] - way[i][0], b[1] - way[i][1]));
+  let left = Math.min(0.9999, Math.max(0, k)) * long.reduce((a, b) => a + b, 0);
+  let i = 0;
+  while (left > long[i]) left -= long[i++];
+  const q = left / long[i];
+  const spot = (n: number) => way[Math.min(way.length - 1, Math.max(0, n))];
+  const [a, b, c, d] = [spot(i - 1), spot(i), spot(i + 1), spot(i + 2)];
+  const at = (n: 0 | 1) => 0.5 * (2 * b[n] + (c[n] - a[n]) * q + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * q * q + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * q ** 3);
+  return [at(0), at(1)];
+};
+/** The balloon: from the map up beside the words to the object; it starts and stops softly and sways in the breeze. */
 export const balloonAt = (t: number, way: readonly (readonly [number, number])[]) => {
   const k = jerkless(ramp(t, SHOW.fly[0], SHOW.fly[1]));
-  const [a, b, c, d] = way;
-  const at = (i: 0 | 1) => (1 - k) ** 3 * a[i] + 3 * (1 - k) ** 2 * k * b[i] + 3 * (1 - k) * k * k * c[i] + k ** 3 * d[i];
-  return { k, x: at(0) + 2.4 * Math.sin(t * 0.045) * ramp(k, 0, 0.2), y: at(1) + 3 * Math.sin(t * 0.06) * ramp(k, 0, 0.2), grow: mix(0.42, 1, k) };
+  const [x, y] = throughAt(way, k);
+  return { k, x: x + 2 * Math.sin(t * 0.045) * ramp(k, 0, 0.2), y: y + 3 * Math.sin(t * 0.06) * ramp(k, 0, 0.2), grow: mix(0.42, 1, k) };
 };

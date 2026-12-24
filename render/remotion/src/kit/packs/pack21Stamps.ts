@@ -30,7 +30,7 @@ export const stampAt = (t: number, i: number, home: Spot, pad: Spot, page: Spot)
 export const carouselAt = (t: number) => { let turn = 20; for (let i = 0; i < STAMPS; i++) turn += 60 * (1 - Math.exp(-Math.max(0, t - DESK.first - i * DESK.every - 2) / 9)); return turn; };
 export const wetAt = (age: number) => Math.exp(-Math.max(0, age) / 24);
 /** The large stamp at the object: slides in, is pressed, springs up, flies off to the side. */
-export const LARGE = { in: 13, press: 17, up: 25, off: 48 } as const;
+export const LARGE = { in: 18, press: 22, up: 31, off: 62 } as const;
 export const largeAt = (t: number) => {
   const come = 1 - ramp(t, 0, LARGE.in);
   const go = ramp(t, LARGE.up + 3, LARGE.off);

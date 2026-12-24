@@ -7,7 +7,7 @@ import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneF
 import type { Pack } from "./pack";
 import { BELT, beltAt, curtainAt, DEPTH, rockAt, rollers, runAt, stripAt, wayOf } from "./pack21Belt";
 import { errorAt, GOAL, headingAt, metAt, PER_DEGREE, TURN } from "./pack21Compass";
-import { balloonAt, BORDERS, CITIES, GERMANY, ISLANDS, LANDED, type LonLat, MAP, panelsAt, placeOf, RIVERS, ROADS, SEA, SHOW, standAt } from "./pack21Map";
+import { balloonAt, BORDERS, CITIES, GERMANY, ISLANDS, LANDED, type LonLat, MAP, panelsAt, placeOf, RIVERS, ROADS, SEA, SHOW, standAt, throughAt } from "./pack21Map";
 import { cabinAt, GROUNDS, liftOf, plateOf, PLATES, reliefOf, TRIP, walkedAt } from "./pack21Route";
 import { bellAt, carouselAt, DESK, DONE, LARGE, largeAt, printedAt, stampAt, STAMPS, wetAt } from "./pack21Stamps";
 
@@ -24,7 +24,8 @@ const blend = (k: number, from: string, to: string) => interpolateColors(k, [0, 
 
 /**
  * The page in units of the object's board: its edges, `ceiling` just under the line at the top (on 16:9 that line is at the
- * right, beside the object), the box of the words, and `near` where the free part under the words begins.
+ * right, beside the object), the box of the words, and `near` where the free part under the words begins. `foot` lies a little
+ * above the edge, as the camera moves in slowly: grounds go on below it, nothing important does.
  */
 const pageOf = (zone: SceneZone | undefined, W: number, H: number) => {
   const isShort = H > W;
@@ -32,7 +33,7 @@ const pageOf = (zone: SceneZone | undefined, W: number, H: number) => {
   const unit = object.size / 200;
   const x = (px: number) => (px - object.x) / unit;
   const y = (px: number) => (px - object.y) / unit;
-  return { isShort, left: x(0), right: x(W), top: y(0), foot: y(H), ceiling: y(isShort ? 266 : 20), wordsTop: y(text.top), wordsLeft: x(W / 2 - text.half), wordsRight: x(W / 2 + text.half), near: y(text.bottom + 16), place: `translate(${object.x} ${object.y}) scale(${unit})` };
+  return { isShort, left: x(0), right: x(W), top: y(0), foot: y(H) - (isShort ? 11 : 7), ceiling: y(isShort ? 266 : 20), wordsTop: y(text.top), wordsLeft: x(W / 2 - text.half), wordsRight: x(W / 2 + text.half), near: y(text.bottom + 16), place: `translate(${object.x} ${object.y}) scale(${unit})` };
 };
 
 /* ------------------------------------------------------------------ CompassNeedle */
@@ -40,7 +41,7 @@ const pageOf = (zone: SceneZone | undefined, W: number, H: number) => {
  * over the seam at north: every layer a little further than the one below, so that no edge shows there. */
 const Ridge: React.FC<{ from?: number; to?: number; edge: (x: number) => number; fill: string; line?: number; over?: number }> = ({ from = 0, to = ROUND, edge, fill, line = 0, over = 0 }) => {
   const top = range(Math.round((to - from) / 20) + 1).map((i) => { const x = from + i * 20 + (i === 0 ? -over : i * 20 === to - from ? 1 : 0); return `${n1(x)} ${n1(edge(x))}`; }).join("L");
-  return <><path d={`M${top}V10H${from - over}Z`} fill={fill} />{line > 0 && <path d={`M${top}`} fill="none" stroke={INK} strokeWidth={line} />}</>;
+  return <><path d={`M${top}V40H${from - over}Z`} fill={fill} />{line > 0 && <path d={`M${top}`} fill="none" stroke={INK} strokeWidth={line} />}</>;
 };
 const ROUND = 360 * PER_DEGREE; // the whole horizon, 0 = north
 const wave = (x: number, times: number, shift = 0) => Math.sin((x / ROUND) * 2 * Math.PI * times + shift); // fits together at the seam
@@ -125,22 +126,25 @@ const Horizon: React.FC<{ t: number; met: number; isLite: boolean }> = ({ t, met
       <path d={range(16).map((i) => { const x = 236 + i * 17; const y = HILL.near(x) + 11; return `M${x} ${n1(y + 5)}v-13h3v13ZM${x + 1.5} ${n1(y - 5)}L${x + 18.500} ${n1(HILL.near(x + 17) + 6)}M${x + 1.5} ${n1(y)}L${x + 18.500} ${n1(HILL.near(x + 17) + 11)}`; }).join("")} fill="#C98F5A" stroke={INK} strokeWidth="1.1" />
       {[[52, -20, 1, 1], [262, -16, 1.15, 2], [338, -24, 0.95, 3], [446, -14, 1.2, 4], [1130, -18, 1.1, 5], [1210, -24, 0.9, 6], [1480, -14, 1.1, 7]].map(([x, y, q, i]) => <Cow key={i} x={x} y={y} k={i % 2 ? q : -q} t={t + i * 37} />)}
       <path d={`${ellipse(386, -20, 9)}${ellipse(404, -16, 9)}${ellipse(1040, -16, 9)}`} fill="#F4CF5B" stroke={INK} strokeWidth="1.3" /><path d={[[386, -20], [404, -16], [1040, -16]].map(([x, y]) => `${ellipse(x, y, 5.5)}${ellipse(x, y, 2)}`).join("")} fill="none" stroke="#B98A1F" strokeWidth="1.1" />
+      {/* north: a picnic on its cloth, flowers in the dunes */}
+      <path d={range(20).map((i) => ellipse((1650 + pick(i, "cnx") * 290) % ROUND, -4 - pick(i, "cny") * 22, 1.800)).join("")} fill="#FFC53D" stroke={INK} strokeWidth=".8" />
+      <g transform="translate(1732 -17)" stroke={INK} strokeWidth="1.200"><path d="M-20 -5H16L22 6H-24Z" fill="#FFFFFF" /><path d="M-12 -5L-14 6H-5L-4 -5ZM4 -5L4 6H13L10 -5Z" fill="#DD1F26" stroke="none" /><path d="M-22 1.500H19" stroke="#DD1F26" strokeWidth="1.600" /><path d="M-6 -4V-12H9V-4Z" fill="#C98F5A" /><path d="M-6 -8H9M-1 -12V-4M4 -12V-4" stroke="#7D4E28" strokeWidth=".9" /><path d="M-4 -12Q1.500 -22 7 -12" fill="none" strokeWidth="1.600" /><path d="M-14 0V-9H-13V-12H-11V-9H-10V0Z" fill="#35A06B" /></g>
       {/* a hooded beach chair looks at the sea */}
       <g transform="translate(-4 -24)" stroke={INK} strokeWidth="1.3"><path d="M-12 8V-12Q-11 -22 0 -22T12 -12V8Z" fill="#E8C98A" /><path d="M-9 0V-11Q-8 -18 0 -18T9 -11V0Z" fill="#1F6FEB" /><path d="M-5.500 0V-16.500M-1 0V-18M3.500 0V-17.500" stroke="#FFFFFF" strokeWidth="2" /><path d="M-10 0H10V5H-10Z" fill="#FFFFFF" /><path d="M-12 8H12M-9 11H9" /></g>
-      <path d="M655 10Q668 -8 690 -14T676 -29T668 -42L682 -42Q686 -34 701 -29T712 -11T712 10Z" fill={blend(met, "#EBD9AE", "#FFD75E")} stroke={INK} strokeWidth="1.3" />
+      <path d="M650 40Q656 -2 690 -14T676 -29T668 -42L682 -42Q686 -34 701 -29T712 -11Q726 12 724 40Z" fill={blend(met, "#EBD9AE", "#FFD75E")} stroke={INK} strokeWidth="1.3" />
       <path d={smoke(630, -84)} fill="#FFFFFF" stroke="#9DB2DA" strokeWidth=".9" />
       <House x={592} y={-46} w={22} h={18} wall="#FFE3B0" roof="#D8553F" lit={met} /><House x={720} y={-48} w={24} h={17} wall="#FFFFFF" roof="#B8432F" lit={met} />
       <path d="M628 -72V-83H633V-72Z" fill="#B8432F" stroke={INK} strokeWidth="1.1" /><House x={614} y={-42} w={25} h={21} wall="#FFFFFF" roof="#D8553F" lit={met} />
       <g stroke={INK} strokeWidth="1.3"><path d="M656 -44V-66H690V-44Z" fill="#FFF4D6" /><path d="M653 -65L660 -77H686L693 -65Z" fill="#D8553F" /><path d="M668 -44V-92H682V-44Z" fill="#FFFFFF" /><path d="M677.500 -44V-92H682V-44Z" fill={INK} opacity="0.14" stroke="none" /><path d="M666 -92Q667 -99 672 -102Q669 -107 675 -114Q681 -107 678 -102Q683 -99 684 -92Z" fill="#4FA08A" /><path d="M675 -114V-121M672.500 -118.500H677.500" /><circle cx="675" cy="-83" r="4" fill="#FFFFFF" strokeWidth="1" /><path d="M675 -83V-86M675 -83L677 -82" strokeWidth=".9" /><path d="M672 -44V-52Q675 -56 678 -52V-44Z" fill="#8A4B2A" /></g>
       <House x={694} y={-42} w={25} h={20} wall="#CFE7D6" roof="#C24A33" lit={met} /><House x={742} y={-44} w={20} h={15} wall="#FFD9C2" roof="#D8553F" lit={met} />
       <path d={firs([[580, -40, 26], [588, -36, 20], [770, -38, 28], [782, -36, 22], [520, -40, 24], [540, -34, 30], [820, -36, 30], [838, -32, 24]])} fill="#2E7D4F" stroke={INK} strokeWidth="1.2" />
+      <path d={range(14).map((i) => { const x = 560 + i * 17 + pick(i, "cbx") * 8; const y = -4 - pick(i, "cby") * 20; return x > 640 && x < 725 ? "" : ellipse(x, y, 1.7); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth=".8" />
+      <path d={range(12).map((i) => { const x = 545 + i * 21 + pick(i, "cbz") * 8; const y = -3 - pick(i, "cbw") * 18; return x > 640 && x < 725 ? "" : ellipse(x, y, 1.9); }).join("")} fill="#DD1F26" stroke={INK} strokeWidth=".8" />
       {/* the signpost: its arms come loose in the wind and swing home when the goal is met */}
       <g transform="translate(748 6)" stroke={INK} strokeWidth="1.5">
         <path d="M-10 0Q-4 -7 0 -6T12 0Z" fill="#8E97AB" /><path d="M-2.500 -4V-62H2.500V-4Z" fill="#A9713F" /><path d="M1 -4V-62H2.500V-4Z" fill="#7D4E28" stroke="none" /><path d="M-3.500 -62L0 -66L3.500 -62Z" fill="#7D4E28" />
         {[["JOB", -55, -1, "#FFC53D"], ["HAUS", -41, -1, "#FFFFFF"], ["MEER", -27, 1, "#CFE0FB"]].map(([word, y, side, color], i) => <g key={i} transform={`translate(0 ${y}) rotate(${n1(3.5 * Math.sin(t * 0.09 + i * 2) * (1 - 0.7 * met))}) scale(${side} 1)`}><path d="M-5 -5.500H29L36 0L29 5.500H-5Z" fill={String(color)} /><path d="M-5 3.200H31L29 5.500H-5Z" fill={INK} opacity="0.16" stroke="none" /><circle r="1.1" fill={INK} stroke="none" /><text transform={`scale(${side} 1)`} x={Number(side) * 16} y="3.500" fontFamily={FONT.display} fontWeight="700" fontSize="10" textAnchor="middle" fill={INK} stroke="none">{word}</text></g>)}
       </g>
-      <path d={range(14).map((i) => { const x = 560 + i * 17 + pick(i, "cbx") * 8; const y = -4 - pick(i, "cby") * 20; return x > 640 && x < 725 ? "" : ellipse(x, y, 1.7); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth=".8" />
-      <path d={range(12).map((i) => { const x = 545 + i * 21 + pick(i, "cbz") * 8; const y = -3 - pick(i, "cbw") * 18; return x > 640 && x < 725 ? "" : ellipse(x, y, 1.9); }).join("")} fill="#DD1F26" stroke={INK} strokeWidth=".8" />
     </g>
   );
 };
@@ -342,7 +346,7 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <path d={box(-half - 4, wallFoot - 4, half * 2 + 8, 4)} fill="#8FA3C8" stroke={INK} strokeWidth="1.100" />
           <Apron id={id} left={windowSpan[0]} right={windowSpan[1]} top={-high + (isShort ? 34 : 9)} k={isShort ? 1 : 0.66} foot={wallFoot - 13} t={t} />
           {/* the sign that hangs from the ceiling */}
-          <g transform={`translate(${isShort ? 0 : n1(-half + 76)} ${n1(signY)}) rotate(${n1(1.2 * Math.exp(-t / 60) * Math.sin(t * 0.12))})`} stroke={INK} strokeWidth="1.500"><path d="M-62 0H62V19H-62Z" fill="#FFC53D" /><path d="M-62 15.500H62V19H-62Z" fill="#E0A211" stroke="none" /><path d="M-57 3H-43V15H-57Z" fill="#141414" stroke="none" /><path d="M-54 7H-46V13H-54ZM-51.500 7V5H-48.500V7" fill="none" stroke="#FFC53D" strokeWidth="1.300" /><text x="2" y="13.500" fontFamily={FONT.display} fontWeight="700" fontSize="13" textAnchor="middle" fill={INK} stroke="none">GEPÄCKAUSGABE</text><circle cx="52" cy="9.500" r="6.500" fill="#1F6FEB" strokeWidth="1.200" /><text x="52" y="13.300" fontFamily={FONT.display} fontWeight="700" fontSize="10.500" textAnchor="middle" fill="#FFFFFF" stroke="none">3</text></g>
+          <g transform={`translate(${isShort ? 0 : n1(-half + 82)} ${n1(signY)}) scale(${isShort ? 1 : 0.84}) rotate(${n1(1.2 * Math.exp(-t / 60) * Math.sin(t * 0.12))})`} stroke={INK} strokeWidth="1.500"><path d="M-62 0H62V19H-62Z" fill="#FFC53D" /><path d="M-62 15.500H62V19H-62Z" fill="#E0A211" stroke="none" /><path d="M-57 3H-43V15H-57Z" fill="#141414" stroke="none" /><path d="M-54 7H-46V13H-54ZM-51.500 7V5H-48.500V7" fill="none" stroke="#FFC53D" strokeWidth="1.300" /><text x="2" y="13.500" fontFamily={FONT.display} fontWeight="700" fontSize="13" textAnchor="middle" fill={INK} stroke="none">GEPÄCKAUSGABE</text><circle cx="52" cy="9.500" r="6.500" fill="#1F6FEB" strokeWidth="1.200" /><text x="52" y="13.300" fontFamily={FONT.display} fontWeight="700" fontSize="10.500" textAnchor="middle" fill="#FFFFFF" stroke="none">3</text></g>
           {/* belt: shadow on the floor, steel side, rubber plates that lie over each other */}
           <g transform={`translate(0 ${front})`}>
             <path d={`${box(-loop.reach - 25, -loop.wall * DEPTH - 60, 50, 62)}${box(loop.reach - 25, -loop.wall * DEPTH - 60, 50, 62)}`} fill="#17213F" />
@@ -372,9 +376,10 @@ const ArrivalBelt: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duration
   const count = isShort ? 5 : 10;
   const come = EASE.out(ramp(t, 0, 14));
   const run = runAt(t + 34) * 0.9;
-  const strips = range(9).map((i) => { const a = turnOf(curtainAt(t, i)); const mid = 100 + (i - 4) * 19.500; const long = 192 * (Math.cos(a) + 0.35 * Math.sin(a)); const wide = 10 * (1 + 0.1 * Math.sin(a)); const drift = 2.200 * Math.sin(t * 0.05 + i * 0.8) * (0.4 + Math.exp(-t / 50)); return { i, a, d: `M${n1(mid - 9.700)} -20H${n1(mid + 9.700)}L${n1(mid + wide + drift)} ${n1(-20 + long)}H${n1(mid - wide + drift)}Z`, shine: `M${n1(mid - 5.500)} -14L${n1(mid - 5.500 + drift * 0.9)} ${n1(-24 + long)}` }; });
-  const shown = strips.filter((s) => (curtainAt(t, s.i) > 20 && t < 40 + Math.abs(s.i - 4) * 2.4) === isFront);
-  const curtain = <><path d={shown.map((s) => s.d).join("")} fill="#BFDCFB" fillOpacity={isFront ? 0.45 : 0.75} stroke="#5B7DB8" strokeWidth="1.300" /><path d={shown.map((s) => s.shine).join("")} stroke="#FFFFFF" strokeWidth="2" opacity="0.9" /></>;
+  const strips = range(9).map((i) => { const a = turnOf(curtainAt(t, i)); const mid = 100 + (i - 4) * 19.500; const long = 192 * (Math.cos(a) + 0.35 * Math.sin(a)); const wide = 10 * (1 + 0.1 * Math.sin(a)); const drift = 2.200 * Math.sin(t * 0.05 + i * 0.8) * (0.4 + Math.exp(-t / 50)); return { i, d: `M${n1(mid - 9.700)} -20H${n1(mid + 9.700)}L${n1(mid + wide + drift)} ${n1(-20 + long)}H${n1(mid - wide + drift)}Z`, shine: `M${n1(mid - 5.500)} -14L${n1(mid - 5.500 + drift * 0.9)} ${n1(-24 + long)}` }; });
+  // a strip in front of the object fades over to its place behind it while it slides off
+  const shown = strips.map((s) => { const front = t > 60 ? 0 : ramp(curtainAt(t, s.i), 12, 44); return { ...s, seen: isFront ? front : 1 - front }; }).filter((s) => s.seen > 0);
+  const curtain = shown.map((s) => <g key={s.i} opacity={n3(s.seen)}><path d={s.d} fill="#BFDCFB" fillOpacity={isFront ? 0.45 : 0.75} stroke="#5B7DB8" strokeWidth="1.300" /><path d={s.shine} stroke="#FFFFFF" strokeWidth="2" opacity="0.9" /></g>);
   if (isFront) return shown.length ? <OnObject size={size} opacity={seen * come}>{curtain}</OnObject> : null;
   const ring = count * 98;
   return (
@@ -415,7 +420,7 @@ const PrintedMap: React.FC<{ route: number }> = ({ route }) => {
       <path d={RIVERS} fill="none" stroke="#4F95E0" strokeWidth="1.700" /><path d={ROADS} fill="none" stroke="#E0701F" strokeWidth="2.200" /><path d={ROADS} fill="none" stroke="#FFD75E" strokeWidth=".8" />
       <path d={range(5).map((i) => `M${(i + 1) * 52 - 26} 0V${high}`).join("") + range(4).map((i) => `M0 ${(i + 1) * 35.2}H${wide}`).join("")} stroke="#5B7DB8" strokeWidth=".6" opacity="0.45" />
       <path d={dots(Object.values(CITIES), 2.300)} fill="#FFFFFF" strokeWidth="1.200" /><path d={dots([[4.9, 52.35], [2.35, 48.85], [21, 52.2], [14.4, 50.1], [16.4, 48.2], [4.35, 50.85], [12.55, 55.4], [8.55, 47.38]], 1.900)} fill="#DD1F26" strokeWidth=".9" />
-      {label("DEUTSCHLAND", 10.6, 51.75, 9, "#8A2A1A", 1.200)}{label("FRANKREICH", 2.6, 48.1, 8, "#7A6B8E", 1)}{label("POLEN", 18.4, 52, 8, "#7A6B8E", 1)}{label("TSCHECHIEN", 15.6, 49.55, 6, "#7A6B8E", 0.6)}{label("ÖSTERREICH", 15, 47.35, 6, "#7A6B8E", 0.6)}{label("NORDSEE", 4.2, 54.3, 8, "#2F66B0", 1)}{label("OSTSEE", 16.8, 55, 7, "#2F66B0", 1)}
+      {label("DEUTSCHLAND", 11.35, 51.8, 8.500, "#8A2A1A", 1.200)}{label("FRANKREICH", 3.4, 48.9, 8, "#7A6B8E", 1)}{label("POLEN", 18.4, 52, 8, "#7A6B8E", 1)}{label("TSCHECHIEN", 15.6, 49.55, 6, "#7A6B8E", 0.6)}{label("ÖSTERREICH", 15, 47.35, 6, "#7A6B8E", 0.6)}{label("NORDSEE", 4.2, 54.3, 8, "#2F66B0", 1)}{label("OSTSEE", 16.8, 55, 7, "#2F66B0", 1)}
       {/* the way through the country, drawn with a red pen */}
       <path d={`M${placeOf(CITIES.muenchen).join(" ")}Q170 128 ${placeOf(CITIES.frankfurt).join(" ")}Q112 84 ${placeOf(CITIES.koeln).join(" ")}Q128 60 ${placeOf(CITIES.hamburg).join(" ")}Q176 34 ${placeOf(CITIES.berlin).join(" ")}`} pathLength="1" fill="none" stroke="#DD1F26" strokeWidth="2.600" strokeDasharray="1" strokeDashoffset={n3(1 - route)} opacity={route > 0 ? 1 : 0} />
       <g transform="translate(26 148)"><circle r="13" fill="#FFFDF4" /><path d="M0 -12L3 0L0 12L-3 0Z" fill="#DD1F26" strokeWidth=".8" /><path d="M-12 0L0 -3L12 0L0 3Z" fill="#FFFFFF" strokeWidth=".8" /><path d="M0 0L3 0L0 12L-3 0Z" fill="#35425F" strokeWidth=".6" /></g>
@@ -485,10 +490,10 @@ const RoadMap: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const start = onMap(CITIES.leipzig);
   const spotOf = ([x, y]: readonly [number, number]): readonly [number, number] => [100 + x * k, foot + y * k];
   const s = spotOf(start);
-  const side = isShort ? right - 15 : page.wordsRight + 40;
-  const way: readonly (readonly [number, number])[] = [s, [side + 26, s[1] - 50], [side + (isShort ? 2 : 20), 210], isShort ? [right - 25, 34] : [right - 215, 92]];
+  const side = isShort ? right - 17 : Math.min(right - 24, page.wordsRight + 22);
+  const way: readonly (readonly [number, number])[] = [s, [side, near + (isShort ? 6 : 12)], [side + 2, page.wordsTop], isShort ? [right - 27, 34] : [right - 215, 92]];
   const balloon = balloonAt(t, way);
-  const trail = range(27).map((i) => i / 26).filter((q) => q < balloon.k - 0.09).map((q) => { const at = (i: 0 | 1) => (1 - q) ** 3 * way[0][i] + 3 * (1 - q) ** 2 * q * way[1][i] + 3 * (1 - q) * q * q * way[2][i] + q ** 3 * way[3][i]; return ellipse(at(0), at(1), 1.700 + q * 0.8); }).join("");
+  const trail = range(27).map((i) => i / 26).filter((q) => q < balloon.k - 0.09).map((q) => { const [x, y] = throughAt(way, q); return ellipse(x, y, 1.700 + q * 0.8); }).join("");
   const steam = range(3).map((i) => { const go = (t * 0.009 + i / 3) % 1; return { go, d: `M${n1(i * 4 - 4)} ${n1(-24 - go * 16)}q${n1(3 * Math.sin(t * 0.05 + i))} -4 0 -7t0 -7` }; });
   const planks = range(4).map((i) => tableTop * (1 - ((i + 1) / 4.300) ** 1.25));
   return (
@@ -657,7 +662,7 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           {t > TRIP.walk[0] - 6 && t < TRIP.ride[0] + 14 && <g transform={`translate(${n1(head[0])} ${n1(head[1])}) scale(${n3(ramp(t, TRIP.walk[0] - 6, TRIP.walk[0]) * (1 - ramp(t, TRIP.ride[0], TRIP.ride[0] + 14)))})`}><circle r={n1(5 + ((t % 45) / 45) * 11)} fill="none" stroke="#1F6FEB" strokeWidth="1.800" opacity={n3(0.8 * (1 - (t % 45) / 45))} /><circle r="5.800" fill="#FFFFFF" stroke={INK} strokeWidth="1.400" /><circle r="3.700" fill="#1F6FEB" /></g>}
           {/* clouds of card hang over the hills, their shadows go with them */}
           {range(isShort ? 2 : 4).map(cloud).map((q, i) => { const y = -q.z * depth - step * 7; return <g key={i} opacity={n3(flat * 0.96)}><path d={ellipse(q.x + 10, y + 34, 17, 4)} fill={INK} opacity="0.13" /><path d={`M${n1(q.x - 15)} ${n1(y)}q-7 0 -6 -5q1 -5 6 -4q3 -7 10 -5q7 -5 12 2q7 0 7 6q0 6 -7 6Z`} fill="#FFFFFF" stroke={INK} strokeWidth="1.200" /></g>; })}
-          <path d={box(-reach - 6, 0, reach * 2 + 12, 12)} fill="#C98F5A" stroke={INK} strokeWidth="1.700" /><path d={`M${-reach} 3H${reach}`} stroke="#F4DDB4" strokeWidth="1.500" /><path d={range(isShort ? 11 : 30).map((i) => { const x = mix(-reach, reach, pick(i, "rbx")); return `M${n1(x)} ${n1(6 + pick(i, "rby") * 3)}h${n1(12 + pick(i, "rbw") * 20)}`; }).join("")} stroke="#93582E" strokeWidth="1" />
+          <path d={box(-reach - 6, 0, reach * 2 + 12, 34)} fill="#C98F5A" stroke={INK} strokeWidth="1.700" /><path d={`M${-reach} 3H${reach}`} stroke="#F4DDB4" strokeWidth="1.500" /><path d={range(isShort ? 11 : 30).map((i) => { const x = mix(-reach, reach, pick(i, "rbx")); return `M${n1(x)} ${n1(6 + pick(i, "rby") * 3)}h${n1(12 + pick(i, "rbw") * 20)}`; }).join("")} stroke="#93582E" strokeWidth="1" />
         </g>
         {/* rope and cabins: one goes up when the other comes down */}
         {mast && <g transform={`translate(${n1(mast[0])} ${n1(mast[1])}) scale(1 ${n3(rope)})`} stroke={INK}><path d={`M-7 ${n1(foot - 62 - mast[1])}L-2 0H2L7 ${n1(foot - 62 - mast[1])}Z`} fill="#DD1F26" strokeWidth="1.400" /><path d={range(6).map((i) => { const [y, y2] = [i * 22 + 3, i * 22 + 25]; const [w, w2] = [mix(2, 7, y / 150), mix(2, 7, y2 / 150)]; return `M${n1(-w)} ${y}L${n1(w2)} ${y2}M${n1(w)} ${y}L${n1(-w2)} ${y2}`; }).join("")} stroke="#FFFFFF" strokeWidth="1.300" /><path d="M-8 0H8" strokeWidth="3" /></g>}
@@ -842,7 +847,7 @@ const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duratio
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <defs><path id={`${id}r`} d={`M${cx} ${cy + 90}A90 90 0 1 1 ${cx + 0.1} ${cy + 90}`} /></defs>
-      <g transform={`rotate(-9 ${cx} ${cy}) translate(${cx} ${cy}) scale(${n3(give)}) translate(${-cx} ${-cy})`}>
+      <g transform={`rotate(44 ${cx} ${cy}) translate(${cx} ${cy}) scale(${n3(give)}) translate(${-cx} ${-cy})`}>
         <circle cx={cx} cy={cy} r="112" fill={color} opacity="0.09" />
         <circle cx={cx} cy={cy} r="110" fill="none" stroke={color} strokeWidth="4.600" strokeDasharray="190 1.500 74 2.500 210 1 120 3" /><circle cx={cx} cy={cy} r="104.5" fill="none" stroke={color} strokeWidth="1.200" strokeDasharray="120 2 260 4" />
         <circle cx={cx} cy={cy} r="83" fill="none" stroke={color} strokeWidth="2.200" strokeDasharray="90 1.500 160 3" />
