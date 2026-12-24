@@ -588,6 +588,16 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `coinTowerRise` | a dispenser on a gantry builds five towers of coins along a pencilled plan, a step higher each; with every step a big coin slides in under the object, which hops up on it; the last tower sways, then gets a flag (on 16:9 a room is furnished as well) | steps to a goal, a flat of one's own, moving up, progress |
 | `priceTagRain` | price tags with signs (no amounts) rain on the object and jump off it, fall past the words and catch the thing they belong to on a shop conveyor; the scanner reads them, the till prints the list, at the end tick and open drawer | cost of living, shopping, first weeks, being prepared, insurance (umbrella) |
 
+**Travel** (pack 21)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `mapUnfold` | a folded road map slides over a wooden table, opens crease by crease, towns of card stand up from it (harbour, television tower, cathedral, Alps); a paper balloon flies from it to the object, which stands in a pop-up book of hills (needs 270 frames) | moving to Germany, planning, "where to live", choosing a city |
+| `passportStamps` | a huge wooden stamp comes down on the object and leaves it in a round "Willkommen" print; below, stamps leap from their carousel to the ink pad and into an open booklet, step 1 to 4, then the desk bell rings (needs 250 frames) | Anmeldung, papers, permits, steps done one by one, welcome |
+| `luggageBelt` | the object comes through a strip curtain on a belt; in the baggage hall below the lamp turns, the belt starts, all sorts of cases come round and the blue one with the heart stops in the middle (needs 260 frames) | arriving, moving, what to pack, first days |
+| `compassNeedle` | a brass compass behind the object swings to north; then you turn on the spot: sea, wind farm, capital, Alps go by until the green mark meets the home town (needs 260 frames) | finding your way, career direction, choosing where to go |
+| `routeDraw` | a flat map grows into a relief of card plates, the best way up draws itself past the stations CV, interview and contract, and a cabin rides from the summit to the object, where the goal flag goes up (needs 290 frames) | step by step to the job, roadmap, application process |
+
 <!-- packs:end -->
 
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
