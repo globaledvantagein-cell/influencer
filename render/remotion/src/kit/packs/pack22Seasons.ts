@@ -38,9 +38,12 @@ export const R = 250; // radius of the ground in units of the world itself
 /** A Short has one big world below the words, a wide picture one in each lower corner. */
 export const worldsOf = ({ floor, isShort }: Page): World[] => {
   if (isShort) return [{ x: 0, y: 140, k: 1, tilt: 0, from: -0.92, to: 0.92 }];
-  const free = floor.half - floor.words;
-  const r = Math.min(168, Math.max(free * 0.72, (floor.high - 2) / 1.05));
-  return [-1, 1].map((side) => ({ x: side * (floor.half - r * 0.36), y: r * 0.3, k: r / R, tilt: -side * 0.36, from: side < 0 ? -0.5 : -1.36, to: side < 0 ? 1.36 : 0.5 }));
+  // beside short words the worlds may stand high, otherwise only the strip under the words is free
+  const high = floor.half - floor.words > 170 ? 130 : floor.high;
+  const r = Math.min(168, high * 1.32);
+  const cap = high - 6 - 80 * (r / R); // what of the world looks out, below the things that stand on it
+  const [near, far] = [0.62, Math.acos(1 - cap / r) + 0.14];
+  return [-1, 1].map((side) => ({ x: side * (floor.half - r * 0.55), y: r - cap, k: r / R, tilt: -side * 0.18, from: side < 0 ? -near : -far, to: side < 0 ? far : near }));
 };
 
 /* ---------------------------------------------------------------- the arch */

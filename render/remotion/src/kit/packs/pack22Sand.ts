@@ -101,7 +101,7 @@ export type SandBowl = { x: number; y: number; k: number; nozzles: Nozzle[]; sid
 export const bowlsOf = ({ floor, isShort }: Page): SandBowl[] => {
   const nozzles = nozzlesOf(isShort);
   if (isShort) return [{ x: 0, y: -22, k: Math.min(1.12, (floor.high - 62) / 130), nozzles: nozzles[0], sides: [-1, 1] }];
-  const k = Math.min(0.95, (floor.edge - floor.words - 6) / 2 / (HALF + 12));
+  const k = Math.min(0.95, Math.max((floor.edge - floor.words - 6) / 2 / (HALF + 12), (floor.high - 26) / 156)); // beside the words or below them
   return [-1, 1].map((side, i) => ({ x: side * (floor.edge - (HALF + 9) * k), y: -20, k, nozzles: nozzles[i], sides: [side] }));
 };
 /** Small things that are set into the finished landscape; they fall, stop at once in the sand and lean a little. */
