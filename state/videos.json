@@ -310,6 +310,16 @@
    "publish_at": "2026-12-24T13:10:00Z",
    "url": "https://youtube.com/watch?v=_6o39p9MTks",
    "updated": "2026-12-23T18:11:55+00:00"
+  },
+  {
+   "id": "eg022-study-ausbildung-pay",
+   "slot": "study",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "mlk9kgfx4Bk",
+   "publish_at": "2026-12-25T04:30:00Z",
+   "url": "https://youtube.com/watch?v=mlk9kgfx4Bk",
+   "updated": "2026-12-24T15:09:15+00:00"
   }
  ]
 }
