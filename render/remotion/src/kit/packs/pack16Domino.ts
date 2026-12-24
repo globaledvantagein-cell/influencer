@@ -58,7 +58,7 @@ export const angleAt = (run: Fall, i: number, t: number) => {
 };
 
 type V = readonly [number, number, number];
-type P = [number, number];
+type P = readonly [number, number];
 /** A camera that is turned by `yaw` and looks down by `pitch`, but keeps level what runs along x; x right, y up, z towards us. `faces` > 0: a surface with this normal can be seen. */
 export const eye = (yaw: number, pitch: number) => {
   const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];

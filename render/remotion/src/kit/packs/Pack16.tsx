@@ -8,6 +8,7 @@ import { discOf, discPath } from "./pack11Disc";
 import { angleAt, ballOf, ballStart, crankAt, eye, facesOf, type Fall, fallOf, placeOf, RING, RING_TILE, ringAngle, rowOf, spotsOf, START, type Tile } from "./pack16Domino";
 import { axisAt, bandOf, CORD, FREE, hammerAt, KNOCK, outerAt, ringsAt, spinAt, STORM, type V, weightAt, wheelAt } from "./pack16Gyro";
 import { BOUNCE, buildCourt, type Court, goneAt, HOOP, releaseOf, SLIDE } from "./pack16Marbles";
+import { buildHarp, combAt, COUNT, type Harp, LET_GO, metAt, roundAt, swingAt } from "./pack16Pendulum";
 import { flightNo, springAt, type Stairs, treadAt, TURNS, type Walk, wireOf } from "./pack16Slinky";
 
 /**
@@ -42,7 +43,7 @@ const RAINBOW = [["#FF5B52", "#A8141A"], ["#FF8A3D", "#B14E0C"], ["#FFC53D", "#B
 const slinkyPlan = (page: Page) => {
   const { W, H, isShort, object, wordsRight, near } = page;
   const free = W - wordsRight;
-  const r = isShort ? Math.max(38, Math.min(60, free / 2 - 10)) : 44;
+  const r = isShort ? Math.max(38, Math.min(60, free / 2 - 10)) : 36;
   const k = r / 54;
   const shelf = object.y + object.size * 0.962;
   const col = isShort ? W - r - 14 : Math.max(W - 168, wordsRight + r + 20);
@@ -52,7 +53,7 @@ const slinkyPlan = (page: Page) => {
   const second = isShort ? shelfRight : middle + 400;
   const more = isShort ? [] : range(Math.max(1, Math.round((shelfRight - second) / 150))).map((i, _, all) => mix(second, shelfRight, (i + 1) / all.length));
   const line: P[] = [first, second, ...more].map((x) => [x, shelf] as const);
-  const going = isShort ? 148 : 98;
+  const going = isShort ? 148 : 92;
   const stairs: Stairs = { x: col, y: isShort ? near + 186 : Math.max(near + 44, H - 190), going, rise: going * 0.577, steps: isShort ? 4 : 2 };
   const down = line.length; // the number of the spot on the upper landing
   const beat = 24; // frames per step on the stairs
@@ -66,7 +67,7 @@ const slinkyPlan = (page: Page) => {
   const walk: Walk = {
     spot: (j, t) => (j < down ? line[Math.max(0, j)] : j === down ? [stairs.x, stairs.y] : treadAt(stairs, j - down - beltAt(t))),
     take: (j) => takes[j], land: (j) => lands[j],
-    reach: (j) => (j === 1 ? shelf - r - (isShort ? page.ceiling + 26 : 34) : j === down ? r * 3.1 : j < down ? r * 3.4 : r * 2.75),
+    reach: (j) => (j === 1 ? shelf - r - (isShort ? page.ceiling + 26 : 34) : j === down ? r * 1.7 : j < down ? r * 3.4 : r * 2.05),
     mid: (j) => (j === 2 ? 0.62 : j === down ? 0.4 : 0.5), pop: (j) => (j === 1 ? shelf - TURNS * 3.9 * k - r - (isShort ? page.ceiling + 26 : 34) : r * (j === down ? 0.5 : 0.35)),
     r, gap: 3.9 * k, open: 21 * k,
   };
@@ -153,7 +154,7 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
   const back = range(e.steps + 3).map((n) => n + (belt % 1) - 1).filter((s) => s > 0.5 && s < e.steps + 0.9).map((s) => at(s, 1, 158 * k));
   const chainUp = way(0.05, e.steps + 1.05, 54 * k);
   const chainLow = way(0.05, e.steps + 1.05, 178 * k);
-  const motor = { x: e.x - (isShort ? 128 : 96) * k, y: Math.min(H - 62, e.y + 356 * k) };
+  const motor = { x: e.x - (isShort ? 112 : 96) * k, y: Math.min(H - 62, e.y + 356 * k) };
   const pulley = { x: motor.x + 96 * k, y: motor.y - 44 * k, r: 26 * k };
   const roomLeft = e.x - g * 1.72;
   const pitTop = way(from, to, 14 * k);
@@ -195,13 +196,13 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
       </g>
       <path d={teeth(wheel, 18, turn, 10 * k)} fill={`url(#${id}steel)`} stroke={INK} strokeWidth={5 * k} />
       <path d={spokes(wheel, 5, turn)} fill="#33405F" stroke={INK} strokeWidth={3.5 * k} /><path d={ellipse(wheel.x, wheel.y, wheel.r * 0.2)} fill="#FFC53D" stroke={INK} strokeWidth={4 * k} />
-      {/* control box with lamps, a cable, a warning sign */}
-      <g transform={`translate(${n1(W - (isShort ? 92 : 78) * k)} ${n1(H - (isShort ? 236 : 168) * k)}) scale(${k.toFixed(3)})`}>
+      {/* control box with lamps and a cable, where the room under the landing is high enough */}
+      {H - e.y > 480 * k && <g transform={`translate(${n1(W - 92 * k)} ${n1(H - 236 * k)}) scale(${k.toFixed(3)})`}>
         <path d="M34 92C34 132 -30 118 -70 132" stroke={INK} strokeWidth="9" fill="none" /><path d="M34 92C34 132 -30 118 -70 132" stroke="#DD1F26" strokeWidth="4" fill="none" />
         <rect width="78" height="96" rx="7" fill="#E3E9F5" stroke={INK} strokeWidth="5" /><rect x="10" y="12" width="58" height="26" rx="4" fill="#0C1628" />
         <path d={`M16 ${n1(28 - run * 4)}q7 ${n1(-10 * run)} 14 0t14 0t14 0`} stroke="#46C66F" strokeWidth="3" fill="none" />
         <circle cx="20" cy="54" r="7" fill={run > 0.1 ? "#46C66F" : "#8FA39A"} stroke={INK} strokeWidth="3" /><circle cx="40" cy="54" r="7" fill={run > 0.1 ? "#B98F8F" : "#FF5B52"} stroke={INK} strokeWidth="3" /><path d="M58 47v14" stroke={INK} strokeWidth="6" /><path d="M14 74h50M14 84h34" stroke="#93A2BC" strokeWidth="4" />
-      </g>
+      </g>}
       {/* lattice of the frame */}
       <path d={lattice} stroke={INK} strokeWidth={13 * k} fill="none" /><path d={lattice} stroke="#9DB0D3" strokeWidth={6.5 * k} fill="none" />
       <path d={open(way(0.55, to, 210 * k))} stroke={INK} strokeWidth={19 * k} fill="none" /><path d={open(way(0.55, to, 210 * k))} stroke="#7F93BC" strokeWidth={11 * k} fill="none" /><path d={open(way(0.55, to, 207 * k))} stroke="#C6D3EB" strokeWidth={3 * k} fill="none" />
@@ -316,7 +317,7 @@ export const SlinkyWalk: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const feet = j ? [[j - 1, 1], [j, ramp(t, walk.land(j) - 9, walk.land(j))], [j - 2, 1 - ramp(t, walk.take(j), walk.take(j) + 6)]].filter(([n, a]) => n >= 0 && a > 0) : [[0, 1]];
   const hits = [landed, landed - 1].filter((n) => n > 0).map((n) => ({ n, age: t - walk.land(n) })).filter(({ age }) => age < 13);
   const lower = treadAt(stairs, stairs.steps + 1.4);
-  const post = page.isShort ? { x: 92, y: lower[1] - 4 } : { x: 210, y: lower[1] - 2 };
+  const post = page.isShort ? { x: 86, y: lower[1] - 4 } : { x: 112, y: lower[1] - 2 };
   return (
     <Full opacity={seen}>
       <defs>
@@ -325,7 +326,7 @@ export const SlinkyWalk: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       </defs>
       <g transform={`translate(0 ${n1((1 - EASE.out(ramp(t, 0, 24))) * (H - page.near + 40))})`}>
         <StairsBack plan={plan} W={W} belt={belt} run={run} id={id} />
-        <StepCounter {...post} k={k * (page.isShort ? 0.98 : 0.86)} t={t} steps={Math.max(0, landed)} since={landed > 0 ? since : 99} />
+        <StepCounter {...post} k={k * 0.86} t={t} steps={Math.max(0, landed)} since={landed > 0 ? since : 99} />
         <StairsFront plan={plan} page={page} belt={belt} run={run} t={t} id={id} />
       </g>
       <g transform={`translate(${n1((1 - come) * -40)} 0) scale(1)`} opacity={ramp(t, 0, 7)}>
@@ -691,13 +692,13 @@ const Toy: React.FC<{ t: number; id: string }> = ({ t, id }) => {
 /** Where the test stand has its parts: two posts beside the words carry the rings, the toy stands on the bench. */
 const gyroPlan = (page: Page) => {
   const { W, H, isShort, object, wordsLeft, wordsRight, near } = page;
-  const k = isShort ? 1.1 : 0.5;
+  const k = isShort ? 1.1 : 0.42;
   const left = isShort ? Math.max(34, Math.min(56, wordsLeft / 2)) : Math.max(60, wordsLeft - 46);
   const right = isShort ? W - left : Math.min(W - 200, wordsRight + 34);
   const unit = object.size / 200;
   const bench = isShort ? H - 128 : H - 66;
-  const x = isShort ? W / 2 : W - 134;
-  return { k, left, right, axle: object.y + MIDDLE.y * unit, reach: RINGS[0].r * unit, middle: object.x + object.size / 2, bench, tip: { x, y: isShort ? near + 276 : bench - 146 }, arm: isShort ? near + 26 : bench - 300, W, H, isShort, near };
+  const x = isShort ? W / 2 : W - 122;
+  return { k, left, right, axle: object.y + MIDDLE.y * unit, reach: RINGS[0].r * unit, middle: object.x + object.size / 2, bench, tip: { x, y: isShort ? near + 276 : bench - 98 }, arm: isShort ? near + 26 : bench - 222, W, H, isShort, near };
 };
 type GyroPlan = ReturnType<typeof gyroPlan>;
 
@@ -1052,8 +1053,151 @@ export const DominoGorge: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   );
 };
 
+/* ------------------------------------------------------------------ PendulumWave */
+/** Eleven colours from red to violet: light, middle, dark. */
+const BALLS = [["#FF8A7E", "#E8323A", "#8E1016"], ["#FFA66B", "#F26B1D", "#97390A"], ["#FFD27A", "#F9A11B", "#9C5A05"], ["#FFEB8F", "#F2C81A", "#957505"], ["#D3EA7C", "#8DBB1E", "#4C6A08"], ["#93E0A6", "#2FA85A", "#125A2C"], ["#8AE3DA", "#1FA79C", "#0A5C57"], ["#93CCFF", "#2C86E8", "#114486"], ["#A3AEFF", "#4A5CE8", "#222F8E"], ["#C9A3FF", "#8347E0", "#431D86"], ["#FFA5D8", "#D93F9D", "#7D1656"]] as const;
+/** A soft closed or open line through points (Catmull-Rom). */
+const through = (p: readonly P[], isClosed = false) => {
+  const n = p.length;
+  const at = (i: number) => (isClosed ? p[(i + n) % n] : p[Math.max(0, Math.min(n - 1, i))]);
+  return `M${p[0].map(n1).join(" ")}${range(isClosed ? n : n - 1).map((i) => { const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]; return `C${n1(b[0] + (c[0] - a[0]) / 6)} ${n1(b[1] + (c[1] - a[1]) / 6)} ${n1(c[0] - (d[0] - b[0]) / 6)} ${n1(c[1] - (d[1] - b[1]) / 6)} ${n1(c[0])} ${n1(c[1])}`; }).join("")}${isClosed ? "Z" : ""}`;
+};
+let harpCache: { key: string; harp: Harp } | undefined;
+const harpOf = (longest: number, reach: number) => { const key = `${longest} ${reach}`; if (harpCache?.key !== key) harpCache = { key, harp: buildHarp(longest, reach) }; return harpCache.harp; };
+/** How far every ball is out, -1 (back) to 1 (front). The same on every page: the times do not depend on the size. */
+const HARP = { longest: 430, reach: 112 };
+const outAt = (t: number) => { const harp = harpOf(HARP.longest, HARP.reach); return range(COUNT).map((i) => (harp.long[i] * Math.sin(swingAt(harp, i, t))) / harp.reach); };
+
+/** A star of brass spokes behind the object shows the swing of every ball on both sides: zigzag, flower, waves, and at the meeting a circle. */
+export const PendulumStar: React.FC<ObjectFx> = ({ size, duration, room = 30, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const swing = Math.min(12.5, 5 + room / 3);
+  const middle = { x: 100, y: 94, r: 98 };
+  const out = outAt(t);
+  const n = COUNT * 2;
+  const beads = range(n).map((i) => {
+    const ball = i < COUNT ? i : n - 1 - i;
+    const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2;
+    const up = EASE.outBack(ramp(t, 2 + ball * 1.4, 14 + ball * 1.4));
+    const r = (middle.r + swing * out[ball]) * up;
+    return { ball, a, up, at: [middle.x + Math.cos(a) * r, middle.y + Math.sin(a) * r] as P };
+  });
+  const met = metAt(t);
+  const glad = met >= 0 ? Math.exp(-met / 26) : 0;
+  const ray = (q0: number, q1: number) => beads.map(({ a, up }) => `M${n1(middle.x + Math.cos(a) * q0 * up)} ${n1(middle.y + Math.sin(a) * q0 * up)}L${n1(middle.x + Math.cos(a) * q1 * up)} ${n1(middle.y + Math.sin(a) * q1 * up)}`).join("");
+  const line = through(beads.map((q) => q.at), true);
+  const show = ramp(t, 14, 26);
+  return (
+    <OnObject size={size} opacity={seen} isBehind>
+      <defs><radialGradient id={`${id}disc`} cx="100" cy="94" r="112" gradientUnits="userSpaceOnUse"><stop offset="0.55" stopColor="#BFD9FF" stopOpacity="0.25" /><stop offset="1" stopColor="#5E9BF5" stopOpacity="0.72" /></radialGradient></defs>
+      <path d={ray(70, middle.r + swing + 3)} stroke={INK} strokeWidth="3.600" /><path d={ray(70, middle.r + swing + 3)} stroke="#E9B23A" strokeWidth="1.800" />
+      <g opacity={show}>
+        <path d={line} fill={`url(#${id}disc)`} stroke={INK} strokeWidth="4.600" /><path d={line} fill="none" stroke={glad > 0.05 ? "#FFC53D" : "#FFFFFF"} strokeWidth="2" />
+        <path d={ellipse(middle.x, middle.y, middle.r)} fill="none" stroke="#1554C0" strokeWidth="1" strokeDasharray="2 4" />
+      </g>
+      {BALLS.map(([light, main], c) => <g key={main}><path d={beads.filter((q) => q.ball === c).map((q) => ellipse(...q.at, 5.4 * Math.min(1, q.up))).join("")} fill={main} stroke={INK} strokeWidth="1.900" /><path d={beads.filter((q) => q.ball === c).map((q) => ellipse(q.at[0] - 1.700, q.at[1] - 1.900, 1.600)).join("")} fill={light} /></g>)}
+      {met >= 0 && met < 22 && <path d={range(n).map((i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; const [q0, q1] = [116 + 8 * EASE.in(met / 22), 119 + 9 * EASE.out(met / 22)]; const y1 = middle.y + Math.sin(a) * q1; return y1 > 205 || y1 < -room - 2 ? "" : `M${n1(middle.x + Math.cos(a) * q0)} ${n1(middle.y + Math.sin(a) * q0)}L${n1(middle.x + Math.cos(a) * q1)} ${n1(y1)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(3.4 * (1 - met / 22) + 0.1)} />}
+    </OnObject>
+  );
+};
+
+const TILT = 0.63; // we look down on the table by 36 degrees
+/** Find one rhythm: eleven pendulums start in two rows, run through waves and meet in one line; a dial shows the round. */
+export const PendulumHarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { isShort, near } = pageOf(zone, W, H);
+  const harp = harpOf(HARP.longest, HARP.reach);
+  const [cos, sin] = [Math.cos(TILT), Math.sin(TILT)];
+  const row = isShort ? H - 224 : H - 98; // where the balls hang on the page
+  const k = Math.min(1, (row - near - (isShort ? 46 : 10)) / (HARP.longest * cos));
+  const body = isShort ? 1 : 0.55; // things that must stay visible on 16:9 shrink less than the strings
+  const gap = isShort ? 80 : 112;
+  const mid = isShort ? 500 : W / 2 - 40;
+  const x = (i: number) => mid + (i - (COUNT - 1) / 2) * gap;
+  const deep = HARP.reach * k;
+  const margin = isShort ? 1.75 : 1.5; // the table is that much deeper than the swing
+  const pivot = (i: number) => row - harp.long[i] * cos * k;
+  const big = (isShort ? 31 : 34 * body);
+  const out = outAt(t);
+  const low = big * 1.5 * cos; // from the middle of a hanging ball down to the table
+  const floor = (z: number) => row + low + z * sin;
+  const balls = out.map((q, i) => { const a = swingAt(harp, i, t); const l = harp.long[i] * k; const z = q * deep; return { i, z, x: x(i), y: pivot(i) + l * Math.cos(a) * cos + z * sin, r: big * (1 + z / (1500 * k)) }; });
+  const come = 1 - EASE.out(ramp(t, 0, 24));
+  const met = metAt(t);
+  const glad = met >= 0 ? Math.exp(-met / 30) : 0;
+  const [left, right] = [x(0) - gap * 0.86, x(COUNT - 1) + gap * 0.86];
+  const [backEdge, frontEdge] = [floor(-deep * margin), floor(deep * margin)];
+  const slant = (y: number, s: number) => (s < 0 ? left - 30 * body : right + 30 * body) + s * ((y - backEdge) / (frontEdge - backEdge)) * 34 * body;
+  const beam = through([[left, pivot(0) - 26 * body], ...range(COUNT).map((i): P => [x(i), pivot(i) - 16 * body]), [right, pivot(COUNT - 1) - 6 * body]]);
+  // the combs: a bar behind the back row and one before the front row, held at the height of the balls, then laid on the table
+  const lie = combAt(t);
+  const comb = (s: 1 | -1) => through([-0.6, ...range(COUNT), COUNT - 0.4].map((i): P => { const n = Math.max(0, Math.min(COUNT - 1, Math.round(i))); const l = harp.long[n] * k; const held = pivot(n) + Math.sqrt(l * l - (HARP.reach * k) ** 2) * cos + s * (deep + big * 0.9) * sin; return [mid + (i - (COUNT - 1) / 2) * gap, mix(held, floor(s * deep * (margin - 0.23)), Math.min(1, lie / 1.5))]; }));
+  const dial = isShort ? { x: W - 104, y: Math.min(near + 128, pivot(COUNT - 1) - 176), r: 78 } : { x: right + 120, y: H - 128, r: 52 };
+  const turn = roundAt(t) * (t < LET_GO + 210 ? 180 : 360) + (t < LET_GO + 210 ? 180 : 0);
+  const ringing = met >= 0 ? Math.exp(-met / 16) * Math.sin(met * 1.4) * 9 : 0;
+  const lamps = out.map((q) => ramp(q, 0.35, 0.95));
+  const cord = through(balls.map((b): P => [b.x, floor(b.z)]));
+  const lanes = range(COUNT).map((i) => `M${n1(x(i))} ${n1(floor(-deep * 1.25))}V${n1(floor(deep * 1.25))}`).join("");
+  const Leg = ({ at, top }: { at: number; top: number }) => (
+    <g><path d={ellipse(at + 4 * body, floor(0) + 3, 34 * body, 13 * body)} fill={INK} opacity="0.3" /><path d={`M${n1(at - 27 * body)} ${n1(floor(0))}Q${n1(at)} ${n1(floor(0) + 16 * body)} ${n1(at + 27 * body)} ${n1(floor(0))}L${n1(at + 12 * body)} ${n1(floor(0) - 24 * body)}H${n1(at - 12 * body)}Z`} fill="#6E3F1C" stroke={INK} strokeWidth={5 * body} /><Rod d={`M${n1(at)} ${n1(floor(0) - 16 * body)}V${n1(top)}`} w={15 * body} fill="#9A5B2B" shine="#E0A566" edge={8 * body} /></g>
+  );
+  return (
+    <Full opacity={seen}>
+      <defs><Across id={`${id}brass`} stops={BRASS} /><Across id={`${id}felt`} isDown stops={[[0, "#16407F"], [1, "#2461BD"]]} /><Across id={`${id}wood`} isDown stops={[[0, "#B9743A"], [1, "#6E3F1C"]]} /></defs>
+      <g transform={`translate(0 ${n1(come * (H - near + 80))})`}>
+        {/* the table: felt with a lane for every ball, lamps in the front edge */}
+        <path d={ellipse(W / 2, H - 6, W * (isShort ? 0.47 : 0.44), 20 * body)} fill={INK} opacity="0.16" />
+        <path d={poly([[slant(backEdge, -1) - 22 * body, backEdge - 14 * body], [slant(backEdge, 1) + 22 * body, backEdge - 14 * body], [slant(frontEdge, 1) + 26 * body, frontEdge + 12 * body], [slant(frontEdge, -1) - 26 * body, frontEdge + 12 * body]])} fill="#C98A4B" stroke={INK} strokeWidth={6 * body} />
+        <path d={`M${n1(slant(backEdge, -1) - 16 * body)} ${n1(backEdge - 8 * body)}H${n1(slant(backEdge, 1) + 16 * body)}`} stroke="#F0C98E" strokeWidth={3.5 * body} />
+        <path d={poly([[slant(backEdge, -1), backEdge], [slant(backEdge, 1), backEdge], [slant(frontEdge, 1), frontEdge], [slant(frontEdge, -1), frontEdge]])} fill={`url(#${id}felt)`} stroke={INK} strokeWidth={4 * body} />
+        <path d={lanes} stroke="#7FB0FF" strokeWidth={7 * body} opacity="0.35" /><path d={range(COUNT).map((i) => [-1, 1].map((s) => `M${n1(x(i) - 13 * body)} ${n1(floor(s * deep))}h${n1(26 * body)}`).join("")).join("") + `M${n1(x(0) - gap * 0.5)} ${n1(floor(0))}H${n1(x(COUNT - 1) + gap * 0.5)}`} stroke="#CFE0FB" strokeWidth={2.6 * body} />
+        <path d={poly([[slant(frontEdge, -1) - 26 * body, frontEdge + 12 * body], [slant(frontEdge, 1) + 26 * body, frontEdge + 12 * body], [slant(frontEdge, 1) + 26 * body, frontEdge + (isShort ? 66 : 34)], [slant(frontEdge, -1) - 26 * body, frontEdge + (isShort ? 66 : 34)]])} fill={`url(#${id}wood)`} stroke={INK} strokeWidth={6 * body} /><path d={`M${n1(slant(frontEdge, -1) - 20 * body)} ${n1(frontEdge + 18 * body)}H${n1(slant(frontEdge, 1) + 20 * body)}`} stroke="#E8AE70" strokeWidth={3.5 * body} />
+        {lamps.map((q, i) => { const [cx, cy, r] = [x(i) + (x(i) - mid) * 0.03, frontEdge + (isShort ? 40 : 23), 14 * (isShort ? 1 : 0.62)]; return <g key={i}>{q > 0.05 && <circle cx={cx} cy={cy} r={n1(r * (1.3 + q * 0.6))} fill={BALLS[i][0]} opacity={0.75 * q} />}<circle cx={cx} cy={cy} r={r} fill={q > 0.4 ? BALLS[i][0] : BALLS[i][2]} stroke={INK} strokeWidth={4 * body} /><circle cx={cx - r * 0.3} cy={cy - r * 0.35} r={r * 0.25} fill="#FFFFFF" opacity={0.4 + 0.6 * q} /></g>; })}
+        {/* shadows, joined by a cord of light: the wave as seen from above */}
+        <path d={cord} fill="none" stroke="#FFFFFF" strokeWidth={5 * body} opacity={0.5 * ramp(t, LET_GO + 6, LET_GO + 24)} />
+        <path d={balls.map((b) => ellipse(b.x + 5 * body, floor(b.z), b.r * 0.98, b.r * 0.55)).join("")} fill="#081A3A" opacity="0.5" />
+        <Leg at={left} top={pivot(0) - 26 * body} /><Leg at={right} top={(isShort ? dial.y + dial.r : pivot(COUNT - 1) - 6 * body)} />
+        <path d={comb(-1)} fill="none" stroke={INK} strokeWidth={15 * body} /><path d={comb(-1)} fill="none" stroke="#E9B23A" strokeWidth={8 * body} />
+        {/* the harp: a bent beam, a peg for every string */}
+        <path d={beam} fill="none" stroke={INK} strokeWidth={42 * body} /><path d={beam} fill="none" stroke="#9A5B2B" strokeWidth={32 * body} /><path d={beam} fill="none" stroke="#7A431B" strokeWidth={9 * body} transform={`translate(0 ${n1(10 * body)})`} /><path d={beam} fill="none" stroke="#E0A566" strokeWidth={5 * body} transform={`translate(0 ${n1(-9 * body)})`} />
+        <path d={ellipse(left, pivot(0) - 26 * body, 25 * body) + ellipse(right, pivot(COUNT - 1) - 6 * body, 22 * body)} fill="#7A431B" stroke={INK} strokeWidth={5 * body} /><path d={ellipse(left, pivot(0) - 26 * body, 10 * body) + ellipse(right, pivot(COUNT - 1) - 6 * body, 9 * body)} fill={`url(#${id}brass)`} stroke={INK} strokeWidth={3 * body} />
+        {balls.map((b) => { const top = b.y - b.r * 0.98; const y0 = pivot(b.i); const w = 13 * body; return <g key={b.i}><path d={`M${n1(b.x - w)} ${n1(y0)}L${n1(b.x)} ${n1(top)}L${n1(b.x + w)} ${n1(y0)}`} fill="none" stroke={INK} strokeWidth={4.2 * body} /><path d={`M${n1(b.x - w)} ${n1(y0)}L${n1(b.x)} ${n1(top)}L${n1(b.x + w)} ${n1(y0)}`} fill="none" stroke="#FFF6DC" strokeWidth={1.8 * body} /></g>; })}
+        <path d={range(COUNT).flatMap((i) => [-1, 1].map((s) => ellipse(x(i) + s * 13 * body, pivot(i) - 6 * body, 6.5 * body))).join("")} fill="#FFC53D" stroke={INK} strokeWidth={3 * body} />
+        {!isLite && isShort && range(COUNT).map((i) => <text key={i} x={x(i)} y={n1(pivot(i) - 17)} fontSize="17" fill="#FFE9C4" {...LETTERS}>{14 + i}</text>)}
+        {[...balls].sort((a, b) => a.z - b.z).map((b) => {
+          const [light, main, dark] = BALLS[b.i];
+          const r = b.r;
+          return (
+            <g key={b.i} transform={`translate(${n1(b.x)} ${n1(b.y)})`}>
+              <rect x={n1(-r * 0.2)} y={n1(-r * 1.2)} width={n1(r * 0.4)} height={n1(r * 0.34)} rx="2" fill="#FFC53D" stroke={INK} strokeWidth={3 * body} />
+              <circle r={n1(r)} fill={main} stroke={INK} strokeWidth={5 * body} />
+              <path d={`M${n1(r * 0.93)} ${n1(-r * 0.12)}A${n1(r * 0.93)} ${n1(r * 0.93)} 0 0 1 ${n1(-r * 0.66)} ${n1(r * 0.66)}A${n1(r * 1.3)} ${n1(r * 1.3)} 0 0 0 ${n1(r * 0.93)} ${n1(-r * 0.12)}Z`} fill={dark} />
+              <path d={`${ellipse(-r * 0.34, -r * 0.4, r * 0.3, r * 0.22)}M${n1(r * 0.1)} ${n1(r * 0.78)}Q${n1(r * 0.5)} ${n1(r * 0.7)} ${n1(r * 0.72)} ${n1(r * 0.34)}Q${n1(r * 0.5)} ${n1(r * 0.56)} ${n1(r * 0.1)} ${n1(r * 0.78)}Z`} fill={light} /><circle cx={n1(-r * 0.4)} cy={n1(-r * 0.46)} r={n1(r * 0.12)} fill="#FFFFFF" />
+            </g>
+          );
+        })}
+        <path d={comb(1)} fill="none" stroke={INK} strokeWidth={15 * body} /><path d={comb(1)} fill="none" stroke="#E9B23A" strokeWidth={8 * body} />
+        {!isShort && <><path d={ellipse(dial.x + 4, H - 14, 40, 9)} fill={INK} opacity="0.2" /><Rod d={`M${n1(dial.x)} ${n1(dial.y + 40)}V${H - 18}M${n1(dial.x - 24)} ${H - 16}h48`} w={8} fill="#9A5B2B" shine="#E0A566" edge={5} /></>}
+        {/* the dial of the round; its bell rings when all meet */}
+        <g transform={`translate(${n1(dial.x)} ${n1(dial.y)}) scale(${(dial.r / 78).toFixed(3)})`} stroke={INK}>
+          <g transform={`rotate(${n1(ringing)} 0 -78)`}><path d="M-30 -84C-28 -118 28 -118 30 -84Z" fill="#FFC53D" strokeWidth="5" /><path d="M-19 -92C-17 -105 -8 -109 0 -109" stroke="#FFF3C9" strokeWidth="4" fill="none" /><circle cy="-114" r="6" fill="#DD1F26" strokeWidth="4" /></g>
+          {glad > 0.08 && met < 40 && <path d={[-1, 1].map((s) => range(2).map((i) => `M${n1(s * (40 + i * 13 + met * 0.4))} -116q${s * 9} 13 ${s * 3} 28`).join("")).join("")} stroke="#E08A12" strokeWidth={n1(6 * glad)} fill="none" />}
+          <circle r="78" fill={`url(#${id}brass)`} strokeWidth="6" /><circle r="64" fill="#FFFDF4" strokeWidth="4" />
+          <path d={`M0 0V-58A58 58 0 ${turn % 360 > 180 ? 1 : 0} 1 ${n1(Math.sin((turn * Math.PI) / 180) * 58)} ${n1(-Math.cos((turn * Math.PI) / 180) * 58)}Z`} fill="#BFD9FF" stroke="none" />
+          <path d={range(24).map((i) => { const a = (i / 24) * Math.PI * 2; const q = i % 12 === 0 ? 42 : i % 6 === 0 || i % 8 === 0 ? 48 : 54; return `M${n1(Math.sin(a) * q)} ${n1(-Math.cos(a) * q)}L${n1(Math.sin(a) * 60)} ${n1(-Math.cos(a) * 60)}`; }).join("")} strokeWidth="4" />
+          <path d="M-5 10L0 -52L5 10Z" fill="#DD1F26" strokeWidth="3" transform={`rotate(${n1(turn)})`} /><circle r="8" fill="#FFC53D" strokeWidth="4" />
+        </g>
+      </g>
+    </Full>
+  );
+};
+
 /** Effects of pack 16: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
 export const pack16 = {
-  scene: { slinkySteps: SlinkyWalk, bouncingMarbles: MarbleCourt, gyroscope: GyroStand, dominoRing: DominoGorge },
-  object: { gyroscope: [GyroRings, 6], dominoRing: [DominoCircle, 6] },
+  scene: { slinkySteps: SlinkyWalk, bouncingMarbles: MarbleCourt, gyroscope: GyroStand, dominoRing: DominoGorge, pendulumWave: PendulumHarp },
+  object: { gyroscope: [GyroRings, 6], dominoRing: [DominoCircle, 6], pendulumWave: [PendulumStar, 6] },
 } satisfies Pack;

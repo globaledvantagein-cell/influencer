@@ -20,6 +20,15 @@ export type Bit = { x: number; y: number; a: number; turn: number };
 const bezier = (p: P[], s: number): P => { const q = 1 - s; const w = [q * q * q, 3 * q * q * s, 3 * q * s * s, s * s * s]; return [0, 1].map((k) => w.reduce((sum, v, i) => sum + v * p[i][k], 0)) as unknown as P; };
 const slope = (p: P[], s: number) => { const q = 1 - s; const w = [3 * q * q, 6 * q * s, 3 * s * s]; const [x, y] = [0, 1].map((k) => w.reduce((sum, v, i) => sum + v * (p[i + 1][k] - p[i][k]), 0)); return Math.atan2(y, x); };
 const lengthOf = (p: P[]) => { let [sum, last] = [0, p[0]]; for (let i = 1; i <= 12; i++) { const at = bezier(p, i / 12); sum += Math.hypot(at[0] - last[0], at[1] - last[1]); last = at; } return sum; };
+const legOf = (p: P[]) => Math.hypot(p[4][0] - p[3][0], p[4][1] - p[3][1]);
+/** Place and direction on an arch with a straight leg, `s` = share of the whole length. */
+const onArch = (p: P[], s: number) => {
+  const [bend, leg] = [lengthOf(p), legOf(p)];
+  const at = (s * (bend + leg)) / bend;
+  if (at < 1) { const [x, y] = bezier(p, at); return { x, y, a: slope(p, Math.min(0.995, Math.max(0.005, at))) }; }
+  const q = leg > 0 ? ((at - 1) * bend) / leg : 0;
+  return { x: p[3][0] + (p[4][0] - p[3][0]) * q, y: p[3][1] + (p[4][1] - p[3][1]) * q, a: slope(p, 0.995) };
+};
 const hermite = (a: number, va: number, b: number, vb: number, s: number) => { const [s2, s3] = [s * s, s * s * s]; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * va + (3 * s2 - 2 * s3) * b + (s3 - s2) * vb; };
 
 /** Number of the flight that is under way or was the last one. */
@@ -79,15 +88,19 @@ export const springAt = (w: Walk, t: number, per = 14): Bit[] => {
         const isLate = u >= m;
         const s = isLate ? (u - m) / (1 - m) : 1 - u / m;
         const side = isLate ? way : -(Math.sign(old[0] - w.spot(j - 2, t)[0]) || 1);
-        share = s ** 2;
-        const tight = (1.15 * chord) / w.r; // turns that lie edge to edge inside the bend cannot be bent further
+        share = s ** 3;
+        const tight = 2 * Math.asin(Math.min(1, chord / (2.15 * w.r))); // turns that touch at the inside of the bend cannot be bent further
         turn = Math.max(-tight, Math.min(tight, mix(turn, side * Math.PI, share)));
       }
       const span = isFlying && u < m ? j - 1 : j;
       const round = Math.abs(turn) < 0.05 ? chord / 3 : ((4 / 3) * Math.tan(turn / 4) * chord) / (2 * Math.sin(turn / 2));
       const arm = mix(Math.min(round, w.r * 2.4), (4 / 3) * w.reach(span), share);
-      curve = [from, [from[0] + rock * 2 + sway, from[1] - arm], [to[0] - Math.sin(turn) * arm + rock * 2, to[1] + Math.cos(turn) * arm], to];
-      arch = Math.min(TURNS - 1.5, Math.max(1.5, lengthOf(curve) / w.open));
+      // a foot that stands much lower: the arch ends level with its start and goes on as a straight leg
+      const leg = share * Math.max(0, to[1] - from[1]);
+      const [dx, dy] = [Math.sin(turn), -Math.cos(turn)];
+      const hip: P = [to[0] - dx * leg, to[1] - dy * leg];
+      curve = [from, [from[0] + rock * 2 + sway, from[1] - arm], [hip[0] - dx * arm + rock * 2, hip[1] - dy * arm], hip, to];
+      arch = Math.min(TURNS - 1.5, Math.max(1.5, (lengthOf(curve) + legOf(curve)) / w.open));
     }
     come = flow * (TURNS - arch);
     stay = TURNS - arch - come;
@@ -98,7 +111,7 @@ export const springAt = (w: Walk, t: number, per = 14): Bit[] => {
     const q = isTurned ? TURNS - turn : turn;
     const flip = isTurned ? Math.PI : 0;
     if (q <= stay || j === 0) return { x: old[0] + (sway * q) / TURNS, y: old[1] - q * w.gap, a: -Math.PI / 2 + flip, turn };
-    if (q < stay + arch || come === 0) { const n = Math.min(1, (q - stay) / arch); const s = n - (0.72 / (2 * Math.PI)) * Math.sin(2 * Math.PI * n); const [x, y] = bezier(curve, s); return { x, y, a: slope(curve, Math.min(0.995, Math.max(0.005, s))) + flip, turn }; }
+    if (q < stay + arch || come === 0) { const n = Math.min(1, (q - stay) / arch); const s = n - (0.72 / (2 * Math.PI)) * Math.sin(2 * Math.PI * n); const q0 = onArch(curve, s); return { ...q0, a: q0.a + flip, turn }; }
     const at = w.spot(j, t);
     const down = TURNS - q;
     return { x: at[0], y: at[1] - down * w.gap * (1 - 0.22 * press), a: Math.PI / 2 + flip, turn };
