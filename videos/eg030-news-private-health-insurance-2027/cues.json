@@ -1,0 +1,96 @@
+{
+  "id": "eg030-news-private-health-insurance-2027",
+  "format": "short",
+  "scenes": [
+    {
+      "type": "hook",
+      "on": "Want private health",
+      "kicker": "Visa & News",
+      "headline": "Private health insurance: *higher* bar",
+      "flap": "1 JAN 2027",
+      "sub": "You need to earn more",
+      "icon": "healthcard",
+      "vfx": "growArrow"
+    },
+    {
+      "type": "compare",
+      "on": "Here's the thing",
+      "title": "It depends on your *income*",
+      "left": {
+        "label": "Below the line",
+        "value": "Public",
+        "note": "Compulsory"
+      },
+      "right": {
+        "label": "Above the line",
+        "value": "Your choice",
+        "note": "Public or private"
+      },
+      "transition_in": "doorsOpen"
+    },
+    {
+      "type": "stat",
+      "on": "In 2027, that",
+      "value": "€84,150",
+      "label": "a year: the line from 2027",
+      "sub": "2026: €77,400",
+      "icon": "payslip",
+      "transition_in": "calendarFlip",
+      "vfx": "coinTowerRise"
+    },
+    {
+      "type": "quote",
+      "on": "That's the normal",
+      "text": "Normal rise *+ €300* a month",
+      "by": "€7,012.50 a month in 2027",
+      "icon": "calculator",
+      "transition_in": "stampSlam",
+      "vfx": "comicBurst"
+    },
+    {
+      "type": "quote",
+      "on": "Paid above it",
+      "text": "Above it from *day one*? Choose right away",
+      "by": "New job, regular pay over the line",
+      "icon": "contract",
+      "transition_in": "pagePeel"
+    },
+    {
+      "type": "stat",
+      "on": "Good news. Already",
+      "value": "€80,550",
+      "label": "Your line if private at end of 2026",
+      "sub": "Lower line for people already private",
+      "icon": "shield",
+      "vfx": "confetti"
+    },
+    {
+      "type": "quote",
+      "on": "Rules can change",
+      "text": "Rules can change",
+      "by": "bmas.de",
+      "icon": "medical",
+      "vfx": "fog"
+    },
+    {
+      "type": "cta",
+      "on": "Find English-speaking jobs",
+      "line": "Find English-speaking jobs",
+      "url": "englishjobsgermany.com",
+      "sub": "Jobs in Germany, in English"
+    },
+    {
+      "type": "quote",
+      "on": "So, public or",
+      "text": "Public or *private*?",
+      "by": "Tell us in the comments",
+      "icon": "question",
+      "vfx": "questionMarks"
+    }
+  ],
+  "thumbnail": {
+    "words": "PRIVATE INSURANCE",
+    "accent": "€84,150 from 2027",
+    "icon": "healthcard"
+  }
+}
