@@ -1,0 +1,7 @@
+[
+  {"vfx": "mapUnfold", "text": "Unfold your future in Germany", "icon": "suitcase", "dur": 300},
+  {"vfx": "passportStamps", "text": "Every stamp brings you closer", "icon": "contract", "dur": 290},
+  {"vfx": "luggageBelt", "text": "Your new life has just arrived", "icon": "house", "dur": 290},
+  {"vfx": "compassNeedle", "text": "Find the job that points you home", "icon": "briefcase", "dur": 290},
+  {"vfx": "routeDraw", "text": "Climb step by step to your new job", "icon": "laptop", "dur": 300}
+]
