@@ -16,14 +16,16 @@ export const ARCH = { x: 100, y: 102, inner: 94, outer: 112, depth: 8 };
 /** Steps of the gable: up to which distance from the middle, and how many courses high. */
 export const STEPS = [{ to: 50, courses: 19 }, { to: 82, courses: 17 }, { to: 110, courses: 15 }, { to: 140, courses: 12 }, { to: 172, courses: 9 }] as const;
 export const COPING = 5.5;
+const CLOSE = 1.9; // frames between two pairs of one pack
 const PIERS = 8; // courses under the spring of the arch
-const TIMES = { piers: [30, 86], centring: [64, 88], ring: [93, 126], keystone: 136, gable: [103, 150], coping: [148, 164] } as const;
+const TIMES = { piers: [30, 86], centring: [64, 88], ring: [93, 126], keystone: 136, gable: [124, 164], coping: [162, 176] } as const;
 export const KEYSTONE_AT = TIMES.keystone;
-export const OPENS_AT = 166;
-export const LAMPS_AT = 188;
+export const OPENS_AT = 180;
+export const LAMPS_AT = 202;
 
 export type Kind = "brick" | "ring" | "keystone" | "coping";
-export type Brick = { x: number; y: number; w: number; h: number; turn: number; kind: Kind; tone: number; side: -1 | 1; land: number; seed: number };
+export type Brick = { x: number; y: number; w: number; h: number; turn: number; kind: Kind; tone: number; side: -1 | 1; land: number; seed: number; pair: number; half: -1 | 0 | 1 };
+type Loose = Omit<Brick, "land" | "pair" | "half">;
 /** Where things stand on this page: `from` = the two pallets, `lane` = free strip beside the words (null = the way up is free). */
 export type Yard = { from: readonly [number, number]; fromY: number; scale: number; lane: readonly [number, number] | null; words: { top: number; bottom: number }; ceiling: number };
 
@@ -31,7 +33,7 @@ let bricks: Brick[] | undefined;
 /** All bricks in their final place with the frame in which each one lands. */
 export const bricksOf = (): Brick[] => {
   if (bricks) return bricks;
-  const wall: Omit<Brick, "land">[] = [];
+  const wall: Loose[] = [];
   const add = (side: -1 | 1, from: number, to: number, course: number, kind: Kind = "brick") => {
     const seed = wall.length;
     const tone = course % 4 === 3 ? 5 : Math.floor(pick(seed, "bkt") ** 1.3 * 5);
@@ -63,20 +65,24 @@ export const bricksOf = (): Brick[] => {
     const from = i ? STEPS[i - 1].to : 0;
     for (const side of i ? ([-1, 1] as const) : ([1] as const)) {
       const x = i ? 100 + side * ((from + to) / 2 + 1.5) : 100;
-      wall.push({ x, y: GROUND - courses * COURSE - COPING / 2, w: i ? to - from + 1 : to * 2 + 5, h: COPING, turn: 0, kind: "coping", tone: 6, side, seed: 500 + i * 2 + side });
+      wall.push({ x, y: GROUND - courses * COURSE - COPING / 2, w: i ? to - from + 1 : to * 2 + 5, h: COPING, turn: 0, kind: "coping", tone: 6, side, seed: 500 + i * 2 + (side > 0 ? 1 : 0) });
     }
   });
-  const time = (group: Omit<Brick, "land">[], [a, b]: readonly [number, number], order: (brick: Omit<Brick, "land">) => number) => [-1, 1].flatMap((side) => {
+  const time = (group: Loose[], [a, b]: readonly [number, number], order: (brick: Loose) => number) => [-1, 1].flatMap((side) => {
     const own = group.filter((brick) => brick.side === side).sort((p, q) => order(p) - order(q));
-    return own.map((brick, i): Brick => ({ ...brick, land: mix(a, b, own.length > 1 ? i / (own.length - 1) : 1) + (side > 0 ? 0.6 : 0) }));
+    // bricks leave the pallet in twos, as they lie there, and two pairs close behind each other: a calm stream with gaps
+    const isPacked = own[0]?.kind !== "coping";
+    const [pack, inPair] = isPacked ? [4, 2] : [1, 1];
+    const last = Math.max(1, Math.ceil(own.length / pack) - 1);
+    return own.map((brick, i): Brick => ({ ...brick, land: mix(a, b, Math.floor(i / pack) / last) + Math.floor((i % pack) / inPair) * CLOSE + (side > 0 ? 0.6 : 0), pair: own[i - (i % inPair)].seed, half: isPacked ? (i % 2 ? 1 : -1) : 0 }));
   });
-  const upward = ({ x, y }: Omit<Brick, "land">) => Math.round((GROUND - y) / COURSE) * 1000 - Math.abs(x - 100);
+  const upward = ({ x, y }: Loose) => Math.round((GROUND - y) / COURSE) * 1000 - Math.abs(x - 100);
   const plain = wall.filter(({ kind }) => kind === "brick");
   bricks = [
     ...time(plain.filter(({ y }) => y > GROUND - PIERS * COURSE), TIMES.piers, upward),
     ...time(plain.filter(({ y }) => y <= GROUND - PIERS * COURSE), TIMES.gable, upward),
     ...time(wall.filter(({ kind }) => kind === "ring"), TIMES.ring, ({ turn }) => -Math.abs(turn)),
-    ...wall.filter(({ kind }) => kind === "keystone").map((brick) => ({ ...brick, land: TIMES.keystone })),
+    ...wall.filter(({ kind }) => kind === "keystone").map((brick) => ({ ...brick, land: TIMES.keystone, pair: brick.seed, half: 0 as const })),
     ...time(wall.filter(({ kind }) => kind === "coping"), TIMES.coping, ({ y }) => -y),
   ];
   return bricks;
@@ -84,8 +90,8 @@ export const bricksOf = (): Brick[] => {
 
 const smooth = (k: number) => k * k * (3 - 2 * k);
 export const PILE = { rows: 7, columns: 2, deep: 4 };
-/** Bricks of one side that have left the pallet by `t`, and the place in the pile where the next one lies. */
-const slotOf = (order: number) => { const n = Math.floor(order / PILE.deep) % (PILE.rows * PILE.columns); return { column: n % PILE.columns, row: PILE.rows - 1 - Math.floor(n / PILE.columns) }; };
+/** The place in the pile from which a brick leaves: row after row, each row `PILE.deep` bricks deep. */
+const slotOf = (order: number) => ({ column: order % PILE.columns, row: PILE.rows - 1 - (Math.floor(order / (PILE.columns * PILE.deep)) % PILE.rows) });
 
 export type Flight = Brick & { start: number; up: number; peak: number; fromX: number; fromY: number; order: number; lane: number };
 const flights = new Map<string, Flight[]>();
@@ -97,18 +103,19 @@ export const flightsOf = (yard: Yard): Flight[] => {
     const s = side > 0 ? 1 : 0;
     const own = bricksOf().filter((brick) => brick.side === side).map((brick) => {
       // some rise higher than others, so they do not meet where all of them are slow
-      const peak = Math.max(brick.y - mix(5, 34, pick(brick.seed, "bkp")), Math.min(brick.y - 4, yard.ceiling));
-      return { brick, peak, start: brick.land - Math.sqrt((2 * (brick.y - peak)) / GRAVITY) - Math.sqrt((2 * (yard.fromY - peak)) / GRAVITY) };
+      const peak = Math.max(brick.y - mix(5, 34, pick(Math.round(brick.land / 3), "bkp")), Math.min(brick.y - 4, yard.ceiling));
+      return { brick, peak, start: brick.land - Math.sqrt((2 * (brick.y - peak)) / GRAVITY) - Math.sqrt((2 * Math.max(0, yard.fromY - peak)) / GRAVITY) };
     });
     // whoever leaves first takes the top of the pile
-    own.sort((p, q) => p.start - q.start);
-    return own.map(({ brick, peak }, order): Flight => {
+    own.sort((p, q) => p.start - q.start || p.brick.half - q.brick.half);
+    return own.map(({ brick, peak: wanted }, order): Flight => {
       const { column, row } = slotOf(order);
       const isStone = brick.kind === "keystone" || brick.kind === "coping";
       const fromX = yard.from[s] + (isStone ? 0 : (column - 0.5) * LONG * yard.scale);
       const fromY = yard.fromY - (row + 0.5) * COURSE * yard.scale;
+      const peak = Math.min(wanted, fromY - 6); // it has to leap at least a little
       const up = Math.sqrt((2 * (fromY - peak)) / GRAVITY);
-      const lane = yard.lane ? yard.lane[s] + ((order % 3) - 1) * 4.4 : 0;
+      const lane = yard.lane ? yard.lane[s] + brick.half * 5.8 : 0;
       return { ...brick, peak, order, fromX, fromY, up, lane, start: brick.land - up - Math.sqrt((2 * (brick.y - peak)) / GRAVITY) };
     });
   });
@@ -135,12 +142,12 @@ export const brickAt = (b: Flight, yard: Yard, t: number): Flying => {
   const [rise, turnIn] = [smooth(ramp(age, 0, Math.max(1, low))), smooth(ramp(age, high, all))];
   // it flies past the words standing on end, then tips over to its place
   const upright = b.kind === "keystone" ? 0 : b.side * (Math.PI / 2);
-  return { x: age < high ? mix(b.fromX, b.lane, rise) : mix(b.lane, b.x, turnIn), y, turn: age < high ? upright * rise + 0.08 * Math.sin(age * 0.6 + b.seed) * rise : mix(upright, b.turn + (b.kind === "keystone" ? 0 : b.side * Math.PI), turnIn), scale: mix(yard.scale, 1, rise), state: "air", age };
+  return { x: age < high ? mix(b.fromX, b.lane, rise) : mix(b.lane, b.x, turnIn), y, turn: age < high ? upright * rise + 0.08 * Math.sin(age * 0.6 + b.pair) * rise : mix(upright, b.turn + (b.kind === "keystone" ? 0 : b.side * Math.PI), turnIn), scale: mix(yard.scale, 1, rise), state: "air", age };
 };
 /** The bricks still visible on one pallet; behind each of them `PILE.deep` - 1 others wait. */
 export const pileAt = (yard: Yard, t: number, side: -1 | 1) => {
-  const gone = Math.floor(flightsOf(yard).filter((b) => b.side === side && t >= b.start).length / PILE.deep);
-  return range(PILE.rows * PILE.columns).slice(gone).map((n) => ({ column: n % PILE.columns, row: PILE.rows - 1 - Math.floor(n / PILE.columns), n }));
+  const gone = Math.floor(flightsOf(yard).filter((b) => b.side === side && t >= b.start).length / (PILE.columns * PILE.deep));
+  return range(PILE.rows * PILE.columns).slice(gone * PILE.columns).map((n) => ({ column: n % PILE.columns, row: PILE.rows - 1 - Math.floor(n / PILE.columns), n }));
 };
 
 /** The trowel of one side works where the next bricks will land; `lift` = it comes and goes. */
@@ -187,7 +194,7 @@ export const puffsAt = (t: number) => bricksOf().flatMap((b) => {
 
 /** A sparrow: it sits, is startled when the bricks start to leap, and comes back when the work is done. */
 export const sparrowAt = (t: number, seed: number) => {
-  const [leaves, comes] = [4 + seed * 5, 172 + seed * 9];
+  const [leaves, comes] = [4 + seed * 5, 180 + seed * 9];
   const away = t < comes ? ramp(t, leaves, leaves + 34) : 1 - ramp(t, comes, comes + 34);
   const isFlying = away > 0 && away < 1;
   const way = seed % 2 ? 1 : -1;

@@ -22,6 +22,9 @@ const poly = (points: readonly Spot[], isOpen = false) => `M${points.map(([x, y]
 const turned = (points: readonly Spot[], x: number, y: number, turn: number, scale = 1): Spot[] => { const [c, s] = [Math.cos(turn) * scale, Math.sin(turn) * scale]; return points.map(([px, py]) => [x + px * c - py * s, y + px * s + py * c]); };
 const rect = (w: number, h: number): Spot[] => [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]];
 
+/** Puffs that touch run together to one cloud with one outline. */
+const Dust: React.FC<{ d: string; fill: string; line: string }> = ({ d, fill, line }) => <g opacity="0.92"><path d={d} fill={line} stroke={line} strokeWidth="2.4" /><path d={d} fill={fill} /></g>;
+
 /**
  * The page in units of the object's board, and the building site: on a Short under the words (its unit is a 360th of the
  * page), on 16:9 beside the object, on the ground the object stands on.
@@ -273,23 +276,23 @@ export const BrickAssemble: React.FC<SceneFx> = ({ zone, ...fx }) => {
         {ring.length > 0 && <><path d={cells(ring)} fill={INK} stroke={INK} strokeWidth="4.4" /><path d={cells(ring)} fill={EDGE.mortar} /><BrickLayer list={ring.filter(({ b }) => b.kind === "ring")} line={0.8} /></>}
         <BrickLayer list={laid.filter(({ b }) => b.kind === "coping")} line={1.8} />
         {isRingDone && laid.filter(({ b }) => b.kind === "keystone").map(({ b, at }) => <Keystone key="k" b={b} at={at} />)}
-        {!isLite && t > 150 && <path d={cells([...wall, ...ring])} fill={`url(#${id}s)`} opacity={ramp(t, 150, 166)} />}
+        {!isLite && t > 166 && <path d={cells([...wall, ...ring])} fill={`url(#${id}s)`} opacity={ramp(t, 166, 180)} />}
         {[-1, 1].map((side) => t > KEYSTONE_AT - 20 && <g key={side} opacity={ramp(t, KEYSTONE_AT - 20, KEYSTONE_AT - 12)}><WallLantern x={100 + side * 126} y={126} side={side} lit={lit} id={id} /></g>)}
-        {t > 154 && <StreetSign x={100 + 133} y={164} drop={ramp(t, 154, 162)} t={t - 162} />}
+        {t > 168 && <StreetSign x={100 + 133} y={164} drop={ramp(t, 168, 176)} t={t - 176} />}
         {string !== null && <g><path d={`M${n1(Math.max(left, 100 - 176))} ${n1(string)}H${n1(Math.min(right, 100 + 176))}`} stroke="#fff" strokeWidth="2.6" /><path d={`M${n1(Math.max(left, 100 - 176))} ${n1(string)}H${n1(Math.min(right, 100 + 176))}`} stroke="#D5241F" strokeWidth="1.2" /></g>}
         {[-1, 1].map((side) => { const at = trowelAt(t, side as -1 | 1); return at && <Trowel key={side} x={at.x} y={at.y} turn={side < 0 ? at.tilt - 14 : at.tilt - 6} scale={1.05} />; })}
-        <path d={puffs.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#F3E7D2" stroke="#A98B66" strokeWidth="0.8" opacity="0.9" />
+        <Dust d={puffs.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#F3E7D2" line="#A98B66" />
         <path d={crumbsAt(t).map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#8E3A33" stroke={INK} strokeWidth="0.5" />
         {/* the yard: pallets at both edges, the mixer and its helpers between them */}
         <g opacity={pulse}>
-          {inYard(isShort ? 100 - 34 * site : left + 142 * site, isShort ? foot - 34 * site : GROUND + 4, isShort ? 1.1 : 1, <Mixer t={t} speed={t < 172 ? 1 : 0} />)}
+          {inYard(isShort ? 100 - 34 * site : left + 142 * site, isShort ? foot - 34 * site : GROUND + 4, isShort ? 1.1 : 1, <Mixer t={t} speed={t < 186 ? 1 : 0} />)}
           {inYard(isShort ? 100 + 44 * site : right - 142 * site, isShort ? foot - 40 * site : GROUND + 4, 1, <Sacks />)}
           {isShort && inYard(100 + 26 * site, foot - 14 * site, 1, <Tub t={t} />)}
         </g>
         {!isLite && isShort && [[-96, -112], [64, -112], [16, -91]].map(([x, y], i) => <g key={x} opacity={pulse}>{inYard(100 + x * site, foot + y * site, 1, <Sparrow t={t} seed={i} />)}</g>)}
         {from.map((x, i) => {
           const side = i ? 1 : -1;
-          const pile = pileAt(yard, t, side).map(({ column, row, n }) => ({ b: { x: 0, y: 0, w: LONG, h: COURSE, turn: 0, kind: "brick" as const, tone: Math.floor(pick(n + i * 50, "plt") * 6), side: side as -1 | 1, land: 0, seed: 700 + n + i * 50, start: 0, up: 0, peak: 0, fromX: 0, fromY: 0, order: n, lane: 0 }, at: { ...LAID, x: x + (column - 0.5) * LONG * site, y: base + sunk - (row + 0.5) * COURSE * site, turn: 0, scale: site } }));
+          const pile = pileAt(yard, t, side).map(({ column, row, n }) => ({ b: { x: 0, y: 0, w: LONG, h: COURSE, turn: 0, kind: "brick" as const, tone: Math.floor(pick(n + i * 50, "plt") * 6), side: side as -1 | 1, land: 0, seed: 700 + n + i * 50, pair: 0, half: 0 as const, start: 0, up: 0, peak: 0, fromX: 0, fromY: 0, order: n, lane: 0 }, at: { ...LAID, x: x + (column - 0.5) * LONG * site, y: base + sunk - (row + 0.5) * COURSE * site, turn: 0, scale: site } }));
           return <g key={x} opacity={pulse}><Pallet x={x} y={base + sunk} scale={site} /><path d={cells(pile)} fill="none" stroke={INK} strokeWidth="4" /><BrickLayer list={pile} line={1.4} /></g>;
         })}
         {air.map((one) => <FlyingBrick key={one.b.seed} {...one} />)}
@@ -434,7 +437,7 @@ const CrateOpens: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         {high < 0 && <path d={`M${n1(100 - (CRATE.w / 2) * wide)} ${n1(FLOOR + CRATE.h * -high)}h${n1(CRATE.w * wide)}v4h${n1(-CRATE.w * wide)}Z`} fill={PINE.light} stroke={INK} strokeWidth="2" />}
       </g>
       {!isLite && straw.length > 0 && <><path d={[0, 1, 2].map((i) => straws(straw, i)).join("")} fill="none" stroke={INK} strokeWidth="2.6" />{STRAW.map((color, i) => <path key={color} d={straws(straw, i)} fill="none" stroke={color} strokeWidth="1.4" />)}</>}
-      {dust.length > 0 && <path d={dust.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#EFE3CF" stroke="#A98B66" strokeWidth="1" opacity="0.88" />}
+      {dust.length > 0 && <Dust d={dust.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#EFE3CF" line="#A98B66" />}
     </OnObject>
   );
 };
@@ -519,7 +522,7 @@ export const CraneDelivery: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const truckY = isShort ? foot - 14 * site : FLOOR + 14;
   const pickX = isShort ? 100 - edge : left + 78 * site;
   const load = (WREATH.hang + WREATH.r + 5) * 1;
-  const reach: Reach = { jib: Math.max(-room + 21, -22), pickX, pickY: truckY - 30 * site - load, homeX: isShort ? 100 - edge + 6 : pickX + 62, homeY: isShort ? 26 : 20 };
+  const reach: Reach = { jib: Math.max(-room + 21, -22), pickX, pickY: truckY - 30 * site - load, homeX: isShort ? 100 - edge + 13 : pickX + 62, homeY: isShort ? 26 : 20 };
   const hook = hookAt(reach, t);
   const lift = truckAt(t);
   const yaw = yawAt(t);
@@ -677,7 +680,7 @@ const ScaffoldFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       <Sheet t={t} id={id} />
       <Bridge t={t} />
       <ScaffoldTower side={-1} t={t} /><ScaffoldTower side={1} t={t} />
-      {dust.length > 0 && <path d={dust.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#E9E2D6" stroke="#9A93A8" strokeWidth="1" opacity="0.9" />}
+      {dust.length > 0 && <Dust d={dust.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#E9E2D6" line="#9A93A8" />}
       {glints.map((g) => <Glint key={g.x} {...g} />)}
     </OnObject>
   );
@@ -827,9 +830,11 @@ export const ScaffoldRise: React.FC<SceneFx> = ({ zone, ...fx }) => {
         {isShort && <>{put(100 - 112 * site, street - 2 * site, 1, <Cabin />)}{put(100 - 34 * site, street + 12 * site, 1, <><Barrier t={t} /><g transform="translate(-4 -28)"><SiteCat t={t} thud={thud} /></g></>)}</>}
         {!isShort && <>{put(left + 60, street, 0.95, <Cabin />)}{put(left + 128, street + 4, 0.9, <><Barrier t={t} /><g transform="translate(-4 -28)"><SiteCat t={t} thud={thud} /></g></>)}</>}
         {put(isShort ? 100 + 124 * site : chute.x + 34 * site, street + (isShort ? 10 : 4) * site, 1, <Skip full={full} thud={thud} age={t} />)}
+        {/* where the tower stands far from the chute, a gangway leads to it */}
+        {reach > TOWER.inner + TOWER.wide + 24 && t > 36 && <g opacity={ramp(t, 36, 42)}><Tubes w={3.6} d={`M${100 + TOWER.inner + TOWER.wide} ${deck + 34}L${n1(chute.x - 14)} ${deck + 2}M${100 + TOWER.inner + TOWER.wide} ${deck - 24}H${n1(chute.x - 12)}V${deck}`} /><path d={box(100 + TOWER.inner + TOWER.wide, deck - 4, chute.x - 112 - TOWER.inner - TOWER.wide, 6)} fill={PINE.mid} stroke={INK} strokeWidth="1.8" /></g>}
         <RubbleChute chute={chute} t={t} />
         {flying.length > 0 && <><path d={flying.filter(({ seed }) => seed % 4).map((p) => stone(p.x, p.y, p.r * site, p.turn, p.seed)).join("")} fill="#D8D3DE" stroke={INK} strokeWidth="1.5" /><path d={flying.filter(({ seed }) => seed % 4 === 0).map((p) => poly(turned(rect(11 * site, 8 * site), p.x, p.y, p.turn))).join("")} fill="#fff" stroke={INK} strokeWidth="1.5" /></>}
-        {puffs && <path d={puffs} fill="#E9E2D6" stroke="#9A93A8" strokeWidth="1.1" opacity="0.92" />}
+        {puffs && <Dust d={puffs} fill="#E9E2D6" line="#9A93A8" />}
       </g>
     </Full>
   );
@@ -913,7 +918,7 @@ const TapeBall: React.FC<{ x: number; y: number; r: number; turn: number }> = ({
 /** A paint roller seen from the front; `yaw` turns it to its narrow side, `free` = down to where its handle may reach. */
 const PaintTool: React.FC<{ tool: Tool; wide: number; r: number; color: string; deep: string; scale: number; loaded: number; free: number }> = ({ tool, wide, r, color, deep, scale, loaded, free }) => {
   // near the words, and in the tray, the handle leans towards us: it looks short
-  const lean = mix(Math.min(1, Math.max(0.34, (free - tool.y - r - 14) / 44)), 1, Math.sin(tool.yaw));
+  const lean = mix(Math.min(1, Math.max(0.34, (free - tool.y - r - 14) / 44)), 1, Math.sin(tool.yaw) ** 4);
   const flat = Math.max(0.3, Math.abs(Math.cos(tool.yaw)));
   const half = (wide / 2) * flat;
   const nap = range(5).map((i) => { const a = tool.spin + (i / 5) * Math.PI * 2; return Math.cos(a) > 0.1 ? `M${n1(-half + 2)} ${n1(Math.sin(a) * r)}q${n1(half - 2)} ${n1(1.6)} ${n1(half * 2 - 4)} 0` : ""; }).join("");
@@ -1037,7 +1042,7 @@ export const PaintRoller: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g opacity={ramp(t, 0, 8)}><path d={box(left - 4, SKIRT, half * 2 + 8, 9)} fill="#F7F5FC" stroke={INK} strokeWidth="2.2" /><path d={`M${n1(left)} ${SKIRT + 2.6}H${n1(right)}`} stroke="#fff" strokeWidth="1.5" /><path d={`M${n1(left)} ${SKIRT + 5.6}H${n1(right)}`} stroke="#A79FC4" strokeWidth="1.1" /></g>
         {spatter.length > 0 && <path d={spatter.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill={PAINT.wallWet} />}
         {put(isShort ? 100 + 42 * site : left + 60, floor - 8 * site, isShort ? 0.94 : 1.1, <Ladder t={t} />)}
-        {!isShort && put(right - 28, floor, 0.9, <PaintRadio t={t} />)}
+        {!isShort && put(right - 36, floor, 0.9, <PaintRadio t={t} />)}
         {put(isShort ? 100 + 134 * site : tinX + 62, floor - (isShort ? 15 : 0) * site, 1, <MovingBoxes />)}
         {put(tinX, floor, 1, <><PaintTin x={0} y={0} color={PAINT.base} deep={PAINT.baseDeep} /><PaintTin x={-29} y={isShort ? 5 : 2} color="#22A05A" deep="#17804A" k={0.86} /></>)}
         {put(trayX, floor, 1, <PaintTray />)}

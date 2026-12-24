@@ -1,5 +1,5 @@
 [
-  {"vfx": "brickAssemble", "text": "Build your new life here", "icon": "house", "dur": 245},
+  {"vfx": "brickAssemble", "text": "Build your new life here", "icon": "house", "dur": 255},
   {"vfx": "craneDelivery", "text": "Your new job has arrived", "icon": "briefcase", "dur": 260},
   {"vfx": "scaffoldRise", "text": "Renovate your old CV", "icon": "cv", "dur": 270},
   {"vfx": "paintRoller", "text": "A fresh coat for your career", "icon": "laptop", "dur": 255},

@@ -129,7 +129,7 @@ export const writingAt = (k: number) => {
 /** Lines the pencil draws: along the foot of the object, then up beside it. */
 export const WIDTH_LINE = { y: 198, from: 182, to: 18, at: [84, 100] } as const;
 export const HEIGHT_LINE = { x: -26, from: 186, to: 8, at: [108, 126] } as const;
-export const NOTE = { x: 203, y: 78, turn: -9, scale: 0.94 } as const;
+export const NOTE = { x: 198, y: 78, turn: -9, scale: 0.9 } as const;
 export type Desk = { x: number; y: number; lane: number | null; low: number; high: number };
 const smooth = (k: number) => k * k * (3 - 2 * k);
 const noted = (x: number, y: number): Dot => { const a = (NOTE.turn * Math.PI) / 180; return [NOTE.x + (x * Math.cos(a) - y * Math.sin(a)) * NOTE.scale, NOTE.y + (x * Math.sin(a) + y * Math.cos(a)) * NOTE.scale]; };

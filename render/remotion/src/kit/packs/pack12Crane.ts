@@ -116,9 +116,9 @@ export const slamAt = (t: number, at: number, from: number, to: number, seed: nu
   const age = t - at;
   if (age < 0 || age > 26) return [];
   return range(17).map((i) => {
-    const k = i / 16;
+    const k = (i + 1.6 * (pick(seed + i, "cdk") - 0.5)) / 16;
     const out = 1 - Math.exp(-age / 6);
-    return { x: mix(from, to, k) + (k - 0.5) * 34 * out, y: FLOOR + 6 - pick(seed + i, "cdu") * 9 * out, r: mix(4.5, 12, pick(seed + i, "cdr")) * (0.35 + out) * (1 - age / 27) };
+    return { x: mix(from, to, k) + (k - 0.5) * 34 * out, y: FLOOR + 6 - pick(seed + i, "cdu") * 9 * out, r: mix(4, 13, pick(seed + i, "cdr") ** 1.6) * (0.35 + out) * (1 - age / 27) };
   });
 };
 
