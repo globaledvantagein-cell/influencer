@@ -1,4 +1,3 @@
-- 2026-11-30 session_01G6gkTU5EM2hYrMXgXvw6i2 died (5-hour usage limit) before render
 - 2026-12-01 08:40 video-short (finish eg002, override) → session_01G6gkTVwV4vXqqmU3tD7k1u · EJG · video-short · 2026-12-01 eg002 finish
 - 2026-12-02 08:41 video-short → session_01G6gkTUnQrL1cpoxRLfLWcU · EJG · video-short · 2026-12-02 news
 - 2026-12-02 18:41 video-short (for 2026-12-03) → session_01G6gkTWsi99t1xh9JwRvqao · EJG · video-short · 2026-12-03 role-spotlight
@@ -28,3 +27,4 @@
 - 2026-12-24 16:10 advance video-short (for 2026-12-26) → session_01G6gkTUgPwN7eJytdZtKPLg · EJG · video-short · 2026-12-26 living (advance); 25 Dec done: eg022
 - 2026-12-24 16:45 advance video-short (for 2026-12-29) → session_01G6gkTW3s3my92jXWK61Yst · EJG · video-short · 2026-12-29 career-guide (advance); 26 Dec done: eg023
 - 2026-12-24 17:35 advance video-short (for 2026-12-30) → session_01G6gkTT1PPHL2nn3k9B6HRh · EJG · video-short · 2026-12-30 news (advance); 29 Dec done: eg024; flagged jobs_active_total jump to Mind
+- 2026-12-24 17:38 Mind: keep site job TOTALS off screen in all videos until Mind says otherwise (per-job facts + visa-sponsorship count ok); add to 27/28/31 prompts
