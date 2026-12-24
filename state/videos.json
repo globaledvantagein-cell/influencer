@@ -351,10 +351,11 @@
    "slot": "news",
    "format": "short",
    "status": "scheduled",
-   "youtube_id": "ICXOLIV9tVg",
+   "youtube_id": "FKVcsbxCagY",
    "publish_at": "2026-12-30T04:30:00Z",
-   "url": "https://youtube.com/watch?v=ICXOLIV9tVg",
-   "updated": "2026-12-24T17:17:43+00:00"
+   "url": "https://youtube.com/watch?v=FKVcsbxCagY",
+   "updated": "2026-12-24T18:27:48+00:00",
+   "replaced_youtube_id": "ICXOLIV9tVg"
   },
   {
    "id": "eg026-role-spotlight-data-scientist",
