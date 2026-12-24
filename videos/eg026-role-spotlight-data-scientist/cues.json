@@ -1,0 +1,129 @@
+{
+ "id": "eg026-role-spotlight-data-scientist",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "What does a",
+   "kicker": "What It Pays",
+   "headline": "Data scientist pay in *Germany*",
+   "flap": "SALARY",
+   "icon": "euro"
+  },
+  {
+   "type": "quote",
+   "on": "Salary sites all",
+   "text": "Salary sites all guess differently",
+   "by": "So we checked the official data",
+   "icon": "search"
+  },
+  {
+   "type": "stat",
+   "on": "The middle salary",
+   "value": "€6,702",
+   "label": "middle salary a month",
+   "sub": "Gross, full time · Federal Employment Agency",
+   "icon": "euro"
+  },
+  {
+   "type": "salary",
+   "on": "A quarter earn under",
+   "kicker": "Data scientists",
+   "title": "Half earn *in between*",
+   "min": 5413,
+   "max": 7969,
+   "axisMin": 5000,
+   "axisMax": 8500,
+   "unit": " / month",
+   "labels": [
+    "LOWER QUARTER",
+    "UPPER QUARTER"
+   ],
+   "marker": {
+    "value": 6702,
+    "label": "MIDDLE",
+    "color": "ink"
+   },
+   "note": "Gross per month, full time, degree-level roles"
+  },
+  {
+   "type": "bars",
+   "on": "the city matters",
+   "title": "Middle salary by *city*",
+   "unit": "",
+   "bars": [
+    {
+     "label": "Munich",
+     "value": 7970,
+     "display": "€7,970",
+     "highlight": true,
+     "on": "Munich, about"
+    },
+    {
+     "label": "Frankfurt",
+     "value": 7030,
+     "display": "€7,030",
+     "on": "Frankfurt, about"
+    },
+    {
+     "label": "Berlin",
+     "value": 6767,
+     "display": "€6,767",
+     "on": "Berlin, about"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "Good news. Even",
+   "value": "€5,413",
+   "label": "lower quarter, a month",
+   "sub": "× 12 = €64,956 a year: above the Blue Card line",
+   "icon": "check"
+  },
+  {
+   "type": "stat",
+   "on": "In January, it's",
+   "value": "€53,100",
+   "label": "Blue Card salary line from January",
+   "sub": "Regular EU Blue Card · 2027 (2026: €50,700)",
+   "icon": "card"
+  },
+  {
+   "type": "list",
+   "on": "Rules can change",
+   "title": "Before you *apply*",
+   "items": [
+    {
+     "text": "The line is set to rise in January",
+     "on": "Rules can change",
+     "icon": "check"
+    },
+    {
+     "text": "Check make-it-in-germany.com",
+     "on": "check make it",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Find English-speaking tech",
+   "line": "Find English-speaking tech jobs",
+   "url": "englishjobsgermany.com",
+   "sub": "10,313 technical jobs · 307 with visa sponsorship · 24 Dec"
+  },
+  {
+   "type": "quote",
+   "on": "Which city would",
+   "text": "Which city would you pick?",
+   "by": "Tell us in the comments",
+   "icon": "chat"
+  }
+ ],
+ "thumbnail": {
+  "words": "€6,702",
+  "accent": "Data scientist pay · official",
+  "icon": "euro"
+ }
+}
