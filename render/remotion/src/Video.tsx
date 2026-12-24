@@ -2,7 +2,7 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import { Background, Camera, Captions, PRESENTATIONS, type TransitionName, Watermark } from "./kit";
+import { Background, Camera, Captions, getPresentation, isTransitionName, SEAMLESS, SEAMLESS_LEAD, type TransitionName, Watermark } from "./kit";
 import "./kit/fonts"; // loads the brand fonts before the first frame
 import { SCENES } from "./scenes";
 import type { SceneBase, VideoProps } from "./types";
@@ -18,16 +18,24 @@ const transitionInto = (next: SceneBase, i: number): TransitionName => {
   return i % 2 ? "lift" : "slide";
 };
 
-/** One transition per scene (index 0 is unused). Two in a row never match. */
+/** One transition per scene (index 0 is unused). Two in a row never match, unless the scenes ask for them (`transition_in`). */
 const pickTransitions = (scenes: SceneBase[]): TransitionName[] => {
   const names: TransitionName[] = [];
   scenes.forEach((scene, i) => {
+    if (isTransitionName(scene.transition_in)) {
+      names.push(scene.transition_in);
+      return;
+    }
     const name = transitionInto(scene, i);
     const isRepeat = i > 1 && name === names[i - 1];
     names.push(isRepeat ? (name === "lift" ? "slide" : "lift") : name);
   });
   return names;
 };
+
+/** Under a hidden cut the next scene is seen from the middle on, so its content starts earlier and is standing by then. */
+const withLead = (scene: SceneBase, name: TransitionName, i: number): SceneBase =>
+  i > 0 && name in SEAMLESS ? { ...scene, enter: scene.enter - SEAMLESS_LEAD } : scene;
 
 /** Background mood follows the active scene. */
 const LiveBackground: React.FC<{ scenes: SceneBase[] }> = ({ scenes }) => {
@@ -38,10 +46,12 @@ const LiveBackground: React.FC<{ scenes: SceneBase[] }> = ({ scenes }) => {
 
 export const Video: React.FC<VideoProps> = (p) => {
   const transitions = pickTransitions(p.scenes);
+  const hasHiddenCut = transitions.some((name) => name in SEAMLESS);
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff" }}>
       <LiveBackground scenes={p.scenes} />
-      <TransitionSeries>
+      {/* hidden cuts stack things in front of a scene: with a layer of their own the brand mark still stays on top */}
+      <TransitionSeries style={hasHiddenCut ? { isolation: "isolate" } : undefined}>
         {p.scenes.flatMap((sc, i) => {
           const Scene = SCENES[sc.type];
           const parts = [];
@@ -49,7 +59,7 @@ export const Video: React.FC<VideoProps> = (p) => {
             parts.push(
               <TransitionSeries.Transition
                 key={`t${i}`}
-                presentation={PRESENTATIONS[transitions[i]]}
+                presentation={getPresentation(transitions[i], sc.transition_shape)}
                 timing={linearTiming({ durationInFrames: p.transition })}
               />,
             );
@@ -58,7 +68,7 @@ export const Video: React.FC<VideoProps> = (p) => {
             <TransitionSeries.Sequence key={`s${i}`} name={`${i + 1}. ${sc.type}`} durationInFrames={sc.dur}>
               {/* the first scene has no landing move: frame 0 is the thumbnail and must be at rest */}
               <Camera seed={`c${i}`} push={sc.type === "stat" ? 0.05 : 0.03} hasLanding={i > 0}>
-                <Scene s={sc} format={p.format} />
+                <Scene s={withLead(sc, transitions[i], i)} format={p.format} />
               </Camera>
             </TransitionSeries.Sequence>,
           );

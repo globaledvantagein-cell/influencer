@@ -957,7 +957,8 @@ export const SceneObject: React.FC<{ name: string; start?: number; size?: number
   const s = spring({ frame: t, fps, config: SPRING.bouncy });
   const sway = Math.sin(t / 22) * 1.6;
   return (
-    <div style={{ position: "relative", width: size, height: size * 1.04 }}>
+    // the mark lets the matchMorph transition find the hero object
+    <div data-scene-object={name} style={{ position: "relative", width: size, height: size * 1.04 }}>
       <div style={{ position: "absolute", left: "14%", right: "14%", bottom: 0, height: size * 0.07, borderRadius: "50%", background: COLORS.ink, opacity: 0.14 * s, scale: `${0.5 + 0.5 * s} 1` }} />
       <svg
         width={size}

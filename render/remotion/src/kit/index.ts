@@ -17,5 +17,6 @@ export { OBJECTS, SceneObject } from "./Objects";
 export { SalaryRange } from "./SalaryRange";
 export { Counter, Kinetic, Line } from "./Text";
 export { COLORS, EDGE, FONT, RADIUS, SHADOW } from "./theme";
-export { PRESENTATIONS, type TransitionName } from "./transitions";
+export { getPresentation, isTransitionName, PRESENTATIONS, type TransitionName } from "./transitions";
+export { type MaskShape, maskReveal, SEAMLESS, SEAMLESS_LEAD, whipPan } from "./transitions-seamless";
 export { Card, Chip, Cursor, ICONS, IconBadge, JobCard, LiveDot, SearchBar } from "./UI";

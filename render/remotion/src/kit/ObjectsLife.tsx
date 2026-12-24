@@ -1133,7 +1133,7 @@ const RocketObject: Draw = ({ t }) => {
     const on = t > 34 + i * 3 ? 1 : 0;
     const dir = i % 2 === 0 ? -1 : 1;
     return (
-      <circle key={i} cx={100 + dir * (14 + p * 46)} cy={182 - p * 10} r={6 + p * 9} fill={PAPER} stroke={INK} strokeWidth="2.5" opacity={on * (1 - p) * ignite} />
+      <circle key={i} cx={100 + dir * (14 + p * 46)} cy={182 - p * 10} r={Math.max(0, 6 + p * 9)} fill={PAPER} stroke={INK} strokeWidth="2.5" opacity={on * (1 - p) * ignite} />
     );
   };
   return (
