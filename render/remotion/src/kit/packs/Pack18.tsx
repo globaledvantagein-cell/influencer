@@ -1072,7 +1072,7 @@ const SchoolSea: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         </g>
         {come < 0.02 && <Striped isShort={isShort} t={t} />}
         <path d={bubbles.map(({ x, y, r }) => oval(x, y, r)).join("")} fill="#E9FAFC" fillOpacity="0.7" stroke={INK} strokeWidth="1" /><path d={bubbles.map(({ x, y, r }) => oval(x - r * 0.3, y - r * 0.35, r * 0.3)).join("")} fill="#fff" />
-        <g opacity={ramp(t, 14, 28)}><School fish={fish} /></g>
+        <g opacity={ramp(t, 30, 42)}><School fish={fish} /></g>
       </g>
     </Full>
   );

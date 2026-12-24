@@ -59,7 +59,7 @@ export const firefliesAt = (page: Page, t: number): Fly[] => {
   const [top, low] = page.isShort ? [372, 500] : [336, 394];
   return range(COUNT).flatMap((i): Fly[] => {
     const own = (what: string) => pick(i, `firefly-${what}`);
-    const born = 14 + own("born") * 50;
+    const born = 34 + own("born") * 40;
     if (t < born) return [];
     const isRing = i < RING;
     const isLamp = !isRing && i < RING + LAMP;
