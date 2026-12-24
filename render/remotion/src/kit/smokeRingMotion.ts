@@ -1,3 +1,5 @@
+import { mix, pick, ramp, range } from "./vfxTools";
+
 /**
  * A smoke ring rises round the object, from its foot to its shoulders, lying nearly flat in the air. Units: the object's 200 x 200 artboard, x right, y down,
  * z towards us, frames.
@@ -8,7 +10,11 @@
  *  - The air in the core rolls: outside backwards, through the hole forwards. Shown a sixth as fast as it is.
  *  - Waves grow on it (Widnall 1973), standing still, tilted 45 degrees: 2.5 waves per core radius round the ring, that
  *    makes 8. They grow with G / (4 pi R^2) until the ring falls apart.
+ *  - The smoke is a cloud wound round the core: puffs of four lumps each, which roll with it. With age the puffs in the
+ *    troughs of the waves dry up first, so that the ring opens into 8 banks. What it loses stays where it was lost:
+ *    the wisps hang from it as streak lines through its earlier places.
  */
+
 export const LIFE = 130;
 export const EVERY = 78; // the next ring starts then
 export const WAVES = 8;
@@ -58,15 +64,51 @@ export const seenAt = (forward: number, angle: number, out: number) => {
   const k = EYE / (EYE - z);
   return [TO[0] + (x - TO[0]) * k, TO[1] + (y - TO[1]) * k, k] as const;
 };
-/** Does the tube face us there? */
-export const isSeen = (angle: number, turn: number) => {
-  const { ahead, right, up } = AXES;
-  return (right[2] * Math.cos(angle) + up[2] * Math.sin(angle)) * Math.cos(turn) - ahead[2] * Math.sin(turn) > 0.12;
-};
+/** How much a place on the tube looks at us: 1 straight, below 0 it is on the far side. */
+const facingAt = (angle: number, turn: number) => AXES.up[2] * Math.sin(angle) * Math.cos(turn) - AXES.ahead[2] * Math.sin(turn);
 /** A point of the smoke: `angle` round the ring, `deep` (0 middle of the core, 1 its rim), `turn` round the core. */
 export const smokeAt = (ring: Ring, angle: number, deep: number, turn: number) => {
   // every wave a little different, as nothing is quite even
   const wave = ring.wave * (Math.cos(WAVES * angle) + 0.3 * Math.cos((WAVES - 3) * angle + 1.3));
   const r = deep * ring.core;
   return seenAt(ring.way + wave * 0.71 - Math.sin(turn) * r, angle, ring.radius + wave * 0.71 + Math.cos(turn) * r);
+};
+
+/** One ball of smoke on the artboard; `flat` = drawn out sideways by so much, `faces` = 0 at the edge of the tube and behind it, 1 where it looks straight at us. */
+export type Lump = { x: number; y: number; r: number; flat: number; faces: number };
+/** How far the ring has dissolved, 0 to 1. */
+export const goneAt = (age: number) => ramp(age, 58, LIFE);
+/** What is left of the smoke at an angle: the crests of the waves last, the troughs between them dry up. */
+const leftAt = (angle: number, gone: number, seed: number) => {
+  const crest = 0.5 + 0.5 * Math.cos(WAVES * angle + 0.9 * Math.sin(3 * angle + seed));
+  const left = Math.max(0, Math.min(1, 1.12 - gone * mix(1.9, 0.62, crest)));
+  return left * left * (3 - 2 * left);
+};
+const LUMPS = 4;
+/** The puffs of half a ring (the near or the far one). */
+export const lumpsOf = (age: number, isNear: boolean, seed: number, puffs: number): Lump[] => {
+  const ring = ringAt(age);
+  const gone = goneAt(age);
+  const fills = mix(0.35, 1, 1 - (1 - ramp(age, 0, 16)) ** 3);
+  return range(puffs + 1).flatMap((i) => {
+    const key = i + (isNear ? 0 : 50) + seed * 100;
+    const angle = ((i + (pick(key, "ring-angle") - 0.5) * 0.7) / puffs) * Math.PI + (isNear ? 0 : Math.PI);
+    const left = leftAt(angle, gone, seed) * mix(0.82, 1.16, pick(key, "ring-size"));
+    return range(LUMPS).map((q) => {
+      const turn = ring.roll + (q / LUMPS) * Math.PI * 2 + i * 1.9;
+      const [x, y, k] = smokeAt(ring, angle, 0.56 * fills * (1 + gone * 0.6), turn);
+      const r = ring.core * k * fills * left * mix(0.4, 0.84, pick(key * LUMPS + q, "ring-lump"));
+      return { x, y, r, flat: gone * mix(0.15, 0.95, pick(key * LUMPS + q, "ring-flat")), faces: Math.max(0, Math.min(1, facingAt(angle, turn) * 1.6)) };
+    });
+  }).filter((lump) => lump.r > 1.6);
+};
+/** A wisp: smoke that came off at one angle hangs along the way the ring has gone. Points from the ring to its loose end. */
+export const wispAt = (age: number, angle: number, seed: number) => {
+  const long = Math.min(age, 38) * mix(0.55, 1, pick(seed, "wisp-long"));
+  return range(15).map((i) => {
+    const s = i / 14;
+    const [x, y] = smokeAt(ringAt(age - s * long), angle, 0.75, -0.5);
+    const sway = s * 11 * Math.sin(s * 5.2 - age * 0.06 + seed * 1.7);
+    return [x + sway, y + ringAt(age).core * 0.5 * s] as const;
+  });
 };
