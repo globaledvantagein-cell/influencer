@@ -438,7 +438,7 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const runners = isThere ? runnersAt(t, topAt) : [];
   const low = room.isShort ? room.foot - 74 : GROUND;
   const edge = room.isShort ? room.half - 23 : 150;
-  const wet = Math.sqrt(water[f]);
+  const wet = Math.sqrt(Math.max(0, water[f])); // a rounding error may leave it just below zero
   const upper: Blob[] = [
     { x: 100, y: FLOOR + 2, wide: 122 * wet, deep: 21 * wet, born: 0 },
     { x: 100 - edge * 0.6 * wet, y: FLOOR + 3, wide: (edge * 0.4 - 2) * wet, deep: 11 * wet, born: 50 }, { x: 100 + edge * 0.6 * wet, y: FLOOR + 1, wide: (edge * 0.4 - 2) * wet, deep: 12 * wet, born: 56 },
@@ -512,7 +512,7 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         {broken.map(({ piece, x, y, shape }, i) => {
           const outline = shape.map(([px, py]): Spot => [x + px, y + py]);
           return (
-            <g key={piece.at}>
+            <g key={i}>
               <IceDepth outline={outline} depth={piece.size * 0.2} line={2.8} />
               <path d={closed(outline)} fill={ICE.mid} />
               <Ice id={`${id}p${i}`} outline={outline} bevel={piece.size * 0.14} line={2.8}><path d={`M${n1(x - piece.size * 0.32)} ${n1(y + piece.size * 0.12)}l${n1(piece.size * 0.34)} ${n1(-piece.size * 0.4)}`} stroke="#fff" strokeWidth="3.6" opacity="0.8" /></Ice>

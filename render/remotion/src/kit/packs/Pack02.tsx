@@ -728,7 +728,7 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <path d={shore} fill={shade} stroke={INK} strokeWidth="2.6" />
           <path d={shore} fill={glow} transform={`translate(0 ${n1(zone * 0.035)})`} />
           <path d={range(isShort ? 9 : 44).map((i) => { const x = mix(left, right, pick(i, "awx")); const y = down(mix(0.93, isShort ? 1.02 : 1.85, pick(i, "awy"))); const w = mix(12, 30, pick(i, "aww")); return `M${n1(x - w)} ${n1(y)}Q${n1(x)} ${n1(y - 5)} ${n1(x + w)} ${n1(y)}`; }).join("")} fill="none" stroke={shade} strokeWidth="2.6" />
-          {trees.map(([x, k, h]) => <Spruce key={x} x={x} y={down(k)} h={h * (isShort ? 1.15 : 0.95)} t={t} glow={glow} />)}
+          {trees.map(([x, k, h], i) => <Spruce key={i} x={x} y={down(k)} h={h * (isShort ? 1.15 : 0.95)} t={t} glow={glow} />)}
           <Cabin x={isShort ? 6 : -240} y={down(isShort ? 0.9 : 0.93)} k={isShort ? 0.98 : 0.8} t={t} snow={glow} />
         </g>
         <path d={flakes.join("")} fill="#fff" stroke="#6E86C0" strokeWidth="0.6" opacity={ramp(t, 20, 44)} />
