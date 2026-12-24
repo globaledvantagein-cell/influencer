@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
+import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE } from "./motion";
 import { COVERED, DirectionalBlur, inFront, INK, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, smearOf, toPath, toSigma, useFrameSize } from "./seamlessTools";
 import { COLORS } from "./theme";
@@ -529,14 +530,6 @@ const FoamRise: React.FC<Props> = ({ children, presentationDirection, presentati
 };
 
 /* ------------------------------------------------------------------ leafStorm */
-/** Autumn leaves about 200 long, stalk down: maple, oak, linden, beech. */
-const LEAVES = [
-  { d: "M0 92 L4 40 L40 58 L34 40 L78 30 L64 14 L92 -18 L66 -20 L70 -44 L38 -26 L40 -72 L20 -60 L0 -100 L-20 -60 L-40 -72 L-38 -26 L-70 -44 L-66 -20 L-92 -18 L-64 14 L-78 30 L-34 40 L-40 58 L-4 40 Z", veins: "M0 40 V-70 M0 30 L56 6 M0 30 L-56 6 M0 0 L40 -36 M0 0 L-40 -36" },
-  { d: "M0 96 V62 C20 66 34 54 28 40 C50 42 56 24 42 12 C62 6 60 -14 42 -18 C56 -32 44 -50 28 -46 C32 -70 16 -92 0 -94 C-16 -92 -32 -70 -28 -46 C-44 -50 -56 -32 -42 -18 C-60 -14 -62 6 -42 12 C-56 24 -50 42 -28 40 C-34 54 -20 66 0 62 Z", veins: "M0 62 V-74 M0 36 L22 24 M0 36 L-22 24 M0 6 L28 -6 M0 6 L-28 -6 M0 -24 L22 -38 M0 -24 L-22 -38" },
-  { d: "M0 98 V52 C44 70 82 40 74 2 C66 -40 22 -58 0 -96 C-22 -58 -66 -40 -74 2 C-82 40 -44 70 0 52 Z", veins: "M0 52 V-64 M0 40 L50 20 M0 40 L-50 20 M0 10 L44 -14 M0 10 L-44 -14 M0 -18 L26 -38 M0 -18 L-26 -38" },
-  { d: "M0 98 V62 C38 44 48 6 40 -24 C32 -58 14 -80 0 -96 C-14 -80 -32 -58 -40 -24 C-48 6 -38 44 0 62 Z", veins: "M0 62 V-72 M0 40 L28 18 M0 40 L-28 18 M0 14 L32 -8 M0 14 L-32 -8 M0 -14 L28 -34 M0 -14 L-28 -34" },
-];
-const LEAF_COLORS: [string, string][] = [["#E8622A", "#B23F12"], [COLORS.yellow, "#D08E12"], ["#C9352B", "#8E1A16"], ["#E9973A", "#B0661A"], ["#9DB04A", "#6B7D28"]];
 const LeafStorm: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";

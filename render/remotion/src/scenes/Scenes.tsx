@@ -2,10 +2,11 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   Bars,
-  COLORS,
   CameraShake,
   Card,
   Chip,
+  COLORS,
+  ComicBurst,
   Counter,
   Cursor,
   DepartureBoard,
@@ -13,30 +14,45 @@ import {
   DrawMark,
   EASE,
   EDGE,
-  FONT,
+  Fireworks,
   FitBox,
   FlagStripe,
+  Flames,
+  Fog,
+  FONT,
   Glow,
+  GodRays,
   Grain,
   HandheldDrift,
   ImpactFlash,
+  InkSplash,
   JobCard,
   Kinetic,
   LensStreak,
+  Lightning,
   Line,
   LogoReveal,
   MotionTrail,
+  Orbit,
   type ParticlePreset,
   Particles,
+  Radar,
   RADIUS,
+  Reflection,
   Ruler,
   SalaryRange,
+  Scan,
   SceneObject,
   SearchBar,
   Shine,
   Shockwave,
+  SmokePuff,
+  SpeedLines,
   SplitFlap,
+  Spotlight,
+  Viewfinder,
   Vignette,
+  WindGust,
   clamp,
   fitFlapSize,
 } from "../kit";
@@ -54,8 +70,13 @@ const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 
 /** Effects a scene can ask for in cues.json (`"vfx": "confetti"`); "none" switches off the ones it has by itself. */
-export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | "none";
-const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper"];
+export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | "reflection" | "none";
+/** Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears. */
+const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog };
+const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12] } as const;
+const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
+const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
+const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
 const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) => name === v);
 /** Frame of an object's own story in which something heavy lands. The picture shakes with it. */
 const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
@@ -63,7 +84,11 @@ const isMoney = (s: SceneBase) => s.icon === "euro" || /€/.test(str(s.value));
 
 /** Layers behind the content of a scene; nothing here can lie over text. */
 const SceneBack: React.FC<{ s: SceneBase; at: number }> = ({ s, at }) => {
-  if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={["rain", "snow", "dust"].includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
+  if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
+  if (isKeyOf(SCENE_FX, s.vfx)) {
+    const Effect = SCENE_FX[s.vfx];
+    return <Effect start={Math.max(0, at - 8)} />;
+  }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
   if (s.vfx === "vignette") return <Vignette intensity={2} />;
@@ -127,6 +152,21 @@ const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string }
         <SceneObject name={name} start={start - 20} size={size} />
       </FlyIn>
     </MotionTrail>
+  );
+  if (isKeyOf(OBJECT_FX, vfx)) {
+    const [Effect, late] = OBJECT_FX[vfx];
+    return (
+      <div style={{ position: "relative", isolation: "isolate", ...box }}>
+        {hero}
+        <Effect start={start + late} size={size} />
+      </div>
+    );
+  }
+  if (vfx === "reflection") return (
+    <div style={{ position: "relative", isolation: "isolate", ...box }}>
+      {hero}
+      <Reflection start={start} size={size}>{hero}</Reflection>
+    </div>
   );
   if (vfx !== "glow" && vfx !== "streak" && vfx !== "shockwave") return hero;
   return (
