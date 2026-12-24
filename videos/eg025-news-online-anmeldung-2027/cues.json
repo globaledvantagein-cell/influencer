@@ -2,18 +2,101 @@
   "id": "eg025-news-online-anmeldung-2027",
   "format": "short",
   "scenes": [
-    {"type": "hook", "on": "From January 1st", "kicker": "Visa & News", "headline": "Online *Anmeldung* everywhere", "flap": "1 JAN 2027", "sub": "But not for everyone", "icon": "anmeldung"},
-    {"type": "stat", "on": "Here's the thing", "value": "2 weeks", "label": "To register after you move in", "sub": "Anmeldung = address registration", "icon": "hourglass"},
-    {"type": "quote", "on": "A federal rule", "text": "Every office must offer it *online*", "by": "Federal rule from 1 Jan 2027", "icon": "laptop"},
-    {"type": "list", "on": "To use it", "title": "What you *need* online", "items": [
-      {"text": "German ID or EU eID card", "on": "To use it", "icon": "check"},
-      {"text": "Online function on + PIN", "on": "Its online function", "icon": "check"},
-      {"text": "A BundID account", "on": "Plus a BundID", "icon": "check"}
-    ]},
-    {"type": "compare", "on": "Careful here", "title": "Non-EU *passport*?", "left": {"label": "Online", "value": "Not yet", "note": "Still being planned"}, "right": {"label": "In person", "value": "Yes", "note": "At the registration office"}},
-    {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "wohnsitzanmeldung.gov.de", "icon": "shield"},
-    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "Jobs in Germany, in English"},
-    {"type": "quote", "on": "So, will you", "text": "Online or *in person*?", "by": "Tell us in the comments", "icon": "chat"}
+    {
+      "type": "hook",
+      "on": "From January 1st",
+      "kicker": "Visa & News",
+      "headline": "Online *Anmeldung* everywhere",
+      "flap": "1 JAN 2027",
+      "sub": "But not for everyone",
+      "icon": "anmeldung",
+      "vfx": "formsFly"
+    },
+    {
+      "type": "stat",
+      "on": "Here's the thing",
+      "value": "2 weeks",
+      "label": "To register after you move in",
+      "sub": "Anmeldung = address registration",
+      "icon": "hourglass",
+      "transition_in": "calendarFlip",
+      "vfx": "hourSand"
+    },
+    {
+      "type": "quote",
+      "on": "A federal rule",
+      "text": "Every office must offer it *online*",
+      "by": "Federal rule from 1 Jan 2027",
+      "icon": "laptop",
+      "transition_in": "stampSlam",
+      "vfx": "shockwave"
+    },
+    {
+      "type": "list",
+      "on": "To use it",
+      "title": "What you *need* online",
+      "items": [
+        {
+          "text": "German ID or EU eID card",
+          "on": "To use it",
+          "icon": "card"
+        },
+        {
+          "text": "Online function on + PIN",
+          "on": "Its online function",
+          "icon": "lock"
+        },
+        {
+          "text": "A BundID account",
+          "on": "Plus a BundID",
+          "icon": "key"
+        }
+      ],
+      "transition_in": "phoneSwipe"
+    },
+    {
+      "type": "compare",
+      "on": "Careful here",
+      "title": "Non-EU *passport*?",
+      "left": {
+        "label": "Online",
+        "value": "Not yet",
+        "note": "Still being planned"
+      },
+      "right": {
+        "label": "In person",
+        "value": "Yes",
+        "note": "At the registration office"
+      },
+      "transition_in": "doorsOpen"
+    },
+    {
+      "type": "quote",
+      "on": "Rules can change",
+      "text": "Rules can change",
+      "by": "wohnsitzanmeldung.gov.de",
+      "icon": "shield",
+      "vfx": "fog"
+    },
+    {
+      "type": "cta",
+      "on": "Find English-speaking jobs",
+      "line": "Find English-speaking jobs",
+      "url": "englishjobsgermany.com",
+      "sub": "Jobs in Germany, in English"
+    },
+    {
+      "type": "quote",
+      "on": "So, will you",
+      "text": "Online or *in person*?",
+      "by": "Tell us in the comments",
+      "icon": "question",
+      "vfx": "questionMarks"
+    }
   ],
-  "thumbnail": {"words": "ONLINE ANMELDUNG", "accent": "From 1 Jan 2027", "icon": "anmeldung"}
+  "thumbnail": {
+    "words": "ONLINE ANMELDUNG",
+    "accent": "From 1 Jan 2027",
+    "icon": "anmeldung"
+  }
 }
