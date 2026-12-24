@@ -1,0 +1,19 @@
+{
+ "id": "eg028-living-holiday-rights",
+ "format": "short",
+ "scenes": [
+  {"type": "hook", "on": "Your new job", "kicker": "Life & Work in Germany", "headline": "How many *paid days off* do you get?", "flap": "URLAUB", "sub": "Your holiday by law", "icon": "calendar", "vfx": "calendarPages"},
+  {"type": "quote", "on": "Here's the thing", "text": "No holiday in *year one*?", "by": "Or a sick day eats your holiday?", "icon": "question", "transition_in": "pagePeel"},
+  {"type": "stat", "on": "Good news", "value": "20", "label": "paid days off a year, at least", "sub": "Five-day week (six-day week: 24)", "icon": "calendar", "vfx": "confetti", "transition_in": "calendarFlip"},
+  {"type": "steps", "on": "You get the", "title": "When it's *yours*", "items": [
+    {"text": "Full holiday after 6 months", "on": "You get the"},
+    {"text": "Before that: month by month", "on": "Before that, you"}
+  ]},
+  {"type": "quote", "on": "Sick on holiday", "text": "Sick? Get a *doctor's note*", "by": "Those days don't count as holiday", "icon": "medical", "transition_in": "stampSlam"},
+  {"type": "quote", "on": "Your contract can", "text": "More, *never less*", "by": "Your contract vs the legal minimum", "icon": "contract", "vfx": "comicBurst"},
+  {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check gesetze-im-internet.de", "icon": "shield"},
+  {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "18,363 jobs on the site"},
+  {"type": "quote", "on": "How many days", "text": "How many days off do *you* get?", "by": "Tell us in the comments", "icon": "question", "vfx": "questionMarks"}
+ ],
+ "thumbnail": {"words": "20 DAYS OFF", "accent": "Your holiday by law", "icon": "calendar"}
+}
