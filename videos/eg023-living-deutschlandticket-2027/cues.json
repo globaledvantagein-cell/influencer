@@ -9,14 +9,16 @@
    "headline": "*Deutschlandticket* costs more in 2027",
    "flap": "€66.80",
    "sub": "A month from 1 January (now €63)",
-   "icon": "ticket"
+   "icon": "ticket",
+   "vfx": "trainView"
   },
   {
    "type": "quote",
    "on": "Careful here",
    "text": "Some subscriptions need *your yes*",
    "by": "If your provider asks, answer",
-   "icon": "doc"
+   "icon": "contract",
+   "transition_in": "stampSlam"
   },
   {
    "type": "list",
@@ -43,7 +45,8 @@
      "on": "But not ICE",
      "icon": "cross"
     }
-   ]
+   ],
+   "transition_in": "tramPass"
   },
   {
    "type": "quote",
@@ -58,7 +61,9 @@
    "value": "25%",
    "label": "Your employer pays at least",
    "sub": "Then you get another 5% off",
-   "icon": "briefcase"
+   "icon": "briefcase",
+   "vfx": "coins",
+   "transition_in": "coinRoll"
   },
   {
    "type": "bars",
@@ -79,14 +84,16 @@
      "highlight": true,
      "on": "at most"
     }
-   ]
+   ],
+   "vfx": "growArrow"
   },
   {
    "type": "quote",
    "on": "Prices can change",
    "text": "Prices can change",
    "by": "Check bundesregierung.de",
-   "icon": "shield"
+   "icon": "shield",
+   "transition_in": "calendarFlip"
   },
   {
    "type": "cta",
@@ -100,7 +107,8 @@
    "on": "Does your employer",
    "text": "Does your employer *pay* for it?",
    "by": "Tell us in the comments",
-   "icon": "chat"
+   "icon": "question",
+   "vfx": "questionMarks"
   }
  ],
  "thumbnail": {
