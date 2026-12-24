@@ -5,8 +5,10 @@
   "collection": "jobs",
   "created_field": "createdAt",
   "active_filter": {
-   "Status": "active"
+   "Status": "active",
+   "GermanRequired": false
   },
+  "_active_filter_note": "Same as the site's public count (backend analytics.routes.js: Status active + GermanRequired false). Since 22 Dec 2026 the site also stores German-required jobs from new sources; without this filter our totals tripled (owner check 24 Dec).",
   "fields": {
    "slug": "_id",
    "title": "JobTitle",

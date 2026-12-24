@@ -6,6 +6,9 @@ name: data
 on:
   schedule:
     - cron: "10 4 * * *"   # 04:10 UTC = 05:10 Berlin (winter) / 06:10 (summer)
+  push:
+    branches: [main]
+    paths: ["config/mongo_map.json", "data/fetch.py"]   # a changed map/fetch gives a fresh snapshot at once
   workflow_dispatch:
     inputs:
       mode:
