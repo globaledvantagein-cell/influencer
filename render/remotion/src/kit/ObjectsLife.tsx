@@ -4,10 +4,14 @@ import { clamp } from "./motion";
 import { CradleObject } from "./ObjectCradle";
 import { FlagObject } from "./ObjectFlag";
 import { CoinObject } from "./ObjectCoin";
+import { DominoObject } from "./ObjectDomino";
+import { CuckooObject } from "./ObjectCuckoo";
 import { DropObject } from "./ObjectDrop";
 import { FlockObject } from "./ObjectFlock";
 import { GlassObject } from "./ObjectGlass";
 import { HourglassObject } from "./ObjectHourglass";
+import { LockObject } from "./ObjectLock";
+import { PaperPlaneObject } from "./ObjectPaperPlane";
 import { SnowGlobeObject } from "./ObjectSnowGlobe";
 import { SunflowerObject } from "./ObjectSunflower";
 import { WatchObject } from "./ObjectWatch";
@@ -1091,7 +1095,7 @@ const RocketObject: Draw = ({ t }) => {
 };
 
 /** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356 };
+export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 230 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cradle: CradleObject,
@@ -1100,6 +1104,10 @@ export const LIFE_OBJECTS: Record<string, Draw> = {
   snowglobe: SnowGlobeObject,
   flock: FlockObject,
   sunflower: SunflowerObject,
+  domino: DominoObject,
+  cuckoo: CuckooObject,
+  lock: LockObject,
+  paperplane: PaperPlaneObject,
   glass: GlassObject,
   hourglass: HourglassObject,
   watch: WatchObject,
