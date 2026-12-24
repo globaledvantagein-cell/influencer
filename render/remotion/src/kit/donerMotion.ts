@@ -267,7 +267,7 @@ export const breadAt = (t: number) => {
     x: isNew ? 0 : out * 13,
     y: (isNew ? -10 * (1 - k * k) : -out * 9) + stateAt(bread, 0, c),
     open: stateAt(bread, 2, c),
-    seen: isNew ? Math.min(1, Math.max(0, (c - NEW + 2) / 4)) : 1 - Math.min(1, Math.max(0, (c - TAKEN - 5) / 8)),
+    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 8)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 12))), // the old one leaves, the new one comes: solid, never see-through
     isNew,
   };
 };

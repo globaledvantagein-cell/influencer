@@ -258,7 +258,7 @@ export const DonerObject: Draw = ({ t }) => {
   const squash = 0.84 + 0.16 * Math.min(1, open);
   const tip = 25 + 4 * open; // height of the back flap; it leans over the filling when the pocket closes
   const rim = 0.8 + 2.4 * open;
-  const place = `translate(${MOUTH[0] + bread.x} ${MOUTH[1] + bread.y})`;
+  const place = `translate(${MOUTH[0] + bread.x} ${MOUTH[1] + bread.y}) scale(${bread.size})`;
   return (
     <g opacity={ease(t, 0, 5)}>
       <g transform={`translate(4 ${4 + (1 - appear) * 50}) scale(0.96)`}>
@@ -309,7 +309,7 @@ export const DonerObject: Draw = ({ t }) => {
         </g>
 
         {/* the back half of the bread stands behind the shovel and the filling: a quarter of a flat loaf, its tip up, cut face to us */}
-        <g opacity={bread.seen} transform={place} strokeLinejoin="round">
+        <g transform={place} strokeLinejoin="round">
           <path d="M-27 9 L-30.5 -8 L-10 4 H10 L30 -5 L27 11 Z" fill={PAPER} {...o} strokeWidth={3.4} />
           <path d={`M-25.6 10 C-28 4 -26 0 -22 -3 L-5.4 ${3 - tip} Q0 ${-tip - 1.4} 5.4 ${3 - tip} L22 -3 C26 0 28 4 25.6 10 L16 20 H-16 Z`} fill={CRUST} {...o} strokeWidth={4} />
           <path d={`M-21.8 11 C-23.4 5.4 -22 2 -18.6 -0.6 L-3.8 ${6.6 - tip} Q0 ${3.6 - tip} 3.8 ${6.6 - tip} L18.6 -0.6 C22 2 23.4 5.4 21.8 11 L14 18 H-14 Z`} fill={CRUMB} stroke={CRUST_L} strokeWidth="1.8" />
@@ -357,7 +357,7 @@ export const DonerObject: Draw = ({ t }) => {
         {/* ---- bread in its stand ---- */}
         <ellipse cx={MOUTH[0]} cy="157" rx="15" ry="3.4" fill={STEEL_D} {...thin} />
         {[-1, 1].map((s) => <g key={s} strokeLinecap="round"><path d={`M${MOUTH[0] + s * 11} 156.6 L${MOUTH[0] + s * 20} 143`} stroke={INK} strokeWidth="5" /><path d={`M${MOUTH[0] + s * 11} 156.6 L${MOUTH[0] + s * 20} 143`} stroke={STEEL} strokeWidth="2.2" /></g>)}
-        <g opacity={bread.seen}>
+        <g>
           <g transform={place}>
             <g transform={`translate(0 4) scale(1 ${squash}) translate(0 -4)`}>
               {chunks.map(({ k, place: where }) => (isFull || where === "bread" ? <Meat key={k} points={bedded(k)} i={k} /> : null))}
@@ -382,7 +382,7 @@ export const DonerObject: Draw = ({ t }) => {
             <path d="M24.6 14 L-4.4 29.6 M19.4 20.8 L-2.6 32.4" fill="none" stroke={RED} strokeWidth="2.3" />
           </g>
           {/* steam from the fresh one */}
-          {(isFull || c > 312) && range(3).map((k) => { const p = ((t + k * 15) % 45) / 45; return <path key={k} d="M0 0 q-3.4 -4 0 -8 t0 -8" fill="none" stroke={PAPER_D} strokeWidth="2.8" strokeLinecap="round" opacity={Math.sin(p * Math.PI) * 0.8 * (isFull ? 1 : ease(c, 312, 324))} transform={`translate(${MOUTH[0] - 13 + k * 13 + bread.x} ${103 - p * 15 + bread.y})`} />; })}
+          {(isFull || c > 312) && range(3).map((k) => { const p = ((t + k * 15) % 45) / 45; return <path key={k} d="M0 0 q-3.4 -4 0 -8 t0 -8" fill="none" stroke={PAPER_D} strokeWidth="2.8" strokeLinecap="round" opacity={Math.sin(p * Math.PI) * 0.8 * (isFull ? bread.size : ease(c, 312, 324))} transform={`translate(${MOUTH[0] - 13 + k * 13 + bread.x} ${103 - p * 15 + bread.y})`} />; })}
         </g>
         <path d={`M${MOUTH[0] - 20} 143 Q${MOUTH[0]} 154 ${MOUTH[0] + 20} 143`} fill="none" stroke={INK} strokeWidth="5.6" strokeLinecap="round" />
         <path d={`M${MOUTH[0] - 20} 143 Q${MOUTH[0]} 154 ${MOUTH[0] + 20} 143`} fill="none" stroke={STEEL} strokeWidth="2.6" strokeLinecap="round" />
