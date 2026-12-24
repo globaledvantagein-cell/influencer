@@ -3,6 +3,13 @@
 This repo runs the faceless video + Instagram pipeline for **englishjobsgermany.com**.
 Read `AGENTS.md` next: it says which files your job needs. Read nothing else.
 
+## How the system works (read first, owner's rule)
+
+`docs/OPERATIONS.md` is the one map of the flow: who does what, the clock, a video's life, a post's life.
+Short version: **GitHub Actions makes only the audio** (plus DB snapshot, post slide images and the keyed API calls);
+**chats make every video and Reel** and hand off through `handoff/<id>` branches + `requests/` files. Don't invent
+another flow; if a change would break it, ask Mind / the owner first.
+
 ## 0. Repos (hard rule)
 
 - **Write code only in this repo (`globaledvantagein-cell/influencer`).**

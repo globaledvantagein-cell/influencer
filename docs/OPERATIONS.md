@@ -1,136 +1,76 @@
-# OPERATIONS.md — who does what, when (the chat system)
+# OPERATIONS.md — how the whole system works (read this before you change anything)
 
-The weekly content, the chats that make it, and how the system improves itself every week.
-Rules for each job stay in `AGENTS.md`; this file is the org chart and the clock.
+Owner's rule (24 Dec 2026): every chat follows THIS flow. Don't invent another one. If a change would break a rule
+below, stop and ask Mind / the owner first. Job-by-job steps are in `AGENTS.md`; this file is the map.
 
-## The chats
+## 1. Who does what — the hard split
 
-Three permanent chats: **Mind** (the brain, the owner talks to it), **EJG · Dispatcher** (videos) and
-**EJG · Social** (Instagram + Facebook images and cross-posts). Video and analyst work runs in fresh chats.
-
-```
-                         ┌──────────────────────────────┐
-                         │  BRAIN (controller chat)     │  ← the owner talks to this one
-                         │  owns rules, kit, schedule   │
-                         │  reviews the weekly report   │
-                         └──────────────┬───────────────┘
-                                        │ sets up / changes scheduled tasks, rules, kit
-                                        ▼
-  scheduled tasks ──────────►  ┌──────────────────────────────┐
-  (cron, Berlin time,          │  DISPATCHER (long-lived)      │  starts a FRESH chat per job,
-   weekday lives here)         │  no creative work             │  with the whole job in message 1
-                               └──┬───────────┬───────────┬────┘
-                                  │           │           │
-                    ┌─────────────▼──┐  ┌─────▼────────┐  ┌▼──────────────────┐
-                    │ VIDEO chat      │  │ INSTAGRAM    │  │ ANALYST chat       │
-                    │ (fresh, 1/day)  │  │ chat (fresh, │  │ (fresh, Sun 19:40) │
-                    │ research →      │  │ 1 per post)  │  │ YouTube + IG data  │
-                    │ script → push → │  │ slides →     │  │ → report + 3       │
-                    │ produce.yml →   │  │ caption →    │  │ proposals          │
-                    │ QA → upload     │  │ publish      │  └────────┬───────────┘
-                    └───────┬────────┘  └──────────────┘           │
-                            │                                      ▼
-                  GitHub Actions (free): voice, render, QA,   BRAIN applies what's
-                  upload, DB snapshot, cleanup                 approved → repo
-```
-
-| Chat | Lives | Started by | Job | Reads |
-|---|---|---|---|---|
-| **Brain** | long-lived | the owner | Owns the system: rules, kit, calendar, scheduled tasks. Reads the weekly report, applies approved changes, builds new kit elements when a format needs one. Talks to the owner. | everything, as needed |
-| **Dispatcher** | long-lived | owner/brain once | Receives `DISPATCH:` messages from scheduled tasks and starts a fresh chat with the repo attached and the full job text. Guards against doubles. Nothing creative. | `state/sessions.md`, `config/calendar.json` |
-| **Video** | fresh per video | dispatcher | Topic → 2-source facts → script → package check → push → `voice.yml` makes the audio → the chat builds + renders the video (`builder.py`) → QA → upload scheduled public at the slot → comment → state | `AGENTS.md` → "Job: script" |
-| **EJG · Social** (Instagram + Facebook) | **permanent** | owner/brain once; its own timers fire into it | Image post: slides from the post kit → caption → publish via vidIQ to Instagram **and** the Facebook Page. Short: Instagram Reel + Facebook video. Logs everything. | `AGENTS.md` → "Job: Instagram" |
-| **Analyst** | fresh, weekly | dispatcher (Sun 19:40) | Pulls YouTube Analytics + Instagram insights, compares series, hooks, lengths, times; writes `state/analytics/<week>.md` and **3 proposals**, one test each | `AGENTS.md` → "Job: weekly review" |
-
-Why fresh chats: chats forget and get cleared; a fresh chat with the whole job in message 1 never depends on memory,
-and chats refuse orders sent as messages from other chats. Hand-offs = git branches + one short message, with a
-backup check of the branch.
-
-## The week (Europe/Berlin)
-
-### YouTube
-
-| Day | Series | Format | Publish | Made by (start) |
-|---|---|---|---|---|
-| Mon | Jobs of the Week | Short 30–45 s | 10:00 IST | Video chat 18:40 the evening before |
-| Tue | Career Tuesday | Short | 10:00 IST | Video chat 18:40 the evening before |
-| Wed | Visa & News | Short | 10:00 IST | Video chat 18:40 the evening before |
-| Thu | What It Pays | Short | 10:00 IST | Video chat 18:40 the evening before |
-| Fri | Study & First Job | Short | 10:00 IST | Video chat 18:40 the evening before |
-| Sat | Life & Work in Germany | Short | 10:00 IST | Video chat 18:40 the evening before |
-| Sun | This Week on English Jobs Germany | Long 2–4 min + teaser Short | 10:00 IST long + teaser | Video chat Sat 16:10 |
-
-### Instagram + Facebook Page (every day: 1 image post + 1 Short — the same on both)
-
-| Day | Image post 12:20 on Instagram + Facebook (made 09:40) | Short 18:40: Instagram Reel + Facebook video |
+| Who | Does | Never does |
 |---|---|---|
-| Mon | **Carousel — Jobs of the Week**: cover (split-flap city), 4–6 job cards from our DB with visa/relocation badges, CTA | Jobs of the Week Short |
-| Tue | **Carousel — Career checklist**: one tip, 4–6 steps (e.g. German CV in 5 steps), save-worthy | Career Tuesday Short |
-| Wed | **Carousel — News explained**: what changed, who it affects, what to do, official link | Visa & News Short |
-| Thu | **Single — Salary card**: role, official salary range bar with the Blue Card line, open jobs on our site | What It Pays Short |
-| Fri | **Carousel — Student & entry-level**: jobs on our site this week + one study rule | Study & First Job Short |
-| Sat | **Carousel — Myth vs fact**: 3 myths about working in Germany, flipped to facts | Life & Work Short |
-| Sun | **Single — Week in numbers**: new jobs, top cities, new services on the site | Sunday teaser Short |
+| **GitHub Actions** | **Audio only** for videos (`voice.yml` → branch `voice/<id>`); the daily read-only DB snapshot (`data.yml`); post **slide images** (`post.yml`, Remotion stills); the API calls that need secrets (`publish.yml`: YouTube upload/schedule/thumbnail, Instagram/Facebook posting, audits); weekly research data (`research.yml`); cleanup. | Render videos, make Reels, encode video, install ffmpeg for video. Anything creative. |
+| **Chats (Claude)** | All creative work and **all video**: topic, facts, script, `cues.json`, render the video with Remotion (`render/pipeline/builder.py`), QA, thumbnail/cover, the slide Reel (`social/slide_reel.py`), then push to a `handoff/<id>` branch and request the upload with a `requests/<id>-<action>.json` file. | Touch keys, connect to the DB, write to the DB, edit the website repo. |
+| **Owner** | Decides niche, money, tests; gives keys; Meta/YouTube settings only a human can change. | — |
 
-Event: a newly onboarded service gets a "New on englishjobsgermany.com" single image the same day (as an extra post).
+Why: chats can't hold keys, so Actions does every keyed API call; renders are slow and need checking, so the chat
+renders and looks at the result itself.
 
-### Production clock (scheduled tasks → dispatcher)
+## 2. The chats
 
-| Time | Days | Job |
-|---|---|---|
-| 05:10 | daily | `data.yml` DB snapshot (GitHub Actions, no chat) |
-| 07:10 | Sun | Video chat: long video + teaser |
-| 08:40 | Mon–Sat | Video chat: today's Short |
-| 09:40 | daily | **EJG · Social**: today's image post (Instagram + Facebook) |
-| 17:10 | daily | **EJG · Social**: today's Short as Reel + Facebook video (if public) |
-| 21:10 | daily | **EJG · Social**: safety net — any public Short missing on Instagram/Facebook |
-| 19:40 | Sun | Analyst chat: weekly report + 3 proposals |
-| 20:40 | Sun | Brain: review the report, apply approved changes |
+| Chat | Lives | Started by | Job |
+|---|---|---|---|
+| **Mind** | permanent | owner | The controller. Owns rules, kit, calendar, scheduled tasks; reviews other chats' work; merges the friend's kit branches on "check and merge"; talks to the owner. Weekly oversight Sun 20:40. |
+| **EJG · Dispatcher** | permanent | scheduled tasks | Starts **one fresh chat per video** (`create_session`) with the whole job in message 1. Guards against doubles. Nothing creative. |
+| **Video chat** | fresh, one per video | Dispatcher | `AGENTS.md` → "Job: video": research (2 sources, official for visa/tax/legal) → script → cues → `check_package.py` → push → `voice.yml` makes audio → **chat renders** (`builder.py`) → QA → thumbnail + cover → `handoff/<id>` → `yt-upload` request (scheduled public at the slot time) → state. |
+| **EJG · Social** | permanent | its own timers | Daily image post (spec → `post.yml` makes slides → chat checks `contact.jpg` → **chat makes `reel.mp4`** → `social-post`), the day's Short to IG Reel + FB at 17:10 (`social-short`), safety net 21:10. |
+| **EJG · Research** | permanent | Sun 19:40 timer | Weekly review: YouTube + IG/FB numbers, trends, competitors' formats (never their content) → `state/research/` + max 3 proposals. Mind applies what the owner approves. |
+| **Friend's Claude** | outside | the owner | Builds kit objects, transitions, VFX in `render/remotion/` only, on `kit/<topic>` branches with a PR. Mind checks (tsc, eslint, a real render) and merges. |
 
-Times avoid :00 and :30 (busy minutes for schedulers). The weekday is always in the cron, never in the job text.
+## 3. The clock (Europe/Berlin unless marked)
 
-## A video's life
+| When | What |
+|---|---|
+| daily ~11:20 | `data.yml` DB snapshot → `state/data/` |
+| daily 11:40 | Social: image post (IG + FB) |
+| daily 17:10 | Social: the day's Short → IG Reel + FB video |
+| daily 18:40 | Dispatcher → video chat for **tomorrow's** Short |
+| daily 21:10 | Social safety net |
+| daily 22:40 | Dispatcher video-check (restarts a dead video chat) |
+| Sat 16:10 | Dispatcher → Sunday long video + teaser |
+| Sun 19:40 | Research weekly review |
+| Sun 20:40 | Mind weekly oversight |
+| YouTube publish | 10:00 IST (`publish_timezone` Asia/Kolkata); test: What It Pays (Thu) 18:40 IST until 7 Jan |
 
-```
-08:40 timer → dispatcher → NEW video chat
-  GUARD: today's slot already in state/videos.json? → stop
-  topic (calendar + topics.json + news) → 2-source factsheet → script → cues → metadata (+ Hindi)
-  meta/check_package.py = PASS → push videos/<id>/ to main
-  voice.yml (GitHub Actions, AUDIO ONLY): Chatterbox voice → word check → music mix → voice/<id>
-  video chat builds the video itself: new kit components if needed → builder.py (Remotion render on the real
-  voice) → poster → captions → QA → handoff/<id> (video.mp4, thumbnail, cover, captions, report, contact.jpg)
-  video chat: contact sheet + report → publish.yml yt-upload (scheduled public at the slot time, no approval)
-  → live → question comment → state/videos.json = live → EJG · Social posts it to Instagram + Facebook at 17:10
-```
+Exact timer ids live in Mind's notes; change timers only from Mind.
 
-YouTube Premieres can't be created through the API; scheduled publishing (`publishAt`) is the automated
-equivalent and is what we use.
+## 4. The week (locked slots, `config/calendar.json`)
 
-## A post's life (Instagram)
+Mon Jobs of the Week (DB) · Tue Career Tuesday · Wed Visa & News · Thu What It Pays · Fri Study & First Job ·
+Sat Life & Work in Germany · Sun This Week on English Jobs Germany (long 16:9 + teaser Short; new businesses on the
+site, or "list your service with us" if none). Data-driven slots (Mon jobs, Sun product) are always made the evening
+before with the fresh snapshot, never in advance.
 
-```
-09:40 timer → dispatcher → NEW Instagram chat
-  GUARD: today's post already in state/instagram_posts.json? → stop
-  content: DB snapshot (Mon, Thu, Fri, Sun) or 2-source facts (Tue, Wed, Sat)
-  → posts/<post-id>/ (spec.json, caption.md, factsheet.md) → meta/check_post.py PASS → push
-  → post.yml (GitHub Actions): Remotion post kit renders 1080×1350 JPEG slides → handoff/<post-id>
-  → contact sheet check → slides to vidIQ by their public raw.githubusercontent.com URLs
-  → vidIQ: upload slides → draft → publish → log permalink
-```
+## 5. A video's life
 
-## How the system improves every week
+1. Dispatcher starts the chat (evening before).
+2. Chat writes `videos/<id>/` (script, factsheet, cues, metadata, assets_sources) → `meta/check_package.py` PASS → push.
+3. `voice.yml` (Actions) → `voice/<id>` with the audio and word timings.
+4. Chat renders with Remotion (`builder.py`), QA, thumbnail (16:9) + cover (9:16) → `handoff/<id>`.
+5. Chat pushes `requests/<id>-yt-upload.json` → `publish.yml` uploads, **scheduled public** at the slot time
+   (approval is off). Shorts get `cover.jpg` as thumbnail, long videos `thumbnail.jpg`.
+6. 17:10 Social posts that Short to IG Reel + FB. Research measures it on Sunday.
 
-1. **Analyst chat (Sun 19:40)** pulls: YouTube views, average % viewed, swipe-away signal, subscribers per video,
-   traffic sources; Instagram reach, saves, shares, profile visits, follows per post.
-2. It ranks by series, hook type, length and publish time, and writes `state/analytics/<year>-W<week>.md`.
-3. It writes **3 proposals**, each one change with a hypothesis and a metric
-   ("Shorts at 13:40 instead of 16:40 on Tue and Thu: expect +10 % views in 48 h").
-4. **Brain (Sun 20:40)** applies low-risk proposals itself (topic order, hook styles, posting times within the
-   window, captions); anything touching the locked niche, the calendar's series or the brand goes to the owner.
-5. Every lesson becomes one line in `state/learnings.md`, which every fresh chat reads.
+## 6. A post's life
 
-## Approval
+Social writes `posts/<id>/` → `check_post.py` → push → `post.yml` (Actions) renders the slides to `handoff/<id>` →
+Social checks `contact.jpg` → Social makes `reel.mp4` in the chat and pushes it onto `handoff/<id>` (test while
+`instagram.daily_post_as_reel` is true) → `requests/<id>-social-post.json` → IG (Reel, else carousel) + FB photos.
 
-Off (owner's decision, 2026-11-29): videos and posts publish automatically on schedule. The gates are the checks in
-code (`check_package.py`, `check_post.py`, video QA). The owner can still write `change <id>: …` to the dispatcher
-or Social chat, or switch `approval_required` back on in `config/channel.json`.
+## 7. Rules that bite (full text in CLAUDE.md)
+
+- Read-only DB, only via `data/fetch.py` in Actions. Website repo read-only. Keys only in Actions secrets.
+- No subtitles burned in (`video.burned_captions` false). Long videos fill 16:9 (FitBox `maxGrow`).
+- Visa/tax/legal videos say the official site by name, show it, link the exact page; third-party sources only in
+  the description.
+- New businesses: full public listing details + their logo from the site; never contact details.
+- Free tools only, no ads. No other creators' material.
+- Hand-offs = git branches + one short message. Learnings → `state/learnings.md`, newest first.

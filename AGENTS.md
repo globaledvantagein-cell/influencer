@@ -2,7 +2,7 @@
 
 Every chat does **one job**. Find your job below, read only those files, in that order.
 Lost? `docs/CODEBASE_MAP.md` maps every folder and file. Adding code? Follow `docs/NAMING_CONVENTIONS.md`.
-The org chart and the clock: `docs/OPERATIONS.md`. `CLAUDE.md` is loaded automatically.
+**The flow (who does what, the clock): `docs/OPERATIONS.md` — read it first, never break it.** `CLAUDE.md` is loaded automatically.
 
 Repo: `https://github.com/globaledvantagein-cell/influencer` (write here only; the website repo is read-only).
 Dates and weekdays are always **Europe/Berlin**.
