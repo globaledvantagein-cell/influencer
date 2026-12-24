@@ -1026,6 +1026,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-24T10:43:17+00:00"
+  },
+  {
+   "id": "eg021-role-spotlight-civil-engineer",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg021-role-spotlight-civil-engineer",
+   "platform_post_id": "18358652458280511",
+   "url": "https://www.instagram.com/reel/DhVmshERe9v/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-24T16:13:42+00:00"
+  },
+  {
+   "id": "eg021-role-spotlight-civil-engineer",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg021-role-spotlight-civil-engineer",
+   "platform_post_id": "1727459232329979",
+   "url": "https://www.facebook.com/1727459232329979",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-24T16:13:47+00:00"
   }
  ]
 }
