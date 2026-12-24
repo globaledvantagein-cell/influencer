@@ -4,9 +4,10 @@ import { type Vec3, camera } from "./physics";
 
 /**
  * Tram: a modern low-floor tram rolls into its stop, seen from the platform in front of its nose. Real proportions
- * (2.5 m wide, 3.6 m high, sections of about 8 m joined by bellows): leaning windscreen in a black face with small lamp
+ * (2.5 m wide, 3.6 m high, one car of about 8 m): leaning windscreen in a black face with small lamp
  * clusters, amber line display, black window band, hidden bogies, sliding plug doors that stand outside the wall when
- * they are open, one-armed pantograph under a single wire, rails flush in the street, a kerb as high as the floor.
+ * they are open, one-armed pantograph under a single wire, rails flush in the street, a kerb as high as the floor. One
+ * complete car on its own piece of street and platform: nothing is cut off at the edge of the artboard.
  * Stop sign: the official green H. Braking, nod, doors and wire are simulated (tramMotion.ts).
  */
 const BODY = "#E4E8EE";
@@ -14,8 +15,6 @@ const BODY_D = "#C2CAD6";
 const BLACK = "#22262E";
 const BLACK_L = "#3C4350";
 const SILVER = "#C9CED6";
-const FOLD = "#8A8F95";
-const FOLD_D = "#666C74";
 const AMBER = "#FFB02E";
 
 const cam = camera(100, 128, 330);
@@ -30,7 +29,6 @@ const smooth = (a: number, b: number, v: number) => { const p = Math.min(1, Math
 const line = (points: Vec3[]) => cam.path(points, true);
 const thin = { ...d, strokeWidth: 2.2 };
 const FIRST = 8.2 * M; // length of the first section
-const GAP = 0.8 * M;
 
 export const TramObject: Draw = ({ t }) => {
   const off = toGo(t);
@@ -46,7 +44,6 @@ export const TramObject: Draw = ({ t }) => {
     return (s: number, w: number, h: number): Vec3 => G(s + off - (h - 10) * Math.sin(a) * 0.6, w, h - (about - s) * Math.sin(a));
   };
   const A = body(0, 78);
-  const B = body(1, FIRST + GAP + 60);
   /** The nose: rounded in plan, the screen leaning back. */
   const lean = (h: number) => 2 + smooth(0.26 * H, H, h) * 17 + (h < 0.12 * H ? 1.5 : 0);
   const nose = (w: number, h: number) => A(lean(h) + 7.5 * Math.abs((2 * w) / W - 1) ** 2.6, w, h);
@@ -65,7 +62,7 @@ export const TramObject: Draw = ({ t }) => {
   };
 
   /* wire above the middle of the track, lower between its hangers, lifted where the pantograph presses */
-  const HEAD_S = FIRST + GAP + 62;
+  const HEAD_S = 192;
   const wireAt = (s: number) => {
     const between = 1.5 * H - 3 * Math.sin((((s + 400) % 230) / 230) * Math.PI);
     return between + 2.4 * Math.exp(-(((s - HEAD_S - off) / 34) ** 2)) + Math.sin(s / 40 + t / 5) * swing * 0.8;
@@ -132,64 +129,37 @@ export const TramObject: Draw = ({ t }) => {
   };
   return (
     <g opacity={appear}>
-      <clipPath id="tram-view"><path d="M3 -30 H197 V186 H3 Z" /></clipPath>
-      <g clipPath="url(#tram-view)">
+      <g>
         {/* houses across the street */}
-        {[[-4, 62, "#F4CDBE"], [30, 78, "#F6E3C4"], [150, 66, "#D5F0DF"], [178, 84, "#F6E3C4"]].map(([x, h, fill], i) => (
+        {[[48, 60, "#F4CDBE", 162], [82, 76, "#F6E3C4", 165], [152, 66, "#D5F0DF", 172]].map(([x, h, fill, foot], i) => (
           <g key={i}>
-            <path d={`M${x} 158 V${142 - (h as number)} L${(x as number) + 17} ${128 - (h as number)} L${(x as number) + 34} ${142 - (h as number)} V158 Z`} fill={fill as string} stroke="#B6AFA8" strokeWidth="2.2" strokeLinejoin="round" />
+            <path d={`M${x} ${foot} V${142 - (h as number)} L${(x as number) + 17} ${128 - (h as number)} L${(x as number) + 34} ${142 - (h as number)} V${foot} Z`} fill={fill as string} stroke="#B6AFA8" strokeWidth="2.2" strokeLinejoin="round" />
             {[0, 1, 2, 3, 4, 5].map((k) => <rect key={k} x={(x as number) + 6 + (k % 2) * 13} y={148 - (h as number) + Math.floor(k / 2) * 17} width="8" height="10" rx="1" fill={(k + i) % 4 ? PAPER : YELLOW_L} stroke="#B6AFA8" strokeWidth="1.5" />)}
           </g>
         ))}
         {/* street with the rails lying flush in it */}
-        <path d={cam.path([G(-90, -150), G(-90, 260), G(900, 260), G(900, -150)])} fill="#9BA3AF" stroke="#7F8794" strokeWidth="2" />
-        <path d={cam.path([G(-90, W / 2 - 34), G(-90, W / 2 + 34), G(900, W / 2 + 34), G(900, W / 2 - 34)])} fill="#ABB2BD" />
+        <path d={cam.path([G(-30, -6), G(-30, W / 2 + 36), G(226, W / 2 + 36), G(226, -6)])} fill="#9BA3AF" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
+        <path d={cam.path([G(-30, W / 2 - 34), G(-30, W / 2 + 34), G(226, W / 2 + 34), G(226, W / 2 - 34)])} fill="#ABB2BD" />
         {[W / 2 - 0.717 * M, W / 2 + 0.717 * M].map((w) => (
           <g key={w}>
-            <path d={cam.path([G(-90, w - 1.8), G(-90, w + 1.8), G(900, w + 1.8), G(900, w - 1.8)])} fill={INK} />
-            <path d={cam.path([G(-90, w - 1.2), G(-90, w + 0.2), G(900, w + 0.2), G(900, w - 1.2)])} fill={PAPER} />
+            <path d={cam.path([G(-30, w - 1.8), G(-30, w + 1.8), G(226, w + 1.8), G(226, w - 1.8)])} fill={INK} />
+            <path d={cam.path([G(-30, w - 1.2), G(-30, w + 0.2), G(226, w + 0.2), G(226, w - 1.2)])} fill={PAPER} />
           </g>
         ))}
-        {[-60, -34, -8].map((s) => <path key={s} d={line([G(s, W / 2 - 30), G(s, W / 2 + 30)])} stroke="#8D95A2" strokeWidth="1.4" />)}
-        {mast(330)}
-        {mast(100)}
+        {[-24, -8].map((s) => <path key={s} d={line([G(s, W / 2 - 30), G(s, W / 2 + 30)])} stroke="#8D95A2" strokeWidth="1.4" />)}
+        {mast(212)}
+        {mast(-18)}
 
-        {/* ---- second section: roof, pantograph, wall ---- */}
-        {(() => {
-          const s0 = FIRST + GAP;
-          const s1 = s0 + 9 * M;
-          return (
-            <g strokeLinejoin="round">
-              <path d={cam.path([B(s0, 0, H), B(s1, 0, H), B(s1, W, H), B(s0, W, H)])} fill={BODY_D} stroke={INK} strokeWidth="2" />
-              <path d={wall(B, s0, 0.03, s1, 1)} fill={BODY} {...o} strokeWidth={3.4} />
-              <path d={wall(B, s0, 0.31, s1, 0.89)} fill={BLACK} />
-              {windows(B, s0 + 10, s0 + 80, [s0 + 22, s0 + 52])}
-              {bogie(B, s0 + 96)}
-            </g>
-          );
-        })()}
         <g strokeLinecap="round" strokeLinejoin="round">
-          <path d={line([B(foot[0] - 12, W / 2, H + 3), B(foot[0] + 14, W / 2, H + 3)])} stroke={INK} strokeWidth="5" />
-          {[[foot, knee, 5], [knee, head, 3.4]].map(([a, b, w], i) => <path key={i} d={line([B((a as number[])[0], W / 2, (a as number[])[1]), B((b as number[])[0], W / 2, (b as number[])[1])])} stroke={i ? RED_D : INK} strokeWidth={w as number} />)}
-          <path d={line([B(head[0], W / 2 - 24, head[1] - 5), B(head[0], W / 2 - 18, head[1]), B(head[0], W / 2 + 18, head[1]), B(head[0], W / 2 + 24, head[1] - 5)])} fill="none" stroke={INK} strokeWidth="3.4" />
+          <path d={line([A(foot[0] - 12, W / 2, H + 3), A(foot[0] + 14, W / 2, H + 3)])} stroke={INK} strokeWidth="5" />
+          {[[foot, knee, 5], [knee, head, 3.4]].map(([a, b, w], i) => <path key={i} d={line([A((a as number[])[0], W / 2, (a as number[])[1]), A((b as number[])[0], W / 2, (b as number[])[1])])} stroke={i ? RED_D : INK} strokeWidth={w as number} />)}
+          <path d={line([A(head[0], W / 2 - 24, head[1] - 5), A(head[0], W / 2 - 18, head[1]), A(head[0], W / 2 + 18, head[1]), A(head[0], W / 2 + 24, head[1] - 5)])} fill="none" stroke={INK} strokeWidth="3.4" />
         </g>
-        {/* bellows: folds that open at the top while the nose is down */}
-        {(() => {
-          const n = 9;
-          const top = Math.sin((pitchOf(t, 0) * Math.PI) / 180) * 60;
-          return (
-            <g strokeLinejoin="round">
-              <path d={cam.path([A(FIRST, 0, 0.06 * H), A(FIRST - top * 0.2, 0, 0.97 * H), B(FIRST + GAP, 0, 0.97 * H), B(FIRST + GAP, 0, 0.06 * H)])} fill={FOLD} {...d} />
-              {Array.from({ length: n }, (_, i) => { const k = (i + 0.5) / n; return <path key={i} d={line([A(FIRST + GAP * k, 0, 0.07 * H), A(FIRST + GAP * k - top * 0.2 * (1 - k), 0, 0.96 * H)])} stroke={i % 2 ? FOLD_D : "#A6ABB1"} strokeWidth="1.5" />; })}
-            </g>
-          );
-        })()}
-
         {/* ---- first section ---- */}
         <g strokeLinejoin="round">
           {/* roof with its boxes */}
           <path d={cam.path([...span(8, (k) => nose(k * W, H)), A(FIRST, W, H), A(FIRST, 0, H)])} fill={BODY_D} {...o} strokeWidth={3.4} />
-          {[[46, 96], [104, 150], [158, 206]].map(([a, b]) => (
+          {[[46, 96], [104, 150]].map(([a, b]) => (
             <g key={a}>
               <path d={cam.path([A(a, 9, H + 9), A(b, 9, H + 9), A(b, W - 9, H + 9), A(a, W - 9, H + 9)])} fill={PAPER} stroke={INK} strokeWidth="1.8" />
               <path d={cam.path([A(a, 9, H), A(b, 9, H), A(b, 9, H + 9), A(a, 9, H + 9)])} fill={BODY} stroke={INK} strokeWidth="2" />
@@ -255,23 +225,23 @@ export const TramObject: Draw = ({ t }) => {
         </g>
 
         {/* ---- contact wire ---- */}
-        <path d={line(Array.from({ length: 34 }, (_, i) => wire(-46 + i * 16)))} fill="none" stroke={INK} strokeWidth="2.2" />
+        <path d={line(Array.from({ length: 24 }, (_, i) => wire(-18 + i * 10)))} fill="none" stroke={INK} strokeWidth="2.2" />
 
         {/* ---- platform: as high as the floor, white edge, ribbed strip for the blind ---- */}
-        <path d={cam.path([G(-110, EDGE, KERB), G(700, EDGE, KERB), G(700, -190, KERB), G(-110, -190, KERB)])} fill="#D9D3CA" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-        <path d={cam.path([G(-110, EDGE, KERB), G(700, EDGE, KERB), G(700, EDGE - 4, KERB), G(-110, EDGE - 4, KERB)])} fill={PAPER} stroke={INK} strokeWidth="1.2" />
-        <path d={cam.path([G(-110, EDGE - 15, KERB), G(700, EDGE - 15, KERB), G(700, EDGE - 25, KERB), G(-110, EDGE - 25, KERB)])} fill="#F3EFE8" stroke="#B9B0A3" strokeWidth="1.2" />
-        {[-17.6, -20, -22.4].map((w) => <path key={w} d={line([G(-110, EDGE + w, KERB), G(700, EDGE + w, KERB)])} stroke="#B9B0A3" strokeWidth="1.1" />)}
-        {[-40, 0, 40, 80, 120, 170, 230, 300].map((s) => <path key={s} d={line([G(s, EDGE - 27, KERB), G(s, -190, KERB)])} stroke="#BDB5A8" strokeWidth="1.2" />)}
+        <path d={cam.path([G(-46, EDGE, KERB), G(222, EDGE, KERB), G(222, -36, KERB), G(-46, -36, KERB)])} fill="#D9D3CA" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
+        <path d={cam.path([G(-46, EDGE, KERB), G(222, EDGE, KERB), G(222, EDGE - 4, KERB), G(-46, EDGE - 4, KERB)])} fill={PAPER} stroke={INK} strokeWidth="1.2" />
+        <path d={cam.path([G(-46, EDGE - 15, KERB), G(222, EDGE - 15, KERB), G(222, EDGE - 25, KERB), G(-46, EDGE - 25, KERB)])} fill="#F3EFE8" stroke="#B9B0A3" strokeWidth="1.2" />
+        {[-17.6, -20, -22.4].map((w) => <path key={w} d={line([G(-46, EDGE + w, KERB), G(222, EDGE + w, KERB)])} stroke="#B9B0A3" strokeWidth="1.1" />)}
+        {[-20, 10, 40, 70, 100, 130, 160, 190].map((s) => <path key={s} d={line([G(s, EDGE - 27, KERB), G(s, -36, KERB)])} stroke="#BDB5A8" strokeWidth="1.2" />)}
+        <path d={cam.path([G(-46, -36, KERB), G(222, -36, KERB), G(222, -36, 0), G(-46, -36, 0)])} fill="#B9B0A3" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
         {/* light falling out of the open door */}
         {apart > 0.02 && <path d={cam.path([G(D0 + half - apart * half, EDGE - 4, KERB), G(D0 + half + apart * half, EDGE - 4, KERB), G(D0 + half + apart * (half + 10), EDGE - 36, KERB), G(D0 + half - apart * (half + 10), EDGE - 36, KERB)])} fill="#FFE08A" opacity={0.55 * apart} />}
         {/* a leaf, carried along by the air of the passing nose */}
         {(() => { const k = Math.min(1, Math.max(0, (t - 12) / 40)); const [x, y] = cam.point(G(6 - k * 26, EDGE - 22 - k * 16, KERB + Math.sin(k * Math.PI) * 13 + 0.5)); return <path d="M-4 0 Q0 -4 5 0 Q0 3.4 -4 0 Z" fill={YELLOW} stroke={INK} strokeWidth="1.2" transform={`translate(${x} ${y}) rotate(${k * 420 * (1 - k * 0.3)})`} />; })()}
       </g>
-      <path d="M3 186 H197" {...o} />
 
       {/* ---- stop sign ---- */}
-      <g transform={`translate(151 ${(1 - back(t, 3, 15)) * 30})`} opacity={ease(t, 3, 8)}>
+      <g transform={`translate(149 ${(1 - back(t, 3, 15)) * 30 - 3})`} opacity={ease(t, 3, 8)}>
         <path d="M26 184 V58" {...o} strokeWidth={7} />
         <path d="M26 182 V58" stroke={SILVER} strokeWidth="2.6" />
         <rect x="6" y="14" width="40" height="58" rx="7" fill={PAPER} {...o} strokeWidth={4} />
