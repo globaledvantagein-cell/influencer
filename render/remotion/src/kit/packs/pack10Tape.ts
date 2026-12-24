@@ -73,22 +73,25 @@ const build = (page: Page): Setting => {
   // where the tape leaves the punch, seen from the middle of the machine's foot
   const out: Vec = [machine.x - 128 * machine.k, machine.y - 82 * machine.k];
   const [radius, deep] = [114 * k, 19 * k];
-  const start: Vec = [100 - radius, page.y(142)];
+  const levels = [page.y(160), page.y(17)] as const; // low round its foot, then high at its top: the middle of the object stays free
+  const start: Vec = [100 - radius, levels[0]];
   // corners of the way to the object with the direction of `up` at each of them
   const lead: { at: Vec; up: Vec }[] = isShort
-    ? [{ at: out, up: [0, -1] }, { at: [out[0] - 20, out[1] - 1], up: [0, -1] }, { at: [-57, out[1] - 14], up: [0.72, -0.72] }, { at: [-64, out[1] - 44], up: [1, 0] }, { at: [-66, 330], up: [1, 0] }, { at: [-67, 270], up: [1, 0.05] }, { at: [-64, page.y(212)], up: [1, 0] }, { at: [-52, page.y(180)], up: [0.75, -0.3] }, { at: [mix(-52, start[0], 0.7), page.y(162)], up: [0.35, -0.8] }]
-    : [{ at: out, up: [0, -1] }, { at: [out[0] - 30, out[1] + 1], up: [0, -1] }, { at: [out[0] - 70, out[1] + 6], up: [0, -1] }];
+    ? [{ at: out, up: [0, -1] }, { at: [out[0] - 20, out[1] - 1], up: [0, -1] }, { at: [-57, out[1] - 14], up: [0.72, -0.72] }, { at: [-64, out[1] - 44], up: [1, 0] }, { at: [-66, 330], up: [1, 0] }, { at: [-67, 270], up: [1, 0.05] }, { at: [-64, page.y(222)], up: [1, 0] }, { at: [-52, page.y(194)], up: [0.75, -0.3] }, { at: [mix(-52, start[0], 0.7), page.y(178)], up: [0.35, -0.8] }]
+    : [{ at: out, up: [0, -1] }, { at: [out[0] - 30, out[1] + 1], up: [0, -1] }, { at: [out[0] - 66, out[1] + 9], up: [0, -1] }, { at: [194, levels[0] + 11], up: [0, -1] }, { at: [176, levels[0] + 14.6], up: [0, -1] }];
   // Short: up at the left edge, away behind the object, back in front of it, two turns, and out behind it to the right.
   // Wide page: from the machine on the right in front of the object, round it, and out in front of it to the left.
+  // It climbs only while it is behind the object.
   const [from, to] = isShort ? [0, 4.55] : [0.33, 2.6];
+  const climb = isShort ? [2, 3] : [1, 2];
   const turns = range(41).map((i) => {
     const a = mix(from, to, i / 40) * Math.PI;
     const side = isShort ? -1 : 1;
-    return { at: [100 + side * Math.cos(a) * radius, mix(start[1], page.y(isShort ? 54 : 74), i / 40) + side * Math.sin(a) * deep] as Vec, up: [0, -1] as Vec, isFront: Math.sin(a) * side > 0 };
+    return { at: [100 + side * Math.cos(a) * radius, mix(levels[0], levels[1], (1 - Math.cos(Math.PI * ramp(a / Math.PI, climb[0], climb[1]))) / 2) + side * Math.sin(a) * deep] as Vec, up: [0, -1] as Vec, isFront: Math.sin(a) * side > 0 };
   });
   const last = turns[turns.length - 1].at;
   const tail: { at: Vec; up: Vec }[] = (isShort ? [[42, -2], [88, 1], [138, 9], [190, 6], [250, 0]] : [[-60, -6], [-120, 6], [-190, 22], [-270, 8], [-350, 16], [-460, 40], [-600, 40]]).map(([dx, dy]) => ({ at: [last[0] + dx, last[1] + dy], up: [0, -1] }));
-  const knots = [...lead.map((l) => ({ ...l, isFront: false })), ...turns, ...tail.map((l) => ({ ...l, isFront: !isShort }))];
+  const knots = [...lead.map((l) => ({ ...l, isFront: !isShort })), ...turns, ...tail.map((l) => ({ ...l, isFront: !isShort }))];
   // even steps along a smooth curve through all of them
   const fine: { at: Vec; up: Vec; isFront: boolean }[] = [];
   for (let i = 0; i < knots.length - 1; i++) {

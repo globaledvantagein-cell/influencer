@@ -4,7 +4,7 @@ import { BAR, barAt, filingsOf, FILINGS, FRAMES } from "./filingsMotion";
 import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE } from "./motion";
 import { dropsAt, type Fallen, outlinesOf, ringHeight } from "./ripplesMotion";
-import { EVERY, isSeen, LIFE, type Ring, ringAt, smokeAt } from "./smokeRingMotion";
+import { EVERY, goneAt, LIFE, type Lump, lumpsOf, ringAt, smokeAt, wispAt } from "./smokeRingMotion";
 import { COLORS, FONT } from "./theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
 import { axisAt, coreAt, FRAMES as WHIRL_FRAMES, LEAF_COUNT, LEAF_FIELDS, leavesOf, type Room, whirlAt } from "./whirlwindMotion";
@@ -54,49 +54,52 @@ export const IronFilings: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 };
 
 /* ------------------------------------------------------------------ SmokeRing */
-/** Firm greys: the page is almost white, so the tube has a dark rim and only its lit side is pale. */
-const SMOKE = { rim: "#5A6C92", body: "#8696B8", mid: "#A5B2CD", light: "#C6D0E3", shine: "#EEF3FB" };
-const HALF_ROUND = 44; // points of half a ring
-/** One line of smoke along half the ring (the near or the far one): `turnAt` = where on the core it lies, `loose` = how far it has come off. */
-const thread = (ring: Ring, isNear: boolean, deep: number, turnAt: (angle: number) => number, loose = 0, seed = 0, isFrontOnly = false) => {
-  let d = "";
-  let isDown = false;
-  for (let i = 0; i <= HALF_ROUND; i++) {
-    const a = (i / HALF_ROUND) * Math.PI + (isNear ? 0 : Math.PI);
-    const turn = turnAt(a);
-    if (isFrontOnly && !isSeen(a, turn)) { isDown = false; continue; }
-    const [x, y] = smokeAt(ring, a, deep + loose * (Math.sin(3 * a + seed * 2.1) + 0.7 * Math.sin(5 * a - seed * 1.3)), turn);
-    d += `${isDown ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
-    isDown = true;
-  }
-  return d;
+/** Firm greys: the page is almost white, so the smoke has a dark rim and only its lit side is pale. */
+const SMOKE = { rim: "#53648A", body: "#8C9BBD", mid: "#B3BFD8", light: "#D5DDEC", shine: "#F6F9FF" };
+/** All lumps as one path: `grow` = size, `edge` = wider by so much, `dx`, `dy` = moved towards the light, in radii. */
+const cloudOf = (lumps: readonly Lump[], { grow = 1, edge = 0, dx = 0, dy = 0 }) => lumps.map(({ x, y, r, flat }) => {
+  const [wide, high] = [r * grow * (1 + flat) + edge, r * grow * (1 - 0.35 * flat) + edge];
+  const arc = `a${wide.toFixed(1)} ${high.toFixed(1)} 0 1 1`;
+  return `M${(x + dx * r - wide).toFixed(1)} ${(y + dy * r).toFixed(1)}${arc} ${(2 * wide).toFixed(1)} 0${arc} ${(-2 * wide).toFixed(1)} 0Z`;
+}).join("");
+/** The eddy inside a puff: a line that winds inwards, turned by `turn`. */
+const curlOf = (x: number, y: number, r: number, turn: number, winds: number) => `M${range(22).map((i) => { const s = i / 21; const a = turn + s * winds * Math.PI * 2; const q = r * (1 - 0.78 * s); return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q * 0.88).toFixed(1)}`; }).join("L")}`;
+/** A wisp as a surface that runs out to a point. */
+const wispOf = (points: readonly (readonly [number, number])[], wide: number) => {
+  const sides = points.map(([x, y], i) => {
+    const [a, b] = [points[Math.max(0, i - 1)], points[Math.min(points.length - 1, i + 1)]];
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const half = wide * (1 - i / (points.length - 1)) ** 0.8;
+    return [[x - ((b[1] - a[1]) / long) * half, y + ((b[0] - a[0]) / long) * half], [x + ((b[1] - a[1]) / long) * half, y - ((b[0] - a[0]) / long) * half]];
+  });
+  return `M${[...sides.map((q) => q[0]), ...sides.map((q) => q[1]).reverse()].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
 };
-/** Half a ring. The far half lies behind the object, the near one in front of it. */
+const WISPS = 5;
+/** Half a ring. The far half lies behind the object, the near one in front of it and lets it shine through. */
 const HalfRing: React.FC<{ age: number; seed: number; isNear: boolean; isLite: boolean }> = ({ age, seed, isNear, isLite }) => {
   const ring = ringAt(age);
-  const goes = ramp(age, 72, LIFE); // it gets thin, wide and pale
-  const core = ring.core * (1 + goes * 0.6) * mix(0.4, 1, EASE.out(ramp(age, 0, 14)));
-  const dense = ramp(age, 0, 8) * (1 - goes) ** 1.15 * (isNear ? 0.86 : 0.92);
-  // the tube is a row of balls of smoke in one outline: no seams, and soft lumps that roll along with it
-  const N = isLite ? 30 : 46;
-  const balls = range(N + 1).map((i) => {
-    const a = (i / N) * Math.PI + (isNear ? 0 : Math.PI);
-    const [x, y, k] = smokeAt(ring, a, 0, 0);
-    return { x, y, r: core * k * (1 + 0.09 * Math.sin(9 * a + ring.roll + seed) + 0.06 * Math.sin(17 * a - ring.roll * 1.4)) };
-  });
-  const tube = (wide: number, dx = 0, dy = 0) => balls.map((q) => { const r = q.r * wide; return `M${(q.x + dx * q.r - r).toFixed(1)} ${(q.y + dy * q.r).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 1 ${(-2 * r).toFixed(1)} 0Z`; }).join("");
+  const gone = goneAt(age);
+  const lumps = lumpsOf(age, isNear, seed, isLite ? 11 : 17);
+  // the lumps that have rolled round to us lie on the others as a bank of their own; they swell and shrink, nothing pops up
+  const front = lumps.map((q) => ({ ...q, r: q.r * q.faces ** 0.5 * 0.9 })).filter((q) => q.r > 1.2);
+  const from = isNear ? 0 : Math.PI;
+  // at both ends of the ring we look into the wound-up core; on the near side every puff has its own small fold
+  const curls = (isNear ? [0, Math.PI] : []).map((a) => smokeAt(ring, a, 0, 0)).map(([x, y, k], i) => curlOf(x, y, ring.core * 0.62 * (1 - gone) * k, (i ? -1 : 1) * ring.roll * 0.8, i ? -1.6 : 1.6)).join("")
+    + front.filter((q, i) => i % 5 === 0 && q.r > 5).map((q, i) => curlOf(q.x, q.y, q.r * 0.7 * (1 - gone), ring.roll * 0.4 + i * 2.2, i % 2 ? 0.8 : -0.8)).join("");
+  const wisps = range(WISPS).map((i) => wispOf(wispAt(age, from + ((i + 0.3 + 0.4 * pick(i + seed * 9, "wisp-at")) / WISPS) * Math.PI, i + seed * 9 + (isNear ? 0 : 5)), ring.core * 0.4 * ramp(age, 6, 30) * (1 - gone * 0.6))).join("");
+  const seen = ramp(age, 0, 8) * (1 - ramp(age, 92, LIFE) ** 1.3) * (isNear ? 0.72 : 0.92);
   return (
-    <g opacity={dense.toFixed(3)}>
-      {/* loose smoke outside, then the firm tube: dark rim, body, and three steps up to the side that is lit */}
-      {!isLite && <path d={tube(1.55)} fill={SMOKE.body} opacity="0.12" />}
-      {!isLite && <path d={tube(1.28)} fill={SMOKE.body} opacity="0.2" />}
-      <path d={tube(1.06)} fill={SMOKE.rim} />
-      <path d={tube(0.92, -0.03, -0.05)} fill={SMOKE.body} />
-      <path d={tube(0.68, -0.12, -0.2)} fill={SMOKE.mid} />
-      <path d={tube(0.42, -0.2, -0.36)} fill={SMOKE.light} />
-      {!isLite && <path d={tube(0.17, -0.25, -0.5)} fill={SMOKE.shine} opacity="0.85" />}
-      {/* folds wind round the tube and show how it rolls: out through the hole, back at the rim */}
-      {!isLite && <g fill="none" strokeLinecap="round">{range(4).map((i) => <path key={i} d={thread(ring, isNear, 0.8 * (core / ring.core), (a) => (i / 4) * Math.PI * 2 + ring.roll + 3 * a, goes * 0.5, i + seed, true)} stroke={SMOKE.rim} strokeWidth={i % 2 ? 2.2 : 3.2} strokeOpacity="0.38" />)}</g>}
+    <g opacity={seen.toFixed(3)}>
+      {!isLite && <path d={cloudOf(lumps, { grow: 1.5 })} fill={SMOKE.body} opacity="0.16" />}
+      {!isLite && <path d={wisps} fill={SMOKE.body} opacity="0.75" />}
+      <path d={cloudOf(lumps, { edge: 1.4 * (1 - gone) })} fill={SMOKE.rim} />
+      <path d={cloudOf(lumps, {})} fill={SMOKE.body} />
+      <path d={cloudOf(lumps, { grow: 0.78, dx: -0.12, dy: -0.18 })} fill={SMOKE.mid} />
+      <path d={cloudOf(front, { edge: 0.9 * (1 - gone) })} fill={SMOKE.body} />
+      <path d={cloudOf(front, {})} fill={SMOKE.mid} />
+      <path d={cloudOf(front, { grow: 0.8, dx: -0.12, dy: -0.18 })} fill={SMOKE.light} />
+      {!isLite && <path d={cloudOf(front, { grow: 0.5, dx: -0.24, dy: -0.36 })} fill={SMOKE.shine} opacity="0.7" />}
+      {!isLite && <path d={curls} fill="none" stroke={SMOKE.rim} strokeWidth="1.5" strokeOpacity="0.6" />}
     </g>
   );
 };
