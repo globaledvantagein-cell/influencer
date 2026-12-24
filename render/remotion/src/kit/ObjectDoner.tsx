@@ -258,7 +258,7 @@ export const DonerObject: Draw = ({ t }) => {
   const squash = 0.84 + 0.16 * Math.min(1, open);
   const tip = 25 + 4 * open; // height of the back flap; it leans over the filling when the pocket closes
   const rim = 0.8 + 2.4 * open;
-  const place = `translate(${MOUTH[0] + bread.x} ${MOUTH[1] + bread.y}) scale(${bread.size})`;
+  const place = `translate(${MOUTH[0]} ${MOUTH[1] + bread.y}) translate(0 36) scale(${bread.size}) translate(0 -36)`; // grows from the foot of the holder
   return (
     <g opacity={ease(t, 0, 5)}>
       <g transform={`translate(4 ${4 + (1 - appear) * 50}) scale(0.96)`}>
@@ -382,7 +382,7 @@ export const DonerObject: Draw = ({ t }) => {
             <path d="M24.6 14 L-4.4 29.6 M19.4 20.8 L-2.6 32.4" fill="none" stroke={RED} strokeWidth="2.3" />
           </g>
           {/* steam from the fresh one */}
-          {(isFull || c > 312) && range(3).map((k) => { const p = ((t + k * 15) % 45) / 45; return <path key={k} d="M0 0 q-3.4 -4 0 -8 t0 -8" fill="none" stroke={PAPER_D} strokeWidth="2.8" strokeLinecap="round" opacity={Math.sin(p * Math.PI) * 0.8 * (isFull ? bread.size : ease(c, 312, 324))} transform={`translate(${MOUTH[0] - 13 + k * 13 + bread.x} ${103 - p * 15 + bread.y})`} />; })}
+          {(isFull || c > 312) && range(3).map((k) => { const p = ((t + k * 15) % 45) / 45; return <path key={k} d="M0 0 q-3.4 -4 0 -8 t0 -8" fill="none" stroke={PAPER_D} strokeWidth="2.8" strokeLinecap="round" opacity={Math.sin(p * Math.PI) * 0.8 * (isFull ? bread.size : ease(c, 312, 324))} transform={`translate(${MOUTH[0] - 13 + k * 13} ${103 - p * 15 + bread.y})`} />; })}
         </g>
         <path d={`M${MOUTH[0] - 20} 143 Q${MOUTH[0]} 154 ${MOUTH[0] + 20} 143`} fill="none" stroke={INK} strokeWidth="5.6" strokeLinecap="round" />
         <path d={`M${MOUTH[0] - 20} 143 Q${MOUTH[0]} 154 ${MOUTH[0] + 20} 143`} fill="none" stroke={STEEL} strokeWidth="2.6" strokeLinecap="round" />

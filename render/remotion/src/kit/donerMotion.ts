@@ -260,14 +260,11 @@ const bread = simulate(LOOP, [0, 0, 0, 0], (s: State, time, dt) => {
 });
 export const breadAt = (t: number) => {
   const c = t % LOOP;
-  const out = reach(c, [TAKEN, TAKEN + 13], [0, 1]);
   const isNew = c >= NEW - 2;
-  const k = Math.min(1, Math.max(0, (c - NEW) / FALL));
   return {
-    x: isNew ? 0 : out * 13,
-    y: (isNew ? -10 * (1 - k * k) : -out * 9) + stateAt(bread, 0, c),
+    y: stateAt(bread, 0, c),
     open: stateAt(bread, 2, c),
-    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 8)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 12))), // the old one leaves, the new one comes: solid, never see-through
+    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 8)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 12))), // the old one goes down into its holder, the new one comes up out of it: solid, never see-through
     isNew,
   };
 };
