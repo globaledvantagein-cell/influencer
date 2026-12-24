@@ -376,6 +376,16 @@
    "publish_at": "2027-01-01T04:30:00Z",
    "url": "https://youtube.com/watch?v=fOc3Pv5Ar4E",
    "updated": "2026-12-24T18:55:03+00:00"
+  },
+  {
+   "id": "eg028-living-holiday-rights",
+   "slot": "living",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "7-LZ-n8ci8g",
+   "publish_at": "2027-01-02T04:30:00Z",
+   "url": "https://youtube.com/watch?v=7-LZ-n8ci8g",
+   "updated": "2026-12-24T19:31:22+00:00"
   }
  ]
 }
