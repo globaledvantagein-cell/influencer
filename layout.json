@@ -1,0 +1,130 @@
+{
+ "id": "eg026-role-spotlight-data-scientist",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 41.3,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 2.566666666666667,
+   "events": [],
+   "texts": [
+    "Data scientist pay in *Germany*",
+    "What It Pays",
+    "SALARY"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 2.1,
+   "t1": 6.4,
+   "events": [],
+   "texts": [
+    "Salary sites all guess differently",
+    "So we checked the official data"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 5.933333333333334,
+   "t1": 11.133333333333333,
+   "events": [],
+   "texts": [
+    "Gross, full time · Federal Employment Agency",
+    "€6,702",
+    "middle salary a month"
+   ]
+  },
+  {
+   "type": "salary",
+   "t0": 10.666666666666666,
+   "t1": 13.9,
+   "events": [],
+   "texts": [
+    "Data scientists",
+    "Half earn *in between*",
+    "Gross per month, full time, degree-level roles",
+    "MIDDLE"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 13.433333333333334,
+   "t1": 21.866666666666667,
+   "events": [
+    15.6,
+    17.5,
+    19.466666666666665
+   ],
+   "texts": [
+    "Middle salary by *city*",
+    "Munich",
+    "€7,970",
+    "Frankfurt",
+    "€7,030",
+    "Berlin",
+    "€6,767"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 21.4,
+   "t1": 25.766666666666666,
+   "events": [],
+   "texts": [
+    "× 12 = €64,956 a year: above the Blue Card line",
+    "€5,413",
+    "lower quarter, a month"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 25.3,
+   "t1": 29.1,
+   "events": [],
+   "texts": [
+    "Regular EU Blue Card · 2027 (2026: €50,700)",
+    "€53,100",
+    "Blue Card salary line from January"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 28.633333333333333,
+   "t1": 33.666666666666664,
+   "events": [
+    28.933333333333334,
+    30.433333333333334
+   ],
+   "texts": [
+    "Before you *apply*",
+    "The line is set to rise in January",
+    "Check make-it-in-germany.com"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 33.2,
+   "t1": 38.06666666666667,
+   "events": [],
+   "texts": [
+    "10,313 technical jobs · 307 with visa sponsorship · 24 Dec",
+    "Find English-speaking tech jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 37.6,
+   "t1": 41.3,
+   "events": [],
+   "texts": [
+    "Which city would you pick?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
