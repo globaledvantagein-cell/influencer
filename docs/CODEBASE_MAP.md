@@ -23,7 +23,7 @@ influencer/
 │   ├── brand/       logo files
 │   └── fonts/       fonts for the Python image tools
 ├── youtube/         YouTube API: upload, publish, channel setup (runs in GitHub Actions)
-├── instagram/       Instagram Graph API fallback (vidIQ connector is the main route)
+├── instagram/       old Instagram Graph API helper (posting now: social/graph_publish.py)
 ├── state/           the pipeline's memory (records, learnings, snapshots)
 └── .github/workflows/   free automation on GitHub Actions
 ```
@@ -133,7 +133,7 @@ fetch `voice/<id>` (made by `voice.yml`) → render here → QA → push `handof
 | `youtube/publish.py` | `upload` (private while approval is on), `make-public`, `after-live` |
 | `youtube/channel_setup.py` | `check` keys / `apply` description, keywords, banner, playlists |
 | `youtube/auth.py` | One-time login helper (the OAuth Playground route is easier — see `youtube/README.md`) |
-| `instagram/publish.py` | Graph API fallback for Reels and image posts (main route: vidIQ connector, see `INSTAGRAM_POSTS.md`) |
+| `instagram/publish.py` | old Graph API helper; posting is `social/graph_publish.py` via `publish.yml` (no vidIQ) |
 
 Operations (which chat does what, when): `docs/OPERATIONS.md`.
 
@@ -147,7 +147,7 @@ Operations (which chat does what, when): `docs/OPERATIONS.md`.
 | Workflow | Trigger | Does |
 |---|---|---|
 | `data.yml` | daily 05:10 / by hand | DB snapshot (`discover` mode prints field names only) |
-| `post.yml` | push of `posts/*/spec.json` / by hand | check → render slides → `handoff/<post-id>` (public slide URLs for vidIQ) |
+| `post.yml` | push of `posts/*/spec.json` / by hand | check → render slides → `handoff/<post-id>` (public slide URLs for the Meta Graph API) |
 | `research.yml` | Sunday 17:20 Berlin / by hand | own YouTube + Instagram numbers and competitor winners → `state/research/` |
 | `tags.yml` | Monday 04:20 Berlin / by hand | YouTube tag research → `state/data/tags.json` |
 | `voice.yml` | push of `videos/*/script.md` / by hand | **audio only**: voice → word check → music mix → `voice/<id>` |

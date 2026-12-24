@@ -19,5 +19,5 @@ python render/pipeline/render_post.py --jobs-from state/data/latest.json --spec-
 ```
 
 Check: `python meta/check_post.py posts/<post-id>` → must print PASS. Push to `main`: `post.yml` renders the
-slides on GitHub Actions and pushes them to the `handoff/<post-id>` branch. Public slide URLs for vidIQ:
+slides on GitHub Actions and pushes them to the `handoff/<post-id>` branch. Public slide URLs (the Meta Graph API fetches these):
 `https://raw.githubusercontent.com/globaledvantagein-cell/influencer/handoff/<post-id>/slide_01.jpg`

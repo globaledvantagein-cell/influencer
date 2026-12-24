@@ -79,7 +79,7 @@ what wins on our own numbers, which beat any industry average.
   "this week's" numbers.
 - Topic ideas live in `state/topics.json`. They are ideas, not facts: every fact is still checked with 2 sources.
 
-## Instagram + Facebook (connected via vidIQ: @globaledvantagein, Page "English Jobs Germany")
+## Instagram + Facebook (Meta Graph API with our own keys in GitHub secrets; no vidIQ, ever. Page "English Jobs Germany")
 
 Facebook gets the same posts. Every day: **one image post at 12:20** (made by a fresh Instagram chat at 09:40) and **one Reel at 18:40**
 (the day's Short, once it is public). Full table and the chat flow: `docs/OPERATIONS.md`.

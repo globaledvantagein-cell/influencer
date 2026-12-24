@@ -2,7 +2,7 @@ name: post
 
 # A pushed Instagram post folder becomes finished slides on a hand-off branch (images only):
 # posts/<post-id>/spec.json -> Remotion post kit -> slide_01.jpg ... + contact.jpg -> branch handoff/<post-id>
-# Public slide URL for vidIQ: https://raw.githubusercontent.com/<repo>/handoff/<post-id>/slide_01.jpg
+# Public slide URL (Meta Graph API fetches it): https://raw.githubusercontent.com/<repo>/handoff/<post-id>/slide_01.jpg
 
 on:
   push:

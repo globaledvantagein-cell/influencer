@@ -84,8 +84,8 @@ gh run watch $(gh run list -w publish.yml -L1 --json databaseId -q '.[0].databas
 
 1. `action=yt-after-live` → checks it's public, posts the question comment, sets `status: live` in `state/videos.json`.
    The API can't pin comments: the owner pins it in YouTube Studio (one tap), or leaves it unpinned.
-2. Shorts only: the Instagram job posts the same video as a Reel through the **vidIQ connector**
-   (`INSTAGRAM_POSTS.md` → "How we post"; fallback: `publish.yml` `action=ig-reel`). The long Sunday video is never a Reel; its teaser
+2. Shorts only: EJG · Social posts the same video as an Instagram Reel + Facebook video at 17:10 through
+   `publish.yml` `social-short` (Meta Graph API, our own keys in GitHub secrets; no vidIQ, ever). The long Sunday video is never a Reel; its teaser
    (`<id>-teaser`) is.
 3. `cleanup.yml` deletes the hand-off branch once the video is live.
 

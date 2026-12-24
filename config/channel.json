@@ -32,7 +32,7 @@
     "handle": "globaledvantagein",
     "post_reels": true,
     "graph_version": "v23.0",
-    "_note": "Main route: Meta Graph API via publish.yml (social-post / social-short). vidIQ is the backup.",
+    "_note": "Only route: Meta Graph API via publish.yml (social-post / social-short) with our own keys in GitHub secrets. No vidIQ, ever (owner).",
     "display_name": "English Jobs",
     "route": "graph",
     "vidiq_platform_account_id": "29331937216433987",
