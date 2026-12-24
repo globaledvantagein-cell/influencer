@@ -1,4 +1,5 @@
 import { EASE } from "./motion";
+import { PfandObject } from "./ObjectPfand";
 import { WasherObject } from "./ObjectWasher";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, beat, d, ease, none, o, pose, reach, settle } from "./objectStyle";
 
@@ -211,116 +212,6 @@ const HealthcardObject: Draw = ({ t }) => {
         <path d="M0 8 C-13 -1 -8 -10 0 -4.4 C8 -10 13 -1 0 8 Z" fill={RED} {...d} strokeWidth={2.4} transform={`scale(${thump})`} />
       </g>
       <path d="M70 169 h44 M70 175 h28" stroke={STEEL_D} strokeWidth="3" strokeLinecap="round" />
-    </>
-  );
-};
-
-/**
- * Pfand: the bottle return machine. Bottles hop from the crate into the round opening, a red line scans them, the
- * rollers pull them in, the counter fills and a receipt with the deposit is printed.
- */
-const PfandObject: Draw = ({ t }) => {
-  const LOOP = 40;
-  const k = Math.max(0, t - 16);
-  const n = Math.floor(k / LOOP);
-  const c = k % LOOP;
-  const p = pose(c, [2, 22], [0, 1], EASE.inOut);
-  const pull = pose(c, [22, 34], [0, 1], EASE.in);
-  const [bx, by] = arc(p, [30, 146], [92, 92], 34);
-  const isBottle = t > 16 && c < 34;
-  const count = Math.min(5, n + (c > 32 ? 1 : 0));
-  const print = pose(t, [16 + LOOP * 2 + 34, 16 + LOOP * 2 + 62], [0, 1]) || 0;
-  const colors: [string, string][] = [[GREEN, GREEN_D], [BLUE_L, BLUE], ["#A8683A", "#7A4824"]];
-  const bottle = (fill: string, shade: string) => (
-    <>
-      <path d="M-4 -23 H4 V-14 C4 -9 9.4 -8 9.4 -1 V17 Q9.4 21 5.4 21 H-5.4 Q-9.4 21 -9.4 17 V-1 C-9.4 -8 -4 -9 -4 -14 Z" fill={fill} {...d} />
-      <path d="M2 -13 C2 -8 7.6 -7 7.6 -1 V16 Q7.6 19.4 4.4 19.4 H2 Q5 8 2 -13 Z" fill={shade} {...none} />
-      <rect x="-9.4" y="1" width="18.8" height="11" fill={PAPER} stroke={INK} strokeWidth="2" />
-      <path d="M-5 5 h7 M-5 8.4 h10" stroke={RED} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M-5.8 -2 Q-5.8 -5 -3.4 -7" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
-      <rect x="-5" y="-26.4" width="10" height="5" rx="1.4" fill={RED} stroke={INK} strokeWidth="2" />
-    </>
-  );
-  const spin = t * 5;
-  return (
-    <>
-      {/* machine */}
-      <g transform={`translate(0 ${(1 - back(t, 0, 13)) * 60})`}>
-        <rect x="50" y="8" width="138" height="176" rx="9" fill={PAPER} {...o} />
-        <path d="M173 11 H179 Q185 11 185 17 V175 Q185 181 179 181 H173 Z" fill={PAPER_D} {...none} />
-        <path d="M52.5 40 V17 Q52.5 10.5 59 10.5 H179 Q185.5 10.5 185.5 17 V40 Z" fill={GREEN} {...none} />
-        <path d="M50 41 H188" {...d} />
-        {/* turning recycling arrows */}
-        <g transform={`translate(74 25) rotate(${spin * 0.5})`}>
-          {[0, 120, 240].map((a) => (
-            <g key={a} transform={`rotate(${a})`}>
-              <path d="M-7.4 -4.6 A8.8 8.8 0 0 1 5 -7.2" fill="none" stroke={PAPER} strokeWidth="3.6" />
-              <path d="M3 -12 L10.4 -5.6 L2 -2.6 Z" fill={PAPER} />
-            </g>
-          ))}
-        </g>
-        <text x="94" y="33" fontFamily="Barlow Condensed" fontWeight="700" fontSize="23" letterSpacing="2.5" fill={PAPER}>PFAND</text>
-        {/* opening: rim, dark tube, rollers */}
-        <circle cx="92" cy="92" r="36" fill={STEEL} {...o} strokeWidth={4} />
-        {Array.from({ length: 10 }, (_, i) => (
-          <circle key={i} cx={92 + Math.cos((i / 10) * Math.PI * 2) * 31.6} cy={92 + Math.sin((i / 10) * Math.PI * 2) * 31.6} r="1.9" fill={Math.floor(t / 4) % 10 === i ? "#7ED6A3" : STEEL_D} stroke={INK} strokeWidth="0.9" />
-        ))}
-        <circle cx="92" cy="92" r="27" fill={NAVY} {...d} />
-        <circle cx="92" cy="92" r="18" fill="#0D1830" />
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <path key={i} d="M0 -26 L3 -19" stroke="#3B5488" strokeWidth="2.4" strokeLinecap="round" transform={`translate(92 92) rotate(${i * 60 + spin})`} />
-        ))}
-      </g>
-      {/* crate of empties */}
-      <g opacity={ease(t, 6, 11)}>
-        {[0, 1, 2].map((i) => (
-          <g key={i} transform={`translate(${14 + i * 12} ${150 + Math.sin(t / 8 + i) * 0.5}) scale(0.72)`}>{bottle(...colors[(i + n) % 3])}</g>
-        ))}
-        <path d="M3 154 H51 L48 185 H6 Z" fill={RED} {...o} strokeWidth={4} />
-        <path d="M42 156 H48.6 L46 183 H39 Z" fill={RED_D} {...none} />
-        <path d="M14 163 H38 M11 175 H42" stroke={RED_D} strokeWidth="3" strokeLinecap="round" />
-        <rect x="18" y="160" width="17" height="7" rx="3" fill={INK} />
-      </g>
-      {/* the travelling bottle, swallowed by the tube */}
-      {isBottle && (
-        <g transform={`translate(${bx} ${by}) rotate(${p * 360 - (1 - p) * 0}) scale(${(0.72 + p * 0.28) * (1 - pull * 0.8)})`} opacity={1 - Math.max(0, pull - 0.8) * 5}>
-          {bottle(...colors[(n + 1) % 3])}
-        </g>
-      )}
-      {isBottle && c > 20 && c < 32 && (
-        <>
-          <path d={`M68 ${74 + part(c, 20, 12) * 36} H116`} stroke={RED} strokeWidth="2.8" strokeLinecap="round" />
-          <path d={`M68 ${74 + part(c, 20, 12) * 36} H116 L112 ${84 + part(c, 20, 12) * 26} H72 Z`} fill={RED} opacity="0.22" />
-        </>
-      )}
-      <g opacity={ease(t, 8, 13)}>
-        {/* counter screen */}
-        <rect x="135" y="56" width="44" height="40" rx="4" fill={NAVY} {...d} />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <rect key={i} x={140 + i * 7} y={88 - (i + 1) * 5} width="5" height={(i + 1) * 5} rx="1" fill={i < count ? "#7ED6A3" : "#2A4175"} />
-        ))}
-        <circle cx="145" cy="66" r="4" fill={c > 32 ? "#7ED6A3" : YELLOW} />
-        <circle cx="157" cy="112" r="9" fill={GREEN} {...d} />
-        <circle cx="157" cy="111" r="5.4" fill="#7ED6A3" />
-        {/* receipt */}
-        <path d="M66 141 H122" {...o} strokeWidth={8} />
-        <path d="M68 141 H120" stroke={STEEL_D} strokeWidth="2" />
-        {print > 0 && (
-          <g>
-            <clipPath id="daily-receipt">
-              <rect x="70" y="142" width="48" height="46" />
-            </clipPath>
-            <g clipPath="url(#daily-receipt)">
-              <g transform={`translate(0 ${-40 * (1 - print)}) rotate(${Math.sin(t / 9) * 1.5 * print} 94 142)`}>
-                <path d="M74 142 H114 V178 L110 182 L106 178 L102 182 L98 178 L94 182 L90 178 L86 182 L82 178 L78 182 L74 178 Z" fill={PAPER} {...d} />
-                <path d="M80 150 h20 M80 156 h27 M80 162 h16" stroke={GREY} strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M107 167 A5 5 0 1 0 107 174 M97 169 h8 M97 172 h7" fill="none" stroke={GREEN_D} strokeWidth="2.4" strokeLinecap="round" />
-              </g>
-            </g>
-          </g>
-        )}
-      </g>
-      <Ground />
     </>
   );
 };
