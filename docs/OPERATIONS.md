@@ -8,7 +8,7 @@ below, stop and ask Mind / the owner first. Job-by-job steps are in `AGENTS.md`;
 | Who | Does | Never does |
 |---|---|---|
 | **GitHub Actions** | **Audio only** for videos (`voice.yml` → branch `voice/<id>`); the daily read-only DB snapshot (`data.yml`); post **slide images** (`post.yml`, Remotion stills); the API calls that need secrets (`publish.yml`: YouTube upload/schedule/thumbnail, Instagram/Facebook posting, audits); weekly research data (`research.yml`); cleanup. | Render videos, make Reels, encode video, install ffmpeg for video. Anything creative. |
-| **Chats (Claude)** | All creative work and **all video**: topic, facts, script, `cues.json`, render the video with Remotion (`render/pipeline/builder.py`), QA, thumbnail/cover, the slide Reel (`social/slide_reel.py`), then push to a `handoff/<id>` branch and request the upload with a `requests/<id>-<action>.json` file. | Touch keys, connect to the DB, write to the DB, edit the website repo. |
+| **Chats (Claude)** | All creative work and **all video**: topic, facts, script, `cues.json`, render the video with Remotion (`render/pipeline/builder.py`), QA, thumbnail/cover, the slide Reel (`social/slide_reel.py`), then push to a `handoff/<id>` branch and start the upload (`gh api …/workflows/publish.yml/dispatches`; fallback: push `requests/<id>-<action>.json`). | Touch keys, connect to the DB, write to the DB, edit the website repo. |
 | **Owner** | Decides niche, money, tests; gives keys; Meta/YouTube settings only a human can change. | — |
 
 Why: chats can't hold keys, so Actions does every keyed API call; renders are slow and need checking, so the chat
@@ -55,15 +55,23 @@ before with the fresh snapshot, never in advance.
 2. Chat writes `videos/<id>/` (script, factsheet, cues, metadata, assets_sources) → `meta/check_package.py` PASS → push.
 3. `voice.yml` (Actions) → `voice/<id>` with the audio and word timings.
 4. Chat renders with Remotion (`builder.py`), QA, thumbnail (16:9) + cover (9:16) → `handoff/<id>`.
-5. Chat pushes `requests/<id>-yt-upload.json` → `publish.yml` uploads, **scheduled public** at the slot time
-   (approval is off). Shorts get `cover.jpg` as thumbnail, long videos `thumbnail.jpg`.
-6. 17:10 Social posts that Short to IG Reel + FB. Research measures it on Sunday.
+5. Chat starts `publish.yml` `yt-upload <id>` (workflow_dispatch via `gh api`; fallback `requests/<id>-yt-upload.json`)
+   → uploaded **scheduled public** at the slot time (approval is off), `state/videos.json` = scheduled. Shorts get
+   `cover.jpg` as thumbnail, long videos `thumbnail.jpg`. Advance builds/backlogs set `publish_at` in metadata,
+   else it schedules the next slot from now. The chat messages the Dispatcher "done: id, title, link".
+6. 17:10 Social: `yt-after-live` (marks live, posts the question comment; the owner pins it in Studio; Sundays:
+   long + teaser), then `social-short <id>`: IG Reel (video_url = raw handoff file, resumable upload as fallback) +
+   FB video (lands as an FB Reel). The long Sunday video is never cross-posted; its teaser is.
+7. `cleanup.yml` deletes the handoff branch once live. Research measures it on Sunday.
 
 ## 6. A post's life
 
 Social writes `posts/<id>/` → `check_post.py` → push → `post.yml` (Actions) renders the slides to `handoff/<id>` →
 Social checks `contact.jpg` → Social makes `reel.mp4` in the chat and pushes it onto `handoff/<id>` (test while
-`instagram.daily_post_as_reel` is true) → `requests/<id>-social-post.json` → IG (Reel, else carousel) + FB photos.
+`instagram.daily_post_as_reel` is true) → Social starts `publish.yml` `social-post <id>` (gh api workflow_dispatch) →
+IG (Reel, else carousel) + FB photos, both logged in `state/instagram_posts.json`. Live ~11:45–11:55.
+Facts: reuse the matching video's factsheet when there is one, else 2 sources (official for visa/tax/legal).
+Social's timers: 11:40 ig-post · 17:10 social-short · 21:10 safety net (posts anything missing, else "all synced").
 
 ## 7. Rules that bite (full text in CLAUDE.md)
 
@@ -73,4 +81,9 @@ Social checks `contact.jpg` → Social makes `reel.mp4` in the chat and pushes i
   the description.
 - New businesses: full public listing details + their logo from the site; never contact details.
 - Free tools only, no ads. No other creators' material.
+- **`publish.yml` runs strictly one at a time** (every chat): its concurrency group keeps only ONE pending run, and
+  a newer pending run cancels the older one (11 Dec: two uploads lost). Before you start one, check nothing is
+  queued/running; after, wait for it to finish.
+- Diagnostics: `publish.yml` `social-audit` with id `ig<date>-…`; `ig<date>-fb-diagnose` runs the Facebook check.
+- `produce.yml` (render in Actions) is retired since 29 Nov: never use it.
 - Hand-offs = git branches + one short message. Learnings → `state/learnings.md`, newest first.

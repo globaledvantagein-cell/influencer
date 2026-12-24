@@ -96,6 +96,8 @@ Do:
    (`approval_required` is false): it is scheduled to go public at the slot time: **10:00 IST next morning** (What It Pays: 18:40 IST until 7 Jan, a test) (05:30 Berlin in winter), Shorts and the
    Sunday long video alike.
    Don't set `publish_at` yourself unless it's a special case — `publish.py` uses the India-time slot.
+   **Advance builds and backlogs ARE that special case:** set `publish_at` to the intended date's slot time, or
+   `publish.py` schedules it for the next slot counted from now.
 7. `state/videos.json` now has it as `scheduled` (the workflow commits it). The social-short job at 17:10 marks it
    live and posts the question comment.
 8. Final reply (one message, for the log): title, YouTube link, publish time, contact sheet. Then stop.
@@ -135,14 +137,15 @@ Read: `INSTAGRAM_POSTS.md`, `posts/README.md`, `render/remotion/KIT.md` → "Ins
 Do: `posts/<id>/` (spec, caption, factsheet) → `python meta/check_post.py posts/<id>` PASS → push → wait for
 `post.yml` → check `contact.jpg` → **make the slide Reel here in the chat** (Actions only makes audio): fetch
 `handoff/<id>` into `build/<id>`, `python social/slide_reel.py <id> build/<id>`, commit `reel.mp4` onto
-`handoff/<id>` and push → `publish.yml` `social-post <id>` (it goes out right away, ~12:20; it posts the Reel when
+`handoff/<id>` and push → `publish.yml` `social-post <id>` (it goes out right away, ~11:45–11:55; it posts the Reel when
 `reel.mp4` is on the branch, else the carousel).
 **No approval step**; the checks are the gate. Final reply: what went out + links. Instagram never gets its own videos.
 
 ## Job: social-short (17:10 — the day's Short on Instagram + Facebook)
 
-First, if today's Short is `scheduled` in `state/videos.json` and YouTube shows it public, run `publish.yml`
-with `action=yt-after-live` (marks it live, posts the question comment). Then, if today's Short is `live` and not
+First, if today's Short (on Sundays: the long video AND its teaser) is `scheduled` in `state/videos.json` and
+YouTube shows it public, run `publish.yml` with `action=yt-after-live` for each (marks it live, posts the question
+comment; the owner pins it in Studio). Then, if today's Short is `live` and not
 yet in `state/instagram_posts.json` for both platforms: `publish.yml` `social-short <video-id>`. Otherwise reply
 "nothing to post" and stop. The Sunday long video is never cross-posted; its teaser (`<id>-teaser`) is.
 
