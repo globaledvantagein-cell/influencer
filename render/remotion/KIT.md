@@ -238,15 +238,47 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `Viewfinder` | a camera focus frame hunts, finds, turns green | "look here", photos |
 | `Reflection` | the object stands on a polished floor | cars, phones, elegant things |
 
+**Scenery** (`src/kit/VFXScenery.tsx`) moves along the lower edge, where a Short has empty room, and never stops:
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `Skyline` | a German town passes, the lights go on | city jobs, renting |
+| `TrainView` | hills, wind turbines, villages and poles seen from a train | commuting, travelling |
+| `Autobahn` | traffic both ways and the blue signs | driving, licence |
+| `Harbour` | cranes load, a container ship, seagulls | logistics, export, Hamburg |
+| `Alps` | snowy mountains, a cable car, firs, huts | Bavaria, winter jobs |
+| `ChristmasMarket` | stalls, tree, coloured lamps, snow | December, seasonal jobs |
+| `Forest` | trees pass, light falls in, a signpost | free time, nature |
+| `Sky` | clouds, birds, an airliner with its trail (whole height) | flying in, a new start |
+| `Bunting` | pennants across the top | opening, celebration |
+| `FairyLights` | warm lamps across the top go on | evening, comfort |
+
+**Marks and small stories round the object** (`src/kit/VFXMarks.tsx`):
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `MarkerCircle`, `MarkerArrows`, `MarkerRays` | someone draws with a red marker | "look at this", "ta-da" |
+| `ClockSpin` | a big clock races through five hours and brakes | deadlines, waiting |
+| `GearWorks` | three meshing gears behind the object | engineering, how it works |
+| `Blueprint` | a technical drawing builds up behind it | planning, building |
+| `GrowArrow` | bars grow, an arrow climbs over them | rising pay, more jobs |
+| `ShieldDome` | a glass dome closes, things bounce off | insurance, rights |
+| `QuestionMarks` | question marks rise and pop | "but how?" |
+| `NotificationPop` | messages, ticks, hearts pop up | replies, job alerts |
+| `Steam` | steam curls up | coffee, food, a hot topic |
+| `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
+
 **On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
 with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
 
 **On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
 snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow streak shake handheld depthBlur shockwave flash
 motionBlur trail grain vignette speedLines fireworks godRays spotlight windGust fog comicBurst radar inkSplash flames smokePuff
-lightning orbit scan viewfinder reflection`, plus `shine` on a
+lightning orbit scan viewfinder reflection skyline trainView autobahn harbour alps christmasMarket forest sky bunting
+fairyLights markerCircle markerArrows markerRays clockSpin gearWorks blueprint growArrow shieldDome questionMarks
+notificationPop steam newSticker`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: 42 scenes with a `vfx` field in `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 64 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 

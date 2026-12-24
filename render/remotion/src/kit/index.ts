@@ -21,4 +21,6 @@ export { getPresentation, isTransitionName, PRESENTATIONS, type TransitionName }
 export { type MaskShape, maskReveal, SEAMLESS, SEAMLESS_LEAD, whipPan } from "./transitions-seamless";
 export { CameraShake, DepthBlur, Glow, Grain, HandheldDrift, ImpactFlash, LensStreak, MotionTrail, type ParticlePreset, Particles, Shine, Shockwave, VfxLite, Vignette } from "./VFX";
 export { ComicBurst, Fireworks, Flames, Fog, GodRays, InkSplash, Lightning, Orbit, Radar, Reflection, Scan, SmokePuff, SpeedLines, Spotlight, Viewfinder, WindGust } from "./VFXMore";
+export { Blueprint, ClockSpin, GearWorks, GrowArrow, MarkerArrows, MarkerCircle, MarkerRays, NewSticker, NotificationPop, QuestionMarks, ShieldDome, Steam } from "./VFXMarks";
+export { Alps, Autobahn, Bunting, ChristmasMarket, FairyLights, Forest, Harbour, Sky, Skyline, TrainView } from "./VFXScenery";
 export { Card, Chip, Cursor, ICONS, IconBadge, JobCard, LiveDot, SearchBar } from "./UI";
