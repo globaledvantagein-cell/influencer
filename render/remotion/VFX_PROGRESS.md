@@ -7,13 +7,14 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 
 | | Finished and checked | Being built |
 |---|---|---|
-| New effects since the evening of 23 December | 121 | 10 |
+| New effects since the evening of 23 December | 126 | 5 |
 | Objects freed from the square | 30 | 0 |
 
 ## Log
 
 | Time | What |
 |---|---|
+| 07:54 | Effect pack 25, sea, accepted: ABSAGE becomes ZUSAGE in the sand, whirlpool of forms with a rescue, glowing jellyfish, growing reef, message in a bottle to Hamburg |
 | 07:42 | Effect pack 20, paperwork, accepted: snail mail with a yes, peacock of folders, forms that fly home, stamp carousel, checklist watered by rain |
 | 07:34 | Effect pack 21, travel, accepted: road map that unfolds with landmarks, stamps for Anmeldung, Steuer-ID, Konto and job, baggage belt, compass, hiking route to the job |
 | 07:25 | Effect pack 19, money, accepted: notes that sort themselves into envelopes, coin fountain, savings jars, coin towers, price tags on an umbrella with a till |
@@ -35,7 +36,7 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 | 03:10 | Effect pack 03, light, accepted: neon sign mirrored in a puddle, rose window, light trails of night traffic, light net in a pool, mirror ball |
 | 03:01 | Effect pack 02, sky, accepted: northern lights, hailstorm under an umbrella, rainbow, sunrise over the sea, tornado |
 | 02:50 | Effect pack 01, water, accepted: splash crown, melting ice, rain on the window, waterfall, bubble column |
-| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 121 | 10 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
+| 02:44 | New effects accepted: silk cloth pulled off the object, breaking glass, object built from sand, prism that gives the colours back, breaking wave | 126 | 5 | Four corrected effects accepted: sparks and saw work under the words, leaves and ash go round them, ink settles on the floor, smoke ring goes round the object. New helper keeps effects clear of words and logo. Looked at 20 older objects: none has a square |
 | 01:46 | Freed from the square: cable car, drawbridge, harbour, canal lock, lighthouse, steam engine, balloon, ferris wheel, old town. That was the last group |
 | 01:22 | Freed from the square: orrery, printing press, parcel sorter, record player, candle, soap bubble, thunderstorm, wind turbine, paper plane |
 | 01:15 | Freed from the square: airport, bread oven. Softer changes between the stages of letter's journey and tower crane |
