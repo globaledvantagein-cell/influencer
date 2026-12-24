@@ -1,4 +1,3 @@
-- 2026-12-05 16:10 video-long (for 2026-12-06) → session_01G6gkTXXcC3RWsHheWgtiLT · EJG · video-long · 2026-12-06 product
 - 2026-12-06 18:40 video-short (for 2026-12-07) → session_01G6gkTUUz6fqecGZ2xNMb1U · EJG · video-short · 2026-12-07 jobs-week
 - 2026-12-06 22:40 video-check: eg008-jobs-week-visa-sponsorship rendered, NOT uploaded (YouTube token expired; owner action needed)
 - 2026-12-07 18:40 video-short (for 2026-12-08) → session_01G6gkTVpqUN2rdU2pvmHGEQ · EJG · video-short · 2026-12-08 career-guide
@@ -28,3 +27,4 @@
 - 2026-12-24 18:21 Mind: motion pass required (AGENTS step 2) in every video prompt; advance queue extended: 1 Jan study, 2 living, 5 career-guide, 6 news, 7 role-spotlight 18:40 IST; told 31 Dec session
 - 2026-12-24 18:23 video-fix eg022 motion pass + yt-replace (owner via Mind) → session_01G6gkTXFeVxk32fuRSyhzPF · EJG · video-fix · eg022 motion pass (replace); queue: eg023, eg024, eg025 replace; advance 31 Dec running
 - 2026-12-24 18:40 video-fix eg023 motion pass + yt-replace → session_01G6gkTWbLQHGS2YXRpsQatV; eg022 replaced → ikzti2sbr4k
+- 2026-12-24 18:56 video-fix eg024 motion pass + yt-replace → session_01G6gkTTmEsBNvcBKvj3LA7B; eg023 replaced → HHM9L03jN6w
