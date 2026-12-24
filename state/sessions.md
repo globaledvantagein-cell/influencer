@@ -1,4 +1,3 @@
-## Dispatcher log (last 30)
 - 2026-11-29 19:40 weekly-review → session_01G6gkTVPxWjYxzkJwCTpw7j · EJG · weekly-review · 2026-11-29
 - 2026-11-29 20:26 video-short (test run, from Mind) → session_01G6gkTXHFUxkxQp9iehLxpr · EJG · video-short · 2026-11-29 eg001-product-this-week
 - 2026-11-30 08:40 video-short (launch override) → session_01G6gkTU5EM2hYrMXgXvw6i2 · EJG · video-short · 2026-11-30 launch
@@ -28,3 +27,4 @@
 - 2026-12-21 18:40 video-short (for 2026-12-22) → session_01G6gkTVXM1gMVSm8A6PVKpb · EJG · video-short · 2026-12-22 career-guide
 - 2026-12-22 18:40 video-short (for 2026-12-23) → session_01G6gkTU9M9sqLb7Pu9Mt9fJ · EJG · video-short · 2026-12-23 news
 - 2026-12-23 18:40 video-short (for 2026-12-24) → session_01G6gkTWiVWPCMt9xgNqmUtp · EJG · video-short · 2026-12-24 role-spotlight
+- 2026-12-24 15:24 advance video-short (for 2026-12-25, Mind/owner: advance week) → session_01G6gkTVZn7KXtcvmJBzg8ZK · EJG · video-short · 2026-12-25 study (advance); queue: 26 living, 29 career-guide, 30 news, 31 role-spotlight
