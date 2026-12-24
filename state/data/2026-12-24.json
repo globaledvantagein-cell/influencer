@@ -1,42 +1,42 @@
 {
- "generated_at": "2026-12-24T11:23:49+00:00",
+ "generated_at": "2026-12-24T16:36:30+00:00",
  "window_days": 7,
  "source": "englishjobsgermany.com database (public job-ad fields only)",
- "jobs_active_total": 18303,
- "jobs_new_window": 13961,
- "jobs_remote_total": 904,
- "jobs_visa_sponsorship_total": 306,
- "jobs_relocation_total": 664,
- "jobs_entry_level_total": 1465,
- "jobs_visa_sponsorship_new": 37,
+ "jobs_active_total": 18363,
+ "jobs_new_window": 14029,
+ "jobs_remote_total": 903,
+ "jobs_visa_sponsorship_total": 307,
+ "jobs_relocation_total": 663,
+ "jobs_entry_level_total": 1466,
+ "jobs_visa_sponsorship_new": 38,
  "top_cities": [
   [
    "Berlin, Germany",
-   2163
+   2162
   ],
   [
    "Munich, Germany",
-   1249
+   1248
   ],
   [
    "Hamburg, Germany",
-   861
+   865
   ],
   [
    "München, Germany",
-   681
+   682
   ],
   [
    "Germany",
-   489
+   493
   ],
   [
    "Frankfurt Am Main, Germany",
-   359
+   360
   ],
   [
    "Düsseldorf, Germany",
-   331
+   335
   ],
   [
    "Stuttgart, Germany",
@@ -44,21 +44,21 @@
   ],
   [
    "Dresden, Germany",
-   249
+   252
   ],
   [
    "Köln, Germany",
-   246
+   250
   ]
  ],
  "top_cities_new": [
   [
    "Berlin, Germany",
-   1113
+   1114
   ],
   [
    "Hamburg, Germany",
-   594
+   599
   ],
   [
    "Munich, Germany",
@@ -66,11 +66,11 @@
   ],
   [
    "München, Germany",
-   387
+   388
   ],
   [
    "Germany",
-   288
+   295
   ],
   [
    "Stuttgart, Germany",
@@ -78,32 +78,1244 @@
   ],
   [
    "Frankfurt Am Main, Germany",
-   264
+   265
   ],
   [
    "Düsseldorf, Germany",
-   227
+   231
   ],
   [
    "Dresden, Germany",
-   215
+   218
   ],
   [
    "Köln, Germany",
-   199
+   203
   ]
  ],
  "top_categories": [
   [
    "Technical",
-   10287
+   10313
   ],
   [
    "Non-Technical",
-   8016
+   8050
   ]
  ],
  "jobs_new_sample": [
+  {
+   "slug": "6b2d3164e2873e948735e918",
+   "title": "Monteur Kabelmontage Kupfer und LWL (w/m/d)",
+   "company": "Axians GA Netztechnik GmbH",
+   "city": "Nürnberg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-28T14:04:45.811000",
+   "created": "2026-12-24T14:51:16.054000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3164e2873e948735e918"
+  },
+  {
+   "slug": "6b2d3071e2873e948735e677",
+   "title": "IBN Mechatroniker (w/m/d)",
+   "company": "Actemium Controlmatic Mitte GmbH",
+   "city": "Dresden, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-14T08:40:26.614000",
+   "created": "2026-12-24T14:47:13.338000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3071e2873e948735e677"
+  },
+  {
+   "slug": "6b2d300fe2873e948735e66d",
+   "title": "Projektleiter Ladeinfrastruktur / Elektromobilität (m/w/d)",
+   "company": "Omexom Smart Technologies GmbH",
+   "city": "Uedem, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-18T14:04:57.447000",
+   "created": "2026-12-24T14:45:35.497000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d300fe2873e948735e66d"
+  },
+  {
+   "slug": "6b2d300ce2873e948735e66c",
+   "title": "Mechatroniker (m/w/d)",
+   "company": "Omexom GA Nord GmbH",
+   "city": "Salzwedel, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-20T14:13:20.576000",
+   "created": "2026-12-24T14:45:32.483000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d300ce2873e948735e66c"
+  },
+  {
+   "slug": "6b2d300ae2873e948735e66b",
+   "title": "Head of SAP Consulting (w/m/d) - Service & Asset Management",
+   "company": "Axians NEO Solutions & Technology GmbH",
+   "city": "Hannover, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Executive",
+   "german_required": false,
+   "posted": "2026-12-20T14:14:45.148000",
+   "created": "2026-12-24T14:45:30.234000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e66b"
+  },
+  {
+   "slug": "6b2d300ae2873e948735e669",
+   "title": "Senior Consultant Cyber Resilience & OT (w/m/d)",
+   "company": "Axians Security Force GmbH",
+   "city": "München, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-12-20T14:14:46.442000",
+   "created": "2026-12-24T14:45:30.231000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e669"
+  },
+  {
+   "slug": "6b2d300ae2873e948735e66a",
+   "title": "Senior Consultant - Service (w/m/d)",
+   "company": "Axians Digital Business Solutions GmbH",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Senior",
+   "german_required": false,
+   "posted": "2026-12-20T14:14:42.573000",
+   "created": "2026-12-24T14:45:30.222000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e66a"
+  },
+  {
+   "slug": "6b2d300ae2873e948735e668",
+   "title": "Gesamtverantwortliche Elektrofachkraft (GVEFK) (w/m/d)",
+   "company": "Actemium Controlmatic Mitte GmbH",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T07:55:50.201000",
+   "created": "2026-12-24T14:45:30.184000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e668"
+  },
+  {
+   "slug": "6b2d3008e2873e948735e667",
+   "title": "Praktikum Elektrotechnik (m/w/d)",
+   "company": "Omexom Ebehako GmbH",
+   "city": "Zwickau, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": true,
+   "experience": "Entry",
+   "german_required": false,
+   "posted": "2026-12-21T08:05:58.825000",
+   "created": "2026-12-24T14:45:28.484000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3008e2873e948735e667"
+  },
+  {
+   "slug": "6b2d3008e2873e948735e666",
+   "title": "Elektroniker für Betriebstechnik (m/w/d)",
+   "company": "Scholl Energie- und Steuerungstechnik GmbH",
+   "city": "Fulda, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T09:28:06.762000",
+   "created": "2026-12-24T14:45:28.430000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3008e2873e948735e666"
+  },
+  {
+   "slug": "6b2d3008e2873e948735e665",
+   "title": "Trainee (m/w/d) Innovation & Digital Solutions",
+   "company": "Omexom GA Süd GmbH",
+   "city": "Fellbach, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": true,
+   "experience": "Entry",
+   "german_required": false,
+   "posted": "2026-12-21T10:09:20.381000",
+   "created": "2026-12-24T14:45:28.420000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3008e2873e948735e665"
+  },
+  {
+   "slug": "6b2d3006e2873e948735e663",
+   "title": "Hardwareplaner (w/m/d) - Energieverteilungssysteme/ Schaltschrankbau",
+   "company": "Actemium Controlmatic Mitte GmbH",
+   "city": "Schkopau, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T12:53:57.709000",
+   "created": "2026-12-24T14:45:26.672000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e663"
+  },
+  {
+   "slug": "6b2d3006e2873e948735e662",
+   "title": "Konstrukteur Sekundärtechnik(m/w/d)",
+   "company": "Leukhardt Schaltanlagen Systemtechnik GmbH",
+   "city": "Schwerin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T13:27:42.745000",
+   "created": "2026-12-24T14:45:26.644000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e662"
+  },
+  {
+   "slug": "6b2d3006e2873e948735e661",
+   "title": "Servicetechniker (m/w/d)",
+   "company": "Leukhardt Schaltanlagen Systemtechnik GmbH",
+   "city": "Schwerin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T13:27:25.940000",
+   "created": "2026-12-24T14:45:26.561000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e661"
+  },
+  {
+   "slug": "6b2d3006e2873e948735e660",
+   "title": "Techniker Steuerungs- / Automatisierungsanlagen (m/w/d)",
+   "company": "Leukhardt Schaltanlagen Systemtechnik GmbH",
+   "city": "Schwerin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T13:34:33.796000",
+   "created": "2026-12-24T14:45:26.486000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e660"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e65e",
+   "title": "Inbetriebnehmer Energietechnik (w/m/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T13:52:42.516000",
+   "created": "2026-12-24T14:45:24.639000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65e"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e65f",
+   "title": "Elektromonteur - elektrische Energieverteilung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Leipzig, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T13:53:48.130000",
+   "created": "2026-12-24T14:45:24.625000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65f"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e65d",
+   "title": "Konstrukteur Sekundärtechnik (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Dresden, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T13:54:42.855000",
+   "created": "2026-12-24T14:45:24.519000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65d"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e65c",
+   "title": "Konstrukteur Sekundärtechnik (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Magdeburg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:03:18.033000",
+   "created": "2026-12-24T14:45:24.279000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65c"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e65a",
+   "title": "Elektromonteur Elektrotechnik / Energietechnik  (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Wetzlar, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:08:48.429000",
+   "created": "2026-12-24T14:45:24.188000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65a"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e65b",
+   "title": "Bauleitender Obermonteur (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Dortmund, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:02:41.901000",
+   "created": "2026-12-24T14:45:24.185000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65b"
+  },
+  {
+   "slug": "6b2d3004e2873e948735e659",
+   "title": "Inbetriebnehmer  Primärprüfung Energietechnik  (w/m/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:00:52.609000",
+   "created": "2026-12-24T14:45:24.181000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e659"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e658",
+   "title": "Monteur Energieverteilung (w/m/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Dortmund, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:10:49.431000",
+   "created": "2026-12-24T14:45:22.268000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e658"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e657",
+   "title": "Bauleiter Elektrotechnik / Energietechnik (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Wetzlar, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:20:16.165000",
+   "created": "2026-12-24T14:45:22.015000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e657"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e656",
+   "title": "Bauleiter (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Düsseldorf, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:23:18.574000",
+   "created": "2026-12-24T14:45:21.976000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e656"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e655",
+   "title": "Bauleiter elektrische Energieverteilung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Freiburg Im Breisgau, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:15:56.691000",
+   "created": "2026-12-24T14:45:21.960000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e655"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e654",
+   "title": "Bauleiter  Energieversorgung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Dresden, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:22:27.837000",
+   "created": "2026-12-24T14:45:21.949000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e654"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e653",
+   "title": "Bauleiter - Elektrische Energieverteilung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Karlsruhe, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:24:41.402000",
+   "created": "2026-12-24T14:45:21.907000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e653"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e652",
+   "title": "Bauleiter  Elektrotechnik / Energietechnik (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Frankfurt Am Main, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:19:45.720000",
+   "created": "2026-12-24T14:45:21.852000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e652"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e650",
+   "title": "Inbetriebnahmeingenieur Schutz- und Leittechnik (w/m/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:17:21.932000",
+   "created": "2026-12-24T14:45:21.847000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e650"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e651",
+   "title": "Bauleiter elektrische Energieversorgung und -verteilung  (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Leipzig, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:15:22.569000",
+   "created": "2026-12-24T14:45:21.844000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e651"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e64f",
+   "title": "Bauleiter - Elektrische Energieversorgung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Reichenbach, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:18:29.055000",
+   "created": "2026-12-24T14:45:21.810000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e64f"
+  },
+  {
+   "slug": "6b2d3002e2873e948735e64e",
+   "title": "Elektromonteur - Elektrische Energieverteilung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Hannover, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T14:25:07.283000",
+   "created": "2026-12-24T14:45:21.806000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e64e"
+  },
+  {
+   "slug": "6b2d3000e2873e948735e64d",
+   "title": "Techniker im Außendienst (w/m/d)",
+   "company": "Axians GA Netztechnik GmbH",
+   "city": "Bietigheim-bissingen, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-21T15:32:22.643000",
+   "created": "2026-12-24T14:45:19.876000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d3000e2873e948735e64d"
+  },
+  {
+   "slug": "6b2d2fffe2873e948735e64c",
+   "title": "Bauleiter Klima- und Lüftungstechnik (m/w/d)",
+   "company": "Nickel Kraftw. Serv. GmbH",
+   "city": "Bergisch Gladbach, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:01:16.920000",
+   "created": "2026-12-24T14:45:19.576000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e64c"
+  },
+  {
+   "slug": "6b2d2fffe2873e948735e64a",
+   "title": "IT-Systemelektroniker - IT-Support, Field Service & Geräteprüfung (m/w/d)",
+   "company": "Omexom Umspannwerke GmbH",
+   "city": "Oldenburg, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:03:06.328000",
+   "created": "2026-12-24T14:45:19.471000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e64a"
+  },
+  {
+   "slug": "6b2d2fffe2873e948735e649",
+   "title": "SPS-Programmierer / SPS-Techniker & Inbetriebnehmer (w/m/d)",
+   "company": "Actemium Heliro GmbH",
+   "city": "Ilmenau, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 3450,
+   "salary_max": 4500,
+   "salary_currency": "EUR",
+   "salary_interval": "per-month-salary",
+   "german_required": false,
+   "posted": "2026-12-22T12:01:10.364000",
+   "created": "2026-12-24T14:45:19.388000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e649"
+  },
+  {
+   "slug": "6b2d2fffe2873e948735e64b",
+   "title": "Account Manager (w/m/d)",
+   "company": "Axians Deutschland NW&S GmbH",
+   "city": "Hamburg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T13:19:17.892000",
+   "created": "2026-12-24T14:45:19.355000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e64b"
+  },
+  {
+   "slug": "6b2d2fffe2873e948735e648",
+   "title": "Hardwareplaner EPLAN / Elektrokonstrukteur (w/m/d)",
+   "company": "Actemium Heliro GmbH",
+   "city": "Ilmenau, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 3450,
+   "salary_max": 4500,
+   "salary_currency": "EUR",
+   "salary_interval": "per-month-salary",
+   "german_required": false,
+   "posted": "2026-12-22T11:59:49.056000",
+   "created": "2026-12-24T14:45:19.352000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e648"
+  },
+  {
+   "slug": "6b2d2ffde2873e948735e647",
+   "title": "Bauleiter (m/w/d) im Bereich der Energieversorgung",
+   "company": "Omexom Frankenluk GmbH",
+   "city": "Amberg, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:04:43.596000",
+   "created": "2026-12-24T14:45:16.728000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ffde2873e948735e647"
+  },
+  {
+   "slug": "6b2d2ffbe2873e948735e646",
+   "title": "Bauleiter Energieanlagen (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Berlin, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:33:39.522000",
+   "created": "2026-12-24T14:45:15.759000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ffbe2873e948735e646"
+  },
+  {
+   "slug": "6b2d2ffbe2873e948735e644",
+   "title": "Bauleiter Energieversorgung (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Unterschleißheim, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:32:38.226000",
+   "created": "2026-12-24T14:45:15.718000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ffbe2873e948735e644"
+  },
+  {
+   "slug": "6b2d2ffbe2873e948735e645",
+   "title": "Servicetechniker Umspannwerke (m/w/d)",
+   "company": "Omexom Umspannwerke GmbH",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:23:50.604000",
+   "created": "2026-12-24T14:45:15.716000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ffbe2873e948735e645"
+  },
+  {
+   "slug": "6b2d2ffae2873e948735e643",
+   "title": "Elektromonteur Energieanlagen (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:34:06.069000",
+   "created": "2026-12-24T14:45:13.953000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ffae2873e948735e643"
+  },
+  {
+   "slug": "6b2d2ff9e2873e948735e642",
+   "title": "Bauleitender Monteur / Bauleiter Umspannwerke (m/w/d)",
+   "company": "Omexom Umspannwerke GmbH",
+   "city": "Schwerin, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:39:53.124000",
+   "created": "2026-12-24T14:45:13.707000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e642"
+  },
+  {
+   "slug": "6b2d2ff9e2873e948735e641",
+   "title": "(Ober-) Monteur - Energieversorgungsanlagen (m/w/d)",
+   "company": "Omexom Energy Projects GmbH",
+   "city": "Regensburg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:42:19.964000",
+   "created": "2026-12-24T14:45:13.668000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e641"
+  },
+  {
+   "slug": "6b2d2ff9e2873e948735e63f",
+   "title": "Elektromonteur Energietechnik (m/w/d)",
+   "company": "Omexom Kraftwerk Service  GmbH",
+   "city": "Ulm, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T15:03:05.442000",
+   "created": "2026-12-24T14:45:13.632000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e63f"
+  },
+  {
+   "slug": "6b2d2ff9e2873e948735e640",
+   "title": "Bauleiter / Obermonteur (m/w/d)",
+   "company": "Omexom Kraftwerk Service  GmbH",
+   "city": "Bad Neustadt An Der Saale, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T14:57:53.594000",
+   "created": "2026-12-24T14:45:13.627000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e640"
+  },
+  {
+   "slug": "6b2d2ff9e2873e948735e63e",
+   "title": "Elektromonteur bundesweit (m/w/d)",
+   "company": "Omexom Kraftwerk Service  GmbH",
+   "city": "Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T15:01:21.243000",
+   "created": "2026-12-24T14:45:13.600000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e63e"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e63b",
+   "title": "Projektleiter (w/m/d) EMSR",
+   "company": "Actemium Cegelec Services GmbH",
+   "city": "Krefeld, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:30:51.171000",
+   "created": "2026-12-24T14:45:11.770000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63b"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e63c",
+   "title": "Elektromonteur Energietechnik (m/w/d)",
+   "company": "Omexom Kraftwerk Service  GmbH",
+   "city": "Brunsbüttel, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T15:07:27.368000",
+   "created": "2026-12-24T14:45:11.762000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63c"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e63d",
+   "title": "Elektromonteur Energietechnik (m/w/d)",
+   "company": "Omexom Kraftwerk Service  GmbH",
+   "city": "Bad Neustadt An Der Saale, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T15:04:07.160000",
+   "created": "2026-12-24T14:45:11.758000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63d"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e63a",
+   "title": "Elektromonteur Energietechnik (m/w/d)",
+   "company": "Omexom Kraftwerk Service  GmbH",
+   "city": "Eggenstein-leopoldshafen, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T15:06:32.150000",
+   "created": "2026-12-24T14:45:11.726000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63a"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e639",
+   "title": "Technischer Einkäufer (w/m/d)",
+   "company": "Actemium Cegelec Mitte GmbH",
+   "city": "Hamburg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-22T17:10:55.544000",
+   "created": "2026-12-24T14:45:11.705000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e639"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e638",
+   "title": "Projektleiter Automatisierungstechnik (w/m/d)",
+   "company": "Actemium",
+   "city": "Düsseldorf, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:33:10.971000",
+   "created": "2026-12-24T14:45:11.369000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e638"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e636",
+   "title": "Projektleiter Energietechnik (w/m/d)",
+   "company": "Actemium",
+   "city": "Düsseldorf, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:42:51.316000",
+   "created": "2026-12-24T14:45:10.369000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e636"
+  },
+  {
+   "slug": "6b2d2ff7e2873e948735e637",
+   "title": "Qualitätsmanager (w/m/d) Elektrotechnik (QA/QC)",
+   "company": "Actemium Controlmatic West GmbH",
+   "city": "Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:39:32.510000",
+   "created": "2026-12-24T14:45:10.366000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e637"
+  },
+  {
+   "slug": "6b2d2ff6e2873e948735e635",
+   "title": "IT Projektmanager (w/m/d)",
+   "company": "Axians NEO Solutions & Technology GmbH",
+   "city": "München, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:36:13.638000",
+   "created": "2026-12-24T14:45:09.366000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2ff6e2873e948735e635"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5f2",
+   "title": "Monteur (w/m/d) MSR-Technik / Elektrotechnik",
+   "company": "Actemium Controlmatic West GmbH",
+   "city": "Essen, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:52:04.270000",
+   "created": "2026-12-24T14:44:13.781000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5f2"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5f1",
+   "title": "Hardwareplaner / Konstrukteur (w/m/d) Elektrotechnik",
+   "company": "Actemium Dormann + Winkels GmbH",
+   "city": "Zülpich, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:50:56.916000",
+   "created": "2026-12-24T14:44:13.765000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5f1"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5f0",
+   "title": "Elektromonteur (w/m/d) EMSR",
+   "company": "Actemium Cegelec Services GmbH",
+   "city": "Köln, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T09:52:45.733000",
+   "created": "2026-12-24T14:44:13.687000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5f0"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5ee",
+   "title": "Schutztechniker / Schutzingenieur / Inbetriebnehmer (w/m/d)",
+   "company": "Actemium Cegelec West GmbH",
+   "city": "Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:05:29.964000",
+   "created": "2026-12-24T14:44:13.368000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ee"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5ed",
+   "title": "Servicetechniker (w/m/d) elektrische Energieverteilung",
+   "company": "Actemium Cegelec West GmbH",
+   "city": "Köln, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:00:43.405000",
+   "created": "2026-12-24T14:44:13.335000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ed"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5ec",
+   "title": "Bauleiter (w/m/d) EMSR-Technik",
+   "company": "Actemium Cegelec Services GmbH",
+   "city": "Düsseldorf, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:11:45.610000",
+   "created": "2026-12-24T14:44:13.283000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ec"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5eb",
+   "title": "Monteur (w/m/d) LWL- & Datennetze",
+   "company": "Actemium Cegelec Services GmbH",
+   "city": "Krefeld, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:05:55.106000",
+   "created": "2026-12-24T14:44:13.236000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5eb"
+  },
+  {
+   "slug": "6b2d2fbde2873e948735e5ea",
+   "title": "Obermonteur / Elektromonteur (w/m/d)",
+   "company": "Actemium Fördertechnik Rheinland GmbH",
+   "city": "Köln, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:16:00.257000",
+   "created": "2026-12-24T14:44:13.231000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ea"
+  },
+  {
+   "slug": "6b2d2fbbe2873e948735e5e9",
+   "title": "Elektromonteur (w/m/d) EMSR",
+   "company": "Actemium Cegelec Services GmbH",
+   "city": "Dormagen, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:19:19.545000",
+   "created": "2026-12-24T14:44:11.495000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbbe2873e948735e5e9"
+  },
+  {
+   "slug": "6b2d2fbbe2873e948735e5e8",
+   "title": "Elektromonteur (w/m/d) Nieder- und Mittelspannung",
+   "company": "Actemium Cegelec West GmbH",
+   "city": "Köln, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:32:32.131000",
+   "created": "2026-12-24T14:44:11.279000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbbe2873e948735e5e8"
+  },
+  {
+   "slug": "6b2d2fbbe2873e948735e5e7",
+   "title": "Monteur (w/m/d) für Blitzschutz und Potenzialausgleich",
+   "company": "Actemium Cegelec Services GmbH",
+   "city": "Leverkusen, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-23T10:18:42.310000",
+   "created": "2026-12-24T14:44:11.140000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d2fbbe2873e948735e5e7"
+  },
+  {
+   "slug": "6b2d06bfe2873e948735dd7e",
+   "title": "Operationstechnischer Assistent (OTA) / AGAPLESION Praxisklinik Hamburg (w/m/d)",
+   "company": "AGAPLESION DIAKONIEKLINIKUM HAMBURG gGmbH",
+   "city": "Hamburg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-29T14:08:06.879000",
+   "created": "2026-12-24T11:49:19.014000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d06bfe2873e948735dd7e"
+  },
+  {
+   "slug": "6b2d06bfe2873e948735dd7d",
+   "title": "Ergotherapeut:in (w/m/d)",
+   "company": "AGAPLESION DIAKONIEKLINIKUM HAMBURG gGmbH",
+   "city": "Hamburg, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-11-23T14:05:47.692000",
+   "created": "2026-12-24T11:49:18.973000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d06bfe2873e948735dd7d"
+  },
+  {
+   "slug": "6b2d051ce2873e948735dd69",
+   "title": "Haustechniker (w/m/d)",
+   "company": "Agaplesion Bethanien Diakonie gGmbH",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 2850,
+   "salary_max": 3050,
+   "salary_currency": "EUR",
+   "salary_interval": "per-month-salary",
+   "german_required": false,
+   "posted": "2026-12-01T09:00:32.650000",
+   "created": "2026-12-24T11:42:20.179000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d051ce2873e948735dd69"
+  },
+  {
+   "slug": "6b2d0517e2873e948735dd68",
+   "title": "Gesundheits- und Krankenpflegerin für die Psychiatrie – Modern und Zukunftsorientiert (w/m/d)",
+   "company": "AGAPLESION BETHESDA KRANKENHAUS BERGEDORF gemeinnützige GmbH",
+   "city": "Hamburg, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-02T14:10:05.441000",
+   "created": "2026-12-24T11:42:15.125000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d0517e2873e948735dd68"
+  },
+  {
+   "slug": "6b2d00d6e2873e948735d921",
+   "title": "Pflegefachkraft Geriatrie (m/w/d)",
+   "company": "GFO Kliniken Troisdorf",
+   "city": "Troisdorf, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-04T14:04:25.106000",
+   "created": "2026-12-24T11:24:06.399000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d00d6e2873e948735d921"
+  },
+  {
+   "slug": "6b2d00d6e2873e948735d91f",
+   "title": "Übungsleiter (m/w/d) im Bereich Orthopädischer Rehasport",
+   "company": "GFO Kliniken Troisdorf",
+   "city": "Troisdorf, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-12-10T14:09:46.803000",
+   "created": "2026-12-24T11:24:06.321000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d00d6e2873e948735d91f"
+  },
   {
    "slug": "6b2cffaae2873e948735d3da",
    "title": "Pflegefachkraft Geriatrie (m/w/d)",
@@ -6367,2448 +7579,6 @@
    "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:33.739000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb44de2873e948735bc8c"
-  },
-  {
-   "slug": "6b2cb44de2873e948735bc8b",
-   "title": "Projektleiter Kleinanlagenbau (m/w/d)",
-   "company": "Renke Brandschutztechnik GmbH",
-   "city": "Hamburg, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-20T14:03:35.136000",
-   "created": "2026-12-24T05:57:33.700000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb44de2873e948735bc8b"
-  },
-  {
-   "slug": "6b2cb44de2873e948735bc8a",
-   "title": "Projektleiter Service (w/m/d)",
-   "company": "Renke Brandschutztechnik GmbH",
-   "city": "Düsseldorf, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-23T07:46:16.876000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Brandschutztechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "VOB",
-     "category": "Domain"
-    },
-    {
-     "name": "VdS",
-     "category": "Domain"
-    },
-    {
-     "name": "FM Global",
-     "category": "Domain"
-    },
-    {
-     "name": "NFPA",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Studium im Bereich der Versorgungstechnik, Gebäudetechnik oder einer vergleichbaren Fachrichtung bzw. eine Weiterbildung als Meister:in oder Techniker:in",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T05:57:33.665000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb44de2873e948735bc8a"
-  },
-  {
-   "slug": "6b2cb44de2873e948735bc89",
-   "title": "Projektleiter Service (w/m/d)",
-   "company": "Renke Brandschutztechnik GmbH",
-   "city": "Nürnberg, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-23T07:08:18.162000",
-   "created": "2026-12-24T05:57:33.661000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb44de2873e948735bc89"
-  },
-  {
-   "slug": "6b2cb144e2873e948735bc11",
-   "title": "Freiwilliges Soziales Jahr / FSJ (w/m/d) Pflegeeinrichtung",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Fürth, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-28T14:06:11.191000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T05:44:36.616000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb144e2873e948735bc11"
-  },
-  {
-   "slug": "6b2cb144e2873e948735bc10",
-   "title": "Freiwilliges Soziales Jahr / FSJ (w/m/d) Pflegeeinrichtung",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Bickenbach, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-28T14:06:06.468000",
-   "created": "2026-12-24T05:44:36.614000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb144e2873e948735bc10"
-  },
-  {
-   "slug": "6b2cb144e2873e948735bc0f",
-   "title": "Freiwilliges Soziales Jahr / FSJ (w/m/d) Pflegeeinrichtung",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Darmstadt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-28T14:06:05.618000",
-   "created": "2026-12-24T05:44:36.561000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb144e2873e948735bc0f"
-  },
-  {
-   "slug": "6b2cb144e2873e948735bc0c",
-   "title": "Freiwilliges Soziales Jahr / FSJ (w/m/d) Pflegeeinrichtung",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Baunatal, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 400,
-   "salary_max": 400,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-11-28T14:06:17.159000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T05:44:36.551000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb144e2873e948735bc0c"
-  },
-  {
-   "slug": "6b2cb144e2873e948735bc0d",
-   "title": "Pflegehilfskraft (w/m/d)",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Darmstadt, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-27T14:12:22.372000",
-   "created": "2026-12-24T05:44:36.549000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb144e2873e948735bc0d"
-  },
-  {
-   "slug": "6b2cb144e2873e948735bc0e",
-   "title": "Servicekraft (w/m/d) auf Basis geringfügiger Beschäftigung",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Fürth, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-28T14:06:17.620000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T05:44:36.539000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb144e2873e948735bc0e"
-  },
-  {
-   "slug": "6b2cb143e2873e948735bc0b",
-   "title": "Mitarbeiter Hauswirtschaft (w/m/d)",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Darmstadt, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 2633,
-   "salary_max": 2959.3,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-01T09:27:37.347000",
-   "created": "2026-12-24T05:44:34.820000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb143e2873e948735bc0b"
-  },
-  {
-   "slug": "6b2cb142e2873e948735bc0a",
-   "title": "Sozialarbeiter (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 4345.08,
-   "salary_max": 5259.84,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-01T11:00:19.733000",
-   "created": "2026-12-24T05:44:34.745000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb142e2873e948735bc0a"
-  },
-  {
-   "slug": "6b2cb142e2873e948735bc09",
-   "title": "Haustechniker (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Berlin, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 2850,
-   "salary_max": 3050,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-09T10:02:24.565000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Handwerkliche Fähigkeiten",
-     "category": "Other"
-    },
-    {
-     "name": "Technisches Verständnis",
-     "category": "Other"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Ausbildung im (technischen) Handwerk",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T05:44:34.724000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb142e2873e948735bc09"
-  },
-  {
-   "slug": "6b2cb141e2873e948735bc07",
-   "title": "Concierge (w/m/d)",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Heidelberg, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 3467,
-   "salary_max": 4345.7,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-11T11:24:12.720000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "education": "Abgeschlossene Ausbildung im Dienstleistungs-, Hotel-, Sozial-, Gesundheits- oder Verwaltungsbereich bzw. eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T05:44:32.979000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb141e2873e948735bc07"
-  },
-  {
-   "slug": "6b2cb140e2873e948735bc06",
-   "title": "Pflegefachkraft (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Wiesloch, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 3667,
-   "salary_max": 4395.7,
-   "salary_currency": "EUR",
-   "salary_interval": "monthly",
-   "german_required": false,
-   "posted": "2026-12-14T14:01:17.430000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Pflegefachkraft",
-     "category": "Domain"
-    },
-    {
-     "name": "Gesundheits- und Krankenpflegefachkraft",
-     "category": "Domain"
-    },
-    {
-     "name": "Altenpflegefachkraft",
-     "category": "Domain"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung als Pflegefachkraft / Gesundheits- und Krankenpflegefachkraft / Altenpflegefachkraft",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T05:44:32.621000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb140e2873e948735bc06"
-  },
-  {
-   "slug": "6b2cb140e2873e948735bc05",
-   "title": "Bereichsleitung Ambulante Dienste (w/m/d)",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Bad Pyrmont, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 5235,
-   "salary_max": 6793,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-13T16:07:37.488000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Pflege- oder Gesundheitsmanagement",
-     "category": "Domain"
-    },
-    {
-     "name": "Betriebswirtschaft (BWL)",
-     "category": "Domain"
-    },
-    {
-     "name": "Pflegedienstleitung (PDL)",
-     "category": "Domain"
-    },
-    {
-     "name": "Ambulante Pflege",
-     "category": "Domain"
-    },
-    {
-     "name": "SGB V",
-     "category": "Domain"
-    },
-    {
-     "name": "SGB XI",
-     "category": "Domain"
-    },
-    {
-     "name": "Budget- und Ergebnisverantwortung",
-     "category": "Domain"
-    },
-    {
-     "name": "Veränderungsmanagement",
-     "category": "Domain"
-    }
-   ],
-   "education": "Studium im Pflege- oder Gesundheitsmanagement, in Betriebswirtschaft (BWL) oder Weiterbildung zur Pflegedienstleitung (PDL) im ambulanten Bereich",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T05:44:32.513000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb140e2873e948735bc05"
-  },
-  {
-   "slug": "6b2cb140e2873e948735bc04",
-   "title": "Bereichsleitung Ambulante Dienste (w/m/d)",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 5235,
-   "salary_max": 6793,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-13T16:04:46.461000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Pflege- oder Gesundheitsmanagement",
-     "category": "Domain"
-    },
-    {
-     "name": "Betriebswirtschaft (BWL)",
-     "category": "Domain"
-    },
-    {
-     "name": "Pflegedienstleitung (PDL)",
-     "category": "Domain"
-    },
-    {
-     "name": "Ambulante Pflege",
-     "category": "Domain"
-    },
-    {
-     "name": "SGB V",
-     "category": "Domain"
-    },
-    {
-     "name": "SGB XI",
-     "category": "Domain"
-    },
-    {
-     "name": "Budget- und Ergebnisverantwortung",
-     "category": "Domain"
-    },
-    {
-     "name": "Veränderungsmanagement",
-     "category": "Domain"
-    }
-   ],
-   "education": "Studium im Pflege- oder Gesundheitsmanagement, in Betriebswirtschaft (BWL) oder Weiterbildung zur Pflegedienstleitung (PDL) im ambulanten Bereich",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T05:44:32.449000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb140e2873e948735bc04"
-  },
-  {
-   "slug": "6b2cb13ee2873e948735bc02",
-   "title": "Stellvertretende Residenzleitung / Veranstaltungsmanagement (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T08:53:38.451000",
-   "created": "2026-12-24T05:44:30.642000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb13ee2873e948735bc02"
-  },
-  {
-   "slug": "6b2cb13ce2873e948735bbff",
-   "title": "Pflegefachkraft (m/w/d) als Dauernachtwache in Teilzeit 30h/Woche",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 42341,
-   "salary_max": 53065,
-   "salary_currency": "EUR",
-   "salary_interval": "per-year-salary",
-   "german_required": false,
-   "posted": "2026-12-22T09:39:33.523000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Altenpflege",
-     "category": "Domain"
-    },
-    {
-     "name": "Gesundheits- und Krankenpflege",
-     "category": "Domain"
-    },
-    {
-     "name": "Qualitätsmanagement (QMB)",
-     "category": "Domain"
-    }
-   ],
-   "education": "Ausbildung als Fachkraft im Bereich Alten- oder Gesundheits- und Krankenpflege",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T05:44:28.336000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb13ce2873e948735bbff"
-  },
-  {
-   "slug": "6b2cb13ae2873e948735bbfd",
-   "title": "Mitarbeiter Bewohnerabrechnung (w/m/d) Teilzeit",
-   "company": "AGAPLESION Wohnen und Pflegen",
-   "city": "Bodenwerder, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 3311.89,
-   "salary_max": 3456.31,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-23T08:22:52.650000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Buchhaltung",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "abgeschlossene kaufmännische Ausbildung oder Kaufmann / Kauffrau im Gesundheitswesen",
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-24T05:44:26.568000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb13ae2873e948735bbfd"
-  },
-  {
-   "slug": "6b2ca0efe2873e948735ba6d",
-   "title": "Initiativbewerbung",
-   "company": "Sanimed GmbH",
-   "city": "Ibbenbüren, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-02-16T10:31:48.213000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "MS Office",
-     "category": "Tool"
-    },
-    {
-     "name": "Vertrieb",
-     "category": "Domain"
-    },
-    {
-     "name": "Kundenbetreuung",
-     "category": "Domain"
-    }
-   ],
-   "education": "Studium oder Ausbildung im Bereich Wirtschaft, Gesundheitswesen oder einem verwandten Gebiet",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T04:34:55.430000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2ca0efe2873e948735ba6d"
-  },
-  {
-   "slug": "6b2ca0efe2873e948735ba6e",
-   "title": "IT-Spezialist*in Infrastruktur / Cloud & Workplace (m/w/d)",
-   "company": "Sanimed GmbH",
-   "city": "Ibbenbüren, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-05T12:44:34.436000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Windows Server",
-     "category": "Other"
-    },
-    {
-     "name": "Active Directory",
-     "category": "Other"
-    },
-    {
-     "name": "Microsoft Environment",
-     "category": "Other"
-    }
-   ],
-   "education": "IT-Ausbildung, Studium oder vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T04:34:55.406000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2ca0efe2873e948735ba6e"
-  },
-  {
-   "slug": "6b2ca0efe2873e948735ba6c",
-   "title": "IT First-Level Support / Digital Workplace (m/w/d)",
-   "company": "Sanimed GmbH",
-   "city": "Ibbenbüren, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-05T12:18:38.358000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Microsoft 365",
-     "category": "Other"
-    },
-    {
-     "name": "Windows",
-     "category": "Other"
-    },
-    {
-     "name": "IT Support",
-     "category": "Domain"
-    },
-    {
-     "name": "Ticket systems",
-     "category": "Tool"
-    }
-   ],
-   "education": "Abgeschlossene IT-Ausbildung, eine vergleichbare Qualifikation oder entsprechende praktische Erfahrung im IT-Support",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T04:34:55.384000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2ca0efe2873e948735ba6c"
-  },
-  {
-   "slug": "6b2ca0ece2873e948735ba6b",
-   "title": "Leiter Strategischer Einkauf (m/w/d)",
-   "company": "Sanimed GmbH",
-   "city": "Ibbenbüren, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-22T14:31:44.829000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Strategischer Einkauf",
-     "category": "Domain"
-    },
-    {
-     "name": "Category Management",
-     "category": "Domain"
-    },
-    {
-     "name": "Verhandlungsführung",
-     "category": "Domain"
-    },
-    {
-     "name": "Lieferantenmanagement",
-     "category": "Domain"
-    },
-    {
-     "name": "Führungserfahrung",
-     "category": "Domain"
-    }
-   ],
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T04:34:52.018000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2ca0ece2873e948735ba6b"
-  },
-  {
-   "slug": "6b2c9fc1e2873e948735ba65",
-   "title": "Sozialarbeiter (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 4345.08,
-   "salary_max": 5259.84,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-01T11:00:18.538000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Soziale Arbeit",
-     "category": "Domain"
-    },
-    {
-     "name": "Sozialpädagogik",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Bachelor in Sozialen Arbeit oder Sozialpädagogik oder vergleichbarer akademischer Abschluss",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T04:29:52.899000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c9fc1e2873e948735ba65"
-  },
-  {
-   "slug": "6b2c9fc1e2873e948735ba64",
-   "title": "Haustechniker (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Berlin, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 2850,
-   "salary_max": 3050,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-12-09T10:02:23.154000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Handwerkliche Ausbildung (z. B. Gas- und Wasserinstallateur, Elektriker, Maler)",
-     "category": "Other"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Ausbildung im (technischen) Handwerk oder nachweisliche Berufserfahrung",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T04:29:52.897000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c9fc1e2873e948735ba64"
-  },
-  {
-   "slug": "6b2c9fbfe2873e948735ba63",
-   "title": "Stellvertretende Residenzleitung / Veranstaltungsmanagement (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Berlin, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T08:53:40.519000",
-   "created": "2026-12-24T04:29:51.072000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c9fbfe2873e948735ba63"
-  },
-  {
-   "slug": "6b2c9fbfe2873e948735ba62",
-   "title": "Pflegefachkraft (w/m/d)",
-   "company": "Agaplesion Bethanien Diakonie gGmbH",
-   "city": "Wiesloch, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-14T14:01:16.742000",
-   "created": "2026-12-24T04:29:50.954000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c9fbfe2873e948735ba62"
-  },
-  {
-   "slug": "6b2c872ce2873e948735b837",
-   "title": "Kalkulator Elektrotechnik (m/w/d) Niederspannungsschaltanlagen",
-   "company": "Scholl Energie- und Steuerungstechnik GmbH",
-   "city": "Fulda, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T15:08:17.578000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Kalkulation",
-     "category": "Domain"
-    },
-    {
-     "name": "Starkstrom",
-     "category": "Domain"
-    },
-    {
-     "name": "Baurecht",
-     "category": "Domain"
-    },
-    {
-     "name": "VOB",
-     "category": "Domain"
-    },
-    {
-     "name": "MS-Office",
-     "category": "Tool"
-    }
-   ],
-   "education": "Berufsausbildung als Elektroniker für Betriebstechnik, Elektroniker für Automatisierungstechnik oder vergleichbare Qualifikation; alternativ ein abgeschlossenes technisches Studium im Bereich Elektrotechnik",
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-24T02:45:00.523000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c872ce2873e948735b837"
-  },
-  {
-   "slug": "6b2c872ae2873e948735b835",
-   "title": "Anlagenmechaniker Sprinkleranlagen (m/w/d)",
-   "company": "RUF Gebäudetechnik GmbH",
-   "city": "Fulda, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T15:08:53.438000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Sprinkleranlagenbau",
-     "category": "Domain"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Berufsausbildung als Anlagenmechaniker SHK - Sanitär-, Heizungs- und Klimatechnik (m/w/d) oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:44:57.848000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c872ae2873e948735b835"
-  },
-  {
-   "slug": "6b2c872ae2873e948735b836",
-   "title": "Bauleiter / Obermonteur HKLS - Heizung, Klima, Lüftung, Sanitär (m/w/d)",
-   "company": "RUF Gebäudetechnik GmbH",
-   "city": "Fulda, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T15:14:05.417000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Anlagenmechaniker SHK",
-     "category": "Domain"
-    },
-    {
-     "name": "VOB",
-     "category": "Domain"
-    },
-    {
-     "name": "MS Office",
-     "category": "Tool"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Berufsausbildung als Anlagenmechaniker SHK - Sanitär-, Heizungs- und Klimatechnik (m/w/d) oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:44:57.845000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c872ae2873e948735b836"
-  },
-  {
-   "slug": "6b2c86ede2873e948735b834",
-   "title": "Technischer Systemplaner / Technischer Zeichner (m/w/d) Elektrotechnik",
-   "company": "R+S solutions GmbH",
-   "city": "Radebeul, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T15:14:55.926000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "CAD-Systeme",
-     "category": "Tool"
-    },
-    {
-     "name": "Microsoft Office",
-     "category": "Tool"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Berufsausbildung als Technischer Systemplaner (m/w/d), Technischer Zeichner (m/w/d) oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:43:56.843000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c86ede2873e948735b834"
-  },
-  {
-   "slug": "6b2c8675e2873e948735b82e",
-   "title": "Bauleiter Elektrotechnik (m/w/d)",
-   "company": "R+S solutions GmbH",
-   "city": "Hanau, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-17T15:08:29.144000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "VOB",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Berufsausbildung als Elektroniker für Energie- und Gebäudetechnik (m/w/d) oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:41:57.553000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8675e2873e948735b82e"
-  },
-  {
-   "slug": "6b2c85fae2873e948735b829",
-   "title": "Elektroniker für Betriebstechnik (m/w/d)",
-   "company": "Scholl Energie- und Steuerungstechnik GmbH",
-   "city": "Fulda, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-21T09:28:04.446000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Schaltschrankbau",
-     "category": "Domain"
-    },
-    {
-     "name": "Verdrahtung",
-     "category": "Domain"
-    },
-    {
-     "name": "Fehleranalyse",
-     "category": "Domain"
-    },
-    {
-     "name": "Elektrische Prüfungen und Messungen",
-     "category": "Domain"
-    }
-   ],
-   "education": "Berufsausbildung als Elektroniker für Betriebstechnik, Elektroniker für Automatisierungstechnik oder vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:39:54.827000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c85fae2873e948735b829"
-  },
-  {
-   "slug": "6b2c85bfe2873e948735b826",
-   "title": "AUSHILFE (M/W/D)",
-   "company": "JDY Stores Germany",
-   "city": "Ochtrup, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-01T08:04:32.352000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:38:55.358000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c85bfe2873e948735b826"
-  },
-  {
-   "slug": "6b2c8092e2873e948735b816",
-   "title": "Projektleiter (w/m/d) Elektrotechnik / Mittelspannung (1–30 kV)",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "München, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-09-26T13:35:47.932000",
-   "created": "2026-12-24T02:16:50.743000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8092e2873e948735b816"
-  },
-  {
-   "slug": "6b2c8092e2873e948735b815",
-   "title": "Elektromonteur (w/m/d) Energie-/MSR-/Elektro-Technik",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "München, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-09-30T13:14:55.455000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektroniker für Betriebstechnik/Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Antriebs-, Automatisierungs- oder Niederspannungs-/Mittelspannungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "MS Office",
-     "category": "Tool"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung als Elektroniker (w/m/d) für Betriebstechnik/Automatisierungstechnik oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:50.709000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8092e2873e948735b815"
-  },
-  {
-   "slug": "6b2c8092e2873e948735b814",
-   "title": "Projektleiter (w/m/d) Energietechnik",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "Nürnberg, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-09-26T13:35:50.462000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "MS-Office",
-     "category": "Tool"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossenes Studium der Elektrotechnik oder eine abgeschlossene Techniker-/Meisterausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:50.566000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8092e2873e948735b814"
-  },
-  {
-   "slug": "6b2c8091e2873e948735b812",
-   "title": "Metropolregion Nürnberg",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "Nürnberg, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-01T12:56:56.064000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Energietechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Schaltanlagentechnik",
-     "category": "Domain"
-    }
-   ],
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:48.876000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8091e2873e948735b812"
-  },
-  {
-   "slug": "6b2c8091e2873e948735b811",
-   "title": "Servicemonteur (w/m/d)",
-   "company": "Actemium Controlmatic Mitte GmbH",
-   "city": "Geretsried, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-01T14:00:46.127000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Stromlauf- und Verdrahtungspläne",
-     "category": "Domain"
-    },
-    {
-     "name": "MSR-Anlagen",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung im elektrotechnischen Bereich (z.B. Mechatroniker, Elektriker, Elektroniker oder Elektromonteur)",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:48.859000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8091e2873e948735b811"
-  },
-  {
-   "slug": "6b2c8090e2873e948735b810",
-   "title": "Bauleitender Monteur / Obermonteur (w/m/d)",
-   "company": "Actemium Controlmatic Mitte GmbH",
-   "city": "Geretsried, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-01T14:00:44.640000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "EMSR Anlagen",
-     "category": "Domain"
-    },
-    {
-     "name": "VDE Richtlinien",
-     "category": "Domain"
-    },
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung im elektrotechnischen Bereich wie z.B. als Elektroniker, Elektriker, Mechatroniker (w/m/d) oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:48.800000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8090e2873e948735b810"
-  },
-  {
-   "slug": "6b2c8090e2873e948735b80e",
-   "title": "Projektleiter:in (w/m/d) Energietechnik",
-   "company": "Actemium Cegelec West GmbH",
-   "city": "Holzgerlingen, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-07T13:24:08.610000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Energietechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "CAD",
-     "category": "Tool"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Studium der Elektrotechnik oder Techniker- oder Meisterausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:48.277000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8090e2873e948735b80e"
-  },
-  {
-   "slug": "6b2c8090e2873e948735b80f",
-   "title": "Techniker für Inbetriebnahme und Schiffstechnik (w/m/d)",
-   "company": "Actemium Stolze Marine GmbH",
-   "city": "Rostock, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-08T08:34:05.841000",
-   "created": "2026-12-24T02:16:48.229000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8090e2873e948735b80f"
-  },
-  {
-   "slug": "6b2c8090e2873e948735b80c",
-   "title": "Lead- / Senior-Software-Ingenieur (w/m/d) Elektrotechnik / Automatisierungstechnik",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Weingarten, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Lead",
-   "german_required": false,
-   "posted": "2026-10-11T13:45:51.718000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "SPS-Systeme",
-     "category": "Domain"
-    },
-    {
-     "name": "Siemens Step7",
-     "category": "Tool"
-    },
-    {
-     "name": "TIA Portal",
-     "category": "Tool"
-    },
-    {
-     "name": "SCADA-Systeme",
-     "category": "Domain"
-    },
-    {
-     "name": "WinCC",
-     "category": "Tool"
-    },
-    {
-     "name": "GE iFix",
-     "category": "Tool"
-    },
-    {
-     "name": "Netzwerktechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Datenerfassung",
-     "category": "Domain"
-    }
-   ],
-   "education": "Studium der Elektrotechnik mit Schwerpunkt Automatisierungstechnik oder abgeschlossene Technikerausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:48.158000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8090e2873e948735b80c"
-  },
-  {
-   "slug": "6b2c8090e2873e948735b80d",
-   "title": "Bauleitender Obermonteur Energie- und Schaltanlagentechnik (w/m/d)",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "Nürnberg, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-16T13:36:03.830000",
-   "created": "2026-12-24T02:16:48.139000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8090e2873e948735b80d"
-  },
-  {
-   "slug": "6b2c8090e2873e948735b80b",
-   "title": "Bauleitender Obermonteur Energie- und Schaltanlagentechnik (w/m/d)",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "Schweinfurt, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-16T13:36:06.418000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Montage elektrotechnischer Anlagen",
-     "category": "Domain"
-    },
-    {
-     "name": "MS-Office",
-     "category": "Tool"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "experience_years": 3,
-   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik, Elektroniker für Energie- und Gebäudetechnik oder Elektroniker für Automatisierungstechnik",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:47.992000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8090e2873e948735b80b"
-  },
-  {
-   "slug": "6b2c808ee2873e948735b80a",
-   "title": "Monteur (w/m/d) Elektrotechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ludwigshafen Am Rhein, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-18T13:16:28.019000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Berufsausbildung im elektrotechnischen Bereich oder vergleichbare Ausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:46.220000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ee2873e948735b80a"
-  },
-  {
-   "slug": "6b2c808ee2873e948735b809",
-   "title": "Obermonteur / Bauleiter (w/m/d) Elektrotechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ludwigshafen Am Rhein, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-18T13:16:31.417000",
-   "created": "2026-12-24T02:16:46.057000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ee2873e948735b809"
-  },
-  {
-   "slug": "6b2c808ee2873e948735b808",
-   "title": "Servicetechniker (w/m/d) elektrische Energieverteilung",
-   "company": "Actemium Cegelec West GmbH",
-   "city": "Stuttgart, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-18T13:16:32.695000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrische Energieverteilung",
-     "category": "Domain"
-    },
-    {
-     "name": "NS- und MS-Schaltanlagen",
-     "category": "Domain"
-    },
-    {
-     "name": "Transformatoren",
-     "category": "Domain"
-    },
-    {
-     "name": "Schutz- und Steuerungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Stromlauf- und Verdrahtungspläne",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Industriemontage",
-     "category": "Domain"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung als Elektroniker für Betriebstechnik oder eine vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:46.045000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ee2873e948735b808"
-  },
-  {
-   "slug": "6b2c808de2873e948735b807",
-   "title": "Obermonteur (w/m/d)",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Kehl, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-18T13:16:37.704000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Kommunikationstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebs- oder Automatisierungstechnik, Energie- und Gebäudetechnik oder eine technisch vergleichbare Ausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:45.194000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808de2873e948735b807"
-  },
-  {
-   "slug": "6b2c808de2873e948735b805",
-   "title": "Bauleiter (w/m/d)",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Karlsruhe, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-18T13:16:41.740000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Baustellenleitung",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung oder Weiterbildung zum Meister (w/m/d) im elektrotechnischen Umfeld",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:45.043000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808de2873e948735b805"
-  },
-  {
-   "slug": "6b2c808de2873e948735b806",
-   "title": "Bauleitender Monteur Energietechnik (w/m/d)",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "München, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-21T13:21:56.297000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "MS/NS-Schaltanlagen",
-     "category": "Domain"
-    },
-    {
-     "name": "Transformatoren",
-     "category": "Domain"
-    },
-    {
-     "name": "Schaltberechtigung MS/NS",
-     "category": "Other"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik oder Elektroanlagenmonteur",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:45.040000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808de2873e948735b806"
-  },
-  {
-   "slug": "6b2c808de2873e948735b804",
-   "title": "Servicetechniker (w/m/d) elektrische Energieverteilung",
-   "company": "Actemium Cegelec West GmbH",
-   "city": "Karlsruhe, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-22T13:36:42.147000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrische Energieverteilung",
-     "category": "Domain"
-    },
-    {
-     "name": "NS- und MS-Schaltanlagen",
-     "category": "Domain"
-    },
-    {
-     "name": "Transformatoren",
-     "category": "Domain"
-    },
-    {
-     "name": "Schutz- und Steuerungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Stromlauf- und Verdrahtungspläne",
-     "category": "Domain"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung als Elektroniker für Betriebstechnik oder eine vergleichbare Qualifikation, idealerweise mit Weiterbildung zum Techniker oder Meister",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:44.859000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808de2873e948735b804"
-  },
-  {
-   "slug": "6b2c808de2873e948735b803",
-   "title": "Ingenieur / Techniker (w/m/d) industrielle Elektrotechnik",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Ingelheim Am Rhein, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-25T14:38:51.226000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Steuerungs- und Automatisierungssysteme",
-     "category": "Domain"
-    },
-    {
-     "name": "Microsoft Office",
-     "category": "Tool"
-    }
-   ],
-   "education": "Abgeschlossenes Studium in Elektrotechnik, Automatisierungstechnik oder E-/MSR‑Technik oder eine elektrotechnische Ausbildung mit Weiterbildung zum Techniker",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:16:44.816000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808de2873e948735b803"
-  },
-  {
-   "slug": "6b2c808ce2873e948735b802",
-   "title": "Elektriker / Elektromonteur (w/m/d)",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ingelheim Am Rhein, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-25T14:38:42.940000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Berufsausbildung im elektrotechnischen Bereich oder vergleichbare Ausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:44.810000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ce2873e948735b802"
-  },
-  {
-   "slug": "6b2c808ce2873e948735b800",
-   "title": "Bauleitender Monteur (w/m/d)",
-   "company": "Actemium Cegelec West GmbH",
-   "city": "Karlsruhe, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-22T13:36:46.241000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Energie- und Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "MSR-Technik",
-     "category": "Domain"
-    },
-    {
-     "name": "Niederspannungs-/Mittelspannungstechnik",
-     "category": "Domain"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik / Automatisierungstechnik oder eine gleichwertige Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:44.729000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ce2873e948735b800"
-  },
-  {
-   "slug": "6b2c808ce2873e948735b801",
-   "title": "Elektriker (w/m/d) DGUV V3 Prüfung",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-25T14:38:38.180000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "DGUV V3 Prüfung",
-     "category": "Domain"
-    },
-    {
-     "name": "DIN-VDE",
-     "category": "Domain"
-    },
-    {
-     "name": "Stromlauf- und Verdrahtungspläne",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Berufsausbildung im elektrotechnischen Bereich",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:44.702000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ce2873e948735b801"
-  },
-  {
-   "slug": "6b2c808ce2873e948735b7ff",
-   "title": "Servicetechniker (w/m/d)",
-   "company": "Actemium Mechatronic GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-25T14:38:52.830000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Pneumatik",
-     "category": "Domain"
-    },
-    {
-     "name": "Hydraulik",
-     "category": "Domain"
-    },
-    {
-     "name": "Mechatronische Systeme",
-     "category": "Domain"
-    },
-    {
-     "name": "Englisch",
-     "category": "Language"
-    },
-    {
-     "name": "PC-Kenntnisse",
-     "category": "Other"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung im Bereich Elektrik, Mechatronik oder einem vergleichbaren Feld",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:16:44.652000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ce2873e948735b7ff"
-  },
-  {
-   "slug": "6b2c808ce2873e948735b7fe",
-   "title": "Hardwareplaner:in (w/m/d) Elektro-/ EMSR-/ Automatisierungstechnik",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Weil Am Rhein, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-25T14:38:48.430000",
-   "created": "2026-12-24T02:16:44.487000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ce2873e948735b7fe"
-  },
-  {
-   "slug": "6b2c808ce2873e948735b7fd",
-   "title": "Automatisierungstechniker:in (w/m/d)",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Weil Am Rhein, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-10-25T14:38:45.860000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Siemens S7",
-     "category": "Other"
-    },
-    {
-     "name": "TIA Portal",
-     "category": "Other"
-    },
-    {
-     "name": "CopaData Zenon",
-     "category": "Other"
-    },
-    {
-     "name": "Siemens WinCC",
-     "category": "Other"
-    },
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    }
-   ],
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-24T02:16:44.223000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c808ce2873e948735b7fd"
-  },
-  {
-   "slug": "6b2c8051e2873e948735b7fa",
-   "title": "Obermonteur / Bauleiter (w/m/d) Elektrotechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ingelheim Am Rhein, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-01T14:15:47.027000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Steuerungs- und Regelungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Antriebssysteme",
-     "category": "Domain"
-    },
-    {
-     "name": "Sensorik",
-     "category": "Domain"
-    },
-    {
-     "name": "Bus-Systeme",
-     "category": "Domain"
-    },
-    {
-     "name": "Schaltschranktechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Netzwerke",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Erfolgreich abgeschlossene Berufsausbildung im elektrotechnischen Bereich oder vergleichbare Qualifikation",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:15:45.315000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8051e2873e948735b7fa"
-  },
-  {
-   "slug": "6b2c8051e2873e948735b7f9",
-   "title": "Projektleiter (w/m/d) Elektrotechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ingelheim Am Rhein, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-01T14:15:47.241000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Berufsausbildung im elektrotechnischen Bereich sowie eine Zusatzqualifikation als Techniker (w/m/d) oder Meister (w/m/d)",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:15:45.207000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8051e2873e948735b7f9"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f8",
-   "title": "Technischer Zeichner (w/m/d) Elektrotechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-01T14:15:48.204000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "AutoCAD",
-     "category": "Tool"
-    },
-    {
-     "name": "EPLAN",
-     "category": "Tool"
-    },
-    {
-     "name": "Revit",
-     "category": "Tool"
-    },
-    {
-     "name": "Aveva E3D",
-     "category": "Tool"
-    },
-    {
-     "name": "MSR/ELT",
-     "category": "Domain"
-    },
-    {
-     "name": "Technical Documentation",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung als Technischer Zeichner/Technischer Systemplaner oder elektronische Berufsausbildung mit Zusatzqualifikation im Bereich CAD/Planung",
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-24T02:15:44.313000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f8"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f6",
-   "title": "Ingenieur:in / Techniker:in (w/m/d) für Fahrgeschäfte (Automatisierungstechnik)",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Endingen Am Kaiserstuhl, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:20.463000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "PLC-Programmierung",
-     "category": "Other"
-    },
-    {
-     "name": "Funktionale Sicherheit",
-     "category": "Domain"
-    }
-   ],
-   "education": "Staatlich geprüfter Techniker im Bereich Automatisierungstechnik oder ein erfolgreich absolviertes Studium mit dem Schwerpunkt Automatisierungstechnik",
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-24T02:15:44.259000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f6"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f7",
-   "title": "Techniker:in (w/m/d) Planung Elektro- / EMSR- / Automatisierungstechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ludwigshafen Am Rhein, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:15.548000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnische Planung",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "EMSR",
-     "category": "Domain"
-    },
-    {
-     "name": "R&I-Fließbilder",
-     "category": "Domain"
-    },
-    {
-     "name": "VDI/DIN/ANSI",
-     "category": "Domain"
-    },
-    {
-     "name": "CAE/CAD",
-     "category": "Tool"
-    }
-   ],
-   "education": "Berufsausbildung im elektrotechnischen Bereich mit Zusatzqualifikation als Techniker:in oder Meister:in",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:15:44.241000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f7"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f5",
-   "title": "Monteur:in (w/m/d) Elektrotechnik / Automatisierungstechnik / EMSR / MSR / Industrieanlagen",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:14.582000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "EMSR",
-     "category": "Domain"
-    },
-    {
-     "name": "MSR",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Berufsausbildung im elektrotechnischen Bereich oder vergleichbare Ausbildung",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:15:44.200000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f5"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f2",
-   "title": "Elektriker:in (w/m/d) für E-/MSR-Montage",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Karlsruhe, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:19.296000",
-   "created": "2026-12-24T02:15:44.145000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f2"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f1",
-   "title": "Elektriker:in (w/m/d) für E-/MSR-Montage",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Weingarten, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:18.320000",
-   "created": "2026-12-24T02:15:44.144000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f1"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f0",
-   "title": "Field Engineer - Inbetriebnehmer: in (w/m/d)",
-   "company": "Actemium Controlmatic West GmbH",
-   "city": "Endingen Am Kaiserstuhl, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:18.328000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Eplan P8",
-     "category": "Tool"
-    },
-    {
-     "name": "Siemens PLC",
-     "category": "Tool"
-    },
-    {
-     "name": "Rockwell PLC",
-     "category": "Tool"
-    },
-    {
-     "name": "Automatisierungstechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "Elektrotechnik",
-     "category": "Domain"
-    }
-   ],
-   "education": "Berufsausbildung der Elektrotechnik oder Techniker-Abschluss mit dem Schwerpunkt Automatisierungstechnik",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:15:44.142000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f0"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f4",
-   "title": "Projektleiter:in (w/m/d) Elektrotechnik / Automatisierungstechnik / EMSR / MSR / Energietechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ludwigshafen Am Rhein, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:14.860000",
-   "created": "2026-12-24T02:15:44.139000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f4"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7f3",
-   "title": "Technischer Zeichner (w/m/d) Elektrotechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Ludwigshafen Am Rhein, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-02T14:09:16.688000",
-   "created": "2026-12-24T02:15:44.127000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7f3"
-  },
-  {
-   "slug": "6b2c8050e2873e948735b7ef",
-   "title": "Bauleiter (w/m/d) Anlagenbau / Rohrleitungsbau",
-   "company": "Kramer & Best Anlagenbau GmbH",
-   "city": "Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-01T14:15:48.707000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Anlagenbau",
-     "category": "Domain"
-    },
-    {
-     "name": "Rohrleitungsbau",
-     "category": "Domain"
-    },
-    {
-     "name": "Baustellenleitung",
-     "category": "Domain"
-    },
-    {
-     "name": "Arbeitsvorbereitung",
-     "category": "Domain"
-    },
-    {
-     "name": "Isometrien",
-     "category": "Domain"
-    },
-    {
-     "name": "As-Built-Dokumentation",
-     "category": "Domain"
-    }
-   ],
-   "education": "Abgeschlossene technische Ausbildung im Anlagen- oder Rohrleitungsbau (z. B. Anlagenmechaniker, Rohrleitungsbauer, Industriemeister, Installateurmeister)",
-   "german_level": "not mentioned",
-   "remote_detail": "on_site",
-   "created": "2026-12-24T02:15:43.975000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8050e2873e948735b7ef"
-  },
-  {
-   "slug": "6b2c804ee2873e948735b7ee",
-   "title": "Projektassistenz / Projekt Backoffice (w/m/d)",
-   "company": "Actemium Cegelec Mitte GmbH",
-   "city": "München, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-06T11:08:01.551000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "MS Office",
-     "category": "Tool"
-    },
-    {
-     "name": "Excel",
-     "category": "Tool"
-    },
-    {
-     "name": "Word",
-     "category": "Tool"
-    },
-    {
-     "name": "Outlook",
-     "category": "Tool"
-    },
-    {
-     "name": "ERP-Systeme",
-     "category": "Tool"
-    }
-   ],
-   "education": "abgeschlossene kaufmännische Berufsausbildung (z.B. Industriekaufmann, Kaufmann für Büromanagement) oder ein abgeschlossenes Studium im Bereich Wirtschaftsingenieurwesen",
-   "german_level": "not mentioned",
-   "remote_detail": "hybrid",
-   "created": "2026-12-24T02:15:41.952000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c804ee2873e948735b7ee"
-  },
-  {
-   "slug": "6b2c8022e2873e948735b7ed",
-   "title": "Mess- und Regeltechniker / MSR-Monteur (w/m/d)",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-07T14:07:08.184000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Mess- und Regeltechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "MSR-Montage",
-     "category": "Domain"
-    },
-    {
-     "name": "Inbetriebnahme",
-     "category": "Domain"
-    },
-    {
-     "name": "Sensorik & Aktorik",
-     "category": "Domain"
-    },
-    {
-     "name": "Verdrahtung von Schaltschränken",
-     "category": "Other"
-    },
-    {
-     "name": "Wartung & Instandhaltung",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Abgeschlossene Ausbildung im Bereich Mess-, Regel-, Automatisierungs- oder Elektrotechnik",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T02:14:58.750000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8022e2873e948735b7ed"
-  },
-  {
-   "slug": "6b2c8022e2873e948735b7ec",
-   "title": "Bauleiter (w/m/d) Elektrotechnik / Automatisierungstechnik",
-   "company": "Actemium Cegelec Services GmbH",
-   "city": "Frankfurt Am Main, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-11-07T14:07:10.107000",
-   "created": "2026-12-24T02:14:58.691000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8022e2873e948735b7ec"
-  },
-  {
-   "slug": "6b2c8021e2873e948735b7eb",
-   "title": "Servicetechniker (w/m/d) Elektrotechnik ohne Montageeinsätze",
-   "company": "Actemium Controlmatic Mitte GmbH",
-   "city": "Penzberg, Germany",
-   "category": "Non-Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "salary_min": 3200,
-   "salary_max": 3700,
-   "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
-   "german_required": false,
-   "posted": "2026-11-07T14:07:10.321000",
-   "created": "2026-12-24T02:14:57.627000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2c8021e2873e948735b7eb"
   }
  ],
  "services_total": 2,
