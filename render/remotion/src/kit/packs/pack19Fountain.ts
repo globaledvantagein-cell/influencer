@@ -15,7 +15,7 @@ export const DRAG = 0.03;
 const FASTEST = GRAVITY / DRAG;
 
 /** The coin that is tossed first: it leaves at TOSS and falls into the nozzle at WISH; after a gurgle the fountain starts. */
-export const TOSS = 6;
+const TOSS = 6;
 export const WISH = 34;
 export const START = 44;
 export const ARCS_ON = START + 6;
@@ -112,7 +112,7 @@ export const floatAt = (t: number, high: number) => {
   return { y: high * rise + 1.3 * Math.sin(a * 0.13) * ramp(a, 20, 50), turn: 1.7 * Math.sin(a * 0.085) * ramp(a, 6, 40) };
 };
 /** The bell: how wide it is at a height `down` below its plate. */
-export const BELL_V = 4.1;
+const BELL_V = 4.1;
 export const bellHalf = (down: number, flow: number) => 9 + flow * BELL_V * Math.sqrt((2 * Math.max(0, down)) / GRAVITY);
 
 /** The pigeon on the rim: it looks round in jerks, as pigeons do, and flutters aside at the first splash. */

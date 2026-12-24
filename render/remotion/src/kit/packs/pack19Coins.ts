@@ -39,7 +39,7 @@ const drawCoin = ({ x, y, r, face, turn, spin = 0 }: Coin) => {
     face: oval(1), ring: flat > 0.12 ? oval(0.74) : "", mark, light,
   };
 };
-export type CoinPaths = ReturnType<typeof drawCoin>;
+type CoinPaths = ReturnType<typeof drawCoin>;
 /** Coins that do not lie on each other share their paths. */
 export const drawCoins = (coins: readonly Coin[]): CoinPaths => {
   const all = coins.map(drawCoin);

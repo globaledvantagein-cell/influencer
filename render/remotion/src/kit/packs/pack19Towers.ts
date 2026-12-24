@@ -6,7 +6,7 @@ import { THICK } from "./pack19Coins";
 
 /**
  * Towers of coins, a step higher each. Lengths in units of the 200 x 200 board, time in frames, slow motion: gravity 0.36.
- * - A dispenser on a gantry lets coins fall one by one: way = g t² / 2, so the higher a tower already is, the sooner a coin lands.
+ * - A dispenser on a gantry pushes coins out one by one: way = v t + g t² / 2, so the higher a tower already is, the sooner a coin lands.
  * - Its tube hangs on the carriage like a pendulum: it stays behind when the carriage starts and swings on when it stops.
  * - A tower is not glued. A push at its top bends it most at the top (way ~ height²), and it swings slower the higher it is
  *   (w ~ 1 / root of the height).
@@ -24,10 +24,11 @@ export const OUTLET = -139; // where a coin leaves the tube
 const START = 26;
 const EVERY = 3.5;
 const MOVE = 12; // frames from tower to tower
-const fallTime = (h: number) => Math.sqrt((2 * h) / GRAVITY);
+const PUSH = 2.4; // speed of a coin when it leaves the tube
+const fallTime = (h: number, v = 0) => (Math.sqrt(v * v + 2 * GRAVITY * h) - v) / GRAVITY;
 const startOf = COUNTS.map((_, i) => START + COUNTS.slice(0, i).reduce((sum, n) => sum + n * EVERY + MOVE, 0));
 const topOf = (n: number) => BASE - n * HIGH; // height of the upper face of coin n (from 1)
-const landOf = (tower: number, n: number) => startOf[tower] + n * EVERY + fallTime(topOf(n + 1) - OUTLET);
+const landOf = (tower: number, n: number) => startOf[tower] + n * EVERY + fallTime(topOf(n + 1) - OUTLET, PUSH);
 export const DONE = COUNTS.map((n, i) => landOf(i, n - 1) + 2);
 
 /** Carriage and the tube under it: place, speed, angle, turning speed. */
@@ -43,7 +44,7 @@ export const carriageAt = (t: number) => {
   });
   return { x: stateAt(run, 0, t), lean: stateAt(run, 2, t) };
 };
-export type Piece = { key: string; tower: number; n: number; x: number; y: number; face: number; turn: number; isTop: boolean; isCopper: boolean };
+export type Piece = { key: string; tower: number; n: number; x: number; y: number; face: number; turn: number; isTop: boolean; isFlying: boolean; isCopper: boolean };
 /** How far a tower leans at a height of `n` coins. The last and highest one gets a real fright. */
 const swayAt = (tower: number, n: number, t: number) => {
   const count = COUNTS[tower];
@@ -52,26 +53,26 @@ const swayAt = (tower: number, n: number, t: number) => {
   const push = big ? 9 : 2.6;
   return swing(t - DONE[tower] + 2, push, w, 0.09) * ((n + 1) / count) ** 2 + range(Math.min(n + 1, 4)).reduce((sum, k) => sum + swing(t - landOf(tower, n + k), 0.5, 1.4, 0.15), 0);
 };
-export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) => range(count).flatMap((n) => {
+export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) => range(count).flatMap((n): Piece[] => {
   const a = t - startOf[tower] - n * EVERY;
   if (a < 0) return [];
   const y = topOf(n + 1);
   const fly = landOf(tower, n) - startOf[tower] - n * EVERY;
   const base = { key: `${tower}-${n}`, tower, n, isCopper: (n * 5 + tower * 3) % 7 === 3 };
   const seat = (pick(n + tower * 20, "twx") - 0.5) * 3.6;
-  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.5 + n), turn: 5 * Math.sin(a * 0.4 + n) * (1 - a / fly), isTop: true }];
+  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET + PUSH * a + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.5 + n), turn: 5 * Math.sin(a * 0.4 + n) * (1 - a / fly), isTop: true, isFlying: true }];
   const rest = a - fly;
   const lies = n + 1 < count && t >= landOf(tower, n + 1);
-  return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y: y - Math.max(0, 1.1 * rest - (GRAVITY * rest * rest) / 2) * (lies ? 0 : 1), face: FACE, turn: lies ? 0 : swing(rest, 3, 1, 0.16), isTop: !lies }];
+  return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y: y - Math.max(0, 1.1 * rest - (GRAVITY * rest * rest) / 2) * (lies ? 0 : 1), face: FACE, turn: lies ? 0 : swing(rest, 3, 1, 0.16), isTop: !lies, isFlying: false }];
 }));
 /** Coins left in the tube, out of the last ones. */
 export const leftAt = (t: number) => COUNTS.reduce((sum, count, tower) => sum + range(count).filter((n) => t < startOf[tower] + n * EVERY).length, 0);
 export const lastDropAt = (t: number) => Math.min(...COUNTS.flatMap((count, tower) => range(count).map((n) => t - startOf[tower] - n * EVERY)).filter((a) => a >= 0), 99);
 /** Dust where coins hit: age and place. */
-export const hitsAt = (t: number) => COUNTS.flatMap((count, tower) => range(count).flatMap((n) => { const age = t - landOf(tower, n); return age >= 0 && age < 9 ? [{ x: TOWER_X[tower], y: topOf(n) + 2, age, key: tower * 20 + n }] : []; }));
+export const hitsAt = (t: number) => COUNTS.flatMap((count, tower) => range(count).flatMap((n) => { const age = t - landOf(tower, n); return age >= 0 && age < 9 ? [{ x: TOWER_X[tower], y: topOf(n) + 2, age }] : []; }));
 
 /* ---- above: the object and the big coins under it */
-export const BIG = { r: 92, face: 0.11, high: 6.4, foot: 201 };
+export const BIG = { r: 92, face: 0.11, high: 5.6, foot: 201 };
 const HOP = 11;
 const stepOf = (k: number) => DONE[k] + 2;
 const SOLE = 192; // where the feet of most objects are on their board
@@ -98,6 +99,6 @@ export const bigCoinAt = (k: number, t: number, left: number, right: number) => 
   const q = Math.min(1, a / SLIDE);
   const slide = 1 - (1 - q) ** 2; // the same brake all the way
   const seat = (pick(k, "bgx") - 0.5) * 5;
-  return { x: mix(from, 100 + seat, slide) + swing(a - SLIDE, -side * 1.6, 0.9, 0.2), y: BIG.foot - (k + 1) * BIG.high - (1 - EASE.out(q)) * 5, isThere: q >= 1 };
+  return { x: mix(from, 100 + seat, slide) + swing(a - SLIDE, -side * 1.6, 0.9, 0.2), y: BIG.foot - (k + 1) * BIG.high - (1 - EASE.out(q)) * 5 };
 };
 export const FLAG = DONE[COUNTS.length - 1] + 26;

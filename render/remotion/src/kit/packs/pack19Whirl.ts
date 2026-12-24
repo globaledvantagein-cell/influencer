@@ -10,21 +10,21 @@ import { type Kitchen, swing } from "./pack14Board";
  *   place nor speed ever jumps. Round the object it is a ring seen from 34 degrees above, at the same turning speed all the way.
  * - A strip of paper in an air stream turns over round its long side about as fast as it moves on: speed / width of the note.
  */
-export const FAN_ON = 8;
-export const NOTES = 16;
+const FAN_ON = 8;
+export const NOTES = 12;
 export const JOBS = 4;
 const FIRST = 20;
-const EVERY = 5.5;
+const GUST = 25; // the wind comes in gusts and takes three notes at a time, close behind each other: calmer to look at than an even stream
 /** Frames of each part: out of the box, up to the ring, round the object, down to the mouth, into the envelope. */
 const [OUT, UP, ROUND, DOWN, IN] = [14, 34, 78, 34, 9];
-export const FLIGHT = OUT + UP + ROUND + DOWN + IN;
+const FLIGHT = OUT + UP + ROUND + DOWN + IN;
 export const RING = { x: 100, y: 88, rx: 134, ry: 76 };
 const TURN = (3 * Math.PI) / ROUND;
-export const startOf = (i: number) => FIRST + i * EVERY;
+export const startOf = (i: number) => FIRST + Math.floor(i / 3) * GUST + (i % 3) * 5.5;
 export const landOf = (i: number) => startOf(i) + FLIGHT;
-export const jobOf = (i: number) => [0, 2, 1, 3][i % JOBS];
+const jobOf = (i: number) => [0, 2, 1, 3][i % JOBS];
 export const FULL = range(JOBS).map((job) => landOf(range(NOTES).filter((i) => jobOf(i) === job).pop()!)); // an envelope has all its notes
-export const FAN_OFF = landOf(NOTES - 1) - 40;
+const FAN_OFF = landOf(NOTES - 1) - 40;
 
 export const fanAt = (t: number) => {
   const up = 1 - Math.exp(-Math.max(0, Math.min(t, FAN_OFF) - FAN_ON) / 9);
@@ -58,7 +58,7 @@ export const whirlPlaces = ({ isShort, left, right, words, a, b, ground, size }:
   };
   return { fan, box, envelopes, up, down: range(JOBS).map(downTo) };
 };
-export type Whirl = ReturnType<typeof whirlPlaces>;
+type Whirl = ReturnType<typeof whirlPlaces>;
 const along = (posts: Post[], t: number) => {
   const next = posts.findIndex((post) => post.at > t);
   const i = next < 0 ? posts.length - 2 : Math.max(0, next - 1);
@@ -84,7 +84,7 @@ export const ringNoteAt = (i: number, t: number): (Note & { deep: number }) | nu
 };
 const poseOf = (i: number, t: number, way: number, free: number) => {
   const a = t - startOf(i);
-  return { lean: (way * 180) / Math.PI + Math.sin(a * 0.19 + i) * 15 * free, roll: a * mix(0.2, 0.3, pick(i, "wrl")) + i * 1.9, bend: Math.sin(a * 0.31 + i * 2.2) * 5 + 2 };
+  return { lean: (way * 180) / Math.PI + Math.sin(a * 0.19 + i) * 15 * free, roll: a * mix(0.13, 0.2, pick(i, "wrl")) + i * 1.9, bend: Math.sin(a * 0.31 + i * 2.2) * 5 + 2 };
 };
 /** Notes everywhere but on the ring. */
 export const noteAt = (i: number, t: number, { up, down }: Whirl): Note | null => {
@@ -109,9 +109,9 @@ export const noteAt = (i: number, t: number, { up, down }: Whirl): Note | null =
   const calm = EASE.inOut(ramp(f, DOWN - 16, DOWN + 2));
   const goal = Math.round(pose.roll / (2 * Math.PI)) * 2 * Math.PI + 0.3;
   const place = along(down[job], f);
-  const spread = (slot - 1.5) * 4.5 * calm;
+  const spread = (slot - 1) * 5.5 * calm;
   const jolt = swing(t - landOf(i), 3, 0.7, 0.16);
-  return { i, x: place.x + spread, y: place.y - (NOTES / JOBS - 1 - slot) * 6 * calm + jolt, near: 0, where: f >= DOWN + IN ? "home" : "air", lean: mix(pose.lean, 90 + (slot - 1.5) * 4.5, calm), roll: mix(pose.roll, goal, calm), bend: pose.bend * (1 - calm) };
+  return { i, x: place.x + spread, y: place.y - (NOTES / JOBS - 1 - slot) * 6 * calm + jolt, near: 0, where: f >= DOWN + IN ? "home" : "air", lean: mix(pose.lean, 90 + (slot - 1) * 5.5, calm), roll: mix(pose.roll, goal, calm), bend: pose.bend * (1 - calm) };
 };
 /** Outline and print of a sheet of 42 x 22 that is bent along its length: `u` along, `v` across, both -1 to 1. */
 export const sheetOf = ({ x, y, lean, roll, bend, near }: Note, scale: number) => {
@@ -122,4 +122,4 @@ export const sheetOf = ({ x, y, lean, roll, bend, near }: Note, scale: number) =
 };
 export const envelopeAt = (job: number, t: number) => range(NOTES).filter((i) => jobOf(i) === job).reduce((sum, i) => sum + swing(t - landOf(i) + 4, 3.4, 0.55, 0.14), 0);
 /** The object leans with the wind and shakes when notes pass close in front of it. */
-export const windOn = (t: number) => { const on = ramp(t, startOf(0) + OUT + UP, startOf(2) + OUT + UP) * (1 - ramp(t, startOf(NOTES - 1) + OUT + UP + ROUND - 14, startOf(NOTES - 1) + FLIGHT)); return { on, turn: on * (1.4 * Math.sin(t * 0.17) + 0.8 * Math.sin(t * 0.39 + 1)), lift: on * (4 + 2 * Math.sin(t * 0.12)) }; };
+export const windOn = (t: number) => { const on = ramp(t, startOf(0) + OUT + UP, startOf(2) + OUT + UP) * (1 - ramp(t, startOf(NOTES - 1) + OUT + UP + ROUND - 14, startOf(NOTES - 1) + FLIGHT)); return { on, turn: on * (1.5 * Math.sin(t * 0.13) + 0.35 * Math.sin(t * 0.31 + 1)), lift: on * (4 + 2 * Math.sin(t * 0.12)) }; };

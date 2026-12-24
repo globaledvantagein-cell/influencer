@@ -1,14 +1,15 @@
 import React, { useId } from "react";
 import { EASE } from "../motion";
-import { FONT } from "../theme";
+import { COLORS, FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
 import { ellipse, type Kitchen, kitchenOf, n1, ROOM_ON_LONG, SPARE } from "./pack14Board";
 import { type Coin, type CoinTone, drawCoins, TONES } from "./pack19Coins";
 import { type Arc, ARCS_ON, arcTo, bellHalf, BREAKS, COIN_R, coinsOn, dropsOn, floatAt, flowAt, hitsAt, onArc, pigeonAt, ribbon, rumbleAt, SINK, sinkAt, WISH, wishAt } from "./pack19Fountain";
 import { BIG, type BigCoin, bigCoinAt, DONE, EACH_MONTH, ENTRY, flipOf, GAPS, JAR, jarCoinsAt, jarJolt, JARS, LAP, LAST_LAND, LAST_MONTH, MONTHS, pageAt, pushedAt, RAIL, railY, RIM } from "./pack19Jar";
+import { farRainAt, hangAt, knockAt, nearHitsAt, nearTagsAt, SCANS, shopClock, shopPlaces, type Sign, signOf, type Tag } from "./pack19Rain";
 import * as towers from "./pack19Towers";
-import { bladeAt, envelopeAt, fanAt, FULL, JOBS, type Note, noteAt, NOTES, ringNoteAt, sheetOf, startOf, whirlPlaces, windOn } from "./pack19Whirl";
+import { bladeAt, envelopeAt, fanAt, FULL, JOBS, type Note, noteAt, NOTES, RING, ringNoteAt, sheetOf, startOf, whirlPlaces, windOn } from "./pack19Whirl";
 
 /**
  * Money: what it does, never how much of it there is. No real notes or coins, no amounts.
@@ -261,7 +262,7 @@ const FountainFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG
 
 /* ------------------------------------------------------------------ BanknoteWhirl */
 /** Three sheets of our own: a band, a ring with a star, a frame. No amounts. */
-const NOTE_TONES = [{ front: "#A9CBF7", back: "#CFE1FB", dark: "#3F74C9" }, { front: "#F8BE87", back: "#FBDCBD", dark: "#C9702A" }, { front: "#A5DFB7", back: "#D0F0DA", dark: "#37905C" }];
+const NOTE_TONES = [{ front: "#BFD9FB", back: "#D6E6FC", dark: "#3F74C9" }, { front: "#FBCF9F", back: "#FCE0C2", dark: "#C9702A" }, { front: "#BCE9C9", back: "#D5F2DD", dark: "#37905C" }];
 const EDGE_U = range(9).map((i) => i / 4 - 1);
 const Sheet: React.FC<{ note: Note; scale?: number }> = ({ note, scale = 1 }) => {
   const at = sheetOf(note, scale);
@@ -362,7 +363,7 @@ const windLines = (t: number, isFront: boolean, on: number) => range(9).flatMap(
   const w = t * 0.118 + i * 2.35;
   const k = 0.78 + pick(i, "wlr") * 0.4;
   const long = mix(0.2, 0.5, pick(i, "wll")) * on;
-  const at = (q: number) => [100 + 134 * k * Math.cos(q), 88 + 76 * k * Math.sin(q)] as const;
+  const at = (q: number) => [RING.x + RING.rx * k * Math.cos(q), RING.y + RING.ry * k * Math.sin(q)] as const;
   if (long < 0.05 || Math.sin(w) > 0 !== isFront || Math.sin(w - long) > 0 !== isFront) return [];
   return [soft(range(6).map((n) => at(w - long * (n / 5))))];
 }).join("");
@@ -456,10 +457,10 @@ const GoalJar: React.FC<{ goal: Goal; ink: string; done: number; children?: Reac
 const PAGE = { w: 50, h: 44 };
 /** One page of the calendar: the month and its days, the pay day has a ring. */
 const MonthPage: React.FC<{ n: number; lift?: number }> = ({ n, lift = 0 }) => (
-  <g transform={lift ? `scale(1 ${(1 - lift * 1.7).toFixed(3)})` : undefined} stroke={INK} strokeWidth="1.800">
-    <path d={`M${-PAGE.w / 2} 0H${PAGE.w / 2}V${PAGE.h}H${-PAGE.w / 2}Z`} fill={lift > 0.6 ? "#D9DEEA" : "#FFFFFF"} />
-    {lift < 0.6 && <><path d={`M${-PAGE.w / 2} 0H${PAGE.w / 2}V15H${-PAGE.w / 2}Z`} fill="#E5383B" /><text x="0" y="12.300" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="13" letterSpacing="1" fill="#fff" stroke="none">{MONTHS[n]}</text>
-      <path d={range(20).map((i) => `M${-18 + (i % 5) * 9} ${21 + Math.floor(i / 5) * 5.600}h.1`).join("")} stroke="#8A93AB" strokeWidth="3" /><circle cx="18" cy="37.800" r="4.600" fill="none" stroke="#1F6FEB" strokeWidth="1.900" /></>}
+  <g transform={lift ? `scale(1 ${(1 - lift * 0.6).toFixed(3)})` : undefined} stroke={INK} strokeWidth="1.800">
+    <path d={`M${-PAGE.w / 2} 0H${PAGE.w / 2}V${PAGE.h}H${-PAGE.w / 2}Z`} fill="#FFFFFF" />
+    <path d={`M${-PAGE.w / 2} 0H${PAGE.w / 2}V15H${-PAGE.w / 2}Z`} fill="#E5383B" /><text x="0" y="12.300" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="13" letterSpacing="1" fill="#fff" stroke="none">{MONTHS[n]}</text>
+      <path d={range(20).map((i) => `M${-18 + (i % 5) * 9} ${21 + Math.floor(i / 5) * 5.600}h.1`).join("")} stroke="#8A93AB" strokeWidth="3" /><circle cx="18" cy="37.800" r="4.600" fill="none" stroke="#1F6FEB" strokeWidth="1.900" />
   </g>
 );
 /** Calendar, slide, sorting rail and three jars: every month a page goes, and three coins find their jars. */
@@ -492,7 +493,7 @@ const SavingMachine: React.FC<{ t: number }> = ({ t }) => {
       {/* wire basket for the old pages */}
       <path d="M12 -38H52L48 0H16Z" fill="#5A6B91" opacity="0.25" />
       {range(Math.min(5, waste)).map((n) => <path key={n} d={`M${15 + (n % 3) * 5} ${-10 - n * 6}l${22 - (n % 2) * 4} ${n % 2 ? 6 : -5}l3 9l-${22 - (n % 2) * 5} 3Z`} fill={n % 2 ? "#fff" : "#E9EDF5"} stroke={INK} strokeWidth="1.500" />)}
-      {page.filter(({ lift, isDown }) => lift >= 1 && !isDown).map(({ n, fall, side, turn }) => <g key={n} transform={`translate(${n1(31 + side)} ${n1(mix(-196, -30, fall))}) rotate(${n1(turn)}) scale(${n1(mix(1, 0.7, fall))})`}><path d="M-22 -17Q-6 -22 4 -16T24 -18L21 19Q8 14 -2 20T-25 18Z" fill="#fff" stroke={INK} strokeWidth="2.200" /><path d="M-22.500 -11Q-6 -16 4 -10T23.500 -12" fill="none" stroke="#E5383B" strokeWidth="2.200" /><path d="M-16 -3h.1M-7 -5h.1M3 -3h.1M12 -4h.1M-17 4h.1M-8 2h.1M3 4h.1M12 3h.1M-17 11h.1M-8 10h.1M2 11h.1" stroke="#8A93AB" strokeWidth="3" /><path d="M21 19Q13 16 10 15.500L22 6Z" fill="#CBD3E4" stroke={INK} strokeWidth="1.600" /></g>)}
+      {page.filter(({ lift, isDown }) => lift >= 1 && !isDown).map(({ n, fall, side, turn }) => <g key={n} transform={`translate(${n1(31 + side)} ${n1(mix(-164, -30, fall))}) rotate(${n1(turn)}) scale(${n1(mix(1, 0.7, fall))})`}><path d="M-22 -17Q-6 -22 4 -16T24 -18L21 19Q8 14 -2 20T-25 18Z" fill="#fff" stroke={INK} strokeWidth="2.200" /><path d="M-22.500 -11Q-6 -16 4 -10T23.500 -12" fill="none" stroke="#E5383B" strokeWidth="2.200" /><path d="M-16 -3h.1M-7 -5h.1M3 -3h.1M12 -4h.1M-17 4h.1M-8 2h.1M3 4h.1M12 3h.1M-17 11h.1M-8 10h.1M2 11h.1" stroke="#8A93AB" strokeWidth="3" /><path d="M21 19Q13 16 10 15.500L22 6Z" fill="#CBD3E4" stroke={INK} strokeWidth="1.600" /></g>)}
       <path d="M12 -38H52L48 0H16ZM22 -38L24 0M32 -38V0M42 -38L40 0M13.500 -25H50.500M15 -12H49" fill="none" stroke={INK} strokeWidth="2.200" /><path d="M11 -38H53" stroke={INK} strokeWidth="4.600" /><path d="M11 -38H53" stroke="#9FB0D2" strokeWidth="1.800" />
       {/* jars, their piles in three layers */}
       {JARS.map((x, kind) => (
@@ -530,7 +531,7 @@ const JarBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const scale = isShort ? Math.min((right - left - 14) / 340, (ground - words.bottom - 3) / 197) : (-left - 16) / 340;
   const x = isShort ? 100 - 166 * scale : left + 12;
   const coins = bigCoinsAt(t, mouth, isShort ? left : -110);
-  const come = EASE.outBack(ramp(t, 0, 18));
+  const come = EASE.outBack(ramp(t, 0, 26));
   const railFrom = isShort ? left - SPARE : -96;
   const railEnd = mouth - 12;
   const railAt = (px: number) => railEnd - (ENTRY.x - px) * RAIL.slope;
@@ -555,7 +556,7 @@ const JarBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <Table kitchen={kitchen} t={t} top="#F4E9D6" light="#FFFDF6" grain="#DCC9A6" edge="#2E8B77" front="#49AE97">
           <path d={range(6).map((i) => `M${n1(mix(left, right, i / 5))} ${ground + 11}V${foot + SPARE}`).join("")} stroke={INK} strokeWidth="2" />
         </Table>
-        <g transform={`translate(${n1(x)} ${n1(ground)}) scale(${(scale * EASE.outBack(ramp(t, 4, 20))).toFixed(4)})`}><SavingMachine t={t} /></g>
+        <g transform={`translate(${n1(x)} ${n1(ground)}) scale(${(scale * EASE.outBack(ramp(t, 10, 34))).toFixed(4)})`}><SavingMachine t={t} /></g>
         {!isShort && <g transform={`translate(${n1(100 + (right - 100 + 100) / 2)} ${n1(ground)}) scale(${n1(1)})`}><FullJars t={t} /></g>}
       </g>
     </Full>
@@ -568,7 +569,7 @@ const JarFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ...
   const mouth = mouthOf(room);
   const { y, turn } = pushedAt(t, 11);
   const coins = bigCoinsAt(t, mouth, -110).filter(({ isFront, isOut }) => isFront && (!isOut || t >= LAST_LAND - LAP - 30));
-  const come = EASE.outBack(ramp(t, 0, 18));
+  const come = EASE.outBack(ramp(t, 0, 26));
   const swingTag = 5 * Math.sin(t * 0.13) * Math.exp(-t / 160) + turn * 2;
   return (
     <>
@@ -620,6 +621,7 @@ const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
   const steps = COUNTS.map((n, i) => [TOWER_X[i], BASE - n * HIGH] as const);
   const planned = `M${steps[0][0] - 32.2} ${n1(steps[0][1])}${steps.map(([x, y]) => `V${n1(y)}H${x + 32.2}`).join("")}`;
   const flagUp = EASE.outBack(ramp(t, FLAG, FLAG + 14));
+  const faceUp = ({ x, y, face, turn }: towers.Piece) => ({ x, y, r: R, face: Math.max(0.12, face), turn, spin: 0.2 });
   const last = pieces.filter(({ tower }) => tower === COUNTS.length - 1).pop();
   return (
     <>
@@ -654,7 +656,9 @@ const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
       {[false, true].map((isCopper) => <Edges key={String(isCopper)} pieces={low.filter((q) => q.isCopper === isCopper)} tone={isCopper ? TONES.copper : TONES.gold} />)}
       {/* flag on the highest tower */}
       {last && flagUp > 0 && <g transform={`translate(${n1(last.x)} ${n1(last.y)}) rotate(${n1((last.x - TOWER_X[4]) * 1.2)}) scale(${flagUp.toFixed(3)})`} stroke={INK} strokeWidth="2"><path d="M0 0V-42" strokeWidth="4.200" /><path d="M0 0V-42" stroke="#E9D9A8" strokeWidth="1.600" /><path d={`M1 -41Q-9 ${n1(-44 + Math.sin(t * 0.25) * 2.5)} -17 ${n1(-40 + Math.sin(t * 0.25 - 1) * 2)}T-33 ${n1(-39 + Math.sin(t * 0.25 - 2) * 3)}V${n1(-20 + Math.sin(t * 0.25 - 2) * 3)}Q-25 ${n1(-23 + Math.sin(t * 0.25 - 1) * 2)} -17 ${n1(-20 + Math.sin(t * 0.25 - 1) * 2)}T1 -21Z`} fill="#22A05A" /><path d={GOALS.home} transform={`translate(-16 ${n1(-30 + Math.sin(t * 0.25 - 1) * 2)}) scale(.72)`} fill="none" stroke="#fff" strokeWidth="2.600" /></g>}
-      {[[false, 0], [false, 1], [true, 0]].map(([isCopper, half]) => <Coins key={`${isCopper}${half}`} coins={top.filter((q) => q.isCopper === isCopper && (isCopper || q.n % 2 === half)).map(({ x, y, face, turn }) => ({ x, y, r: R, face: Math.max(0.12, face), turn, spin: 0.2 }))} tone={isCopper ? TONES.copper : TONES.gold} line={1.700} />)}
+      {[false, true].map((isCopper) => <Coins key={String(isCopper)} coins={top.filter((q) => !q.isFlying && q.isCopper === isCopper).map(faceUp)} tone={isCopper ? TONES.copper : TONES.gold} line={1.700} />)}
+      {/* in the air each coin covers the one under it */}
+      {top.filter(({ isFlying }) => isFlying).map((q) => <Coins key={q.key} coins={[faceUp(q)]} tone={q.isCopper ? TONES.copper : TONES.gold} line={1.700} />)}
       {/* dust and small lines where a coin hits, a tick when a step is reached */}
       <path d={towers.hitsAt(t).map(({ x, y, age }) => [-1, 1].map((side) => { const from = R + 3 + age * 1.1; const long = 7 * (1 - age / 9); return `M${n1(x + side * from)} ${n1(y - 1)}h${n1(side * long)}M${n1(x + side * (from - 1))} ${n1(y - 5 - age * 0.3)}l${n1(side * long * 0.8)} ${n1(-long * 0.5)}`; }).join("")).join("")} stroke={INK} strokeWidth="1.900" />
       {COUNTS.map((_, i) => { const on = EASE.outBack(ramp(t, DONE[i] + 1, DONE[i] + 11)); return on > 0 ? <g key={i} transform={`translate(${TOWER_X[i] + 24} ${BASE + 9}) scale(${on.toFixed(3)})`} stroke={INK} strokeWidth="1.900"><circle r="8" fill="#22A05A" /><path d="M-3.600 0.200L-1 3L4 -2.800" fill="none" stroke="#fff" strokeWidth="2.500" /></g> : null; })}
@@ -729,8 +733,159 @@ const TowerFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   );
 };
 
+/* ------------------------------------------------------------------ PriceTagRain */
+/** Signs on the tags and on the receipt, drawn round 0 0, about 16 wide. */
+const SHOP_SIGNS: Record<Sign, string> = {
+  milk: "M-5 8V-3L-2 -8H2L5 -3V8ZM-5 -3H5M-2 -8V-3", bread: "M-8 5V-1Q-9 -6 -4 -6H4Q9 -6 8 -1V5ZM-3 -5L-4.500 -1M1.500 -5L0 -1M6 -5L4.500 -1",
+  light: "M-3 4Q-3 1 -5 -1Q-8 -9 0 -9T5 -1Q3 1 3 4ZM-2.500 7H2.500", ticket: "M-9 -5H9V-2Q6 0 9 2V5H-9V2Q-6 0 -9 -2ZM2 -5V-3M2 -1V1M2 3V5",
+  phone: "M-5 -9H5V9H-5ZM-1.500 6H1.500M-5 -6H5", soap: "M-5 8V-2Q-5 -4 -1.500 -4V-7H4M1.500 -4Q5 -4 5 -2V8ZM-5 3H5", book: GOALS.book, coffee: "M-7 -4H4V3Q4 7 0 7H-3Q-7 7 -7 3ZM4 -2H7V3H4M-4 -7v-1.500M0 -7v-1.500",
+};
+const TAG_TONES = [{ paper: "#FFE08A", ink: "#8A4A06" }, { paper: "#FF9C8A", ink: "#7E1420" }, { paper: "#BFDCFB", ink: "#1B418F" }, { paper: "#BDE8C6", ink: "#17603A" }, { paper: "#FFFDF6", ink: "#C2303A" }];
+/** A price tag that hangs on its hole at 0 0; its string trails behind. */
+const PriceTag: React.FC<{ tag: Tag; scale?: number; isFar?: boolean; isPlain?: boolean }> = ({ tag: { x, y, turn, wide, trail, kind, n }, scale = 1, isFar, isPlain = isFar }) => {
+  const tone = TAG_TONES[(n + (kind === "spike" ? 2 : kind === "lost" ? 3 : 0) + 5 * TAG_TONES.length) % TAG_TONES.length];
+  const lag = Math.max(-1, Math.min(1, Math.sin((turn * Math.PI) / 180)));
+  return (
+    <g transform={`translate(${n1(x)} ${n1(y)}) rotate(${n1(turn)}) scale(${(scale * wide).toFixed(3)} ${scale})`} stroke={INK} strokeWidth={isFar ? 2.4 : 2} opacity={isFar ? 0.6 : undefined}>
+      <path d={`M0 0C${n1(lag * 8 - 3)} ${n1(-9 * trail)} ${n1(lag * 14 + 4)} ${n1(-10 * trail)} ${n1(lag * 18)} ${n1(-21 * trail)}`} fill="none" strokeWidth="1.500" />
+      <path d="M-11 5L-5 -4.500H5L11 5V29H-11Z" fill={tone.paper} />
+      {!isPlain && <><path d="M6 -2.500L11 5V29H6Z" fill={tone.ink} stroke="none" opacity="0.25" /><path d="M-8 6.500V25" stroke="#fff" strokeWidth="1.800" /></>}
+      <circle r="2.300" fill="#fff" strokeWidth="1.400" />
+      {!isFar && <path d={SHOP_SIGNS[signOf(n)]} transform="translate(0 16) scale(.92)" fill="none" stroke={tone.ink} strokeWidth="1.900" />}
+    </g>
+  );
+};
+/** Things of a normal week, foot at 0 0, about 36 wide and 44 high. */
+const GOODS: Record<Sign, React.ReactNode> = {
+  milk: <><path d="M-13 0V-32L-7 -44H9L15 -32V0Z" fill="#EAF2FD" /><path d="M7 -32H15V0H7Z" fill="#B9CDEB" stroke="none" /><path d="M-13 -32H15M-7 -44L-5 -32" fill="none" /><path d="M-13 -12Q-4 -20 2 -12T15 -13V0H-13Z" fill="#3B7DF0" strokeWidth="1.600" /></>,
+  bread: <><path d="M-22 0V-15Q-27 -29 -12 -30H14Q28 -29 23 -15V0Z" fill="#D98F45" /><path d="M-22 -9H23V0H-22Z" fill="#A8602A" stroke="none" /><path d="M-12 -28l-5 10M0 -29l-5 11M12 -29l-5 11" stroke="#FFE0AE" strokeWidth="3.600" /><path d="M-22 0V-15Q-27 -29 -12 -30H14Q28 -29 23 -15V0Z" fill="none" /></>,
+  light: <><path d="M-16 0V-36H16V0Z" fill="#FFD04A" /><path d="M8 -36H16V0H8Z" fill="#D99A16" stroke="none" /><path d="M-16 -36L-11 -42H20L16 -36M20 -42V-6L16 0" fill="#FFE99E" strokeWidth="1.700" /><circle cx="-3" cy="-19" r="10" fill="#FFFDF6" strokeWidth="1.500" /><path d={SHOP_SIGNS.light} transform="translate(-3 -18.500) scale(.8)" fill="#FFE08A" strokeWidth="2" /></>,
+  ticket: <><path d="M-20 -4L-14 -38L18 -33L12 1Z" fill="#CFE4F7" /><path d="M-18.500 -12L-14 -38L18 -33L13.500 -7Z" fill="#3B7DF0" strokeWidth="1.500" /><path d="M-9 -31h16v13h-16ZM-9 -25h16M-6 -18l-3 4M4 -18l3 4" transform="rotate(9 0 -24)" fill="none" stroke="#fff" strokeWidth="2.200" /><path d="M-15 -7L9 -3" stroke="#5E8FDB" strokeWidth="2" strokeDasharray="3 3" /></>,
+  phone: <><path d="M-12 -2Q-12 0 -10 0H10Q12 0 12 -2V-40Q12 -43 9 -43H-9Q-12 -43 -12 -40Z" fill="#33415F" /><path d="M-9 -38H9V-6H-9Z" fill="#8FD0F5" strokeWidth="1.300" /><path d="M-9 -20L9 -34V-38H-9Z" fill="#D9F2FD" stroke="none" /><path d="M-5 -15h4v4h-4ZM1 -15h4v4h-4Z" fill="#fff" strokeWidth="1" /></>,
+  soap: <><path d="M-13 0V-24Q-13 -31 -5 -31H5Q13 -31 13 -24V0Z" fill="#8FDCC9" /><path d="M6 -31Q13 -30 13 -24V0H6Z" fill="#4BAE97" stroke="none" /><path d="M-3 -31V-38H-14V-43H7V-38H3V-31Z" fill="#FFFDF6" strokeWidth="1.700" /><path d="M-9 -20H9V-6H-9Z" fill="#FFFDF6" strokeWidth="1.400" /><path d={ellipse(-3, -13, 3) + ellipse(4, -11, 2)} fill="none" stroke="#4BAE97" strokeWidth="1.500" /></>,
+  book: <><path d="M-21 0V-10H18Q22 -10 22 -5T18 0Z" fill="#7A4FC0" /><path d="M-21 -2.500H18V-7.500H-21Z" fill="#FFFDF6" strokeWidth="1.200" /><path d="M20 -10V-21H-16Q-21 -21 -21 -15.500T-16 -10Z" fill="#F0623E" /><path d="M20 -12.500H-16V-18.500H20Z" fill="#FFFDF6" strokeWidth="1.200" /><path d="M-15 -21V-31H20V-21Z" fill="#2F9E68" /><path d="M-9 -26H8" stroke="#fff" strokeWidth="2.200" /></>,
+  coffee: <><path d="M-15 0L-13 -38H13L15 0Z" fill="#7F4A27" /><path d="M6 -38H13L15 0H6Z" fill="#54301A" stroke="none" /><path d="M-13 -38L-10 -43H10L13 -38Z" fill="#C98F55" strokeWidth="1.600" /><path d="M-9 -28H9V-8H-9Z" fill="#FFE9C9" strokeWidth="1.400" /><path d={SHOP_SIGNS.coffee} transform="translate(1 -17) scale(.75)" fill="none" stroke="#7F4A27" strokeWidth="2.200" /></>,
+};
+/** Conveyor from edge to edge: belt on rollers, its marks run with the things. */
+const Conveyor: React.FC<{ kitchen: Kitchen; t: number; belt: number }> = ({ kitchen: { left, right, ground }, t, belt }) => {
+  const [x0, x1] = [left - SPARE, right + SPARE];
+  const run = (t * 1.875) % 20;
+  return (
+    <g stroke={INK} strokeWidth="2.200" transform={`translate(${n1((1 - EASE.out(ramp(t, 0, 20))) * (x0 - x1))} 0)`}>
+      <path d={`M${x0} ${n1(belt - 5)}H${x1}V${n1(belt + 3)}H${x0}Z`} fill="#4A5675" /><path d={`M${x0} ${n1(belt - 3)}H${x1}`} stroke="#8593B4" strokeWidth="1.500" />
+      <path d={range(Math.ceil((x1 - x0) / 20)).map((i) => `M${n1(x0 + i * 20 + run)} ${n1(belt - 4)}l-3 6`).join("")} stroke="#2A3350" strokeWidth="1.800" />
+      <path d={`M${x0} ${n1(belt + 3)}H${x1}V${n1(ground + 7)}H${x0}Z`} fill="#F2B632" /><path d={`M${x0} ${n1(belt + 5.500)}H${x1}`} stroke="#FFE99E" strokeWidth="1.500" /><path d={range(Math.ceil((x1 - x0) / 30)).map((i) => ellipse(x0 + 12 + i * 30, belt + 8.500, 1.500)).join("")} fill="#8F5A06" stroke="none" />
+    </g>
+  );
+};
+/** Cash register with a receipt that grows, foot at 0 0, 120 wide. */
+const Till: React.FC<{ id: string; t: number; clock: ReturnType<typeof shopClock> }> = ({ id, t, clock }) => {
+  const line = 7.6;
+  const long = clock.paperAt(t) * line + 5;
+  const shown = Math.floor(Math.max(-1, Math.min(SCANS - 1, (t - clock.scanAt(0) - 3) / 32)));
+  const press = clock.keyAt(t);
+  const open = clock.drawerAt(t);
+  const done = EASE.outBack(ramp(t, clock.last + 28, clock.last + 40));
+  const curl = Math.sin(t * 0.09) * 1.2;
+  const slot = -92;
+  return (
+    <g stroke={INK} strokeWidth="2.300">
+      {/* receipt: straight out of the slot, its end curls back */}
+      <g>
+        <path d={`M8 ${slot}V${n1(slot - long)}q${n1(1 + curl)} -7 8 -8h32q-6 3 -6 9V${slot}Z`} fill="#fff" />
+        <path d={`M16 ${n1(slot - long - 8)}h32q-6 3 -6 9H9q${n1(1 + curl)} -8 7 -9Z`} fill="#D6DDEB" strokeWidth="1.600" />
+        {range(SCANS).map((k) => { const y = slot - long + 8 + k * line; return y < slot - 4 && t > clock.scanAt(k) + 8 ? <path key={k} d={SHOP_SIGNS[clock.signAt(k)]} transform={`translate(14.500 ${n1(y)}) scale(.34)`} fill="none" stroke="#1B418F" strokeWidth="3.2" /> : null; })}
+        <path d={range(SCANS).map((k) => { const y = slot - long + 8 + k * line; return y < slot - 3 && t > clock.scanAt(k) + 8 ? `M21 ${n1(y + 1)}h.1M25 ${n1(y + 1)}h.1M29 ${n1(y + 1)}h.1` : ""; }).join("")} stroke="#8A93AB" strokeWidth="1.700" />
+        <path d={range(SCANS).map((k) => { const y = slot - long + 8 + k * line; return y < slot - 3 && t > clock.scanAt(k) + 8 ? `M33.500 ${n1(y)}l1.800 2l3.200 -4.200` : ""; }).join("")} fill="none" stroke="#22A05A" strokeWidth="1.900" />
+      </g>
+      {/* pole with the display */}
+      <path d="M-36 -86V-104" strokeWidth="7" /><path d="M-36 -86V-104" stroke="#C9D3E6" strokeWidth="3" />
+      <path d="M-58 -132H-14Q-10 -132 -10 -128V-106Q-10 -102 -14 -102H-58Q-62 -102 -62 -106V-128Q-62 -132 -58 -132Z" fill="#F7E3D2" /><path d="M-57 -127H-15V-107H-57Z" fill="#0A1222" strokeWidth="1.700" />
+      {shown >= 0 && <><path d={SHOP_SIGNS[clock.signAt(shown)]} transform="translate(-46 -117) scale(.85)" fill="none" stroke={COLORS.led} strokeWidth="2" /><path d="M-34 -113h.1M-29 -113h.1M-24 -113h.1" stroke={COLORS.led} strokeWidth="2.600" /></>}{shown < 0 && <path d="M-48 -117h.1M-36 -117h.1M-24 -117h.1" stroke="#7A5A20" strokeWidth="3" />}
+      {/* body with the sloping keys */}
+      <path d="M-58 -30L-48 -90H48L58 -30Z" fill={`url(#${id}till)`} /><path d="M36 -90H48L58 -30H42Z" fill="#A93A1C" stroke="none" opacity="0.75" /><path d="M-52 -36L-43 -85" stroke="#FFC0A6" strokeWidth="3" />
+      <path d="M2 -92H50V-85H2Z" fill="#33415F" strokeWidth="1.800" /><path d="M7 -91H45" stroke={INK} strokeWidth="3" />
+      {range(12).map((i) => { const [c, r] = [i % 4, Math.floor(i / 4)]; const down = press?.key === i ? press.down * 2.4 : 0; return <path key={i} d={`M${n1(-34 + c * 15 - r * 1.5)} ${n1(-78 + r * 14 + down)}h${11 + r * 0.6}v${n1(9.5 - down)}h${-11 - r * 0.6}Z`} fill={i === 11 ? "#22A05A" : i === 3 ? "#F2B632" : "#FFFDF6"} strokeWidth="1.700" />; })}
+      {/* drawer: it springs open towards us */}
+      <path d="M-62 -30H62V0H-62Z" fill="#D94E2B" /><path d="M46 -30H62V0H46Z" fill="#A93A1C" stroke="none" />
+      {open > 0.02 && <><path d={`M-52 -25H52L${n1(52 + open * 5)} ${n1(-25 + open * 12)}H${n1(-52 - open * 5)}Z`} fill="#5E1F10" /><Coins coins={range(6).map((i) => ({ x: -38 + i * 15, y: -23 + open * 5, r: 6, face: 0.4, turn: (i % 3) * 8 - 8 }))} line={1.400} /></>}
+      <path d={`M${n1(-54 - open * 5)} ${n1(-25 + open * 12)}H${n1(54 + open * 5)}V${n1(-4 + open * 9)}H${n1(-54 - open * 5)}Z`} fill="#F0623E" /><path d={`M${n1(-49 - open * 5)} ${n1(-21 + open * 12)}H30`} stroke="#FFC0A6" strokeWidth="2" /><path d={`M-12 ${n1(-15 + open * 11)}h24`} strokeWidth="6.500" /><path d={`M-12 ${n1(-15 + open * 11)}h24`} stroke="#F7E3D2" strokeWidth="2.800" />
+      {done > 0 && <g transform={`translate(26 ${n1(slot - 14)}) scale(${done.toFixed(3)}) rotate(-8)`}><circle r="13" fill="#22A05A" /><circle r="10" fill="none" stroke="#BDE8C6" strokeWidth="1.300" /><path d="M-5.500 0.300L-1.500 4.500L6 -4.200" fill="none" stroke="#fff" strokeWidth="3.600" /></g>}
+    </g>
+  );
+};
+const RainBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
+  const id = cleanId(useId());
+  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const kitchen = kitchenOf(zone, W, H);
+  const { isShort, left, right, foot, ground, words } = kitchen;
+  const shop = shopPlaces(kitchen);
+  const clock = shopClock(shop);
+  const goods = t > 8 ? clock.goodsAt(t, left - 24, right + 24) : [];
+  const flying = clock.farTagsAt(t);
+  const spiked = clock.landSpike.map((land, n) => ({ n, age: t - land })).filter(({ age }) => age >= 0);
+  const pop = (from: number) => EASE.outBack(ramp(t, from, from + 15));
+  const strips = isShort ? [[left + 9, Math.max(left + 12, words.left - 12)], [Math.min(right - 12, words.right + 12), right - 9]] as const : [[left + 20, -30], [230, right - 20]] as const;
+  const sky = isShort ? -40 : -100; // where the small tags behind come from
+  const under = goods.find(({ x }) => Math.abs(x - shop.scanner) < 9);
+  const light = under ? 1 - Math.abs(under.x - shop.scanner) / 9 : 0;
+  const head = shop.belt - (isShort ? 100 : 104);
+  return (
+    <Full opacity={seen}>
+      <defs><linearGradient id={`${id}till`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#FF8763" /><stop offset="1" stopColor="#E2532F" /></linearGradient><clipPath id={`${id}counter`}><path d={`M${left - SPARE} -400H${right + SPARE}V${n1(ground)}H${left - SPARE}Z`} /></clipPath></defs>
+      <g transform={kitchen.place}>
+        {/* these fall behind the counter and are gone */}
+        <g clipPath={`url(#${id}counter)`}>
+          {t > 10 && farRainAt(t, sky, ground, strips, isLite ? 4 : 8).filter(({ y }) => y < sky + (t - 10) * 9).map((tag) => <PriceTag key={tag.key} tag={tag} scale={0.55} isFar />)}
+          {flying.filter(({ kind }) => kind === "lost").map((tag) => <PriceTag key={tag.key} tag={tag} />)}
+        </g>
+        <Table kitchen={kitchen} t={t} top="#F7E3D2" light="#FFFDF6" grain="#E0BFA3" edge="#C2471F" front="#F0623E">
+          <path d={range(15).map((i) => `M${n1(left - 10 + i * 27)} ${ground + 11}h13.500V${foot + SPARE}h-13.500Z`).join("")} fill="#FFFDF6" stroke={INK} strokeWidth="1.500" />
+        </Table>
+        <Conveyor kitchen={kitchen} t={t} belt={shop.belt} />
+        {/* scanner: back post, light over the belt, the things, front post */}
+        <g transform={`translate(${n1(shop.scanner)} ${n1(shop.belt)}) scale(${pop(6).toFixed(3)})`} stroke={INK} strokeWidth="2.300"><path d={`M19 0V${n1(head - shop.belt + 12)}`} strokeWidth="8" /><path d={`M19 0V${n1(head - shop.belt + 12)}`} stroke="#8593B4" strokeWidth="3.600" /></g>
+        {light > 0 && <path d={`M${n1(shop.scanner - 5)} ${n1(head + 17)}L${n1(shop.scanner - 25)} ${n1(shop.belt - 4)}H${n1(shop.scanner + 25)}L${n1(shop.scanner + 5)} ${n1(head + 17)}Z`} fill="#FF6A5C" opacity={(0.4 * light).toFixed(2)} />}
+        {goods.map(({ n, x, age }) => (
+          <g key={n} transform={`translate(${n1(x)} ${n1(shop.belt - 4)}) scale(1.18)`} stroke={INK} strokeWidth="2">
+            {GOODS[signOf(n)]}
+            {age >= 0 && <PriceTag tag={{ key: "on", kind: "thing", n, x: -7, y: -33, turn: hangAt(age) + 5, wide: 1, trail: 0.4 }} scale={0.82} isPlain />}
+          </g>
+        ))}
+        <g transform={`translate(${n1(shop.scanner)} ${n1(shop.belt)}) scale(${pop(6).toFixed(3)})`} stroke={INK} strokeWidth="2.300">
+          <g transform={`translate(0 ${n1(head - shop.belt)})`}><path d="M-30 -6H26Q32 -6 32 0V10Q32 16 26 16H-30Q-36 16 -36 10V0Q-36 -6 -30 -6Z" fill="#7A4FC0" /><path d="M20 -6H26Q32 -6 32 0V10Q32 16 26 16H20Z" fill="#502C8C" stroke="none" /><path d="M-29 -1H8" stroke="#C6A9F2" strokeWidth="2.600" /><path d="M-12 14h24v5h-24Z" fill={light > 0.05 ? "#FF6A5C" : "#5E1F10"} strokeWidth="1.700" /><circle cx="-24" cy="8" r="3.400" fill={under || (t - clock.scanAt(0) + 3200) % 32 < 12 ? "#4BD07E" : "#D9CDEB"} strokeWidth="1.400" /></g>
+        </g>
+        {/* spike with the tags nobody needs today */}
+        <g transform={`translate(${n1(shop.spike.x)} ${n1(shop.spike.y)}) scale(${pop(14).toFixed(3)})`} stroke={INK} strokeWidth="2.200">
+          <Shadow x={2} rx={20} /><path d="M0 -88V-6" strokeWidth="4.600" /><path d="M0 -86V-6" stroke="#DCE4F1" strokeWidth="1.700" /><path d="M-16 0Q-15 -9 0 -9T16 0Z" fill="#33415F" /><path d="M-9 -5Q-5 -7 2 -7" fill="none" stroke="#8593B4" strokeWidth="1.800" />
+          {spiked.map(({ n, age }) => { const tone = TAG_TONES[(n + 2) % TAG_TONES.length]; const lean = pick(n, "spk") * 24 - 12; const bob = Math.max(0, 5 * Math.exp(-age / 5) * Math.abs(Math.cos(age * 0.5))); return <g key={n} transform={`translate(0 ${n1(-13 - n * 6 - bob)}) rotate(${n1(lean + 9 * Math.exp(-age / 6) * Math.sin(age * 0.7))})`}><path d="M-13 -2L-6 -5.500H14L16 1L-9 4.500Z" fill={tone.paper} strokeWidth="1.700" /><path d="M-5 0L9 -2" stroke={tone.ink} strokeWidth="1.700" /></g>; })}
+          {spiked.length > 0 && <path d={`M0 -88V${n1(-18 - (spiked.length - 1) * 6)}`} strokeWidth="4.600" />}{spiked.length > 0 && <path d={`M0 -86V${n1(-18 - (spiked.length - 1) * 6)}`} stroke="#DCE4F1" strokeWidth="1.700" />}
+        </g>
+        <g transform={`translate(${n1(shop.till.x)} ${n1(shop.till.y + 4)}) scale(${(shop.till.size * pop(10)).toFixed(4)})`}><Shadow x={4} y={1} rx={70} ry={5} /><Till id={id} t={t} clock={clock} /></g>
+        {flying.filter(({ kind }) => kind !== "lost").map((tag) => <PriceTag key={tag.key} tag={tag} />)}
+      </g>
+    </Full>
+  );
+};
+const RainFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const id = cleanId(useId());
+  const { t, isOn, seen } = useFx({ ...fx, duration });
+  if (!isOn) return null;
+  const { y, turn } = knockAt(t);
+  return (
+    <>
+      <MoveObject id={id} size={size} y={y} turn={turn} />
+      <OnObject size={size} opacity={seen}>
+        {nearTagsAt(t).map((tag) => <PriceTag key={tag.key} tag={tag} />)}
+        <path d={nearHitsAt(t).map(({ x, y: hy, age, side }) => range(3).map((i) => { const a = ((side ? -25 : -155) + (i - 1) * 42) * (Math.PI / 180); const from = 9 + age * 1.5; const long = 9 * (1 - age / 8); return `M${n1(x + Math.cos(a) * from)} ${n1(hy + Math.sin(a) * from)}l${n1(Math.cos(a) * long)} ${n1(Math.sin(a) * long)}`; }).join("")).join("")} stroke={INK} strokeWidth="2.600" />
+      </OnObject>
+    </>
+  );
+};
+
 /** Effects of pack 19: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
 export const pack19 = {
-  scene: { coinFountain: FountainBack, banknoteWhirl: WhirlBack, savingsJar: JarBack, coinTowerRise: TowerBack },
-  object: { coinFountain: [FountainFront, 6], banknoteWhirl: [WhirlFront, 6], savingsJar: [JarFront, 6], coinTowerRise: [TowerFront, 6] },
+  scene: { coinFountain: FountainBack, banknoteWhirl: WhirlBack, savingsJar: JarBack, coinTowerRise: TowerBack, priceTagRain: RainBack },
+  object: { coinFountain: [FountainFront, 6], banknoteWhirl: [WhirlFront, 6], savingsJar: [JarFront, 6], coinTowerRise: [TowerFront, 6], priceTagRain: [RainFront, 6] },
 } satisfies Pack;

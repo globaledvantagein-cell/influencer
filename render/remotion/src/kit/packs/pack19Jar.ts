@@ -17,12 +17,12 @@ const fallTime = (h: number) => Math.sqrt((2 * h) / GRAVITY);
 
 /* ---- below: calendar, rail, three jars. Own board, 340 wide, foot at y = 0 */
 export const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL"];
-const FLIP = 22; // the first page comes off
+const FLIP = 30; // the first page comes off
 export const EACH_MONTH = 34;
 export const flipOf = (n: number) => FLIP + n * EACH_MONTH;
 export const RAIL = { x: 62, y: -128, end: 334, slope: SLOPE };
 export const railY = (x: number) => RAIL.y + (x - RAIL.x) * SLOPE;
-export const SIZES = [8, 11, 14] as const;
+const SIZES = [8, 11, 14] as const;
 export const GAPS = SIZES.map((r, i) => ({ x: 118 + i * 82, half: r + 1.4 }));
 export const JARS = GAPS.map(({ x }) => x + 4);
 export const JAR = { half: 35, high: 82, mouth: 27 };
@@ -38,7 +38,7 @@ const seatOf = (kind: number, n: number) => {
   const k = ((n * 0.618 + kind * 0.3) % 1) * 2 - 1;
   return { x: k * (JAR.half - 5 - r), y: -8 - r * 0.32 - row * r * 0.42, face: mix(0.3, 0.5, pick(n, `jsf${kind}`)), turn: mix(-16, 16, pick(n, `jst${kind}`)) };
 };
-export type JarCoin = Coin & { kind: number; n: number; isIn: boolean };
+type JarCoin = Coin & { kind: number; n: number; isIn: boolean };
 const dropOf = (kind: number) => { const { x } = GAPS[kind]; const a = timeTo(x - RAIL.x); return { x, a, v: PUSH + PULL * a }; };
 const DROPS = SIZES.map((_, kind) => dropOf(kind));
 const outOf = (month: number, kind: number) => flipOf(month) + 10 + (2 - kind) * 12; // the big one is out first
@@ -76,7 +76,7 @@ export const jarCoinsAt = (t: number): JarCoin[] => [
 /** A jar rings when a coin falls in: small and quick. */
 export const jarJolt = (kind: number, t: number) => range(LAST_MONTH + 1).reduce((sum, month) => sum + swing(t - landing(month, kind).at, 1.5 + kind * 0.7, 1.5, 0.1), 0);
 export const DONE = SIZES.map((_, kind) => landing(LAST_MONTH, kind).at + 8);
-/** The page that is torn off: it folds up round the rings, then sinks into the basket in wide swings. */
+/** The page that is torn off: it is pulled up at its foot until the rings let go, then sinks into the basket in wide swings. */
 export const pageAt = (n: number, t: number) => {
   const a = t - flipOf(n);
   if (a < 0 || a > 74) return null;
