@@ -1,0 +1,28 @@
+{
+  "id": "eg022-study-ausbildung-pay",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Ausbildung in Germany", "kicker": "Study & First Job", "headline": "*Ausbildung* pays you to train", "flap": "€764", "sub": "Legal minimum a month, year one", "icon": "cap"},
+    {"type": "quote", "on": "Here's the thing", "text": "Not just *university*: there's a paid route", "by": "What many miss abroad", "icon": "question"},
+    {"type": "list", "on": "Ausbildung means paid", "title": "What *Ausbildung* is", "items": [
+      {"text": "Paid vocational training", "on": "Ausbildung means paid", "icon": "check"},
+      {"text": "Learn in a company", "on": "You learn in", "icon": "check"},
+      {"text": "Plus a vocational school", "on": "at a vocational", "icon": "check"}
+    ]},
+    {"type": "stat", "on": "For training from", "value": "€764", "label": "Legal minimum a month, year one", "sub": "Training that starts in 2027", "icon": "euro"},
+    {"type": "bars", "on": "Year two", "title": "Legal minimum *per month*", "unit": "", "bars": [
+      {"label": "Year 1", "value": 764, "display": "€764", "on": "Year two"},
+      {"label": "Year 2", "value": 902, "display": "€902", "on": "Year two"},
+      {"label": "Year 3", "value": 1031, "display": "€1,031", "highlight": true, "on": "Year three"}
+    ]},
+    {"type": "list", "on": "Careful here", "title": "For the *visa*", "items": [
+      {"text": "Lessons are in German", "on": "Lessons are in", "icon": "check"},
+      {"text": "Usually B1 German", "on": "For the visa", "icon": "check"},
+      {"text": "Proof you can pay living costs", "on": "And you must", "icon": "check"}
+    ]},
+    {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check arbeitsagentur.de", "icon": "shield"},
+    {"type": "cta", "on": "Find English-speaking entry-level", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "1,465 entry-level jobs on the site"},
+    {"type": "quote", "on": "Ausbildung or university", "text": "Ausbildung or *university*?", "by": "Tell us in the comments", "icon": "chat"}
+  ],
+  "thumbnail": {"words": "€764 A MONTH", "accent": "Ausbildung pay from 2027", "icon": "cap"}
+}
