@@ -33,7 +33,7 @@ export const trailAt = (t: number, ride: (typeof RIDES)[number], left: number, r
   const drawn = (behind: number, step: number, height: (way: number) => number, turn?: (way: number) => number) => {
     const end = Math.min(long, gone - behind * k);
     if (end <= 0) return "";
-    const count = Math.max(2, Math.ceil(end / (step * k)));
+    const count = Math.max(2, Math.ceil(end / (step * Math.max(k, 0.85))));
     return line(range(count + 1).map((i) => { const way = (end * i) / count; return [at(way + (turn ? turn(way) : 0)), y - height(way) * k]; }));
   };
   const sway = (way: number, much: number) => much * Math.sin((way / k / (BIKE.wheel * BIKE.gear)) * 2 + ride.phase) + 0.7 * Math.sin(way * 0.017 + ride.phase);
