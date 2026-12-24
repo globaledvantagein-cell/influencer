@@ -1,3 +1,4 @@
+import { PACK_OBJECT_FX, PACK_SCENE_FX } from "../kit/packs/registry";
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import {
@@ -9,7 +10,9 @@ import {
   CameraShake,
   Card,
   Chip,
+  Chladni,
   ChristmasMarket,
+  clamp,
   ClockSpin,
   COLORS,
   ComicBurst,
@@ -17,26 +20,34 @@ import {
   Cursor,
   DepartureBoard,
   DepthBlur,
+  deriveZone,
   DrawMark,
   EASE,
   EDGE,
   FairyLights,
   Fireworks,
   FitBox,
+  fitFlapSize,
   FlagStripe,
   Flames,
   Fog,
   FONT,
   Forest,
+  Frost,
   GearWorks,
+  GlassShatter,
   Glow,
   GodRays,
   Grain,
+  GrinderFloor,
+  GrinderSparks,
   GrowArrow,
   HandheldDrift,
   Harbour,
   ImpactFlash,
   InkSplash,
+  InkWater,
+  IronFilings,
   JobCard,
   Kinetic,
   LensStreak,
@@ -50,11 +61,18 @@ import {
   NewSticker,
   NotificationPop,
   Orbit,
+  PaperAsh,
+  PaperBurn,
+  PaperCrumple,
+  PaperOpen,
+  ParticleForm,
   type ParticlePreset,
   Particles,
+  Prism,
   QuestionMarks,
   Radar,
   RADIUS,
+  Ripples,
   Reflection,
   Ruler,
   SalaryRange,
@@ -64,9 +82,11 @@ import {
   ShieldDome,
   Shine,
   Shockwave,
+  SilkReveal,
   Sky,
   Skyline,
   SmokePuff,
+  SmokeRing,
   SpeedLines,
   SplitFlap,
   Spotlight,
@@ -74,9 +94,9 @@ import {
   TrainView,
   Viewfinder,
   Vignette,
+  WaveBreak,
+  Whirlwind,
   WindGust,
-  clamp,
-  fitFlapSize,
 } from "../kit";
 import { TOUCH as ANMELDUNG_TOUCH } from "../kit/anmeldungMotion";
 import type { SceneBase } from "../types";
@@ -92,24 +112,42 @@ const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 
 /** Effects a scene can ask for in cues.json (`"vfx": "confetti"`); "none" switches off the ones it has by itself. */
-export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | "reflection" | "none";
-/** Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears. */
-const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights };
-const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22] } as const;
+export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | keyof typeof PLAY_FX | "reflection" | "none";
+/**
+ * Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears.
+ * A name in both lists has two parts: what happens at the object, and what happens in the rest of the picture.
+ */
+const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights, inkWater: InkWater, frost: Frost, chladni: Chladni, whirlwind: Whirlwind, ripples: Ripples, paperBurn: PaperAsh, grinderSparks: GrinderFloor, ...PACK_SCENE_FX };
+const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22], paperBurn: [PaperBurn, 2], paperCrumple: [PaperCrumple, 0], paperOpen: [PaperOpen, 0], grinderSparks: [GrinderSparks, 4], ironFilings: [IronFilings, 0], smokeRing: [SmokeRing, 6], ...PACK_OBJECT_FX } as const;
+/** Effects the object takes part in: they get it as their child. The number = frames the object appears after the effect starts. */
+const PLAY_FX = { silkReveal: [SilkReveal, 14], glassShatter: [GlassShatter, 0], particleForm: [ParticleForm, 6], prism: [Prism, -20], waveBreak: [WaveBreak, -20] } as const;
 const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
 const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
 const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
 const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) => name === v);
 /** Frame of an object's own story in which something heavy lands. The picture shakes with it. */
 const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
-const isMoney = (s: SceneBase) => s.icon === "euro" || /€/.test(str(s.value));
+
+/** Where the words and the object of a scene stand; only hooks without a board and quotes are known in detail. */
+const zoneOf = (s: SceneBase, format: "short" | "long") => {
+  const k = kOf(format);
+  const maxWidth = format === "short" ? 920 : 1500;
+  const gap = 36 * (format === "short" ? 1 : LONG_SCALE);
+  if (s.type === "quote") return deriveZone(format, { object: heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 }), gap, text: str(s.text), size: 128 * k, maxWidth, below: str(s.by) ? gap + 84 * k : 0 });
+  if (s.type === "hook" && !str(s.flap)) return deriveZone(format, { object: heroSize(format, str(s.headline).length, { min: 300, max: 600, longText: 60 }), gap, text: str(s.headline), size: 150 * k, maxWidth, below: gap + 14 * k + (str(s.kicker) ? gap + 76 * k : 0) });
+  return deriveZone(format, null);
+};
+/** Free units of the object's artboard between the brand mark and the object. On 16:9 the mark is not above it. */
+const roomOf = (s: SceneBase, format: "short" | "long") => { const { y, size } = zoneOf(s, format).object; return format === "long" ? undefined : Math.max(6, (y - 268) / (size / 200)); };
 
 /** Layers behind the content of a scene; nothing here can lie over text. */
-const SceneBack: React.FC<{ s: SceneBase; at: number }> = ({ s, at }) => {
+const SceneBack: React.FC<{ s: SceneBase; at: number; objectStart?: number; format: "short" | "long" }> = ({ s, at, objectStart, format }) => {
   if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
   if (isKeyOf(SCENE_FX, s.vfx)) {
     const Effect = SCENE_FX[s.vfx];
-    return <Effect start={Math.max(0, at - 8)} />;
+    // a two-part effect keeps the time of its object
+    const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
+    return <Effect start={start} zone={zoneOf(s, format)} />;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
@@ -171,7 +209,7 @@ const storyOf = (s: SceneBase): Story => ({
   speed: typeof s.icon_speed === "number" ? Math.min(3, Math.max(0.25, s.icon_speed)) : undefined,
 });
 /** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
-const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; story: Story }> = ({ name, start, size, vfx, story }) => {
+const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; story: Story; room?: number }> = ({ name, start, size, vfx, story, room }) => {
   const hero = <SceneObject name={name} start={start} size={size} {...story} />;
   const box = { width: size, height: size * 1.04 };
   if (vfx === "motionBlur" || vfx === "trail") return (
@@ -186,7 +224,16 @@ const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; 
     return (
       <div style={{ position: "relative", isolation: "isolate", ...box }}>
         {hero}
-        <Effect start={start + late} size={size} />
+        <Effect start={start + late} size={size} room={room} />
+      </div>
+    );
+  }
+  if (isKeyOf(PLAY_FX, vfx)) {
+    const [Effect, late] = PLAY_FX[vfx];
+    return (
+      // the sea needs the lower edge of the picture: there the object stands below the words
+      <div style={{ position: "relative", isolation: "isolate", order: vfx === "waveBreak" ? 1 : undefined, ...box }}>
+        <Effect name={name} start={start} size={size}><SceneObject name={name} start={start + late} size={size} {...story} /></Effect>
       </div>
     );
   }
@@ -245,8 +292,8 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
   const isShort = format === "short";
   const W = isShort ? 920 : 1500;
   return (
-    <Stage format={format} gap={36} back={<SceneBack s={s} at={Math.max(0, e + 10)} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
-      {str(s.icon) && <Hero vfx={s.vfx} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
+    <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={Math.max(0, e + 10)} objectStart={isOpening ? OBJECT_HEAD_START : e} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
+      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
       <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 126 : 150) * k} maxWidth={W} />
       <FlagStripe start={e + 18} width={200 * k} height={14 * k} isSettled={isOpening} />
@@ -282,12 +329,11 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
     <Stage
       format={format}
       gap={26}
-      // money: when the number stands, coins jump up behind it
-      back={isMoney(s) && !s.vfx ? <Particles preset="coins" start={e + 24} seed={`v${s.from}`} origin={{ x: 0.5, y: 0.5 }} /> : <SceneBack s={s} at={e + 10} />}
+      back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />}
       shakeAt={shakeOf(s, e)}
       isHandheld={s.vfx === "handheld"}
     >
-      {str(s.icon) && <Hero vfx={s.vfx} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
+      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
         <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={7} cycle={2} stagger={3} />
@@ -520,7 +566,7 @@ export const SalaryScene: React.FC<Props> = ({ s, format }) => {
   const m = s.marker as Marker | undefined;
   const labels = arr<string>(s.labels);
   return (
-    <Stage format={format} gap={44} back={s.vfx ? <SceneBack s={s} at={e + 10} /> : <Particles preset="coins" start={e + 34} count={12} seed={`v${s.from}`} origin={{ x: 0.5, y: 0.5 }} />}>
+    <Stage format={format} gap={44} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />}>
       {str(s.kicker) && <Chip label={str(s.kicker)} variant="dark" size={40 * k} icon="euro" start={e} />}
       {str(s.title) && <Kinetic text={str(s.title)} start={e + 4} size={96 * k} maxWidth={W} />}
       <div style={{ width: W, opacity: interpolate(frame, [e + 8, e + 18], [0, 1], clamp) }}>
@@ -581,8 +627,8 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const e = s.enter;
   const dots = Math.floor((frame - e) / 6) % 4;
   return (
-    <Stage format={format} gap={36} back={<SceneBack s={s} at={e + 10} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
-      <Hero vfx={s.vfx} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
+    <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
+      <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
       {str(s.by) && (
         <div style={{ position: "relative" }}>

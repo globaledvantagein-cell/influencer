@@ -1,0 +1,7 @@
+[
+  {"vfx": "tireTracks", "text": "Germany has a place for you", "icon": "house", "dur": 290},
+  {"vfx": "trainSmoke", "text": "Your next stop: a new career", "icon": "clock", "dur": 300},
+  {"vfx": "contrailLoop", "text": "Time to let your career take off", "icon": "briefcase", "dur": 300},
+  {"vfx": "boatWake", "text": "Make waves in your new life", "icon": "suitcase", "dur": 290},
+  {"vfx": "bikeLights", "text": "Cycle to work, day and night", "icon": "coffee", "dur": 290}
+]

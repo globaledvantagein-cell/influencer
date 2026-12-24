@@ -86,16 +86,14 @@ export const PinballObject: Draw = ({ t }) => {
   return (
     <g opacity={ease(t, 0, 5)}>
       <defs>
-        <clipPath id="pin-frame"><rect x="8" y="8" width="184" height="184" rx="15" /></clipPath>
         <clipPath id="pin-field"><path d={FIELD} /></clipPath>
         <clipPath id="pin-lens"><circle cx="152" cy="118" r="29" /></clipPath>
         <clipPath id="pin-reels"><rect x="125" y="50" width="54" height="15" /></clipPath>
         <radialGradient id="pin-ball" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.35" stopColor="#C9D0DA" /><stop offset="0.75" stopColor="#5C6475" /><stop offset="1" stopColor="#2B303C" /></radialGradient>
       </defs>
-      <g clipPath="url(#pin-frame)">
-        <rect x="8" y="8" width="184" height="184" fill="#3B2B4F" />{range(10).flatMap((r) => range(10).map((c) => <path key={`${r}${c}`} d={`M${18 + c * 20 + (r % 2) * 10} ${14 + r * 20} l4 4 l-4 4 l-4 -4 Z`} fill="#4A3763" />))}
+      <g>
         {/* the table */}
-        <g transform={`translate(${f2(12 + shake)} 6) scale(0.9)`}>
+        <g transform={`translate(${f2(8 + shake)} 5) scale(0.885)`}>
           <path d="M5 58 A51 51 0 0 1 107 58 V209 H5 Z" fill={WOOD} {...line} strokeWidth="2.6" /><path d="M7.4 58 A48.6 48.6 0 0 1 104.6 58 V206.6 H7.4 Z" fill={STEEL} stroke={INK} strokeWidth="0.9" />
           <Field f={f} />
           <path d={FIELD} fill="none" {...line} strokeWidth="1.6" />
@@ -108,12 +106,11 @@ export const PinballObject: Draw = ({ t }) => {
         <path d="M156 28 h14 l2 14 h-18 Z M172 31 l8 -5 M154 32 q-6 0 -5 8 M161 28 q2 -6 7 0" fill="#7FB98A" {...line} strokeWidth="1.5" /><path d="M180 26 l2 -2 M181 28 l3 0" stroke={PAPER} strokeWidth="1" strokeLinecap="round" />
         <rect x="123.6" y="48.6" width="56.8" height="17.8" rx="2" fill={INK} /><g clipPath="url(#pin-reels)">{drums.slice(1).map((v, i) => { const x = 126 + i * 13.4; const n = Math.floor(v); const k = v - n; return <g key={i}><rect x={x} y="50" width="12" height="15" fill="#FFF8E6" />{[0, 1].map((m) => <text key={m} x={x + 6} y={f2(61.6 + k * 15 - m * 15)} textAnchor="middle" fontSize="12" fontWeight="900" fontFamily="Georgia, serif" fill={INK}>{(n + m) % 10}</text>)}<path d={`M${x} 50 v15`} stroke="#C9BFA6" strokeWidth="0.8" /></g>; })}</g>
         {/* magnifier that follows the ball */}
-        <circle cx="152" cy="118" r="29" fill={TEAL} /><g clipPath="url(#pin-lens)"><g transform={`translate(${f2(152 - look.x * 2.3)} ${f2(118 - look.y * 2.3)}) scale(2.3)`}><rect x="-40" y="-40" width="200" height="300" fill="#3B2B4F" /><path d="M5 58 A51 51 0 0 1 107 58 V209 H5 Z" fill={WOOD} /><Field f={f} /><path d={FIELD} fill="none" stroke={INK} strokeWidth="1.2" /></g><path d="M130 100 q8 -12 22 -13" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" opacity="0.35" /></g>
+        <circle cx="152" cy="118" r="29" fill={TEAL} /><g clipPath="url(#pin-lens)"><g transform={`translate(${f2(152 - look.x * 2.3)} ${f2(118 - look.y * 2.3)}) scale(2.3)`}><rect x="-40" y="-40" width="200" height="300" fill="#E9ECF3" /><path d="M5 58 A51 51 0 0 1 107 58 V209 H5 Z" fill={WOOD} /><Field f={f} /><path d={FIELD} fill="none" stroke={INK} strokeWidth="1.2" /></g><path d="M130 100 q8 -12 22 -13" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" opacity="0.35" /></g>
         <circle cx="152" cy="118" r="29" fill="none" {...line} strokeWidth="5" /><circle cx="152" cy="118" r="29" fill="none" stroke={GOLD} strokeWidth="2.2" /><path d="M173 139 L186 152" {...line} strokeWidth="7" /><path d="M173 139 L186 152" stroke={WOOD} strokeWidth="3.6" strokeLinecap="round" />
         {/* tilt switch: a plumb bob in a ring */}
         <path d="M124 158 H166 V186 H124 Z" fill="#241A33" {...line} strokeWidth="2.2" /><path d="M145 160 V163" stroke={STEEL} strokeWidth="1.2" /><g transform={`rotate(${f2(bob)} 145 161)`}><path d="M145 161 V176" stroke={STEEL} strokeWidth="0.9" /><path d="M142.6 174 h4.8 l-2.4 7 Z" fill={GOLD} stroke={INK} strokeWidth="0.9" /></g><ellipse cx="145" cy="177.4" rx="6.4" ry="1.9" fill="none" stroke={STEEL} strokeWidth="1.3" />
       </g>
-      <rect x="8" y="8" width="184" height="184" rx="15" fill="none" stroke={INK} strokeWidth="5" />
     </g>
   );
 };

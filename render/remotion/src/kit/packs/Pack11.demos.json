@@ -1,0 +1,7 @@
+[
+  {"vfx": "partyPoppers", "text": "3, 2, 1: new job!", "icon": "calendar", "dur": 230},
+  {"vfx": "corkPop", "text": "Contract signed. Pop!", "icon": "contract", "dur": 250},
+  {"vfx": "medalDrop", "text": "You earned this job", "icon": "briefcase", "dur": 260},
+  {"vfx": "confettiCannon", "text": "Freeze this moment", "icon": "cap", "dur": 290},
+  {"vfx": "skyLanterns", "text": "Dream big in Germany", "icon": "house", "dur": 240}
+]

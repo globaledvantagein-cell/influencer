@@ -1,0 +1,153 @@
+import { EASE } from "../motion";
+import { simulate, stateAt } from "../physics";
+import { mix, ramp, range } from "../vfxTools";
+import { type Land, wayOf } from "./pack20Board";
+import { swing } from "./pack14Board";
+
+/**
+ * A chairoplane for rubber stamps (a stamp carousel is the turning rack on every German desk).
+ * - A stamp of a pendulum of length L on a rim of radius R swings out until tan(a) = w² (R + L sin a) / g; it is worked out
+ *   over time, so it is late and overshoots a little.
+ * - Let go it flies on straight along the rim, only gravity bends its way: a parabola to the ink pad.
+ * - The felt is a stiff spring: half a swing in contact, then it throws the stamp up again.
+ */
+export const STAMPS = 8;
+export const RIM = { r: 46, y: -146, tilt: 0.2, chain: 40 };
+const GRAVITY = 1.2; // units per frame², for the ride and all flights
+const TOP_SPEED = 0.128; // radians per frame: one turn in 49 frames
+const SPIN_UP = [20, 74] as const;
+/** Speed of the ride: up with a soft start, and slow again when everybody has gone. */
+const speedAt = (t: number) => TOP_SPEED * EASE.inOut(ramp(t, SPIN_UP[0], SPIN_UP[1])) * mix(1, 0.3, EASE.inOut(ramp(t, 150, 260)));
+const ride = simulate(420, [0, 0, 0], (s, time, dt) => {
+  const w = speedAt(time);
+  const { r, chain } = RIM;
+  s[2] += (((w * w * (r + chain * Math.sin(s[1])) * Math.cos(s[1]) - GRAVITY * Math.sin(s[1])) / chain) - 0.05 * s[2]) * dt;
+  s[1] += s[2] * dt;
+  s[0] += w * dt;
+});
+export const turnAt = (t: number) => stateAt(ride, 0, t);
+export const swingOutAt = (t: number) => stateAt(ride, 1, t);
+/** Stamp `i` on its chain: x and y from the middle of the ride, `deep` = -1 far side to 1 near side. */
+export const seatAt = (i: number, t: number) => {
+  const angle = turnAt(t) + (i / STAMPS) * Math.PI * 2;
+  const out = swingOutAt(t);
+  const r = RIM.r + RIM.chain * Math.sin(out);
+  const rim = { x: RIM.r * Math.cos(angle), y: RIM.y + RIM.r * RIM.tilt * Math.sin(angle) };
+  return { rim, x: r * Math.cos(angle), y: RIM.y + RIM.chain * Math.cos(out) + r * RIM.tilt * Math.sin(angle), deep: Math.sin(angle), lean: -(out * Math.cos(angle) * 180) / Math.PI };
+};
+/** Behind the mast the seats move to the right: there they let go, one after the other. */
+const LET_GO_AT = 4.9;
+const LET_GO = (() => {
+  const times = range(STAMPS).map((i) => { let t = 78; while (((turnAt(t) + (i / STAMPS) * Math.PI * 2 - LET_GO_AT) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) > TOP_SPEED * 1.05) t += 0.5; return t; });
+  return times;
+})();
+const ORDER = range(STAMPS).sort((p, q) => LET_GO[p] - LET_GO[q]);
+/** What the stamps print and where, round the object in its board units. Real words from German desks. */
+export type Print = { x: number; y: number; w: number; h: number; turn: number; color: string; text: string; small: string; isRound?: boolean };
+const PRINTS: Print[] = [
+  { x: -35, y: 40, w: 33, h: 17, turn: -9, color: "#1F5FD0", text: "EINGEGANGEN", small: "MO · 9:00" },
+  { x: 236, y: 34, w: 26, h: 26, turn: 11, color: "#D22B3A", text: "GEPRÜFT", small: "✓", isRound: true },
+  { x: 236, y: 98, w: 32, h: 15, turn: -7, color: "#1C8C4E", text: "ERLEDIGT", small: "" },
+  { x: -37, y: 97, w: 27, h: 27, turn: -12, color: "#7A3FB8", text: "BEZAHLT", small: "€", isRound: true },
+  { x: 40, y: -14, w: 30, h: 13, turn: -5, color: "#D9661F", text: "EILT!", small: "" },
+  { x: 234, y: 155, w: 27, h: 27, turn: 9, color: "#1F5FD0", text: "OK", small: "", isRound: true },
+  { x: -33, y: 158, w: 32, h: 15, turn: 8, color: "#D22B3A", text: "ORIGINAL", small: "" },
+  { x: 164, y: -15, w: 32, h: 13, turn: 5, color: "#1C8C4E", text: "GENEHMIGT", small: "" },
+];
+export const printOf = (i: number) => PRINTS[ORDER.indexOf(i)];
+
+const TO_PAD = 21;
+const ON_PAD = 6;
+const TO_WALL = 27;
+const AIM = 7; // it pulls back before it hits
+const TO_GROUND = 32;
+export const timesOf = (i: number) => {
+  const go = LET_GO[i];
+  const pad = go + TO_PAD;
+  const wall = pad + ON_PAD + TO_WALL;
+  return { go, pad, up: pad + ON_PAD, wall, hit: wall + AIM, off: wall + AIM + 5, home: wall + AIM + 5 + TO_GROUND };
+};
+const LAST_HIT = Math.max(...range(STAMPS).map((i) => timesOf(i).hit));
+/** Then the object itself is the last stamp: it ducks, jumps, and lands with a print. */
+const JUMP = { duck: LAST_HIT + 14, up: LAST_HIT + 24, high: 27 };
+const JUMP_G = 0.42;
+const FLIGHT = Math.sqrt((8 * JUMP.high) / JUMP_G);
+export const LANDED = JUMP.up + FLIGHT;
+export const objectAt = (t: number, room: number) => {
+  const k = Math.min(1, (room * 0.6) / JUMP.high); // where the brand mark is close it jumps less high
+  const age = t - JUMP.up;
+  const duck = ramp(t, JUMP.duck, JUMP.up - 3) * (1 - ramp(t, JUMP.up - 2, JUMP.up));
+  const y = age > 0 && age < FLIGHT ? -k * ((JUMP_G * FLIGHT * age) / 2 - (JUMP_G * age * age) / 2) : 0;
+  const squash = duck * 0.07 + swing(t - LANDED, 0.1, 0.75, 0.16);
+  return { y, squash, stretch: age > 0 && age < 6 ? 0.04 * (1 - age / 6) : 0 };
+};
+/** The ink pad: its felt is pressed in by every landing, the tin rocks on its springs. */
+export const PAD = { y: -31, half: 44 };
+export const padAt = (t: number) => range(STAMPS).reduce((sum, i) => { const { pad, up } = timesOf(i); return sum + (t > pad && t < up ? Math.sin(((t - pad) / ON_PAD) * Math.PI) * 7 : 0) + swing(t - up, 2.4, 0.9, 0.16); }, 0);
+const landingX = (i: number) => ((ORDER.indexOf(i) * 0.618) % 1) * 52 - 26;
+
+export type Flying = { i: number; x: number; y: number; turn: number; near: number; face: "side" | "top"; flat: number; big: number; squash: number; lift: number };
+/** Where stamp `i` is after it has let go, in page units: over the pad to the wall round the object and down to its place in the row. */
+export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
+  const { go, pad, up, wall, hit, off, home } = timesOf(i);
+  if (t < go) return null;
+  const { a, b, ground, size, lane, words, isShort, top } = land;
+  const print = printOf(i);
+  const reach = print.y < 0 ? 0.1 : 0.35; // how far it swings back; close to the brand mark only a little
+  const spot = { x: b + landingX(i) * size, y: ground + PAD.y * size };
+  const base = { i, near: 0, face: "side" as const, flat: 1, big: size, squash: 0, lift: 0 };
+  if (t < pad) {
+    const from = seatAt(i, go);
+    const [x0, y0] = [a + from.x * size, ground + (from.y + 32) * size];
+    const age = t - go;
+    const vy = (spot.y - y0 - (GRAVITY * TO_PAD * TO_PAD) / 2) / TO_PAD;
+    const start = (from.lean + 360) % 360;
+    return { ...base, x: mix(x0, spot.x, age / TO_PAD), y: y0 + vy * age + (GRAVITY * age * age) / 2, turn: mix(start > 180 ? start - 360 : start, 360, age / TO_PAD) };
+  }
+  if (t < up) { const press = Math.sin(((t - pad) / ON_PAD) * Math.PI); return { ...base, x: spot.x, y: spot.y + press * 6 * size, turn: 0, squash: press * 0.28 }; }
+  if (t < wall) {
+    const age = t - up;
+    // height costs speed: fast off the pad, slow at the wall
+    const q = 1 - (1 - age / TO_WALL) ** 1.8;
+    const points = isShort ? [[spot.x, spot.y], [lane[1] - 4, top - 4], [lane[1], (words.top + top) / 2], [lane[1] - 4, words.top - 16], [print.x, print.y]] : [[spot.x, spot.y], [mix(spot.x, print.x, 0.45), print.y - 46], [print.x, print.y]];
+    const way = wayOf(points);
+    const [x, y] = way.at(q * way.long);
+    // it somersaults; above the words it is edge-on, and from there we look on its handle
+    const steps = points.slice(1).map((p, n) => Math.hypot(p[0] - points[n][0], p[1] - points[n][1]));
+    const swap = isShort ? Math.min(0.82, steps.slice(0, 3).reduce((sum, v) => sum + v, 0) / steps.reduce((sum, v) => sum + v, 0)) : 0.55;
+    const isTop = q > swap;
+    return { ...base, x, y, turn: isTop ? mix(print.turn + 160, print.turn, ramp(q, swap, 1)) : q * 520, face: isTop ? "top" : "side", flat: isTop ? 0.3 + 0.7 * ramp(q, swap, swap + 0.14) : 1 - 0.75 * ramp(q, swap - 0.16, swap), big: mix(size * 0.95, 1 + reach, ramp(q, swap, 1)), near: ramp(q, swap - 0.05, 1), lift: 1 };
+  }
+  if (t < off) {
+    const pull = t < hit ? 1 + 0.35 * Math.sin(ramp(t, wall, hit - 2) * Math.PI) - ramp(t, hit - 3, hit) ** 2 : 0;
+    return { ...base, x: print.x, y: print.y, turn: print.turn, face: "top", big: 1 + reach * pull, near: 1, squash: t >= hit ? Math.sin(ramp(t, hit, off) * Math.PI) * 0.1 : 0, lift: Math.max(0, pull) };
+  }
+  // off the wall, down beside the words, into the row in front
+  const place = ORDER.indexOf(i);
+  const isLeft = print.x < 100;
+  const inRow = rowOf(land, i);
+  const age = Math.min(TO_GROUND, t - off);
+  const q = (age / TO_GROUND) ** 1.7;
+  const gate = isLeft ? lane[0] : lane[1];
+  const points = isShort ? [[print.x, print.y], [gate, words.top - 6], [gate, (words.top + top) / 2], [gate, top + 6], [inRow.x, inRow.y]] : [[print.x, print.y], [mix(print.x, inRow.x, 0.5), print.y - 8], [inRow.x, inRow.y]];
+  const way = wayOf(points);
+  const [x, y] = way.at(q * way.long);
+  const isTop = q < 0.2;
+  const big = mix(1.05, size * 0.94, ramp(q, 0, 0.5));
+  if (t >= home) {
+    const rest = t - home;
+    // they applaud: when the object has landed a wave of jumps runs along the row
+    const cheer = t - LANDED - 6 - place * 3;
+    const hop = cheer > 0 ? Math.abs(Math.sin(cheer * 0.26)) * 13 * Math.exp(-Math.floor((cheer * 0.26) / Math.PI) * 0.45) : 0;
+    return { ...base, x: inRow.x, y: inRow.y - Math.abs(swing(rest, 11, 0.42, 0.22)) - hop, turn: swing(rest, 12, 0.7, 0.12), squash: Math.max(0, swing(rest, 0.2, 0.84, 0.25)), big: size * 0.94, near: 1 };
+  }
+  return { ...base, x, y, turn: isTop ? print.turn : mix(isLeft ? -300 : 300, 0, ramp(q, 0.2, 1)), face: isTop ? "top" : "side", flat: isTop ? 1 - 0.7 * ramp(q, 0.05, 0.2) : mix(0.3, 1, ramp(q, 0.2, 0.36)), big, near: 1, lift: 1 };
+};
+/** The stamps end up in a row in front, those from the left side on the left. */
+const rowOf = ({ left, right, ground, isShort, a, b }: Land, i: number) => {
+  const isLeft = printOf(i).x < 100;
+  const same = ORDER.filter((q) => printOf(q).x < 100 === isLeft);
+  const k = same.indexOf(i);
+  const x = isShort ? (isLeft ? left + 16 + k * 27 : right - 16 - k * 27) : isLeft ? a + 74 + k * 24 : b - 78 - k * 24;
+  return { x, y: ground + (isShort ? 13 + (k % 2) * 4 : 5) };
+};

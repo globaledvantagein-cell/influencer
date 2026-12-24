@@ -1,13 +1,13 @@
-import { DRIPS, GUST, LAPSE, LOOP, SNUFF, capAt, draughtAt, dripAt, edgeAt, emberAt, flameAt, flamePoint, matchAt, mattAt, part, poolAt, runAt, smokeAt } from "./candleMotion";
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { DRIPS, GUST, LAPSE, LOOP, SNUFF, bellowsAt, capAt, draughtAt, dripAt, edgeAt, emberAt, flameAt, flamePoint, matchAt, matchFireAt, mattAt, part, poolAt, runAt, smokeAt } from "./candleMotion";
+import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 
 /**
- * A candle in a dark room. The flame has its real zones: a blue cup at the foot, a dark brownish space round the wick, the
- * bright yellow body, a thin veil. The wax glows from inside only near the top. It is lit by a match on an arm, burns down
- * in a time lapse, is blown out by the window, catches again through its own smoke and is put out by a cap. The light
- * of the room follows slowly and never flickers. Shapes and times: candleMotion.ts.
+ * A candle and the small machine round it, all on one board. The flame has its real zones: a blue cup at the foot, a dark
+ * brownish space round the wick, the bright yellow body, a thin veil. The wax glows from inside only near the top. A
+ * jointed arm strikes a match on its box and lights the candle, the clock races while it burns down, bellows blow it out,
+ * it catches again through its own smoke, a cap turns in on its post and puts it out. The light follows slowly and never
+ * flickers. Shapes and times: candleMotion.ts.
  */
-const [L, T, W, H] = [8, 8, 184, 184];
 type P2 = [number, number];
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
@@ -18,6 +18,7 @@ const WAX_D = "#D9C49C";
 const BRASS = "#E2B04A";
 const BRASS_D = "#A67820";
 const LONG = 60;
+const POST = 130; // post of the cap, on the holder
 
 /** Flame outline, `k` = share of the full width, from the share `a` to `b` of the height. */
 const flameShape = (x: number, y: number, t: number, long: number, k: number, a = 0, b = 1) => { const p = range(23).map((i) => { const s = a + ((b - a) * i) / 22; const q = flamePoint(s, t, long); return { x: x + q.x, y: y - s * long, half: q.half * k * (a > 0 || b < 1 ? Math.sin((i / 22) * Math.PI) ** 0.4 : 1) }; }); return poly([...p.map((q): P2 => [q.x - q.half, q.y]), ...p.map((q): P2 => [q.x + q.half, q.y]).reverse()]); };
@@ -48,38 +49,51 @@ export const CandleObject: Draw = ({ t }) => {
   const smoky = s < 335 ? 1 : s > SNUFF ? 0.7 * (1 - part(s, SNUFF + 18, LOOP - 2)) : 0;
   const match = matchAt(s);
   const isSecond = s > 200;
-  const matchEnd: P2 = isSecond ? [CX + 5 + (1 - match) * 112, edge - 50] : [CX + 6 + (1 - match) * 112, edge - 11];
-  const matchFire = isSecond ? 1 : 1 - part(s, 46, 58);
+  const target: P2 = isSecond ? [CX + 5, edge - 50] : [CX + 6, edge - 11];
+  const matchEnd: P2 = [142 + (target[0] - 142) * match, 105 + (target[1] - 105) * match];
+  const matchFire = matchFireAt(s);
+  // the arm: two links of 29 from the post at the right to the holder of the match, elbow upwards
+  const [bx, by] = [177, 70];
+  const [hx, hy] = [matchEnd[0] + 30, matchEnd[1] + 6];
+  const reachOut = Math.hypot(hx - bx, hy - by);
+  const bow = Math.sqrt(Math.max(0, 29 * 29 - (reachOut / 2) ** 2)) / reachOut;
+  const elbow: P2 = [(bx + hx) / 2 - (by - hy) * bow, (by + hy) / 2 + (bx - hx) * -bow];
   const cap = capAt(s);
-  const capY = edge - 2 - (1 - cap) * 108;
+  const capTurn = Math.sin((Math.min(1, cap / 0.42) * Math.PI) / 2); // first the arm turns over the candle, then it sinks
+  const drop = part(cap, 0.36, 1);
+  const capY = 47 + (edge - 2 - 47) * drop;
+  const capX = POST - (POST - CX) * capTurn;
   const run = runAt(s);
-  const sash = part(s, GUST - 6, GUST + 2) - part(s, GUST + 34, GUST + 58);
-  const blow = 9 * wind * Math.sin(s * 0.42) + 13 * wind;
-  const lapse = part(s, LAPSE[0], LAPSE[0] + 10) - part(s, LAPSE[1] - 8, LAPSE[1]);
-  const moon = 6 * part(s, LAPSE[0], LAPSE[1]) * (1 - part(s, SNUFF, LOOP));
+  const open = bellowsAt(s);
+  const lapse = Math.min(1, Math.max(0, (s - LAPSE[0]) / (LAPSE[1] - LAPSE[0]))) * (1 - part(s, SNUFF + 8, LOOP - 4)); // the candle grows again, the clock runs back
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs>
-        <linearGradient id="candle-room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1D2650" /><stop offset="1" stopColor="#2B3063" /></linearGradient>
-        <radialGradient id="candle-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={edge - 26} r="118"><stop offset="0" stopColor="#FFC569" stopOpacity="0.95" /><stop offset="0.35" stopColor="#D9772E" stopOpacity="0.62" /><stop offset="0.75" stopColor="#8A3F3A" stopOpacity="0.28" /><stop offset="1" stopColor="#5A2F4A" stopOpacity="0" /></radialGradient>
+        <radialGradient id="candle-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={edge - 26} r="84"><stop offset="0" stopColor="#FFC24A" stopOpacity="0.85" /><stop offset="0.3" stopColor="#FFC765" stopOpacity="0.5" /><stop offset="0.65" stopColor="#FFD68E" stopOpacity="0.2" /><stop offset="1" stopColor="#FFE3B0" stopOpacity="0" /></radialGradient>
         <linearGradient id="candle-wax" gradientUnits="userSpaceOnUse" x1="0" y1={edge} x2="0" y2={edge + 34}><stop offset="0" stopColor="#FFB765" /><stop offset="0.45" stopColor="#FFD79C" stopOpacity="0.75" /><stop offset="1" stopColor="#FFE9C4" stopOpacity="0" /></linearGradient>
-        <linearGradient id="candle-smoke" gradientUnits="userSpaceOnUse" x1="0" y1={edge - 104} x2="0" y2={edge - 8}><stop offset="0" stopColor="#E9EEF7" stopOpacity="0" /><stop offset="0.45" stopColor="#E9EEF7" stopOpacity="0.42" /><stop offset="1" stopColor="#F4F7FC" stopOpacity="0.85" /></linearGradient>
-        <clipPath id="candle-frame"><rect x={L} y={T} width={W} height={H} rx="15" /></clipPath><clipPath id="candle-body"><path d={`M${CX - HALF} ${edge} H${CX + HALF} V${FOOT + 2} H${CX - HALF} Z`} /></clipPath>
+        <linearGradient id="candle-smoke" gradientUnits="userSpaceOnUse" x1="0" y1={edge - 104} x2="0" y2={edge - 8}><stop offset="0" stopColor="#8A93A8" stopOpacity="0" /><stop offset="0.45" stopColor="#8A93A8" stopOpacity="0.5" /><stop offset="1" stopColor="#7A8499" stopOpacity="0.85" /></linearGradient>
+        <clipPath id="candle-body"><path d={`M${CX - HALF} ${edge} H${CX + HALF} V${FOOT + 2} H${CX - HALF} Z`} /></clipPath>
       </defs>
-      <g clipPath="url(#candle-frame)">
-        <rect x={L} y={T} width={W} height={H} fill="url(#candle-room)" />
-        {/* window with the moon, sash, curtain */}
-        <g {...line}><path d="M143 22 H187 V88 H143 Z" fill="#33508F" strokeWidth="3.4" /><circle cx={171 - moon} cy={44 - moon * 0.5} r="8.6" fill="#FFF6DA" strokeWidth="0" /><circle cx={174.6 - moon} cy={42 - moon * 0.5} r="7.4" fill="#33508F" strokeWidth="0" />{[[150, 32], [156, 52], [179, 70], [163, 74]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="0.9" fill={PAPER} strokeWidth="0" />)}<path d="M143 82 Q155 74 166 80 T187 77 V88 H143 Z" fill="#1E2F5E" strokeWidth="1.4" />
-          <g transform={`translate(143 0) scale(${(1 - 0.62 * sash).toFixed(3)} 1) translate(-143 0) skewY(${(sash * 7).toFixed(2)})`}><path d="M146 25 H184 V85 H146 Z M165 25 V85 M146 55 H184" fill="none" strokeWidth="5" /><path d="M146 25 H184 V85 H146 Z M165 25 V85 M146 55 H184" fill="none" stroke="#C9D3E8" strokeWidth="2" /></g>
-          <path d="M139 88 H191 V94 H139 Z" fill="#C9D3E8" strokeWidth="2.6" /><path d="M136 18 H192" strokeWidth="4.4" /><path d={`M138 19 Q152 21 157 19 Q${154 - blow * 0.5} 46 ${150 - blow} 66 Q${148 - blow * 1.3} 80 ${149 - blow * 1.7} ${98 - Math.abs(blow) * 0.5} L${134 - blow * 1.7} ${97 - Math.abs(blow) * 0.5} Q${137 - blow} 60 138 19 Z`} fill="#7C4E8C" strokeWidth="2.4" /><path d={`M144 20 Q${145 - blow * 0.6} 56 ${139 - blow * 1.6} ${95 - Math.abs(blow) * 0.5} M151 20 Q${150 - blow * 0.6} 56 ${144.6 - blow * 1.6} ${95 - Math.abs(blow) * 0.5}`} fill="none" stroke="#A67BB5" strokeWidth="1.4" /></g>
-        {/* picture on the wall, table */}
-        <g {...line} strokeWidth="2.4"><path d="M20 34 H56 V62 H20 Z" fill="#6E4A2E" /><path d="M24 38 H52 V58 H24 Z" fill="#5C7A94" strokeWidth="1.4" /><path d="M24 58 L33 46 L39 52 L45 43 L52 58 Z" fill="#33485E" strokeWidth="1.2" /></g>
-        <path d={`M0 ${FOOT + 4} H200 V200 H0 Z`} fill="#5C3B27" {...line} strokeWidth="2.8" /><path d={`M0 ${FOOT + 12} H200 M0 ${FOOT + 20} H200`} stroke="#452A1A" strokeWidth="1.3" />
-        <rect x={L} y={T} width={W} height={H} fill="url(#candle-glow)" opacity={(0.9 * light).toFixed(3)} />
-        {lapse > 0.02 && <g opacity={lapse} {...line}><circle cx="38" cy="92" r="13" fill="#F4F7FC" strokeWidth="2.6" /><path d={`M38 92 V83`} strokeWidth="2.4" transform={`rotate(${(s - LAPSE[0]) * 2.05} 38 92)`} /><path d="M38 92 V86" strokeWidth="2.8" transform={`rotate(${120 + (s - LAPSE[0]) * 0.17} 38 92)`} /><circle cx="38" cy="92" r="1.5" fill={INK} />{range(12).map((i) => <path key={i} d="M38 81.4 v1.6" strokeWidth="1.1" transform={`rotate(${i * 30} 38 92)`} />)}</g>}
+      <g>
+        <circle cx={CX} cy={edge - 26} r="84" fill="url(#candle-glow)" opacity={light.toFixed(3)} />
+        {/* the board everything stands on */}
+        <path d="M13 176 H187 Q193 176 192 182 Q191 192 184 192 H16 Q9 192 8 182 Q7 176 13 176 Z" fill="#8A5A3A" {...line} strokeWidth="3.4" /><path d="M15 181 q40 -1.4 78 0.4 M150 181 q18 -1 35 0 M20 187 q30 1 52 0 M96 187.4 q40 -1.2 82 0" fill="none" stroke="#5F3B24" strokeWidth="1.2" strokeLinecap="round" />
+        {/* left post: clock, bellows that open slowly and blow */}
+        <g {...line}><path d="M26 176 V60" strokeWidth="6.4" /><path d="M26 174 V60" stroke={BRASS} strokeWidth="2.8" /><path d="M17 176 q9 -7 18 0 Z" fill={BRASS_D} strokeWidth="2.2" />
+          <circle cx="26" cy="50" r="15" fill={BRASS} strokeWidth="2.8" /><circle cx="26" cy="50" r="11.6" fill="#F8F6EF" strokeWidth="1.4" /><path d="M26 50 V41" strokeWidth="2" transform={`rotate(${(lapse * 246).toFixed(1)} 26 50)`} /><path d="M26 50 V44" strokeWidth="2.6" transform={`rotate(${(120 + lapse * 20.5).toFixed(1)} 26 50)`} /><circle cx="26" cy="50" r="1.5" fill={INK} strokeWidth="0" />{range(12).map((i) => <path key={i} d="M26 39.8 v1.6" strokeWidth="1" transform={`rotate(${i * 30} 26 50)`} />)}</g>
+        {(() => { const w = 4 + open * 11; const back_ = 15; const y = (x: number, k: number) => 92 + k * w * ((50 - x) / 34); const folds = range(7).map((i) => 18 + i * 4.6); return (
+          <g {...line}><path d={`M50 92 L${back_} ${92 - w} Q${back_ - 4 + open * 2} 92 ${back_} ${92 + w} Z`} fill="#B4513A" strokeWidth="1.8" /><path d={folds.map((x) => `M${x} ${y(x, -1).toFixed(2)} q${(-2.4 - open).toFixed(2)} ${(y(x, 1) - 92).toFixed(2)} 0 ${(y(x, 1) - y(x, -1)).toFixed(2)}`).join(" ")} fill="none" stroke="#7C2F22" strokeWidth="1.3" />
+            {[-1, 1].map((k) => <g key={k}><path d={`M50 ${92 + k * 1.2} L${back_ - 5} ${(y(back_ - 5, k) + k * 1.2).toFixed(2)}`} strokeWidth="6" /><path d={`M50 ${92 + k * 1.2} L${back_ - 5} ${(y(back_ - 5, k) + k * 1.2).toFixed(2)}`} stroke="#C98D55" strokeWidth="2.6" /></g>)}
+            <path d="M48 87.6 L55 89 L66 90.4 V93.6 L55 95 L48 96.4 Z" fill={BRASS} strokeWidth="2" /><path d="M50 90 L63 91.4" stroke="#FBE3A2" strokeWidth="1.2" /></g>
+        ); })()}
+        {wind > 0.1 && range(5).map((i) => { const k = (s * 0.09 + i * 0.37) % 1; return <path key={i} d={`M${68 + k * 52} ${92 + (i - 2) * (2 + k * 5)} q4 ${i % 2 ? 1.6 : -1.6} 9 0`} fill="none" stroke="#7FA6D8" strokeWidth="1.7" strokeLinecap="round" opacity={(Math.min(1, wind * 1.3) * Math.sin(k * Math.PI)).toFixed(3)} />; })}
+        {/* right post with the match box */}
+        <g {...line}><path d="M177 176 V70" strokeWidth="6.4" /><path d="M177 174 V70" stroke={BRASS} strokeWidth="2.8" /><path d="M168 176 q9 -7 18 0 Z" fill={BRASS_D} strokeWidth="2.2" /><path d="M156 117 H177" strokeWidth="5" /><path d="M156 117 H176" stroke={BRASS} strokeWidth="2" /><path d="M136 109.4 H159 V121 H136 Z" fill="#E5684A" strokeWidth="2.2" /><path d="M136.8 110.2 H158.2 V113.4 H136.8 Z" fill="#4A2E26" strokeWidth="0" /><path d="M141 117 h13" stroke="#FBE3A2" strokeWidth="1.8" /></g>
         {/* holder */}
         <ellipse cx={CX + 2} cy={FOOT + 12} rx="50" ry="7" fill="#1D120A" opacity="0.4" />
         <g {...line}><path d={`M${CX + 40} ${FOOT + 4} c14 -12 25 0 15 9 c-6 5 -14 2 -17 -3`} fill="none" strokeWidth="7" /><path d={`M${CX + 40} ${FOOT + 4} c14 -12 25 0 15 9 c-6 5 -14 2 -17 -3`} fill="none" stroke={BRASS} strokeWidth="3" /><path d={`M${CX - 45} ${FOOT + 1} Q${CX} ${FOOT + 7} ${CX + 45} ${FOOT + 1} Q${CX + 41} ${FOOT + 14} ${CX + 24} ${FOOT + 15} H${CX - 24} Q${CX - 41} ${FOOT + 14} ${CX - 45} ${FOOT + 1} Z`} fill={BRASS} strokeWidth="2.8" /><ellipse cx={CX} cy={FOOT + 1} rx="45" ry="6.4" fill={BRASS_D} strokeWidth="2.6" /><path d={`M${CX - 36} ${FOOT + 8} Q${CX - 30} ${FOOT + 11.6} ${CX - 14} ${FOOT + 12}`} fill="none" stroke="#FBE3A2" strokeWidth="2" /></g>
+        {/* post of the cap, on the holder */}
+        <g {...line}><path d={`M${POST} ${FOOT} V9`} strokeWidth="5.8" /><path d={`M${POST} ${FOOT} V9`} stroke={BRASS} strokeWidth="2.4" /><circle cx={POST} cy="9" r="3" fill={BRASS} strokeWidth="1.8" /></g>
         {/* candle */}
         <g {...line}><path d={`M${CX - HALF} ${edge} V${FOOT} Q${CX} ${FOOT + 5} ${CX + HALF} ${FOOT} V${edge} Z`} fill={WAX} strokeWidth="3" /><g clipPath="url(#candle-body)"><path d={`M${CX + 9} ${edge} H${CX + HALF} V${FOOT + 4} H${CX + 5} Z`} fill={WAX_D} stroke="none" opacity="0.8" /><rect x={CX - HALF} y={edge} width={HALF * 2} height="36" fill="url(#candle-wax)" stroke="none" opacity={light} /></g></g>
         {/* wax that ran down: quick, then slow, then matt */}
@@ -96,15 +110,14 @@ export const CandleObject: Draw = ({ t }) => {
         {burn > 0.03 && <Flame x={CX + 1} y={base} t={s} long={long} />}
         <path d={poly(wick, true)} fill="none" stroke="#241A16" strokeWidth="1.9" strokeLinecap="round" />{ember > 0.02 && <circle cx={tip[0]} cy={tip[1]} r="1.7" fill="#FF7A2E" opacity={ember} />}{ember > 0.02 && <circle cx={tip[0]} cy={tip[1]} r="0.8" fill="#FFE08A" opacity={ember} />}
         {/* specks of dust carried up by the warm air */}
-        {light > 0.5 && range(7).map((i) => { const k = (s * 0.012 + i * 0.143) % 1; return <circle key={i} cx={CX + (i - 3) * 9 * (1 - k * 0.4) + Math.sin(s / 17 + i) * 3} cy={edge + 6 - k * 92} r="0.8" fill="#FFE7B0" opacity={Math.sin(k * Math.PI) * 0.8} />; })}
+        {light > 0.5 && range(7).map((i) => { const k = (s * 0.012 + i * 0.143) % 1; return <circle key={i} cx={CX + (i - 3) * 9 * (1 - k * 0.4) + Math.sin(s / 17 + i) * 3} cy={edge + 6 - k * 92} r="0.8" fill="#F0A43A" opacity={Math.sin(k * Math.PI) * 0.8} />; })}
         {/* the flame runs down the smoke to the wick */}
         {run !== null && (() => { const x = tip[0] + (smokeAt(run * 46, 60, s)?.x ?? 0) * run; const y = tip[1] - run * 46; return <g><path d={`M${x} ${y} Q${(x + matchEnd[0]) / 2} ${(y + matchEnd[1]) / 2} ${matchEnd[0] - 2} ${matchEnd[1]}`} fill="none" stroke="#8FB0FF" strokeWidth="1.6" /><circle cx={x} cy={y} r="4.4" fill="#5C86FF" opacity="0.7" /><circle cx={x} cy={y} r="2.6" fill="#FFE9A0" /></g>; })()}
         {/* match on a jointed brass arm */}
-        {match > 0.005 && <g><g {...line}><path d={`M${matchEnd[0] + 30} ${matchEnd[1] + 6} L${matchEnd[0] + 62} ${matchEnd[1] + 1} L210 ${matchEnd[1] + 26}`} fill="none" strokeWidth="6.4" /><path d={`M${matchEnd[0] + 30} ${matchEnd[1] + 6} L${matchEnd[0] + 62} ${matchEnd[1] + 1} L210 ${matchEnd[1] + 26}`} fill="none" stroke={BRASS} strokeWidth="2.8" /><circle cx={matchEnd[0] + 62} cy={matchEnd[1] + 1} r="3.6" fill={BRASS} strokeWidth="1.9" /><path d={`M${matchEnd[0]} ${matchEnd[1]} L${matchEnd[0] + 32} ${matchEnd[1] + 6.4}`} strokeWidth="5.2" /><path d={`M${matchEnd[0]} ${matchEnd[1]} L${matchEnd[0] + 32} ${matchEnd[1] + 6.4}`} stroke="#E9C791" strokeWidth="2.4" /><circle cx={matchEnd[0]} cy={matchEnd[1]} r="2.6" fill="#3A2A22" strokeWidth="1.4" /></g>{matchFire > 0.05 && <g transform={`translate(${matchEnd[0]} ${matchEnd[1] + 2}) scale(${matchFire.toFixed(3)}) skewX(${(match < 0.98 ? 16 : 0)}) scale(0.34)`}><path d="M0 4 C-15 -4 -12 -26 0 -56 C12 -26 15 -4 0 4 Z" fill="#FF9A2E" /><path d="M0 2 C-10 -5 -8 -22 0 -44 C8 -22 10 -5 0 2 Z" fill="#FFE08A" /><path d="M0 4 C-9 0 -10 -8 -8 -12 Q0 -4 8 -12 C10 -8 9 0 0 4 Z" fill="#3E6BFF" opacity="0.55" /></g>}</g>}
+        <g><g {...line}><path d={`M${bx} ${by} L${elbow[0].toFixed(2)} ${elbow[1].toFixed(2)} L${hx.toFixed(2)} ${hy.toFixed(2)}`} fill="none" strokeWidth="6.4" /><path d={`M${bx} ${by} L${elbow[0].toFixed(2)} ${elbow[1].toFixed(2)} L${hx.toFixed(2)} ${hy.toFixed(2)}`} fill="none" stroke={BRASS} strokeWidth="2.8" />{[[bx, by, 4.4], [...elbow, 3.6]].map(([x, y, q]) => <circle key={q} cx={x.toFixed(2)} cy={y.toFixed(2)} r={q} fill={BRASS} strokeWidth="1.9" />)}<path d={`M${matchEnd[0]} ${matchEnd[1]} L${matchEnd[0] + 32} ${matchEnd[1] + 6.4}`} strokeWidth="5.2" /><path d={`M${matchEnd[0]} ${matchEnd[1]} L${matchEnd[0] + 32} ${matchEnd[1] + 6.4}`} stroke="#E9C791" strokeWidth="2.4" /><path d={`M${hx - 2} ${hy} h7`} strokeWidth="7" /><path d={`M${hx - 2} ${hy} h7`} stroke={BRASS_D} strokeWidth="3.4" /><circle cx={matchEnd[0]} cy={matchEnd[1]} r="2.6" fill={(s > 9 && s < 200) || s > 298 ? "#3A2A22" : "#D8383E"} strokeWidth="1.4" /></g>{matchFire > 0.05 && <g transform={`translate(${matchEnd[0]} ${matchEnd[1] + 2}) scale(${matchFire.toFixed(3)}) skewX(${(match < 0.98 ? 16 : 0)}) scale(0.34)`}><path d="M0 4 C-15 -4 -12 -26 0 -56 C12 -26 15 -4 0 4 Z" fill="#FF9A2E" /><path d="M0 2 C-10 -5 -8 -22 0 -44 C8 -22 10 -5 0 2 Z" fill="#FFE08A" /><path d="M0 4 C-9 0 -10 -8 -8 -12 Q0 -4 8 -12 C10 -8 9 0 0 4 Z" fill="#3E6BFF" opacity="0.55" /></g>}</g>
         {/* cap that puts it out */}
-        {cap > 0.01 && <g {...line}><path d={`M${CX + 1} ${capY - 34} Q${CX - 6} ${capY - 60} ${CX - 40} ${capY - 72} L${CX - 90} ${capY - 84}`} fill="none" strokeWidth="6.4" /><path d={`M${CX + 1} ${capY - 34} Q${CX - 6} ${capY - 60} ${CX - 40} ${capY - 72} L${CX - 90} ${capY - 84}`} fill="none" stroke={BRASS} strokeWidth="2.8" /><path d={`M${CX - 14} ${capY} L${CX - 3} ${capY - 34} Q${CX + 1} ${capY - 38} ${CX + 5} ${capY - 34} L${CX + 16} ${capY} Q${CX + 1} ${capY + 5} ${CX - 14} ${capY} Z`} fill={BRASS} strokeWidth="2.8" /><path d={`M${CX - 9} ${capY - 3} L${CX - 1} ${capY - 30}`} stroke="#FBE3A2" strokeWidth="2.4" /></g>}
+        <g {...line}><path d={`M${POST} ${capY - 37} H${capX}`} strokeWidth="6" /><path d={`M${POST} ${capY - 37} H${capX}`} stroke={BRASS} strokeWidth="2.6" /><rect x={POST - 4} y={capY - 42} width="8" height="10" rx="2" fill={BRASS_D} strokeWidth="1.9" /><g transform={`translate(${(capX - CX).toFixed(2)} 0)`}><path d={`M${CX - 14} ${capY} L${CX - 3} ${capY - 34} Q${CX + 1} ${capY - 38} ${CX + 5} ${capY - 34} L${CX + 16} ${capY} Q${CX + 1} ${capY + 5} ${CX - 14} ${capY} Z`} fill={BRASS} strokeWidth="2.8" /><path d={`M${CX - 9} ${capY - 3} L${CX - 1} ${capY - 30}`} stroke="#FBE3A2" strokeWidth="2.4" /></g></g>
       </g>
-      <rect x={L} y={T} width={W} height={H} rx="15" fill="none" {...o} />
     </g>
   );
 };

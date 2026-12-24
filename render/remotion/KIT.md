@@ -86,7 +86,7 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 | `SalaryRange` | SalaryRange.tsx | Salary drawn as a measuring scale: ink axis with ticks and step labels, a flat blue block growing from low to high, both values counting up side by side above it, optional marker planted on the axis with its label (red = threshold, ink = median) | `min`, `max`, `marker`, `markerColor`, `labels`, `unit`, `axisMin`, `axisMax`, `width` |
 | `MythFact` | MythFact.tsx | MYTH panel: every line of the myth is struck through in red; then the FACT panel flips up under it with a green shadow and a tick that draws itself | `myth`, `fact`, `start`, `flipAt` |
 | `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed. **OFF by default** (owner, 2026-12-06): shown only when `config/channel.json` → `video.burned_captions` is true. Don't rely on subtitles: the on-screen graphics must carry the story | `pages`, `bottom`, `size` |
-| `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow`, plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key tools medical coffee` (ObjectsWork.tsx; `tools` = Ausbildung and trades, `medical` = nursing and sick leave, `coffee` = breaks and office habits) and living objects `suitcase train flat bike umbrella university books flag rocket` (ObjectsLife.tsx; `flat` = renting, `umbrella` = insurance, `books` = learning German; `rocket` = a generic small launcher that assembles on its pad, ignites and lifts a little). **Simulated, with a long story** (own table below): `flag cradle hourglass watch glass coin drop snowglobe flock sunflower domino cuckoo lock paperplane ferriswheel typewriter scale harbour canallock daynight thunderstorm candle soapbubble marblerun elevator popupbook hotairballoon steamloco lighthouse musicbox orrery mokapot printingpress parcelsorter pinball`. The six most used ones tell a full story (ObjectsCore.tsx): `check` = a hand stamp approves a form, `euro` = notes, coin stacks and a spinning coin, `shield` = assembles, then blocks attacks, `chat` = a question gets its answer, `cross` = stop sign struck with ✕ while a barrier closes, `briefcase` = the bag opens and a CV and contract rise out. **Jobs, told by their tools, no people** (ObjectsJobs.tsx, for role, salary and jobs videos): `developer` (code on screen) `nurse` (heart, stethoscope, drip) `chef` (range, tossing pan) `electrician` (fuse box) `engineer` (blueprint, gears) `builder` (crane, brick wall) `driver` (truck) `scientist` (flask, microscope) `teacher` (board writes der/die/das) `warehouse` (conveyor, scanner gate) `waiter` (laid table) `interview` (two chairs, CV, tick) `users` (three staff cards = team, colleagues). **Town and home** (ObjectsTown.tsx): `tram` `atm` (cash) `postbox` `doner` `anmeldung` (address registration, gets stamped) `fridge` `heating` (energy bill, winter). **Everyday Germany** (ObjectsDaily.tsx): `calculator` (tax, net pay) `healthcard` `pfand` (bottle deposit) `bakery` `cart` (supermarket) `washer` `car` (Autobahn, driving licence) `christmas` `wifi` (internet contract) `recycling` (the four bins). **Cities** (ObjectsCities.tsx, one per landmark): `berlin munich hamburg cologne frankfurt`. The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
+| `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow`, plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key tools medical coffee` (ObjectsWork.tsx; `tools` = Ausbildung and trades, `medical` = nursing and sick leave, `coffee` = breaks and office habits) and living objects `suitcase train flat bike umbrella university books flag rocket` (ObjectsLife.tsx; `flat` = renting, `umbrella` = insurance, `books` = learning German; `rocket` = a generic small launcher that assembles on its pad, ignites and lifts a little). **Simulated, with a long story** (own table below): `flag cradle hourglass watch glass coin drop snowglobe flock sunflower domino cuckoo lock paperplane ferriswheel typewriter scale harbour canallock daynight thunderstorm candle soapbubble marblerun elevator popupbook hotairballoon steamloco lighthouse musicbox orrery mokapot printingpress parcelsorter pinball windturbine recordplayer vendingmachine safe cablecar drawbridge letterjourney towercrane aquarium beehive airport breadoven`. The six most used ones tell a full story (ObjectsCore.tsx): `check` = a hand stamp approves a form, `euro` = notes, coin stacks and a spinning coin, `shield` = assembles, then blocks attacks, `chat` = a question gets its answer, `cross` = stop sign struck with ✕ while a barrier closes, `briefcase` = the bag opens and a CV and contract rise out. **Jobs, told by their tools, no people** (ObjectsJobs.tsx, for role, salary and jobs videos): `developer` (code on screen) `nurse` (heart, stethoscope, drip) `chef` (range, tossing pan) `electrician` (fuse box) `engineer` (blueprint, gears) `builder` (crane, brick wall) `driver` (truck) `scientist` (flask, microscope) `teacher` (board writes der/die/das) `warehouse` (conveyor, scanner gate) `waiter` (laid table) `interview` (two chairs, CV, tick) `users` (three staff cards = team, colleagues). **Town and home** (ObjectsTown.tsx): `tram` `atm` (cash) `postbox` `doner` `anmeldung` (address registration, gets stamped) `fridge` `heating` (energy bill, winter). **Everyday Germany** (ObjectsDaily.tsx): `calculator` (tax, net pay) `healthcard` `pfand` (bottle deposit) `bakery` `cart` (supermarket) `washer` `car` (Autobahn, driving licence) `christmas` `wifi` (internet contract) `recycling` (the four bins). **Cities** (ObjectsCities.tsx, one per landmark): `berlin munich hamburg cologne frankfurt`. The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
 | `Globe3D` | Globe3D.tsx | Real 3-D dotted globe (land dots projected every frame) with routes from India, Turkey, Nigeria, the Philippines and Brazil arcing to a pin on Germany. It is the `globe` object | `t`, `radius` |
 | `FitBox` | FitBox.tsx | Safe-area guard: scales a scene's column down until it fits its box | `maxWidth`, `maxHeight`, `gap` |
 | `Ruler` | FX.tsx | Ink baseline with rising tick marks, under a hero number | `start`, `width`, `color` |
@@ -114,27 +114,39 @@ frame, 0.25 to 3). Without them the story starts at its beginning at normal spee
 | `cuckoo` | a Black Forest clock is cut open and strikes three: bellows, pipes, wheels, bird | Germany, punctuality, "it is time" | 80 the hour strikes | ObjectCuckoo, cuckooMotion |
 | `lock` | a key pushes five pins to one line, the plug turns, the bolt goes back, light falls through the door | flat, access, "what opens the door" | 18 the key goes in · 96 it turns · 184 the door opens | ObjectLock, lockMotion |
 | `paperplane` | a CV folds itself into a plane, is shot off a desk, nearly stalls, dives, lands on an office window sill | applying, sending documents | 34 the folds · 152 the launch · 330 the landing | ObjectPaperPlane, paperMotion |
-| `ferriswheel` | a fairground wheel starts softly at dusk, lights come on spoke by spoke, it brakes, and every gondola swings in its own way | life in Germany, weekend, city | 100 it gets dark · 215 night, the brake | ObjectFerris, ferrisMotion |
+| `ferriswheel` | a fairground wheel on its island of cobbles starts softly while the sun sinks and the moon rises, lamps come on spoke by spoke, it brakes, and every gondola swings in its own way | life in Germany, weekend, city | 100 it gets dark · 215 night, the brake | ObjectFerris, ferrisMotion |
 | `typewriter` | a German typewriter writes "DEAR HIRING TEAM, I AM ON MY WAY!", rings and returns; the first letter in slow motion | cover letter, applying | 24 slow first letter · 60 the line · 160 the return | ObjectTypewriter, typeMotion |
 | `scale` | a brass beam scale: salary on the left, rent, shopping and travel on the right, a savings jar brings the balance | salary against costs, comparing offers | 20 the salary · 250 the balance | ObjectScale, scaleMotion |
-| `harbour` | a crane lifts a container off a ship and sets it on a truck; the load swings and is caught by the way of driving | logistics jobs, Hamburg, trade | 56 the lift · 104 the ride · 300 the landing | ObjectCrane, craneMotion |
-| `canallock` | a barge comes in, the gates close, water lifts it five metres, it leaves above | going up a level, step by step | 34 it comes in · 160 the water rises · 288 the gates open | ObjectWaterLock, waterlockMotion |
-| `daynight` | a small old town through 24 hours: shadows, sunset, full moon, lamps, windows, stars | living in Germany, working hours, one day | 90 day · 200 sunset · 240 night | ObjectDayTown, dayMotion |
+| `harbour` | a crane lifts a container off a small ship and sets it on a truck, then loads one from a second truck into the gap; the load swings and is caught by the way of driving; repeats after 840 frames | logistics jobs, Hamburg, trade | 56 the lift · 104 the ride · 300 the landing · 490 the box from the second truck | ObjectCrane, craneMotion |
+| `canallock` | a cut model with both waters: a barge waits below, comes in, the gates close, water lifts it five metres, it leaves for the upper water; a board shows the gates from above | going up a level, step by step | 34 it comes in · 160 the water rises · 288 the gates open | ObjectWaterLock, waterlockMotion |
+| `daynight` | a small old town through 24 hours: shadows, sunset, full moon, lamps, windows; sun, clouds, moon and stars float free over it | living in Germany, working hours, one day | 90 day · 200 sunset · 240 night | ObjectDayTown, dayMotion |
 | `thunderstorm` | tower cloud, stillness, gust, downpour with two bolts, rainbow | a crisis that passes, bad news then good | 100 the gust · 168 downpour · 270 rainbow | ObjectStorm, stormMotion |
 | `candle` | lit, burns down in a time lapse, blown out, catches again through its smoke, put out | winter, energy costs, patience, "it is not over" | 40 lit · 92 time lapse · 255 blown out · 322 lit again | ObjectCandle, candleMotion |
 | `soapbubble` | blown from a ring, wobbles, shimmers in true film colours, bursts at a touch | a dream, a bubble, a promise that bursts | 32 blown · 100 colours · 290 the burst | ObjectBubble, bubbleMotion |
 | `marblerun` | screw lift, ramps, loop, seesaw switch, funnel, sound steps, bell; runs for ever | a process that runs by itself, many ways to one goal | any | ObjectMarbles, marbleMotion |
 | `elevator` | a house cut open: a suitcase rides from the hall to the office, the counterweight comes down | moving up, a career step, a new job | 4 it rolls in · 60 the ride · 184 the arrival | ObjectElevator, elevatorMotion |
 | `popupbook` | a book opens and a German old town stands up out of the page | welcome to Germany, a new chapter, the start of a video | 24 it opens · 90 the town stands up · 196 lights | ObjectPopup, popupMotion |
-| `hotairballoon` | filled on a meadow, set up by the flame, flies over fields, river and village, lands | a new start, overview, "from above" | 104 it stands up · 176 it lifts off · 240 over the land | ObjectBalloon, balloonMotion |
-| `steamloco` | a small engine starts: hiss, slipping wheels, sand, then beat after beat; runs on for ever | getting started is the hardest part, trains, Ausbildung | 32 the start · 180 it runs | ObjectLoco, locoMotion |
-| `lighthouse` | four beams turn over the night sea, waves break, the lens is shown | orientation, help, finding your way | 40 the big wave · 158 the lens | ObjectLighthouse, lightMotion |
+| `hotairballoon` | filled on a meadow, set up by the flame, flies; the island below tips up and shows fields, river and village; lands | a new start, overview, "from above" | 104 it stands up · 176 it lifts off · 240 over the land | ObjectBalloon, balloonMotion |
+| `steamloco` | a small engine on its piece of track starts: hiss, slipping wheels, sand, then beat after beat; trees and houses pass, runs on for ever | getting started is the hardest part, trains, Ausbildung | 32 the start · 180 it runs | ObjectLoco, locoMotion |
+| `lighthouse` | four beams turn over a round piece of night sea, waves break on the rock, a coaster passes, the lens is shown | orientation, help, finding your way | 40 the big wave · 158 the lens | ObjectLighthouse, lightMotion |
 | `musicbox` | the lid opens, a pinned cylinder plays "Alle meine Entchen" on a steel comb: every pin lifts its tooth and lets it go; a tin tree with paper boats turns; runs for ever | a routine that runs by itself, childhood, Christmas, "the same tune every month" | 34 it starts · 130 comb close-up · 300 the fan brake | ObjectMusicBox, musicBoxMotion |
-| `orrery` | a brass planet model: a falling weight drives counted gears, every planet has its true speed, earth and moon close up; from above Venus and earth draw a five-petal flower in eight years | long-term plans, "everything is connected", time and deadlines, years of residence | 24 it starts · 172 the gears · 240 earth and moon · 330 from above | ObjectOrrery, orreryMotion |
+| `orrery` | a brass planet model: a falling weight drives counted gears, every planet has its true speed, it stands free on its round table; a magnifying glass glides over the wheels and then holds earth and moon; from above Venus and earth draw a five-petal flower in eight years | long-term plans, "everything is connected", time and deadlines, years of residence | 24 it starts · 172 the gears · 245 earth and moon · 335 from above | ObjectOrrery, orreryMotion |
 | `mokapot` | a stove-top coffee maker cut open: warm air presses the water up through the coffee, drops become a stream, it gurgles; a tilting arm pours a glass | pressure that builds up, patience then a fast finish, coffee break, morning routine | 14 the flame · 130 first drop · 320 the gurgle · 362 it pours | ObjectMoka, mokaMotion |
-| `printingpress` | an old flat-bed press: the type bed runs to and fro under a cylinder that carries the paper; type (mirrored) and page are shown side by side; the third sheet turns to us as a front page "GUTEN MORGEN"; runs for ever | news, "new rule", announcements, documents, a weekly news video | 0 one sheet · 122 contact line · 178 ink rollers · 262 the front page | ObjectPress, pressMotion |
-| `parcelsorter` | a sorting hall from above: belts pull parcels apart, a gate reads them, tilting trays throw each one into the chute with its number; the view follows a yellow parcel; runs for ever | logistics and warehouse jobs, "the right place for everyone", applications being sorted, matching | 44 the gate · 125 onto the tray · 274 the tilt · 300 the chute | ObjectSorter, sorterMotion |
+| `printingpress` | an old flat-bed press: the type bed runs to and fro under a cylinder that carries the paper; two boards on the machine show type (mirrored) and page side by side; a magnifying glass stands over the contact line and the ink rollers; the third sheet turns to us as a front page "GUTEN MORGEN"; runs for ever | news, "new rule", announcements, documents, a weekly news video | 0 one sheet · 124 contact line · 182 ink rollers · 262 the front page | ObjectPress, pressMotion |
+| `parcelsorter` | a sorter on its own piece of floor, from above: parcels leave a tunnel, belts pull parcels apart, a gate reads them, tilting trays throw each one into the chute with its number; a magnifying glass follows a yellow parcel; runs for ever | logistics and warehouse jobs, "the right place for everyone", applications being sorted, matching | 44 the gate · 125 onto the tray · 274 the tilt · 300 the chute | ObjectSorter, sorterMotion |
 | `pinball` | a table plays itself, seen from above: plunger, arch, a storm between three bumpers, three saves by the flippers, the drain; the score reels count more slowly than the ball hits, a magnifier follows the ball; runs for ever | luck against skill, "do not leave it to chance", bouncing between offices, a second try | 0 the launch · 85 the storm · 191 first save · 340 the drain | ObjectPinball, pinballMotion |
+| `windturbine` | a turbine in a rape field: the vane feels a new wind, motors turn the head, the blades turn their flat side to the wind and the rotor starts slowly; a flight to the side opens the machine room (slow shaft, planet gears, brake, fast shaft, generator); a gust runs through the field, bends blades and tower and hardly makes the rotor faster; live wind, rpm, power and time factor | green jobs, engineers and technicians, energy costs, "turn into the wind", a slow start, staying steady under pressure | 0 the wind turns · 120 the start · 266 the machine room · 350 the gust | ObjectTurbine, turbineMotion |
+| `recordplayer` | an automatic record player from above: marks on the platter creep back and stand still at the right speed, the arm sinks on its oil piston, a magnifier shows the needle on both walls of the groove (1000 times slower) while evening becomes night; one turn of a cam wheel brings the arm home; runs for ever | an evening at home, a routine that runs by itself, "do not sound like a broken record", precision, listening | 20 it starts · 104 the slow landing · 194 inside the groove · 342 the cam wheel | ObjectRecord, recordMotion |
+| `vendingmachine` | a village snack machine at dusk: a worn token fails the coin test and drops into the cup, a euro passes; the view walks round to the side, a wire coil turns once, the whole row steps forward, a bottle hesitates on the edge, topples, falls and bumps the flap; change comes back | prices, cost of living, "what do you get for your money", a check that rejects or accepts, waiting for the last push | 50 the coin test · 164 walk round the machine · 200 the coil · 272 the pause and the fall · 376 the change | ObjectVending, vendingMotion |
+| `safe` | a dialling machine opens a safe: the door turns to glass, three wheels are picked up one after the other (47, 74, 30), the fence drops, the lock bolt goes back, the handle falls, eight bolts slide, the heavy door swings open on letters, a cactus and a tin box | savings, documents, security, "the right order opens the door", requirements that must all fit, revealing something | 20 the first turn · 66 inside the lock · 204 three gates in line · 258 the bolts · 300 the door opens · 400 what is inside | ObjectSafe, safeMotion |
+| `cablecar` | valley station of a gondola lift, cut open: a cabin lets go of the rope that never stops, tyres brake it so that its swing dies exactly at the end, it creeps round the flat rope wheel with open doors, is sped up and grips again; round windows show the grip from the side and cut through; the line climbs over a tower into a cloud, where the cabins come from and go to; runs for ever | getting on without stopping the world, onboarding, a smooth start in a new job, "the line keeps moving", weekend in the Alps | 86 the grip opens · 170 the swing · 234 it grips · 270 over the tower | ObjectCableCar, cableCarMotion |
+| `drawbridge` | a road bridge with one leaf: yellow, red, barriers, lock pins, then the leaf rises; a magnifying glass on the pier shows the counterweight that sinks in the pit; the ship lights turn green and a sailing boat comes towards us in true depth; everything back in order; runs for ever | one after the other, rules and right of way, waiting for approval, balance, "your turn now", opening a way through | 40 yellow light · 110 the pit · 160 the leaf rises · 290 the boat passes · 416 touch-down | ObjectDrawbridge, drawbridgeMotion |
+| `letterjourney` | one light blue letter all the way, on free-standing stages: a gust pushes it into a yellow post box (cut open), a van takes the bag, a sorting machine at true speed, then 12 times slower with a magnifier: stamp roller, reader, orange bar marks; the switch throws it into pocket 87; a truck through the night; sorted again by house number; through a brass slot onto the mat, where a cat pulls it over | sending documents, "your letter from the office", waiting for post, moving and registering an address | 12 into the box · 58 the van · 108 the machine · 148 the postmark · 192 bar marks · 255 the pocket · 312 night drive · 345 the row of houses · 373 the door and the cat | ObjectLetter, letterMotion |
+| `towercrane` | a house grows storey by storey on a small free-standing building site: bricks course by course, props, a bucket that pours each slab, a scaffold always one storey ahead; magnifiers show bricks, slab and how the crane climbs one mast section; it sets the rafters and the green tree, then the wind turns it over lit windows | construction and trade jobs, building a career step by step, a new home, Ausbildung | 18 first storey · 204 the crane climbs · 312 the rafters · 372 tiles · 390 the scaffold comes down · 424 evening | ObjectTowerCrane, towerMotion |
+| `aquarium` | a planted tank on its cabinet, standing free: twelve neon tetras swim in bursts and glides, a clockwork drum on the lid drops food, the school turns like one fish and snaps up every flake, two angelfish glide through, a catfish dashes to its tablet; true perspective, light net on the sand, a magnifier shows what matters; runs for ever | an evening at home, feeding time, "everybody at once", reacting fast to an offer, calm and patience | 80 the drum turns · 112 the school rushes up · 170 the angelfish · 230 the catfish | ObjectAquarium, aquariumMotion |
+| `beehive` | an open hive on a patch of grass, a comb with 3000 cells hangs free above it, bees fly around; a magnifier shows the queen and her court, the dance that shows the way to a lime tree (same 40 degrees on the comb and outside), nectar dries to honey and gets its lid, a young bee gnaws its way out, fanners and a guard at the slot; runs for ever | teamwork, everyone has a job, passing on good tips, nature in Germany, saving for later | 46 the queen · 144 the dance · 200 the angle and the map · 284 honey and birth · 372 a wasp at the slot | ObjectBeehive, beehiveMotion |
+| `airport` | a free piece of land under a jet at sunrise: it sinks more and more slowly, main wheels first, one puff, spoilers, reverse, nose down; the land runs on until tower and terminal come; chocks, belt loader and baggage cart, five bags ride down the belt (one box has an ear); a round magnifier shows wheels and bags; calm end | arriving in Germany, moving, visa granted, first day, airport and ground staff jobs | 60 the landing · 180 it rolls to the stand · 290 the hold opens · 330 the bags | ObjectAirport, airportMotion |
+| `breadoven` | a free-standing tunnel oven cut open: dough drops, lye, knife, salt, heat; a magnifier goes with one pretzel (it rises for six minutes, then only browns); the basket on its scale tips after seven; runs for ever | bakery jobs and Ausbildung, night shifts, German food, "things need their time", step by step | 20 the lye · 60 the knife · 140 into the oven · 296 the basket | ObjectBreadoven, breadovenMotion |
 
 `STILL_AT` (ObjectsLife.tsx) holds the frame a thumbnail shows of such an object.
 
@@ -315,27 +327,308 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `Steam` | steam curls up | coffee, food, a hot topic |
 | `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
 
-**On without asking:** `Grain` + `Vignette` on the background; `coins` when a `stat` shows money (icon `euro` or a value
-with €) and in every `salary` scene; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
+**Computed from nature** (`src/kit/VFXNatureA.tsx`; the calculations lie in `natureAMotion.ts` (ink), `burnMotion.ts`,
+`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more. All of them stay clear of the brand
+mark and end above the text; next to a small object they are drawn smaller for that.
+
+| Effect | What you see | When to use | Own props |
+|---|---|---|---|
+| `InkWater` | ink drops sink into water, open into umbrellas, break into 4-6 smaller ones, dissolve; heavy ones sink past the words on both sides and spread as a dark layer on the floor | something spreads, creative jobs, "one drop at a time" | `color`, `dark` |
+| `PaperBurn` + `PaperAsh` | a sheet behind the object burns away from a corner: glowing edge, brown rim, flames; ash and embers fall beside the words and gather low in the picture | old rules, a contract ends, debts, going paperless | - |
+| `Frost` | ice flowers grow in from all edges with branches at 60°, single faces glint; object and text stay clear | winter, cold, "frozen" | - |
+| `PaperCrumple` | a printed sheet is squeezed into a ball in three goes, drops beside the object and jumps | a rejected application, "forget that rule" | `isOpening` |
+| `PaperOpen` | the other way round: a paper ball falls in, jumps up and unfolds behind the object | a second chance, news, "look what we found" | - |
+| `GrinderSparks` / `GrinderFloor` | a cut-off saw on a steel beam throws sparks: they slow down in the air, burst, jump on the floor. On a Short under the words, on 16:9 beside the object | trades, metal, hard work | - |
+
+**Nature by the book** (`src/kit/VFXNatureB.tsx`, laws and numbers in one motion file each): computed, not drawn by eye. They need
+about 5 seconds to tell their story; a longer scene ends calmly or goes on.
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `IronFilings` | filings strewn round the object, a bar magnet slides in behind it, taps on the sheet: the field lines appear, then follow the turning magnet | attraction, "what draws people here", networks, physics and engineering |
+| `SmokeRing` | firm smoke rings rise round the object from its foot to its shoulders, one after the other: they roll, widen, get wavy and dissolve; half behind it, half in front | a statement that should hang in the air, trains and kitchens, "ta-da" without noise |
+| `Chladni` | sand on a metal plate runs to the lines that stand still and finds new ones with every tone (1479 to 4543 Hz). Two plates on 16:9 | sound, music, languages, order out of chaos, science jobs |
+| `Whirlwind` | leaves lie on the ground, a small whirlwind wanders past behind the object, lifts them and dies, they flutter down | autumn, winter semester, a whirl of news, moving |
+| `Ripples` | drops fall into a puddle, their rings cross and add up, a paper boat rides them; never stops | small cause, big effect; reach, rain, calm endings |
+
+**With the object** (`src/kit/VFXPlay.tsx`, one motion file each: `silkMotion.ts`, `shatterMotion.ts`, `grainMotion.ts`, `prismMotion.ts`,
+`waveMotion.ts`): the object is covered, revealed, built, coloured or lifted. They get the object as their child and decide
+when it is seen, so they go round `SceneObject` (props `name`, `start`, `size`; see `PLAY_FX` in Scenes.tsx). Give the scene 5 to 7 seconds.
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `SilkReveal` | a red silk cloth with gold fringe lies over the object, takes its shape; a cord with a tassel pulls it off, it slides over the top, billows and is gone after 3 seconds | "here it is": a new feature, a launch, a surprise |
+| `GlassShatter` | the object is a blur behind frosted glass; a steel ball hits, rays and cross cracks run, the pane comes down in 180 pieces that break again, tip over and lie still | a barrier falls, "finally clear", breakthrough |
+| `ParticleForm` | about 2,700 coloured grains swirl in like water round a drain and build a sand picture of the object; a gust strips it and the object stands there | something is built step by step, data, many small things make one |
+| `Prism` | white light meets a glass prism on a turntable and opens into the true colours; the fan wanders over the grey object and gives it its colours | variety, "all in one", creative and science jobs, from grey to colourful |
+| `WaveBreak` | the object stands on the beach below the words; a sea wave rolls in, curls round a tube of air, breaks over its foot, lifts it, runs up the sand and pours back as foam | a fresh start, summer, "a wave of ...", moving to the coast |
+
+`SilkReveal` and `ParticleForm` know the outline and the colours of every object from `src/kit/objectShapes.json`. Run
+`node tools/buildObjectShapes.mjs` after adding objects; one that is missing there counts as a blue disc.
+
+**On without asking:** `Grain` + `Vignette` on the background; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
+Coins only come on request (`"vfx": "coins"`): they fall through the words, so use them where little text stands.
 
 **On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
 snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow streak shake handheld depthBlur shockwave flash
 motionBlur trail grain vignette speedLines fireworks godRays spotlight windGust fog comicBurst radar inkSplash flames smokePuff
 lightning orbit scan viewfinder reflection skyline trainView autobahn harbour alps christmasMarket forest sky bunting
 fairyLights markerCircle markerArrows markerRays clockSpin gearWorks blueprint growArrow shieldDome questionMarks
-notificationPop steam newSticker`, plus `shine` on a
+notificationPop steam newSticker inkWater paperBurn frost paperCrumple paperOpen grinderSparks ironFilings
+smokeRing chladni whirlwind ripples silkReveal glassShatter particleForm prism waveBreak`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: 64 scenes with a `vfx` field in `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 80 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 
 - **Text is never blurred or covered.** Particles, glows, flashes and grain lie before the text in the page, so text is
   drawn over them. Only `Shine` crosses text, and never stronger than 40 % (contrast stays at 4.8 : 1).
+- **A scene effect gets `zone`** (`src/kit/textZone.ts`): where the words and the object of this scene stand, in pixels. What falls
+  or flies must go past the words on their left and right, or stay under them. An object effect gets `room`: the free units
+  above the object up to the brand mark. An effect may have two parts with one name (in `SCENE_FX` and in `OBJECT_FX`).
 - The background is almost white and light cannot be added to white: glows and flares are tinted, in normal blending.
 - Nothing flashes more than once a second.
 - Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.
 - Movement is real: free fall for coins, air drag and tumbling for paper, streaks as long as the shutter is open.
 - Expensive, so don't: `backdrop-filter`, live `feTurbulence`, one filter per particle.
+
+<!-- packs:start -->
+## Effect packs (`src/kit/packs/`)
+
+A scene asks for one by name, like every other effect: `"vfx": "eclipse"`. Each tells a small story of 5 to 11 seconds that fits a headline, uses the
+lower part of a Short and keeps clear of the words and the logo. One per scene, a different one each time. Hints on objects and lengths: `PackNN.md`.
+
+**Water** (pack 01)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `splashCrown` | the object lands in water: a crown of water rises round it, with fingers that throw off drops; the drops fall past the words into a pool in the lower page, which drips on for ever: two small crowns, their rings meet and a jet stands up. Two side puddles on 16:9 | an entrance, "make a splash", a first day, something that has an effect |
+| `meltingIce` | the object is frozen into a block of ice: it cracks, two corners break off, fall past the words and slide over the lower page, water runs down, the ice melts to a pool, and snowdrops come up on a bank of grass | a thaw: "the hiring freeze is over", winter to spring, something gets moving again, a locked account opened |
+| `rainWindow` | the page is a misted window: the place for the words is wiped free, the mist clears round the object, drops run down in crooked ways and swallow others, a finger draws a sun and a rising arrow; rain goes on for ever. A strong cool colour over the whole page | rainy days, home office, evenings, staying in and applying, autumn |
+| `waterfall` | a river comes over the edge between two mossy boulders and falls behind the object on its shelf of rock; foam boils up, the water runs off at both ends past the words into a pool, where a salmon leaps. Never stops | going up against the stream, careers, energy, hydro power, nature and holidays |
+| `bubbleColumn` | the page fills with water; a shell on the sandy ground opens again and again and lets bubbles go: they swing upwards, part before the words, close round the object to one big quivering bubble that breaks up into many. Never stops | something keeps coming up, new jobs, ideas, "take a deep breath", a protected place, holidays, the sea |
+
+**Sky** (pack 02)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `aurora` | northern lights hang round the object: a quiet green arc, a surge of light runs along it, big folds with a pink hem, then slow patches; below, a winter night with mountains, a hut and a lake that mirrors them | winter, the north, "work where others go on holiday", a wow without noise |
+| `hailstorm` | an umbrella springs open over the object, hail dents its cloth, jumps off, piles up beside a pot of tulips; a giant stone cracks open and shows its rings, then the sun melts it all | insurance, protection, notice periods, "you are covered" |
+| `rainbowArc` | a shower falls on the object, its cloud opens in two and each half draws one side of the rainbow while it slides down to the foot of it; drops change colour on their way through the bow, a pond mirrors it, ducks cross | the reward after hard work, approval, good news, April weather |
+| `sunriseGlow` | the sun rises over the sea behind the object: green flash, flat red disc, foot on the water, clouds lit from below, rays, glitter on the waves, a sailing boat | a new start, the first day, morning, hope |
+| `tornado` | the object stands in the calm eye of a tornado: papers, folders and a chair fly round it, a tree, a windsock and a bale in the fields below feel the wind; then it dies as a rope and everything falls | paperwork chaos, "stay calm", rule changes, stress |
+
+**Light** (pack 03)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `neonSign` | hot glass is bent round the object into a big arrow with stars, on a board cut to its shape and held by chains; the switch is thrown, the gas lights up from both ends, bulbs run, moths come, a puddle on the cobbles mirrors it all | "now hiring", opening, "look here", evening and restaurant jobs |
+| `roseWindow` | a rose window is set together pane by pane behind the object; the sun wanders past behind it and its coloured picture slides over a round stone floor, a cloud passes once | culture, Cologne and old towns, hope, "in a new light", calm endings, December |
+| `lightTrails` | night traffic in one long exposure: a road loops round the object on pillars, a second one winds towards us; every car leaves white, red, amber or blue lines until both are rivers of light | night shift, commuting, driving, logistics, city life, speed |
+| `caustics` | sunlight in a pool: a net of light runs over the tiles and a second one dances round the object; a swim ring drops in and its waves bend everything | summer, holidays, free time, swimming pool and hotel jobs, calm |
+| `mirrorBall` | a mirror ball rises on a small stage, three coloured lamps go on, it starts to turn: spots of light wander over page and object | first salary, party, end of work, anniversary, "you got the job" |
+
+**Cloth and paper** (pack 04)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `ribbonWrap` | a satin ribbon runs off its spool on the gift table, up the side of the page and twice round the object; scissors cut it, the ring closes and a bow with a tag "Für dich" opens. Needs 170 frames | a good offer, benefits, a present, "this is for you" |
+| `curtainOpen` | a velvet curtain hides the object, is drawn open with a swinging hem and tied back; lamps find the object, their light falls on the theatre seats below. The object is hidden for the first 40 frames | a reveal, "here it is", the winner, a new feature |
+| `waxSeal` | red wax is melted over a candle, poured onto the object over two ribbon ends, stamped and cools to a raised seal; candle, stamp and letters stand on the desk below. Needs 200 frames | a signed contract, official papers, "accepted", promises. Objects with a calm middle: mail, contract |
+| `origamiFold` | a printed square of paper is folded to a crane as in a folding book, two smaller ones follow; they beat their wings, fly up past the text and circle the object for ever. Needs 200 frames | step by step, learning, degrees, patience, small things become big |
+| `paperStreamers` | paper rolls fall unrolling from the top, curl up, others are thrown behind and in front of the object; dots jump on the dance floor | probation passed, birthday, New Year, carnival, a first day |
+
+**Energy** (pack 05)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `plasmaDome` | the object stands under a glass bell; a knife switch falls, filaments of plasma climb the glass round it, five gas tubes on a lab bench below light up without a wire, then an earthed brass ball swings in and draws all the lightning to itself | electricians, engineers, science, power, "full of energy" |
+| `gridShock` | the coil under the object loads and strikes, the shock runs down two cables beside the words into a net of cords and throws rings of colour through it, each stronger than the last: marbles jump, lamps on a power line flare, and house after house in the sleeping town behind it gets its light | impact, "one thing changes everything", networks, big news |
+| `ferrofluid` | black oil full of iron round the object and in a dish below: the magnets go on, it breaks up into rows of shining spikes and climbs an iron spiral, nuts, a key and a paper clip fly to it, then a wave runs round for ever | attraction, "employers come to you", research, technology |
+| `hologram` | a plate projects the object layer by layer as blue light while a small town is written on a table below; then an orange ring makes both real from the top down | plans that come true, new city, digital, IT, "make it real" |
+| `windUp` | a key winds the big mainspring of a clockwork behind the object, click by click; let go, the object jumps, the balance swings and three tin toys run along a ruler until their energy is gone; then it is wound again | motivation, a new week, first day, time, energy |
+
+**Space** (pack 06)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `eclipse` | the moon slides over the sun behind the object: crescent, beads of light, diamond ring, then the corona in a dusk that is orange all round; in the land below a telescope throws the crescent on a white disc, small crescents lie under the tree, birds go to roost, flowers close, the lamp goes on, then it is day again (needs 270 frames) | a rare chance, "do not miss it", a date that comes once, finding a flat |
+| `planetRings` | an icy moon sinks towards a planet behind the object, is torn open by the tides and spreads into rings that pass in front of the object; a lander watches from a world of ice and geysers | "every piece falls into place", order out of chaos, moving, building a life |
+| `starWarp` | the round window of a ship opens behind the object, the lever goes forward, stars become coloured streaks, a blue planet grows out of a point; on the panel the speed climbs, the days run down to 0, coffee floats out of its glass | a jump ahead, deadlines, "fast forward to ...", arriving |
+| `meteorShower` | a comet passes behind the object and loses stones; they burn up over Europe at night, and the biggest one makes the lights of Germany shine gold | wishes, jobs all over Germany, "it lands here", a big announcement |
+| `constellation` | an old star atlas opens under the words; its brightest stars leave the charts, fly up beside the words and join to a line round the object, which fills with night | connecting the dots, finding one's way, plans, networks |
+
+**Thick liquids** (pack 07)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `liquidMetal` | the object lands in a pool of liquid metal that mirrors sky, horizon and ground; drops leave its rim, fall past the words, roll together to a quivering ball that stands up as €, tick, arrow and heart, each pair of new drops makes the next sign. Never stops; on 16:9 one sign on each side | pay, "turn X into Y", something takes shape, a goal reached |
+| `honeyDrip` | the object stands on a shelf of honeycomb and presses the honey out: lobes over the edge, two strands past the words that wind up in coils and fill a big comb cell by cell until the bees put lids on; one bee dances the figure of eight. On 16:9 a comb on each side, fed from the top | perks and benefits, saving bit by bit, teamwork, "sweet deal", spring |
+| `lavaLamp` | the object stands inside a giant lava lamp: the switch tips, the bulb warms the wax, lumps let go, squeeze past the words along the glass, cool down at the top and sink again. Never stops; two slim lamps on 16:9 | evenings, free time, work-life balance, flat and home, "take it easy", ideas that rise |
+| `paintMarble` | marbled paint: drops fall round the object and on the lower page and spread to rings, a stylus draws the rings behind the object to a flower, a comb feathers the lower page; the words stand in a clear opening that no paint can enter. Very colourful, over the whole page | creative and design jobs, variety, many cultures, "find your own pattern" |
+| `oilFilm` | rain fills the hollows of a cobbled German street, drops of oil spread on the dark water in the real rainbow colours of a thin film, whirls and raindrops bend the rings, a leaf floats by | grey days, rain, city life, "look closer", mechanics and chemistry, something ordinary turns out beautiful |
+
+**Plants** (pack 08)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `flowerBloom` | a water lily bud closes round the object, the green sepals fold down, the petals open one after the other and the object stands in the golden heart, pollen rises; the page below becomes a pond: leaves unfold, three small lilies come up and open, dew from the big petals makes rings | "opens up", a new life, a new home, spring, something that has been waiting is ready now |
+| `vineGrow` | a watering can waters a clay pot; two shoots of a morning glory climb past the words (on 16:9 up canes and along a cord), wind round the object in front and behind, unfold their leaves and open blue and pink flowers; a ladybird walks up | growth: a career, savings, a skill, a company; "it takes a little time" |
+| `grassWind` | a meadow with poppies, cornflowers, daisies and rye grows in the lower page, the object stands on a piece of the same meadow; gusts run over it in bright waves, bend everything, tear off petals. Never stops | summer, cycling, free time, fresh wind, change, life in the country |
+| `dandelion` | a dandelion blooms, closes and opens as a ball of seeds next to a second one; gusts carry the seeds past the words to the object, some land beside it, take root and bloom; a snail crosses the lawn | sending out applications, spreading the word, many small tries and one takes root, moving far away |
+| `autumnTree` | a tree grows up the side of the page, holds the object on one limb and roofs it with another; the leaves come, turn yellow and red and fall on the limb and on a heap, out of which a hedgehog looks | autumn, the start of term, settling in, a home, time passes. For `quote` and `hook` scenes without a flap board: there the scene knows where the object stands |
+
+**Heat** (pack 09)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `candleRing` | one match is struck on its box in the lower page, climbs past the words, goes round the object from wick to wick (nine candles, those behind it too), lights three big candles below and is shaken out; wax runs, then draughts go through all flames for ever. 16:9: big candles in both lower corners | "one yes changes everything", a home, warmth, patience, winter evenings |
+| `emberRise` | a spark falls from the object and lights a camp fire in the lower page; bread on sticks turns brown, a log breaks, and hundreds of embers rise, part before the words and whirl round the object until they are ash. 16:9: two fire bowls beside the object, their embers meet over it. Burns for ever | "one spark is enough", networks, team spirit, evenings, a chat that leads to more |
+| `volcano` | the page is cut open: under the words lies a chamber of molten rock, it climbs through two cracks beside them, piles up a volcano behind the object and erupts for ever; every burst is a gas bubble that was seen coming. Bombs, ash cloud, lava on the slopes. Best with an object that is not higher than 150 units, so that the crater stays free | quiet work and a big moment, breakthroughs, big news, pressure that builds up |
+| `sparklerDraw` | a sparkler comes out of its jar, catches fire at a tea light and draws one long line of light: past the words, in loops round the object, and a lucky clover below (16:9: a star and a clover beside it); the burnt wire hisses in a glass of water, the line goes on twinkling | New Year, birthdays, good luck, a contract signed, a milestone |
+| `thermalRise` | the sun warms a ploughed field in the lower page; warm air shimmers, comes loose, passes the words and winds up round the object, a glider and three storks circle in it up to the cloud that grows at its top; the windsock shows the air streaming in. Goes on for ever | support that lifts you, training, a career that takes off, summer, travelling |
+
+**Data** (pack 10)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `circuitTrace` | the page is a white circuit board, the object stands on its pin strip: copper traces grow, parts fall into place and are soldered, the switch goes over, but the current stops at a gap; a chip marked SKILL drops in, the loop closes, lamps light up one after another, a small fan starts, the display counts and stops at "JObS" | skills, German courses, "the missing piece", requirements |
+| `networkPulse` | pole after pole is set up from a far village to the object, wires swing, swallows settle on them; then JOB runs along the whole line in Morse code, the birds hop, and the yellow phone box at its end rings | networking, contacts, being reached, messages from employers |
+| `serverLights` | a server rack rolls in with a cat asleep on it, units are pushed in, the plug goes into the wall, lamps wake up, cables climb to a router under the object; one disk fails, is swapped and filled again while everything goes on | "online day and night", job portals, reliability, IT jobs |
+| `dataRain` | seventy years of data carriers in their real sizes rain past the object and pile up (punched cards that say ENGLISH JOBS IN GERMANY in card code, tape, floppies, cassettes, discs, disks, memory cards); a small stick lands on top and all of it streams as zeros and ones into the object | digital copies of documents, uploads, "keep your papers safe", archives |
+| `codeTyping` | a German teleprinter types 10 PRINT HALLO 20 GOTO 10, its tape is punched in the real five-unit code, climbs the page and winds round the object twice, low at its foot and high at its top, so that its middle stays free; chads fall into their box; it types on for ever | IT jobs, coding, applications, "write it down" (`object`: the tape passes in front of the object) |
+
+**Celebration** (pack 11)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `partyPoppers` | three weights count down 3, 2, 1 and pull three party poppers on a table with a cake and presents; folded paper fans fly past the words like arrows and open to a wreath of rosettes round the object | "3, 2, 1", a new job, an opening, a birthday, an anniversary |
+| `skyLanterns` | night falls on a lake with a village; lanterns with wishes (JOB, VISUM, TEAM ...) fill on a jetty and in a boat, rise past the words and get small in the distance; a great lantern fills behind the object, so the object is the wish it carries. Never stops. A dream picture only: letting real sky lanterns fly is forbidden in nearly all of Germany and selling them is too, so never use it for tips on what to do | wishes, big plans, hope, New Year, calm endings |
+| `confettiCannon` | a circus cannon fires confetti, a stopwatch stops the world: we walk round the cloud that hangs round the object, everything runs back into the barrel and out again. Needs 260 frames | "remember this moment", graduation, a first day, a milestone |
+| `corkPop` | a bottle in a tub of ice is opened: the wire is turned off, the cork creeps, pops, bounces off the edge of the page, flies over the object and falls on a hotel bell; foam runs down, the cap runs down on its rim. The label says 0,0 % | a signed contract, "done", an offer accepted |
+| `medalDrop` | an old screw press strikes a medal, a spring throws it past the words, its ribbon in black, red and gold slips over the object and the medal swings and gleams; on a Short the press goes on with silver and bronze | "you earned it", probation passed, ranking, recognition of a qualification |
+
+**Building** (pack 12)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `brickAssemble` | bricks leap from their pallets past the words and build a stepped gable like in Lübeck round the object: piers, a wooden centring, the ring of the arch from both sides, keystone with a star, sandstone copings; the centring swings away, lanterns go on. In the yard below a mixer turns, sparrows come back when it is done. Needs 215 frames | a new life, a home, building a career, "piece by piece" |
+| `craneDelivery` | a tower crane sets down a crate over the object, its walls fall open one by one, straw flies; then the hook goes down past the words and fetches a wreath with ribbons from a truck on the building site. The object is hidden for the first 45 frames. Needs 210 frames | "it has arrived": a job, a contract, a new feature, a flat; topping-out feast |
+| `scaffoldRise` | two scaffold towers rise beside the object, a printed sheet ("Wir bauen um", we are rebuilding) rolls down over it; every knock behind it sends rubble down a long chute past the words into a skip, watched by a cat; the sheet goes up and the object shines. It is hidden from frame 95 to 185. Needs 210 frames | improving a CV or profile, renovation, new rules, before and after |
+| `paintRoller` | a wall is masked with tape, a roller takes yellow paint from its tray and rolls lane after lane behind the object, a small one adds a blue stripe; the tape is pulled off and leaves a house (or arrow up) with sharp edges. Below an empty flat with moving boxes, ladder, radio. Needs 235 frames | a new flat, a fresh start, a career change, "make it yours" |
+| `tapeMeasure` | a steel tape runs up beside the words and round the object, a folding rule on the workbench turns into a house, a pencil notes width and height; the tape snaps back, its case jumps, the pencil writes "Passt!" (it fits) and the rule becomes a tick. Needs 235 frames | "does it fit you?", requirements, sizes, comparing, checking twice |
+
+**Traces of travel** (pack 13)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `tireTracks` | fresh snow seen from above: a car with a whole flat on its roof drives round the object, its tread stays in the snow, then it backs into the one swept parking space between snowed-in cars; a crow flies off (needs 260 frames) | finding a flat, arriving, moving house, "there is a place for you" |
+| `trainSmoke` | a steam train stops at a small station above lit shops, the signal goes up, it leaves with the luggage; its smoke climbs beside the words and curls round the object as a cloud (needs 280 frames) | next stop, connections, departure, on time, commuting |
+| `contrailLoop` | a stunt plane takes off from an airfield, draws two rings of blue and yellow smoke round the object and lands again; the smoke breaks up into a chain of links (needs 280 frames) | career take-off, a start, showing what you can do |
+| `boatWake` | a parasail opens behind the object and carries it on a swing seat; its line goes down beside the words to a motor boat whose wake fills a lake with mountains, sails, buoys and ducks | make waves, being pulled up, holidays, summer, a new life |
+| `bikeLights` | a bicycle wheel behind the object paints a small town with the lamps in its spokes; below, on a river path at night, bicycles pass and only the lines of their lights stay | cycling to work, night shift, commuting, city life |
+
+**Kitchen** (pack 14)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `toastPop` | bread gets brown in a long-slot toaster while the giant slice behind the object toasts with it; at the pop four slices with burnt-in signs (briefcase, letter, house, tick) fly over into the rack beside the job pages, the object jumps, butter melts and runs down | morning, new jobs every day, alerts, "ready" |
+| `flourCloud` | a spring throws the object into flour: a thick cloud rolls out, and when it has gone, white rays stand on the slate behind it; below a mixer makes dough, a shaken sieve dusts a rye loaf through a cut-out plate that lifts off and leaves a house with a heart | arriving, first impression, leaving a mark, crafts, bakers |
+| `milkInCoffee` | the object stands on a big cup seen from above, drops of milk fall in and two whisks draw them out to spirals; below two jugs on rails pour a leaf and a heart into two cups | colleagues, breaks, team, settling in, "the right mix" |
+| `saltShake` | shakers on arms salt and pepper the object until it sneezes; below a spring scale counts exactly "1 PINCH" of crystals, throws them across into a glass pot, and the water boils up | courage, small extras, tips, "the missing ingredient" |
+| `noodleSwirl` | a press lets noodles down to the turning plate under the object, they wind a nest round it, cheese and basil follow; below letters fall into a soup and find together to HALLO, a fork on a motor winds up spaghetti | learning German, step by step, patience, canteen, lunch break |
+
+**Music** (pack 15)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `organStops` | a pipe organ is built round the object, stop by stop: bellows breathe in the lower page, the knobs of the console come out by themselves and each one brings its rank (tin pipes, mixture, trumpets, a turning star with bells); keys go down, pipes that sound glow and show the swinging air. Plays a chorale for ever. 16:9: a whole front of pipes, bellows left, console right | "pull out all the stops", an application with full force, tradition, craft, step by step to something big |
+| `bellTower` | two bells (16:9: four) swing in a timber frame over the object, their ropes dance down past the words; rings of sound run over a sleeping old town, and where they arrive the shutters fly open and the light goes on. Pigeons take off and come back. Goes on for ever | good news, an acceptance, a new home, a start, reach |
+| `inStep` | five metronomes (16:9: six) start one after the other on a board that rolls on tins; each writes its swing as a coloured line that runs past the words and round the object: first a tangle, after about seven seconds one striped ribbon with gold marks at every common beat | teams, onboarding, routine, "from chaos to rhythm", integration |
+| `wireSong` | swallows land on five telephone wires over a flower meadow and are the notes of "Alle Vögel sind schon da"; what they sing rises past the words and settles on a staff that turns round the object, half behind and half in front. 16:9: the wires run behind the object. Goes on for ever | a new life, your own way, arriving, spring, languages, culture, travelling |
+| `soundDesk` | the faders of a mixing desk go up by themselves (ENGLISH, CV, SKILLS, GERMAN, COURAGE); each wakes its part of an equalizer as high as the page, loudspeakers pump, a cactus and a mug hop on them; at last the master fader CHANCES goes to the top | "turn up your chances", skills that add up, IT and media jobs, energy |
+
+**Physics toys** (pack 16)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `slinkySteps` | a rainbow spring is thrown over the object, pours itself down beside the words and walks down an escalator; the stairs wake up and run against it, so it walks on for ever while a display counts its steps. The side of the escalator is open: steps, chain, motor | "one step at a time", patience, learning a language, keep going |
+| `bouncingMarbles` | glass marbles roll over the object, slide down a pole and jump over tuned drums: the first two miss, each time a screw is turned, the third one flies through the ring to the goal, then all of them do. A board keeps count. Never stops. Needs 280 frames | "try again", applications, exams, second chances, practice |
+| `gyroscope` | a falling weight spins up a toy gyroscope, it walks round its tower and draws its nodding way in red, survives the knock of a hammer; beside the words a belt drives three rings that tumble round the object, which stays calm. Best with a compact object. Needs 260 frames | balance, "stay calm", work and life, stability |
+| `dominoRing` | two waves of dominoes run round the object and send off a ball, it starts a row in which every domino is bigger than the last; the biggest falls across a gorge and is the bridge to the sign JOB. Needs 270 frames | small cause, big effect, the first step, one mail that changes everything |
+| `pendulumWave` | eleven balls hang from a bent beam on strings of eleven lengths, two combs let them go in two rows; they run through zigzag, waves and one long curve until all meet in one line and a bell rings. A star of brass spokes behind the object shows the same swings: star, flower, circle. Never stops; the meeting comes after 250 frames | teamwork, finding a rhythm, the first weeks in a job, patience pays |
+
+**Minerals and sand** (pack 17)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `geodeOpen` | a plain round stone hides the object; a geologist's hammer hits it three times, the front breaks off and the object stands in a hollow full of amethyst; the pieces fall past the words into a basalt quarry with the sign "Glück auf" and hit three more stones, which split and show yellow, blue and green crystals; a lizard runs off and comes back. The object is hidden for the first 58 frames | "look inside", hidden talent, a strength nobody has seen, a surprise. Needs 160 frames |
+| `crystalGrow` | crystals from a kit: two threads hang from the pencil under the object into glasses with blue and yellow solution, the liquid climbs past the words, crystals start on the thread and grow to a big crown behind the object, blue and yellow meet as green; in the third glass the best crystal turns on its thread and a label counts day 1 to 30 | step by step, patience, learning, saving, a career that grows. Needs 170 frames |
+| `giantSnowflake` | a snow crystal grows round the object as the thermometer has it: plate at -2 °C, star at -15, plates on the tips at -11; five others, each of another kind, sink past the words onto dark velvet beside a microscope, a robin watches; snow lies down round the foot of the object | "no two are alike", CVs, your own way, winter, December. Needs 170 frames |
+| `saltFlat` | a salt lake dries out under the words: the water sinks into six-sided fields, the salt ridges grow, the ponds turn from turquoise to pink, heaps of salt stand in them; stepped salt cubes grow at the foot of the object, two flamingos fly up past the words, land beside it and bow to each other for ever | "worth your salt", pay, value, something that stays when the rest has gone, wide calm pictures. Needs 160 frames |
+| `sandDune` | the object is half buried; the wind takes the sand off it, a stream of sand falls beside the words, and in the desert below the big dune walks on and uncovers a signpost (JOBS, Hamburg, Berlin, München) and a chest full of papers; camels with luggage pass, a fennec comes out. The lower part of the object is covered at first | "uncover", the hidden job market, searching, a long way, patience. Needs 170 frames |
+
+**Animals** (pack 18)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `butterflies` | the whole life of a swallowtail on one fennel stem under the words: the caterpillar walks up, ties itself on, becomes a chrysalis, sun and moon pass, it opens, the butterfly fills its wings, flies past the words and sits down on top of the object; eight others join it. A new caterpillar is already on its way | a career change, a new start, change that takes time, spring |
+| `fireflies` | the object lies in the shade of a bush, below lie a wood and a meadow at night with an owl on a post; fireflies wander, five of them light an old lantern, the others fly up, sit down round the object and fall into one common beat that lights it up | job search, "no longer in the dark", help, a team that finds its rhythm, winter evenings |
+| `fishSchool` | one small orange fish is alone in the sea under the words, big striped ones pass by, then a blue school comes and takes it along; the tide rises over the page (text stays clear) and the school swims round the object, half of it behind | schools and kindergarten, finding friends or a team, arriving, joining in |
+| `geeseFormation` | two wild geese pick up the cords of a swing on which the object stands and carry it; under the words Germany passes by from the Alps over the Rhine and an old town to the lighthouse on the North Sea, while seven more geese find their V and change the leader | moving to Germany, relocation, a long way made together, teamwork, travelling |
+| `beeTrails` | a swarm of bees hangs in an apple tree; scouts look at a boot, a nest box and the house (dashed trails), dance on the bunch for the house, then the whole swarm lets go, flies round it and moves in at the round window (made for `house`) | looking for a flat, moving in, word of mouth, deciding together |
+
+**Money** (pack 19)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `coinFountain` | a coin is tossed into a stone fountain; after a gurgle water and coins rise: a water bell carries the coin of the wish, two arcs leap up beside the object, fall past the words and splash into the basin, the object floats on its own jet in a dish; a pigeon on the rim moves over | wishes and plans, new year, a fresh start, "what if" |
+| `banknoteWhirl` | a fan takes the month's pay out of a tin box, the notes fly up the edge of the page, whirl round the object in space and land in four envelopes: home, food, way to work, trip; each full one gets a tick | budget, what the pay is for, fixed costs, planning a month |
+| `savingsJar` | the object stands in a big preserving jar that fills with coins until the last one runs round the rim; below a calendar loses a page a month, three coins roll down a sorting rail and each finds the gap of its size and the jar of its goal | saving, monthly habits, goals, patience, deposits |
+| `coinTowerRise` | a dispenser on a gantry builds five towers of coins along a pencilled plan, a step higher each; with every step a big coin slides in under the object, which hops up on it; the last tower sways, then gets a flag (on 16:9 a room is furnished as well) | steps to a goal, a flat of one's own, moving up, progress |
+| `priceTagRain` | price tags with signs (no amounts) rain on the object and jump off it, fall past the words and catch the thing they belong to on a shop conveyor; the scanner reads them, the till prints the list, at the end tick and open drawer | cost of living, shopping, first weeks, being prepared, insurance (umbrella) |
+
+**Paperwork** (pack 20)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `formsFly` | forms of all colours sit on telephone wires like swallows, get a fright, fly round the object as a swarm (behind it and in front of it) and home into a loft with a hole for each; lamps go on, a cat looks after them, and a small yellow note that overslept finds the last hole, the heart under the roof. Needs 325 frames | registering, applications sent, "everything in its place", a home, arriving |
+| `stampStorm` | rubber stamps ride a chairoplane (a stamp carousel), let go, bounce on an ink pad and print a wreath of real German desk words round the object; at last the object jumps and prints the big ring "Angekommen" itself. Needs 280 frames | approved, visa, Anmeldung, many steps to one aim, "you have arrived" |
+| `folderFan` | a peacock made of a ring binder walks through a castle park and spreads folders for feathers; the same fan, big and with tabs (CV, B.Sc., Deutsch B1 ...), opens behind the object; a hole punch is the fountain, and the hen answers with her own small fan. Needs 260 frames | qualifications, CV, strengths, applications, "show what you can do" |
+| `envelopeBurst` | snail mail: a snail with a lamp carries one letter through a day and a night, past the signs 3 cm, 2 cm, 1 cm, up the post and into the letter box, which bursts with letters and a card "JA!"; the big envelope behind the object swells with it and flies open. Needs 310 frames | waiting for an answer, good news, an offer, patience |
+| `checklistRain` | rain runs through gutter, tipping bucket and rain chain into the four boxes of a list (a home, a job, German, friends); a green tick grows in each, a big one behind the object; then sun, rainbow, a butterfly, and the frog goes for a swim. Needs 290 frames | checklists, first weeks, step by step, settling in, patience |
+
+**Travel** (pack 21)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `mapUnfold` | a folded road map slides over a wooden table, opens crease by crease, towns of card stand up from it (harbour, television tower, cathedral, Alps); a paper balloon flies from it to the object, which stands in a pop-up book of hills (needs 270 frames) | moving to Germany, planning, "where to live", choosing a city |
+| `passportStamps` | a huge wooden stamp comes down on the object and leaves it in a round "Willkommen" print; below, stamps leap from their carousel to the ink pad and into an open booklet, step 1 to 4, then the desk bell rings (needs 250 frames) | Anmeldung, papers, permits, steps done one by one, welcome |
+| `luggageBelt` | the object comes through a strip curtain on a belt; in the baggage hall below the lamp turns, the belt starts, all sorts of cases come round and the blue one with the heart stops in the middle (needs 260 frames) | arriving, moving, what to pack, first days |
+| `compassNeedle` | a brass compass behind the object swings to north; then you turn on the spot: sea, wind farm, capital, Alps go by until the green mark meets the home town (needs 260 frames) | finding your way, career direction, choosing where to go |
+| `routeDraw` | a flat map grows into a relief of card plates, the best way up draws itself past the stations CV, interview and contract, and a cabin rides from the summit to the object, where the goal flag goes up (needs 290 frames) | step by step to the job, roadmap, application process |
+
+**Time** (pack 22)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `sundialShadow` | the sun goes over the object on its real summer path and passes two clouds, two tall sunflowers beside the words turn after it; in the garden below the shadow of a sundial moves from VI to VI, and the flower bed it points at opens (some close again in the afternoon, as in the flower clock of Linnaeus). Bees from a straw hive, a butterfly rests on the gnomon at noon. 16:9: the dial lies below or beside the words. Needs about 270 frames, then a quiet evening | "every hour counts", working hours, summer, patience, "your time will come" |
+| `seasonsTurn` | a round world turns on by a quarter: FRÜHLING with stork and cherry tree, SOMMER at the lake, HERBST with vines and kite, WINTER with a lit fir, each with its months; the arch over the object changes with it from blossom to cherries, red leaves and snow, and petals, leaves or flakes fall. Goes round for ever, one season is about 118 frames. 16:9: a world in each lower corner | living in Germany, a year abroad, seasonal jobs, winter and summer semester, "stay all year" |
+| `calendarPages` | a tear-off calendar on a desk: from Monday to Saturday sheet after sheet is torn off, flies up beside the words and is pegged to a cord behind the object, each with a German word (der blue, die red, das green), its sign and later its English side; a plant gets a leaf and a list a tick for each. Sunday stays: die Ruhe. The words are fixed: Vertrag, Wohnung, Gehalt, Termin, Feierabend, Brötchen. Full after about 260 frames, then the sheets turn for ever | learning German, a daily habit, "one step every day", language courses, first week at work |
+| `clockworkBloom` | an automaton: wheels turn coloured cams, rods ride on them and lift tin birds, flowers and a butterfly; two long rods beside the words push a ratchet, and with every stroke one more petal of blue or red enamel springs open round the object. All fifteen are open after about 290 frames, the machine runs on. 16:9: one box of wheels in each lower corner | small steps with big results, engineering, Ausbildung, teamwork, a career that opens up |
+| `hourSand` | sand in eight colours runs from two glass globes beside the object through hoses past the words, swinging spouts lay it into a big glass bowl, layer on layer, with real slopes; when the globes are empty (about 270 frames) a small house, two trees and a flag are set on the landscape. Brass plate: STÜCK FÜR STÜCK (bit by bit). 16:9: a bowl in each lower corner | "little by little", savings, experience that adds up, building a life, patience |
+
+**Sea** (pack 25)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `tideFoam` | the word ABSAGE stands in the sand of a North Sea beach. A big wave wipes out AB, the next one leaves ZU behind in shells: ZUSAGE. Sanderlings run before the foam, a crab cheers, round the object the same waves lap at a sandbank with two gulls. Small waves keep coming. Needs 290 frames | a refusal is not the end, applications, "try again", good news by mail |
+| `whirlpool` | forms and a paper boat circle in a whirlpool. From the quay under the object a rescue crane lets down a ring buoy, pulls the boat out, the hole closes and a file marked ERLEDIGT comes up; the last forms jump into it. Needs 290 frames | paperwork, visa, taxes, Anmeldung, "we help you out" |
+| `jellyfish` | in the dark sea one jellyfish starts to glow, its ring of light wakes the next one and so on; sparks rise beside the words and the big one behind the object lights up last. Even the angler fish switches its lamp on. Never stops. Needs 260 frames | talent, ideas, learning from each other, confidence |
+| `coralGrow` | a larva settles on a bare stone, year by year (a board counts) a reef grows from it, fish, a clown fish and a turtle move in; the same reef grows round the object, some of it in front. Never stops. Needs 280 frames | building a home, small steps, a network, the first years in Germany |
+| `messageBottle` | a letter in a bottle crosses the sea: palm island, storm, night with moon and whale, dawn, the lighthouse and the quay of Hamburg, a buoy counts the kilometres. The cork pops and the letter opens: WILLKOMMEN. Round the object a small bottle goes round on a ring of sea; best with the globe. Needs 310 frames | applying from abroad, moving to Germany, "your message arrives" |
+
+<!-- packs:end -->
 
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
 

@@ -1,0 +1,7 @@
+[
+  {"vfx": "toastPop", "text": "New jobs pop up every morning", "icon": "clock", "dur": 290},
+  {"vfx": "flourCloud", "text": "Arrive and leave your mark", "icon": "suitcase", "dur": 290},
+  {"vfx": "milkInCoffee", "text": "Meet your new team over coffee", "icon": "coffee", "dur": 300},
+  {"vfx": "saltShake", "text": "Add a pinch of courage to your CV", "icon": "contract", "dur": 290},
+  {"vfx": "noodleSwirl", "text": "Learn German bite by bite", "icon": "books", "dur": 290}
+]

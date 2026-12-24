@@ -1,15 +1,20 @@
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { FACES, FOLDS, LAUNCH, type P2, type Piece, REST, STEPS, TOUCH, type V3, airAt, bankAt, bookAt, foldAt, keel, loadAt, middleAt, noseAt, part, place, pullAt, viewAt, wingsAt } from "./paperMotion";
 
 /**
- * A CV folds itself into a paper plane, is shot off a desk by a rubber band, nearly stalls over the roofs, dives, pulls
- * out and lands on the window sill of an office. Every piece of paper knows its place on the sheet, so the printed side
- * and the blank side stay true through all folds and in the air (paperMotion.ts).
+ * A CV folds itself into a paper plane, is shot off a desk by a rubber band and flies round a small world: the desk goes
+ * down on the left, little houses pass below, it nearly stalls, dives, pulls out, and the office comes up on the right,
+ * where it lands on the window sill. Nothing lies behind it but the page. Every piece of paper knows its place on the
+ * sheet, so the printed side and the blank side stay true through all folds and in the air (paperMotion.ts).
  */
-const [L, T, W, H] = [8, 8, 184, 184];
-const M = 40; // units per metre of the way
-const PLANE_X = 82;
-const HIGH = (h: number) => 158 - h * 41;
+const M = 28; // units per metre of the way
+const SMALL = 0.763; // plane and launcher in the air view against the size they were drawn in
+const PLANE_X = 100;
+const HIGH = (h: number) => 97.6 - h * M;
+/** The small world: middle, radius, and the distance from the middle at which the sill moves as fast as the plane. */
+const [WX, WY, WR, SILL_R] = [106, 152, 42, 54];
+const STOP = REST - 0.62; // where it touches the sill
+const TURN = (STOP * M) / SILL_R / (Math.PI / 180); // degrees from the desk to the office, a little more than one full turn
 const BLANK = "#D3E3F8";
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -60,21 +65,24 @@ const drawPiece = (piece: Piece, toRoom: (q: P2) => V3, see: ReturnType<typeof c
 };
 
 const sheetOf = (p: Piece): Piece => ({ ...p, paper: [[-105, 0], [105, 0], [105, 297], [-105, 297]] });
-const Cloud = ({ x, y, k }: { x: number; y: number; k: number }) => <path d="M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z" fill={PAPER} opacity="0.92" transform={`translate(${x.toFixed(2)} ${y}) scale(${k})`} />;
-const Roof = ({ x, i }: { x: number; i: number }) => { const w = 24 + (i % 3) * 6; const h = 13 + ((i * 7) % 11); const y = 178; const wall = ["#F6D9A8", "#E7E3EE", "#F3C6A5", "#D9E6EF"][i % 4]; return <g transform={`translate(${x.toFixed(2)} 0)`} {...line} strokeWidth="1.9">{i % 5 === 2 ? <><path d={`M2 ${y} V${y - 34} H14 V${y} Z`} fill="#EFE3CC" /><path d={`M0 ${y - 34} L8 ${y - 58} L16 ${y - 34} Z`} fill="#56718A" /><circle cx="8" cy={y - 27} r="2.4" fill={PAPER} strokeWidth="1.2" /></> : <><path d={`M0 ${y + 14} V${y - h} H${w} V${y + 14} Z`} fill={wall} /><path d={`M-3 ${y - h} L${w * 0.24} ${y - h - 13} H${w * 0.76} L${w + 3} ${y - h} Z`} fill={i % 2 ? "#C4513B" : "#A8432F"} /><path d={`M${w * 0.62} ${y - h - 8} v-9 h5 v9`} fill="#8E4A35" /><path d={`M5 ${y - h + 4} h5 v5 h-5 Z M${w - 10} ${y - h + 4} h5 v5 h-5 Z`} fill="#FFE08A" strokeWidth="1.2" /></>}</g>; };
+const Cloud = ({ x, y, k }: { x: number; y: number; k: number }) => <path d="M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z" fill={PAPER} {...line} strokeWidth="2.6" transform={`translate(${x.toFixed(2)} ${y}) scale(${k})`} />;
+const Roof = ({ i }: { i: number }) => { const w = 24 + (i % 3) * 6; const h = 13 + ((i * 7) % 11); const y = 0; const wall = ["#F6D9A8", "#E7E3EE", "#F3C6A5", "#D9E6EF"][i % 4]; return <g transform={`translate(${-(i % 5 === 2 ? 16 : w) / 2} 0)`} {...line} strokeWidth="2.6">{i % 5 === 2 ? <><path d={`M2 ${y} V${y - 34} H14 V${y} Z`} fill="#EFE3CC" /><path d={`M0 ${y - 34} L8 ${y - 58} L16 ${y - 34} Z`} fill="#56718A" /><circle cx="8" cy={y - 27} r="2.4" fill={PAPER} strokeWidth="1.2" /></> : <><path d={`M0 ${y + 14} V${y - h} H${w} V${y + 14} Z`} fill={wall} /><path d={`M-3 ${y - h} L${w * 0.24} ${y - h - 13} H${w * 0.76} L${w + 3} ${y - h} Z`} fill={i % 2 ? "#C4513B" : "#A8432F"} /><path d={`M${w * 0.62} ${y - h - 8} v-9 h5 v9`} fill="#8E4A35" /><path d={`M5 ${y - h + 4} h5 v5 h-5 Z M${w - 10} ${y - h + 4} h5 v5 h-5 Z`} fill="#FFE08A" strokeWidth="1.2" /></>}</g>; };
 
 export const PaperPlaneObject: Draw = ({ t }) => {
   const up = back(t, 0, 13);
   const view = viewAt(t);
   const air = airAt(t);
-  const cam = airAt(t - 9).x;
-  const X = (metre: number, depth = 1) => PLANE_X + (metre - cam) * M * depth;
+  // the view follows a little late and stops softly where the plane touches the sill; from there it slides to the pot
+  const late = 18 - 11 * part(t, TOUCH - 60, TOUCH - 6);
+  const cam = range(13).reduce((sum, i) => sum + Math.min(STOP, airAt(t - (late * i) / 12).x), 0) / 13;
+  const planeX = PLANE_X - (REST - STOP) * M * part(t, LAUNCH + 30, TOUCH - 30);
+  const X = (metre: number) => planeX + (metre - cam) * M;
   const isFlying = t >= LAUNCH;
   const load = loadAt(t);
   const pull = pullAt(t);
   const see = camera({
-    heading: 70 * view, pitch: noseAt(t) * view, roll: bankAt(t), lift: mix(90, 30, view), size: mix(0.56, 0.262, view),
-    at: [mix(100, X(air.x) - pull, view), mix(101, HIGH(air.h), view) + (view < 1 ? -16 * Math.sin(view * Math.PI) : 0)],
+    heading: 70 * view, pitch: noseAt(t) * view, roll: bankAt(t), lift: mix(90, 30, view), size: mix(0.56, 0.262 * SMALL, view),
+    at: [mix(100, X(air.x) - pull * SMALL, view), mix(101, HIGH(air.h), view) + (view < 1 ? -16 * Math.sin(view * Math.PI) : 0)],
   });
 
   /* paper */
@@ -126,80 +134,78 @@ export const PaperPlaneObject: Draw = ({ t }) => {
     const rank = new Map(FACES.map((p, i) => [pieces[i], [mean(key(p)), p.layer, p.wing ? 1 : 0] as const]));
     pieces.sort((x, y) => { const [a, c] = [rank.get(x)!, rank.get(y)!]; return a[0] - c[0] || (x.isPrint || a[2] ? a[1] - c[1] : c[1] - a[1]); });
   }
-  const edge = mix(1.7, 0.9, view); // between the layers; round the whole paper runs a stronger line
+  const edge = mix(1.7, 0.8, view); // between the layers; round the whole paper runs a stronger line
 
-  /* room and city */
-  const desk = { far: mix(-20, 151, view), front: mix(230, 170, view), right: mix(230, X(0.98), view) };
+  /* the small world: `home` = degrees from the desk at which a thing stands. Things grow as they come up over the edge. */
+  const turn = (cam * M) / SILL_R / RAD;
+  const onWorld = (home: number) => { const a = home - turn; if (Math.abs(a) > 78) return null; const soft = home < TURN ? 1 : part(Math.abs(a), -8, 45); return { x: WX + Math.sin(a * RAD) * WR, y: WY - Math.cos(a * RAD) * WR, lean: a * soft, size: 1 - part(Math.abs(a), 8, 80) }; }; // the office stands nearly upright before the plane is there
+  const stand = (home: number, node: React.ReactNode, key?: number) => { const q = onWorld(home); return q && <g key={key} transform={`translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${q.lean.toFixed(2)}) scale(${q.size.toFixed(3)})`} opacity={Math.min(1, q.size * 7)}>{node}</g>; };
+  const world = back(t, 112, 132);
   const tools = 1 - Math.min(1, view * 2.6);
-  const sill = X(REST - 2.9);
-  const pot = X(REST + 1.34);
   const down = Math.max(0, t - TOUCH);
   const nod = down > 10 ? 9 * Math.sin((down - 10) * 0.42) * Math.exp(-(down - 10) / 16) : 0;
   const tick = back(t, TOUCH + 16, TOUCH + 28);
   const band = isFlying ? 3.6 * Math.sin((t - LAUNCH) * 1.9) * Math.exp(-(t - LAUNCH) / 9) : 0;
-  const post = X(0.62);
+  const post = 119; // the fork while the plane waits
+  const bandY = 53.2;
   const hook = see(0, 26, 4).p;
   const gear = part(t, 128, 150);
   const roll = (a: number, dir: P2, long: number, from: number) => { const k = (t - from) / 10; if (k <= 0 || k >= 1) return null; const p = see(dir[0] * long * k, 148.5 - dir[1] * long * k, 2).p; const q = Math.min(1, k * 6, (1 - k) * 6); return <g key={a} transform={`translate(${p[0].toFixed(2)} ${p[1].toFixed(2)}) rotate(${((Math.atan2(dir[1], dir[0]) * 180) / Math.PI - 90).toFixed(1)}) scale(${q.toFixed(2)})`} {...line}><rect x="-13" y="-4.4" width="26" height="8.8" rx="2" fill="#E8B94F" strokeWidth="2.6" /><path d={`M-10 ${-2 + ((k * 40) % 4)} H10`} stroke="#FBE9B4" strokeWidth="1.8" /><path d="M-15 0 H-13 M13 0 H15" strokeWidth="4" /></g>; };
-  const shadowOnDesk = X(air.x) < desk.right - 4 && view > 0.4;
-  const shadowOnSill = X(air.x) > sill + 14;
+  const onSill = part(t, TOUCH - 7, TOUCH + 1);
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><linearGradient id="plane-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8DC0F6" /><stop offset="1" stopColor="#E4F1FF" /></linearGradient><clipPath id="plane-frame"><rect x={L} y={T} width={W} height={H} rx="15" /></clipPath></defs>
-      <g clipPath="url(#plane-frame)">
-        <rect x={L} y={T} width={W} height={H} fill="url(#plane-sky)" />
+      <g>
         {view > 0.2 && (
           <>
-            <circle cx="160" cy="34" r="17" fill="#FFF3CF" opacity="0.7" /><circle cx="160" cy="34" r="11" fill="#FFE08A" />
-            {range(7).map((i) => <Cloud key={i} x={((((i * 74 - cam * M * 0.13 + 30) % 340) + 340) % 340) - 50} y={26 + rnd(i, 1) * 46} k={0.7 + rnd(i, 2) * 0.6} />)}
-            <path d={`M-60 192 V152 ${range(10).map((i) => `q22 ${-10 - (i % 3) * 5} 44 0`).join(" ")} V192 Z`} fill="#A9CDB4" transform={`translate(${(-cam * M * 0.2).toFixed(2)} 0)`} />
-            {range(26).map((i) => ({ i, x: 40 + i * 32 - cam * M * 0.55 })).filter(({ x }) => x > -40 && x < 200 && x + 34 < sill + 30).map(({ i, x }) => <Roof key={i} x={x} i={i} />)}
+            <g transform="translate(174 26)" opacity={part(view, 0.2, 0.6)}><circle r="15" fill="#FFE9A8" opacity="0.6" />{range(8).map((i) => <path key={i} d="M0 -11.4 V-14.6" {...line} strokeWidth="2.6" transform={`rotate(${i * 45 + t * 0.4})`} />)}<circle r="8.4" fill="#FFD23F" {...line} strokeWidth="2.4" /></g>
+            {range(4).map((i) => { const x = ((((i * 57 - cam * M * 0.3 + 24) % 228) + 228) % 228) - 14; const k = Math.min(1, (x - 10) / 24, (190 - x) / 24) * part(view, 0.3, 0.8); return k > 0.12 ? <g key={i} opacity={Math.min(1, (k - 0.12) * 5)}><Cloud x={x} y={20 + rnd(i, 1) * 34} k={(0.4 + 0.6 * k) * (0.62 + rnd(i, 2) * 0.3)} /></g> : null; })}
           </>
         )}
-        {/* office: wall, open window, sill with a flower pot */}
-        {sill < 200 && (
-          <g {...line}>
-            <path d={`M${sill + 16} 0 H260 V200 H${sill + 16} Z`} fill="#EDE3D2" strokeWidth="3.4" /><path d={`M${sill + 34} 22 H250 V150 H${sill + 34} Z`} fill="#4B6C96" strokeWidth="3.4" /><path d={`M${sill + 40} 28 H250 V150 H${sill + 40} Z`} fill="#7C9DC6" strokeWidth="0" />
-            {/* inside: lamp, shelf with folders */}
-            <g strokeWidth="2.2"><path d={`M${pot - 34} 62 h46 M${pot - 30} 62 v-18 h6 v18 M${pot - 23} 62 v-22 h6 v22 M${pot - 16} 62 v-17 h6 v17`} fill="#FFC53D" /><path d={`M${pot - 4} 28 v10`} fill="none" /><path d={`M${pot - 14} 46 Q${pot - 12} 37 ${pot - 4} 37 Q${pot + 4} 37 ${pot + 6} 46 Z`} fill="#E5484D" /></g>
-            <path d={`M${sill} 159 H260 V170 H${sill} Z`} fill="#F4F6FA" strokeWidth="3.6" /><path d={`M${sill + 6} 170 H260 V200 H${sill + 6} Z`} fill="#D8CDB9" strokeWidth="3" /><path d={`M${sill + 5} 162.6 H250`} stroke="#C5CEDF" strokeWidth="1.8" />
-            <g transform={`translate(${pot.toFixed(2)} 0)`}><g transform={`rotate(${nod.toFixed(2)} 0 138)`} strokeWidth="2.2">{[[-9, 118, -14], [0, 108, 2], [10, 117, 15]].map(([x, y, a], i) => <g key={i}><path d={`M0 141 Q${x * 0.3} ${(y + 141) / 2} ${x} ${y}`} fill="none" stroke={INK} strokeWidth="4" /><path d={`M0 141 Q${x * 0.3} ${(y + 141) / 2} ${x} ${y}`} fill="none" stroke="#57AE62" strokeWidth="1.8" /><g transform={`translate(${x} ${y}) rotate(${a})`}>{range(6).map((k) => <ellipse key={k} cy="-4.6" rx="2.7" ry="4" fill={["#E5484D", "#FFC53D", "#F58CB4"][i]} strokeWidth="1.5" transform={`rotate(${k * 60})`} />)}<circle r="2.4" fill="#FFF0BC" strokeWidth="1.4" /></g></g>)}<path d="M-3 140 C-12 138 -14 131 -13 127 C-6 129 -3 134 -3 140 Z M3 140 C12 138 14 132 13 128 C6 130 3 134 3 140 Z" fill="#57AE62" /></g><path d="M-10 139 H10 L7.6 159 H-7.6 Z" fill="#C8683F" strokeWidth="2.6" /><path d="M-12 137 H12 V143 H-12 Z" fill="#DE8155" strokeWidth="2.6" /></g>
-          </g>
-        )}
-        {/* desk: seen from above while the paper folds, then it tips away under the camera */}
-        {desk.right > -20 && (
-          <g {...line}>
-            <path d={`M-20 ${desk.far} H${desk.right} V${desk.front} H-20 Z`} fill="#DDA76B" strokeWidth="3.2" /><g stroke="#B97F45" strokeWidth="1.5" fill="none">{range(6).map((i) => { const y = mix(20 + i * 32, desk.far + 3 + i * 3.1, view); return y < desk.front - 1 && y > desk.far + 1 ? <path key={i} d={`M-20 ${y} H${desk.right - 2}`} /> : null; })}</g>
-            {view > 0.25 && <path d={`M-20 ${desk.front} H${desk.right} V${desk.front + 6} H-20 Z M-20 ${desk.front + 6} H${desk.right - 8} V210 H-20 Z`} fill="#B97F45" strokeWidth="3" />}
-            {tools > 0.01 && <g opacity={tools} strokeWidth="2.4"><g transform="rotate(8 22 100)"><path d="M18 62 H27 V138 L22.5 148 L18 138 Z" fill="#FFC53D" /><path d="M18 138 L22.5 148 L27 138 Z" fill="#F6E0C0" /><path d="M18 62 V56 H27 V62 Z" fill="#F58CB4" /><path d="M22.5 63 V137" stroke="#E0A211" strokeWidth="1.6" /></g><circle cx="177" cy="46" r="13" fill={PAPER} /><circle cx="177" cy="46" r="9" fill="#6B3F22" /><path d="M171 42 q5 -4 10 -1" stroke="#A8754B" fill="none" /><path d="M174 118 v16 a4 4 0 0 0 8 0 v-19 a3 3 0 0 0 -6 0 v16" fill="none" stroke="#5B6B86" /></g>}
-          </g>
-        )}
-        {/* launcher: fork with a rubber band, and a latch that holds the tail */}
-        {gear > 0.01 && post > -40 && (
-          <g {...line} transform={`translate(0 ${((1 - gear) * 60).toFixed(2)})`}>
-            <path d={`M${post - 78} 151 H${post + 12} V157 H${post - 78} Z`} fill="#8A552F" strokeWidth="2.6" /><path d={`M${post - 3.4} 151 V104 h6.8 V151 Z`} fill="#BB8049" strokeWidth="2.6" /><path d={`M${post - 4} 105 Q${post - 7} 96 ${post - 5} 90 M${post + 4} 105 Q${post + 7} 96 ${post + 5} 90`} fill="none" strokeWidth="6" /><path d={`M${post - 4} 105 Q${post - 7} 96 ${post - 5} 90 M${post + 4} 105 Q${post + 7} 96 ${post + 5} 90`} fill="none" stroke="#BB8049" strokeWidth="2.6" />
+        {world > 0.01 && (
+          <g transform={`translate(${WX} ${WY}) scale(${world.toFixed(3)}) translate(${-WX} ${-WY})`}>
+            {/* little houses and trees on the way */}
+            {range(22).map((i) => stand(74 + i * 13.2, i % 2 ? <g transform="scale(0.62)"><Roof i={(i - 1) / 2} /></g> : <g {...line} strokeWidth="1.6"><path d="M0 3 V-8" strokeWidth="3" /><circle cy={-10 - (i % 3)} r={4.4 + (i % 4) * 0.7} fill={i % 3 ? "#4E9A57" : "#7CC47F"} /></g>, i))}
+            {/* office: a house with an open window, its sill with a flower pot */}
+            {stand(TURN, <g {...line}>
+              <path d="M24 -66 V-84 H33 V-60 Z" fill="#8E4A35" strokeWidth="2.6" /><path d="M-36 -10 V-56 H36 V-10 L26 12 H-26 Z" fill="#EDE3D2" strokeWidth="3.2" /><path d="M-43 -53 L0 -88 L43 -53 Z" fill="#C4513B" strokeWidth="3.2" /><path d="M-29 -59 H29 M-20 -67 H20 M-10 -75 H10" stroke="#8E3526" strokeWidth="1.4" /><circle cy="-66" r="5" fill="#CFE4F8" strokeWidth="2.2" />
+              <path d="M-28 -50 H28 V-12 H-28 Z" fill="#7C9DC6" strokeWidth="2.8" /><path d="M-28 -50 H28 V-46.4 H-28 Z" fill="#4B6C96" strokeWidth="0" />
+              <g strokeWidth="1.8"><path d="M-22 -26 h24 M-20 -26 v-10 h4 v10 M-15.4 -26 v-13 h4 v13 M-10.8 -26 v-9 h4 v9" fill="#FFC53D" /><path d="M14 -47 v5" fill="none" /><path d="M7.4 -36.6 Q8.4 -42 14 -42 Q19.6 -42 20.6 -36.6 Z" fill="#E5484D" /></g>
+              <path d="M-44 -12 H46 V-5.6 H-44 Z" fill="#F4F6FA" strokeWidth="3" /><path d="M-41 -8.4 H43" stroke="#C5CEDF" strokeWidth="1.4" />
+              <g transform="translate(35 -133.3) scale(0.763)"><g transform={`rotate(${nod.toFixed(2)} 0 138)`} strokeWidth="2.2">{[[-9, 118, -14], [0, 108, 2], [10, 117, 15]].map(([x, y, a], i) => <g key={i}><path d={`M0 141 Q${x * 0.3} ${(y + 141) / 2} ${x} ${y}`} fill="none" stroke={INK} strokeWidth="4" /><path d={`M0 141 Q${x * 0.3} ${(y + 141) / 2} ${x} ${y}`} fill="none" stroke="#57AE62" strokeWidth="1.8" /><g transform={`translate(${x} ${y}) rotate(${a})`}>{range(6).map((k) => <ellipse key={k} cy="-4.6" rx="2.7" ry="4" fill={["#E5484D", "#FFC53D", "#F58CB4"][i]} strokeWidth="1.5" transform={`rotate(${k * 60})`} />)}<circle r="2.4" fill="#FFF0BC" strokeWidth="1.4" /></g></g>)}<path d="M-3 140 C-12 138 -14 131 -13 127 C-6 129 -3 134 -3 140 Z M3 140 C12 138 14 132 13 128 C6 130 3 134 3 140 Z" fill="#57AE62" /></g><path d="M-10 139 H10 L7.6 159 H-7.6 Z" fill="#C8683F" strokeWidth="2.6" /><path d="M-12 137 H12 V143 H-12 Z" fill="#DE8155" strokeWidth="2.6" /></g>
+            </g>)}
+            {/* desk with the launcher: fork with a rubber band, sloping rail, and a latch that holds the tail */}
+            {stand(0, <g {...line}>
+              <path d="M-36 -4 V26 M16 -4 V20" strokeWidth="6.4" /><path d="M-36 -4 V26 M16 -4 V20" stroke="#B97F45" strokeWidth="2.8" /><path d="M-50 -7.4 H28 V-1.6 H-50 Z" fill="#DDA76B" strokeWidth="2.8" /><path d="M-46 -4.4 H24" stroke="#B97F45" strokeWidth="1.2" />
+              {gear > 0.01 && <g transform={`translate(13 -7.3) scale(${(SMALL * gear).toFixed(4)}) translate(0 -157)`}>
+            <path d={`M${-78} 151 H${12} V157 H${-78} Z`} fill="#8A552F" strokeWidth="2.6" /><path d={`M${-3.4} 151 V104 h6.8 V151 Z`} fill="#BB8049" strokeWidth="2.6" /><path d={`M${-4} 105 Q${-7} 96 ${-5} 90 M${4} 105 Q${7} 96 ${5} 90`} fill="none" strokeWidth="6" /><path d={`M${-4} 105 Q${-7} 96 ${-5} 90 M${4} 105 Q${7} 96 ${5} 90`} fill="none" stroke="#BB8049" strokeWidth="2.6" />
             {/* sloping rail on which the plane waits, with the latch at its end */}
-            <path d={`M${post - 66} 151 V92 M${post - 26} 151 V87`} strokeWidth="6.4" /><path d={`M${post - 66} 151 V92 M${post - 26} 151 V87`} stroke="#BB8049" strokeWidth="2.6" /><path d={`M${post - 74} 95.4 L${post - 12} 86.6`} strokeWidth="7" /><path d={`M${post - 74} 95.4 L${post - 12} 86.6`} stroke="#E8B777" strokeWidth="2.8" />
-            <g transform={`rotate(${isFlying ? -58 : 0} ${post - 76} 96)`}><path d={`M${post - 76} 96 V82 h6`} fill="none" strokeWidth="4.8" /><path d={`M${post - 76} 96 V82 h6`} fill="none" stroke="#CBD3DF" strokeWidth="1.9" /></g>
-            {isFlying && <path d={`M${post - 5} 92 Q${post + band * 3} ${97 + band} ${post + 5} 92`} fill="none" stroke="#E5484D" strokeWidth="2.4" />}
+            <path d={`M${-66} 151 V92 M${-26} 151 V87`} strokeWidth="6.4" /><path d={`M${-66} 151 V92 M${-26} 151 V87`} stroke="#BB8049" strokeWidth="2.6" /><path d={`M${-74} 95.4 L${-12} 86.6`} strokeWidth="7" /><path d={`M${-74} 95.4 L${-12} 86.6`} stroke="#E8B777" strokeWidth="2.8" />
+            <g transform={`rotate(${isFlying ? -58 : 0} ${-76} 96)`}><path d={`M${-76} 96 V82 h6`} fill="none" strokeWidth="4.8" /><path d={`M${-76} 96 V82 h6`} fill="none" stroke="#CBD3DF" strokeWidth="1.9" /></g>
+            {isFlying && <path d={`M${-5} 92 Q${band * 3} ${97 + band} ${5} 92`} fill="none" stroke="#E5484D" strokeWidth="2.4" />}
+              </g>}
+            </g>)}
+            {/* the ground covers the feet of everything; its patches turn with it */}
+            <circle cx={WX} cy={WY} r={WR} fill="#6DB36A" {...line} strokeWidth="3.4" />
+            <clipPath id="plane-world"><circle cx={WX} cy={WY} r={WR - 1.6} /></clipPath>
+            <g clipPath="url(#plane-world)"><g transform={`translate(${WX} ${WY}) rotate(${(-turn).toFixed(2)})`}><path d="M-60 6 C-30 -6 -22 16 -2 10 S20 -14 60 -8" fill="none" stroke="#7FC1EA" strokeWidth="6.4" /><path d="M-60 6 C-30 -6 -22 16 -2 10 S20 -14 60 -8" fill="none" stroke="#B5DDF5" strokeWidth="1.6" strokeDasharray="6 8" />{[[-16, -24, 12, 6, 20], [20, 22, 13, 7, -30], [-22, 27, 9, 5, 50], [24, -24, 9, 5, 60], [2, -8, 6, 4, 0]].map(([x, y, a, b, q], i) => <ellipse key={i} cx={x} cy={y} rx={a} ry={b} fill={["#8CCB7E", "#F0CB4E", "#58A05C"][i % 3]} transform={`rotate(${q} ${x} ${y})`} />)}</g><path d={`M${WX - 60} ${WY + 60} V${WY + 8} A52 52 0 0 0 ${WX + 60} ${WY - 14} V${WY + 60} Z`} fill={INK} opacity="0.1" /></g>
           </g>
         )}
-        {gear >= 1 && !isFlying && <path d={`M${post - 5} 92 L${hook[0]} ${hook[1]} L${post + 5} 92`} fill="none" stroke="#E5484D" strokeWidth={2.6 - pull * 0.04} strokeLinejoin="round" strokeLinecap="round" />}
+        {tools > 0.01 && <g opacity={tools} {...line} strokeWidth="2.4"><g transform="rotate(8 22 100)"><path d="M18 62 H27 V138 L22.5 148 L18 138 Z" fill="#FFC53D" /><path d="M18 138 L22.5 148 L27 138 Z" fill="#F6E0C0" /><path d="M18 62 V56 H27 V62 Z" fill="#F58CB4" /><path d="M22.5 63 V137" stroke="#E0A211" strokeWidth="1.6" /></g><path d="M187 41 q8 1 6 7 q-2 4 -7 3" fill="none" strokeWidth="5.4" /><circle cx="176" cy="46" r="13" fill={PAPER} /><circle cx="176" cy="46" r="9" fill="#6B3F22" /><path d="M170 42 q5 -4 10 -1" stroke="#A8754B" fill="none" /><path d="M174 118 v16 a4 4 0 0 0 8 0 v-19 a3 3 0 0 0 -6 0 v16" fill="none" stroke="#5B6B86" /></g>}
+        {gear >= 1 && !isFlying && <path d={`M${post - 3.8} ${bandY} L${hook[0]} ${hook[1]} L${post + 3.8} ${bandY}`} fill="none" stroke="#E5484D" strokeWidth={2.2 - pull * 0.03} strokeLinejoin="round" strokeLinecap="round" />}
         {/* shadow of the paper */}
         {view < 0.5 && <g transform="translate(2.6 4)" opacity={0.22 * (1 - view * 2)}>{pieces.map((p, i) => <path key={i} d={p.path} fill={INK} />)}</g>}
-        {(shadowOnDesk || shadowOnSill) && <ellipse cx={X(air.x) + 6} cy={shadowOnDesk ? 160 : 162} rx={30 - air.h * 6} ry={2.2} fill={INK} opacity={0.3 / (1 + air.h * 1.4)} />}
+        {onSill > 0 && <ellipse cx={X(air.x) + 3} cy="100" rx={24 - air.h * 6} ry={1.7} fill={INK} opacity={0.28 * onSill} />}
         {/* the paper itself */}
-        {pieces.map((p, i) => <path key={i} d={p.path} fill={INK} stroke={INK} strokeWidth={mix(4.6, 3.8, view)} strokeLinejoin="round" />)}
+        {pieces.map((p, i) => <path key={i} d={p.path} fill={INK} stroke={INK} strokeWidth={mix(4.6, 3.4, view)} strokeLinejoin="round" />)}
         {pieces.map((p, i) => (
           <g key={i} strokeLinejoin="round"><clipPath id={`plane-piece-${i}`}><path d={p.paper} /></clipPath><path d={p.path} fill={p.isPrint ? PAPER : BLANK} stroke={INK} strokeWidth={edge} />{p.isPrint && <g transform={p.matrix}><g clipPath={`url(#plane-piece-${i})`}><Print />{t > 20 && <path d="M0 0 V297" stroke="#9FB4DA" strokeWidth="1.6" />}</g></g>}{p.shade > 0.005 && <path d={p.path} fill="#1B2A55" opacity={p.shade.toFixed(3)} />}</g>
         ))}
         {[roll(0, [0, 1], 297, 20), ...FOLDS.map((f, i) => roll(i + 1, f.dir, i < 2 ? 148 : 274, f.to - 3))]}
         {/* air that streams off the wing tips when it is fast */}
-        {isFlying && t < TOUCH && air.v > 3.4 && range(3).map((i) => { const [x, y] = see([-66, 66, 0][i], -150, 14).p; const l = (air.v - 3) * 9; return <path key={i} d={`M${x - 3 - ((t * 3 + i * 5) % 9)} ${y} h${-l}`} stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />; })}
+        {isFlying && t < TOUCH && air.v > 3.4 && range(3).map((i) => { const [x, y] = see([-66, 66, 0][i], -150, 14).p; const l = (air.v - 3) * 9; return <path key={i} d={`M${x - 3 - ((t * 3 + i * 5) % 9)} ${y} h${-l}`} stroke="#7FA6D8" strokeWidth="1.7" strokeLinecap="round" opacity="0.9" />; })}
         {/* arrived */}
-        {tick > 0.01 && <g transform={`translate(${(X(REST) + 2).toFixed(2)} 104) scale(${tick.toFixed(3)})`} {...line}><path d="M-15 -14 H15 Q19 -14 19 -10 V10 Q19 14 15 14 H5 L0 21 L-5 14 H-15 Q-19 14 -19 10 V-10 Q-19 -14 -15 -14 Z" fill="#2BAA6B" strokeWidth="3.2" /><path d="M-8 0 L-2.4 6 L9 -6.6" fill="none" stroke={PAPER} strokeWidth="5" /></g>}
+        {tick > 0.01 && <g transform={`translate(${(X(REST) - 4).toFixed(2)} 68) scale(${(tick * 0.86).toFixed(3)})`} {...line}><path d="M-15 -14 H15 Q19 -14 19 -10 V10 Q19 14 15 14 H5 L0 21 L-5 14 H-15 Q-19 14 -19 10 V-10 Q-19 -14 -15 -14 Z" fill="#2BAA6B" strokeWidth="3.2" /><path d="M-8 0 L-2.4 6 L9 -6.6" fill="none" stroke={PAPER} strokeWidth="5" /></g>}
       </g>
-      <rect x={L} y={T} width={W} height={H} rx="15" fill="none" {...o} />
     </g>
   );
 };

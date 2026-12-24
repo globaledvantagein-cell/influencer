@@ -1,0 +1,7 @@
+[
+  {"vfx": "formsFly", "text": "Every form finds its home", "icon": "house", "dur": 340},
+  {"vfx": "stampStorm", "text": "Every stamp brings you closer", "icon": "globe", "dur": 300},
+  {"vfx": "folderFan", "text": "Show off your qualifications", "icon": "university", "dur": 290},
+  {"vfx": "envelopeBurst", "text": "Good news is on its way", "icon": "contract", "dur": 330},
+  {"vfx": "checklistRain", "text": "Tick by tick, your new life grows", "icon": "key", "dur": 310}
+]
