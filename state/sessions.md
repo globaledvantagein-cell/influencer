@@ -1,4 +1,3 @@
-- 2026-12-08 22:40 video-check: eg010-news-chancenkarte-points rendered, NOT uploaded (YouTube token expired)
 - 2026-12-09 18:40 video-short (for 2026-12-10) → session_01G6gkTVWzfcAQGbN17mVh83 · EJG · video-short · 2026-12-10 role-spotlight
 - 2026-12-09 22:40 video-check: eg011-role-spotlight-mechanical-engineer rendered, NOT uploaded (YouTube token expired)
 - 2026-12-10 18:40 video-short (for 2026-12-11) → session_01G6gkTXHQvDUJANUx2HtVZa · EJG · video-short · 2026-12-11 study
@@ -28,3 +27,4 @@
 - 2026-12-24 19:29 eg025 replaced → FKVcsbxCagY; all 4 replacements done
 - 2026-12-24 19:57 advance video-short (for 2027-01-02) → session_01G6gkTTAY4LViusApcWZyrj · EJG · video-short · 2027-01-02 living (advance); 1 Jan done: eg027
 - 2026-12-24 20:33 advance video-short (for 2027-01-05) → session_01G6gkTXJKEnw66qR3EMQ9Mj · EJG · video-short · 2027-01-05 career-guide (advance); 2 Jan done: eg028
+- 2026-12-24 21:03 advance video-short (for 2027-01-06) → session_01G6gkTV37PR5Wh1hpypJ6ke · EJG · video-short · 2027-01-06 news (advance); 5 Jan done: eg029
