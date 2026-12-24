@@ -54,4 +54,5 @@ At most 6 builders at a time. Everything lies on the branch `kit/simulated-round
 - No test with voice yet
 - For you to decide: `skyLanterns` (pack 11). Its builder reports that letting real sky lanterns fly is forbidden in nearly all German states (not checked with an official source). Use it only as a dream picture, or tell me to remove it
 - Slow to render, use once per video: `autumnTree` (about twice the computing time of a plain scene), `flowerBloom` (about a third more), `routeDraw` in 16:9 (about 40 % more). A repair for the first two was tried and did not help
-- `formsFly` (pack 20) is exactly at the flicker limit in a Short (6 light changes per second, counted on only a tenth of the picture); the others are below
+- `formsFly` (pack 20) and `seasonsTurn` (pack 22) are exactly at the flicker limit in a Short (6 light changes per second, counted on only a tenth of the picture)
+- Demo video of 14 effects (81 s, no sound), on the laptop only: `build/kit-preview/night-demo.mp4`
