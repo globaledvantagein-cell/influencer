@@ -61,7 +61,7 @@ export const panelsAt = (t: number, view: View) => {
     const deep = row === 1 ? view.depth : Math.abs(back);
     const top = row === 1 || isBack ? 0 : -high * deep;
     const at = (u: number, v: number) => `${(x + u * step).toFixed(1)} ${(y0 + top + u * slope + v * deep).toFixed(1)}`;
-    return { key: `${row}-${c}`, row, c, isBack, matrix: `matrix(${step.toFixed(4)} ${slope.toFixed(4)} 0 ${deep.toFixed(4)} ${x.toFixed(2)} ${(y0 + top).toFixed(2)})`, edge: `M${at(0, 0)}L${at(wide, 0)}L${at(wide, high)}L${at(0, high)}Z`, shade: (isUp ? 0.02 : 0.16) + (isUp ? 0.05 : 0.5) * Math.sin(zig) + (row === 0 ? 0.22 * Math.sin(flap) : 0) };
+    return { key: `${row}-${c}`, row, c, isBack, matrix: `matrix(${step.toFixed(4)} ${slope.toFixed(4)} 0 ${deep.toFixed(4)} ${x.toFixed(2)} ${(y0 + top).toFixed(2)})`, edge: `M${at(0, 0)}L${at(wide, 0)}L${at(wide, high)}L${at(0, high)}Z`, shade: (isUp ? 0 : 0.03) + (isUp ? 0.05 : 0.45) * Math.sin(zig) + (row === 0 ? 0.22 * Math.sin(flap) : 0) };
   }));
 };
 /** A pop-up part stands up on its paper hinge: a stiff spring, 14 frames a swing, a third of it lost each time. */

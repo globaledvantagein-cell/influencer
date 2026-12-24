@@ -285,13 +285,14 @@ const Apron: React.FC<{ id: string; left: number; right: number; top: number; fo
       <g clipPath={`url(#${id}w)`} stroke={INK} strokeWidth="1.200">
         <path d={box(left, top, right - left, foot - top)} fill="#CFE6FF" stroke="none" /><path d={`${ellipse(left + 34 + t * 0.06, top + 12, 15, 5)}${ellipse(left + 45 + t * 0.06, top + 8, 11, 6)}${ellipse(right - 40 + t * 0.04, top + 17, 13, 4)}`} fill="#FFFFFF" stroke="none" />
         <path d={box(left, foot - 13, right - left, 14)} fill="#A9B2C6" /><path d={`M${left} ${foot - 6}H${right}`} stroke="#FFC53D" strokeWidth="1.300" strokeDasharray="9 6" />
-        <g transform={`translate(${n1(middle)} ${n1(foot - 12)}) scale(${k})`}>
+        {k < 1 && [-1, 1].map((q) => <use key={q} href={`#${id}l`} x={n1(q * (right - left) * 0.31)} />)}
+        <g id={`${id}l`}><g transform={`translate(${n1(middle)} ${n1(foot - 12)}) scale(${k})`}>
           <path d="M-78 -45L-104 -78H-91L-62 -46Z" fill="#1F6FEB" /><path d="M-96 -78H-91L-62 -46H-67Z" fill="#1554C0" stroke="none" />
           <path d="M-92 -38Q-80 -46 -60 -46H52Q76 -44 84 -31Q86 -20 60 -18H-46Q-74 -20 -92 -38Z" fill="#FFFFFF" /><path d="M-86 -34Q-70 -20 -46 -18.500H60Q84 -20 84 -29Q70 -25 50 -25H-46Q-70 -26 -86 -34Z" fill="#C9D5EA" stroke="none" /><path d="M-80 -31Q-60 -25 -40 -25H60L83 -29" stroke="#1F6FEB" strokeWidth="2.400" fill="none" />
           <path d={range(13).map((i) => box(-54 + i * 8, -38, 3.400, 5)).join("")} fill="#35425F" stroke="none" /><path d="M64 -40Q74 -39 78 -34H66Z" fill="#35425F" /><path d="M-24 -22L-62 -8H-48L8 -22Z" fill="#9FB1D4" /><path d="M-34 -14H-14Q-10 -10 -14 -6H-34Q-37 -10 -34 -14Z" fill="#1F6FEB" /><path d="M-8 -18V-5M64 -18V-5" strokeWidth="2" /><path d={`${ellipse(-8, -2, 4)}${ellipse(64, -2, 3.400)}`} fill="#35425F" />
           <path d="M27 -33H40V-20H27Z" fill="#35425F" /><path d="M36 -23L60 -5L57 -1L33 -19Z" fill="#FFC53D" /><path d="M42 1H64V-4H42Z" fill="#DD1F26" /><path d={`${ellipse(47, 2, 3)}${ellipse(60, 2, 3)}`} fill="#35425F" />
           {range(3).map((i) => { const go = (t * 0.012 + i / 3) % 1; return <path key={i} d="M-4 -7H4V0H-4Z" transform={`translate(${n1(mix(35, 58, go))} ${n1(mix(-22, -5, go))}) rotate(37)`} fill={["#22A05A", "#DD1F26", "#6FA3F7"][i]} strokeWidth="1" />; })}
-        </g>
+        </g></g>
         <g transform={`translate(${n1(middle + cart)} ${n1(foot - 2)}) scale(${k})`}><path d="M-44 -3H28M-44 -3" strokeWidth="1.800" /><path d="M-62 -4V-13H-54L-51 -18H-44V-4Z" fill="#FFC53D" /><path d="M-36 -4H-14V-7H-36ZM-8 -4H14V-7H-8Z" fill="#6E7F9F" /><path d="M-34 -7V-14H-26V-7ZM-24 -7V-12H-16V-7ZM4 -7V-15H12V-7Z" fill="#1F6FEB" /><path d="M-6 -7V-13H2V-7Z" fill="#C07A43" /><path d={[-58, -48, -32, -18, -4, 10].map((x) => ellipse(x, -2, 2.600)).join("")} fill="#35425F" /></g>
       </g>
       <path d={box(left, top, right - left, foot - top)} fill="none" stroke={INK} strokeWidth="4.600" /><path d={`${box(left, top, right - left, foot - top)}${range(3).map((i) => `M${n1(mix(left, right, (i + 1) / 4))} ${top}V${foot}`).join("")}`} fill="none" stroke="#E4EAF6" strokeWidth="2" />
@@ -308,7 +309,7 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const { isShort, left, right, near, foot } = page;
   const k = isShort ? Math.min(1.1, (foot - near) / 214) : (foot - near) / 176;
   const [high, half] = [(foot - near) / k, (right - left) / 2 / k];
-  const loop = { reach: isShort ? 124 : half - 150, wall: 104 };
+  const loop = { reach: isShort ? 124 : half - 172, wall: 104 };
   const front = isShort ? -50 : -40;
   const wallFoot = front - loop.wall * DEPTH;
   const way = wayOf(loop);
@@ -320,7 +321,8 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const middle = way / 2 - runAt(BELT.stop + 4); // the blue case has the place that ends in the middle
   const bags = range(all).map((i) => { const s = (((middle + run - i * gap) % ring) + ring) % ring - 30; return { i, s, kind: i === 0 ? 0 : 1 + ((i * 3) % 7) }; }).filter((b) => b.s > -14 && b.s < way + 12);
   const nearest = (at: number) => bags.reduce((best, b) => { const past = b.s - at; return past > -16 && past < best ? past : best; }, 400);
-  const edge = (side: number) => range(61).map((i) => { const q = beltAt(loop, mix(-16, way + 16, i / 60), side); return `${n1(q.x)} ${n1(q.y)}`; });
+  const bits = Math.ceil(way / 8);
+  const edge = (side: number) => range(bits + 1).map((i) => { const q = beltAt(loop, mix(-16, way + 16, i / bits), side); return `${n1(q.x)} ${n1(q.y)}`; });
   const belt = `M${edge(-BELT.half).join("L")}L${edge(BELT.half).reverse().join("L")}Z`;
   const plates = range(Math.ceil((way + 30) / 11)).map((i) => { const s = ((run + i * 11) % (Math.ceil((way + 30) / 11) * 11)) - 14; const [a, b, c] = [beltAt(loop, s, -BELT.half), beltAt(loop, s + 7, 0), beltAt(loop, s, BELT.half)]; return `M${n1(a.x)} ${n1(a.y)}Q${n1(b.x)} ${n1(b.y)} ${n1(c.x)} ${n1(c.y)}`; }).join("");
   const lean = (i: number) => rockAt(t, i);
@@ -621,7 +623,6 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   return (
     <Full opacity={seen}>
       <defs>
-        <g id={`${id}w`}><path d={ellipse(0, 0, 1)} /></g>
         {relief.plates.map((d, i) => i > 0 && <path key={i} id={`${id}p${i}`} d={d} />)}
         <clipPath id={`${id}c`}><path d={box(-reach + 5, -400, reach * 2 - 10, 402)} /></clipPath>
       </defs>
@@ -670,6 +671,7 @@ const smoothLoop = (spots: readonly (readonly [number, number])[]) => { const be
 const PLATEAU = [[146, 13, 200, 0.4], [126, 11.500, 194.500, 1.7], [108, 10, 189, 3.1], [92, 8.500, 183.500, 4.6]] as const;
 /** The object stands on the highest plates; the lines of its height go out round it, and the goal flag is raised when the cabin arrives. */
 const Summit: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
+  const id = useId().replace(/:/g, "");
   const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const isShort = H > W;
@@ -681,8 +683,8 @@ const Summit: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const [high, arrive] = [isShort ? -64 : -68, Math.exp(-Math.max(0, t - TRIP.ride[1]) / 14) * Math.sin(Math.max(0, t - TRIP.ride[1]) * 0.45)];
   return (
     <OnObject size={size} opacity={seen} isBehind>
-      <clipPath id={`rings${isShort ? "s" : "l"}`}><path d={box(-200, -26, 600, 214)} /></clipPath>
-      <g clipPath={`url(#rings${isShort ? "s" : "l"})`}>
+      <clipPath id={`${id}k`}><path d={box(-200, -26, 600, 214)} /></clipPath>
+      <g clipPath={`url(#${id}k)`}>
         {[...rings].reverse().map((q) => <path key={q.i} d={q.d} fill={["#F9DDA6", "#F6E3A9", "#EEEBB4", "#DDEBB8", "#CBE6C0"][q.i]} stroke="#A86E34" strokeWidth={q.i === 1 ? 2.200 : 1.100} opacity={n3(q.open)} />)}
         {rings.filter((q) => q.i === 1 || q.i === 3).map((q) => <g key={q.i} opacity={n3(ramp(t, 40, 60))} transform={q.i === 1 ? "translate(2 48) rotate(-72)" : `translate(${n1(100 + (76 + q.i * 9.500) * 1.050 * 0.8)} ${n1(94 - (76 + q.i * 9.500) * 0.63)}) rotate(52)`}><path d={box(-8.500, -4.500, 17, 9)} fill={q.i === 1 ? "#F6E3A9" : "#DDEBB8"} /><text y="3.400" fontFamily={FONT.display} fontWeight="700" fontSize="9.500" textAnchor="middle" fill="#8A5A2E">{q.i === 1 ? 900 : 700}</text></g>)}
       </g>
@@ -765,8 +767,10 @@ const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const knock = range(STAMPS).reduce((sum, i) => { const age = t - printedAt(i); return sum + (age < 0 || age > 24 ? 0 : Math.exp(-age / 5) * Math.sin(age * 0.9)); }, 0);
   const leaf = (side: 1 | -1, grow: number, dy: number) => { const [w, d] = [book.wide * grow, book.deep * flat * grow]; return `M0 ${n1(-d + 4 + dy)}Q${n1(side * w * 0.3)} ${n1(-d - 5 + dy)} ${n1(side * w * 0.97)} ${n1(-d + dy)}L${n1(side * w * 1.040)} ${n1(d + dy)}Q${n1(side * w * 0.3)} ${n1(d - 6 + dy)} 0 ${n1(d + 4 + dy)}Z`; };
   const web = (side: 1 | -1) => range(isLite ? 6 : 11).map((q) => `M${range(19).map((i) => { const x = side * mix(6, book.wide * 0.96, i / 18); const y = mix(-book.deep, book.deep, (q + 1) / (isLite ? 7 : 12)) * flat + 5 * Math.sin(i * 0.7 + q * 1.300) * (q % 2 ? 1 : -1); return `${n1(x)} ${n1(Math.max(-book.deep * flat + 5, Math.min(book.deep * flat - 4, y)))}`; }).join("L")}`).join("");
-  const binders = range(isShort ? 13 : 46).map((i) => ({ x: (isShort ? -78 : -half + 26) + i * 12, high: 34 + pick(i, "pbh") * 5, color: ["#1F6FEB", "#DD1F26", "#22A05A", "#FFC53D", "#35425F", "#7C5CD6"][Math.floor(pick(i, "pbc") * 6)], lean: pick(i, "pbl") > 0.86 ? 7 : 0 }));
   const shelf = desk - 13;
+  const files = range(isShort ? 13 : Math.floor((half * 2 - 40) / 12)).map((i) => ({ x: (isShort ? -78 : -half + 26) + i * 12, high: 34 + pick(i, "pbh") * 5, color: Math.floor(pick(i, "pbc") * 6), lean: pick(i, "pbl") > 0.86 ? 4.5 : 0 }));
+  /** A part of the back of a file, `x` and `y` from its lower left corner; a file that leans is moved over at the top. */
+  const partOf = (f: (typeof files)[number], x: number, y: number, w: number, h: number) => { const at = (px: number, py: number) => `${n1(f.x + px + (f.lean * py) / f.high)} ${n1(shelf - 0.5 - py)}`; return `M${at(x, y)}L${at(x + w, y)}L${at(x + w, y + h)}L${at(x, y + h)}Z`; };
   const hanging = (list: typeof hooks) => list.map((q) => { const isAway = q.i < STAMPS && busy[q.i]; const [hx, hy] = [wheel[0] + (q.x - wheel[0]) * 0.92, wheel[1] - 50 + (q.y - wheel[1] + 19)]; return <g key={q.i}><path d={`M${n1(hx)} ${n1(hy)}v6`} stroke={INK} strokeWidth="2" />{!isAway && <g transform={`translate(${n1(q.x)} ${n1(q.y)}) rotate(${n1(4 * Math.sin(t * 0.2 + q.i) * Math.exp(-(((t - DESK.first) % DESK.every) + 1) / 16) * (isDone || t < DESK.first ? 0 : 1))})`}><Stamp mark={MARKS[q.i % 4]} k={PACKED} /></g>}</g>; });
   return (
     <Full opacity={seen}>
@@ -776,7 +780,8 @@ const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           {/* wall, shelf with files, the number display */}
           <path d={box(-half - 4, -high - 4, half * 2 + 8, high + desk + 4)} fill={`url(#${id}w)`} />
           <path d={box(isShort ? -88 : -half - 4, shelf, isShort ? 176 : half * 2 + 8, 4)} fill="#E0A262" stroke={INK} strokeWidth="1.300" /><path d={box(isShort ? -84 : -half, shelf + 4, isShort ? 168 : half * 2, 3)} fill={INK} opacity="0.16" />
-          {binders.map((b, i) => <g key={i} transform={`translate(${n1(b.x)} ${n1(shelf - 0.5)}) rotate(${b.lean})`}><path d={box(0, -b.high, 11, b.high)} fill={b.color} stroke={INK} strokeWidth="1.200" /><path d={box(2.300, -b.high + 5, 6.400, 12)} fill="#FFFFFF" /><path d={`${ellipse(5.500, -7, 2)}M3.500 ${n1(-b.high + 8.500)}h4M3.500 ${n1(-b.high + 11.500)}h3`} fill={INK} stroke={INK} strokeWidth=".8" /></g>)}
+          {["#1F6FEB", "#DD1F26", "#22A05A", "#FFC53D", "#35425F", "#7C5CD6"].map((color, i) => <path key={color} d={files.filter((f) => f.color === i).map((f) => partOf(f, 0, 0, 11, f.high)).join("")} fill={color} stroke={INK} strokeWidth="1.200" />)}
+          <path d={files.map((f) => partOf(f, 2.300, f.high - 17, 6.400, 12)).join("")} fill="#FFFFFF" /><path d={files.map((f) => `${partOf(f, 3.500, f.high - 9, 4, 0.6)}${partOf(f, 3.500, f.high - 12, 3, 0.6)}${ellipse(f.x + 5.500 + f.lean * 0.2, shelf - 7.500, 2)}`).join("")} fill={INK} stroke={INK} strokeWidth=".5" />
           <g transform={`translate(${isShort ? 134 : 214} ${n1(-high + 10)})`} stroke={INK} strokeWidth="1.500"><path d="M-20 -14V0M20 -14V0" /><path d="M-32 0H32V27H-32Z" fill="#17213F" /><path d="M-30 25H30" stroke="#4B5A80" strokeWidth="1.200" /><text y="9" fontFamily={FONT.display} fontWeight="600" fontSize="7.500" letterSpacing="1" textAnchor="middle" fill="#AAB8E4" stroke="none">{isDone ? "ALLES" : "SCHRITT"}</text><text y="22.500" fontFamily={FONT.display} fontWeight="700" fontSize="15" textAnchor="middle" fill={isDone ? "#5DE39A" : "#FFB52E"} stroke="none">{isDone ? "FERTIG" : `${Math.min(STAMPS, count + 1)} / ${STAMPS}`}</text></g>
           {/* the desk with its edge and a green blotter under the book */}
           <path d={box(-half - 4, desk, half * 2 + 8, 240)} fill="#DDA766" stroke={INK} strokeWidth="1.700" /><path d={box(-half - 4, desk, half * 2 + 8, 3.500)} fill="#F6D3A0" /><path d={range(isShort ? 14 : 40).map((i) => `M${n1(mix(-half, half, pick(i, "pgx")))} ${n1(mix(desk + 10, 0, pick(i, "pgy")))}q14 -2.500 28 0t30 0`).join("")} fill="none" stroke="#B9803F" strokeWidth="1" />
