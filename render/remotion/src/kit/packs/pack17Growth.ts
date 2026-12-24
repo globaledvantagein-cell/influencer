@@ -103,7 +103,7 @@ const seedsOf = (count: number, sizeOf: (away: number, i: number) => number, sli
 const LONGEST = 212;
 const CROWN = [
   // long and short ones in turns; at the sides they must not reach the edge of the page
-  ...seedsOf(21, (away, i) => (i % 2 ? 0.8 : 1) * mix(LONGEST, 122, away ** 1.6) * mix(0.92, 1.06, pick(i, "gcl")), 0.08, 0, "gca"),
+  ...seedsOf(21, (away, i) => (i % 2 ? 0.8 : 1) * mix(LONGEST, 115, away ** 1.6) * mix(0.92, 1.06, pick(i, "gcl")), 0.08, 0, "gca"),
   ...seedsOf(17, (away, i) => mix(132, 84, away) * mix(0.8, 1.15, pick(i, "gcm")), 0.11, 10, "gcb"),
 ];
 const FEET: Seed[] = range(18).map((i) => {

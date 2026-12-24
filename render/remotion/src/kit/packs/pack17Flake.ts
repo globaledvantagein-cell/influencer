@@ -91,7 +91,7 @@ export const drawFlake = ({ core, arms, sides, twigs, tip, sideTip }: Weather, r
   out.outline += pathOf(hub);
   return { ...out, plates: byTone(faces) };
 };
-export const RADIUS = 131; // units of the object's board
+export const RADIUS = 126; // units of the object's board
 const STAR: Weather = {
   core: 0.17, arms: 6, wide: 1, twigs: true, tip: 0.135, sideTip: 0.062,
   sides: [{ at: 0.27, long: 0.22 }, { at: 0.42, long: 0.36 }, { at: 0.57, long: 0.42 }, { at: 0.7, long: 0.27 }, { at: 0.81, long: 0.14 }],
@@ -153,10 +153,11 @@ export const caughtOf = (page: ScenePage): Flake[] => range(5).map((i) => {
 /** The many small ones in the air: they keep to the free lanes and never end. */
 export const crowdAt = (page: ScenePage, t: number, count: number): { x: number; y: number; r: number; turn: number }[] => range(count).map((i) => {
   const near = pick(i, "fcn");
-  const [from, to] = page.isShort ? [-120, 470] : [-100, 190];
+  // on a wide page the brand mark is at the top on the right: there they start under it
+  const [from, to] = page.isShort ? [-120, 470] : [i % 2 ? -100 : -20, 190];
   const y = from + ((pick(i, "fcy") * (to - from) + t * mix(1.1, 2.4, near)) % (to - from));
   const free = page.isShort ? [page.words.left + 4 - page.left, page.right - page.words.right + 4] : [-30 - page.left, page.right - 230];
   const s = pick(i, "fcx");
   const x = i % 2 ? page.left + s * free[0] : page.right - s * free[1];
-  return { x: x + Math.sin(t / 17 + i * 2) * 4, y, r: mix(2.2, 4.6, near), turn: t / 40 + i };
+  return { x: x + Math.sin(t / 17 + i * 2) * 4, y, r: mix(2.2, 4.6, near) * Math.min(1, (y - from) / 14), turn: t / 40 + i };
 });

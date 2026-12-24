@@ -85,8 +85,8 @@ export const hopsAt = (t: number, count: number, from: number, to: number, seed:
 /* the falling sand */
 export type Fall = { x: number; from: number; way: number };
 export const fallsOf = (page: ScenePage): { left: number; right: number; falls: Fall[] } => {
-  const left = page.isShort ? Math.min(page.x(LEFT - 2), page.words.left - 12) : page.words.left - 24;
-  const right = page.isShort ? Math.max(page.x(RIGHT + 2), page.words.right + 12) : page.words.right + 24;
+  const left = page.isShort ? Math.max(page.left + 18, Math.min(page.x(LEFT - 2), page.words.left - 6)) : page.words.left - 24;
+  const right = page.isShort ? Math.min(page.right - 18, Math.max(page.x(RIGHT + 2), page.words.right + 6)) : page.words.right + 24;
   const y = page.y(TOP);
   return { left, right, falls: [{ x: right + 3, from: y + 2, way: 1 }, { x: left - 3, from: y + 2, way: -1 }] };
 };
@@ -104,7 +104,7 @@ export const streamAt = ({ x, from, way }: Fall, to: number, t: number): Spot[] 
     const strong = strengthOf(way, t - age);
     if (strong < 0.03) { if (near.length) break; continue; }
     const half = (6.4 * Math.sqrt(strong)) / Math.sqrt(Math.sqrt(1 + (2 * GRAVITY * y) / OVER ** 2)) + 0.5 * Math.sin(y / 9 - t * 1.2) * strong;
-    const across = x + way * 4.5 * (1 - Math.exp(-age / 5));
+    const across = x - way * 7 + way * 11.5 * (1 - Math.exp(-age / 3)); // it comes from under the edge of the rock
     near.push([across - half, from + y]); far.push([across + half, from + y]);
   }
   return near.length > 2 ? [...near, ...far.reverse()] : null;

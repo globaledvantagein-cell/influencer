@@ -158,7 +158,7 @@ export const pieceAt = (piece: Piece, t: number, page: Page, plan: Plan): Flying
 /** Angle of the hammer in degrees from upright: lifted, thrown down ever faster, thrown back by the stone. */
 export const STRIKE = -30;
 export const hammerAt = (t: number) => {
-  const lifted = [4, 7, 12];
+  const lifted = [-7, -5, 1];
   const next = HITS.findIndex((at) => t < at);
   const swing = 6;
   if (next < 0) { const age = t - BREAK; return STRIKE + 150 * (1 - Math.exp(-age / 14)); } // after the last blow it swings out of the picture

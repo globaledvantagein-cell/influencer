@@ -20,10 +20,8 @@ const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} $
 const LETTERS = { fontFamily: FONT.display, fontWeight: 700, textAnchor: "middle", stroke: "none" } as const;
 /** A star of light with four points. */
 const star = (x: number, y: number, r: number) => `M${n1(x)} ${n1(y - r)}Q${n1(x)} ${n1(y)} ${n1(x + r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y + r)}Q${n1(x)} ${n1(y)} ${n1(x - r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y - r)}Z`;
-/** Faces of cut stone, one path per tone; a thin line of the same colour closes the gaps between them. */
-const Facets: React.FC<{ fill: readonly string[]; tones: readonly string[]; edge?: number }> = ({ fill, tones, edge = 0.5 }) => (
-  <>{fill.map((d, i) => d && <path key={i} d={d} fill={tones[i]} stroke={tones[Math.max(0, i - 1)]} strokeWidth={edge} />)}</>
-);
+/** Faces of cut stone, one path per tone. They lie on a ground of the middle tone, so that no gaps show; strokes on hundreds of faces would cost a third of the time. */
+const Facets: React.FC<{ fill: readonly string[]; tones: readonly string[] }> = ({ fill, tones }) => <g stroke="none">{fill.map((d, i) => d && <path key={i} d={d} fill={tones[i]} />)}</g>;
 
 /* ------------------------------------------------------------------ GeodeOpen */
 const AMETHYST = ["#43208A", "#6A3EBB", "#9468DA", "#BD9CF0", "#EADFFE"];
@@ -37,6 +35,7 @@ const ROCK = { fill: "#9A9082", light: "#BDB4A5", shade: "#756B60", deep: "#564E
 const AGATE: [number, string][] = [[1, "#7D7367"], [0.952, "#5D8F70"], [0.93, "#F7F3FC"], [0.905, "#8FA3CF"], [0.888, "#E3E8F7"], [0.868, "#B79BE8"], [0.85, "#F5EEFF"], [0.832, "#5A2FA6"]];
 const RINGS = AGATE.map(([k]) => ringPath(k));
 const LIPS = AGATE.map(([k]) => lipPath(k, 0.832));
+const FIELD = ringPath(0.82);
 const RIND_SHADE = pathOf([...range(30).map((i) => rim(mix(-0.12, 0.72, i / 29) * Math.PI, 0.995)), ...range(30).reverse().map((i) => rim(mix(-0.12, 0.72, i / 29) * Math.PI, 0.965))]);
 
 /** The open stone behind the object: rind, agate, a field of crystals, longer ones on the wall. */
@@ -46,9 +45,9 @@ const GeodeBowl: React.FC<{ t: number }> = ({ t }) => {
     <>
       <path d={RINGS[0]} fill={AGATE[0][1]} stroke={INK} strokeWidth="3" /><path d={RIND_SHADE} fill={ROCK.deep} opacity="0.7" />
       {AGATE.slice(1).map(([k, color], i) => <path key={k} d={RINGS[i + 1]} fill={color} stroke={i === 0 || i === 6 ? INK : "none"} strokeWidth=".9" />)}
-      <Facets fill={back} tones={["#6A41BC", "#8A60D2", "#AB86E6", "#C9AFF5", "#E9DEFE"]} />
+      <path d={FIELD} fill="#AB86E6" /><Facets fill={back} tones={["#6A41BC", "#8A60D2", "#AB86E6", "#C9AFF5", "#E9DEFE"]} />
       {glitter.map((d, i) => <path key={i} d={d} fill="#FBF7FF" opacity={n1(0.75 * Math.max(0, Math.sin(t / 15 + i * 2.1)) ** 2)} />)}
-      {wall.map(({ fill, outline }, i) => <React.Fragment key={i}><path d={outline} fill="none" stroke={INK} strokeWidth="2.4" /><Facets fill={fill} tones={AMETHYST} /></React.Fragment>)}
+      {wall.map(({ fill, outline }, i) => <React.Fragment key={i}><path d={outline} fill={AMETHYST[2]} stroke={INK} strokeWidth="2.4" /><Facets fill={fill} tones={AMETHYST} /></React.Fragment>)}
       <path d={range(5).map((i) => { const s = Math.max(0, Math.sin(t / 14 + i * 1.27)) ** 6; const [x, y] = tips[(i * 17 + 5) % tips.length]; return s > 0.05 ? star(x, y, 3 + 8 * s) : ""; }).join("")} fill="#fff" />
     </>
   );
@@ -63,7 +62,7 @@ const Chunk: React.FC<{ piece: ReturnType<typeof stoneOf>["pieces"][number]; at:
     <g transform={`translate(${n1(at.x)} ${n1(at.y)}) rotate(${n1(at.turn)}) scale(${(squeeze * at.k * (isInside ? -1 : 1)).toFixed(3)} ${at.k.toFixed(3)})`}>
       <path d={shape} transform="translate(3.500 5)" fill={ROCK.deep} stroke={INK} strokeWidth={line} />
       <path d={shape} fill={isInside ? "#F3EDFB" : ROCK.tones[piece.tone]} stroke={INK} strokeWidth={line} />
-      {isInside ? <Facets fill={piece.inner} tones={AMETHYST} edge={0.8} /> : <path d={piece.pits.map(([x, y]) => ellipse(x, y, 2.6, 1.9)).join("")} fill={ROCK.shade} />}
+      {isInside ? <Facets fill={piece.inner} tones={AMETHYST} /> : <path d={piece.pits.map(([x, y]) => ellipse(x, y, 2.6, 1.9)).join("")} fill={ROCK.shade} />}
     </g>
   );
 };
@@ -179,7 +178,7 @@ const SmallStone: React.FC<{ small: Small; t: number }> = ({ small, t }) => {
             <path d={ellipse(3, r * 0.98, r * 0.95, r * 0.18)} fill={INK} opacity="0.22" />
             <path d={back} fill={ROCK.fill} stroke={INK} strokeWidth="2.200" /><path d={shade} fill={ROCK.shade} />
             {layers.map((d, i) => <path key={i} d={d} fill={bands[i]} stroke={i === 0 || i === 4 ? INK : "none"} strokeWidth={i ? 0.7 : 1.7} />)}
-            <Facets fill={crystals} tones={tones} edge={0.35} />
+            <Facets fill={crystals} tones={tones} />
             {glint > 0.05 && <path d={star(side * -r * 0.12, -r * 0.2, 2 + glint * 8)} fill="#fff" />}
           </g>
         );
@@ -188,7 +187,7 @@ const SmallStone: React.FC<{ small: Small; t: number }> = ({ small, t }) => {
   );
 };
 /** A wall lizard sits on the rock in the sun, and is gone when it cracks. */
-const Lizard: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => {
+const Lizard: React.FC<{ x: number; groundAt: (x: number) => number; t: number }> = ({ x, groundAt, t }) => {
   const runs = Math.max(0, t - HITS[1] - 4);
   // it darts off, and looks round the corner again when all is quiet
   const back = t - 172;
@@ -196,8 +195,8 @@ const Lizard: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => {
   const isBack = back >= 0;
   const darts = [0, 26, 44].reduce((sum, at) => sum + EASE.out(ramp(back, at, at + 9)) / 3, 0);
   const go = isBack ? -50 + 50 * darts : runs * 0.35 * Math.min(runs, 9);
-  if (isBack) return <LizardBody x={x + go} y={y} runs={darts * 14} isRunning={darts > 0 && darts < 1} />;
-  return <LizardBody x={x + go} y={y} runs={runs} isRunning={runs > 0} />;
+  if (isBack) return <LizardBody x={x + go} y={groundAt(x + go)} runs={darts * 14} isRunning={darts > 0 && darts < 1} />;
+  return <LizardBody x={x + go} y={groundAt(x + go)} runs={runs} isRunning={runs > 0} />;
 };
 const LizardBody: React.FC<{ x: number; y: number; runs: number; isRunning: boolean }> = ({ x, y, runs, isRunning }) => {
   const wave = (s: number) => Math.sin(s * 5 - runs * 1.7) * (isRunning ? 2.6 : 1.3) * (0.3 + s * 0.7);
@@ -221,7 +220,6 @@ const MinerSign: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) =
       <path d="M-3 0V-62H3V0Z" fill="#A9713B" /><path d="M1 -1V-60" stroke="#7C4C1F" strokeWidth="1.400" />
       <path d="M-34 -58L-31 -37L32 -38L38 -47L33 -57Z" fill="#D9A566" /><path d="M-30 -54.500L31 -53.800M-29 -41.500L4 -41.800M12 -41.900L30 -41.700" stroke="#B07A3A" strokeWidth="1" /><path d="M-32.500 -56.300L32 -55.400" stroke="#F6D6A4" strokeWidth="1.400" />
       <text x="-1" y="-42.500" fontSize="13.500" fill={INK} letterSpacing=".5" {...LETTERS}>GLÜCK AUF</text>
-      <path d={ellipse(-28, -47.5, 1.3) + ellipse(30, -47.5, 1.3)} fill="#C3CEE1" strokeWidth=".9" />
     </g>
   );
 };
@@ -235,7 +233,7 @@ const Quarry: React.FC<{ page: ScenePage; t: number }> = ({ page, t }) => {
         <Basalt list={columnsOf(-90, 290, 21, "gb", (s, i) => high + 10 + 34 * Math.sin(s * Math.PI) ** 2 - 14 * (pick(i, "gbt") - 0.5), () => 446)} tones={BASALT.far} seed="gb" />
         <Basalt list={columnsOf(-92, -8, 24, "gl", (s, i) => high + 34 + 44 * s - 9 * pick(i, "glt"), () => 456)} tones={BASALT.near} seed="gl" />
         <Basalt list={columnsOf(206, 296, 24, "gr", (s, i) => high + 80 - 46 * s - 9 * pick(i, "grt"), () => 456)} tones={BASALT.near} seed="gr" />
-        <Lizard x={-34} y={high + 11} t={t} />
+        <Lizard x={-34} groundAt={(x) => high + 9 + 34 * Math.sin(((x + 90) / 380) * Math.PI) ** 2} t={t} />
         <path d={`M-90 440Q-40 430 20 436T140 432T290 438V530H-90Z`} fill="#C79C6C" stroke={INK} strokeWidth="2" />
         <path d="M-90 462Q0 450 100 460T290 456V530H-90Z" fill="#B58655" /><path d="M-90 500Q20 488 110 498T290 494V530H-90Z" fill="#9C6E41" />
         <path d={range(46).map((i) => { const y = mix(442, 519, pick(i, "ggy")); const r = mix(1, 3.2, pick(i, "ggr")) * mix(0.7, 1.3, (y - 440) / 80); return ellipse(mix(-78, 278, pick(i, "ggx")), y, r * 1.3, r * 0.8); }).join("")} fill="#8A7D6C" stroke={INK} strokeWidth=".8" />
@@ -254,7 +252,7 @@ const Quarry: React.FC<{ page: ScenePage; t: number }> = ({ page, t }) => {
             <Basalt list={columnsOf(from, to, 21, `gb${way}`, (_, i) => 160 + 5 * pick(i, `gt${way}`), (s) => 183 + 13 * outside(s) + 6 * Math.sin(s * 40))} tones={BASALT.near} seed={`gb${way}`} />
             <path d={`M${from} 163Q${(from + to) / 2} 155 ${to} 163L${to - 6 * way} 178Q${(from + to) / 2} 184 ${from} 180Z`} fill="#C79C6C" stroke={INK} strokeWidth="1.800" />
             <path d={range(20).map((i) => ellipse(mix(from + 8, to - 8, pick(i, `gu${way}`)), mix(164, 177, pick(i, `gv${way}`)), 2.4, 1.4)).join("")} fill="#8A7D6C" stroke={INK} strokeWidth=".7" />
-            {way > 0 ? <Lizard x={-190} y={159} t={t} /> : <MinerSign x={434} y={169} t={t} />}
+            {way > 0 ? <Lizard x={-190} groundAt={() => 159} t={t} /> : <MinerSign x={456} y={169} t={t} />}
           </g>
         );
       })}
@@ -296,7 +294,7 @@ export const GeodeFront: React.FC<ObjectFx> = ({ size, duration, room, ...fx }) 
     <OnObject size={size} opacity={seen}>
       <g transform={`translate(100 190) scale(${(fitOf(page) * mix(0.5, 1, pop)).toFixed(3)}) translate(-100 -190)`} opacity={ramp(t, 0, 4)}>
         {LIPS.map((d, i) => <path key={i} d={d} fill={AGATE[i][1]} stroke={i === 1 || i === 7 ? INK : "none"} strokeWidth=".9" />)}
-        {foot.map(({ fill, outline }, i) => <React.Fragment key={i}><path d={outline} fill="none" stroke={INK} strokeWidth="2.400" /><Facets fill={fill} tones={AMETHYST} /></React.Fragment>)}
+        {foot.map(({ fill, outline }, i) => <React.Fragment key={i}><path d={outline} fill={AMETHYST[2]} stroke={INK} strokeWidth="2.400" /><Facets fill={fill} tones={AMETHYST} /></React.Fragment>)}
         {t < BREAK && <g transform={`translate(${n1(-push * 1.8)} ${n1(push * 1.3)})`}><RoughStone t={t} /></g>}
       </g>
       {t >= BREAK && <g transform={page.to}>{piecesNow(page, plan, t).filter(({ isClear }) => !isClear).map(({ piece, at }) => <Chunk key={`${piece.side}${piece.order}`} piece={piece} at={at} />)}</g>}
@@ -317,7 +315,7 @@ const Clusters: React.FC<{ list: Cluster; edge?: number }> = ({ list, edge = 2.6
   <>
     {list.map(({ key, hue, fill, outline, layers }) => outline && (
       <React.Fragment key={key}>
-        <path d={outline} fill={DYES[hue].tones[2]} stroke={INK} strokeWidth={edge} /><Facets fill={fill} tones={DYES[hue].tones} edge={0.6} />
+        <path d={outline} fill={DYES[hue].tones[2]} stroke={INK} strokeWidth={edge} /><Facets fill={fill} tones={DYES[hue].tones} />
         {layers && <path d={layers} fill="none" stroke="#fff" strokeWidth="1.100" opacity="0.75" />}
       </React.Fragment>
     ))}
@@ -364,7 +362,7 @@ const Jar: React.FC<{ glass: Glass; level: number; waves?: number; children?: Re
       <path d={`M${n1(x + wide * 0.45)} ${n1(top)}H${n1(x + wide)}V${n1(ground - 8)}Q${n1(x + wide)} ${n1(ground + flat * 0.3)} ${n1(x)} ${n1(ground + flat * 0.42)}Q${n1(x + wide * 0.62)} ${n1(ground - 8)} ${n1(x + wide * 0.45)} ${n1(top)}Z`} fill={deep} opacity="0.55" />
       <path d={ellipse(x, top, wide, flat * 0.9)} fill={tones[3]} stroke={deep} strokeWidth="1.400" />
       {waves >= 0 && waves < 36 && <path d={ellipse(x, top, 2 + waves * 0.9, (2 + waves * 0.9) * SQUASH) + (waves > 8 ? ellipse(x, top, waves * 0.8 - 6, (waves * 0.8 - 6) * SQUASH) : "")} fill="none" stroke="#fff" strokeWidth={n1(1.6 * (1 - waves / 36) + 0.2)} />}
-      <path d={salt.map(({ outline }) => pathOf(outline)).join("")} fill="none" stroke={INK} strokeWidth="1.700" /><Facets fill={fill} tones={tones} />
+      <path d={salt.map(({ outline }) => pathOf(outline)).join("")} fill={tones[2]} stroke={INK} strokeWidth="1.700" /><Facets fill={fill} tones={tones} />
       {children}
       {/* the glass in front: edges, reflections of the window, the thick rim */}
       <path d={`M${n1(x - half * 0.8)} ${n1(neck + 14)}V${n1(ground - 14)}M${n1(x - half * 0.64)} ${n1(neck + 12)}V${n1(ground - 40)}`} fill="none" stroke="#fff" strokeWidth={n1(half * 0.09)} opacity="0.85" /><path d={`M${n1(x + half * 0.84)} ${n1(neck + 18)}V${n1(ground - 18)}`} fill="none" stroke="#fff" strokeWidth="1.700" opacity="0.65" />
@@ -399,7 +397,7 @@ const Hanging: React.FC<{ x: number; top: number; from: number; size: number; t:
     <>
       <Thread dry={`M${x} ${n1(from)}V${n1(top + long * 0.2)}`} color="#fff" wide={1.4} />
       <path d={plume} fill="none" stroke="#fff" strokeWidth="1.100" opacity="0.5" />
-      <path d={pathOf(outline)} fill="none" stroke={INK} strokeWidth="2.800" /><Facets fill={byTone(faces)} tones={DYES[1].tones} />
+      <path d={pathOf(outline)} fill={DYES[1].tones[2]} stroke={INK} strokeWidth="2.800" /><Facets fill={byTone(faces)} tones={DYES[1].tones} />
       <path d={`M${n1(x)} ${n1(top + 1)}V${n1(top + long * 0.55)}`} stroke="#fff" strokeWidth="1" opacity="0.7" />
       {glint > 0.05 && <path d={star(x - long * 0.16, middle - long * 0.4, 2 + glint * 9)} fill="#fff" />}
     </>
@@ -451,7 +449,7 @@ const Strands: React.FC<{ table: Table; t: number }> = ({ table, t }) => (
       return (
         <React.Fragment key={hue}>
           <Thread dry={threadPath(strand, 1)} wet={wet > 0.01 ? threadPath(strand, wet) : undefined} color={DYES[hue].thread} />
-          {outline && <><path d={outline} fill="none" stroke={INK} strokeWidth="1.900" /><Facets fill={fill} tones={DYES[hue].tones} edge={0.4} /></>}
+          {outline && <><path d={outline} fill={DYES[hue].tones[2]} stroke={INK} strokeWidth="1.900" /><Facets fill={fill} tones={DYES[hue].tones} /></>}
         </React.Fragment>
       );
     })}
@@ -516,11 +514,11 @@ const Crystal: React.FC<{ flake: FlakeDrawing; r: number; wide: number; edge: nu
   );
   return (
     <g fill="none">
-      {ribs(edge * 2, 1, INK)}<path d={flake.outline} stroke={INK} strokeWidth={edge * 2.2} />
+      {ribs(edge * 2, 1, INK)}<path d={flake.outline} fill={ICE[2]} stroke={INK} strokeWidth={edge * 2.2} />
       {ribs(0, 1, isSmall ? ICE[2] : ICE[1])}
       {!isSmall && ribs(0, 0.62, ICE[2], -0.7, -0.9)}
       {ribs(0, isSmall ? 0.5 : 0.28, ICE[4], isSmall ? 0 : -1.1, isSmall ? 0 : -1.4)}
-      <Facets fill={flake.plates} tones={ICE} edge={isSmall ? 0.2 : 0.5} />
+      <Facets fill={flake.plates} tones={ICE} />
       {!isSmall && flake.ridges && <path d={flake.ridges} stroke="#fff" strokeWidth="1.300" />}
     </g>
   );
@@ -590,7 +588,7 @@ const Thermometer: React.FC<{ x: number; ground: number; k: number; t: number }>
       {FORMS.map(([degrees, form]) => { const isNow = Math.abs(degreesAt(t) - degrees) < 1.6; return <React.Fragment key={degrees}><path d={form(9, at(degrees))} fill={isNow ? "#C4E0FD" : "none"} stroke={isNow ? "#1F6FEB" : "#6E7B96"} strokeWidth={isNow ? 1.7 : 1.1} /></React.Fragment>; })}
       <path d="M-8 -101V-24" stroke={INK} strokeWidth="7" /><path d="M-8 -101V-24" stroke="#F4F8FF" strokeWidth="4.400" /><path d={`M-8 ${n1(now)}V-22`} stroke="#DD1F26" strokeWidth="3" strokeLinecap="butt" />
       <circle cx="-8" cy="-20" r="5.800" fill="#DD1F26" strokeWidth="1.700" /><path d="M-10.500 -21.500Q-10 -23.500 -8 -23.500" fill="none" stroke="#FFB0AE" strokeWidth="1.500" />
-      <text x="8" y="-15.500" fontSize="9" fill={INK} {...LETTERS}>{Math.round(degreesAt(t))} °C</text>
+      <text x="9" y="-15.500" fontSize="9" fill={INK} {...LETTERS}>{Math.round(degreesAt(t))} °C</text>
       <path d="M-23 -109Q-22 -118 -8 -118Q2 -123 12 -118Q25 -118 25 -109Q18 -106 12 -108Q4 -105 -4 -108Q-14 -105 -23 -109Z" fill="#FDFEFF" /><path d="M-18 -110Q-8 -108 2 -110T20 -110" fill="none" stroke="#A9CBEF" strokeWidth="1.500" />
     </g>
   );
@@ -772,7 +770,7 @@ const Cubes: React.FC<{ t: number; isFront: boolean }> = ({ t, isFront }) => (
   <>
     {CUBES.filter((cube: Cube) => cube.isFront === isFront && t > cube.born).map((cube) => {
       const { faces, steps, outline } = cubeFaces(cube, cubeSize(cube, t));
-      return <React.Fragment key={cube.x}><path d={pathOf(outline)} fill={SALT.fill} stroke={INK} strokeWidth="2.200" /><Facets fill={byTone(faces)} tones={SALT.tones} edge={0.4} />{steps.length > 0 && <path d={steps.map(pathOf).join("")} fill="none" stroke={SALT.tones[0]} strokeWidth=".8" />}</React.Fragment>;
+      return <React.Fragment key={cube.x}><path d={pathOf(outline)} fill={SALT.fill} stroke={INK} strokeWidth="2.200" /><Facets fill={byTone(faces)} tones={SALT.tones} />{steps.length > 0 && <path d={steps.map(pathOf).join("")} fill="none" stroke={SALT.tones[0]} strokeWidth=".8" />}</React.Fragment>;
     })}
   </>
 );
@@ -949,7 +947,7 @@ const Signpost: React.FC<{ x: number; y: number; k: number; t: number; freeAt: (
       return (
         <g key={word} transform={`translate(0 ${high}) rotate(${n1(swing + way * 1.5)})`}>
           <path d={`M${a} -7H${b}L${b + 9 * way} 0L${b} 7H${a}Z`} fill={color} /><path d={`M${a + 2 * way} 4.800H${b}`} stroke={INK} strokeWidth="1.400" opacity="0.35" />
-          <text x={(a + b) / 2 + 2 * way} y="4.300" fontSize="12" fill={INK} letterSpacing=".4" {...LETTERS}>{word}</text><circle r="1.300" fill="#7C89A3" strokeWidth=".8" />
+          <text x={(a + b) / 2 + 2 * way} y="4.300" fontSize="12" fill={INK} letterSpacing=".4" {...LETTERS}>{word}</text>
         </g>
       );
     })}
@@ -1006,9 +1004,9 @@ const SandFall: React.FC<{ fall: Fall; groundAt: (x: number) => number; t: numbe
   const dust = strengthOf(fall.way, t - 32) * 0.9;
   return (
     <>
-      {outline && <><path d={pathOf(outline)} fill={SAND.fill} stroke={SAND.deep} strokeWidth="1.200" /><path d={range(12).map((i) => { const y = ((i / 12 + t * 0.035) % 1) ** 2 * (to - fall.from); const own = outline.find(([, b]) => b >= fall.from + y); return own ? `M${n1(x + (pick(i, "ffx") - 0.5) * 3)} ${n1(fall.from + y)}v${n1(4 + y * 0.03)}` : ""; }).join("")} stroke={SAND.light} strokeWidth="1.500" /></>}
+      {outline && <><path d={pathOf(outline)} fill={SAND.fill} stroke={SAND.deep} strokeWidth="1.200" /><path d={range(12).map((i) => { const y = ((i / 12 + t * 0.035) % 1) ** 2 * (to - fall.from); return y > outline[0][1] - fall.from + 12 ? `M${n1(x + (pick(i, "ffx") - 0.5) * 3)} ${n1(fall.from + y)}v${n1(4 + y * 0.03)}` : ""; }).join("")} stroke={SAND.light} strokeWidth="1.500" /></>}
       {high > 2 && <><path d={cone} fill={SAND.fill} stroke={INK} strokeWidth="1.700" /><path d={`M${n1(x)} ${n1(to - high)}Q${n1(x + high * 0.4)} ${n1(to - high * 0.85)} ${n1(x + high * 1.5)} ${n1(far)}L${n1(x + high * 0.3)} ${n1(to + 2)}Q${n1(x + high * 0.36)} ${n1(to - high * 0.4)} ${n1(x)} ${n1(to - high)}Z`} fill={SAND.shade} /></>}
-      {dust > 0.05 && <path d={range(7).map((i) => { const s = (t / 16 + i / 7) % 1; return ellipse(x + (pick(i, "fdx") - 0.5) * 34 * s, to - high - 9 * s, 4.6 * dust * Math.sin(s * Math.PI) + 0.1); }).join("")} fill={SAND.light} stroke={SAND.shade} strokeWidth=".8" opacity="0.85" />}
+      {dust > 0.05 && <path d={range(7).map((i) => { const s = (t / 16 + i / 7) % 1; return ellipse(x + (pick(i, "fdx") - 0.5) * 34 * s, to - high - 9 * s, 4.6 * dust * Math.sin(s * Math.PI) + 0.1); }).join("")} fill={SAND.light} opacity="0.9" />}
     </>
   );
 };
@@ -1050,7 +1048,7 @@ const Desert: React.FC<{ page: ScenePage; low: Low; top: number; t: number }> = 
       <Signpost x={sign} y={base + 4 * k} k={k * 1.02} t={t} freeAt={(up) => ramp(up - covered(sign), 0, 16)} />
       <Chest x={chest} y={base + 2 * k} k={k * 1.05} t={t} opens={128} />
       <path d={`M${n1(chest - 40 * k)} ${n1(base + 14 * k)}Q${n1(chest - 26 * k)} ${n1(base - 5 * k)} ${n1(chest - 6 * k)} ${n1(base + 4 * k)}T${n1(chest + 34 * k)} ${n1(base - 6 * k)}Q${n1(chest + 50 * k)} ${n1(base + 2 * k)} ${n1(chest + 62 * k)} ${n1(base + 14 * k)}Z`} fill={SAND.light} stroke={INK} strokeWidth="1.500" />
-      <Fennec x={fox} y={base + 6 * k} k={k * 1.02} t={t} />
+      <Fennec x={fox} y={base - 3 * k} k={k * 1.02} t={t} />
       <Dune x={crest} base={base + 10 * k} high={high} low={page.low + 26} tones={[SAND.fill, SAND.shade, SAND.light]} t={t} seed={0.5} rows={6} />
       {wind > 0 && <path d={grains(hopsAt(t, 34, left, right, "gr"), (x) => Math.min(base + 8 * k, base + 10 * k - covered(x)))} stroke={SAND.deep} strokeWidth="1.500" opacity={n1(0.85 * wind)} />}
     </>
@@ -1102,7 +1100,7 @@ export const DuneFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <>
             {/* the side that lies in the lee is dark, its edge winds down from the crest */}
             <path d={`M${lee.map(([x, y]) => `${n1(x)} ${n1(y + 1.3)}`).join("L")}L${n1(lee[lee.length - 1][0])} ${SLAB_TOP}H${n1(crest[0] + tall * 0.2)}Q${n1(crest[0] + tall * 0.42)} ${n1(SLAB_TOP - tall * 0.24)} ${n1(crest[0] + tall * 0.16)} ${n1(SLAB_TOP - tall * 0.5)}T${n1(crest[0])} ${n1(crest[1] + 1.3)}Z`} fill={SAND.shade} opacity="0.9" />
-            <path d={`M${surface.filter(([x]) => x < crest[0] - 4).map(([x, y]) => `${n1(x)} ${n1(y + 3.4)}`).join("L")}`} fill="none" stroke={SAND.light} strokeWidth="3.600" />
+            <path d={`M${surface.filter(([x, y]) => x < crest[0] - 4 && SLAB_TOP - y > 5).map(([x, y]) => `${n1(x)} ${n1(y + 3.4)}`).join("L")}`} fill="none" stroke={SAND.light} strokeWidth="3.600" />
             <path d={ripples((x) => (SLAB_TOP - at(x) > 14 ? at(x) : Infinity), -50, crest[0] - 6, Math.ceil(tall / 13), t, 11, SLAB_TOP - 3)} fill="none" stroke={SAND.shade} strokeWidth="1.500" opacity="0.75" />
           </>
         )}
