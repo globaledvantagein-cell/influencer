@@ -5,6 +5,7 @@ import { fontsReady } from "./fonts";
 import { EASE } from "./motion";
 import { COVERED, DirectionalBlur, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, Smear, SMEAR_COPIES, smearOf, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
 import { COLORS } from "./theme";
+import { THINGS } from "./transitions-things";
 import { WORLD } from "./transitions-world";
 
 /**
@@ -29,7 +30,7 @@ import { WORLD } from "./transitions-world";
  *  mapHop       — A shrinks into a map pin, a route runs to the next pin, that one opens as B
  *  sheetToss    — A turns out to be a sheet of paper and is thrown away
  *
- * Sixteen more, with things from daily life in the picture, are in transitions-world.tsx.
+ * More, with things from daily life in the picture, are in transitions-world.tsx and transitions-things.tsx.
  *
  * Rules they all keep: scenes are transparent, so the background and the brand mark never move; every pixel shows A, B
  * or something solid between them, so no frame is empty; at progress 0 and 1 the scene is untouched (no filter, clip or
@@ -813,6 +814,7 @@ export const SEAMLESS = {
   mapHop: plain(MapHop),
   sheetToss: plain(inFront(SheetToss)),
   ...WORLD,
+  ...THINGS,
 } as const;
 
 /**

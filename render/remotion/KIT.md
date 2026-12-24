@@ -163,6 +163,22 @@ one per video.
 | `mailAway` | A slips into an envelope and is posted | applications, letters from offices |
 | `jigsaw` | B is laid piece by piece | putting the parts together. The slowest to render |
 
+Twelve more things that turn, roll, fall and open (`src/kit/transitions-things.tsx`), one per video as well.
+
+| Name | What you see | Good for |
+|---|---|---|
+| `calendarFlip` | the pages of a wall calendar fly over, the last one is B | time passes, deadlines |
+| `windowOpen` | A is on two window wings that swing open | flats, a fresh start |
+| `newsSpin` | B comes spinning in on the front page of a newspaper | news, a new rule |
+| `scissorCut` | scissors cut A in two, the lower half falls | cutting costs, taxes, an old rule |
+| `dominoes` | A stands on dominoes that knock each other over | one thing leads to another |
+| `curtain` | a stage curtain closes over A and opens on B | a big reveal |
+| `coinRoll` / `gearRoll` | a giant coin / gear wheel rolls through the picture | salary / engineering jobs |
+| `carWiper` | rain runs over A, one sweep of the wiper and we see B | driving, weather, "now it gets clear" |
+| `wallpaper` | B is rolled down the wall strip by strip | flat, renovating |
+| `coinFlood` | coins pour past the camera | salary, savings |
+| `luggageBelt` | suitcases go by on an airport belt | arriving in Germany |
+
 How they work, and what to keep when adding one:
 
 - Scenes are transparent, so B never hides A: A is always clipped with exactly the opposite shape. Background and
@@ -172,8 +188,9 @@ How they work, and what to keep when adding one:
 - Motion blur follows a 180° shutter: half of the way moved in one frame (`smearOf`). Straight moves use an SVG blur along
   one axis (`DirectionalBlur`), turns and zooms average 8 moments (`Smear`). Both are off in slow frames and at rest.
 - Checked for every one on both formats: no empty frame, and over a quarter of the frame at most 6 changes between
-  light and dark, which is the most that is allowed (WCAG 2.3.1: three flashes in a second). `movingVan` reaches it on
-  Shorts, `tramPass` has 5: once per video, and never next to another loud one.
+  light and dark, which is the most that is allowed (WCAG 2.3.1: three flashes in a second). Five reach it: `movingVan`,
+  `calendarFlip`, `coinRoll` and `gearRoll` on Shorts, `luggageBelt` on 16:9; `tramPass` has 5. Use one of them per video,
+  and never two loud ones within a second.
 - `matchMorph` finds the objects through `data-scene-object` (set by `SceneObject`). A scene without one lets the other
   object grow out of, or shrink into, the middle.
 
