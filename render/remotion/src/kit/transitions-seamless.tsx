@@ -1,10 +1,11 @@
-import type { TransitionPresentation, TransitionPresentationComponentProps } from "@remotion/transitions";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AbsoluteFill, continueRender, delayRender, interpolate, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender, useVideoConfig } from "remotion";
 import { fontsReady } from "./fonts";
-import { clamp, EASE } from "./motion";
+import { EASE } from "./motion";
+import { COVERED, DirectionalBlur, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, Smear, SMEAR_COPIES, smearOf, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
 import { COLORS } from "./theme";
+import { WORLD } from "./transitions-world";
 
 /**
  * Seamless transitions: the cuts film editors hide. The eye follows one movement and does not see where scene A ends.
@@ -28,92 +29,13 @@ import { COLORS } from "./theme";
  *  mapHop       — A shrinks into a map pin, a route runs to the next pin, that one opens as B
  *  sheetToss    — A turns out to be a sheet of paper and is thrown away
  *
+ * Sixteen more, with things from daily life in the picture, are in transitions-world.tsx.
+ *
  * Rules they all keep: scenes are transparent, so the background and the brand mark never move; every pixel shows A, B
  * or something solid between them, so no frame is empty; at progress 0 and 1 the scene is untouched (no filter, clip or
  * transform). Motion blur follows the camera rule of a 180° shutter: a point smears over half the way it moves in
  * one frame. Made for 8 to 15 frames.
  */
-type Props<T extends Record<string, unknown> = Record<string, never>> = TransitionPresentationComponentProps<T>;
-type Point = [number, number];
-
-const INK = "#0C1628";
-const PAPER = "#FFFFFF";
-const SHUTTER = 0.5; // 180°: the shutter is open for half of every frame
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-const ramp = (p: number, from: number, to: number) => interpolate(p, [from, to], [0, 1], clamp);
-/** A steady pick from 0 to 1 for thing number `i`. */
-const pick = (i: number, salt = 0) => {
-  const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
-  return v - Math.floor(v);
-};
-const toPath = (points: Point[]) => `M${points.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}Z`;
-/** Lines are drawn for a 1080 px wide phone frame; `u` keeps them the same on 16:9. */
-const useFrameSize = () => {
-  const { width: W, height: H } = useVideoConfig();
-  return { W, H, u: Math.min(W, H) / 1080, whole: `M0 0H${W}V${H}H0Z` };
-};
-
-/** Before and after the move a scene is shown exactly as it is; only in between the transition gets to draw it. */
-const whileMoving = <T extends Record<string, unknown>>(Move: React.FC<Props<T>>): React.FC<Props<T>> => {
-  const Presentation: React.FC<Props<T>> = (props) => {
-    const p = props.presentationProgress;
-    if (p > 0 && p < 1) return <Move {...props} />;
-    const isShown = (props.presentationDirection === "exiting") === p <= 0;
-    return <AbsoluteFill style={{ opacity: isShown ? 1 : 0 }}>{props.children}</AbsoluteFill>;
-  };
-  return Presentation;
-};
-
-/* ------------------------------------------------------------------ camera helpers */
-/**
- * A thrown camera: slow start, very fast middle, a brake that runs 1.4 % too far and comes back. Not EASE.cine: its
- * fastest frame would jump over 40 % of a 16:9 picture, which the eye sees as stutter instead of speed.
- */
-const whip = (p: number) => EASE.inOut(Math.min(1, p / 0.88)) + 0.014 * Math.sin(Math.PI * ramp(p, 0.72, 1)) ** 2;
-/** How far `move` travels while the shutter is open around progress `p`. */
-const smearOf = (move: (p: number) => number, p: number, frames: number) => {
-  const half = SHUTTER / frames / 2;
-  return Math.abs(move(Math.min(1, p + half)) - move(Math.max(0, p - half)));
-};
-/** An even smear of length L has the spread L / √12: the blur that looks the same. */
-const toSigma = (lengthPx: number) => lengthPx / Math.sqrt(12);
-
-/** Blur along one axis only. The filter area is larger than the frame, so nothing is cut at its edge. */
-const DirectionalBlur: React.FC<{ x?: number; y?: number; children: React.ReactNode }> = ({ x = 0, y = 0, children }) => {
-  const id = `pan-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const isOn = Math.max(x, y) > 0.6;
-  return (
-    <>
-      <svg width="0" height="0" style={{ position: "absolute" }}>
-        <filter id={id} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur stdDeviation={`${x.toFixed(2)} ${y.toFixed(2)}`} />
-        </filter>
-      </svg>
-      <AbsoluteFill style={{ filter: isOn ? `url(#${id})` : undefined }}>{children}</AbsoluteFill>
-    </>
-  );
-};
-
-/**
- * Real motion blur for turns and zooms: the scene is drawn at several moments while the shutter is open and the
- * pictures are averaged (plus-lighter adds them up exactly). Slow frames are drawn once and stay sharp. `step` is a
- * small blur in px that closes the gaps between the pictures in the fastest frames.
- */
-const SMEAR_COPIES = 8;
-const Smear: React.FC<{ p: number; frames: number; isFast: boolean; step?: number; at: (p: number) => React.CSSProperties; children: React.ReactNode }> = ({ p, frames, isFast, step = 0, at, children }) => {
-  if (!isFast) return <AbsoluteFill style={at(p)}>{children}</AbsoluteFill>;
-  return (
-    <AbsoluteFill style={{ isolation: "isolate", filter: step > 1 ? `blur(${step.toFixed(1)}px)` : undefined }}>
-      {range(SMEAR_COPIES).map((i) => (
-        <AbsoluteFill key={i} style={{ ...at(p + (SHUTTER / frames) * (i / (SMEAR_COPIES - 1) - 0.5)), opacity: 1 / SMEAR_COPIES, mixBlendMode: "plus-lighter" }}>
-          {children}
-        </AbsoluteFill>
-      ))}
-    </AbsoluteFill>
-  );
-};
-
 /* ------------------------------------------------------------------ matchMorph */
 type Box = { x: number; y: number; size: number };
 const HERO = "[data-scene-object]";
@@ -537,7 +459,6 @@ const PagePeel: React.FC<Props> = ({ children, presentationDirection, presentati
 
 /* ------------------------------------------------------------------ ticketTear */
 const TEETH = 26;
-const COVERED = 0.13; // sheet and doors are solid from here on; before it the next scene stays hidden behind them
 const TicketTear: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   if (presentationDirection === "entering") {
@@ -569,12 +490,6 @@ const TicketTear: React.FC<Props> = ({ children, presentationDirection, presenta
   };
   return <AbsoluteFill>{([-1, 1] as const).map(half)}</AbsoluteFill>;
 };
-/** Torn halves and doors belong in front of the scene they uncover. */
-const inFront = <T extends Record<string, unknown>>(Move: React.FC<Props<T>>): React.FC<Props<T>> => {
-  const Front: React.FC<Props<T>> = (props) => <AbsoluteFill style={{ zIndex: props.presentationDirection === "exiting" ? 1 : 0 }}><Move {...props} /></AbsoluteFill>;
-  return Front;
-};
-
 /* ------------------------------------------------------------------ doorsOpen */
 const DoorsOpen: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
@@ -868,9 +783,6 @@ const SheetToss: React.FC<Props> = ({ children, presentationDirection, presentat
 };
 
 /* ------------------------------------------------------------------ registry */
-const make = <T extends Record<string, unknown>>(component: React.FC<Props<T>>, props: T): TransitionPresentation<T> => ({ component, props });
-type None = Record<string, never>;
-const plain = (component: React.FC<Props>) => make<None>(whileMoving(component), {});
 const MaskRevealMove = whileMoving(MaskReveal);
 const WhipMove = whileMoving(WhipPan);
 
@@ -900,6 +812,7 @@ export const SEAMLESS = {
   routeGrow: plain(RouteGrow),
   mapHop: plain(MapHop),
   sheetToss: plain(inFront(SheetToss)),
+  ...WORLD,
 } as const;
 
 /**

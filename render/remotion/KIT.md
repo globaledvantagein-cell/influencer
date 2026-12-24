@@ -112,7 +112,7 @@ one's own content starts to appear (never an empty frame), and a short blur peak
 
 Every transition is 14 frames, centred on the scene's spoken word. CSS only (no WebGL), so renders stay fast.
 
-### Seamless transitions (`src/kit/transitions-seamless.tsx`)
+### Seamless transitions (`src/kit/transitions-seamless.tsx`, shared parts in `seamlessTools.tsx`)
 
 The cuts film editors hide: the eye follows one movement and does not see where scene A ends. They are **never picked
 automatically**. A scene in `cues.json` asks for one with `"transition_in": "whipPan"` (any name from both tables
@@ -141,6 +141,28 @@ Each has a demo scene in `src/demo-props.json` (compositions `Short` and `Long`)
 | `mapHop` | A shrinks into a map pin, a route runs to the next pin, that one opens as B | from one city to another |
 | `sheetToss` | A turns out to be a sheet of paper and is thrown away | "that was the old way", next page |
 
+Sixteen more with a thing from daily life in the picture (`src/kit/transitions-world.tsx`). They are the loudest ones:
+one per video.
+
+| Name | What you see | Good for |
+|---|---|---|
+| `stampSlam` | a giant wooden office stamp comes down on A and lifts off B | approved, visa, Anmeldung |
+| `cloudDive` | the camera flies through clouds | flying in, a big topic change |
+| `phoneSwipe` | A is on a phone (a tablet on 16:9), one swipe, and we are in B | apps, the website, job alerts |
+| `rollerShutter` | a roller shutter comes down over A and goes up on B | closing times, shops, evening and morning |
+| `unzip` | a zip opens the picture from top to bottom | packing, "what is inside" |
+| `floorDown` | down through the ceiling of a house (boards, beams, pipe) into the next room | flats, housing |
+| `bookTurn` | A and B are pages of a book | learning German, studying |
+| `dialTurn` | the rings of a safe dial turn until they show B | bank, blocked account, solving something |
+| `lensPass` | a magnifying glass slides in, shows B and takes over | job search, details |
+| `foamRise` | a glass is filled past the camera | after work, social life |
+| `leafStorm` | autumn leaves blow past | seasons, winter semester |
+| `movingVan` | a removal van (UMZUG) drives past | moving |
+| `craneLift` | a crane lifts A away on its hook | building jobs, "take this away" |
+| `paperPlane` | A folds itself into a paper plane and flies off | sent, off you go |
+| `mailAway` | A slips into an envelope and is posted | applications, letters from offices |
+| `jigsaw` | B is laid piece by piece | putting the parts together. The slowest to render |
+
 How they work, and what to keep when adding one:
 
 - Scenes are transparent, so B never hides A: A is always clipped with exactly the opposite shape. Background and
@@ -149,8 +171,9 @@ How they work, and what to keep when adding one:
   `SEAMLESS_LEAD` (26) frames earlier; items still land on their spoken word.
 - Motion blur follows a 180° shutter: half of the way moved in one frame (`smearOf`). Straight moves use an SVG blur along
   one axis (`DirectionalBlur`), turns and zooms average 8 moments (`Smear`). Both are off in slow frames and at rest.
-- Checked for every one on both formats: no empty frame, and over a quarter of the frame at most 5 changes between
-  light and dark, where 6 (three flashes in a second) are allowed (WCAG 2.3.1). `tramPass` has the most: once per video.
+- Checked for every one on both formats: no empty frame, and over a quarter of the frame at most 6 changes between
+  light and dark, which is the most that is allowed (WCAG 2.3.1: three flashes in a second). `movingVan` reaches it on
+  Shorts, `tramPass` has 5: once per video, and never next to another loud one.
 - `matchMorph` finds the objects through `data-scene-object` (set by `SceneObject`). A scene without one lets the other
   object grow out of, or shrink into, the middle.
 
@@ -179,7 +202,7 @@ with €) and in every `salary` scene; `CameraShake` when the stamp of `check` o
 **On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
 snow dust paper glow streak shake handheld depthBlur shockwave flash motionBlur trail grain vignette`, plus `shine` on a
 `quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
-`berlin`). `"none"` switches off the scene's own effects. Demos: the last 18 scenes of `src/demo-props.json`.
+`berlin`). `"none"` switches off the scene's own effects. Demos: 18 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 
