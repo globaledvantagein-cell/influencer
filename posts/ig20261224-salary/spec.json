@@ -1,0 +1,17 @@
+{"series": "What It Pays", "source": "Entgeltatlas, Federal Employment Agency (arbeitsagentur.de)",
+ "slides": [
+  {"type": "salary", "kicker": "What it pays", "role": "Civil engineer in Germany",
+   "min": 4932, "max": 7324, "labels": ["LOWER QUARTILE", "UPPER QUARTILE"], "unit": " / month",
+   "axisMin": 4000, "axisMax": 8000,
+   "marker": {"value": 6038, "label": "Median", "color": "ink"},
+   "note": "Gross per month, full time, degree-level roles. Half of all employees earn between the two lines."},
+  {"type": "numbers", "title": "Median by city, gross a month", "tiles": [
+    {"value": "€6,809", "label": "Düsseldorf", "icon": "pin"},
+    {"value": "€6,543", "label": "Stuttgart", "icon": "pin"},
+    {"value": "€5,786", "label": "Berlin", "icon": "pin"},
+    {"value": "€6,038", "label": "Germany", "icon": "euro"}]},
+  {"type": "news", "kicker": "Visa check", "headline": "Above the *Blue Card* line", "points": [
+    {"icon": "euro", "label": "The line", "text": "The regular EU Blue Card minimum is €50,700 a year in 2026, and €53,100 from January 2027."},
+    {"icon": "check", "label": "This job", "text": "Even the lower quarter (€4,932 × 12 = €59,184) is above both."},
+    {"icon": "shield", "label": "Heads-up", "text": "Rules can change: check the official page before you apply."}]},
+  {"type": "cta", "line": "Find English-speaking engineering jobs"}]}
