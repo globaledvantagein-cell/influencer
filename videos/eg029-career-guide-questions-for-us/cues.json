@@ -1,0 +1,29 @@
+{
+  "id": "eg029-career-guide-questions-for-us",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Your German interview", "kicker": "Career Tuesday", "headline": "\"Any *questions* for us?\"", "flap": "LAST Q", "sub": "Don't say this. Say that.", "icon": "interview", "vfx": "questionMarks"},
+    {"type": "quote", "on": "Here's the thing", "text": "\"No, *nothing*.\"", "by": "A chance you just skipped", "icon": "question", "vfx": "paperCrumple"},
+    {"type": "list", "on": "Good questions show", "title": "Good questions *show*", "items": [
+      {"text": "Your motivation", "on": "Good questions show", "icon": "star"},
+      {"text": "Your interest", "on": "and interest", "icon": "search"}
+    ]},
+    {"type": "compare", "on": "So don't say", "title": "Don't say / *say instead*",
+      "left": {"label": "Don't say", "value": "No, nothing", "note": "a skipped chance"},
+      "right": {"label": "Say instead", "value": "Ask 2-3", "note": "questions you prepared"},
+      "transition_in": "stampSlam"},
+    {"type": "steps", "on": "Prepare a few", "title": "Get *ready*", "items": [
+      {"text": "Prepare questions before", "on": "Prepare a few"},
+      {"text": "Have more than one", "on": "Have more than"},
+      {"text": "Job, team or conditions", "on": "Ask about the"}
+    ], "transition_in": "sheetToss"},
+    {"type": "list", "on": "For example", "title": "Ask *this*", "items": [
+      {"text": "How does onboarding work?", "on": "how does onboarding", "icon": "users"},
+      {"text": "How is overtime handled?", "on": "How is overtime", "icon": "clock"}
+    ]},
+    {"type": "quote", "on": "And always ask", "text": "What are the *next steps*?", "by": "...and when will I hear back?", "icon": "calendar", "vfx": "markerCircle"},
+    {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "Go in with your questions ready", "transition_in": "phoneSwipe"},
+    {"type": "quote", "on": "So, what would", "text": "What would *you* ask them?", "by": "Tell us in the comments", "icon": "chat", "vfx": "notificationPop"}
+  ],
+  "thumbnail": {"words": "ASK THIS", "accent": "Any questions for us? Interview in Germany", "icon": "interview"}
+}
