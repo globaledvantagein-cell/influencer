@@ -2,7 +2,7 @@
  "id": "eg033-living-steuer-id",
  "format": "short",
  "scenes": [
-  {"type": "hook", "on": "You did your", "kicker": "Life & Work in Germany", "headline": "Where's your *Steuer-ID*?", "flap": "STEUER-ID", "sub": "Your tax ID after the Anmeldung", "icon": "anmeldung", "vfx": "whirlpool"},
+  {"type": "hook", "on": "You did your", "kicker": "Life & Work in Germany", "headline": "Where's your *Steuer-ID*?", "flap": "STEUER-ID", "sub": "Your tax ID after the Anmeldung", "icon": "anmeldung", "vfx": "passportStamps"},
   {"type": "quote", "on": "Here's the thing", "text": "It comes *by post*", "by": "Nobody hands it to you at the office", "icon": "letterjourney", "vfx": "envelopeBurst", "transition_in": "mailAway"},
   {"type": "quote", "on": "Good news", "text": "You *don't apply* for it", "by": "Sent after your first Anmeldung", "icon": "mail"},
   {"type": "quote", "on": "Careful here", "text": "Your *surname* on the mailbox", "by": "Or the letter may not arrive", "icon": "postbox", "transition_in": "rackFocus"},
