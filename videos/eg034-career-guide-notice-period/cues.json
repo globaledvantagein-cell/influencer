@@ -1,0 +1,25 @@
+{
+  "id": "eg034-career-guide-notice-period",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "You got a", "kicker": "Career Tuesday", "headline": "Quit by *email*? Doesn't count", "flap": "NOTICE", "sub": "Quitting a job in Germany", "icon": "mail", "vfx": "shockwave"},
+    {"type": "compare", "on": "Here's the thing", "title": "Your notice: the *Kündigung*",
+      "left": {"label": "Doesn't count", "value": "Email / chat", "note": "not written form"},
+      "right": {"label": "Counts", "value": "Paper + signature", "note": "signed by hand"},
+      "transition_in": "mailAway"},
+    {"type": "quote", "on": "On paper, signed", "text": "On paper, *signed by hand*", "by": "§ 623 BGB: in writing", "icon": "contract", "vfx": "inkSplash"},
+    {"type": "steps", "on": "Next, the timing", "title": "Your *notice period*", "items": [
+      {"text": "Check your contract first", "on": "Check your contract"},
+      {"text": "Nothing there? The law", "on": "Nothing there"}
+    ], "transition_in": "rollerShutter"},
+    {"type": "stat", "on": "The law says", "value": "4 weeks", "label": "to the 15th or the end of a month", "sub": "Legal notice, if your contract says nothing", "icon": "calendar", "vfx": "clockSpin"},
+    {"type": "stat", "on": "On probation", "value": "2 weeks", "label": "notice during probation", "sub": "Probation: up to 6 months", "icon": "hourglass", "transition_in": "dialTurn"},
+    {"type": "compare", "on": "Good news. After", "title": "After *years* in a company",
+      "left": {"label": "Your boss", "value": "Longer notice", "note": "grows with your years"},
+      "right": {"label": "You", "value": "Same as before", "note": "unless your contract says more"}},
+    {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "gesetze-im-internet.de", "icon": "scale", "vfx": "paperOpen"},
+    {"type": "cta", "on": "Ready for your", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "Ready for your next move?", "transition_in": "paperPlane"},
+    {"type": "quote", "on": "So, how long", "text": "How long is *your* notice?", "by": "Tell us in the comments", "icon": "chat", "vfx": "markerArrows"}
+  ],
+  "thumbnail": {"words": "QUIT BY EMAIL?", "accent": "Notice period in Germany", "icon": "mail"}
+}
