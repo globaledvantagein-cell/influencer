@@ -1,4 +1,4 @@
-import { type Case, DOWN, FLOOR, HIGH, LOOP, RIDE, UP, brakeAt, cabinAt, caseAt, dingAt, doorAt, floorAt, nextCaseAt, part } from "./elevatorMotion";
+import { BEGIN, type Case, DOWN, FLOOR, HIGH, LOOP, RIDE, UP, brakeAt, cabinAt, caseAt, dingAt, doorAt, floorAt, nextCaseAt, part } from "./elevatorMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
 
@@ -17,11 +17,12 @@ const CAB = 88; // left side of the cabin
 const WALLS = [["#FFE9C6", "#DCEBFA"], ["#D7EFE0", "#FFF1D2"], ["#FBDDD0", "#E3E0F5"], ["#DCEBFA", "#FFE9C6"], ["#E3E0F5", "#D7EFE0"]];
 
 const Suitcase = ({ c }: { c: Case }) => (
-  <g transform={`translate(${(S0 - c.x).toFixed(2)} ${(GROUND - c.y * M - 1.6).toFixed(2)})`} {...line}><path d="M3.4 -15.6 V-22 H7.4" fill="none" strokeWidth="1.9" /><path d="M-6 -15.4 H6 V-2.4 H-6 Z" fill="#1F6FEB" strokeWidth="2" /><path d="M-2.4 -15 V-3 M2.4 -15 V-3" stroke="#8AB4F8" strokeWidth="1.2" /><path d="M-3 -10.6 h6 v3.4 h-6 Z" fill="#FFC53D" strokeWidth="1.1" />{[-4, 4].map((x) => <g key={x} transform={`translate(${x} -1) rotate(${(-c.turn * 34).toFixed(0)})`}><circle r="1.7" fill="#33373F" strokeWidth="0.9" /><path d="M-1 0 H1" stroke="#C6CFDC" strokeWidth="0.8" /></g>)}</g>
+  <g transform={`translate(${(S0 - c.x).toFixed(2)} ${(GROUND - c.y * M - 1.6).toFixed(2)})`} {...line}><path d="M3.4 -15.6 V-22 H7.4" fill="none" strokeWidth="1.9" /><path d="M-6 -15.4 H6 V-2.4 H-6 Z" fill="#1F6FEB" strokeWidth="2" /><path d="M-2.4 -15 V-3 M2.4 -15 V-3" stroke="#8AB4F8" strokeWidth="1.2" /><path d="M-3 -10.6 h6 v3.4 h-6 Z" fill="#FFC53D" strokeWidth="1.1" />{[-4, 4].map((x) => <g key={x} transform={`translate(${x} -1) rotate(${(-c.turn * 34).toFixed(3)})`}><circle r="1.7" fill="#33373F" strokeWidth="0.9" /><path d="M-1 0 H1" stroke="#C6CFDC" strokeWidth="0.8" /></g>)}</g>
 );
 
-export const ElevatorObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+export const ElevatorObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
+  const up = back(time, 0, 13);
   const s = Math.max(0, t) % LOOP;
   const y = GROUND - cabinAt(s) * M;
   const open = doorAt(s);
@@ -31,13 +32,13 @@ export const ElevatorObject: Draw = ({ t }) => {
   const brake = brakeAt(s);
   const ding = dingAt(s);
   const [rises, sinks] = [UP, DOWN].map((a) => during(s, a - 14, a + RIDE + 4, 12));
-  const tick = part(s, 238, 258) * (1 - part(s, 304, 322));
+  const tick = part(s, 224, 244) * (1 - part(s, 304, 322));
   const case1 = caseAt(s);
   const case2 = nextCaseAt(s);
   const steam = (x: number, y0: number) => range(3).map((i) => { const k = (s / 42 + i / 3) % 1; return <path key={i} d={`M${x + i * 2 - 2} ${y0 - k * 9} q1.6 -1.8 0 -3.6`} fill="none" stroke="#A9B5CC" strokeWidth="1.2" strokeLinecap="round" opacity={Math.sin(k * Math.PI)} />; });
   const room = (k: number, side: 0 | 1, node: React.ReactNode) => <g key={`${k}${side}`} transform={`translate(${side ? S1 + 3 : 15} ${floor(k)})`} {...line} strokeWidth="1.6">{node}</g>;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
+    <g opacity={ease(time, 0, 5)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
       {/* house: roof, walls, floors */}
       <path d={`M10 ${GROUND + 8} V24 H190 V${GROUND + 8} Z`} fill="#C4704A" {...o} strokeWidth={4.4} /><path d={`M78 24 V6 Q78 3 81 3 H123 Q126 3 126 6 V24 Z`} fill="#DDE3EC" {...line} strokeWidth="3.6" /><path d="M5 24 H195" {...line} strokeWidth="6.4" /><path d="M7 23.4 H193" stroke="#7C8695" strokeWidth="2" strokeLinecap="round" />
       {range(5).map((k) => <g key={k}><path d={`M15 ${floor(k) - 29} H${S0 - 3} V${floor(k)} H15 Z`} fill={WALLS[k][0]} /><path d={`M${S1 + 3} ${floor(k) - 29} H185 V${floor(k)} H${S1 + 3} Z`} fill={WALLS[k][1]} /><path d={`M15 ${floor(k)} H${S0 - 3} M${S1 + 3} ${floor(k)} H185 M15 ${floor(k) - 29} H${S0 - 3} M${S1 + 3} ${floor(k) - 29} H185`} {...line} strokeWidth="2.2" /></g>)}
@@ -63,7 +64,7 @@ export const ElevatorObject: Draw = ({ t }) => {
       <g>{range(4).map((i) => <path key={i} d={`M${95.4 + i * 2} ${y - 27} V15`} stroke="#D9E0EA" strokeWidth="0.8" />)}{range(4).map((i) => <path key={i} d={`M${113 + i * 1.3} ${weight - 24} V15`} stroke="#D9E0EA" strokeWidth="0.7" />)}</g>
       {(() => { const low = (y + (GROUND - 1.5 * 32)) / 2 + 17; const foot = Math.max(y + 1, GROUND - 48); return <path d={`M91 ${y} V${Math.max(low - 4, y + 1).toFixed(2)} Q91 ${Math.min(GROUND + 5, Math.max(low, foot + 2)).toFixed(2)} 88.4 ${Math.min(GROUND + 5, Math.max(low, foot + 2)).toFixed(2)} Q86 ${Math.min(GROUND + 5, Math.max(low, foot + 2)).toFixed(2)} 86 ${Math.max(low - 4, GROUND - 48).toFixed(2)} V${GROUND - 48}`} fill="none" stroke="#F0B04A" strokeWidth="1.2" />; })()}
       {/* machine room: motor, wheel with grooves, brake shoes, small wheel of the governor */}
-      <g {...line}><path d="M112 10 h11 v9 h-11 Z" fill="#2BAA6B" strokeWidth="2" /><path d="M114.6 12 v5 M117.6 12 v5 M120.6 12 v5" stroke="#8FDDB4" strokeWidth="1" /><path d="M86 22 H124" strokeWidth="2.6" /><g transform={`translate(103.4 13.4) rotate(${wheel.toFixed(2)})`}><circle r="7.6" fill="#FFC53D" strokeWidth="2.2" /><circle r="5.2" fill="none" strokeWidth="1" /><path d="M-5 0 H5 M0 -5 V5" strokeWidth="1.5" /></g>{[-1, 1].map((k) => <path key={k} d={`M${103.4 + k * (9 + brake * 1.2)} 9.4 q${k * 1.8} 4 0 8`} fill="none" stroke="#E5484D" strokeWidth="2.6" />)}<g transform={`translate(88 13) rotate(${(wheel * 2).toFixed(2)})`}><circle r="3.4" fill="#C6CFDC" strokeWidth="1.5" /><path d="M-2.4 0 H2.4" strokeWidth="1" /></g><circle cx="119.4" cy="7" r="1.6" fill={tint(tint("#5B6472", "#FFC53D", rises), "#3FD98A", sinks)} strokeWidth="0.9" /></g>
+      <g {...line}><path d="M112 10 h11 v9 h-11 Z" fill="#2BAA6B" strokeWidth="2" /><path d="M114.6 12 v5 M117.6 12 v5 M120.6 12 v5" stroke="#8FDDB4" strokeWidth="1" /><path d="M86 22 H124" strokeWidth="2.6" /><g transform={`translate(103.4 13.4) rotate(${wheel.toFixed(3)})`}><circle r="7.6" fill="#FFC53D" strokeWidth="2.2" /><circle r="5.2" fill="none" strokeWidth="1" /><path d="M-5 0 H5 M0 -5 V5" strokeWidth="1.5" /></g>{[-1, 1].map((k) => <path key={k} d={`M${103.4 + k * (9 + brake * 1.2)} 9.4 q${k * 1.8} 4 0 8`} fill="none" stroke="#E5484D" strokeWidth="2.6" />)}<g transform={`translate(88 13) rotate(${(wheel * 2).toFixed(3)})`}><circle r="3.4" fill="#C6CFDC" strokeWidth="1.5" /><path d="M-2.4 0 H2.4" strokeWidth="1" /></g><circle cx="119.4" cy="7" r="1.6" fill={tint(tint("#5B6472", "#FFC53D", rises), "#3FD98A", sinks)} strokeWidth="0.9" /></g>
       {/* counterweight: frame with iron plates */}
       <g {...line}><path d={`M111.6 ${weight} V${weight - 24} H118.6 V${weight} Z`} fill="#8E99AB" strokeWidth="1.8" /><path d={range(6).map((i) => `M111.6 ${weight - 4 - i * 3.2} h7`).join("")} strokeWidth="0.9" /></g>
       {/* cabin with its light; doors belong to the floors and rise only where the cabin stands */}

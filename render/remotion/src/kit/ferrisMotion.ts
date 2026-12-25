@@ -6,6 +6,7 @@
  * turn of 60 degrees: the picture at the end is the one at the beginning.
  */
 export const LOOP = 420;
+export const BEGIN = 76; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const SEATS = 18;
 export const BRAKE = 222;
 const FAST = 0.332; // degrees per frame

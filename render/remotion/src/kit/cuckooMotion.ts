@@ -8,6 +8,7 @@ import { cruise, soften } from "./softSteps";
  * blow. The bird's arm hangs on the first lid, so the bird bows with the first note. A small fan keeps the pace.
  */
 export const LOOP = 360;
+export const BEGIN = 20; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const BEAT = 360 / 28; // frames per tick
 export const STRUCK = 80; // full hour
 export const CALLS = [96, 144, 192];

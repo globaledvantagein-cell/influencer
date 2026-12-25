@@ -65,7 +65,7 @@ const Head: React.FC<{ turn: number }> = ({ turn }) => (
       const a = ((i - turn) * 48 * Math.PI) / 180;
       const c = Math.cos(a);
       if (Math.abs(a) > 1.45) return null;
-      return <g key={mark} transform={`translate(53 ${n1(HUB_TOP + Math.sin(a) * 19.4)}) scale(1 ${c.toFixed(3)})`}><text textAnchor="middle" y={i ? 6.2 : 6} fontFamily="Inter" fontWeight="800" fontSize={i ? 17 : 18} fill={i ? INK : BLUE} stroke="none">{mark}</text></g>;
+      return <g key={mark} transform={`translate(53 ${n1(HUB_TOP + Math.sin(a) * 19.4)}) scale(1 ${c.toFixed(4)})`}><text textAnchor="middle" y={i ? 6.2 : 6} fontFamily="Inter" fontWeight="800" fontSize={i ? 17 : 18} fill={i ? INK : BLUE} stroke="none">{mark}</text></g>;
     })}
   </g>
 );
@@ -206,7 +206,7 @@ export const HeatingObject: Draw = ({ t }) => {
         <path d={`M62.6 ${HUB_TOP} L70 ${HUB_TOP - 4.6} V${HUB_TOP + 4.6} Z`} fill={YELLOW} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
       </g>
       {/* window into the valve, tied to it by a wedge */}
-      <g transform={`translate(70 ${HUB_TOP - 8}) scale(${Math.max(0, view).toFixed(3)}) translate(-70 ${8 - HUB_TOP})`} opacity={ease(t, 4, 9)}>
+      <g transform={`translate(70 ${HUB_TOP - 8}) scale(${Math.max(0, view).toFixed(4)}) translate(-70 ${8 - HUB_TOP})`} opacity={ease(t, 4, 9)}>
         <path d={`M50.6 74 L70.6 ${HUB_TOP - 7.6} L64.6 66.6 Z`} fill={PAPER} {...o} strokeWidth={LINE} />
         <g transform="translate(42 43)"><ValveView t={t} /></g>
       </g>
@@ -218,7 +218,7 @@ export const HeatingObject: Draw = ({ t }) => {
       {cold > 0 && Array.from({ length: 7 }, (_, i) => {
         const q = (((t - 290) / 46 + i * 0.29) % 1 + 1) % 1;
         const size = 4.4 * Math.sin(Math.PI * q) ** 0.6 * cold;
-        return <g key={i} transform={`translate(${n1(10 + q * 50)} ${n1(127 + ((i * 17) % 36) + 5 * q + 2 * Math.sin(q * 7 + i))}) rotate(${n1(q * 140 + i * 30)}) scale(${(size / 4.4).toFixed(2)})`}><path d="M0 -4.4 V4.4 M-3.8 -2.2 L3.8 2.2 M-3.8 2.2 L3.8 -2.2" stroke={BLUE} strokeWidth="1.8" strokeLinecap="round" /></g>;
+        return <g key={i} transform={`translate(${n1(10 + q * 50)} ${n1(127 + ((i * 17) % 36) + 5 * q + 2 * Math.sin(q * 7 + i))}) rotate(${n1(q * 140 + i * 30)}) scale(${(size / 4.4).toFixed(4)})`}><path d="M0 -4.4 V4.4 M-3.8 -2.2 L3.8 2.2 M-3.8 2.2 L3.8 -2.2" stroke={BLUE} strokeWidth="1.8" strokeLinecap="round" /></g>;
       })}
     </>
   );

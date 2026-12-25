@@ -7,6 +7,7 @@
  * x to the right, y towards us, z up; 0 = middle of the sky.
  */
 export const LOOP = 372;
+export const BEGIN = 142; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const BIRDS = 520;
 export const REEDS = -78; // height at which they vanish between the reeds
 export const PIN = { x: 0, z: 13, r: 32 };

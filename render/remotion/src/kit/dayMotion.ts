@@ -8,6 +8,7 @@ import { soften } from "./softSteps";
  * a = direction south-east (right-down on the screen), b = south-west (left-down), z = up.
  */
 export const LOOP = 360;
+export const BEGIN = 140; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 const RAD = Math.PI / 180;
 const LAT = 51.5 * RAD;
 export type V3 = [number, number, number];

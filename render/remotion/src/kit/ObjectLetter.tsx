@@ -1,6 +1,6 @@
 import React from "react";
 import { type Draw, INK, PAPER, back, ease, reach } from "./objectStyle";
-import { AT_STAMP, BAY, BELT, type Camera, DRUM, type Flight, GATE, HIGH, HOME, JET, LETTER, LONG, MARK_FROM, MARK_STEP, PAW, PITCH, READER, TURN, type V3, VAN, beltSpeed, boxFlap, boxLetter, camera, clamp01, doorFlap, doorHit, doorLetter, drumAt, gateAt, heapAt, inPocket, leanAt, marksAt, mod, part, plane, pocketWay, pullAt, stoppedAt, vanAt, wayAt } from "./letterMotion";
+import { filmAt, AT_STAMP, BAY, BELT, type Camera, DRUM, type Flight, GATE, HIGH, HOME, JET, LETTER, LONG, MARK_FROM, MARK_STEP, PAW, PITCH, READER, TURN, type V3, VAN, beltSpeed, boxFlap, boxLetter, camera, clamp01, doorFlap, doorHit, doorLetter, drumAt, gateAt, heapAt, inPocket, leanAt, marksAt, mod, part, plane, pocketWay, pullAt, stoppedAt, vanAt, wayAt } from "./letterMotion";
 import { during } from "./softSteps";
 import { swell } from "./motion";
 
@@ -13,6 +13,8 @@ import { swell } from "./motion";
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const f2 = (v: number) => v.toFixed(2);
+const f3 = (v: number) => v.toFixed(3);
+const f4 = (v: number) => v.toFixed(4);
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const rand = (i: number) => mod(Math.sin(i * 127.1 + 3.7) * 43758.5453, 1);
 const poly = (cam: Camera, pts: V3[]) => `M${pts.map((p) => cam(p).map(f2).join(" ")).join(" L")} Z`;
@@ -145,17 +147,17 @@ const Corner = ({ t }: { t: number }) => {
   );
 };
 /** Leaves and lines of the gust, in front of everything. */
-const Gust = ({ t }: { t: number }) => <g>{range(8).map((i) => { const q = (t - 3 - i * 1.6) / 26; if (q <= 0 || q >= 1) return null; const x = 14 + q * 172; const y = 52 + i * 12 - Math.sin(q * 5 + i) * 13 + q * q * 26; return <g key={i} opacity={f2(Math.min(1, Math.sin(q * Math.PI) * 3))} transform={`translate(${f2(x)} ${f2(y)}) rotate(${f2(t * 6 + i * 50)}) scale(1.2 ${f2(0.8 + 0.3 * Math.sin(t * 0.15 + i))})`}><path d="M-4 0 Q0 -3.4 5 0 Q0 3.4 -4 0 Z" fill={i % 2 ? "#6DBB6B" : "#E0A33A"} {...line} strokeWidth="1.1" /></g>; })}{range(3).map((i) => { const q = (t - 7 - i * 3) / 15; if (q <= 0 || q >= 1) return null; return <path key={`w${i}`} d={`M${f2(8 + q * 110)} ${66 + i * 20} q18 -6 36 0 t30 -1`} stroke="#9FC6E4" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity={f2(Math.sin(q * Math.PI))} />; })}</g>;
+const Gust = ({ t }: { t: number }) => <g>{range(8).map((i) => { const q = (t - 3 - i * 1.6) / 26; if (q <= 0 || q >= 1) return null; const x = 14 + q * 172; const y = 52 + i * 12 - Math.sin(q * 5 + i) * 13 + q * q * 26; return <g key={i} opacity={f2(Math.min(1, Math.sin(q * Math.PI) * 3))} transform={`translate(${f2(x)} ${f2(y)}) rotate(${f3(t * 6 + i * 50)}) scale(1.2 ${f4(0.8 + 0.3 * Math.sin(t * 0.15 + i))})`}><path d="M-4 0 Q0 -3.4 5 0 Q0 3.4 -4 0 Z" fill={i % 2 ? "#6DBB6B" : "#E0A33A"} {...line} strokeWidth="1.1" /></g>; })}{range(3).map((i) => { const q = (t - 7 - i * 3) / 15; if (q <= 0 || q >= 1) return null; return <path key={`w${i}`} d={`M${f2(8 + q * 110)} ${66 + i * 20} q18 -6 36 0 t30 -1`} stroke="#9FC6E4" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity={f2(Math.sin(q * Math.PI))} />; })}</g>;
 
 const Van = ({ t }: { t: number }) => {
   const x = vanAt(t);
   const door = part(t, 77, 83) - part(t, 94, 99);
   const loaded = t > 90;
-  const wheel = (cx: number) => <g transform={`translate(${cx} 0)`}><circle r="8" fill={DARK} {...line} strokeWidth="2" /><circle r="4.2" fill={STEEL} stroke={INK} strokeWidth="1" /><path d="M-3.6 0 H3.6 M0 -3.6 V3.6" stroke={INK} strokeWidth="1.2" transform={`rotate(${f2((x / 8) * 57.3)})`} /></g>;
+  const wheel = (cx: number) => <g transform={`translate(${cx} 0)`}><circle r="8" fill={DARK} {...line} strokeWidth="2" /><circle r="4.2" fill={STEEL} stroke={INK} strokeWidth="1" /><path d="M-3.6 0 H3.6 M0 -3.6 V3.6" stroke={INK} strokeWidth="1.2" transform={`rotate(${f3((x / 8) * 57.3)})`} /></g>;
   return (
     <g transform={`translate(${f2(x)} 150) scale(1.2)`} opacity={f2(clamp01((x + 80) / 40) * clamp01((92 - x) / 26))}>
       <ellipse cx="50" cy="8" rx="52" ry="3" fill={INK} opacity="0.22" stroke="none" />
-      <g transform={`rotate(${f2(leanAt(t))} 50 0)`}>
+      <g transform={`rotate(${f3(leanAt(t))} 50 0)`}>
         <path d="M2 2 V-38 Q2 -42 6 -42 H70 Q75 -42 78 -38 L87 -23 L97 -18 Q100 -16 100 -12 V2 Z" fill={POST} {...line} strokeWidth="2.6" /><path d="M5 -38.6 H70" stroke={POST_L} strokeWidth="2" strokeLinecap="round" /><path d="M3 -4 H99 V2 H3 Z" fill="#4A5160" stroke="none" />
         <path d="M74 -36 L84 -21 H68 V-36 Z" fill="#33506B" {...line} strokeWidth="1.8" /><path d="M71 -33 l6 9" stroke="#8FB6D2" strokeWidth="1.8" strokeLinecap="round" /><path d="M65 -39 V0 M87 -14 h-3" {...line} strokeWidth="1.4" /><path d="M95 -14 h4.4 v4 h-3.4 Z" fill="#FFF4C4" {...line} strokeWidth="1.2" /><path d="M2.4 -18 h3 v8 h-3 Z" fill="#E2262D" stroke={INK} strokeWidth="1" />
         {/* side door: open, shelves with grey trays */}
@@ -177,7 +179,7 @@ const Plate = ({ t }: { t: number }) => {
   const into = part(t, 90, 97);
   const dot = part(t, 90, 98);
   return (
-    <g transform={`translate(150 50) scale(${f2(k * 1.2)})`}>
+    <g transform={`translate(150 50) scale(${f4(k * 1.2)})`}>
       <path d="M-4 30 L0.6 66" stroke={INK} strokeWidth="2.2" strokeDasharray="3 3" /><circle r="32" fill="#1D2028" {...line} strokeWidth="4" /><circle r="29.4" fill="none" stroke="#FFD85A" strokeWidth="1.6" />
       <g fontFamily="Arial, sans-serif" fontWeight="800" textAnchor="middle" stroke="none"><rect x="-19.5" y="-20" width="39" height="9" rx="1" fill={PAPER} /><text y="-13.4" fontSize="4.8" fill={INK} textLength="34" lengthAdjust="spacingAndGlyphs">Nächste Leerung</text>
         <rect x="-13" y="-8" width="26" height="16" rx="1.4" fill="#0C0E13" stroke="#565D6B" strokeWidth="1" /><g clipPath="url(#letter-plate)"><g transform={`translate(0 ${f2(-18 * out)})`}><rect x="-11" y="-6.4" width="22" height="12.8" fill={PAPER} /><text y="4.6" fontSize="13" fill={INK}>17</text></g><g transform={`translate(0 ${f2(18 * (1 - into))})`}><rect x="-11" y="-6.4" width="22" height="12.8" fill={PAPER} /><text y="4.6" fontSize="13" fill={INK}>9</text></g></g><text x="20.4" y="2" fontSize="5.4" fill={PAPER}>Uhr</text>
@@ -346,7 +348,7 @@ const Truck = ({ t }: { t: number }) => {
   const x = 22 - 66 * (1 - ease(t, 309, 321)) + 0.55 * Math.max(0, t - 338) ** 2;
   const seenTruck = part(t, 308, 318) * (1 - part(t, 340, 351));
   const run = (t - 304) * 3.1;
-  const wheel = (cx: number) => <g key={cx} transform={`translate(${cx} 0)`}><circle r="6.4" fill={DARK} {...line} strokeWidth="1.6" /><circle r="2.8" fill={STEEL} stroke="none" /><path d="M0 -2.6 V2.6" stroke={INK} strokeWidth="1.1" transform={`rotate(${f2((run / 6.4) * 57.3)})`} /></g>;
+  const wheel = (cx: number) => <g key={cx} transform={`translate(${cx} 0)`}><circle r="6.4" fill={DARK} {...line} strokeWidth="1.6" /><circle r="2.8" fill={STEEL} stroke="none" /><path d="M0 -2.6 V2.6" stroke={INK} strokeWidth="1.1" transform={`rotate(${f3((run / 6.4) * 57.3)})`} /></g>;
   // moon and sun on one arc: the night passes
   const orbit = (k: number): [number, number] => [100 - 82 * Math.cos(k * Math.PI), 74 - 48 * Math.sin(k * Math.PI)];
   const [mx, my] = orbit(0.5 + 0.5 * ((t - 311) / 21));
@@ -395,15 +397,15 @@ const Tour = ({ t }: { t: number }) => {
   return (
     <g transform={`translate(${f2(100 - 100 * ROW)} ${f2(101 - 100 * ROW)}) scale(${ROW})`} opacity={f2(1 - away)}>
       <path d="M8 184 H192 Q198 188 191 193 Q100 199 9 193 Q2 188 8 184 Z" fill="#CDBFAE" {...line} strokeWidth="2.4" opacity={f2(ease(t, 345, 350))} />
-      {HOUSES.map((h, i) => { const up = back(t, 346 + i * 1.5, 355 + i * 1.5); return up > 0 ? <g key={h.no} transform={`translate(${houseX(i)} 184) scale(1 ${f2(up)})`}><path d="M-19 0 V-58 H19 V0 Z" fill={h.wall} {...line} strokeWidth="2.2" /><path d="M-20 -58 L-15 -72 H15 L20 -58 Z" fill={i % 2 ? "#8E4334" : "#B4503C"} {...line} strokeWidth="2.2" /><g transform="translate(-10 0) scale(0.2222)"><DoorFace color={h.door} dark={h.dark} w={8} hole="#201B12" knob={80} /></g><path d="M-8 -51 h16 v11 h-16 Z" fill="#1F4E9C" stroke={INK} strokeWidth="1.3" /><text y="-42.4" textAnchor="middle" fontSize="8.6" fontWeight="800" fontFamily="Arial, sans-serif" fill={PAPER} stroke="none">{h.no}</text></g> : null; })}
+      {HOUSES.map((h, i) => { const up = back(t, 346 + i * 1.5, 355 + i * 1.5); return up > 0 ? <g key={h.no} transform={`translate(${houseX(i)} 184) scale(1 ${f4(up)})`}><path d="M-19 0 V-58 H19 V0 Z" fill={h.wall} {...line} strokeWidth="2.2" /><path d="M-20 -58 L-15 -72 H15 L20 -58 Z" fill={i % 2 ? "#8E4334" : "#B4503C"} {...line} strokeWidth="2.2" /><g transform="translate(-10 0) scale(0.2222)"><DoorFace color={h.door} dark={h.dark} w={8} hole="#201B12" knob={80} /></g><path d="M-8 -51 h16 v11 h-16 Z" fill="#1F4E9C" stroke={INK} strokeWidth="1.3" /><text y="-42.4" textAnchor="middle" fontSize="8.6" fontWeight="800" fontFamily="Arial, sans-serif" fill={PAPER} stroke="none">{h.no}</text></g> : null; })}
       <path d={`M${houseX(0)} 189 H${houseX(4)}`} stroke="#E2262D" strokeWidth="2" strokeDasharray="3 3.4" strokeDashoffset={f2(-t * 0.5)} strokeLinecap="round" opacity={f2(ease(t, 352, 358))} />
       {/* belt with letters on edge, a chute and a pocket for every house */}
       <g transform={`translate(0 ${f2(-70 * (1 - come))})`} opacity={f2(clamp01(come * 1.5))}>
         {HOUSES.map((h, i) => <g key={i} transform={`translate(${houseX(i)} 0)`}><path d="M-16 62 H16 V98 H-16 Z" fill="#59657A" {...line} strokeWidth="2.2" /></g>)}
         <path d="M12 10 H188 q6 0 6 7 v5 q0 7 -6 7 H12 q-6 0 -6 -7 v-5 q0 -7 6 -7 Z" fill="#C8D0DB" {...line} strokeWidth="2.4" /><path d="M14 16 H186" stroke="#EEF2F6" strokeWidth="2.4" strokeLinecap="round" />
         {range(5).map((i) => { const x = mod(i * 44 + move, 220) - 24; return i === 3 && t < 366 ? null : <g key={i} transform={`translate(${f2(x)} 31) scale(0.124)`} opacity={f2(clamp01((x - 2) / 14) * clamp01((168 - x) / 14))}><Other n={i} w={9} /></g>; })}
-        {DROPS.map((q) => { const isBlue = q.house === 3; if (isBlue && t >= HAND) return null; const x = houseX(q.house) - 13.6; const dt = t - q.at; const from = x + Math.min(0, dt) * 4.6; if (from < 2) return null; const fall = Math.max(0, dt); const y = Math.min(70, 31 + 0.55 * fall * fall); const tilt = dt > 0 && y < 70 ? Math.sin(((y - 31) / 39) * Math.PI) * 9 : 0; return <g key={q.house} opacity={f2(clamp01((from - 2) / 14))} transform={`translate(${f2(from)} ${f2(y)}) rotate(${f2(tilt)} 13 7) scale(0.124)`}>{isBlue ? <Letter w={9} print={80} marks={28} dent={1} /> : <Other n={q.house} w={9} print={80} marks={28} />}</g>; })}
-        <path d="M10 44 H190 a3.5 3.5 0 0 1 0 7 H10 a3.5 3.5 0 0 1 0 -7 Z" fill={DARK} {...line} strokeWidth="2.2" />{range(8).map((i) => <g key={i} transform={`translate(${i * 25 + 12} 47.5) rotate(${f2(move * 14)})`}><circle r="2.4" fill={STEEL_D} stroke="none" /><path d="M0 -2 V2" stroke={INK} strokeWidth="0.8" /></g>)}
+        {DROPS.map((q) => { const isBlue = q.house === 3; if (isBlue && t >= HAND) return null; const x = houseX(q.house) - 13.6; const dt = t - q.at; const from = x + Math.min(0, dt) * 4.6; if (from < 2) return null; const fall = Math.max(0, dt); const y = Math.min(70, 31 + 0.55 * fall * fall); const tilt = dt > 0 && y < 70 ? Math.sin(((y - 31) / 39) * Math.PI) * 9 : 0; return <g key={q.house} opacity={f2(clamp01((from - 2) / 14))} transform={`translate(${f2(from)} ${f2(y)}) rotate(${f3(tilt)} 13 7) scale(0.124)`}>{isBlue ? <Letter w={9} print={80} marks={28} dent={1} /> : <Other n={q.house} w={9} print={80} marks={28} />}</g>; })}
+        <path d="M10 44 H190 a3.5 3.5 0 0 1 0 7 H10 a3.5 3.5 0 0 1 0 -7 Z" fill={DARK} {...line} strokeWidth="2.2" />{range(8).map((i) => <g key={i} transform={`translate(${i * 25 + 12} 47.5) rotate(${f3(move * 14)})`}><circle r="2.4" fill={STEEL_D} stroke="none" /><path d="M0 -2 V2" stroke={INK} strokeWidth="0.8" /></g>)}
         {HOUSES.map((h, i) => { const fallen = DROPS.find((q) => q.house === i)!; const flap = part(t, fallen.at - 3, fallen.at) - part(t, fallen.at + 7, fallen.at + 11); return <g key={i} transform={`translate(${houseX(i)} 0)`}><path d={`M-17 44 l-3 0 l5 ${f2(4 + 10 * flap)}`} fill="none" stroke={ORANGE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><path d="M-16 82 H16 V98 H-16 Z" fill="#A9B4C3" {...line} strokeWidth="2.2" /><path d="M-10 84.4 H10 V96 H-10 Z" fill={h.door} stroke={INK} strokeWidth="1.2" /><text y="94" textAnchor="middle" fontSize="9.4" fontWeight="800" fontFamily="Arial, sans-serif" fill={i === 1 ? INK : PAPER} stroke="none">{h.no}</text><path d="M0 100.6 V108 M-3 105.4 L0 108.8 L3 105.4" {...line} strokeWidth="1.8" fill="none" /></g>; })}
       </g>
     </g>
@@ -427,7 +429,7 @@ const Cat = ({ t, paw, target }: { t: number; paw: number; target: [number, numb
       <path d={tailPath} fill="none" {...line} strokeWidth="9.6" /><path d={tailPath} fill="none" stroke="#E8923A" strokeWidth="6" strokeLinecap="round" />
       <path d="M-7 0 Q-6 -14 -8 -26 Q-9 -40 4 -42 Q17 -40 23 -26 Q32 -14 30 -4 Q30 0 25 0 Z" fill="#E8923A" {...line} strokeWidth="2.2" /><path d="M20 -31 l-8 3 M25 -22 l-9 2 M29 -13 l-9 0" stroke="#B9651A" strokeWidth="2.6" strokeLinecap="round" /><path d="M-6 -30 Q-5 -18 -2 -12 Q4 -22 1 -34 Z" fill="#FFF8EA" stroke="none" /><path d="M12 0 Q8 -12 20 -13" fill="none" {...line} strokeWidth="1.6" />
       <path d="M2 -20 V-1" {...line} strokeWidth="9" /><path d="M2 -20 V-1" stroke="#D9812C" strokeWidth="5.8" strokeLinecap="round" /><path d="M-2.6 0 h9 q0 -5 -4.5 -5 q-4.5 0 -4.5 5 Z" fill="#FFF8EA" {...line} strokeWidth="1.5" />
-      <g transform={`translate(-2 -46) rotate(${f2(-15 * look)})`}>
+      <g transform={`translate(-2 -46) rotate(${f3(-15 * look)})`}>
         <path d="M-12 -7 L-13 -19 L-4 -12.4 H4 L12.6 -19 L12 -7 Q15 1 8 7 Q0 11.6 -8 7 Q-15 1 -12 -7 Z" fill="#E8923A" {...line} strokeWidth="2.2" /><path d="M-10.8 -10 L-11.2 -15 L-7.4 -12 Z M10.4 -10 L10.8 -15 L7 -12 Z" fill="#F6B9A6" stroke="none" /><path d="M-2.6 -11.6 v4 M0 -12 v5 M2.6 -11.6 v4" stroke="#B9651A" strokeWidth="1.6" strokeLinecap="round" />
         <path d="M-7 3 Q-4 9.4 -1 9 Q5 9.4 7 3.4 Q3 -0.6 -0.6 2 Q-4 -0.6 -7 3 Z" fill="#FFF8EA" stroke="none" /><ellipse cx="-6" cy="-2" rx="2.2" ry={f2(2.9 * blink)} fill={INK} /><ellipse cx="4.6" cy="-2" rx="2.2" ry={f2(2.9 * blink)} fill={INK} />{blink === 1 && <path d="M-6.6 -3.2 h0.1 M4 -3.2 h0.1" stroke={PAPER} strokeWidth="1.4" strokeLinecap="round" />}
         <path d="M-2.2 1.8 h3 l-1.5 1.8 Z" fill="#D9536A" stroke={INK} strokeWidth="0.7" /><path d="M-0.7 3.6 q-1.6 2.4 -3.4 1 M-0.7 3.6 q1.6 2.4 3.4 1 M-8 3 l-9 -1.4 M-8 5 l-8.6 1.4 M7 3 l9 -1.4 M7 5 l8.6 1.4" fill="none" stroke={INK} strokeWidth="0.9" strokeLinecap="round" />
@@ -502,7 +504,7 @@ const HomeDoor = ({ t }: { t: number }) => {
       <g transform={`translate(${f2(at[0])} ${f2(at[1])}) scale(${size.toFixed(4)})`}>{Stage}</g>
       {t < 387 && <g transform={`matrix(${start.map((s, i) => mix(s, goal[i], carry).toFixed(4)).join(" ")})`}><Letter w={8} print={80} marks={28} dent={1} /></g>}
       {/* magnifier: follows the letter from the slot to the mat */}
-      {lens > 0.01 && <g><path d={[-1, 1].map((k) => `M${f2(at[0] + lx * size + 9 * k)} ${f2(at[1] + ly * size - 5)} L${f2(LOOK.x + LOOK.r * 0.74 * k * lens)} ${f2(LOOK.y + LOOK.r * 0.62 * lens)}`).join(" ")} stroke={INK} strokeWidth="1.6" strokeDasharray="3 3" opacity={f2(1 - ease(t, 416, 424))} /><g transform={`translate(${LOOK.x} ${LOOK.y}) scale(${f2(lens)})`}><circle r={LOOK.r} fill="#F4E7C8" /><g clipPath="url(#letter-look)"><g transform={`scale(${LOOK.size}) translate(${f2(-lx)} ${f2(-ly)})`}>{Stage}</g></g><circle r={LOOK.r} fill="none" stroke={INK} strokeWidth="7" /><circle r={LOOK.r} fill="none" stroke="#DDAE48" strokeWidth="3" /><path d="M-31 -12 Q-26 -25 -14 -31" stroke={PAPER} strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.7" /></g></g>}
+      {lens > 0.01 && <g><path d={[-1, 1].map((k) => `M${f2(at[0] + lx * size + 9 * k)} ${f2(at[1] + ly * size - 5)} L${f2(LOOK.x + LOOK.r * 0.74 * k * lens)} ${f2(LOOK.y + LOOK.r * 0.62 * lens)}`).join(" ")} stroke={INK} strokeWidth="1.6" strokeDasharray="3 3" opacity={f2(1 - ease(t, 416, 424))} /><g transform={`translate(${LOOK.x} ${LOOK.y}) scale(${f4(lens)})`}><circle r={LOOK.r} fill="#F4E7C8" /><g clipPath="url(#letter-look)"><g transform={`scale(${LOOK.size}) translate(${f2(-lx)} ${f2(-ly)})`}>{Stage}</g></g><circle r={LOOK.r} fill="none" stroke={INK} strokeWidth="7" /><circle r={LOOK.r} fill="none" stroke="#DDAE48" strokeWidth="3" /><path d="M-31 -12 Q-26 -25 -14 -31" stroke={PAPER} strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.7" /></g></g>}
     </g>
   );
 };
@@ -528,7 +530,7 @@ const Glass = ({ t }: { t: number }) => {
   return (
     <g>
       <path d={`M${f2(px - 7)} ${f2(py - 3)} L${f2(x - R * 0.72 * k)} ${f2(58 + R * 0.66 * k)} M${f2(px + 7)} ${f2(py - 3)} L${f2(x + R * 0.72 * k)} ${f2(58 + R * 0.66 * k)}`} stroke={INK} strokeWidth="1.6" strokeDasharray="3 3" /><circle cx={f2(px)} cy={f2(py)} r="8" fill="none" stroke={INK} strokeWidth="3.4" /><circle cx={f2(px)} cy={f2(py)} r="8" fill="none" stroke="#FFC53D" strokeWidth="1.6" />
-      <g transform={`translate(${f2(x)} 58) scale(${f2(k)})`}>
+      <g transform={`translate(${f2(x)} 58) scale(${f4(k)})`}>
         <circle r={R} fill="#C9D6E6" /><g clipPath="url(#letter-glass)"><g transform={`translate(${f2(-cx * size)} ${f2(-cy * size)}) scale(${size.toFixed(4)})`}><Machine t={t} stage="line" bold={1.1} /></g></g>
         <circle r={R} fill="none" stroke={INK} strokeWidth="7" /><circle r={R} fill="none" stroke="#DDAE48" strokeWidth="3" /><path d="M-38 -14 Q-32 -30 -18 -37" stroke={PAPER} strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.7" />
       </g>
@@ -538,10 +540,8 @@ const Glass = ({ t }: { t: number }) => {
 const BOX_NEAR: [number, number, number] = [83, 166, 1.36]; // foot of the post box and its size, before us and across the street
 const BOX_FAR: [number, number, number] = [160, 168, 0.27];
 /** The film runs in slow motion: so many of its frames per frame of the picture. */
-const FILM = 0.72;
-
 export const LetterObject: Draw = ({ t: time }) => {
-  const t = time * FILM;
+  const t = filmAt(time);
   const out = part(t, 43, 59);
   const [bx, by, bk] = [mix(BOX_NEAR[0], BOX_FAR[0], out), mix(BOX_NEAR[1], BOX_FAR[1], out), Math.exp(mix(Math.log(BOX_NEAR[2]), Math.log(BOX_FAR[2]), out))];
   const leave = part(t, 103, 113);

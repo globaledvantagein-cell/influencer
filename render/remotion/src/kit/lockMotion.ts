@@ -8,6 +8,7 @@ import { cruise } from "./softSteps";
  * it is in the notch of the bolt and pulls it. Sizes in millimetres; the cuts of the key are made up.
  */
 export const LOOP = 390;
+export const BEGIN = 84; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const BLADE = 26;
 export const PINS = 5;
 export const FIRST = 4.5;
@@ -15,8 +16,8 @@ export const PITCH = 4;
 export const LINE = 10.55; // from the back of the key to the edge of the plug
 const START = 18;
 export const IN = 96; // the shoulder touches
-export const TURN = [108, 196];
-export const OPEN = 200;
+export const TURN = [100, 188];
+export const OPEN = 160;
 export const NOSE = 25;
 const CUTS = [2, 5, 3, 6, 1];
 const REST = 2.2;

@@ -7,6 +7,7 @@ import { during } from "./softSteps";
  * change itself comes softly (1.2 m/s³); in between it is really even, 1.6 m/s. Heights in metres.
  */
 export const LOOP = 420;
+export const BEGIN = 128; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const FLOOR = 3; // metres
 export const HIGH = 3; // the ride goes to this floor
 export const UP = 62;
@@ -34,7 +35,7 @@ const read = (f: number) => { const c = Math.min(RIDE - 0.001, Math.max(0, f)); 
 /** Height of the cabin's floor over the ground floor. */
 export const cabinAt = (t: number) => (t < DOWN ? read(t - UP) : FLOOR * HIGH - read(t - DOWN));
 /** Doors, 1 = open; they close more slowly than they open. Only the floor where the cabin stands has open ones. */
-export const doorAt = (t: number) => 1 - part(t, 28, 56) + part(t, UP + RIDE + 6, UP + RIDE + 28) - part(t, 238, 264) + part(t, DOWN + RIDE + 4, DOWN + RIDE + 24);
+export const doorAt = (t: number) => 1 - part(t, 28, 56) + part(t, UP + RIDE + 2, UP + RIDE + 24) - part(t, 238, 264) + part(t, DOWN + RIDE + 4, DOWN + RIDE + 24);
 export const floorAt = (t: number) => Math.round(cabinAt(t) / FLOOR);
 /** The two shoes of the brake let go shortly before the ride and close shortly after it. */
 export const brakeAt = (t: number) => { const on = (a: number) => part(t, a - 13, a - 1) - part(t, a + RIDE + 1, a + RIDE + 13); return on(UP) + on(DOWN); };
@@ -44,8 +45,8 @@ export type Case = { x: number; y: number; turn: number };
 export const HALL = 34; // where it waits
 const roll = (t: number, a: number, b: number, from: number, to: number) => from + (to - from) * part(t, a, b);
 export const caseAt = (t: number): Case => {
-  if (t < UP + RIDE + 30) { const x = roll(t, 4, 27, HALL, -12); return { x, y: cabinAt(t), turn: x }; }
-  const x = t < 300 ? roll(t, UP + RIDE + 30, 236, -12, 38) : roll(t, 318, 344, 38, 78);
+  if (t < UP + RIDE + 20) { const x = roll(t, 4, 27, HALL, -12); return { x, y: cabinAt(t), turn: x }; }
+  const x = t < 300 ? roll(t, UP + RIDE + 20, 228, -12, 38) : roll(t, 318, 344, 38, 78);
   return { x, y: FLOOR * HIGH, turn: x };
 };
 export const nextCaseAt = (t: number): Case | null => (t < 378 ? null : { x: roll(t, 382, LOOP - 2, 80, HALL), y: 0, turn: roll(t, 382, LOOP - 2, 80, HALL) });

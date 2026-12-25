@@ -1,4 +1,4 @@
-import { LOOP, SEATS, lightAt, nightAt, smoothAt, swingAt, wheelAt } from "./ferrisMotion";
+import { BEGIN, LOOP, SEATS, lightAt, nightAt, smoothAt, swingAt, wheelAt } from "./ferrisMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
@@ -42,7 +42,7 @@ const Rim = ({ turn, x, y, isBack, night }: { turn: number; x: number; y: number
 };
 
 const Gondola = ({ x, y, swing, coat, lamp, t }: { x: number; y: number; swing: number; coat: string[]; lamp: number; t: number }) => (
-  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(-swing).toFixed(2)})`} {...line} strokeWidth="1.7">
+  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(-swing).toFixed(3)})`} {...line} strokeWidth="1.7">
     {lamp > 0 && <path d="M-7 3 L-4 -4 H4 L7 3 Z" fill="#FFE9A8" stroke="none" opacity={0.75 * lamp} />}
     <path d="M0 -6 V4 M-6 4 L-4.4 -4 M6 4 L4.4 -4" fill="none" strokeWidth="1.5" />
     <path d="M-7.6 3.4 H7.6 C7.4 8.6 5 11 2.4 11 H-2.4 C-5 11 -7.4 8.6 -7.6 3.4 Z" fill={coat[0]} /><path d="M2.2 4 H7 C6.8 8.2 4.8 10.4 2.4 10.4 Z" fill={coat[1]} stroke="none" /><path d="M-7.6 3.4 H7.6" stroke={PAPER} strokeWidth="1.3" /><path d="M-7.9 3.2 H7.9" strokeWidth="1.2" />
@@ -52,8 +52,9 @@ const Gondola = ({ x, y, swing, coat, lamp, t }: { x: number; y: number; swing: 
 );
 
 const STEPS = 16;
-export const FerrisObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+export const FerrisObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
+  const up = back(time, 0, 13);
   const s = Math.max(0, t) % LOOP;
   const turn = wheelAt(s);
   const night = nightAt(s);
@@ -68,13 +69,13 @@ export const FerrisObject: Draw = ({ t }) => {
   const lit = smoothAt(s, 70, 150) * (1 - smoothAt(s, 392, 414));
   const loose = s - 252; // the balloon
   const holder = seats[s < 330 ? 4 : 1];
-  const balloon = (x: number, y: number, lean: number, k: number) => <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${lean.toFixed(2)}) scale(${k.toFixed(3)})`} {...line}><path d="M0 0 Q2 -6 0 -12" fill="none" strokeWidth="1.1" /><path d="M0 -12 C-7 -15 -7.4 -26 0 -27 C7.4 -26 7 -15 0 -12 Z" fill="#E5484D" strokeWidth="1.9" /><path d="M-3.4 -21.6 q0.6 -3 3 -3.4" fill="none" stroke={PAPER} strokeWidth="1.5" /><path d="M-1.4 -11 L0 -12.6 L1.4 -11 Z" fill="#A8232A" strokeWidth="1.1" /></g>;
+  const balloon = (x: number, y: number, lean: number, k: number) => <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${lean.toFixed(3)}) scale(${k.toFixed(4)})`} {...line}><path d="M0 0 Q2 -6 0 -12" fill="none" strokeWidth="1.1" /><path d="M0 -12 C-7 -15 -7.4 -26 0 -27 C7.4 -26 7 -15 0 -12 Z" fill="#E5484D" strokeWidth="1.9" /><path d="M-3.4 -21.6 q0.6 -3 3 -3.4" fill="none" stroke={PAPER} strokeWidth="1.5" /><path d="M-1.4 -11 L0 -12.6 L1.4 -11 Z" fill="#A8232A" strokeWidth="1.1" /></g>;
   const stall = (x: number, a: string, isLeft: boolean) => <g transform={`translate(${x} ${GROUND})`} {...line} strokeWidth="1.9"><path d="M2 2 V-13 H28 V2 Z" fill="#8A552F" /><path d="M5 -4 V-12 H25 V-4 Z" fill={tint("#53361F", "#FFE08A", lit)} /><path d="M3 -4 H27 V2 H3 Z" fill="#BB8049" /><path d="M-1 -12 L3 -22 H27 L31 -12 Z" fill={PAPER} />{range(3).map((i) => <path key={i} d={`M${3.6 + i * 9.4} -12.4 L${6.6 + i * 7.6} -21.4 h4 L${9 + i * 9.4} -12.4 Z`} fill={a} stroke="none" />)}<path d={range(6).map((i) => `M${-1 + i * 5.33} -12 a2.66 2.6 0 0 0 5.33 0`).join("")} fill={a} strokeWidth="1.4" />{isLeft ? <path d="M9 -5 v-3 a2 2 0 0 1 4 0 v3 M17 -5 v-4 h4 v4" fill="#E8B777" strokeWidth="1.2" /> : <path d="M9 -5 a3 2.4 0 0 1 6 0 Z M18 -5 l2 -5 l2 5 Z" fill="#FFC53D" strokeWidth="1.2" />}</g>;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
+    <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs><clipPath id="ferris-ground"><path d={GROUNDS} /></clipPath></defs>
       <g>
-        {STARS.map(([x, y, r], i) => { const k = smoothAt(night, 0.5 + 0.035 * i, 0.62 + 0.035 * i); return k > 0.01 ? <path key={i} d={range(8).map((q) => { const a = (q * Math.PI) / 4; const l = q % 2 ? r * 0.42 : r; return `${q ? "L" : "M"}${(Math.sin(a) * l).toFixed(2)} ${(-Math.cos(a) * l).toFixed(2)}`; }).join("") + "Z"} fill="#FFD75E" {...line} strokeWidth="1.3" transform={`translate(${x} ${y}) rotate(${(8 * Math.sin(s / 34 + i * 2)).toFixed(2)}) scale(${k.toFixed(3)})`} /> : null; })}
+        {STARS.map(([x, y, r], i) => { const k = smoothAt(night, 0.5 + 0.035 * i, 0.62 + 0.035 * i); return k > 0.01 ? <path key={i} d={range(8).map((q) => { const a = (q * Math.PI) / 4; const l = q % 2 ? r * 0.42 : r; return `${q ? "L" : "M"}${(Math.sin(a) * l).toFixed(2)} ${(-Math.cos(a) * l).toFixed(2)}`; }).join("") + "Z"} fill="#FFD75E" {...line} strokeWidth="1.3" transform={`translate(${x} ${y}) rotate(${(8 * Math.sin(s / 34 + i * 2)).toFixed(3)}) scale(${k.toFixed(4)})`} /> : null; })}
         {/* the evening sun sinks behind the left stall, the full moon comes up behind the right one, stars pop out */}
         {night < 0.98 && <g opacity={1 - soften(night, 0.7, 0.98)} transform={`translate(17 ${(62 + 104 * night).toFixed(2)})`}>{range(10).map((i) => <path key={i} d="M0 -12.4 V-15.4" stroke="#F2A81D" strokeWidth="2.4" strokeLinecap="round" transform={`rotate(${i * 36 + s * 0.3})`} opacity={1 - night} />)}<circle r="9.4" fill={blend("#FFD75E", "#FF8A4A", Math.min(1, night * 1.6))} {...line} strokeWidth="2.6" /></g>}
         {night > 0.02 && <g opacity={soften(night, 0.02, 0.3)} transform={`translate(183 ${(166 - 134 * night).toFixed(2)})`} {...line}><circle r="9.4" fill="#FFF3CF" strokeWidth="2.6" /><circle cx="-3.2" cy="-2.6" r="2.1" fill="#EBDDB0" stroke="none" /><circle cx="3" cy="3" r="1.6" fill="#EBDDB0" stroke="none" /><circle cx="3.4" cy="-4" r="1" fill="#EBDDB0" stroke="none" /></g>}
@@ -95,9 +96,9 @@ export const FerrisObject: Draw = ({ t }) => {
         {seats.map((g) => <Gondola key={g.i} x={g.x} y={g.y} swing={g.swing} coat={COATS[g.i % 3]} lamp={lit} t={0} />)}
         {/* front legs, hub */}
         <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={`M${CX} ${CY} L62 ${GROUND + 2} M${CX} ${CY} L134 ${GROUND + 2} M79 ${CY + 45} H117 M70.6 ${CY + 65} L117 ${CY + 45} M125.4 ${CY + 65} L79 ${CY + 45}`} stroke={INK} strokeWidth="5.8" /><path d={`M${CX} ${CY} L62 ${GROUND + 2} M${CX} ${CY} L134 ${GROUND + 2} M79 ${CY + 45} H117 M70.6 ${CY + 65} L117 ${CY + 45} M125.4 ${CY + 65} L79 ${CY + 45}`} stroke={blend(STEEL, "#AAB6DE", night)} strokeWidth="2.6" /></g>
-        <circle cx={CX} cy={CY} r="9.6" fill="#FFC53D" {...line} strokeWidth="2.8" /><g transform={`rotate(${turn.toFixed(2)} ${CX} ${CY})`}>{range(6).map((i) => <circle key={i} cx={CX + Math.cos((i * Math.PI) / 3) * 6} cy={CY + Math.sin((i * Math.PI) / 3) * 6} r="1.1" fill={INK} />)}<path d={`M${CX} ${CY - 3.6} L${CX + 1.1} ${CY - 1.1} L${CX + 3.6} ${CY} L${CX + 1.1} ${CY + 1.1} L${CX} ${CY + 3.6} L${CX - 1.1} ${CY + 1.1} L${CX - 3.6} ${CY} L${CX - 1.1} ${CY - 1.1} Z`} fill={PAPER} stroke={INK} strokeWidth="0.9" /></g>
+        <circle cx={CX} cy={CY} r="9.6" fill="#FFC53D" {...line} strokeWidth="2.8" /><g transform={`rotate(${turn.toFixed(3)} ${CX} ${CY})`}>{range(6).map((i) => <circle key={i} cx={CX + Math.cos((i * Math.PI) / 3) * 6} cy={CY + Math.sin((i * Math.PI) / 3) * 6} r="1.1" fill={INK} />)}<path d={`M${CX} ${CY - 3.6} L${CX + 1.1} ${CY - 1.1} L${CX + 3.6} ${CY} L${CX + 1.1} ${CY + 1.1} L${CX} ${CY + 3.6} L${CX - 1.1} ${CY + 1.1} L${CX - 3.6} ${CY} L${CX - 1.1} ${CY - 1.1} Z`} fill={PAPER} stroke={INK} strokeWidth="0.9" /></g>
         {/* platform with the tyres that push the rim: they turn the other way */}
-        <g {...line} strokeWidth="1.7">{[82, 91.5, 104.5, 114].map((x) => { const y = CY + Math.sqrt((R + 4.6) ** 2 - (x - CX) ** 2); return <g key={x} transform={`translate(${x} ${y.toFixed(2)}) rotate(${(-turn * (R / 3.4)).toFixed(2)})`}><circle r="3.4" fill="#2B2F3A" /><circle r="1.5" fill="#C6CFDC" strokeWidth="0.9" /><path d="M0 -3.4 V-1.6 M0 3.4 V1.6" stroke="#8E99AB" strokeWidth="0.9" /></g>; })}</g>
+        <g {...line} strokeWidth="1.7">{[82, 91.5, 104.5, 114].map((x) => { const y = CY + Math.sqrt((R + 4.6) ** 2 - (x - CX) ** 2); return <g key={x} transform={`translate(${x} ${y.toFixed(2)}) rotate(${(-turn * (R / 3.4)).toFixed(3)})`}><circle r="3.4" fill="#2B2F3A" /><circle r="1.5" fill="#C6CFDC" strokeWidth="0.9" /><path d="M0 -3.4 V-1.6 M0 3.4 V1.6" stroke="#8E99AB" strokeWidth="0.9" /></g>; })}</g>
         <path d={`M56 ${GROUND - 9} H142 L148 ${GROUND + 3} H50 Z`} fill="#BB8049" {...line} strokeWidth="2.4" /><path d={`M54 ${GROUND - 5} H144 M52 ${GROUND - 1} H146`} stroke="#8A552F" strokeWidth="1.2" /><path d={`M88 ${GROUND - 9} H110 L113 ${GROUND + 3} H85 Z`} fill="#E5484D" {...line} strokeWidth="1.9" /><path d={`M87 ${GROUND - 5} H111 M86 ${GROUND - 1} H112`} stroke="#A8232A" strokeWidth="1.2" />
         {stall(13, "#1F6FEB", true)}{stall(157, "#E5484D", false)}
         {/* ticket booth with its signal lamp */}

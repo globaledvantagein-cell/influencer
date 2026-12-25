@@ -1,4 +1,4 @@
-import { FREE, LANDED, LOCKED, ROUND, WAY, flipAt, heightAt, lockAt, part, phaseAt, sunkAt, swayAt, trolleyAt, trucksAt } from "./craneMotion";
+import { BEGIN, FREE, LANDED, LOCKED, ROUND, WAY, flipAt, heightAt, lockAt, part, phaseAt, sunkAt, swayAt, trolleyAt, trucksAt } from "./craneMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
 import { swell } from "./motion";
@@ -74,8 +74,9 @@ const Truck = ({ y, sink, turn }: { y: number; sink: number; turn: number }) => 
 };
 
 const NEAR = -17; // from here on a truck has passed the right leg and comes in front of the left one
-export const CraneObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+export const CraneObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
+  const up = back(time, 0, 13);
   const now = Math.max(0, t) % ROUND;
   const s = phaseAt(now); // the crane loads by the same moves the other way round
   const deck = DECK + BH; // the upper row stands on the lower one
@@ -104,7 +105,7 @@ export const CraneObject: Draw = ({ t }) => {
     <g>
       {/* eight ropes, spread to the bottom; they hang slack for a moment after the landing */}
       {(() => { const slack = 2.4 * during(s, LANDED - 2, 354, 12); return <g fill="none" stroke={INK} strokeWidth="1">{[8, 30].flatMap((d) => [-3.4, -1.6, 1.6, 3.4].map((q) => { const [a, b] = [at(trolley + BW / 2 + q * 0.7, d + 1, BOOM - 6), at(x + BW / 2 + q * 1.25, d + q * 0.4, top + 6.4 + lift)]; return <path key={`${d}${q}`} d={`M${a[0].toFixed(2)} ${a[1].toFixed(2)} Q${((a[0] + b[0]) / 2 + slack * Math.sign(q)).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)} ${b[0].toFixed(2)} ${b[1].toFixed(2)}`} />; }))}</g>; })()}
-      <g transform={`rotate(${((sway * 180) / Math.PI * 0.35).toFixed(2)} ${at(x + BW / 2, 20, top)[0]} ${at(x + BW / 2, 20, top)[1]})`}>
+      <g transform={`rotate(${((sway * 180) / Math.PI * 0.35).toFixed(3)} ${at(x + BW / 2, 20, top)[0]} ${at(x + BW / 2, 20, top)[1]})`}>
         {isLoaded && s < 350 && <Box x={x} y={0} z={top - BH + lift} c={GOLD} />}
         {/* spreader: telescopic frame, head block, guide plates, lamps */}
         <Slab x={x + 0.6} y={1} z={top + lift + 0.4} w={BW - 1.2} d={BL - 2} h={2.6} c={["#F2A81D", "#C07C10", "#FFD25E"]} sw={1.6} /><Slab x={x + 3.4} y={13} z={top + lift + 3} w={BW - 6.8} d={12} h={3} c={["#5B6472", "#434A56", "#8994A4"]} sw={1.4} />
@@ -121,7 +122,7 @@ export const CraneObject: Draw = ({ t }) => {
   const zoom = [[16, 68], [318, 360], [ROUND - 360, ROUND - 318], [ROUND - 68, ROUND - 16]].reduce((m, [a, b]) => Math.max(m, now < b ? back(now, a - 4, a + 14) - part(now, b - 14, b) : 0), 0);
   const gap = s < 200 ? 9 * (1 - part(s, 16, 26)) : s > 344 ? 9 * part(s, 346, 356) : 0;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
+    <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs><clipPath id="crane-lens"><circle r="21" /></clipPath><clipPath id="crane-quay"><path d={poly(QUAY)} /></clipPath><clipPath id="crane-water"><path d={poly(WATER)} /></clipPath></defs>
       {[[34, 34, 0.86], [70, 19, 0.6], [172, 22, 0.66]].map(([x0, y, k], i) => <path key={x0} d={CLOUD} fill={PAPER} {...line} strokeWidth={2.4 / k} transform={`translate(${(x0 + wave(i, 1) * 5).toFixed(2)} ${y}) scale(${k})`} />)}
       <g transform="translate(17 17.5) scale(0.86)">
@@ -155,7 +156,7 @@ export const CraneObject: Draw = ({ t }) => {
         {/* water drips from the box that stood on deck */}
         {now > 66 && now < 130 && range(4).map((i) => { const k = ((now + i * 7) % 26) / 26; const [a, b] = at(x + 2 + i * 3, 0, top - BH); return <path key={i} d={`M${a.toFixed(2)} ${(b + k * k * 40).toFixed(2)} v2.4`} stroke="#5FA8EE" strokeWidth="1.5" strokeLinecap="round" opacity={(1 - k) * soften(k, 0, 0.3) * part(now, 66, 74) * (1 - part(now, 118, 130))} />; })}
         {/* gulls */}
-        {[0, 1, 2].map((i) => { const k = ((now / ROUND) * 2 + i * 0.31) % 1; const a = Math.sin((now / ROUND) * Math.PI * 58 + i * 2) * 2.6; return <path key={i} d={`M-5 ${a} Q-2.4 -2.4 0 0 Q2.4 -2.4 5 ${a}`} fill="none" {...line} strokeWidth="1.7" transform={`translate(${(-4 + k * 200).toFixed(2)} ${(30 + 14 * Math.sin(k * 9 + i * 2)).toFixed(2)}) scale(${((1 - i * 0.14) * smooth(k * 9) * smooth((1 - k) * 9)).toFixed(3)})`} />; })}
+        {[0, 1, 2].map((i) => { const k = ((now / ROUND) * 2 + i * 0.31) % 1; const a = Math.sin((now / ROUND) * Math.PI * 58 + i * 2) * 2.6; return <path key={i} d={`M-5 ${a} Q-2.4 -2.4 0 0 Q2.4 -2.4 5 ${a}`} fill="none" {...line} strokeWidth="1.7" transform={`translate(${(-4 + k * 200).toFixed(2)} ${(30 + 14 * Math.sin(k * 9 + i * 2)).toFixed(2)}) scale(${((1 - i * 0.14) * smooth(k * 9) * smooth((1 - k) * 9)).toFixed(4)})`} />; })}
         {now > LANDED - 4 && now < LANDED + 20 && (() => { const k = (now - LANDED + 4) / 24; const [a, b] = at(LANE + BW, 0, BED); return <path d={`M${a + 3 + k * 4} ${b - 2} l5 -2 M${a + 3 + k * 4} ${b + 3} h5 M${a - BW - 3 - k * 4} ${b} l-5 -1`} {...line} strokeWidth="1.8" opacity={swell(k)} />; })()}
       </g>
       {/* lens: twistlock in its corner block */}

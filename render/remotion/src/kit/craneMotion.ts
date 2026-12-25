@@ -8,6 +8,7 @@
  * also stops it loading. The picture repeats after both trips.
  */
 export const LOOP = 420;
+export const BEGIN = 66; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const ROUND = 2 * LOOP; // one box out, one box in
 export const RIDE = 104; // the ride begins
 export const WAY = 45;

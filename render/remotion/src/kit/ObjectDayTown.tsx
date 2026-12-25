@@ -1,4 +1,4 @@
-import { LOOP, STARS, castAt, css, hourAt, lampAt, lightAt, moonAt, paint, sunAt, towards, windowAt } from "./dayMotion";
+import { BEGIN, LOOP, STARS, castAt, css, hourAt, lampAt, lightAt, moonAt, paint, sunAt, towards, windowAt } from "./dayMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
 
@@ -36,8 +36,9 @@ const LAMPS: P2[] = [[12, -12], [14, 20], [-12, 26], [24, -18], [34, 0], [-30, 2
 const CHURCH = { a: -42, b: -22, w: 22, d: 13 };
 const TOWER = { a: -19, b: -20.5, w: 10, d: 10, h: 26, spire: 25 };
 
-export const DayTownObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+export const DayTownObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
+  const up = back(time, 0, 13);
   const s = Math.max(0, t) % LOOP;
   const [sun, moon] = [sunAt(s), moonAt(s)];
   const v = towards(sun);
@@ -88,7 +89,7 @@ export const DayTownObject: Draw = ({ t }) => {
   const Tree = ({ a, b }: { a: number; b: number }) => { const [x, y] = at(a, b); const sway = Math.sin((s / 60) * Math.PI * 2 + a) * 0.3; const lx = (v[0] - v[1]) * 0.866; const side = Math.max(-1, Math.min(1, lx * 1.6)); return <g {...line} strokeWidth="1.3"><path d={`M${x} ${y} v-6`} strokeWidth="2.6" /><circle cx={x + sway} cy={y - 10} r="5" fill={wall("#4F9B62", [0.2, 0.2, 0.3])} />{day > 0 && <circle cx={x + sway + side * 1.2} cy={y - 11} r="3" fill={wall("#8FD08A", [0.8 * Math.max(0, side), 0.8 * Math.max(0, -side), 0.5])} stroke="none" opacity={day} />}</g>; };
   // little train on its circle, twice a day round
   const cars = range(4).map((i) => { const g = ((s * 2 - i * 5.6) * Math.PI) / 180; return { i, a: 60.6 * Math.cos(g), b: 60.6 * Math.sin(g), g }; });
-  const Car = ({ c }: { c: (typeof cars)[number] }) => { const [x, y] = at(c.a, c.b, 1.6); const next = at(60.6 * Math.cos(c.g + 0.05), 60.6 * Math.sin(c.g + 0.05), 1.6); const tilt = Math.atan((next[1] - y) / (next[0] - x || 0.001)) / RAD; return <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${tilt.toFixed(2)})`} {...line}><rect x="-2.9" y="-4" width="5.8" height="4.6" rx="0.9" fill={wall(c.i ? "#E5484D" : "#2E6B4F", LEFT)} strokeWidth="1.1" /><path d="M-1.8 -2.8 h1.4 v1.5 h-1.4 Z M0.6 -2.8 h1.4 v1.5 h-1.4 Z" fill={tint("#BFDCFB", "#FFE08A", soften(dark, 0, 0.6))} stroke="none" /></g>; };
+  const Car = ({ c }: { c: (typeof cars)[number] }) => { const [x, y] = at(c.a, c.b, 1.6); const next = at(60.6 * Math.cos(c.g + 0.05), 60.6 * Math.sin(c.g + 0.05), 1.6); const tilt = Math.atan((next[1] - y) / (next[0] - x || 0.001)) / RAD; return <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${tilt.toFixed(3)})`} {...line}><rect x="-2.9" y="-4" width="5.8" height="4.6" rx="0.9" fill={wall(c.i ? "#E5484D" : "#2E6B4F", LEFT)} strokeWidth="1.1" /><path d="M-1.8 -2.8 h1.4 v1.5 h-1.4 Z M0.6 -2.8 h1.4 v1.5 h-1.4 Z" fill={tint("#BFDCFB", "#FFE08A", soften(dark, 0, 0.6))} stroke="none" /></g>; };
   type Thing = { order: number; node: React.ReactNode };
   const things: Thing[] = [
     ...HOUSES.map((q, i) => ({ order: q.a + q.w / 2 + q.b + q.d / 2, node: <House key={`h${i}`} q={q} /> })), { order: CHURCH.a + CHURCH.w / 2 + CHURCH.b + CHURCH.d / 2, node: <House key="nave" q={nave} /> }, { order: TOWER.a + TOWER.b + 10, node: <Church key="tower" /> },
@@ -102,14 +103,14 @@ export const DayTownObject: Draw = ({ t }) => {
   const [mx, my] = placeOf(moon);
   const starPath = (r: number) => `${range(8).map((q) => { const l = q % 2 ? r * 0.42 : r; return `${q ? "L" : "M"}${(Math.sin(q * 45 * RAD) * l).toFixed(2)} ${(-Math.cos(q * 45 * RAD) * l).toFixed(2)}`; }).join("")}Z`;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.7 + 0.3 * up).toFixed(4)}) translate(-100 -100)`}>
+    <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.7 + 0.3 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs><radialGradient id="day-lamp"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.95" /><stop offset="1" stopColor="#FFC968" stopOpacity="0" /></radialGradient><clipPath id="day-land"><ellipse {...land(LAND - 0.6)} /></clipPath></defs>
       <g>
         {/* stars turn round the pole star, one degree per frame */}
-        {sun.el < -3 && <g fill="#FFD75E" {...line} strokeWidth="1.1"><path d={starPath(5.4)} transform={`translate(100 26) scale(${smooth((-sun.el - 4) / 4).toFixed(3)})`} />{BRIGHT.map((q, i) => { const g = (q.a - s) * RAD; const [x, y] = [100 + q.r * Math.cos(g), 26 + q.r * Math.sin(g)]; const seen = smooth((-sun.el - q.limit) / 4) * smooth((x - 7) / 9) * smooth((193 - x) / 9) * smooth((y - 7) / 9) * smooth((108 - y) / 12); return seen > 0.02 ? <path key={i} d={starPath(2.4 + q.size * 1.8)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${seen.toFixed(3)})`} /> : null; })}</g>}
+        {sun.el < -3 && <g fill="#FFD75E" {...line} strokeWidth="1.1"><path d={starPath(5.4)} transform={`translate(100 26) scale(${smooth((-sun.el - 4) / 4).toFixed(4)})`} />{BRIGHT.map((q, i) => { const g = (q.a - s) * RAD; const [x, y] = [100 + q.r * Math.cos(g), 26 + q.r * Math.sin(g)]; const seen = smooth((-sun.el - q.limit) / 4) * smooth((x - 7) / 9) * smooth((193 - x) / 9) * smooth((y - 7) / 9) * smooth((108 - y) / 12); return seen > 0.02 ? <path key={i} d={starPath(2.4 + q.size * 1.8)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${seen.toFixed(4)})`} /> : null; })}</g>}
         {sun.el > -11 && <g transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`}>{range(10).map((i) => <path key={i} d="M0 -13.4 V-17" stroke="#F2A81D" strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${i * 36 + s})`} opacity={smooth((sun.el + 2) / 10).toFixed(3)} />)}<circle r="10" fill={css([255, 138 + 78 * smooth((sun.el + 1) / 18), 74 + 24 * smooth((sun.el + 1) / 18)])} {...line} strokeWidth="2.7" /></g>}
         {moon.el > -11 && <g transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)})`}><circle r="9" fill={css([255, 205 + 40 * smooth(moon.el / 12), 140 + 74 * smooth(moon.el / 12)])} {...line} strokeWidth="2.6" /><circle cx="-2.6" cy="-2" r="2" fill="#E4D3A4" /><circle cx="2.8" cy="2.6" r="1.5" fill="#E4D3A4" /><circle cx="3" cy="-3.6" r="1" fill="#E4D3A4" /></g>}
-        {range(4).map((i) => { const x = ((((i * 61 + (s / LOOP) * 240) % 240) + 240) % 240) - 20; const show = Math.max(0, Math.min(1, (hour > 8 && hour < 21 ? Math.min(hour - 8, 21 - hour) / 1.6 : 0))); const big = (0.6 + 0.12 * (i % 3)) * smooth(show) * smooth((x - 18) / 18) * smooth((182 - x) / 18); return big > 0.02 ? <path key={i} d={CLOUD} fill={wall("#FFFFFF", [0.5, 0.5, 0.6])} {...line} strokeWidth="3.2" transform={`translate(${x.toFixed(2)} ${24 + ((i * 17) % 34)}) scale(${big.toFixed(3)})`} /> : null; })}
+        {range(4).map((i) => { const x = ((((i * 61 + (s / LOOP) * 240) % 240) + 240) % 240) - 20; const show = Math.max(0, Math.min(1, (hour > 8 && hour < 21 ? Math.min(hour - 8, 21 - hour) / 1.6 : 0))); const big = (0.6 + 0.12 * (i % 3)) * smooth(show) * smooth((x - 18) / 18) * smooth((182 - x) / 18); return big > 0.02 ? <path key={i} d={CLOUD} fill={wall("#FFFFFF", [0.5, 0.5, 0.6])} {...line} strokeWidth="3.2" transform={`translate(${x.toFixed(2)} ${24 + ((i * 17) % 34)}) scale(${big.toFixed(4)})`} /> : null; })}
       </g>
       {/* piece of land: soil, stone, grass; ring of rails, square with cobbles */}
       <path d={(() => { const e = land(LAND); return `M${e.cx - e.rx} ${e.cy} V${e.cy + 9} A${e.rx} ${e.ry} 0 0 0 ${e.cx + e.rx} ${e.cy + 9} V${e.cy} Z`; })()} fill={wall("#8A6246", LEFT)} {...line} strokeWidth="4" /><path d={(() => { const e = land(LAND - 1); return `M${e.cx - e.rx} ${e.cy + 5} A${e.rx} ${e.ry} 0 0 0 ${e.cx + e.rx} ${e.cy + 5}`; })()} fill="none" stroke={wall("#B98E68", LEFT)} strokeWidth="1.8" />

@@ -1,3 +1,5 @@
+import { during } from "./softSteps";
+
 /**
  * One letter from the post box to the letter slot. Box and house door run in real time (0.15 units = 1 mm, 30 frames =
  * 1 s); the machine runs 12 times slower than life (0.8 units = 1 mm), and once more slower while the bar marks are
@@ -5,6 +7,21 @@
  * The fall in the box and behind the door is integrated: a flat rod tips over a sill, slides off and falls with drag.
  */
 export const END = 460;
+/** Slow motion: ticks of the film for one tick of the picture; slower still wherever one stage makes way for the next. */
+const FILM = 0.72;
+const CHANGE = 0.42;
+const CHANGES = [[74, 118], [230, 260], [296, 324], [338, 400], [430, 452]];
+const filmTable = () => {
+  const out = [0];
+  for (let f = 0; f < END; ) {
+    for (let i = 0; i < 8; i++) f += (FILM - (FILM - CHANGE) * CHANGES.reduce((m, [a, b]) => Math.max(m, during(f, a, b, 10)), 0)) / 8;
+    out.push(f);
+  }
+  return out;
+};
+let film: number[] | null = null;
+/** The moment of the film that is seen at a tick of the picture. */
+export const filmAt = (time: number) => { film ??= filmTable(); const c = Math.max(0, time); const i = Math.floor(c); const last = film.length - 1; return i >= last ? film[last] + FILM * (c - last) : film[i] + (film[i + 1] - film[i]) * (c - i); };
 export type V3 = [number, number, number];
 export const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
 const smooth = (k: number) => { const c = clamp01(k); return c * c * c * (10 - 15 * c + 6 * c * c); };

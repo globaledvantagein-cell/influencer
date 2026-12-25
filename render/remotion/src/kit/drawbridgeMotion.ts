@@ -7,6 +7,7 @@ import { soften } from "./softSteps";
  * The river comes towards us: things on it are placed in real depth and seen by a camera 60 m in front of the bridge.
  */
 export const LOOP = 460;
+export const BEGIN = 76; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const AXLE = { x: 52, y: 118 };
 export const LEAF = 88;
 export const FULL = 78; // degrees
