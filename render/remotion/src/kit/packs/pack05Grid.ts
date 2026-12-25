@@ -1,4 +1,4 @@
-import { EASE } from "../motion";
+import { EASE, swell } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 
 /**
@@ -25,14 +25,14 @@ const PULSES = [{ at: 44, high: 22 }, { at: 98, high: 38 }, { at: 154, high: 56 
 const EVERY = 88; // after the third pulse they go on for ever
 const LAST = PULSES[2].at;
 const FRAMES = LAST + EVERY * 3;
-/** Lift of the plate: drawn down slowly by the charge, thrown up, back with one swing. */
+/** Lift of the plate: drawn down slowly by the charge, then one soft stroke up and back. */
 export const plateAt = (t: number) => {
   let sum = 0;
   const all = [...PULSES, ...range(4).map((i) => ({ at: LAST + EVERY * (i + 1), high: 46 }))];
   for (const { at, high } of all) {
     const age = t - at;
     if (age < -20 || age > 40) continue;
-    sum += age < 0 ? -high * 0.14 * EASE.inOut(ramp(age, -20, -3)) : high * (1.35 * Math.sin(age * 0.3 - 0.2) * Math.exp(-age / 5.5));
+    sum += high * (0.6 * swell(age / 22) - 0.14 * EASE.inOut(ramp(age, -20, -1)) * (1 - EASE.inOut(ramp(age, 0, 12))));
   }
   return sum;
 };
@@ -43,14 +43,11 @@ const strokeAt = (t: number) => {
   return t < LAST + EVERY ? { age: t - known.at, high: known.high } : { age: (t - LAST) % EVERY, high: 46 };
 };
 /** On a Short the shock starts at the object and needs this long through the cables to the net. */
-export const CABLE_WAY = 13;
-/** How high the plate throws the object: a free flight, then one small bounce with a third of the speed. */
+export const CABLE_WAY = 20;
+/** How high the plate lifts the object: one soft hop, as in slow motion. */
 export const hopAt = (t: number, most: number) => {
   const { age, high } = strokeAt(t);
-  const v = Math.sqrt(2 * GRAVITY * most * (high / PULSES[2].high));
-  const flight = (2 * v) / GRAVITY;
-  const [speed, a] = age < flight ? [v, age] : [v / 3, age - flight];
-  return Math.max(0, speed * a - (GRAVITY * a * a) / 2);
+  return most * (high / PULSES[2].high) * swell(age / 40);
 };
 /** 0-1: how full the coil is before the next pulse, and frames since the last one. */
 export const chargeAt = (t: number) => {
@@ -135,9 +132,14 @@ export const netOf = (format: "short" | "long"): Run => {
  */
 export const momentOf = (run: Run, t: number) => {
   const late = t < FRAMES ? t : FRAMES - EVERY + ((t - FRAMES) % EVERY);
-  const f = Math.round(late);
+  const f = Math.floor(late);
+  const part = late - f;
   const back = t < FRAMES - EVERY ? 0 : ramp(late, FRAMES - 26, FRAMES);
-  const blend = (list: Float32Array[]) => (back ? list[f].map((v, i) => mix(v, list[f - EVERY][i], back)) : list[f]);
+  const blend = (list: Float32Array[]) => {
+    const next = Math.min(list.length - 1, f + 1);
+    const own = part ? list[f].map((v, i) => v + (list[next][i] - v) * part) : list[f];
+    return back ? own.map((v, i) => mix(v, mix(list[f - EVERY][i], list[next - EVERY][i], part), back)) : own;
+  };
   const [knots, marbles] = [blend(run.at), blend(run.marbles)];
   return { knots, marbles, heightAt: (x: number, d: number) => surface(knots, run.net, run.cols, run.rows, x, d) };
 };

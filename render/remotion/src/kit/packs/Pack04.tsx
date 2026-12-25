@@ -1,7 +1,10 @@
 import React, { useId } from "react";
 import { interpolateColors } from "remotion";
+import { swell } from "../motion";
+import { softAbs } from "../particleTools";
+import { grow, soft, useSlowFx } from "../slowMotion";
 import { FONT } from "../theme";
-import { INK, mix, type ObjectFx, OnObject, pick, ramp, range, useFx } from "../vfxTools";
+import { INK, mix, type ObjectFx, OnObject, pick, ramp, range } from "../vfxTools";
 import type { Pack } from "./pack";
 import { CURTAIN, dustAt, edgeOf, foldDepth, lampAt, NODES, tasselAt, tieAt } from "./pack04Curtain";
 import { beatAt, centreAt, during, type Facet, flyingCrane, FOLD, orderOf, paperAt, printOn, type Spot, turnInto, type View, wayAt } from "./pack04Origami";
@@ -187,13 +190,13 @@ const Spool: React.FC<{ radius: number; turn: number; satin: Satin }> = ({ radiu
   );
 };
 const Glint: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) => (k <= 0 ? null : <path transform={`translate(${at(x, y)}) scale(${k.toFixed(2)}) rotate(${n1(k * 30)})`} d="M0 -9Q1 -1 9 0Q1 1 0 9Q-1 1 -9 0Q-1 -1 0 -9Z" fill="#fff" stroke={INK} strokeWidth="1.3" />);
-/** 0 → 1 → 0 once in `every` frames, over 16 of them. */
-const blink = (t: number, from: number, every: number) => (t < from ? 0 : Math.sin(Math.PI * Math.min(1, ((t - from) % every) / 16)));
+/** 0 → 1 → 0 once in `every` frames, over 32 of them. */
+const blink = (t: number, from: number, every: number) => (t < from ? 0 : swell(((t - from) % every) / 32));
 
 /** A satin ribbon runs off its spool on the gift table, up the side of the page and twice round the object; it is cut, closes, and ties itself into a bow with a tag. */
 export const RibbonWrap: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isOn, seen } = useSlowFx({ ...fx, duration }, 0.9);
   if (!isOn) return null;
   const { isShort, left, right, foot, near } = roomOf(size, W, H);
   const satin = RED_SATIN;
@@ -216,7 +219,9 @@ export const RibbonWrap: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const isCut = t >= RIBBON.cut;
   const head = headAt(t) * total;
   const tail = isCut ? Math.max(way[cutAt].s, tailAt(t, lead) * total) : 0;
-  const drawn = way.filter((slice) => slice.s <= head && slice.s >= tail);
+  // both ends lie between two slices: they move evenly
+  const sliceAt = (s: number): Slice[] => { const i = way.findIndex((slice) => slice.s > s); if (i < 1) return []; const [a, b] = [way[i - 1], way[i]]; const k = (s - a.s) / (b.s - a.s || 1); return [{ ...a, x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), wx: mix(a.wx, b.wx, k), wy: mix(a.wy, b.wy, k), lit: mix(a.lit, b.lit, k), s }]; };
+  const drawn = [...(tail > 0 ? sliceAt(tail) : []), ...way.filter((slice) => slice.s < head && slice.s > tail), ...sliceAt(head)];
   const isRunning = head < total;
   const runs: Slice[][] = [];
   drawn.forEach((slice, i) => { if (!i || slice.isFront !== drawn[i - 1].isFront) runs.push(i ? [drawn[i - 1], slice] : [slice]); else runs[runs.length - 1].push(slice); });
@@ -232,12 +237,12 @@ export const RibbonWrap: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const bow = bowAt(t);
   const tag = tagAt(t);
   const scissors = scissorsAt(t);
-  const come = 1 - springTo(t, 30, 0.6);
+  const come = 1 - springTo(t, 30);
   const rest = { x: side + (isShort ? 118 : 118), y: table + (isShort ? 34 : 15) };
   const hold = { x: side + 20, y: cut };
   const lift = Math.sin(Math.PI * scissors.away) * (isShort ? 34 : 14);
   const isUp = 1 - scissors.away;
-  const land = (from: number) => { const fall = ramp(t, from, from + 9) ** 2; const age = t - from - 9; return { y: (1 - fall) * -75 - Math.abs(Math.sin(age * 0.38)) * (age > 0 ? 9 * Math.exp(-age / 6) : 0), press: age > 0 ? 1 - 0.13 * Math.exp(-age / 5) * Math.cos(age * 0.7) : 1, lid: age > 0 ? 7 * Math.exp(-age / 7) * Math.abs(Math.sin(age * 0.42)) : 0, shade: fall }; };
+  const land = (from: number) => { const fall = grow(t, from, 34); return { y: (1 - fall) * -75, press: 1 - 0.04 * swell((t - from - 22) / 26), lid: 1.6 * swell((t - from - 26) / 30), shade: fall }; };
   const gifts = [
     { x: isShort ? right - 56 : 306, wide: 62, tall: 50, from: 6, colors: ["#1F6FEB", "#1554C0", "#6FA3F7"], ribbon: ["#FFC53D", "#D98E12"], pattern: "stripes" },
     { x: isShort ? right - 126 : 243, wide: 34, tall: 30, from: 15, colors: ["#22A05A", "#17804A", "#8FD9AE"], ribbon: ["#FFF4D6", "#D8C79C"], pattern: "dots" },
@@ -271,7 +276,7 @@ export const RibbonWrap: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           {strips(false)}
           <g transform={`translate(${at(spoolX - spool.away, spoolY)})`}><Spool radius={spool.radius} turn={spool.turn} satin={satin} /></g>
           <path d={ellipse(rest.x + 4, rest.y + 4, 38 * scissors.away + 0.1, 5 * scissors.away + 0.1)} fill="#7A4E1E" fillOpacity={0.4 * scissors.away} transform={`translate(0 ${n1(come * 90)})`} />
-          <g transform={`translate(${at(mix(hold.x, rest.x, scissors.away), mix(hold.y, rest.y, scissors.away) - lift + come * 90)}) rotate(${n1(isUp * Math.sin(t * 0.3) * 1.2 + Math.sin(Math.PI * scissors.away) * 16)}) scale(1.2 ${(1.2 * mix(0.5, 1, Math.min(1, isUp * 2.5))).toFixed(3)})`}><Scissors open={scissors.open} /></g>
+          <g transform={`translate(${at(mix(hold.x, rest.x, scissors.away), mix(hold.y, rest.y, scissors.away) - lift + come * 90)}) rotate(${n1(isUp * Math.sin(t * 0.12) * 1.2 + Math.sin(Math.PI * scissors.away) * 16)}) scale(1.2 ${(1.2 * mix(0.5, 1, Math.min(1, isUp * 2.5))).toFixed(3)})`}><Scissors open={scissors.open} /></g>
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen}>
@@ -390,7 +395,7 @@ const CurtainHalf: React.FC<{ t: number; outer: number; reach: number; folds: nu
 /** The gathered cloth over the stage: swags with folds and a fringe, falling ends between them, a gilded moulding on top. */
 const Valance: React.FC<{ from: number; to: number; count: number; t: number }> = ({ from, to, count, t }) => {
   const wide = (to - from) / count;
-  const nudge = 1.6 * Math.exp(-Math.max(0, t - CURTAIN.opened) / 30) * Math.sin(Math.max(0, t - CURTAIN.opened) * 0.3);
+  const nudge = 1.2 * Math.exp(-Math.max(0, t - CURTAIN.opened) / 30) * Math.sin(Math.max(0, t - CURTAIN.opened) * 0.12);
   const curve = (i: number, k: number, drop: number) => { const x = from + i * wide; return `M${at(x + wide * 0.03 * (1 - k), RAIL - 3)}Q${at(x + wide / 2 + nudge * k, RAIL - 3 + drop * 2 * k)} ${at(x + wide * (1 - 0.03 * (1 - k)), RAIL - 3)}`; };
   const drop = 25;
   const all = (k: number) => range(count).map((i) => curve(i, k, drop)).join("");
@@ -472,17 +477,17 @@ const SeatRow: React.FC<{ y: number; from: number; to: number; wide: number; shi
 /** A velvet curtain hides the object, is drawn open on its rail and tied back; the lamps find the object, their light falls on the seats below. */
 export const CurtainOpen: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.84);
   if (!isOn) return null;
   const { isShort, left, right, near } = roomOf(size, W, H);
   const [from, to] = [left - 8, right + 8];
   const reach = isShort ? left + 42 : -196;
   const folds = isShort ? 7 : 13;
-  const come = 1 - springTo(t + 6, 34, 0.7);
+  const come = 1 - springTo(t + 6, 34);
   const lamps = [lampAt(t - CURTAIN.opened + 6, 0), lampAt(t - CURTAIN.opened + 6, 5)];
   const glow = (lamps[0] + lamps[1]) / 2;
   const floor = { back: 180, lip: 203 };
-  const search = (i: number) => (i ? -1 : 1) * (26 * (1 - springTo(t - CURTAIN.opened - 6 - i * 7, 40, 0.5)) + 1.8 * Math.sin(t * 0.03 + i * 2));
+  const search = (i: number) => (i ? -1 : 1) * (26 * (1 - springTo(t - CURTAIN.opened - 6 - i * 7, 40)) + 1.8 * Math.sin(t * 0.03 + i * 2));
   const hang = isShort ? 76 : 118;
   const beams = [-1, 1].map((s, i) => {
     const [x, y] = [100 + s * hang, 4];
@@ -675,12 +680,12 @@ const WaxSticks: React.FC = () => (
 /** Red sealing wax is melted over a candle on the desk, poured onto the object over two ribbon ends, stamped, and cools to a seal with a raised picture. */
 export const WaxSeal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isOn, seen } = useSlowFx({ ...fx, duration }, 0.95);
   if (!isOn) return null;
   const { isShort, left, right, foot } = roomOf(size, W, H);
   const desk = foot - (isShort ? 60 : 36);
   const stand = desk + (isShort ? 22 : 17);
-  const come = (1 - springTo(t, 30, 0.65)) * 130;
+  const come = (1 - springTo(t, 30)) * 130;
   const big = isShort ? 1.28 : 0.86;
   const candle = isShort ? right - 66 : 258;
   const home = isShort ? left + 33 : -212;
@@ -696,13 +701,13 @@ export const WaxSeal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const isStampUp = stamp.out > 0.5;
   const high = stamp.high * stamp.out;
   const stream = streamAt(t);
-  const drops = [WAX.stop + 9, WAX.stop + 16].map((from) => ((t - from) / 7) ** 2 * (t >= from ? 1 : 2)).filter((k) => k <= 1);
+  const drops = [WAX.stop + 9, WAX.stop + 20].map((from) => ({ from, k: ramp(t, from, from + 13) ** 2, grown: soft(t, from - 10, 10) })).filter(({ k, grown }) => k < 1 && grown > 0);
   const lip = SPOT.y - 60;
-  const flow = range(13).map((i) => { const k = mix(stream.from, stream.to, i / 12); return { y: mix(lip, SPOT.y, k), r: streamRadius(k) * Math.min(1, (t - WAX.pour + 3) / 6), x: SPOT.x + (stream.to >= 1 ? Math.sin(t * 0.7 + k * 9) * 1.3 * Math.max(0, k - 0.72) * 3.5 : 0) }; });
-  const hit = ramp(t, WAX.press, WAX.press + 9);
+  const flow = range(13).map((i) => { const k = mix(stream.from, stream.to, i / 12); return { y: mix(lip, SPOT.y, k), r: streamRadius(k) * Math.min(1, (t - WAX.pour + 3) / 6), x: SPOT.x + (stream.to >= 1 ? Math.sin(t * 0.3 + k * 9) * 1.3 * Math.max(0, k - 0.72) * 3.5 : 0) }; });
+  const hit = ramp(t, WAX.press, WAX.press + 24);
   const melted = meltAt(t);
   const spoonDrawing = <g transform={`translate(${at(sx, sy + (isSpoonUp ? 0 : come))})`}><g transform={`scale(${mix(big, 1.12, spoon.out).toFixed(3)})`}><Spoon flat={mix(0.34, 0.72, spoon.out)} tilt={spoon.tilt} melted={melted} fill={fillAt(t)} /></g></g>;
-  const stampDrawing = <g transform={`translate(${at(px, py - high * 36 + (isStampUp ? 0 : come) - Math.abs(stamp.land) * 4)}) rotate(${n1(stamp.turn + Math.sin(Math.PI * stamp.out) * -14)}) scale(${(mix(big, 1, stamp.out) + 0.1 * high).toFixed(3)})`}><Stamp flat={mix(0.3, 0.9, stamp.out)} /></g>;
+  const stampDrawing = <g transform={`translate(${at(px, py - high * 36 + (isStampUp ? 0 : come))}) rotate(${n1(stamp.turn + Math.sin(Math.PI * stamp.out) * -14)}) scale(${(mix(big, 1, stamp.out) + 0.1 * high).toFixed(3)})`}><Stamp flat={mix(0.3, 0.9, stamp.out)} /></g>;
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
@@ -747,7 +752,7 @@ export const WaxSeal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             {stream.to < 1 && <><path d={ellipse(SPOT.x, flow[12].y, 4, 4.8)} fill={HOT.body} stroke={INK} strokeWidth="1.9" /><path d={ellipse(SPOT.x - 1.3, flow[12].y - 0.5, 1, 1.6)} fill={HOT.shine} /></>}
           </g>
         )}
-        {drops.map((k) => <path key={k} transform={`translate(${at(SPOT.x, mix(lip + 2, SPOT.y, k))})`} d="M0 -5.5Q3.4 0 0 2.6Q-3.4 0 0 -5.5Z" fill={HOT.body} stroke={INK} strokeWidth="1.4" />)}
+        {drops.map(({ from, k, grown }) => <path key={from} transform={`translate(${at(SPOT.x, mix(lip + 2, SPOT.y, k))}) scale(${grown.toFixed(3)})`} d="M0 -5.5Q3.4 0 0 2.6Q-3.4 0 0 -5.5Z" fill={HOT.body} stroke={INK} strokeWidth="1.4" />)}
         {isSpoonUp && <><path d={ellipse(SPOT.x + 26, SPOT.y + 20, 20 * ramp(spoon.out, 0.7, 1) + 0.1, 9 * ramp(spoon.out, 0.7, 1) + 0.1)} fill={INK} fillOpacity="0.12" />{spoonDrawing}</>}
         {isStampUp && <><path d={ellipse(SPOT.x + 3 + high * 9, SPOT.y + 4 + high * 12, DIE + 2, DIE + 1)} fill={INK} fillOpacity={(0.3 * ramp(stamp.out, 0.85, 1) * (1 - 0.5 * high)).toFixed(3)} />{stampDrawing}</>}
       </OnObject>
@@ -818,14 +823,14 @@ const Folded: React.FC<{ facets: Facet[]; view: View; scale: number; paper: Pape
 
 /** Dashed crease and a curved arrow, as in a folding book: both appear before the fold and go while it happens. Points in the paper's measure. */
 const Hint: React.FC<{ t: number; from: number; scale: number; creases: string[]; arrow: string; head: readonly [number, number, number] }> = ({ t, from, scale, creases, arrow, head }) => {
-  const seen = ramp(t, from - 9, from - 2) * (1 - ramp(t, from + 5, from + 11));
+  const seen = soft(t, from - 16, 14) * (1 - soft(t, from + 3, 14));
   if (seen <= 0) return null;
   const long = 260;
   return (
     <g transform={`scale(${n1(scale)} ${n1(-scale)})`} fill="none" opacity={seen.toFixed(2)} vectorEffect="non-scaling-stroke">
       <path d={creases.join("")} stroke="#fff" strokeWidth={4.6 / scale} /><path d={creases.join("")} stroke={INK} strokeWidth={1.9 / scale} strokeDasharray={`${5 / scale} ${4.2 / scale}`} />
-      <path d={arrow} stroke="#fff" strokeWidth={7 / scale} pathLength={long} strokeDasharray={`${long * ramp(t, from - 8, from + 3)} ${long}`} /><path d={arrow} stroke="#DD1F26" strokeWidth={3.4 / scale} pathLength={long} strokeDasharray={`${long * ramp(t, from - 8, from + 3)} ${long}`} />
-      {t > from + 1 && <path transform={`translate(${head[0]} ${head[1]}) rotate(${head[2]}) scale(${(1 / scale).toFixed(4)})`} d="M7 0L-5 6.5L-2 0L-5 -6.5Z" fill="#DD1F26" stroke="#fff" strokeWidth="1.4" />}
+      <path d={arrow} stroke="#fff" strokeWidth={7 / scale} pathLength={long} strokeDasharray={`${long * soft(t, from - 13, 17)} ${long}`} /><path d={arrow} stroke="#DD1F26" strokeWidth={3.4 / scale} pathLength={long} strokeDasharray={`${long * soft(t, from - 13, 17)} ${long}`} />
+      {t > from - 2 && <path opacity={soft(t, from - 2, 7)} transform={`translate(${head[0]} ${head[1]}) rotate(${head[2]}) scale(${(1 / scale).toFixed(4)})`} d="M7 0L-5 6.5L-2 0L-5 -6.5Z" fill="#DD1F26" stroke="#fff" strokeWidth="1.4" />}
     </g>
   );
 };
@@ -859,7 +864,7 @@ const FoldingMat: React.FC<{ t: number; shadows: string }> = ({ t, shadows }) =>
 
 /** A printed square of paper is folded to a crane under the text, step by step; it beats its wings, flies up past the edge of the page and circles the object, others follow. */
 export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.86);
   if (!isOn) return null;
   const { isShort, left, foot, near } = roomOf(size, W, H);
   // a Short folds under the text, 16:9 beside the object; two smaller sheets follow the first one
@@ -870,7 +875,7 @@ export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     { x: isShort ? 237 : -60, y: isShort ? near + 52 : 84, scale: 29, delay: 72 },
   ].slice(0, isLite ? 1 : 3);
   const edge = isShort ? left - 78 : -290;
-  const come = 1 - springTo(t + 2, 30, 0.7);
+  const come = 1 - springTo(t + 2, 30);
   const lookYaw = (own: number) => -0.32 * during(own, 8, 30) + 0.14 * Math.sin(own * 0.045) - 0.2 * during(own, FOLD.legs, 20);
   const lookPitch = (own: number) => 0.2 + 0.1 * during(own, FOLD.wings, 16);
   // folded paper is smaller, so we look closer
@@ -959,12 +964,12 @@ const PartyHat: React.FC<{ tilt: number }> = ({ tilt }) => (
 
 /** Streamers fall unrolling from the top like yo-yos, curl up when they land, others are thrown across behind and in front of the object; dots jump on the dance floor. */
 export const PaperStreamers: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.85);
   if (!isOn) return null;
   const { isShort, left, right, foot } = roomOf(size, W, H);
   const floor = foot - (isShort ? 74 : 38);
   const stand = floor + (isShort ? 40 : 24);
-  const come = (1 - springTo(t + 4, 30, 0.65)) * 110;
+  const come = (1 - springTo(t + 4, 30)) * 110;
   const top = isShort ? -140 : -190;
   const drops: (Drop & { color: number })[] = [
     { x: isShort ? left + 13 : -262, top, bottom: stand - 8, from: 2, roll: isShort ? 92 : 78, long: true, half: isShort ? 4.6 : 6, color: 0 },
@@ -994,14 +999,14 @@ export const PaperStreamers: React.FC<ObjectFx> = ({ size, duration, ...fx }) =>
       const seed = i * 5 + color;
       const [x, y] = [mix(left + 4, right - 4, pick(seed, "pdx")), mix(floor + 6, foot - 5, pick(seed, "pdy") ** 0.8)];
       const high = dotAt(t, x, hits, pick(seed, "pdv"));
-      const flat = high > 0 ? 0.25 + 0.75 * Math.abs(Math.cos(high * 0.3 + seed)) : 0.45;
+      const flat = high > 0 ? 0.25 + 0.75 * softAbs(Math.cos(high * 0.16 + seed)) : 0.45;
       const born = ramp(t, 4 + pick(seed, "pdb") * 24, 26 + pick(seed, "pdb") * 40); // they drift down with the first rolls
       const sink = (1 - born) * -120;
-      return born > 0 ? ellipse(x + Math.sin(sink * 0.06 + seed) * 7 * (1 - born), y - high + sink, 2.9, 2.9 * (born < 1 ? 0.3 + 0.7 * Math.abs(Math.cos(sink * 0.09 + seed)) : flat)) : "";
+      return born > 0 ? ellipse(x + Math.sin(sink * 0.06 + seed) * 7 * (1 - born), y - high + sink, 2.9, 2.9 * (born < 1 ? 0.3 + 0.7 * softAbs(Math.cos(sink * 0.06 + seed)) : flat)) : "";
     }).join(""),
   }));
   const hat = hits[0].at + 14;
-  const bump = t > hat ? 9 * Math.exp(-(t - hat) / 14) * Math.abs(Math.sin((t - hat) * 0.25)) : 0;
+  const bump = 5 * swell((t - hat) / 44);
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>

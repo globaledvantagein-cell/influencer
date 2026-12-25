@@ -109,8 +109,8 @@ const burn = (start: number, big: boolean) => {
       v = Math.max(0.12, v - (rho * v * v * 0.13) / Math.max(0.12, m ** (1 / 3)));
       s += v; height -= v * (big ? 0.19 : 0.24);
     }
-    // a fireball breaks twice: more surface, a flare each time
-    light[i] = sum * (big ? 1 + 1.3 * Math.exp(-(((i - 19) / 2.2) ** 2)) + 1.7 * Math.exp(-(((i - 29) / 2.4) ** 2)) : 1);
+    // a fireball breaks twice: more surface, a swell of light each time
+    light[i] = sum * (big ? 1 + 0.8 * Math.exp(-(((i - 19) / 5) ** 2)) + 1.1 * Math.exp(-(((i - 29) / 5.5) ** 2)) : 1);
     way[i] = s;
     best = Math.max(best, light[i]);
   }

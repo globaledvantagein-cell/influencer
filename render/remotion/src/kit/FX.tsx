@@ -36,7 +36,7 @@ export const Ripple: React.FC<{ start?: number; size?: number; color?: string; r
   return (
     <>
       {Array.from({ length: rings }).map((_, i) => {
-        const p = interpolate(frame, [start + i * 10, start + i * 10 + 45], [0, 1], { ...clamp, easing: EASE.out });
+        const p = interpolate(frame, [start + i * 12, start + i * 12 + 50], [0, 1], { ...clamp, easing: EASE.out });
         if (p <= 0 || p >= 1) return null;
         return (
           <div
@@ -52,7 +52,7 @@ export const Ripple: React.FC<{ start?: number; size?: number; color?: string; r
               borderRadius: "50%",
               border: isFilled ? undefined : `${Math.max(2, size * 0.025 * (1 - p * 0.6))}px solid ${color}`,
               background: isFilled ? color : undefined,
-              opacity: (1 - p) * (isFilled ? 0.35 : 0.6),
+              opacity: (1 - p) * Math.min(1, p * 6) * (isFilled ? 0.35 : 0.6),
               scale: String(0.6 + p * 1.1),
               pointerEvents: "none",
             }}
@@ -76,9 +76,9 @@ export const Sparks: React.FC<{ start?: number; count?: number; radius?: number;
 }) => {
   const frame = useKitFrame();
   const local = frame - start;
-  if (local < 0 || local > 44) return null;
-  const p = EASE.out(Math.min(1, local / 36));
-  const fall = (local / 44) ** 2 * radius * 0.12; // gravity
+  if (local < 0 || local > 72) return null;
+  const p = EASE.out(Math.min(1, local / 62));
+  const fall = (local / 72) ** 2 * radius * 0.12; // gravity
   return (
     <AbsoluteFill style={{ pointerEvents: "none", alignItems: "center", justifyContent: "center" }}>
       {Array.from({ length: count }).map((_, i) => {
@@ -91,7 +91,7 @@ export const Sparks: React.FC<{ start?: number; count?: number; radius?: number;
         const base: React.CSSProperties = {
           position: "absolute",
           translate: `${Math.cos(a) * r}px ${Math.sin(a) * r + fall}px`,
-          opacity: 1 - interpolate(local, [20, 44], [0, 1], clamp),
+          opacity: Math.min(1, local / 6) * (1 - interpolate(local, [30, 72], [0, 1], { ...clamp, easing: EASE.camera })),
           scale: String(1 - p * 0.35),
         };
         if (kind === 0) {
@@ -169,8 +169,8 @@ export const Underline: React.FC<{ start?: number; width?: number; color?: strin
 /** Check / cross that draws its strokes on (for list items and verdicts). */
 export const DrawMark: React.FC<{ kind: "check" | "cross"; start?: number; size?: number; color?: string }> = ({ kind, start = 0, size = 60, color = "#fff" }) => {
   const frame = useKitFrame();
-  const p1 = interpolate(frame, [start, start + 14], [0, 1], { ...clamp, easing: EASE.out });
-  const p2 = interpolate(frame, [start + 9, start + 23], [0, 1], { ...clamp, easing: EASE.out });
+  const p1 = interpolate(frame, [start, start + 20], [0, 1], { ...clamp, easing: EASE.inOut });
+  const p2 = interpolate(frame, [start + 10, start + 28], [0, 1], { ...clamp, easing: EASE.inOut });
   const sw = size * 0.16;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" style={{ overflow: "visible", filter: "drop-shadow(0 2px 2px rgba(0,0,0,0.18))" }}>

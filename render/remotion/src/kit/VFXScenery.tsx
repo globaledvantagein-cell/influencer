@@ -1,7 +1,8 @@
 import { useKitConfig } from "./clock";
 import React, { useId } from "react";
-import { AbsoluteFill, random } from "remotion";
+import { AbsoluteFill, interpolateColors, random } from "remotion";
 import { EASE } from "./motion";
+import { grow, slowly, soft } from "./slowMotion";
 import { COLORS } from "./theme";
 import { Full, INK, mix, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
 
@@ -20,15 +21,15 @@ const ROOFS = ["#B4513B", "#8C4A3A", "#5B6B8C", "#A8443A"];
 const ROAD = "#4A556E";
 const line = { stroke: INK, strokeWidth: 3.6 } as const;
 
-/** The strip at the lower edge. `children` get its width in units; it comes up softly in the first 18 frames. */
+/** The strip at the lower edge. `children` get its width in units; it comes up softly in the first second and a half. */
 const Strip: React.FC<{ fx: ReturnType<typeof useFx>; children: (wide: number) => React.ReactNode }> = ({ fx, children }) => {
   const { width, height } = useKitConfig();
   const isWide = width > height;
   const tall = height * (isWide ? 0.21 : 0.27); // ends below the text on both formats
-  const come = EASE.out(ramp(fx.t, 0, 18));
+  const come = grow(fx.t, 0, 46);
   const wide = (width / tall) * 300;
   return (
-    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden", opacity: fx.seen }}>
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden", opacity: fx.seen * soft(fx.t, 0, 20) }}>
       <svg width={width} height={tall} viewBox={`0 0 ${wide} 300`} style={{ position: "absolute", left: 0, bottom: 0, overflow: "visible", translate: `0px ${((1 - come) * tall * 1.1).toFixed(1)}px` }} strokeLinejoin="round" strokeLinecap="round">{children(wide)}</svg>
     </AbsoluteFill>
   );
@@ -83,8 +84,9 @@ const CloudBit: React.FC<{ k: number }> = ({ k }) => (
   </g>
 );
 const Bird: React.FC<{ t: number; k: number }> = ({ t, k }) => {
-  const f = Math.sin(t / 2.6); // 3.5 beats a second, then the wings rest
-  const up = Math.sin(t / 17) > -0.2 ? f * 13 : 3;
+  // calm beats, one a second; between them the wings are held out and the bird glides
+  const beats = ramp(Math.sin(t / 34), -0.5, 0.3);
+  const up = mix(3, Math.sin(t / 5.2) * 13, EASE.camera(beats));
   return <path d={`M${-26} ${-up} Q-12 ${-up * 0.9 - 7} 0 0 Q12 ${-up * 0.9 - 7} 26 ${-up}`} fill="none" stroke={INK} strokeWidth="5" transform={`scale(${k})`} />;
 };
 
@@ -96,13 +98,13 @@ const Building: React.FC<{ id: number; t: number }> = ({ id, t }) => {
   const h = num(id, "bh", 92, 176);
   const wall = of(WALLS, id, "bw");
   /** Lights go on one after another; a window that is lit stays lit. */
-  const lit = (n: number) => (t > random(`on${id}-${n}`) * 170 ? "#FFE08A" : GLASS);
+  const lit = (n: number) => interpolateColors(soft(t, random(`on${id}-${n}`) * 170, 26), [0, 1], [GLASS, "#FFE08A"]);
   const windows = (w: number, y0: number, y1: number, cols: number, dx = 0) => range(Math.floor((y1 - y0) / 25)).flatMap((r) => range(cols).map((c) => <rect key={`${r}-${c}`} x={dx - w / 2 + ((c + 0.5) * w) / cols - 5.5} y={y0 + r * 25} width="11" height="15" fill={lit(r * 7 + c)} {...line} strokeWidth={2.2} />));
   if (kind === 0) return ( // glass tower
     <>
       <path d={`M-30 302 V${300 - h - 34} L30 ${300 - h - 52} V302 Z`} fill="#8FB8F4" {...line} />
       <path d={`M8 302 V${300 - h - 45} L30 ${300 - h - 52} V302 Z`} fill="#5E8FDB" opacity="0.6" />
-      {range(Math.floor((h + 24) / 15)).map((r) => <path key={r} d={`M-27 ${294 - r * 15} H27`} stroke={r % 4 === 1 && t > r * 9 ? "#FFE08A" : "#EAF2FF"} strokeWidth="4.4" />)}
+      {range(Math.floor((h + 24) / 15)).map((r) => <path key={r} d={`M-27 ${294 - r * 15} H27`} stroke={r % 4 === 1 ? interpolateColors(soft(t, r * 9, 26), [0, 1], ["#EAF2FF", "#FFE08A"]) : "#EAF2FF"} strokeWidth="4.4" />)}
       <path d={`M14 ${300 - h - 48} V${300 - h - 82}`} {...line} /><circle cx="14" cy={300 - h - 84} r="3.6" fill={COLORS.flagRed} {...line} strokeWidth={2} />
     </>
   );
@@ -164,14 +166,14 @@ export const Skyline: React.FC<SceneFx> = (props) => {
 const Turbine: React.FC<{ t: number; k: number }> = ({ t, k }) => (
   <g transform={`scale(${k})`}>
     <path d="M-4 0 L-2 -120 H2 L4 0 Z" fill="#fff" stroke="#8D9DBC" strokeWidth="3" />
-    <g transform={`translate(0 -121) rotate(${t * 3.2})`}>{[0, 120, 240].map((a) => <path key={a} d="M-3 0 L0 -62 L5 -8 Z" fill="#fff" stroke="#8D9DBC" strokeWidth="3" transform={`rotate(${a})`} />)}</g>
+    <g transform={`translate(0 -121) rotate(${t * 2.1})`}>{[0, 120, 240].map((a) => <path key={a} d="M-3 0 L0 -62 L5 -8 Z" fill="#fff" stroke="#8D9DBC" strokeWidth="3" transform={`rotate(${a})`} />)}</g>
     <circle cy="-121" r="5.4" fill={COLORS.flagRed} stroke={INK} strokeWidth="2.6" />
   </g>
 );
-/** Looking out of a train: far hills, wind turbines and villages, poles that rush by. Travelling, moving, commuting. */
+/** Looking out of a train: far hills, wind turbines and villages, poles that pass. Travelling, moving, commuting. */
 export const TrainView: React.FC<SceneFx> = (props) => {
   const fx = useFx(props);
-  const { t } = fx;
+  const t = slowly(fx.t, 0.72, 60); // the train leaves softly
   if (!fx.isOn) return null;
   return (
     <Strip fx={fx}>
@@ -227,7 +229,7 @@ const Vehicle: React.FC<{ id: number; way: number }> = ({ id, way }) => {
 /** Traffic on the motorway in both directions with the blue signs. Driving, licence, commuting by car. */
 export const Autobahn: React.FC<SceneFx> = (props) => {
   const fx = useFx(props);
-  const { t } = fx;
+  const t = fx.t * 0.72;
   if (!fx.isOn) return null;
   return (
     <Strip fx={fx}>
@@ -265,7 +267,7 @@ const Waves: React.FC<{ wide: number; t: number; y: number; speed: number; fill:
   const step = 46;
   const shift = ((t * speed) % step + step) % step;
   const d = range(Math.ceil(wide / step) + 3).map(() => `q${step / 4} ${-8} ${step / 2} 0 t${step / 2} 0`).join(" ");
-  return <path d={`M${-step - shift} ${y + Math.sin(t / 14 + y) * 2.4} ${d} V330 H${-step * 2} Z`} fill={fill} stroke={edge} strokeWidth="3.4" />;
+  return <path d={`M${-step - shift} ${y + Math.sin(t / 26 + y) * 2.4} ${d} V330 H${-step * 2} Z`} fill={fill} stroke={edge} strokeWidth="3.4" />;
 };
 /** Port of a northern city: cranes, a container ship, seagulls. Logistics, export, Hamburg, Bremerhaven. */
 export const Harbour: React.FC<SceneFx> = (props) => {
@@ -281,8 +283,8 @@ export const Harbour: React.FC<SceneFx> = (props) => {
             <Row wide={wide} step={64} t={t} speed={0.1}>{(id) => <path d={`M-34 320 V${230 - num(id, "hf", 0, 60)} H34 V320 Z`} fill={id % 2 ? FAR : FAR_D} />}</Row>
             {/* gantry cranes: the trolley runs, the box goes down and up */}
             <Row wide={wide} step={260} t={t} speed={0.16} pad={2}>{(id) => {
-              const run = Math.sin(t / 38 + id * 2);
-              const deep = 34 + 50 * (0.5 + 0.5 * Math.sin(t / 21 + id));
+              const run = Math.sin(t / 52 + id * 2);
+              const deep = 34 + 50 * (0.5 + 0.5 * Math.sin(t / 34 + id));
               const x = 44 + run * 40;
               return (
                 <g transform="translate(60 252)" fill="none">
@@ -297,7 +299,7 @@ export const Harbour: React.FC<SceneFx> = (props) => {
             }}</Row>
             <path d={`M-10 250 H${wide + 10} V330 H-10 Z`} fill="#9AA8C2" {...line} />
             <Waves wide={wide} t={t} y={262} speed={0.4} fill="#A9CBF7" edge="#6FA3F7" />
-            <g transform={`translate(${ship} ${270 + Math.sin(t / 16) * 2.4}) rotate(${Math.sin(t / 22) * 0.6})`}>
+            <g transform={`translate(${ship} ${270 + Math.sin(t / 30) * 2.4}) rotate(${Math.sin(t / 41) * 0.6})`}>
               {range(9).flatMap((c) => range(2 + Math.floor(random(`stack${c}`) * 3)).map((r) => <g key={`${c}-${r}`}><rect x={-108 + c * 31} y={-40 - r * 19} width="31" height="19" fill={BOXES[(c * 5 + r * 3) % 6]} {...line} strokeWidth={2.8} /><path d={`M${-100 + c * 31} ${-37 - r * 19} v13 M${-92 + c * 31} ${-37 - r * 19} v13 M${-84 + c * 31} ${-37 - r * 19} v13`} stroke={INK} strokeWidth="1.4" opacity="0.45" /></g>))}
               <path d="M176 -22 V-104 H214 V-22 Z" fill="#fff" {...line} /><path d="M170 -104 H220 V-90 H170 Z" fill="#fff" {...line} />{[-98, -76, -58, -40].map((y) => <path key={y} d={`M180 ${y} H210`} stroke={GLASS} strokeWidth="6" />)}
               <path d="M192 -104 V-128 H208 V-104" fill={COLORS.flagRed} {...line} />
@@ -306,7 +308,7 @@ export const Harbour: React.FC<SceneFx> = (props) => {
             </g>
             <Waves wide={wide} t={t} y={284} speed={1.1} fill="#7FB0F2" edge="#3F7FE0" />
             <Waves wide={wide} t={t} y={302} speed={-0.8} fill="#5E97EC" edge="#2C68CF" />
-            {!fx.isLite && range(4).map((i) => <g key={i} transform={`translate(${((pick(i, "gx") * wide + t * (1.6 + pick(i, "gv"))) % (wide + 80)) - 40} ${40 + pick(i, "gy") * 90 + Math.sin(t / 19 + i) * 9})`}><Bird t={t + i * 9} k={0.6 + pick(i, "gk") * 0.4} /></g>)}
+            {!fx.isLite && range(4).map((i) => <g key={i} transform={`translate(${((pick(i, "gx") * wide + t * (1.1 + pick(i, "gv") * 0.7)) % (wide + 80)) - 40} ${40 + pick(i, "gy") * 90 + Math.sin(t / 31 + i) * 9})`}><Bird t={t + i * 9} k={0.6 + pick(i, "gk") * 0.4} /></g>)}
           </>
         );
       }}
@@ -336,7 +338,7 @@ export const Alps: React.FC<SceneFx> = (props) => {
     <Strip fx={fx}>
       {(wide) => {
         const rope = (x: number) => 78 + (x / wide) * 74 + Math.sin((x / wide) * Math.PI) * 26;
-        const cabins = [0, 1].map((i) => ({ i, x: i ? wide + 60 - ((t * 1.5 + wide * 0.35) % (wide + 160)) : ((t * 1.5 + wide * 0.2) % (wide + 160)) - 60 }));
+        const cabins = [0, 1].map((i) => ({ i, x: i ? wide + 60 - ((t * 1.1 + wide * 0.35) % (wide + 160)) : ((t * 1.1 + wide * 0.2) % (wide + 160)) - 60 }));
         return (
           <>
             <Row wide={wide} step={128} t={t} speed={0.08}>{(id) => <path d={`M-104 320 L0 ${300 - num(id, "mf", 150, 246)} L104 320 Z`} fill={id % 2 ? FAR : FAR_D} />}</Row>
@@ -344,7 +346,7 @@ export const Alps: React.FC<SceneFx> = (props) => {
             <Row wide={wide} step={150} t={t} speed={0.34} pad={2}>{(id) => <Mountain id={id + 90} h={num(id, "mn", 84, 128)} fill="#A9C6B4" shade="#7FA98F" />}</Row>
             <path d={`M-20 ${rope(-20)} ${range(13).map((i) => { const x = -20 + ((wide + 40) * i) / 12; return `L${x} ${rope(x)}`; }).join(" ")}`} fill="none" {...line} />
             {cabins.map(({ i, x }) => (
-              <g key={i} transform={`translate(${x} ${rope(x) + (i ? 0 : 4)}) rotate(${Math.sin(t / 13 + i) * 3})`}>
+              <g key={i} transform={`translate(${x} ${rope(x) + (i ? 0 : 4)}) rotate(${Math.sin(t / 27 + i) * 2.4})`}>
                 <path d="M-11 0 H11 M0 0 V20" {...line} strokeWidth={5} /><rect x="-25" y="20" width="50" height="38" rx="8" fill={i ? COLORS.yellow : COLORS.flagRed} {...line} /><path d="M-19 27 h16 v14 h-16 Z M3 27 h16 v14 h-16 Z" fill={GLASS} {...line} strokeWidth={2.4} />
               </g>
             ))}
@@ -365,7 +367,7 @@ const Bulbs: React.FC<{ from: [number, number]; to: [number, number]; sag: numbe
     {range(n).map((i) => {
       const k = (i + 0.5) / n;
       const [x, y] = [mix(from[0], to[0], k), mix(from[1], to[1], k) + sag * 4 * k * (1 - k)];
-      const glow = 0.5 + 0.5 * Math.sin(t / 15 + i * 2.1); // slow swelling, no blinking
+      const glow = 0.5 + 0.5 * Math.sin(t / 28 + i * 2.1); // slow swelling, no blinking
       const color = [COLORS.yellow, COLORS.flagRed, "#7ED6A3", COLORS.blueLight][i % 4];
       return <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}><circle cy={size * 1.4} r={size * (1.7 + glow * 0.9)} fill={color} opacity={0.16 + glow * 0.18} /><path d={`M0 0 V${size * 0.6}`} stroke={INK} strokeWidth="3" /><circle cy={size * 1.5} r={size} fill={color} stroke={INK} strokeWidth="2.4" /></g>;
     })}
@@ -379,7 +381,7 @@ export const ChristmasMarket: React.FC<SceneFx> = (props) => {
   const goods = (id: number) => id % 3 === 0
     ? [-34, -12, 10, 32].map((x, i) => <g key={x} transform={`translate(${x} 262)`}><path d="M0 0 C-12 -9 -10 -19 0 -13 C10 -19 12 -9 0 0 Z" fill={i % 2 ? "#B4704A" : COLORS.flagRed} {...line} strokeWidth={2.4} /></g>)
     : id % 3 === 1
-      ? [-32, -11, 11, 32].map((x) => <g key={x} transform={`translate(${x} 262)`}><path d="M-7 0 L-6 -16 H6 L7 0 Z" fill={COLORS.flagRed} {...line} strokeWidth={2.4} /><path d={`M0 -20 q${Math.sin(t / 9 + x) * 4} -6 0 -12`} fill="none" stroke="#9FB4DA" strokeWidth="3" /></g>)
+      ? [-32, -11, 11, 32].map((x) => <g key={x} transform={`translate(${x} 262)`}><path d="M-7 0 L-6 -16 H6 L7 0 Z" fill={COLORS.flagRed} {...line} strokeWidth={2.4} /><path d={`M0 -20 q${Math.sin(t / 22 + x) * 4} -6 0 -12`} fill="none" stroke="#9FB4DA" strokeWidth="3" /></g>)
       : [-32, -11, 11, 32].map((x, i) => <g key={x} transform={`translate(${x} 253)`}><circle r="9" fill={[COLORS.yellow, COLORS.blueLight, COLORS.flagRed, "#7ED6A3"][i]} {...line} strokeWidth={2.4} /><path d="M-3 -10 h6" {...line} strokeWidth={4} /></g>);
   return (
     <Strip fx={fx}>
@@ -411,7 +413,7 @@ export const ChristmasMarket: React.FC<SceneFx> = (props) => {
           )}</Row>
           <Bulbs from={[-20, 70]} to={[wide * 0.5, 62]} sag={26} n={11} t={t} size={7} /><Bulbs from={[wide * 0.5, 62]} to={[wide + 20, 74]} sag={26} n={11} t={t + 20} size={7} />
           <path d={`M-10 302 q${wide / 8} -14 ${wide / 4} -5 t${wide / 4} 0 t${wide / 4} 0 t${wide / 4 + 20} 0 V330 H-10 Z`} fill="#fff" {...line} />
-          {!fx.isLite && range(34).map((i) => { const v = 0.7 + pick(i, "nv") * 1.3; const y = ((pick(i, "ny") * 320 + t * v) % 330) - 14; return <circle key={i} cx={pick(i, "nx") * wide + Math.sin(t / 18 + i) * 9} cy={y} r={2.6 + v * 1.7} fill="#fff" stroke="#9FB4DA" strokeWidth="1.8" />; })}
+          {!fx.isLite && range(34).map((i) => { const v = 0.55 + pick(i, "nv") * 0.95; const y = ((pick(i, "ny") * 320 + t * v) % 330) - 14; return <circle key={i} cx={pick(i, "nx") * wide + Math.sin(t / 34 + i) * 11} cy={y} r={2.6 + v * 1.7} fill="#fff" stroke="#9FB4DA" strokeWidth="1.8" />; })}
         </>
       )}
     </Strip>
@@ -433,7 +435,7 @@ export const Forest: React.FC<SceneFx> = (props) => {
           <Row wide={wide} step={66} t={t} speed={0.5}>{(id) => { const h = num(id, "f2", 110, 176); return <g fill={id % 2 ? "#A6D0B4" : "#94C4A5"}><path d={`M0 ${300 - h} L${h * 0.2} ${300 - h * 0.5} H${-h * 0.2} Z M0 ${300 - h * 0.76} L${h * 0.27} ${300 - h * 0.18} H${-h * 0.27} Z`} /><rect x="-4" y={300 - h * 0.2} width="8" height={h * 0.3} /></g>; }}</Row>
           {/* light between the trees; it has no upper edge */}
           <linearGradient id={id0} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFC53D" stopOpacity="0" /><stop offset="0.45" stopColor="#FFC53D" stopOpacity="1" /><stop offset="1" stopColor="#FFC53D" stopOpacity="0.5" /></linearGradient>
-          {!fx.isLite && [0.2, 0.52, 0.8].map((x, i) => <path key={x} d={`M${wide * x} 10 h${54 + i * 14} L${wide * x - 70} 320 h${-90 - i * 10} Z`} fill={`url(#${id0})`} opacity={0.2 + 0.07 * Math.sin(t / 30 + i * 2)} />)}
+          {!fx.isLite && [0.2, 0.52, 0.8].map((x, i) => <path key={x} d={`M${wide * x} 10 h${54 + i * 14} L${wide * x - 70} 320 h${-90 - i * 10} Z`} fill={`url(#${id0})`} opacity={0.2 + 0.07 * Math.sin(t / 44 + i * 2)} />)}
           <Row wide={wide} step={94} t={t} speed={1.1} pad={2}>{(id) => <g transform={`translate(${num(id, "f3x", -16, 16)} 292)`}>{id % 3 === 1 ? <Tree h={num(id, "f3", 112, 154)} fill={["#6DBB7E", "#8CCB74", "#F0B34C"][((id % 3) + 3 + (id % 2)) % 3]} /> : <Fir h={num(id, "f3b", 116, 170)} dark={id % 2 === 0} />}</g>}</Row>
           <path d={`M-10 288 H${wide + 10} V330 H-10 Z`} fill="#7FBF8C" /><path d={`M-10 288 H${wide + 10}`} {...line} />
           <Row wide={wide} step={118} t={t} speed={2} pad={2}>{(id) => (
@@ -454,14 +456,14 @@ export const Forest: React.FC<SceneFx> = (props) => {
 export const Sky: React.FC<SceneFx> = (props) => {
   const { t, W, H, u, isLite, isOn, seen } = useFx(props);
   if (!isOn) return null;
-  const come = EASE.out(ramp(t, 0, 20));
-  const fly = ramp(t, 4, 120);
+  const come = soft(t, 0, 36);
+  const fly = ramp(t, 0, 190);
   const [px, py] = [mix(-0.2, 1.25, fly) * W, mix(0.8, 0.1, fly) * H];
   const [dx, dy] = [1.45 * W, -0.7 * H];
   const turn = (Math.atan2(dy, dx) * 180) / Math.PI;
   return (
     <Full opacity={seen * come}>
-      {range(isLite ? 4 : 8).map((i) => { const near = pick(i, "sn"); const room = W + 420 * u; return <g key={i} transform={`translate(${room - ((pick(i, "sx") * room + t * mix(0.5, 1.7, near) * u) % room) - 200 * u} ${(((i * 0.37 + 0.06) % 1) * 0.94 + 0.02) * H})`}><CloudBit k={mix(1, 2.5, near) * u} /></g>; })}
+      {range(isLite ? 4 : 8).map((i) => { const near = pick(i, "sn"); const room = W + 420 * u; return <g key={i} transform={`translate(${room - ((pick(i, "sx") * room + t * mix(0.4, 1.3, near) * u) % room) - 200 * u} ${(((i * 0.37 + 0.06) % 1) * 0.94 + 0.02) * H})`}><CloudBit k={mix(1, 2.5, near) * u} /></g>; })}
       {/* contrail: two lines that widen and fade behind the plane */}
       <g transform={`translate(${px} ${py}) rotate(${turn})`}>
         {[-1, 1].map((s) => <path key={s} d={`M${-70 * u} ${s * 12 * u} L${-920 * u} ${s * 34 * u} L${-920 * u} ${s * 12 * u} L${-70 * u} ${s * 6 * u} Z`} fill="#B9CFF2" opacity="0.55" />)}
@@ -473,7 +475,7 @@ export const Sky: React.FC<SceneFx> = (props) => {
         </g>
       </g>
       {/* birds in the order that saves them strength: a wedge */}
-      {range(isLite ? 5 : 9).map((i) => { const row = Math.ceil(i / 2); const s = i % 2 ? 1 : -1; const x = W * 1.1 - ((t * 3.4 * u) % (W * 1.5)) + row * 62 * u; return <g key={i} transform={`translate(${x} ${H * 0.72 + s * row * 34 * u + Math.sin(t / 15 + i) * 7 * u})`}><Bird t={t + i * 3} k={u * 1.05} /></g>; })}
+      {range(isLite ? 5 : 9).map((i) => { const row = Math.ceil(i / 2); const s = i % 2 ? 1 : -1; const x = W * 1.1 - ((t * 2.5 * u) % (W * 1.5)) + row * 62 * u; return <g key={i} transform={`translate(${x} ${H * 0.72 + s * row * 34 * u + Math.sin(t / 28 + i) * 7 * u})`}><Bird t={t + i * 3} k={u * 1.05} /></g>; })}
     </Full>
   );
 };
@@ -484,16 +486,16 @@ export const Bunting: React.FC<SceneFx> = (props) => {
   const { t, W, H, u, isOn, seen } = useFx(props);
   if (!isOn) return null;
   const isWide = W > H;
-  const drop = EASE.outBack(ramp(t, 0, 20));
+  const drop = grow(t, 0, 48);
   const colors = [COLORS.flagRed, COLORS.yellow, COLORS.blue, COLORS.green, "#F08A3C"];
   const string = (x0: number, y0: number, x1: number, y1: number, sag: number, n: number, key: number) => {
-    const at = (k: number) => [mix(x0, x1, k), mix(y0, y1, k) + 4 * k * (1 - k) * (sag + Math.sin(t / 21 + key) * 9 * u)] as const;
+    const at = (k: number) => [mix(x0, x1, k), mix(y0, y1, k) + 4 * k * (1 - k) * (sag + Math.sin(t / 36 + key) * 9 * u)] as const;
     return (
       <g key={key}>
         <path d={`M${range(25).map((i) => at(i / 24).map((v) => v.toFixed(1)).join(" ")).join("L")}`} fill="none" stroke={INK} strokeWidth={6 * u} />
         {range(n).map((i) => {
           const [x, y] = at((i + 0.5) / n);
-          const wind = Math.sin(t / 8 - i * 0.7 + key * 2) * 11 + Math.sin(t / 27 + i) * 7;
+          const wind = Math.sin(t / 19 - i * 0.7 + key * 2) * 9 + Math.sin(t / 43 + i) * 7;
           const s = 36 * u;
           return <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${wind.toFixed(1)}) skewX(${(wind * 0.6).toFixed(1)})`}><path d={`M${-s} 0 H${s} L0 ${s * 2.3} Z`} fill={colors[(i + key * 2) % 5]} stroke={INK} strokeWidth={5 * u} /><path d={`M${s * 0.28} ${4 * u} H${s * 0.9} L${s * 0.06} ${s * 2} Z`} fill={INK} opacity="0.14" /></g>;
         })}
@@ -521,24 +523,24 @@ export const FairyLights: React.FC<SceneFx> = (props) => {
   const isWide = W > H;
   const lines: [number, number, number, number, number][] = isWide ? [[-20, -10, 0.42, -10, 80], [0.42, -10, 0.78, -10, 70]] : [[-20, -20, 1.02, -30, 70], [-20, 262, 1.02, 276, 66]];
   return (
-    <Full opacity={seen * ramp(t, 0, 10)}>
+    <Full opacity={seen * soft(t, 0, 30)}>
       {lines.map(([x0, y0, x1, y1, sag], l) => {
         const [ax, bx] = [x0 < 0 ? x0 : W * x0, W * x1];
         const n = Math.round((bx - ax) / (86 * u));
-        const swing = Math.sin(t / 25 + l) * 8;
+        const swing = Math.sin(t / 42 + l) * 8;
         const at = (k: number) => [mix(ax, bx, k), (mix(y0, y1, k) + 4 * k * (1 - k) * (sag + swing)) * u] as const;
         return (
           <g key={l}>
             <path d={`M${range(21).map((i) => at(i / 20).map((v) => v.toFixed(1)).join(" ")).join("L")}`} fill="none" stroke={INK} strokeWidth={5 * u} />
             {range(n).map((i) => {
               const [x, y] = at((i + 0.5) / n);
-              const on = ramp(t, 6 + i * 1.4, 14 + i * 1.4); // one after the other they go on
-              const glow = on * (0.72 + 0.28 * Math.sin(t / 19 + i * 1.7 + l));
+              const on = soft(t, 12 + i * 3, 30); // one after the other they go on
+              const glow = on * (0.72 + 0.28 * Math.sin(t / 34 + i * 1.7 + l));
               return (
-                <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.sin(t / 17 + i) * 6).toFixed(1)}) scale(${u})`}>
+                <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.sin(t / 32 + i) * 6).toFixed(1)}) scale(${u})`}>
                   {!isLite && <circle cy="40" r="58" fill={COLORS.yellow} opacity={0.12 * glow} />}<circle cy="40" r="38" fill={COLORS.yellow} opacity={0.26 * glow} />
                   <rect x="-9" y="2" width="18" height="17" rx="3" fill="#33405C" stroke={INK} strokeWidth="4" />
-                  <path d="M-9 19 C-24 30 -20 58 0 60 C20 58 24 30 9 19 Z" fill={on > 0.5 ? "#FFE08A" : "#E6EBF2"} stroke={INK} strokeWidth="5" /><path d="M-5 42 L0 30 L5 42" fill="none" stroke="#E0A211" strokeWidth="3.4" /><path d="M-12 38 q1 -8 6 -11" fill="none" stroke="#fff" strokeWidth="4" />
+                  <path d="M-9 19 C-24 30 -20 58 0 60 C20 58 24 30 9 19 Z" fill={interpolateColors(on, [0, 1], ["#E6EBF2", "#FFE08A"])} stroke={INK} strokeWidth="5" /><path d="M-5 42 L0 30 L5 42" fill="none" stroke="#E0A211" strokeWidth="3.4" /><path d="M-12 38 q1 -8 6 -11" fill="none" stroke="#fff" strokeWidth="4" />
                 </g>
               );
             })}

@@ -14,9 +14,9 @@ const ROWS = 17;
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (v: Vec): Vec => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; };
 export const BALL_LAMPS: { from: Vec; color: string; dark: string; litAt: number }[] = [
-  { from: unit([-0.86, -0.3, 0.55]), color: "#FF3D8B", dark: "#C2185B", litAt: 30 },
-  { from: unit([0.86, -0.3, 0.55]), color: "#2A86FF", dark: "#1554C0", litAt: 44 },
-  { from: unit([0.12, 0.72, 0.72]), color: "#FFB21F", dark: "#C97F0A", litAt: 58 },
+  { from: unit([-0.86, -0.3, 0.55]), color: "#FF3D8B", dark: "#C2185B", litAt: 26 },
+  { from: unit([0.86, -0.3, 0.55]), color: "#2A86FF", dark: "#1554C0", litAt: 40 },
+  { from: unit([0.12, 0.72, 0.72]), color: "#FFB21F", dark: "#C97F0A", litAt: 54 },
 ];
 type Mirror = { lat0: number; lat1: number; lon0: number; lon1: number; tilt: [number, number]; tone: number };
 const MIRRORS: Mirror[] = range(ROWS).flatMap((row) => {

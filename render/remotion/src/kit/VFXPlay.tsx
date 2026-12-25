@@ -5,9 +5,10 @@ import { CENTRE, prismAt, SIDE, SWEEP } from "./prismMotion";
 import { ballAt, type Cell, CLAMPS, cells, cracks, FRAMES as GLASS_FRAMES, HIT, PANE, paneSeen, type Piece, piecesAt, RIM, splintersAt, T_FALL, T_HIT } from "./shatterMotion";
 import { COLORS } from "./theme";
 import { cordAt, COVERED, FRAMES as SILK_FRAMES, PULL, type SilkHalf, silkHalves, silkOf, TILT } from "./silkMotion";
-import { settle } from "./objectStyle";
+import { interpolateColors } from "remotion";
+import { soft, stateAt, swellAt, useSlowFx } from "./slowMotion";
 import { floatAt, type Fleck, foamAt, FOOT, FRAMES as WAVE_FRAMES, sandAt, waterAt } from "./waveMotion";
-import { INK, mix, type ObjectFx, OnObject, pick, ramp, range, useFx } from "./vfxTools";
+import { INK, mix, type ObjectFx, OnObject, pick, ramp, range } from "./vfxTools";
 
 /**
  * Effects that play WITH the hero object: it is covered, revealed, built, coloured or lifted by them. The laws and numbers
@@ -19,10 +20,10 @@ export type PlayFx = ObjectFx & { name: string; children: React.ReactNode };
 
 /** A star of light on something that shines: it opens and closes once, softly, `at` that frame. */
 const Glint: React.FC<{ t: number; at: number; x: number; y: number; r: number; color?: string }> = ({ t, at, x, y, r, color = "#FFC53D" }) => {
-  const k = Math.sin(Math.PI * ramp(t, at, at + 22));
+  const k = swellAt(t, at, 34);
   if (k <= 0) return null;
   const s = r * k;
-  return <path transform={`translate(${x} ${y}) rotate(${((t - at) * 1.6).toFixed(1)})`} d={`M0 ${-s}Q0 0 ${s} 0Q0 0 0 ${s}Q0 0 ${-s} 0Q0 0 0 ${-s}Z`} fill="#fff" stroke={color} strokeWidth="1.3" />;
+  return <path transform={`translate(${x} ${y}) rotate(${((t - at) * 1.1).toFixed(1)})`} d={`M0 ${-s}Q0 0 ${s} 0Q0 0 0 ${s}Q0 0 ${-s} 0Q0 0 0 ${-s}Z`} fill="#fff" stroke={color} strokeWidth="1.3" />;
 };
 
 /* ------------------------------------------------------------------ SilkReveal */
@@ -30,13 +31,13 @@ const SILK = ["#5E0B18", "#8C1122", "#B4182B", "#D3263A", "#E54A59", "#F27C84", 
 const GOLD = ["#8A5A0C", "#E0A211", "#FFE08A"];
 /** A silk cloth lies over the object; a cord gets tight, pulls it off, it slides over the top, billows and is gone. */
 export const SilkReveal: React.FC<PlayFx> = ({ size, name, children, ...fx }) => {
-  const { t, isOn, isLite } = useFx(fx);
+  const { t, isOn, isLite } = useSlowFx(fx, 0.8);
   const id = useId().replace(/:/g, "");
   if (fx.intensity === 0) return children;
   const now = isOn ? t : 0; // it lies there from the start: nothing may be seen before the cloth is off
   if (now >= SILK_FRAMES) return children;
   const { at, knot } = silkOf(name);
-  const p = at[Math.floor(now)];
+  const p = stateAt(at, now);
   const { back, front } = silkHalves(p, now < COVERED);
   const [kx, ky, kz] = cordAt(now, knot);
   const end = [kx, ky + TILT * kz];
@@ -44,7 +45,7 @@ export const SilkReveal: React.FC<PlayFx> = ({ size, name, children, ...fx }) =>
   const slack = 58 * (1 - ramp(now, 6, PULL - 2)) ** 1.5;
   const cord = `M${end[0].toFixed(1)} ${end[1].toFixed(1)}Q${(end[0] + 130).toFixed(1)} ${(end[1] - 39 + slack).toFixed(1)} ${(end[0] + 420).toFixed(1)} ${(end[1] - 126).toFixed(1)}`;
   // the tassel on the ring hangs down and is left behind while the cord speeds up
-  const trail = now < PULL ? 3 * Math.sin(now / 7) : 62 * ramp(now, PULL, PULL + 16) + 9 * Math.sin(now / 2.6);
+  const trail = now < PULL ? 3 * Math.sin(now / 14) * (1 - soft(now, PULL - 12, 12)) : 62 * soft(now, PULL, 20);
   let [left, right] = [1e3, -1e3];
   for (let i = 0; i < p.length; i += 3) if (p[i + 1] > 170) { left = Math.min(left, p[i]); right = Math.max(right, p[i]); }
   const cloth = ({ layers, edge, hem, fringe }: SilkHalf) => (
@@ -68,8 +69,8 @@ export const SilkReveal: React.FC<PlayFx> = ({ size, name, children, ...fx }) =>
         <defs><radialGradient id={id}><stop offset="0.6" stopColor={INK} stopOpacity="0.2" /><stop offset="1" stopColor={INK} stopOpacity="0" /></radialGradient></defs>
         {cloth(back)}
       </OnObject>
-      {/* the last pull takes the object along a little, then it swings back */}
-      <div style={{ rotate: `${settle(now, 60, 40, 2.4, 0.42).toFixed(2)}deg`, transformOrigin: "50% 95%" }}>{children}</div>
+      {/* the last pull takes the object along a little, then it leans back */}
+      <div style={{ rotate: `${(1.5 * swellAt(now, 54, 44)).toFixed(2)}deg`, transformOrigin: "50% 95%" }}>{children}</div>
       <OnObject size={size}>
         {cloth(front)}
         {[[7, INK], [4, GOLD[1]]].map(([w, c]) => <path key={c} d={cord} stroke={String(c)} strokeWidth={w} fill="none" />)}
@@ -104,16 +105,17 @@ const runOf = ({ line, from, to }: (typeof cracks)[number], t: number) => {
   return points.length > 1 ? outline(points.map(paneSeen)) : "";
 };
 /** Between the cracks every cell is turned a hair's breadth, so the shine on the pane falls apart into facets. */
+const SHADES_IN = 6;
 const facetOf = (c: Cell) => ((c.id * 7919) % 97) / 97;
 const GlassPiece: React.FC<{ piece: Piece; loose: number }> = ({ piece: { points, light, edge, age, id }, loose }) => {
-  const tone = Math.min(5, Math.max(0, Math.floor(light * 4.2 + 1.7 + ((id * 31) % 1.3) - 0.6)));
+  const tone = Math.min(5, Math.max(0, light * 4.2 + 1.2 + ((id * 31) % 1.3) - 0.6));
   // seen on its edge a plate is one bright green line
-  const isThin = edge < 0.12;
-  return <path d={`${outline(points)}Z`} fill={FROST[tone]} fillOpacity={mix(0.32 * loose, 0.88, ramp(age, 0, 7)).toFixed(2)} stroke={isThin ? GLASS.edge : GLASS.dark} strokeWidth={isThin ? 1.9 : 1.15} />;
+  const thin = 1 - ramp(edge, 0.06, 0.2);
+  return <path d={`${outline(points)}Z`} fill={interpolateColors(tone, [0, 1, 2, 3, 4, 5], FROST)} fillOpacity={mix(0.32 * loose, 0.88, ramp(age, 0, 7)).toFixed(2)} stroke={interpolateColors(thin, [0, 1], [GLASS.dark, GLASS.edge])} strokeWidth={mix(1.15, 1.9, thin).toFixed(2)} />;
 };
 /** A frosted pane hides the object. A steel ball hits it, cracks run, the pane falls to pieces, and there stands the object. */
 export const GlassShatter: React.FC<PlayFx> = ({ size, children, ...fx }) => {
-  const { t, isOn, isLite } = useFx(fx);
+  const { t, isOn, isLite } = useSlowFx(fx, 0.85);
   const id = useId().replace(/:/g, "");
   if (fx.intensity === 0) return children;
   const now = isOn ? Math.min(GLASS_FRAMES, t) : 0;
@@ -126,8 +128,8 @@ export const GlassShatter: React.FC<PlayFx> = ({ size, children, ...fx }) => {
   const all = size * 4;
   const ball = ballAt(now);
   const loose = ramp(now, T_FALL, T_FALL + 14); // the pane gives way, softly: its rim and facets become those of the pieces
-  const facets = ["", "", ""];
-  if (loose < 1) for (const c of cells) if (now > c.born + 6) { const f = facetOf(c); if (f < 0.6) facets[Math.floor(f * 5)] += `${outline(c.shape.map(paneSeen))}Z`; }
+  const facets = Array.from({ length: 3 * SHADES_IN }, () => ""); // three kinds, each fading in through a few steps
+  if (loose < 1) for (const c of cells) if (now > c.born + 4) { const f = facetOf(c); if (f < 0.6) facets[Math.floor(f * 5) * SHADES_IN + Math.min(SHADES_IN - 1, Math.floor(((now - c.born - 4) / 14) * SHADES_IN))] += `${outline(c.shape.map(paneSeen))}Z`; }
   const [hx, hy] = paneSeen(HIT);
   const splinters = now > T_HIT ? splintersAt(now) : [];
   const onFloor = pieces.filter((q) => q.age > 0 && q.high < 70).map((q) => `${outline(q.shadow)}Z`).join("");
@@ -144,7 +146,7 @@ export const GlassShatter: React.FC<PlayFx> = ({ size, children, ...fx }) => {
   const cut = place < 0 ? pieces.length : place;
   return (
     <>
-      <div style={{ rotate: `${settle(now, T_FALL + 6, 40, 1.3, 0.7).toFixed(2)}deg`, transformOrigin: "50% 95%", clipPath: px ? `path(evenodd, "M${-all} ${-all}H${all}V${all}H${-all}Z${px}")` : undefined }}>{children}</div>
+      <div style={{ rotate: `${(0.8 * swellAt(now, T_FALL + 4, 44)).toFixed(2)}deg`, transformOrigin: "50% 95%", clipPath: px ? `path(evenodd, "M${-all} ${-all}H${all}V${all}H${-all}Z${px}")` : undefined }}>{children}</div>
       {px && <div style={{ position: "absolute", left: 0, top: 0, clipPath: `path("${px}")` }}><div style={{ filter: `blur(${(size * 0.021).toFixed(1)}px)`, opacity: 0.86 }}>{children}</div></div>}
       <OnObject size={size}>
         <defs>
@@ -156,7 +158,7 @@ export const GlassShatter: React.FC<PlayFx> = ({ size, children, ...fx }) => {
         {behind && (
           <g clipPath={`url(#${id}c)`}>
             <path d={behind} fill={GLASS.pale} opacity="0.5" />
-            {facets.map((d, i) => <path key={i} d={d} fill={["#fff", "#7FB3AA", "#fff"][i]} opacity={([0.4, 0.2, 0.2][i] * (1 - loose)).toFixed(3)} />)}
+            {facets.map((d, i) => <path key={i} d={d} fill={["#fff", "#7FB3AA", "#fff"][Math.floor(i / SHADES_IN)]} opacity={([0.4, 0.2, 0.2][Math.floor(i / SHADES_IN)] * (1 - loose) * ((i % SHADES_IN) + 1) / SHADES_IN).toFixed(3)} />)}
             {[[0, 34], [48, 12]].map(([at, wide]) => <path key={at} d={`M${slide + at + 90} -40h${wide}l-120 250h${-wide}Z`} fill="#fff" opacity="0.42" />)}
             {now < T_HIT && ball.isSeen && <circle cx={ball.mirror.at[0]} cy={ball.mirror.at[1]} r={ball.mirror.r} fill="#5C6A84" opacity="0.4" />}
           </g>
@@ -210,7 +212,7 @@ const grainPath = (x: number, y: number, dx: number, dy: number, r: number, turn
 const clearOfWords = (x: number, y: number, isWide: boolean) => (1 - ramp(y, 206, 218)) * (isWide ? Math.max(ramp(y, -46, -30), 1 - ramp(x, 300, 330)) : ramp(y, -62, -46));
 /** Thousands of coloured grains swirl in and build a sand picture of the object; a gust strips them off, and it stands there. */
 export const ParticleForm: React.FC<PlayFx> = ({ size, name, children, ...fx }) => {
-  const { t, W, H, isOn, isLite } = useFx(fx);
+  const { t, W, H, isOn, isLite } = useSlowFx(fx, 0.8);
   if (fx.intensity === 0) return children;
   if (isOn && t > OVER) return children;
   const now = isOn ? t : 0;
@@ -239,9 +241,9 @@ export const ParticleForm: React.FC<PlayFx> = ({ size, name, children, ...fx }) 
     }
   }
   // under the sand the object is there as soon as the grains lie close
-  const grown = ramp(now, BUILT - 8, BUILT + 6);
+  const grown = soft(now, BUILT - 14, 20);
   const gust = (now - GUST) * FRONT;
-  const lean = 2.6 * Math.sin(Math.PI * ramp(now, GUST, GUST + 40)) + settle(now, GUST + 36, 34, 1.6, 0.4);
+  const lean = 2.4 * swellAt(now, GUST - 4, 62);
   return (
     <>
       <div style={{ rotate: `${lean.toFixed(2)}deg`, transformOrigin: "50% 95%", opacity: grown }}>{children}</div>
@@ -274,14 +276,14 @@ const BEAM = 7; // width of the ray of white light
 const far = ([x, y]: Corner, a: number, r: number): Corner => [x + Math.cos(a) * r, y + Math.sin(a) * r];
 /** White light meets a prism and opens into its colours; the fan wanders over the grey object and gives it its colours. */
 export const Prism: React.FC<PlayFx> = ({ size, children, ...fx }) => {
-  const { t, W, H, isOn, isLite } = useFx(fx);
+  const { t, W, H, isOn, isLite } = useSlowFx(fx, 0.8);
   const id = useId().replace(/:/g, "");
   if (fx.intensity === 0) return children;
   const now = isOn ? t : 0;
   const { corners, enter, lamp, face, rays } = prismAt(now);
-  const comes = ramp(now, 0, 10); // the prism is put there
-  const lit = ramp(now, 6, 14); // the lamp goes on: the ray runs in, then the fan opens
-  const open = ramp(now, 10, 26);
+  const comes = soft(now, 0, 14); // the prism is put there
+  const lit = soft(now, 6, 16); // the lamp goes on: the ray runs in, then the fan opens
+  const open = soft(now, 12, 24);
   const mid = rays[Math.floor(rays.length / 2)];
   // the fan fades out before it comes near the words below the object or the line above it
   const [upper, lower] = [rays[rays.length - 1].way, rays[0].way];
@@ -308,7 +310,7 @@ export const Prism: React.FC<PlayFx> = ({ size, children, ...fx }) => {
     <>
       {/* no light, no colour */}
       {passed < 1 && <div style={{ filter: "grayscale(1) contrast(0.82) brightness(1.12)" }}>{children}</div>}
-      <div style={passed < 1 ? { position: "absolute", left: 0, top: 0, clipPath: px, opacity: open } : { rotate: `${settle(now, SWEEP[1] + 16, 34, 1.4, 0.3).toFixed(2)}deg`, transformOrigin: "50% 95%" }}>{children}</div>
+      <div style={passed < 1 ? { position: "absolute", left: 0, top: 0, clipPath: px, opacity: open } : { rotate: `${(0.8 * swellAt(now, SWEEP[1] + 16, 50)).toFixed(2)}deg`, transformOrigin: "50% 95%" }}>{children}</div>
       <OnObject size={size} isBehind>
         <defs>
           {wedges.map(({ color }, i) => <radialGradient key={color} id={`${id}${i}`} gradientUnits="userSpaceOnUse" cx={mid.to[0]} cy={mid.to[1]} r={reach}><stop offset="0" stopColor={color} /><stop offset="0.5" stopColor={color} stopOpacity="0.88" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient>)}
@@ -336,8 +338,8 @@ export const Prism: React.FC<PlayFx> = ({ size, children, ...fx }) => {
           {!isLite && range(16).map((i) => {
             const way = 30 + ((pick(i, "dust") * 300 + now * (0.25 + 0.3 * pick(i, "slow"))) % 300);
             const [x, y] = far(enter, lamp + Math.PI, way);
-            const off = Math.sin(now / 17 + i * 2.3) * 1.15;
-            return <circle key={i} cx={(x + bx * off).toFixed(1)} cy={(y + by * off).toFixed(1)} r={mix(0.5, 1.2, pick(i, "size")).toFixed(2)} fill="#C48A1C" opacity={(0.4 + 0.4 * Math.sin(now / 9 + i)).toFixed(2)} />;
+            const off = Math.sin(now / 30 + i * 2.3) * 1.15;
+            return <circle key={i} cx={(x + bx * off).toFixed(1)} cy={(y + by * off).toFixed(1)} r={mix(0.5, 1.2, pick(i, "size")).toFixed(2)} fill="#C48A1C" opacity={(0.4 + 0.4 * Math.sin(now / 22 + i)).toFixed(2)} />;
           })}
           <path d={`${outline([[enter[0] - bx, enter[1] - by], far(enter, mirrored, 58), [enter[0] + bx, enter[1] + by]])}Z`} fill="#FFD257" opacity="0.32" />
         </g>
@@ -356,10 +358,10 @@ export const Prism: React.FC<PlayFx> = ({ size, children, ...fx }) => {
           const ray = rays[Math.floor(across * rays.length)];
           const way = 50 + ((pick(i, "way") * 330 + now * mix(0.2, 0.6, pick(i, "drift"))) % (reach * 0.7));
           const [x, y] = far(start(Math.floor(across * rays.length)), ray.way + 0.01 * Math.sin(now / 23 + i), way);
-          const see = Math.min(1 - ramp(y, 196, 208), ramp(y, -48, -34)) * open * (0.35 + 0.65 * Math.sin(now / 11 + i * 1.7) ** 2);
+          const see = Math.min(1 - ramp(y, 196, 208), ramp(y, -48, -34)) * open * (0.35 + 0.65 * Math.sin(now / 30 + i * 1.7) ** 2);
           return see > 0.05 && <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={mix(0.8, 2, pick(i, "mote")).toFixed(2)} fill={ray.color} stroke="#fff" strokeWidth="0.5" opacity={see.toFixed(2)} />;
         })}
-        {[enter, mid.to].map(([x, y], i) => <path key={i} d={`M${x} ${y - 7}Q${x} ${y} ${x + 7} ${y}Q${x} ${y} ${x} ${y + 7}Q${x} ${y} ${x - 7} ${y}Q${x} ${y} ${x} ${y - 7}Z`} fill="#fff" stroke="#E0A211" strokeWidth="0.8" opacity={lit} transform={`rotate(${now * 1.5} ${x} ${y}) `} />)}
+        {[enter, mid.to].map(([x, y], i) => <path key={i} d={`M${x} ${y - 7}Q${x} ${y} ${x + 7} ${y}Q${x} ${y} ${x} ${y + 7}Q${x} ${y} ${x - 7} ${y}Q${x} ${y} ${x} ${y - 7}Z`} fill="#fff" stroke="#E0A211" strokeWidth="0.8" opacity={lit} transform={`rotate(${now * 0.7} ${x} ${y}) `} />)}
       </OnObject>
     </>
   );
@@ -385,7 +387,7 @@ const Foam: React.FC<{ flecks: Fleck[]; dx?: number; dy?: number; rim: string; s
     const left = 1 - f.age / life;
     if (left <= 0) continue;
     // it is made small, gets fluffy, then bursts bubble by bubble
-    const big = Math.min(1, f.age / 7) * Math.min(1, left * 2.2) * (1.1 + 2.6 * pick(f.id, "big") ** 2);
+    const big = Math.min(1, f.age / 7) * Math.min(1, left * 2.2) * Math.min(1, f.ends / 9) * (1.1 + 2.6 * pick(f.id, "big") ** 2);
     const k = Math.min(3, Math.floor(big));
     if (big < 0.35) continue;
     const spot = `M${(f.x + dx).toFixed(1)} ${(f.y + dy).toFixed(1)}h.05`;
@@ -423,7 +425,7 @@ const drops = (t: number) => {
 };
 /** A sea wave rolls in, curls, breaks over the foot of the object, lifts it, runs up the sand and pours back as foam. */
 export const WaveBreak: React.FC<PlayFx> = ({ size, children, ...fx }) => {
-  const { t, isOn, isLite } = useFx(fx);
+  const { t, isOn, isLite } = useSlowFx(fx, 0.8);
   const id = useId().replace(/:/g, "");
   if (fx.intensity === 0) return children;
   const now = isOn ? t : 0;

@@ -1,3 +1,4 @@
+import { EASE } from "../motion";
 import { mix, pick, ramp } from "../vfxTools";
 
 /**
@@ -36,9 +37,11 @@ export const moonAt = (t: number) => {
     moonTurns[BREAK] = BREAK_AT;
     for (let i = BREAK - 1; i >= 0; i--) moonTurns[i] = moonTurns[i + 1] - kepler(sinkAt(i + 0.5));
   }
-  const at = Math.min(BREAK, Math.max(0, Math.round(t)));
+  const at = Math.min(BREAK, Math.max(0, t));
+  const low = Math.floor(at);
+  const phi = mix(moonTurns[low], moonTurns[Math.min(BREAK, low + 1)], at - low) + kepler(ROCHE) * Math.max(0, t - BREAK);
   const a = sinkAt(t);
-  return { a, phi: moonTurns[at], ...onRing(a, moonTurns[at]), pull: ramp(t, 62, BREAK) ** 1.8 };
+  return { a, phi, ...onRing(a, phi), pull: ramp(t, 62, BREAK) ** 1.8 };
 };
 
 export type Band = { a: number; wide: number; tone: 0 | 1 | 2; strength: number; late: number };
@@ -49,10 +52,10 @@ export const BANDS: Band[] = [
   { a: 156, wide: 8, tone: 1, strength: 0.95, late: 8 }, { a: 163, wide: 5, tone: 0, strength: 0.9, late: 14 }, { a: 173, wide: 6, tone: 2, strength: 0.85, late: 24 },
 ];
 export const GAP = { a: 168, inner: 165.5, outer: 170.2 };
-/** Half of the arc (radians) that a band fills already, and the middle of it. */
+/** Half of the arc (radians) that a band fills already (it goes on growing after it has closed), and the middle of it. */
 export const spreadAt = ({ a, late }: Band, t: number) => {
   const age = t - BREAK - late * 0.6;
-  return { half: age <= 0 ? 0 : Math.min(Math.PI, 0.12 + (age / 78) ** 1.35 * Math.PI), middle: BREAK_AT + kepler((a + ROCHE) / 2) * (t - BREAK) };
+  return { half: age <= 0 ? 0 : 0.12 * EASE.inOut(ramp(age, 0, 16)) + (age / 78) ** 1.35 * Math.PI, middle: BREAK_AT + kepler((a + ROCHE) / 2) * (t - BREAK) };
 };
 
 export const PIECES = 460;
@@ -86,11 +89,12 @@ export const piecesAt = (t: number, count = PIECES) => {
   const age = t - BREAK;
   if (age < 0) return [];
   return piecesOf().slice(0, count).map((p, i) => {
-    const q = Math.min(SPREAD_FRAMES, Math.floor(age));
-    const a = p.ways[q];
-    const phi = p.turns[q] + (age - q) * kepler(p.a);
-    const lift = Math.sin(age * 0.3 + i) * 9 * (pick(i, "rgl") - 0.2) * (1 - ramp(age, 0, 60)); // out of the plane until collisions flatten the heap
-    const settle = i < 30 ? mix(1.35, 1, ramp(age, 0, 70)) : 1;
+    const [q, part] = age < SPREAD_FRAMES ? [Math.floor(age), age % 1] : [SPREAD_FRAMES, 0];
+    const next = Math.min(SPREAD_FRAMES, q + 1);
+    const a = mix(p.ways[q], p.ways[next], part);
+    const phi = mix(p.turns[q], p.turns[next], part) + Math.max(0, age - SPREAD_FRAMES) * kepler(p.a);
+    const lift = Math.sin(age * 0.11 + i) * 9 * (pick(i, "rgl") - 0.2) * (1 - ramp(age, 0, 60)); // out of the plane until collisions flatten the heap
+    const settle = (i < 30 ? mix(1.35, 1, ramp(age, 0, 70)) : 1) * EASE.inOut(ramp(age, 0, 16));
     return { ...onRing(a, phi, lift), size: p.size * settle, tone: p.tone, turn: i * 2.4 + age * 0.09 * (pick(i, "rgt") - 0.5), index: i };
   });
 };

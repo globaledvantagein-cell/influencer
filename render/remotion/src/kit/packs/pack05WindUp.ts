@@ -1,16 +1,16 @@
-import { EASE } from "../motion";
+import { EASE, swell } from "../motion";
 import { mix, ramp, range } from "../vfxTools";
 
 /**
  * A clockwork is wound up and lets its energy go.
- * - The key turns its pinion (20 teeth) by half a turn at a time and slips back a little onto the pawl; the barrel has 72 teeth
+ * - The key turns its pinion (20 teeth) by half a turn at a time and rests on the pawl; the barrel has 72 teeth
  *   of the same size, so it turns 20/72 as far the other way.
  * - Inside, the mainspring lies along the wall when it is slack. Winding takes one coil after the other from the wall to the
  *   arbor in the middle; its length stays the same.
- * - Let go, the pull of the spring falls with every turn and friction takes a fixed share: energy e^(-t/TAU). When less than
+ * - Let go, the pull of the spring falls with every turn and friction takes a fixed share: the energy falls quickly first, then slowly. When less than
  *   STOP is left it cannot overcome the friction any more and everything stands still.
  * - The frog leaves the ground with a speed that goes with the root of the energy, so the height of a hop goes with the energy
- *   itself: h = v²/2g, time in the air 2v/g, with g = 0.9 units per frame².
+ *   itself: h = v²/2g, time in the air 2v/g, with g = 0.42 units per frame² (slow motion).
  * Lengths are units of the object's board, time in frames (30 per second).
  */
 export const TEETH = { barrel: 72, pinion: 20 };
@@ -19,34 +19,38 @@ const WIND = 14;
 const CLICKS = 6;
 const EVERY = 13;
 export const RELEASE = WIND + CLICKS * EVERY + 12;
-const TAU = 62;
 const STOP = 0.1;
-const RUN = Math.round(-TAU * Math.log(STOP));
-const ROUND = RELEASE + RUN + 34; // then it is wound again and the toys come back
+const RUN = 160;
+export const ROUND = RELEASE + RUN + 34; // then it is wound again and the toys come back
 /** Round of the story, and time in it. */
 export const roundOf = (t: number) => { const n = Math.floor(Math.max(0, t) / ROUND); return { n, a: t - n * ROUND }; };
-/** 0-1: how far the spring is wound; every half turn ends with a small slip back onto the pawl. */
+/** 0-1: how far the spring is wound; every half turn ends with a short rest on the pawl. */
 export const woundAt = (a: number) => {
   if (a >= RELEASE) return energyAt(a) < STOP * 1.001 ? 0 : (energyAt(a) - STOP) / (1 - STOP);
   const n = Math.min(CLICKS, Math.max(0, (a - WIND) / EVERY));
   const part = n % 1;
-  const step = n >= CLICKS ? 0 : EASE.inOut(Math.min(1, part / 0.62)) + 0.09 * Math.sin(Math.PI * ramp(part, 0.5, 0.86));
+  const step = n >= CLICKS ? 0 : mix(part, EASE.inOut(part), 0.75);
   return (Math.floor(n) + step) / CLICKS;
 };
-export const energyAt = (a: number) => (a < RELEASE ? 0 : Math.max(STOP, Math.exp(-(a - RELEASE) / TAU)));
+export const energyAt = (a: number) => {
+  if (a < RELEASE) return 0;
+  const late = Math.min(RUN, a - RELEASE);
+  const gone = ((late * late) / (late + 14)) / ((RUN * RUN) / (RUN + 14)); // it gets going softly and runs down softly
+  return STOP + (1 - STOP) * (1 - gone) ** 2.6;
+};
 export const isRunning = (a: number) => a >= RELEASE && a < RELEASE + RUN;
 /** Angle of the key in degrees (its half turns), and of the barrel. */
 export const keyAt = (a: number) => woundAt(a) * CLICKS * 180;
 /** 0-1 just after a click of the pawl. */
-export const clickAt = (a: number) => { const n = (a - WIND) / EVERY; return n < 0 || n > CLICKS ? 0 : Math.exp(-(((n % 1) * EVERY - 8.5) ** 2) / 3); };
+export const clickAt = (a: number) => { const n = (a - WIND) / EVERY; return n < 0 || n > CLICKS ? 0 : Math.exp(-(((n % 1) * EVERY - 6.5) ** 2) / 7); };
 /** Way of a toy that rolls or walks, 0-1, and its number of steps so far. */
-const spentAt = (a: number) => (a < RELEASE ? 0 : (1 - Math.exp(-Math.min(RUN, a - RELEASE) / TAU)) / (1 - STOP));
+const spentAt = (a: number) => (a < RELEASE ? 0 : (1 - energyAt(a)) / (1 - STOP));
 export const wayAt = (a: number, late: number) => spentAt(a - late);
 export const stepsAt = (a: number, late: number) => spentAt(a - late) * 17;
 
-const G = 0.9;
+const G = 0.42;
 const TOP = 27; // height of the first hop
-const CROUCH = 8;
+const CROUCH = 13;
 type Hop = { from: number; up: number; air: number; high: number; start: number; end: number };
 /** Hops of the frog until the energy is gone. */
 export const HOPS: Hop[] = (() => {
@@ -68,25 +72,19 @@ export const frogAt = (a: number) => {
   if (!hop) return { way: 0, high: 0, crouch: 0.35, stretch: 0, up: 0 };
   const air = a - hop.up;
   if (air < 0) return { way: hop.start, high: 0, crouch: mix(0.35, 1, EASE.inOut(ramp(air, -CROUCH, -2))), stretch: 0, up: 0 };
-  if (air > hop.air) return { way: hop.end, high: 0, crouch: 0.35 + 0.5 * Math.exp(-(air - hop.air) / 4), stretch: 0, up: 0 };
+  if (air > hop.air) return { way: hop.end, high: 0, crouch: 0.35 + 0.3 * swell((air - hop.air) / 24), stretch: 0, up: 0 };
   const v = Math.sqrt(2 * G * hop.high);
-  return { way: mix(hop.start, hop.end, air / hop.air), high: v * air - (G * air * air) / 2, crouch: 0, stretch: 1 - ramp(air, hop.air * 0.3, hop.air * 0.9), up: v - G * air };
+  return { way: mix(hop.start, hop.end, air / hop.air), high: v * air - (G * air * air) / 2, crouch: 1 - EASE.inOut(ramp(air, 0, 5)) + 0.35 * EASE.inOut(ramp(air, hop.air * 0.7, hop.air)), stretch: EASE.inOut(ramp(air, 1, 7)) * (1 - EASE.inOut(ramp(air, hop.air * 0.3, hop.air * 0.9))), up: (v - G * air) * EASE.inOut(ramp(air, 0, 5)) * (1 - EASE.inOut(ramp(air, hop.air - 5, hop.air))) * 1.6 };
 };
-/** The hero object: a jerk with every click, trembling before the release, then two real hops that get lower, and a wobble. */
+/** The hero object: it nods with every click and leans before the release, then one slow hop and a small one. */
 export const kickAt = (a: number, most: number) => {
   const jerk = clickAt(a) * -1.4;
-  if (a < RELEASE) return { high: 0, turn: jerk + 0.7 * ramp(a, RELEASE - 12, RELEASE - 2) * Math.sin(a * 2.4) };
+  const lean = -1.6 * swell((a - RELEASE + 14) / 28);
   const age = a - RELEASE;
-  let [v, from, high] = [Math.sqrt(2 * G * most), 0, 0];
-  for (let hop = 0; hop < 3; hop++) {
-    const air = (2 * v) / G;
-    if (age < from + air) { high = v * (age - from) - (G * (age - from) ** 2) / 2; break; }
-    from += air;
-    v *= 0.45;
-  }
-  return { high, turn: 5.5 * Math.exp(-age / 18) * Math.sin(age * 0.34) };
+  return { high: most * (swell(age / HOP) + 0.22 * swell((age - HOP + 6) / 34)), turn: jerk + lean + 2.6 * swell((age - 10) / (HOP + 20)) };
 };
-export const landings = (most: number) => { const v = Math.sqrt(2 * G * most); return [(2 * v) / G, ((2 * v) / G) * 1.45].map((late) => RELEASE + late); };
+const HOP = 46;
+export const landings = () => [HOP - 4, HOP + 26].map((late) => RELEASE + late);
 
 const COILS = 8;
 /** The mainspring as points round 0 0: coil after coil leaves the wall (`wall`) for the arbor. */

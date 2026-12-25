@@ -1,4 +1,5 @@
 import { EASE } from "../motion";
+import { stateAt } from "../slowMotion";
 import { mix, pick, ramp, range } from "../vfxTools";
 
 /**
@@ -99,7 +100,7 @@ const fly = () => {
 let flights: Float32Array[] | undefined;
 export const piecesAt = (t: number): Piece[] => {
   flights ??= fly();
-  const f = flights[Math.min(FRAMES - 1, Math.max(0, Math.round(t)))];
+  const f = stateAt(flights, t);
   return range(PIECES).map((i) => { const o = i * FIELDS; return { kind: KINDS[i % KINDS.length], x: 100 + f[o], deep: f[o + 1], high: f[o + 2], y: GROUND + 3 + f[o + 1] * TILT - f[o + 2], turn: f[o + 3], face: f[o + 4] }; });
 };
 
@@ -109,7 +110,7 @@ export const piecesAt = (t: number): Piece[] => {
  */
 export type Field = { wind: number; tree: number; bale: number; vane: number; litter: { x: number; high: number; turn: number; face: number }[] };
 export const LITTER = 13;
-export const gustAt = (t: number) => powerAt(t) * (0.8 + 0.16 * Math.sin(t * 0.17) + 0.1 * Math.sin(t * 0.41 + 1));
+export const gustAt = (t: number) => powerAt(t) * (0.8 + 0.16 * Math.sin(t * 0.17) + 0.06 * Math.sin(t * 0.29 + 1));
 const blow = (): Field[] => {
   let [tree, treeSpeed, bale, baleSpeed, vane, vaneSpeed] = [0, 0, 0, 0, 0.5, 0];
   const litter = range(LITTER).map((i) => ({ x: mix(-0.55, 0.45, pick(i, "tlx")), high: 0, turn: (pick(i, "tlt") - 0.5) * 30, face: 0, vx: 0, vh: 0 }));
@@ -136,4 +137,11 @@ const blow = (): Field[] => {
   });
 };
 let field: Field[] | undefined;
-export const fieldAt = (t: number): Field => (field ??= blow())[Math.min(FRAMES - 1, Math.max(0, Math.round(t)))];
+export const fieldAt = (t: number): Field => {
+  field ??= blow();
+  const at = Math.min(FRAMES - 1, Math.max(0, t));
+  const [a, b, k] = [field[Math.floor(at)], field[Math.min(FRAMES - 1, Math.floor(at) + 1)], at % 1];
+  // what has left on the right comes in again on the left: it does not fly back through the picture
+  const litter = a.litter.map((p, i) => { const q = b.litter[i]; return { x: Math.abs(q.x - p.x) > 1 ? (k < 0.5 ? p.x : q.x) : mix(p.x, q.x, k), high: mix(p.high, q.high, k), turn: mix(p.turn, q.turn, k), face: mix(p.face, q.face, k) }; });
+  return { wind: mix(a.wind, b.wind, k), tree: mix(a.tree, b.tree, k), bale: mix(a.bale, b.bale, k), vane: mix(a.vane, b.vane, k), litter };
+};
