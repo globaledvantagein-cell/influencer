@@ -1,0 +1,13 @@
+{"series": "Student & entry-level", "source": "recht.bund.de · bibb.de · arbeitsagentur.de · bamf.de",
+ "slides": [
+  {"type": "cover", "kicker": "First job in Germany", "headline": "Ausbildung: get *paid* while you train", "sub": "Legal minimum training pay for 2027. Rules can change.", "chips": ["Ausbildung", "Training pay", "2027"]},
+  {"type": "numbers", "title": "Legal minimum pay a month (start in 2027)", "tiles": [
+    {"value": "€764", "label": "Year 1", "icon": "euro"},
+    {"value": "€902", "label": "Year 2", "icon": "trend"},
+    {"value": "€1,031", "label": "Year 3", "icon": "trend"},
+    {"value": "€1,070", "label": "Year 4", "icon": "star"}]},
+  {"type": "news", "kicker": "Good to know", "headline": "Before you *apply*", "points": [
+    {"icon": "briefcase", "label": "How it works", "text": "You learn in a company and at a vocational school. Company training is paid; school-based training is generally not."},
+    {"icon": "users", "label": "Language", "text": "Vocational school is in German. With a visa you generally need German at B1."},
+    {"icon": "shield", "label": "Visa money", "text": "You must show you can cover your living costs. Training pay is often not enough on its own."}]},
+  {"type": "cta", "line": "Find entry-level jobs"}]}
