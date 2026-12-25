@@ -1,4 +1,5 @@
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { blend, puff, soft } from "./calm";
+import { type Draw, INK, PAPER, o } from "./objectStyle";
 import { LOOP, PAGE, type V3, foldOf, glueOf, lagAt, openAt, pageOf, part, pullAt, yawAt } from "./popupMotion";
 
 /**
@@ -23,7 +24,7 @@ const Gate = ({ lit }: { lit: number }) => <><Edge d="M0 -13 V-27 H9 V-31 H11.4 
 const Green = () => <><Edge d="M0 1 V-13 Q5 -13 5 -8 H13 V-4 H16 V-9 C10 -11 11 -20 17 -20 C18 -27 29 -27 29 -19 C35 -18 34 -9 27 -9 V-4 H42 V-8 C37 -10 38 -17 43 -17 C45 -22 53 -20 52 -14 C56 -12 53 -7 49 -8 V1 Z" fill="#6DB57E" /><path d="M0 1 V-5 H13 V1 Z" fill="#C9BFAE" stroke={INK} strokeWidth="1" /><path d="M0 -5 V-13 Q5 -13 5 -8 M0 -10 Q9 -12 9.4 -5" fill="none" stroke="#5FA8EE" strokeWidth="1.8" /><path d="M21 1 V-10 M46 1 V-8" stroke="#7A4A2A" strokeWidth="2.4" />{[[18, -15], [25, -17], [27, -12], [45, -13], [49, -12]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.4" fill="#A9D99B" />)}<path d="M13 1 V-3 H54 V1 Z" fill="#4F9B62" stroke={INK} strokeWidth="0.9" /></>;
 
 export const PopupObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+  const up = soft(t, 0, 24);
   const s = Math.max(0, t) % LOOP;
   const open = openAt(s);
   const yaw = (yawAt(s) * Math.PI) / 180;
@@ -72,11 +73,11 @@ export const PopupObject: Draw = ({ t }) => {
   };
   const shadow = (f: (typeof FOLDS)[number]) => ([1, -1] as const).map((side) => { const e = glueOf(f.al, open, side); const c = foldOf(f.al, open); const q = (w: number, v: number): V3 => { const p = plus(plus([0, f.y, 0], e, w), c, v); return [p[0] + p[2] * 0.42, p[1] + p[2] * 0.3, 0]; }; return poly([q(0, 0), q(f.wide, 0), q(f.wide, f.high * 0.45), q(f.wide * 0.3, f.high * 0.8), q(0, f.high * 0.9)].map((v) => see(v).p)); }).join("");
   const pull = pullAt(open);
-  const tram = ((): React.ReactNode => { if (pull < 0.02) return null; const a = (pull * Math.PI) / 2; const x = -58 + 104 * part(s, 176, 286); const m = matrix([x, -47, 0], [1, 0, 0], [0, -Math.cos(a), Math.sin(a)]); return <g transform={m.css} {...line}><path d="M-15 0 V-11 Q-15 -14.4 -11.6 -14.4 H11.6 Q15 -14.4 15 -11 V0 Z" fill={PAPER} strokeWidth="2.6" /><path d="M-13.6 -1.4 V-11 Q-13.6 -13 -11 -13 H11 Q13.6 -13 13.6 -11 V-1.4 Z" fill="#E5484D" strokeWidth="1" /><path d="M-12 -11 H12 V-6 H-12 Z" fill={lit > 0.4 ? "#FFE08A" : "#BFDCFB"} strokeWidth="1" /><path d="M-6 -11 V-6 M0 -11 V-6 M6 -11 V-6" strokeWidth="0.9" /><path d="M-13 -3.4 H13" stroke={PAPER} strokeWidth="1" />{[-8.4, 8.4].map((q) => <circle key={q} cx={q} cy="-0.6" r="2" fill="#33373F" strokeWidth="0.9" />)}</g>; })();
+  const tram = ((): React.ReactNode => { if (pull < 0.02) return null; const a = (pull * Math.PI) / 2; const x = -58 + 104 * part(s, 176, 286); const m = matrix([x, -47, 0], [1, 0, 0], [0, -Math.cos(a), Math.sin(a)]); return <g transform={m.css} opacity={soft(pull, 0.02, 0.25)} {...line}><path d="M-15 0 V-11 Q-15 -14.4 -11.6 -14.4 H11.6 Q15 -14.4 15 -11 V0 Z" fill={PAPER} strokeWidth="2.6" /><path d="M-13.6 -1.4 V-11 Q-13.6 -13 -11 -13 H11 Q13.6 -13 13.6 -11 V-1.4 Z" fill="#E5484D" strokeWidth="1" /><path d="M-12 -11 H12 V-6 H-12 Z" fill={blend(lit, "#BFDCFB", "#FFE08A")} strokeWidth="1" /><path d="M-6 -11 V-6 M0 -11 V-6 M6 -11 V-6" strokeWidth="0.9" /><path d="M-13 -3.4 H13" stroke={PAPER} strokeWidth="1" />{[-8.4, 8.4].map((q) => <circle key={q} cx={q} cy="-0.6" r="2" fill="#33373F" strokeWidth="0.9" />)}</g>; })();
   const near = order.filter((q) => q.isOutside);
   const sunUp = part(s, 168, 200) - part(s, 288, 304);
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
+    <g opacity={soft(t, 0, 14)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
       <defs><filter id="popup-back"><feColorMatrix type="matrix" values="0.1 0.2 0.06 0 0.62 0.1 0.2 0.06 0 0.61 0.1 0.2 0.06 0 0.57 0 0 0 1 0" /></filter></defs>
       {/* table */}
       <path d="M2 184 H198" {...o} strokeWidth={4.6} />
@@ -90,7 +91,7 @@ export const PopupObject: Draw = ({ t }) => {
       {/* weather cock on the church, the last thing that flips up */}
       {(() => { const k = part(s, 146, 166) * (1 - part(s, 300, 310)); if (k < 0.02) return null; const c = foldOf(62, open); const [x, y] = see(plus([0, 27, 0], c, 78)).p; return <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(k * Math.cos(s / 24)).toFixed(3)} ${k.toFixed(3)})`} {...line}><path d="M0 0 V-6" strokeWidth="1.5" /><path d="M-6 -7 C-6.6 -12 -3.6 -12 -2.8 -9.4 C0 -8.6 2 -9.4 2.8 -13 L6 -11.6 L4 -9.6 C3.6 -5.6 -1 -4 -3.6 -5.6 Z" fill="#FFC53D" strokeWidth="1.3" /></g>; })()}
       {/* a little paper dust when it is open */}
-      {s > 156 && s < 176 && range(9).map((i) => { const k = (s - 156) / 20; const a = Math.PI * (0.1 + 0.8 * (i / 8)); return <path key={i} d="M-1.6 -1 h3.2 v2 h-3.2 Z" fill={["#FFC53D", "#E5484D", "#5CA0F2"][i % 3]} stroke={INK} strokeWidth="0.7" transform={`translate(${(100 + Math.cos(a) * (40 + 44 * k)).toFixed(1)} ${(118 - Math.sin(a) * (30 + 62 * k) + 26 * k * k).toFixed(1)}) rotate(${i * 40 + s * 14})`} opacity={1 - k} />; })}
+      {s > 146 && s < 200 && range(9).map((i) => { const k = (s - 146) / 54; const a = Math.PI * (0.1 + 0.8 * (i / 8)); return <path key={i} d="M-1.6 -1 h3.2 v2 h-3.2 Z" fill={["#FFC53D", "#E5484D", "#5CA0F2"][i % 3]} stroke={INK} strokeWidth="0.7" transform={`translate(${(100 + Math.cos(a) * (40 + 44 * k)).toFixed(2)} ${(118 - Math.sin(a) * (30 + 62 * k) + 26 * k * k).toFixed(2)}) rotate(${i * 40 + s * 3})`} opacity={puff(k)} />; })}
     </g>
   );
 };

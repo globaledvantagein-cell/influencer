@@ -44,6 +44,4 @@ export const sandAt = (t: number) => part(t, 100, 106) * (1 - part(t, 150, 172))
 export const cocksAt = (t: number) => part(t, 28, 36) * (1 - part(t, 130, 152));
 /** Frames in which a beat leaves the chimney. */
 export const BEATS: number[] = (() => { const out: number[] = []; let before = 0; for (let f = 1; f <= 1400; f += 0.5) { const q = Math.floor((turnsAt(f) * 360 - 60) / 90 + 1); if (q > before) { out.push(f); before = q; } } return out; })();
-/** The couplings of the wagons are pulled tight one after the other; each gives the engine a little jerk back. */
-export const JERKS = [96, 101, 106, 111];
-export const jerkAt = (t: number) => JERKS.reduce((v, a) => { const q = t - a; return q > 0 && q < 12 ? v - 0.7 * Math.exp(-q / 3) * Math.sin(q * 1.1) : v; }, 0);
+

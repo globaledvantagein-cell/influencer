@@ -1,5 +1,6 @@
-import { BURSTS, DROPS, DRY, LIT, OFF, SPRAY, brewAt, levelOf, lidAt, shakeAt } from "./mokaMotion";
-import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
+import { puff, soft } from "./calm";
+import { BURSTS, DROPS, DRY, LIT, OFF, SPRAY, brewAt, levelOf, lidAt } from "./mokaMotion";
+import { type Draw, INK, PAPER, reach } from "./objectStyle";
 
 /**
  * A stove-top coffee maker, cut open: warm air presses the water up the tube and through the coffee, drops become a
@@ -30,8 +31,8 @@ export const MokaObject: Draw = ({ t }) => {
   const cy = 100 + near * 5;
   const tip = reach(t, [POUR, POUR + 22, POUR + 44, POUR + 66], [0, 1, 1, 0]);
   const moved = reach(t, [POUR - 6, POUR + 12, POUR + 56, POUR + 72], [0, 1, 1, 0]);
-  const pouring = Math.min(1, Math.max(0, (t - POUR - 12) / 6)) * Math.min(1, Math.max(0, (POUR + 50 - t) / 7));
-  const poured = reach(t, [POUR + 15, POUR + 50], [0, 1], (p) => p);
+  const pouring = soft(t, POUR + 12, POUR + 26) * (1 - soft(t, POUR + 38, POUR + 52));
+  const poured = reach(t, [POUR + 14, POUR + 52], [0, 1]);
 
   // --- levels
   const water = Math.min(190, 150 - b.out);
@@ -45,10 +46,10 @@ export const MokaObject: Draw = ({ t }) => {
   const blue = mixHex("#8CC4EE", "#A9C6E6", Math.min(1, (b.temp - 20) / 80));
   const pale = mixHex("#4A2412", "#9A5A2C", Math.min(1, Math.max(0, (b.out - 40) / 90)));
   const hot = Math.min(1, Math.max(0, (b.temp - 88) / 14));
-  const gurgle = t >= DRY && t < OFF + 6;
-  const flames = (i: number) => ease(t, LIT + i * 1.2, LIT + 5 + i * 1.2) * (1 - ease(t, OFF + i * 1.4, OFF + 4 + i * 1.4));
+  const gurgle = soft(t, DRY - 6, DRY + 10) * (1 - soft(t, OFF - 8, OFF + 8));
+  const flames = (i: number) => soft(t, LIT - 4 + i * 1.4, LIT + 14 + i * 1.4) * (1 - soft(t, OFF - 6 + i * 1.4, OFF + 12 + i * 1.4));
   const hiss = Math.min(1, b.flow / 2.3);
-  const shake = shakeAt(t);
+
 
   const body = (
     <g>
@@ -84,19 +85,19 @@ export const MokaObject: Draw = ({ t }) => {
         {/* warm water swirls up from the floor */}
         {b.temp > 28 && range(4).map((i) => { const x = -26 + i * 17.4 + (i > 1 ? 1 : 0); const h = Math.max(4, -waterTop - 8) * 0.8; return <path key={i} d={`M${x} -5 q${3 * Math.sin(t * 0.08 + i)} ${-h * 0.33} 0 ${-h * 0.5} t0 ${-h * 0.5}`} fill="none" stroke="#FFB38A" strokeWidth="1.5" strokeLinecap="round" opacity={Math.min(0.5, (b.temp - 28) / 60)} />; })}
         {/* bubbles: small ones sit on the floor from 60 degrees, from 95 they rise */}
-        {range(16).map((i) => { const x = -31 + rnd(i, 1) * 62; if (Math.abs(x) < 5 || b.temp < 55 + i * 2) return null; const speed = 0.5 + hot * 2.6; const path = Math.max(6, -waterTop - 4); const y = b.temp < 92 ? -4 - rnd(i, 2) * 2 : -4 - ((t * speed + rnd(i, 3) * path) % path); return <circle key={i} cx={(x + Math.sin(t * 0.3 + i) * hot).toFixed(2)} cy={y.toFixed(2)} r={(0.6 + rnd(i, 4) * 0.5 + hot * 0.5).toFixed(2)} fill="#EAF6FF" stroke={INK} strokeWidth="0.45" />; })}
+        {range(16).map((i) => { const x = -31 + rnd(i, 1) * 62; if (Math.abs(x) < 5 || b.temp < 55 + i * 2) return null; const path = Math.max(6, -waterTop - 4); const k = (t * 0.034 + rnd(i, 3)) % 1; const y = -4 - rnd(i, 2) * 2 * (1 - hot) - hot * k * path; const seen = soft(b.temp, 55 + i * 2, 61 + i * 2) * (1 - hot + hot * soft(k, 0, 0.2) * (1 - soft(k, 0.8, 1))); return <circle key={i} cx={(x + Math.sin(t * 0.13 + i) * hot).toFixed(2)} cy={y.toFixed(2)} opacity={seen.toFixed(3)} r={(0.6 + rnd(i, 4) * 0.5 + hot * 0.5).toFixed(2)} fill="#EAF6FF" stroke={INK} strokeWidth="0.45" />; })}
       </g>
       {/* arrows: the air presses on the water */}
-      {t > 60 && t < DRY && range(4).map((i) => { const x = [-21, -12, 12, 21][i]; const k = (t * 0.03 + i * 0.25) % 1; const gap = waterTop + 55; return gap > 7 ? <path key={i} d={`M${x} ${(-54 + k * (gap - 7)).toFixed(2)} v4 m-1.9 -1.7 l1.9 2 l1.9 -2`} fill="none" stroke="#E5484D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity={(Math.sin(Math.PI * k) * 0.9).toFixed(2)} /> : null; })}
+      {t > 60 && t < DRY && range(4).map((i) => { const x = [-21, -12, 12, 21][i]; const k = (t * 0.0135 + i * 0.25) % 1; const gap = waterTop + 55; return gap > 7 ? <path key={i} d={`M${x} ${(-54 + k * (gap - 7)).toFixed(2)} v4 m-1.9 -1.7 l1.9 2 l1.9 -2`} fill="none" stroke="#E5484D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity={(Math.sin(Math.PI * k) * 0.9).toFixed(2)} /> : null; })}
       {/* safety valve in the wall */}
       <path d="M-38 -31 h9 v6 h-9 Z" fill="#D6A544" {...line} strokeWidth="1.4" /><path d="M-29 -29.6 h3 v3.2 h-3" fill="#A97A20" stroke={INK} strokeWidth="1" />
       {/* funnel: basket, cone, tube down to just above the floor */}
       <path d="M-25 -62 V-43 L-4.2 -37 V-7.5 H4.2 V-37 L25 -43 V-62 Z" fill="#AEB6C2" {...line} strokeWidth="1.8" /><path d="M-23.4 -60 V-44 L-2.6 -38 V-7.5 H2.6 V-38 L23.4 -44 V-60 Z" fill="#E6EFF6" />
       <clipPath id="moka-tube"><path d="M-23.4 -43.4 L-2.6 -38 V-7.5 H2.6 V-38 L23.4 -43.4 Z" /></clipPath>
       <g clipPath="url(#moka-tube)">
-        {!gurgle && t < OFF && <path d={`M-24 -7 V${(lift >= 1 ? -45 : tubeTop).toFixed(2)} H24 V-7 Z`} fill={blue} />}
-        {gurgle && range(4).map((i) => { const y = -8 - ((t * 2.1 + i * 10) % 40); return <rect key={i} x="-24" y={y} width="48" height="5" rx="2.4" fill={blue} />; })}
-        {b.flow > 0.02 && range(5).map((i) => { const y = -8 - ((t * (0.5 + hiss * 1.9) + i * 7) % 34); return <path key={i} d={`M-1.3 ${y.toFixed(2)} l1.3 -1.5 l1.3 1.5`} fill="none" stroke={PAPER} strokeWidth="0.8" strokeLinecap="round" />; })}
+        {t < DRY + 10 && <path d={`M-24 -7 V${(-41 + (tubeTop + 41) * (1 - soft(lift, 0.9, 1)) - 4 * soft(lift, 0.9, 1)).toFixed(2)} H24 V-7 Z`} fill={blue} opacity={1 - soft(t, DRY - 6, DRY + 10)} />}
+        {gurgle > 0 && range(4).map((i) => { const y = -8 - ((t * 1.2 + i * 10) % 40); return <rect key={i} x="-24" y={y} width="48" height="5" rx="2.4" fill={blue} opacity={gurgle} />; })}
+        {b.flow > 0.02 && range(5).map((i) => { const k = (t * 0.036 + i / 5) % 1; const y = -8 - k * 34; return <path key={i} d={`M-1.3 ${y.toFixed(2)} l1.3 -1.5 l1.3 1.5`} fill="none" stroke={PAPER} strokeWidth="0.8" strokeLinecap="round" opacity={(puff(k) * soft(b.flow, 0.02, 0.4)).toFixed(3)} />; })}
       </g>
       {/* the coffee: dry grains, wet front coming up from below */}
       {(() => { const swell = wet * 1.4; const top = -58 - swell; const f = -43 - wet * (16.4 + swell); return <g><path d={`M-23.4 -43 V${top} H23.4 V-43 Z`} fill="#8A5A38" /><path d={`M-23.4 -43 V${f.toFixed(2)} Q-12 ${(f + 1.6 * Math.sin(1)).toFixed(2)} 0 ${(f - 1.6 * (1 - wet)).toFixed(2)} T23.4 ${f.toFixed(2)} V-43 Z`} fill={COFFEE} />{range(46).map((i) => <circle key={i} cx={(-22.4 + rnd(i, 5) * 44.8).toFixed(2)} cy={(-44 - rnd(i, 6) * 13.4).toFixed(2)} r="0.75" fill={rnd(i, 7) > 0.5 ? "#C08A5C" : "#2A140A"} opacity="0.75" />)}{range(12).map((i) => <circle key={i} cx={-20.6 + i * 3.75} cy="-43" r="0.75" fill={INK} />)}</g>; })()}
@@ -110,21 +111,21 @@ export const MokaObject: Draw = ({ t }) => {
       <path d="M-5 -112 H5 L4 -117 H-4 Z" fill={METAL_D} {...line} strokeWidth="1.5" />{[-1, 1].map((k) => <circle key={k} cx={k * 3.7} cy="-109" r="1.3" fill={INK} />)}
       <g clipPath="url(#moka-jug)">
         {/* streams grow out of the drops */}
-        {b.flow > 0.45 && t < DRY && [-1, 1].map((k) => { const w = 0.8 + hiss * 2; const out = 3 + hiss * 7; return <path key={k} d={`M${k * 4} -109.4 Q${k * (4 + out)} -109 ${k * (5 + out)} ${(jugTop + 1).toFixed(2)}`} fill="none" stroke={mixHex(pale, "#D79A55", 0.35)} strokeWidth={(w + 0.5 * Math.sin(t * 0.9 + k)).toFixed(2)} strokeLinecap="round" />; })}
-        {DROPS.map(({ from, side }, i) => { const q = t - from; const y = -108 + Math.max(0, q - 5) * 1.3 + Math.max(0, q - 5) ** 2 * 0.05; if (q < 0 || y > jugTop) return null; const slide = 4.6 + ((y + 109) / 40) * 1.7; const k = Math.min(1, q / 5); return <path key={i} d={`M${side * (slide + 0.2)} ${(y - 3.4 * k).toFixed(2)} q${side * 2.4} ${3 * k} ${side * 0.4} ${4.6 * k} q${-side * 1.6} ${-1.6 * k} ${-side * 0.4} ${-4.6 * k} Z`} fill={COFFEE} stroke={INK} strokeWidth="0.5" />; })}
-        {jug > 0.2 && <g><path d={`M-48 -66 V${jugTop.toFixed(2)} q8 ${(Math.sin(t * 0.33) * (0.3 + hiss)).toFixed(2)} 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V-66 Z`} fill={COFFEE} opacity="0.94" stroke={INK} strokeWidth="1.1" /><path d="M-6 -69 L-4.4 -112" stroke="#6B3A22" strokeWidth="1" opacity="0.6" /></g>}
+        {b.flow > 0.45 && t < DRY && [-1, 1].map((k) => { const w = 0.8 + hiss * 2; const out = 3 + hiss * 7; return <path key={k} d={`M${k * 4} -109.4 Q${k * (4 + out)} -109 ${k * (5 + out)} ${(jugTop + 1).toFixed(2)}`} fill="none" stroke={mixHex(pale, "#D79A55", 0.35)} strokeWidth={(w + 0.25 * Math.sin(t * 0.3 + k)).toFixed(2)} strokeLinecap="round" opacity={(soft(b.flow, 0.45, 0.9) * (1 - soft(t, DRY - 16, DRY))).toFixed(3)} />; })}
+        {DROPS.map(({ from, side }, i) => { const q = t - from; const y = -108 + Math.max(0, q - 9) ** 2 * 0.09; if (q < 0 || y > jugTop + 8) return null; const slide = 4.6 + ((y + 109) / 40) * 1.7; const k = soft(q, 0, 10); return <path key={i} d={`M${side * (slide + 0.2)} ${(y - 3.4 * k).toFixed(2)} q${side * 2.4} ${3 * k} ${side * 0.4} ${4.6 * k} q${-side * 1.6} ${-1.6 * k} ${-side * 0.4} ${-4.6 * k} Z`} fill={COFFEE} stroke={INK} strokeWidth="0.5" />; })}
+        {jug > 0.2 && <g><path d={`M-48 -66 V${jugTop.toFixed(2)} q8 ${(Math.sin(t * 0.17) * (0.3 + hiss)).toFixed(2)} 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 V-66 Z`} fill={COFFEE} opacity="0.94" stroke={INK} strokeWidth="1.1" /><path d="M-6 -69 L-4.4 -112" stroke="#6B3A22" strokeWidth="1" opacity="0.6" /></g>}
         {/* golden foam */}
         {b.out > 20 && range(26).map((i) => { const x = -31 + i * 2.55; const k = Math.min(1, Math.max(0, (b.out - 20 - rnd(i, 8) * 40) / 40)); return k > 0 ? <circle key={i} cx={(x + Math.sin(t * 0.05 + i) * 0.7).toFixed(2)} cy={(jugTop - 0.2 - rnd(i, 9) * 1.4 * k).toFixed(2)} r={(k * (0.9 + rnd(i, 10) * 1.1)).toFixed(2)} fill={i % 3 ? "#D79A55" : "#EBC08A"} stroke={COFFEE} strokeWidth="0.5" /> : null; })}
         {/* the gurgle at the end */}
-        {SPRAY.map((p, i) => { const q = t - p.from; if (q < 0 || q > 26) return null; const x = Math.sign(p.vx) * 4 + p.vx * q; const y = -110 + p.vy * q + 0.05 * q * q; return y < jugTop && y > -125 ? <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(p.r * 1.35).toFixed(2)} fill="#B8753C" stroke={INK} strokeWidth="0.5" /> : null; })}
-        {BURSTS.map((from) => { const q = t - from; return q >= 0 && q < 15 ? <g key={from} opacity={(0.6 * (1 - q / 15)).toFixed(2)}>{[-1, 1].map((k) => <circle key={k} cx={k * (6 + q * 0.7)} cy={-111 - q * 0.4} r={2 + q * 0.32} fill={PAPER} />)}</g> : null; })}
+        {SPRAY.map((p, i) => { const q = t - p.from; if (q < 0 || q > 26) return null; const x = Math.sign(p.vx) * 4 + p.vx * q; const y = -110 + p.vy * q + 0.05 * q * q; return y < jugTop && y > -125 ? <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(p.r * 1.35).toFixed(2)} fill="#B8753C" stroke={INK} strokeWidth="0.5" opacity={puff(q / 26).toFixed(3)} /> : null; })}
+        {BURSTS.map((from) => { const q = t - from; return q >= 0 && q < 28 ? <g key={from} opacity={(0.6 * puff(q / 28)).toFixed(3)}>{[-1, 1].map((k) => <circle key={k} cx={k * (6 + q * 0.4)} cy={-111 - q * 0.24} r={2 + q * 0.18} fill={PAPER} />)}</g> : null; })}
       </g>
     </g>
   );
 
   const glassTop = 171 - poured * 14;
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <defs>
         <clipPath id="moka-closed"><path d={`M-70 -160 H${(-52 * cut).toFixed(2)} V10 H-70 Z M${(66 * cut).toFixed(2)} -160 H80 V10 H${(66 * cut).toFixed(2)} Z`} /></clipPath>
         <pattern id="moka-cut" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#DCE0E6" /><path d="M0 0 V3" stroke="#8E96A3" strokeWidth="1.1" /></pattern>
@@ -136,31 +137,31 @@ export const MokaObject: Draw = ({ t }) => {
           {/* counter and stove */}
           <path d="M12 176 H188 Q193 176 192 181 Q190 193 182 193 H18 Q10 193 8 181 Q7 176 12 176 Z" fill="#C98D55" {...line} strokeWidth="3.6" /><path d="M14 183 q30 -1.6 60 0.6 M168 183 q10 -1 19 0" fill="none" stroke="#A56C42" strokeWidth="1.2" />
           <path d="M78 176 H164 L161 193 H81 Z" fill="#3A4152" {...line} strokeWidth="3.2" /><path d="M82 178.6 H160" stroke="#6B7488" strokeWidth="1.6" />
-          <g transform="translate(121 185.6)"><circle r="5" fill={METAL} {...line} strokeWidth="1.8" /><path d="M0 0 V-4" stroke={INK} strokeWidth="1.8" strokeLinecap="round" transform={`rotate(${(120 * ease(t, 6, LIT) - 120 * ease(t, LIT + 10, OFF)).toFixed(1)})`} />{range(5).map((i) => <path key={i} d="M0 -6.4 V-7.4" stroke={METAL_L} strokeWidth="1" transform={`rotate(${i * 30})`} />)}</g>
+          <g transform="translate(121 185.6)"><circle r="5" fill={METAL} {...line} strokeWidth="1.8" /><path d="M0 0 V-4" stroke={INK} strokeWidth="1.8" strokeLinecap="round" transform={`rotate(${(120 * soft(t, 0, LIT + 6) - 120 * soft(t, OFF - 24, OFF)).toFixed(2)})`} />{range(5).map((i) => <path key={i} d="M0 -6.4 V-7.4" stroke={METAL_L} strokeWidth="1" transform={`rotate(${i * 30})`} />)}</g>
           <path d="M104 176 L107 170 H131 L134 176 Z" fill="#59627A" {...line} strokeWidth="2" /><path d="M106 170 H132" stroke="#20242E" strokeWidth="2" strokeDasharray="1.6 1.4" />
-          {range(8).map((i) => { const k = flames(i); if (k < 0.02) return null; const u = i - 3.5; const x = 119 + u * 4; const h = (8 + Math.sin(t * 0.7 + i * 2.1) * 0.9 + Math.sin(t * 0.43 + i) * 0.6) * k; const out = u * 1.5; return <g key={i}><path d={`M${x - 2.2} 169.6 Q${x - 2.6 + out * 0.4} ${169.6 - h * 0.6} ${x + out} ${169.6 - h} Q${x + 2.6 + out * 0.4} ${169.6 - h * 0.6} ${x + 2.2} 169.6 Z`} fill="#3D8BF2" stroke="#1B4FA8" strokeWidth="0.9" /><path d={`M${x - 0.9} 169.4 Q${x + out * 0.4} ${169.4 - h * 0.55} ${x + 0.9} 169.4 Z`} fill="#D9F0FF" /></g>; })}
+          {range(8).map((i) => { const k = flames(i); if (k < 0.02) return null; const u = i - 3.5; const x = 119 + u * 4; const h = (8 + Math.sin(t * 0.24 + i * 2.1) * 0.8 + Math.sin(t * 0.15 + i) * 0.6) * k; const out = u * 1.5; return <g key={i}><path d={`M${x - 2.2} 169.6 Q${x - 2.6 + out * 0.4} ${169.6 - h * 0.6} ${x + out} ${169.6 - h} Q${x + 2.6 + out * 0.4} ${169.6 - h * 0.6} ${x + 2.2} 169.6 Z`} fill="#3D8BF2" stroke="#1B4FA8" strokeWidth="0.9" /><path d={`M${x - 0.9} 169.4 Q${x + out * 0.4} ${169.4 - h * 0.55} ${x + 0.9} 169.4 Z`} fill="#D9F0FF" /></g>; })}
           <path d="M84 176 V162 H156 V176" fill="none" {...line} strokeWidth="4.6" /><path d="M84 176 V162 H156 V176" fill="none" stroke="#6B7488" strokeWidth="1.6" />
 
           {/* the pot */}
-          <g transform={`translate(${(118 - moved * 5 + shake).toFixed(2)} ${(160 - moved * 12).toFixed(2)}) scale(0.8) rotate(${(-49 * tip).toFixed(2)} 0 -62)`}>
+          <g transform={`translate(${(118 - moved * 5).toFixed(2)} ${(160 - moved * 12).toFixed(2)}) scale(0.8) rotate(${(-49 * tip).toFixed(2)} 0 -62)`}>
             {cut > 0.01 && inside}
             <g clipPath="url(#moka-closed)">{cut < 0.99 && body}</g>
-            {cut >= 0.99 && <path d="M33 -122 L52 -125 Q64 -123 63 -112 L56 -80 Q53 -72 47 -76 Q46 -80 49 -84 L54 -108 Q54 -113 48 -113 L36 -110 Z" fill="#2B2F3A" {...line} strokeWidth="3" />}
+            {cut > 0.01 && <path d="M33 -122 L52 -125 Q64 -123 63 -112 L56 -80 Q53 -72 47 -76 Q46 -80 49 -84 L54 -108 Q54 -113 48 -113 L36 -110 Z" fill="#2B2F3A" {...line} strokeWidth="3" />}
             {lid}
           </g>
           {/* arm grips the waist */}
-          {(() => { const x = 118 - moved * 5 + shake; const y = 110.4 - moved * 12; return <g><path d={`M176 ${y} H${x + 25}`} {...line} strokeWidth="7" /><path d={`M176 ${y} H${x + 25}`} stroke={METAL} strokeWidth="3.4" /><path d={`M170 ${y - 6} h12 v12 h-12 Z`} fill="#59627A" {...line} strokeWidth="2.2" /><circle cx="176" cy={y} r="2" fill={METAL_L} stroke={INK} strokeWidth="1" /><g transform={`rotate(${(-49 * tip).toFixed(2)} ${x} ${y})`}><path d={`M${x - 26} ${y - 5} H${x + 26} V${y + 5} H${x - 26} Z`} fill="none" {...line} strokeWidth="2.6" opacity={cut > 0.5 ? 0 : 1} /><circle cx={x + 25} cy={y} r="4.4" fill="#D6A544" {...line} strokeWidth="1.8" /></g></g>; })()}
+          {(() => { const x = 118 - moved * 5; const y = 110.4 - moved * 12; return <g><path d={`M176 ${y} H${x + 25}`} {...line} strokeWidth="7" /><path d={`M176 ${y} H${x + 25}`} stroke={METAL} strokeWidth="3.4" /><path d={`M170 ${y - 6} h12 v12 h-12 Z`} fill="#59627A" {...line} strokeWidth="2.2" /><circle cx="176" cy={y} r="2" fill={METAL_L} stroke={INK} strokeWidth="1" /><g transform={`rotate(${(-49 * tip).toFixed(2)} ${x} ${y})`}><path d={`M${x - 26} ${y - 5} H${x + 26} V${y + 5} H${x - 26} Z`} fill="none" {...line} strokeWidth="2.6" opacity={cut > 0.5 ? 0 : 1} /><circle cx={x + 25} cy={y} r="4.4" fill="#D6A544" {...line} strokeWidth="1.8" /></g></g>; })()}
           {/* steam at the spout while it brews */}
           {t > 250 && t < POUR && [0, 1, 2].map((i) => <Steam key={i} x={76} y={52} t={t} i={i} power={Math.min(1, (t - 250) / 40) * Math.min(1, (POUR - t) / 14)} />)}
 
           {/* glass on its saucer; the stream */}
-          {pouring > 0 && <path d={`M47.6 91.4 Q42 95 40.4 ${glassTop.toFixed(2)}`} fill="none" stroke={INK} strokeWidth={4.4 * pouring + 0.6} strokeLinecap="round" />}{pouring > 0 && <path d={`M47.6 91.4 Q42 95 40.4 ${glassTop.toFixed(2)}`} fill="none" stroke="#6B3A1E" strokeWidth={(2.6 + 0.4 * Math.sin(t)) * pouring} strokeLinecap="round" />}
+          {pouring > 0 && <path d={`M47.6 91.4 Q42 95 40.4 ${glassTop.toFixed(2)}`} fill="none" stroke={INK} strokeWidth={4.4 * pouring + 0.6} strokeLinecap="round" />}{pouring > 0 && <path d={`M47.6 91.4 Q42 95 40.4 ${glassTop.toFixed(2)}`} fill="none" stroke="#6B3A1E" strokeWidth={(2.6 + 0.3 * Math.sin(t * 0.3)) * pouring} strokeLinecap="round" />}
           <path d="M20 171 H60 L54 176 H26 Z" fill={PAPER} {...line} strokeWidth="2.4" />
           <clipPath id="moka-glass"><path d="M29.4 148 H50.6 L48 171 H32 Z" /></clipPath>
           <g clipPath="url(#moka-glass)"><path d="M28 148 H52 V172 H28 Z" fill="#E4F1F8" opacity="0.65" />{poured > 0 && <><path d={`M28 ${glassTop.toFixed(2)} H52 V172 H28 Z`} fill={COFFEE} /><path d={`M28 ${(glassTop - 0.4).toFixed(2)} H52 v${1 + poured * 2.6} H28 Z`} fill="#D79A55" />{range(7).map((i) => <circle key={i} cx={30 + i * 3.3} cy={glassTop + 0.6 + (i % 2)} r="0.9" fill="#EBC08A" />)}</>}</g>
           <path d="M29 147 L32 171 H48 L51 147" fill="none" {...line} strokeWidth="2.4" /><path d="M33 151 L35 167" stroke={PAPER} strokeWidth="1.6" strokeLinecap="round" /><path d="M50 151 q8 0 7 7 q-1 6 -8 6" fill="none" {...line} strokeWidth="2.4" />
           <path d="M53 171 l1 -5 h6 l1 5 Z" fill={PAPER} {...line} strokeWidth="1.5" />
-          {t > POUR + 50 && t < POUR + 72 && (() => { const q = t - POUR - 50; const y = 92 + q * q * 0.35; return y < glassTop ? <path d={`M42 ${y - 3} q2.4 4 0 5.6 q-2.4 -1.6 0 -5.6 Z`} fill="#6B3A1E" stroke={INK} strokeWidth="0.9" /> : null; })()}
+          {t > POUR + 50 && t < POUR + 72 && (() => { const q = t - POUR - 50; const y = 92 + q * q * 0.35; return y < glassTop ? <path d={`M42 ${y - 3} q2.4 4 0 5.6 q-2.4 -1.6 0 -5.6 Z`} fill="#6B3A1E" stroke={INK} strokeWidth="0.9" opacity={soft(q, 0, 5)} /> : null; })()}
           {t > POUR + 26 && [0, 1, 2].map((i) => <Steam key={i} x={36 + i * 4} y={148} t={t} i={i} power={Math.min(1, (t - POUR - 26) / 30)} />)}
         </g>
       </g>

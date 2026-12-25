@@ -1,6 +1,7 @@
 import { interpolate } from "remotion";
-import { clamp } from "./motion";
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
+import { blend, during, puff, roll, soft } from "./calm";
+import { clamp, swell } from "./motion";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 
 /** Object library, part: work and career objects (CV, contract, payslip, handshake …). Same drawing style as Objects.tsx (see objectStyle.tsx). */
 const SKIN = "#F4C9A0";
@@ -11,9 +12,9 @@ const fine = { stroke: INK, strokeWidth: 2, strokeLinejoin: "round" as const, st
 
 /** Cv: a résumé sheet slides up, a paperclip lands on it, the skill bars fill one by one and a green tick badge is pressed on the corner. */
 const CvObject: Draw = ({ t }) => {
-  const sheet = back(t, 0, 14);
-  const paperclip = back(t, 10, 22);
-  const tick = back(t, 44, 54);
+  const sheet = soft(t, 0, 22);
+  const paperclip = soft(t, 10, 29);
+  const tick = soft(t, 44, 60);
   const sway = Math.sin(t / 22) * 1.1;
   const skills: [string, number][] = [
     [BLUE, 52],
@@ -41,19 +42,19 @@ const CvObject: Draw = ({ t }) => {
         CV
       </text>
       {/* name and contact lines */}
-      <path d={`M88 54 h${46 * ease(t, 8, 16)}`} stroke={INK} strokeWidth="6" strokeLinecap="round" opacity={t > 8 ? 1 : 0} />
-      <path d={`M88 66 h${38 * ease(t, 11, 19)} M88 75 h${26 * ease(t, 13, 21)}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" opacity={t > 13 ? 1 : 0} />
+      <path d={`M88 54 h${46 * soft(t, 8, 22)}`} stroke={INK} strokeWidth="6" strokeLinecap="round" opacity={soft(t, 8, 8 + 12)} />
+      <path d={`M88 66 h${38 * soft(t, 11, 25)} M88 75 h${26 * soft(t, 13, 27)}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" opacity={soft(t, 13, 13 + 12)} />
       <path d="M44 88 H138" stroke={PAPER_D} strokeWidth="3" strokeLinecap="round" />
       <path d="M44 98 H72" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
       {/* skill bars */}
       {skills.map(([color, width], i) => {
-        const fill = ease(t, 18 + i * 6, 30 + i * 6);
+        const fill = soft(t, 18 + i * 6, i * 6 + 37);
         const y = 107 + i * 14;
         return (
           <g key={i}>
             <path d={`M44 ${y + 4} h${[20, 16, 22, 14][i]}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" />
             <rect x="74" y={y} width="56" height="8" rx="4" fill={PAPER_D} {...fine} />
-            {fill > 0.02 && <rect x="74" y={y} width={Math.max(8, width * fill)} height="8" rx="4" fill={color} {...fine} />}
+            {fill > 0.02 && <rect x="74" y={y} width={8 + (width - 8) * fill} height="8" rx="4" fill={color} {...fine} opacity={soft(fill, 0.02, 0.25)} />}
             {fill > 0.5 && <path d={`M78 ${y + 2.6} h${width * fill - 12}`} stroke={PAPER} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />}
           </g>
         );
@@ -65,7 +66,7 @@ const CvObject: Draw = ({ t }) => {
         <path d="M49 42 V18 Q49 9 56.5 9 Q64 9 64 18 V48 Q64 53 59.5 53 Q55 53 55 48 V22" fill="none" stroke={GREY} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       {/* approval tick */}
-      <g transform={`translate(150 164) scale(${tick === 0 ? 0 : (2 - tick) * (1 + Math.sin(t / 9) * 0.02)}) rotate(-10)`} opacity={Math.min(1, tick * 2)}>
+      <g transform={`translate(150 164) scale(${tick === 0 ? 0 : (2 - tick) * (1 + Math.sin(t / 15) * 0.02)}) rotate(-10)`} opacity={Math.min(1, tick * 2)}>
         <circle r="21" fill={GREEN} {...o} />
         <path d="M0 -21 A21 21 0 0 1 0 21 A13 21 0 0 0 0 -21 Z" fill={GREEN_D} {...none} />
         <circle r="15.5" fill="none" stroke={PAPER} strokeWidth="1.6" strokeDasharray="2 4" />
@@ -77,13 +78,13 @@ const CvObject: Draw = ({ t }) => {
 
 /** Contract: stacked pages fan out, a fountain pen writes the signature along the dotted line, lifts away, and a red seal with ribbons is pressed on. */
 const ContractObject: Draw = ({ t }) => {
-  const rise = back(t, 0, 14);
-  const fan = ease(t, 4, 18);
-  const penIn = back(t, 12, 22);
-  const sign = interpolate(t, [22, 40], [0, 1], clamp);
-  const lift = ease(t, 40, 50);
-  const seal = back(t, 44, 54);
-  const impact = ease(t, 52, 62);
+  const rise = soft(t, 0, 22);
+  const fan = soft(t, 4, 26);
+  const penIn = soft(t, 6, 28);
+  const sign = (soft(t, 24, 62) + interpolate(t, [24, 62], [0, 1], clamp)) / 2;
+  const lift = soft(t, 60, 82);
+  const seal = soft(t, 62, 84);
+  const impact = interpolate(t, [80, 112], [0, 1], clamp);
   const signaturePoint = (u: number): [number, number] => [50 + 46 * u, 150 - Math.sin(u * Math.PI * 4.5) * 7 * (1 - 0.35 * u) - u * 2];
   const inked: string[] = [];
   for (let i = 0; i <= 44; i++) {
@@ -93,7 +94,7 @@ const ContractObject: Draw = ({ t }) => {
   }
   const [tipX, tipY] = signaturePoint(sign);
   const penX = tipX + (1 - penIn) * 50 + lift * 36;
-  const penY = tipY - (1 - penIn) * 50 - lift * 44 + Math.sin(t / 11) * 1.5 * lift;
+  const penY = tipY - (1 - penIn) * 50 - lift * 44 + Math.sin(t / 19) * 1.5 * lift;
   const scallop = Array.from({ length: 28 })
     .map((_, i) => {
       const angle = (i / 28) * Math.PI * 2;
@@ -118,11 +119,11 @@ const ContractObject: Draw = ({ t }) => {
       <path d="M62 44 H90" stroke={GREY} strokeWidth="3.5" strokeLinecap="round" />
       {/* clauses */}
       {[82, 76, 84, 58].map((width, i) => (
-        <path key={i} d={`M42 ${62 + i * 9} h${width * ease(t, 6 + i * 2, 14 + i * 2)}`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" opacity={t > 6 + i * 2 ? 1 : 0} />
+        <path key={i} d={`M42 ${62 + i * 9} h${width * soft(t, 6 + i * 2, i * 2 + 20)}`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" opacity={soft(t, 6 + i * 2, 6 + i * 2 + 12)} />
       ))}
       <path d="M42 102 H66" stroke={INK} strokeWidth="4" strokeLinecap="round" />
       {[80, 64].map((width, i) => (
-        <path key={i} d={`M42 ${112 + i * 9} h${width * ease(t, 14 + i * 2, 22 + i * 2)}`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" opacity={t > 14 + i * 2 ? 1 : 0} />
+        <path key={i} d={`M42 ${112 + i * 9} h${width * soft(t, 14 + i * 2, i * 2 + 28)}`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" opacity={soft(t, 14 + i * 2, 14 + i * 2 + 12)} />
       ))}
       {/* signature line */}
       <path d="M41 150 l5 5 M46 150 l-5 5" {...fine} />
@@ -140,7 +141,7 @@ const ContractObject: Draw = ({ t }) => {
         <path d="M-13 -9 Q-9 -15 -2 -16" fill="none" stroke="#FF8A8F" strokeWidth="2.4" strokeLinecap="round" />
       </g>
       {impact > 0 && impact < 1 && (
-        <path d="M94 128 l-7 -6 M150 128 l7 -6 M152 160 l9 3 M122 124 v-9" {...d} opacity={1 - impact} transform={`translate(${0} ${-impact * 2})`} />
+        <path d="M94 128 l-7 -6 M150 128 l7 -6 M152 160 l9 3 M122 124 v-9" {...d} opacity={puff(impact)} transform={`translate(${0} ${-impact * 2})`} />
       )}
       {/* fountain pen (tip at the origin, pointing up, then leaned over) */}
       <g transform={`translate(${penX} ${penY}) rotate(${40 - lift * 8})`} opacity={Math.min(1, penIn * 3)}>
@@ -162,18 +163,19 @@ const ContractObject: Draw = ({ t }) => {
 
 /** Handshake: a blue-sleeved and a yellow-sleeved arm come in from both sides, the hands clasp, shake twice with motion ticks above, then rest with a gentle bob. */
 const HandshakeObject: Draw = ({ t }) => {
-  const left = back(t, 0, 16);
-  const right = back(t, 3, 19);
-  const shaking = Math.sin(interpolate(t, [24, 50], [0, 1], clamp) * Math.PI * 4) * 7;
-  const idle = Math.sin(t / 13) * 1.4 * ease(t, 50, 60);
-  const grip = 1 + Math.sin(interpolate(t, [18, 26], [0, 1], clamp) * Math.PI) * 0.05;
-  const ticks = interpolate(t, [24, 30, 48, 56], [0, 1, 1, 0.55], clamp);
+  const left = soft(t, 0, 26);
+  const right = soft(t, 3, 29);
+  const shake = interpolate(t, [26, 86], [0, 1], clamp);
+  const shaking = Math.sin(shake * Math.PI * 4) * 6 * Math.sqrt(swell(shake));
+  const idle = Math.sin(t / 22) * 1.4 * soft(t, 70, 100);
+  const grip = 1 + swell((t - 20) / 26) * 0.04;
+  const ticks = soft(t, 24, 40) - soft(t, 72, 96) * 0.45;
   const leftX = (1 - left) * -80;
   const rightX = (1 - right) * 80;
   return (
     <>
       {/* motion ticks */}
-      <g opacity={ticks} transform={`translate(0 ${-Math.abs(shaking) * 0.5})`}>
+      <g opacity={ticks} transform={`translate(0 ${-3 * swell(shake)})`}>
         <path d="M100 56 V38" {...o} />
         <path d="M78 60 L68 46 M122 60 L132 46" {...d} />
         <path d="M58 68 L50 62 M142 68 L150 62" {...fine} />
@@ -225,10 +227,10 @@ const HandshakeObject: Draw = ({ t }) => {
 
 /** Payslip: a pay sheet drops in, three deduction rows turn red and slide out to the right one after another while the net bar shortens, then the highlighted net row pulses. */
 const PayslipObject: Draw = ({ t }) => {
-  const sheet = back(t, 0, 14);
-  const slides = [0, 1, 2].map((i) => back(t, 24 + i * 7, 36 + i * 7));
+  const sheet = soft(t, 0, 22);
+  const slides = [0, 1, 2].map((i) => soft(t, 22 + i * 9, 48 + i * 9));
   const gone = slides.reduce((sum, slide) => sum + Math.min(1, slide), 0);
-  const pulse = 1 + Math.sin(interpolate(t, [46, 58], [0, 1], clamp) * Math.PI) * 0.07 + Math.sin(t / 8) * 0.012 * ease(t, 58, 66);
+  const pulse = 1 + swell((t - 62) / 32) * 0.05 + Math.sin(t / 15) * 0.01 * soft(t, 80, 110);
   const teeth = Array.from({ length: 8 })
     .map((_, i) => `L${150 - i * 14.5 - 7.25} 186 L${150 - (i + 1) * 14.5} 179`)
     .join(" ");
@@ -254,17 +256,19 @@ const PayslipObject: Draw = ({ t }) => {
       {/* deduction rows */}
       {slides.map((slide, i) => {
         const y = 92 + i * 16;
-        const isOut = slide > 0.02;
+        const out = soft(slide, 0, 0.35);
         const barWidth = [22, 16, 12][i];
         return (
           <g key={i}>
-            {isOut && <rect x="42" y={y} width="92" height="12" rx="4" fill="none" stroke={GREY} strokeWidth="1.6" strokeDasharray="3 4" />}
+            <rect x="42" y={y} width="92" height="12" rx="4" fill="none" stroke={GREY} strokeWidth="1.6" strokeDasharray="3 4" opacity={out} />
             <g transform={`translate(${slide * 40} 0)`}>
-              {isOut && <rect x="40" y={y - 1.5} width="98" height="15" rx="5" fill={PAPER} stroke={RED} strokeWidth="3" strokeLinejoin="round" />}
-              {isOut && <path d={`M128 ${y} h5 q3.5 0 3.5 3.5 v5 q0 3.5 -3.5 3.5 h-5 Z`} fill={RED} opacity="0.25" />}
-              {isOut && <path d={`M46 ${y + 6} h6`} stroke={RED} strokeWidth="3" strokeLinecap="round" />}
-              <path d={`M${isOut ? 58 : 44} ${y + 6} h${[24, 30, 20][i]}`} stroke={isOut ? RED : GREY} strokeWidth="4" strokeLinecap="round" />
-              <rect x={134 - barWidth - (isOut ? 4 : 0)} y={y + 2} width={barWidth} height="8" rx="4" fill={isOut ? RED : GREY} {...none} />
+              <g opacity={out}>
+                <rect x="40" y={y - 1.5} width="98" height="15" rx="5" fill={PAPER} stroke={RED} strokeWidth="3" strokeLinejoin="round" />
+                <path d={`M128 ${y} h5 q3.5 0 3.5 3.5 v5 q0 3.5 -3.5 3.5 h-5 Z`} fill={RED} opacity="0.25" />
+                <path d={`M46 ${y + 6} h6`} stroke={RED} strokeWidth="3" strokeLinecap="round" />
+              </g>
+              <path d={`M${44 + 14 * out} ${y + 6} h${[24, 30, 20][i]}`} stroke={blend(out, GREY, RED)} strokeWidth="4" strokeLinecap="round" />
+              <rect x={134 - barWidth - out * 4} y={y + 2} width={barWidth} height="8" rx="4" fill={blend(out, GREY, RED)} {...none} />
             </g>
           </g>
         );
@@ -285,17 +289,17 @@ const PayslipObject: Draw = ({ t }) => {
 
 /** Phone: a smartphone rises with a job-app screen whose cards load one by one, a notification banner with a bell slides down from the top and the phone buzzes. */
 const PhoneObject: Draw = ({ t }) => {
-  const rise = back(t, 0, 14);
-  const banner = back(t, 30, 42);
-  const buzz = Math.max(0, 1 - Math.abs(t - 46) / 9);
-  const shake = Math.sin(t * 2.2) * 3.2 * buzz;
-  const bell = Math.sin(t / 3) * 14 * Math.max(0.15, buzz);
+  const rise = soft(t, 0, 22);
+  const banner = soft(t, 30, 49);
+  const buzz = swell((t - 40) / 64);
+  const shake = Math.sin((t - 40) / 6) * 1.3 * buzz;
+  const bell = Math.sin(t / 12) * (2 + 10 * buzz);
   const bannerY = 28 - (1 - banner) * 44;
   const cardColors = [BLUE, YELLOW, GREEN];
   return (
     <>
       {/* buzz arcs */}
-      {buzz > 0.15 && (
+      {buzz > 0 && (
         <g opacity={buzz}>
           <path d="M40 72 Q32 100 40 128 M160 72 Q168 100 160 128" fill="none" {...o} />
           <path d="M27 82 Q21 100 27 118 M173 82 Q179 100 173 118" fill="none" {...d} />
@@ -325,7 +329,7 @@ const PhoneObject: Draw = ({ t }) => {
           <path d="M78 67.5 l2.4 2.4 M86 66 h28" stroke={INK} strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
           {/* job cards */}
           {cardColors.map((color, i) => {
-            const card = back(t, 10 + i * 5, 20 + i * 5);
+            const card = soft(t, 10 + i * 5, i * 5 + 26);
             const y = 78 + i * 29;
             return (
               <g key={i} transform={`translate(${(1 - card) * 40} 0)`} opacity={Math.min(1, card * 2)}>
@@ -369,14 +373,14 @@ const PhoneObject: Draw = ({ t }) => {
 
 /** Mail: an envelope lands, its flap swings open, a letter with lines and a blue seal rises out, and a red badge dot pops on the corner. */
 const MailObject: Draw = ({ t }) => {
-  const land = back(t, 0, 14);
-  const open = ease(t, 14, 28);
-  const rise = back(t, 26, 42);
-  const badge = back(t, 46, 56);
+  const land = soft(t, 0, 22);
+  const open = soft(t, 14, 36);
+  const rise = soft(t, 26, 52);
+  const badge = soft(t, 46, 62);
   const flapApex = 136 - open * 94;
   const isOpen = flapApex < 78;
-  const letterTop = 90 - rise * 72 + Math.sin(t / 12) * 1.5 * ease(t, 44, 54);
-  const badgePulse = 1 + Math.sin(t / 7) * 0.05;
+  const letterTop = 90 - rise * 72 + Math.sin(t / 20) * 1.5 * soft(t, 44, 60);
+  const badgePulse = 1 + Math.sin(t / 12) * 0.05;
   return (
     <g transform={`translate(0 ${(1 - land) * -70}) rotate(${(1 - land) * -8} 100 120)`} opacity={Math.min(1, land * 3)}>
       {/* inside of the envelope and the opened flap */}
@@ -396,12 +400,12 @@ const MailObject: Draw = ({ t }) => {
         <g transform={`translate(0 ${letterTop})`}>
           <rect x="40" y="0" width="120" height="140" rx="4" fill={PAPER} {...o} />
           <rect x="149" y="2.5" width="8.5" height="135" fill={PAPER_D} {...none} />
-          <path d={`M52 20 h${40 * ease(t, 34, 42)}`} stroke={INK} strokeWidth="5.5" strokeLinecap="round" opacity={t > 34 ? 1 : 0} />
+          <path d={`M52 20 h${40 * soft(t, 34, 48)}`} stroke={INK} strokeWidth="5.5" strokeLinecap="round" opacity={soft(t, 34, 34 + 12)} />
           {[84, 92, 70, 50].map((width, i) => (
-            <path key={i} d={`M52 ${40 + i * 11} h${width * ease(t, 37 + i * 3, 46 + i * 3)}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" opacity={t > 37 + i * 3 ? 1 : 0} />
+            <path key={i} d={`M52 ${40 + i * 11} h${width * soft(t, 37 + i * 3, i * 3 + 51)}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" opacity={soft(t, 37 + i * 3, 37 + i * 3 + 12)} />
           ))}
           {/* blue seal */}
-          <g transform={`translate(132 22) scale(${back(t, 40, 50)})`}>
+          <g transform={`translate(132 22) scale(${soft(t, 40, 56)})`}>
             <circle r="12" fill={BLUE} {...d} />
             <path d="M0 -12 A12 12 0 0 1 0 12 A7 12 0 0 0 0 -12 Z" fill={BLUE_D} {...none} />
             <circle r="8" fill="none" stroke={PAPER} strokeWidth="1.4" strokeDasharray="1.5 3" />
@@ -435,26 +439,26 @@ const MailObject: Draw = ({ t }) => {
 
 /** Bank: a columned office building in elevation; steps settle, four columns rise one by one, the pediment with its laurel emblem drops on, and a flag unfurls and keeps waving. */
 const BankObject: Draw = ({ t }) => {
-  const base = back(t, 0, 12);
-  const roof = back(t, 30, 42);
-  const emblem = back(t, 40, 50);
-  const flag = ease(t, 44, 56);
-  const door = ease(t, 48, 60);
+  const base = soft(t, 0, 19);
+  const roof = soft(t, 30, 49);
+  const emblem = soft(t, 40, 56);
+  const flag = soft(t, 44, 63);
+  const door = soft(t, 48, 67);
   const columnXs = [50, 83, 117, 150];
   const band = (index: number, color: string) => {
     const top: string[] = [];
     const bottom: string[] = [];
     for (let j = 0; j <= 8; j++) {
       const x = 101.5 + (j / 8) * 30 * flag;
-      const lift = Math.sin(j * 0.85 - t / 4) * 2.6 * (j / 8);
-      top.push(`${x.toFixed(1)} ${(9 + index * 5 + lift).toFixed(1)}`);
-      bottom.unshift(`${x.toFixed(1)} ${(14 + index * 5 + lift).toFixed(1)}`);
+      const lift = Math.sin(j * 0.85 - t / 9) * 2.6 * (j / 8);
+      top.push(`${x.toFixed(2)} ${(9 + index * 5 + lift).toFixed(2)}`);
+      bottom.unshift(`${x.toFixed(2)} ${(14 + index * 5 + lift).toFixed(2)}`);
     }
     return <path key={index} d={`M${top.join(" L")} L${bottom.join(" L")} Z`} fill={color} {...none} />;
   };
   const flagEdge = (offset: number) =>
     Array.from({ length: 9 })
-      .map((_, j) => `${(101.5 + (j / 8) * 30 * flag).toFixed(1)} ${(offset + Math.sin(j * 0.85 - t / 4) * 2.6 * (j / 8)).toFixed(1)}`)
+      .map((_, j) => `${(101.5 + (j / 8) * 30 * flag).toFixed(2)} ${(offset + Math.sin(j * 0.85 - t / 9) * 2.6 * (j / 8)).toFixed(2)}`)
       .join(" L");
   return (
     <>
@@ -463,7 +467,7 @@ const BankObject: Draw = ({ t }) => {
         <rect x="38" y="90" width="124" height="66" fill={PAPER_D} {...o} />
         {[66.5, 133.5].map((x) => (
           <g key={x}>
-            <rect x={x - 8} y="104" width="16" height="28" rx="2" fill={t > 36 ? YELLOW : SKY} {...d} />
+            <rect x={x - 8} y="104" width="16" height="28" rx="2" fill={blend(soft(t, 36, 58), SKY, YELLOW)} {...d} />
             <path d={`M${x} 104 V132 M${x - 8} 118 H${x + 8}`} {...fine} />
             <rect x={x - 10} y="132" width="20" height="5" rx="1.5" fill={PAPER} {...fine} />
           </g>
@@ -482,7 +486,7 @@ const BankObject: Draw = ({ t }) => {
       </g>
       {/* columns rise one by one */}
       {columnXs.map((x, i) => {
-        const grow = ease(t, 10 + i * 5, 22 + i * 5); // no overshoot: a column must never poke above the wall it stands against
+        const grow = soft(t, 10 + i * 5, i * 5 + 29); // no overshoot: a column must never poke above the wall it stands against
         return (
           <g key={x} transform={`translate(0 154) scale(1 ${Math.max(0.001, grow)}) translate(0 -154)`} opacity={Math.min(1, grow * 3)}>
             <rect x={x - 7} y="98" width="14" height="52" fill={PAPER} {...o} strokeWidth={4} />
@@ -539,9 +543,9 @@ const BankObject: Draw = ({ t }) => {
 
 /** Key: a key ring drops in carrying a brass key, a steel key and a house-shaped fob; they swing like pendulums and settle, and a glint crosses the brass key. */
 const KeyObject: Draw = ({ t }) => {
-  const drop = back(t, 0, 14);
-  const swing = (amplitude: number, phase: number) => amplitude * Math.cos(t / 4.2 + phase) * Math.exp(-t / 20) + Math.sin(t / 15 + phase) * 1.6;
-  const glint = interpolate(t, [42, 58], [-50, 84], clamp); // starts above the bow and runs off the tip, so it never pops off mid-blade
+  const drop = soft(t, 0, 22);
+  const swing = (amplitude: number, phase: number) => amplitude * 0.6 * Math.cos(t / 15 + phase) * Math.exp(-t / 26) + Math.sin(t / 24 + phase) * 1.6;
+  const glint = -50 + 134 * soft(t, 44, 92); // starts above the bow and runs off the tip, so it never pops off mid-blade
   const key = (fill: string, shade: string, light: string, length: number, hasGlint: boolean) => (
     <>
       {/* blade with the cuts on one side */}
@@ -558,7 +562,7 @@ const KeyObject: Draw = ({ t }) => {
           <clipPath id="work-key-glint">
             <path d={`M-5.5 28 V${length - 6} L0 ${length} L5.5 ${length - 6} V28 Z M0 -9 Q19 -9 19 12 Q19 30 0 30 Q-19 30 -19 12 Q-19 -9 0 -9 Z`} />
           </clipPath>
-          <path d={`M-30 ${44 + glint} L30 ${30 + glint}`} stroke={PAPER} strokeWidth="5" strokeLinecap="round" clipPath="url(#work-key-glint)" opacity={t > 42 && t < 58 ? 1 : 0} />
+          <path d={`M-30 ${44 + glint} L30 ${30 + glint}`} stroke={PAPER} strokeWidth="5" strokeLinecap="round" clipPath="url(#work-key-glint)" opacity={during(t, 44, 92, 12, 12)} />
         </>
       )}
     </>
@@ -613,16 +617,16 @@ export const cogPath = (teeth: number, r: number) => {
  * screwdriver and folding rule rise out of it. Two meshed cogs start turning behind and a safety helmet drops on.
  */
 const ToolsObject: Draw = ({ t }) => {
-  const land = back(t, 0, 13);
-  const lid = back(t, 14, 26);
-  const helmet = back(t, 38, 50);
-  const cogs = back(t, 26, 38);
-  const turn = Math.max(0, t - 34) * 1.5;
-  const rise = (delay: number) => (1 - back(t, delay, delay + 13)) * 74;
-  const idle = Math.sin(t / 11);
+  const land = soft(t, 0, 21);
+  const lid = soft(t, 14, 33);
+  const helmet = soft(t, 38, 57);
+  const cogs = soft(t, 26, 45);
+  const turn = roll(t, 30, 36) * 0.9;
+  const rise = (delay: number) => (1 - soft(t, delay, delay + 21)) * 74;
+  const idle = Math.sin(t / 19);
   return (
     <>
-      <path d="M12 184 H188" {...o} opacity={ease(t, 0, 6)} />
+      <path d="M12 184 H188" {...o} opacity={soft(t, 0, 14)} />
       {/* meshed cogs: 12 and 8 teeth, so the small one turns half as fast again the other way */}
       <g opacity={Math.min(1, cogs * 2)}>
         <g transform={`translate(42 46) scale(${cogs}) rotate(${turn})`}>
@@ -728,19 +732,19 @@ const ToolsObject: Draw = ({ t }) => {
  * thermometer lie in front; the mercury climbs once and settles.
  */
 const MedicalObject: Draw = ({ t }) => {
-  const bag = back(t, 0, 13);
-  const monitor = back(t, 9, 22);
-  const scope = back(t, 20, 34);
-  const small = back(t, 30, 42);
-  const live = ease(t, 26, 36);
-  const beat = (t % 26) / 26;
-  const thump = beat < 0.24 ? Math.sin((beat / 0.24) * Math.PI) : 0;
-  const swing = Math.sin(t / 10) * 5 * live;
-  const mercury = 8 + 20 * ease(t, 42, 58);
+  const bag = soft(t, 0, 21);
+  const monitor = soft(t, 9, 30);
+  const scope = soft(t, 20, 42);
+  const small = soft(t, 30, 49);
+  const live = soft(t, 26, 42);
+  const BEAT = 62;
+  const thump = swell(((t % BEAT) / BEAT) * 3);
+  const swing = Math.sin(t / 17) * 5 * live;
+  const mercury = 8 + 20 * soft(t, 42, 68);
   const trace = "M0 0 h16 l3 -4 l3 4 h5 l3 5 l5 -24 l5 31 l3 -12 h7 q4 -7 8 0 h16";
   return (
     <>
-      <path d="M10 184 H190" {...o} opacity={ease(t, 0, 6)} />
+      <path d="M10 184 H190" {...o} opacity={soft(t, 0, 14)} />
       {/* monitor on its stand */}
       <g transform={`translate(132 ${184 - (1 - monitor) * 26}) scale(${0.7 + 0.3 * monitor}) translate(-132 -184)`} opacity={Math.min(1, monitor * 2.5)}>
         <path d="M137 116 V176 M116 182 H158" stroke={INK} strokeWidth="9" strokeLinecap="round" />
@@ -753,7 +757,7 @@ const MedicalObject: Draw = ({ t }) => {
         </clipPath>
         <g clipPath="url(#work-medical-screen)">
           <path d="M95 55 H169 M95 67 H169 M95 79 H169 M107 43 V91 M119 43 V91 M131 43 V91 M143 43 V91 M155 43 V91" stroke="#2C4577" strokeWidth="1" />
-          <g transform={`translate(${95 - ((t * 2.85) % 74)} 70)`} opacity={live}>
+          <g transform={`translate(${95 - (((t % BEAT) / BEAT) * 74)} 70)`} opacity={live}>
             {[0, 74, 148].map((x) => (
               <path key={x} d={trace} transform={`translate(${x} 0)`} fill="none" stroke="#54E39A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
             ))}
@@ -829,29 +833,30 @@ const MedicalObject: Draw = ({ t }) => {
  * complete the table.
  */
 const CoffeeObject: Draw = ({ t }) => {
-  const mug = back(t, 0, 13);
-  const fill = ease(t, 14, 34);
-  const isPouring = t > 12 && t < 34;
-  const cake = back(t, 22, 36);
-  const lit = back(t, 40, 48);
-  const live = ease(t, 36, 48);
-  const flicker = Math.sin(t / 2.3) * 0.09 + Math.sin(t / 3.7) * 0.07;
+  const mug = soft(t, 0, 21);
+  const fill = soft(t, 20, 58);
+  const isPouring = t > 10 && t < 68;
+  const cake = soft(t, 22, 44);
+  const lit = soft(t, 40, 54);
+  const live = soft(t, 54, 78);
+  const flicker = Math.sin(t * 0.11) * 0.06 + Math.sin(t * 0.17) * 0.04;
   const surface = 128 - fill * 30;
+  const stream = [8 + soft(t, 50, 68) * (surface - 8), 8 + soft(t, 10, 26) * (surface - 8)]; // upper and lower end
   return (
     <>
-      <path d="M8 182 H192" {...o} opacity={ease(t, 0, 6)} />
-      <path d="M22 188.6 H60 M78 188.6 H150" stroke={INK} strokeWidth="1.8" strokeLinecap="round" opacity={0.35 * ease(t, 0, 6)} />
+      <path d="M8 182 H192" {...o} opacity={soft(t, 0, 14)} />
+      <path d="M22 188.6 H60 M78 188.6 H150" stroke={INK} strokeWidth="1.8" strokeLinecap="round" opacity={0.35 * soft(t, 0, 14)} />
       {/* steam: three ribbons that rise, widen and thin out */}
       {[42, 60, 78].map((x, i) => {
-        const p = ((t + i * 15) % 46) / 46;
+        const p = ((t + i * 28) % 84) / 84;
         const y = 84 - p * 40;
-        return <path key={x} d={`M${x} ${y} q${7 + p * 4} -8 0 -16 q${-7 - p * 4} -8 0 -16`} fill="none" stroke={INK} strokeWidth={4.4 - p * 2.6} strokeLinecap="round" opacity={live * Math.sin(p * Math.PI) * 0.5} />;
+        return <path key={x} d={`M${x} ${y} q${7 + p * 4} -8 0 -16 q${-7 - p * 4} -8 0 -16`} fill="none" stroke={INK} strokeWidth={4.4 - p * 2.6} strokeLinecap="round" opacity={live * swell(p) * 0.5} />;
       })}
       {/* the pour */}
       {isPouring && (
         <>
-          <path d={`M60 ${Math.min(surface, 20 + (t - 12) * 26)} V8`} stroke={INK} strokeWidth="9" strokeLinecap="round" />
-          <path d={`M60 ${Math.min(surface, 20 + (t - 12) * 26)} V8`} stroke="#6B3F22" strokeWidth="4.6" strokeLinecap="round" />
+          <path d={`M60 ${stream[1]} V${stream[0]}`} stroke={INK} strokeWidth="9" strokeLinecap="round" opacity={during(t, 10, 68, 10, 12)} />
+          <path d={`M60 ${stream[1]} V${stream[0]}`} stroke="#6B3F22" strokeWidth="4.6" strokeLinecap="round" opacity={during(t, 10, 68, 10, 12)} />
         </>
       )}
       <g transform={`translate(0 ${(1 - mug) * -50})`} opacity={Math.min(1, mug * 3)}>
@@ -874,7 +879,7 @@ const CoffeeObject: Draw = ({ t }) => {
         </clipPath>
         <g clipPath="url(#work-coffee-rim)">
           <ellipse cx="60" cy={99 + (1 - fill) * 20} rx="34" ry="7" fill="#6B3F22" />
-          <ellipse cx="60" cy={99 + (1 - fill) * 20} rx="22" ry="4" fill="none" stroke="#C48A5C" strokeWidth="2.4" strokeDasharray="22 9" strokeDashoffset={t * 0.6} />
+          <ellipse cx="60" cy={99 + (1 - fill) * 20} rx="22" ry="4" fill="none" stroke="#C48A5C" strokeWidth="2.4" strokeDasharray="22 9" strokeDashoffset={t * 0.3} />
           <ellipse cx="60" cy={99 + (1 - fill) * 20} rx="9" ry="1.8" fill="#C48A5C" />
         </g>
       </g>
@@ -916,9 +921,9 @@ const CoffeeObject: Draw = ({ t }) => {
           <path d="M0 2 Q-9 -4 -3.6 -13 Q-2.6 -17 0.6 -22 Q2 -15 5 -11.6 Q9 -4 0 2 Z" fill={YELLOW} {...d} strokeWidth={2.6} />
           <path d="M0 0.6 Q-4 -3 -1 -9 Q3.6 -4.6 0 0.6 Z" fill={RED} />
         </g>
-        {lit > 0.6 &&
+        {live > 0 &&
           [0, 60, 120, 180, 240, 300].map((a) => (
-            <path key={a} d={`M0 -17 v${-3.4 - Math.sin(t / 4 + a) * 1.2}`} stroke={YELLOW_D} strokeWidth="2.4" strokeLinecap="round" transform={`translate(156 83) rotate(${a + 30})`} opacity={live * 0.8} />
+            <path key={a} d={`M0 -17 v${-3.4 - Math.sin(t / 17 + a) * 1.2}`} stroke={YELLOW_D} strokeWidth="2.4" strokeLinecap="round" transform={`translate(156 83) rotate(${a + 30})`} opacity={live * 0.8} />
           ))}
       </g>
     </>

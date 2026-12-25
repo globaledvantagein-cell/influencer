@@ -1,6 +1,7 @@
+import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
-import { AXLE, CRANK, DUCT, FLIP, LEN, LOOP, PINION_Y, R, ROLLERS, SHEET, bedAt, crankAt, cylinderAt, flyAt, flyerAt, frontAt, jerkAt, mod, pinionAt, printedAt, swingAt, wayAt } from "./pressMotion";
+import { AXLE, CRANK, DUCT, FLIP, LEN, LOOP, PINION_Y, R, ROLLERS, SHEET, bedAt, crankAt, cylinderAt, flyAt, flyerAt, frontAt, mod, pinionAt, printedAt, swingAt, wayAt } from "./pressMotion";
 
 /**
  * An old flat-bed printing press, seen from the side: the type bed runs to and fro under a cylinder that carries the
@@ -44,7 +45,7 @@ export const PressObject: Draw = ({ t }) => {
   const q = mod(s, SHEET);
   const bed = bedAt(q);
   const turn = cylinderAt(q);
-  const shake = jerkAt(q);
+  const edgeLine = soft(printedAt(q), 0, 0.12) * (1 - soft(printedAt(q), 0.88, 1)); // the gold line where cylinder and type touch
   // --- the magnifying glass: contact line, then ink rollers
   const shown = reach(s, [98, 122, 206, 228], [0, 1, 1, 0]);
   const over = reach(s, [160, 180], [0, 1]);
@@ -56,7 +57,8 @@ export const PressObject: Draw = ({ t }) => {
 
   /** One sheet on board, cylinder and tapes; later on the flyer. */
   const Sheet = ({ f }: { f: number }) => {
-    if (f < -28 || f > FLIP + 25) return null;
+    if (f < -28 || f > FLIP + 39) return null;
+    const there = soft(f, -28, -18) * (1 - soft(f, FLIP + 25, FLIP + 39)); // out of the pile, and into the other one
     const front = frontAt(f);
     const done = printedAt(f) * LEN;
     let pts = range(25).map((i) => { const w = wayAt(front - (i / 24) * LEN); return { ...w, s: (i / 24) * LEN }; });
@@ -69,7 +71,7 @@ export const PressObject: Draw = ({ t }) => {
     }
     const d = `M${pts.map((w) => `${f2(w.p[0] + w.n[0] * 0.6)} ${f2(w.p[1] + w.n[1] * 0.6)}`).join(" L")}`;
     const inkPts = pts.filter((w) => w.s < done);
-    return <g><path d={d} fill="none" {...line} strokeWidth="2.5" /><path d={d} fill="none" stroke={CREAM} strokeWidth="1.4" strokeLinecap="round" />{inkPts.length > 1 && <path d={`M${inkPts.map((w) => `${f2(w.p[0] + w.n[0] * 1.15)} ${f2(w.p[1] + w.n[1] * 1.15)}`).join(" L")}`} fill="none" stroke="#1D3FA8" strokeWidth="0.95" strokeDasharray="2.6 0.6 0.9 0.5 0.9 0.5 0.9 0.5" />}</g>;
+    return <g opacity={f2(there)}><path d={d} fill="none" {...line} strokeWidth="2.5" /><path d={d} fill="none" stroke={CREAM} strokeWidth="1.4" strokeLinecap="round" />{inkPts.length > 1 && <path d={`M${inkPts.map((w) => `${f2(w.p[0] + w.n[0] * 1.15)} ${f2(w.p[1] + w.n[1] * 1.15)}`).join(" L")}`} fill="none" stroke="#1D3FA8" strokeWidth="0.95" strokeDasharray="2.6 0.6 0.9 0.5 0.9 0.5 0.9 0.5" />}</g>;
   };
 
   const roller = (x: number, y: number, r: number, a: number, isSoft: boolean, side = 0) => (
@@ -118,7 +120,7 @@ export const PressObject: Draw = ({ t }) => {
           {/* ink: duct, duct roller, swinging roller, drums, form rollers */}
           <path d="M173 93 L186 90 L183 104 L174.4 103 Z" fill={IRON_L} {...line} strokeWidth="1.6" /><path d="M174.6 95.4 L183.6 93.4 L182 101.6 L175.4 101 Z" fill="#1D2A5E" /><path d={`M175 ${f2(96 + 0.3 * Math.sin(s * 0.2))} q4 -1.6 8.4 -1.8`} fill="none" stroke="#5B7BE0" strokeWidth="0.9" />
           {roller(DUCT.x, DUCT.y, DUCT.r, (Math.floor(s / SHEET) + ease(q, 74, 100)) * 40, false)}
-          <path d={`M164 120 L${f2(tx)} ${f2(ty)}`} {...line} strokeWidth="3" /><path d={`M164 120 L${f2(tx)} ${f2(ty)}`} stroke={STEEL} strokeWidth="1.3" />{roller(tx, ty, 3.2, swing > 0.5 ? (-bed / 3.2) * DEG : -60, true)}
+          <path d={`M164 120 L${f2(tx)} ${f2(ty)}`} {...line} strokeWidth="3" /><path d={`M164 120 L${f2(tx)} ${f2(ty)}`} stroke={STEEL} strokeWidth="1.3" />{roller(tx, ty, 3.2, -60 + swing * (60 - (bed / 3.2) * DEG), true)}
           {ROLLERS.map((r) => <g key={r.key}>{roller(r.x, r.y, r.r, ((r.dir * bed) / r.r) * DEG, r.soft, r.soft ? 0 : Math.sin((q / SHEET) * Math.PI * 2))}</g>)}
 
           {/* feed board with the pile */}
@@ -129,7 +131,7 @@ export const PressObject: Draw = ({ t }) => {
           <g transform={`translate(${AXLE[0]} ${f2(AXLE[1])}) rotate(${f2(-turn)})`}>
             <path d={`M${axis(152, R)} A${R} ${R} 0 1 1 ${axis(-158, R)} Z`} fill={STEEL} {...line} strokeWidth="1.8" /><circle r={R - 3.4} fill="#AEB6C2" stroke={STEEL_D} strokeWidth="1.2" />
             {range(4).map((i) => <path key={i} d={`M0 0 V${-(R - 3.6)}`} stroke={STEEL_D} strokeWidth="2.6" transform={`rotate(${i * 90 + 45})`} />)}<circle r="4.2" fill={IRON} {...line} strokeWidth="1.5" /><circle r="1.5" fill={BRASS} />
-            <g transform="rotate(-12)">{(() => { const shut = q > SHEET - 5 ? ease(q, SHEET - 5, SHEET - 1) : q < 46 ? 1 : 1 - ease(q, 46, 50); return <g transform={`translate(0 ${-R + 0.6}) rotate(${f2(-46 * (1 - shut))})`}><path d="M0.4 0 L-0.4 -2.4 L3.4 -2.2" fill="none" {...line} strokeWidth="2" /><path d="M0.4 0 L-0.4 -2.4 L3.4 -2.2" fill="none" stroke={BRASS} strokeWidth="0.8" strokeLinejoin="round" /></g>; })()}</g>
+            <g transform="rotate(-12)">{(() => { const shut = q > 80 ? soft(q, SHEET - 15, SHEET - 1) : 1 - soft(q, 44, 58); return <g transform={`translate(0 ${-R + 0.6}) rotate(${f2(-46 * (1 - shut))})`}><path d="M0.4 0 L-0.4 -2.4 L3.4 -2.2" fill="none" {...line} strokeWidth="2" /><path d="M0.4 0 L-0.4 -2.4 L3.4 -2.2" fill="none" stroke={BRASS} strokeWidth="0.8" strokeLinejoin="round" /></g>; })()}</g>
           </g>
 
           {/* tapes to the left, pile, flyer */}
@@ -144,29 +146,29 @@ export const PressObject: Draw = ({ t }) => {
   );
 
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <defs>
         <clipPath id="press-wet"><rect x="0" y={150 * wet} width="108" height={150 * (1 - wet) + (q > 54 ? 150 : 0)} /></clipPath>
         <clipPath id="press-done"><rect x="0" y="0" width="108" height={f2(150 * (q < SHEET - 14 ? wet : 0))} /></clipPath>
       </defs>
       {/* wooden floor under the press */}
       <path d="M9 189 H191 Q196 189 195 193 Q193 198 187 198 H13 Q7 198 5 193 Q4 189 9 189 Z" fill="#8A5A3A" {...line} strokeWidth="3" /><path d="M12 193.4 h52 M74 193.4 h60 M144 193.4 h44" stroke="#5F3B24" strokeWidth="1.1" strokeLinecap="round" />
-      <g transform={`translate(${f2(toX(0) + shake * 0.5)} ${f2(toY(0))}) scale(${SIZE})`}>
+      <g transform={`translate(${f2(toX(0))} ${f2(toY(0))}) scale(${SIZE})`}>
           {/* rail with two boards */}
           <path d="M122 140 V47 M170 140 V47 M98 49.6 H194" {...line} strokeWidth="4.4" fill="none" /><path d="M122 140 V50 M170 140 V50 M98 49.6 H194" stroke={BRASS} strokeWidth="2" fill="none" strokeLinecap="round" />
           {/* the type, seen from above, and the page: same moment */}
           <g transform="translate(98 -14) scale(1.1)">
-            <path d="M0 0 H42 V56 H0 Z" fill={IRON} {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill="#59627A" stroke={INK} strokeWidth="3" /><g transform="translate(108 0) scale(-1 1)"><g opacity="0.95"><Page ink={LEAD} lead /></g><g clipPath="url(#press-wet)" opacity={f2(q < 54 ? 1 : inked)}><Page ink="#F2F6FF" lead /></g></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" />}</g>
+            <path d="M0 0 H42 V56 H0 Z" fill={IRON} {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill="#59627A" stroke={INK} strokeWidth="3" /><g transform="translate(108 0) scale(-1 1)"><g opacity="0.95"><Page ink={LEAD} lead /></g><g clipPath="url(#press-wet)" opacity={f2(q < 54 ? 1 : inked)}><Page ink="#F2F6FF" lead /></g></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" opacity={f2(edgeLine)} />}</g>
           </g>
           <g transform="translate(148 -14) scale(1.1)">
-            <path d="M0 0 H42 V56 H0 Z" fill="#7A4A2C" {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill={CREAM} stroke={INK} strokeWidth="3" /><g clipPath="url(#press-done)" opacity={f2(1 - ease(q, SHEET - 22, SHEET - 15))}><Page ink="#1B2134" /></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" />}</g>
+            <path d="M0 0 H42 V56 H0 Z" fill="#7A4A2C" {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill={CREAM} stroke={INK} strokeWidth="3" /><g clipPath="url(#press-done)" opacity={f2(1 - ease(q, SHEET - 22, SHEET - 15))}><Page ink="#1B2134" /></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" opacity={f2(edgeLine)} />}</g>
           </g>
           {machine}
       </g>
-      <Magnifier id="press-lens" x={lx} y={ly} r={38} shown={shown} handle={52}><g transform={`translate(${f2(lx - gx * 2.35 + shake)} ${f2(ly - gy * 2.35)}) scale(2.35)`}>{machine}</g></Magnifier>
+      <Magnifier id="press-lens" x={lx} y={ly} r={38} shown={shown} handle={52}><g transform={`translate(${f2(lx - gx * 2.35)} ${f2(ly - gy * 2.35)}) scale(2.35)`}>{machine}</g></Magnifier>
 
         {/* the finished page turns to us */}
-        {show > 0.01 && (() => { const k = show; const w = 0.24 + 0.74 * k; const tilt = Math.max(0.03, Math.sin((k * Math.PI) / 2)); return <g transform={`translate(${f2(toX(34) + (70 - toX(34)) * k)} ${f2(toY(112) + (98 - toY(112)) * k)}) rotate(${f2(-3 * k)}) scale(${f2(w)} ${f2(w * tilt)}) translate(-54 -75)`}><path d="M4 5 H112 V155 H4 Z" fill={INK} opacity="0.35" /><path d="M0 0 H108 V150 Q80 147 54 150 T0 150 Z" fill={CREAM} {...line} strokeWidth="3" /><Page ink="#1B2134" /><path d="M96 150 L108 138 V150 Z" fill="#D8CFB6" {...line} strokeWidth="1.6" /></g>; })()}
+        {show > 0.01 && (() => { const k = show; const w = 0.24 + 0.74 * k; const tilt = Math.max(0.03, Math.sin((k * Math.PI) / 2)); return <g transform={`translate(${f2(toX(34) + (70 - toX(34)) * k)} ${f2(toY(112) + (98 - toY(112)) * k)}) rotate(${f2(-3 * k)}) scale(${w.toFixed(4)} ${(w * tilt).toFixed(4)}) translate(-54 -75)`}><path d="M4 5 H112 V155 H4 Z" fill={INK} opacity="0.35" /><path d="M0 0 H108 V150 Q80 147 54 150 T0 150 Z" fill={CREAM} {...line} strokeWidth="3" /><Page ink="#1B2134" /><path d="M96 150 L108 138 V150 Z" fill="#D8CFB6" {...line} strokeWidth="1.6" /></g>; })()}
     </g>
   );
 };

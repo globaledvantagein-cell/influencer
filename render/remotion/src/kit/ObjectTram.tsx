@@ -1,4 +1,5 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, o } from "./objectStyle";
+import { blend, soft } from "./calm";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, o } from "./objectStyle";
 import { M, doorApart, doorLamp, doorOut, pitchOf, toGo, wireSwing } from "./tramMotion";
 import { type Vec3, camera } from "./physics";
 
@@ -32,7 +33,7 @@ const FIRST = 8.2 * M; // length of the first section
 
 export const TramObject: Draw = ({ t }) => {
   const off = toGo(t);
-  const appear = ease(t, 0, 6);
+  const appear = soft(t, 0, 14);
   const lamp = doorLamp(t);
   const out = doorOut(t);
   const apart = doorApart(t);
@@ -65,7 +66,7 @@ export const TramObject: Draw = ({ t }) => {
   const HEAD_S = 192;
   const wireAt = (s: number) => {
     const between = 1.5 * H - 3 * Math.sin((((s + 400) % 230) / 230) * Math.PI);
-    return between + 2.4 * Math.exp(-(((s - HEAD_S - off) / 34) ** 2)) + Math.sin(s / 40 + t / 5) * swing * 0.8;
+    return between + 2.4 * Math.exp(-(((s - HEAD_S - off) / 34) ** 2)) + Math.sin(s / 40 + t / 12) * swing * 0.8;
   };
   const wire = (s: number): Vec3 => G(s, W / 2, wireAt(s));
   /* pantograph: two bars solved between its foot and the wire */
@@ -91,7 +92,7 @@ export const TramObject: Draw = ({ t }) => {
         <path d={wall(A, a + 2.4, 0.3, b - 2.4, DT - 0.05, n + 0.1)} fill={SKY} stroke={INK} strokeWidth="1.4" />
         <path d={cam.path([A(a + 4, -n, 0.72 * H), A(a + 8, -n, 0.72 * H), A(a + 11, -n, 0.4 * H), A(a + 7, -n, 0.4 * H)])} fill={PAPER} opacity="0.7" />
         <path d={line([A(k < 0 ? b - 0.6 : a + 0.6, -n, DB * H + 1), A(k < 0 ? b - 0.6 : a + 0.6, -n, DT * H - 1)])} stroke={GREY} strokeWidth="1.5" />
-        {k > 0 && (() => { const [x, y] = cam.point(A(a + 1.6, -n - 0.4, 0.27 * H)); return <circle cx={x} cy={y} r="2.5" fill={lamp === "off" ? BODY_D : lamp === "green" ? "#46D07C" : Math.floor(t / 5) % 2 ? RED : RED_D} stroke={INK} strokeWidth="1.2" />; })()}
+        {k > 0 && (() => { const [x, y] = cam.point(A(a + 1.6, -n - 0.4, 0.27 * H)); return <g transform={`translate(${x} ${y})`}><circle r="2.5" fill={BODY_D} /><circle r="2.5" fill="#46D07C" opacity={lamp.green} /><circle r="2.5" fill={blend(lamp.beat, RED_D, RED)} opacity={lamp.red} /><circle r="2.5" fill="none" stroke={INK} strokeWidth="1.2" /></g>; })()}
       </g>
     );
   };
@@ -237,11 +238,11 @@ export const TramObject: Draw = ({ t }) => {
         {/* light falling out of the open door */}
         {apart > 0.02 && <path d={cam.path([G(D0 + half - apart * half, EDGE - 4, KERB), G(D0 + half + apart * half, EDGE - 4, KERB), G(D0 + half + apart * (half + 10), EDGE - 36, KERB), G(D0 + half - apart * (half + 10), EDGE - 36, KERB)])} fill="#FFE08A" opacity={0.55 * apart} />}
         {/* a leaf, carried along by the air of the passing nose */}
-        {(() => { const k = Math.min(1, Math.max(0, (t - 12) / 40)); const [x, y] = cam.point(G(6 - k * 26, EDGE - 22 - k * 16, KERB + Math.sin(k * Math.PI) * 13 + 0.5)); return <path d="M-4 0 Q0 -4 5 0 Q0 3.4 -4 0 Z" fill={YELLOW} stroke={INK} strokeWidth="1.2" transform={`translate(${x} ${y}) rotate(${k * 420 * (1 - k * 0.3)})`} />; })()}
+        {(() => { const k = soft(t, 6, 66); const [x, y] = cam.point(G(6 - k * 26, EDGE - 22 - k * 16, KERB + Math.sin(k * Math.PI) * 13 + 0.5)); return <path d="M-4 0 Q0 -4 5 0 Q0 3.4 -4 0 Z" fill={YELLOW} stroke={INK} strokeWidth="1.2" transform={`translate(${x} ${y}) rotate(${k * 200})`} />; })()}
       </g>
 
       {/* ---- stop sign ---- */}
-      <g transform={`translate(149 ${(1 - back(t, 3, 15)) * 30 - 3})`} opacity={ease(t, 3, 8)}>
+      <g transform={`translate(149 ${(1 - soft(t, 3, 27)) * 30 - 3})`} opacity={soft(t, 3, 17)}>
         <path d="M26 184 V58" {...o} strokeWidth={7} />
         <path d="M26 182 V58" stroke={SILVER} strokeWidth="2.6" />
         <rect x="6" y="14" width="40" height="58" rx="7" fill={PAPER} {...o} strokeWidth={4} />

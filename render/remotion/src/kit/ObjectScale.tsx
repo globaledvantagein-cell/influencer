@@ -1,5 +1,7 @@
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
-import { LOADS, type Load, beamAt, humAt, isLevel, loadAt, panAt } from "./scaleMotion";
+import { puff, soft } from "./calm";
+import { swell } from "./motion";
+import { type Draw, INK, PAPER, o } from "./objectStyle";
+import { LOADS, type Load, beamAt, isLevel, loadAt, panAt } from "./scaleMotion";
 
 /**
  * Beam scale of brass on a wooden box: salary on the left, costs on the right (rent, shopping, travel), until a little
@@ -29,9 +31,9 @@ const Thing = ({ what }: { what: Load["what"] }) => {
 };
 
 export const ScaleObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+  const up = soft(t, 0, 24);
   const angle = beamAt(t);
-  const hum = humAt(t);
+
   const a = angle * RAD;
   const end = (side: -1 | 1): P2 => [CX + side * ARM * Math.cos(a), CY + side * ARM * Math.sin(a)];
   const Side = ({ side }: { side: -1 | 1 }) => {
@@ -44,15 +46,15 @@ export const ScaleObject: Draw = ({ t }) => {
         <path d="M-4 1 V-4.6 Q0 -8 4 -4.6 V1" fill="none" strokeWidth="4.4" /><path d="M-4 1 V-4.6 Q0 -8 4 -4.6 V1" fill="none" stroke={BRASS} strokeWidth="1.8" /><path d="M-4.4 1 H4.4 L0 6 Z" fill={BRASS_D} strokeWidth="1.6" /><circle cy="8.6" r="2.7" fill="none" strokeWidth="1.8" />
         {[-1, 0, 1].map((k) => <path key={k} d={`M0 11 L${k * 23} ${HANG - 1 + (k ? 0 : 3)}`} fill="none" strokeWidth="2.6" strokeDasharray="0.1 3.5" />)}{[-1, 0, 1].map((k) => <path key={k} d={`M0 11 L${k * 23} ${HANG - 1 + (k ? 0 : 3)}`} fill="none" strokeWidth="0.9" />)}
         <ellipse cy={HANG} rx="26" ry="5.6" fill={BRASS_D} strokeWidth="2.6" /><ellipse cy={HANG + 0.8} rx="22" ry="3.8" fill="#C4932F" stroke="none" />
-        {LOADS.filter((l) => l.side === side).map((l) => { const q = loadAt(l, t); if (!q) return null; const pile = l.what === "coin" ? coins.indexOf(l) * 3.1 : 0; const deep = l.what === "house" || l.what === "ticket" ? -0.6 : 1.8; return <g key={l.at} transform={`translate(${l.x} ${(HANG + deep - pile - q.high - q.hop).toFixed(2)}) rotate(${(q.high > 0 ? q.high * 0.35 * (l.x > 0 ? 1 : -1) : 0).toFixed(1)})`} opacity={q.high > 0 ? Math.min(1, (46 - q.high) / 8) : 1}><Thing what={l.what} /></g>; })}
+        {LOADS.filter((l) => l.side === side).map((l) => { const q = loadAt(l, t); if (!q) return null; const pile = l.what === "coin" ? coins.indexOf(l) * 3.1 : 0; const deep = l.what === "house" || l.what === "ticket" ? -0.6 : 1.8; return <g key={l.at} transform={`translate(${l.x} ${(HANG + deep - pile - q.high).toFixed(2)}) rotate(${(q.high * 0.2 * (l.x > 0 ? 1 : -1)).toFixed(2)})`} opacity={q.shown}><Thing what={l.what} /></g>; })}
         <path d={`M-26 ${HANG} Q-23 ${HANG + 12} -8 ${HANG + 13} H8 Q23 ${HANG + 12} 26 ${HANG} Q0 ${HANG + 11} -26 ${HANG} Z`} fill={BRASS} strokeWidth="2.6" /><path d={`M-20 ${HANG + 6.4} Q-14 ${HANG + 10} -5 ${HANG + 10.6}`} fill="none" stroke={BRASS_L} strokeWidth="1.9" />
       </g>
     );
   };
   const level = isLevel(t);
-  const glow = Math.max(0, 1 - Math.abs(t - 404) / 13);
+  const glow = swell((t - 384) / 52);
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(${hum.toFixed(2)} ${((1 - up) * 44).toFixed(2)})`}>
+    <g opacity={soft(t, 0, 14)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
       {/* box with a drawer full of weights */}
       <path d="M34 160 H166 L172 166 V192 H28 V166 Z" fill={WOOD} {...o} strokeWidth={4.2} /><path d="M30 167 H170" stroke={INK} strokeWidth="2.2" /><path d="M36 163.6 H164" stroke={WOOD_L} strokeWidth="2" strokeLinecap="round" /><path d="M42 171 H158 V188 H42 Z" fill="#9C6538" {...line} strokeWidth="2.4" /><path d="M50 176 q12 -2 24 0 M118 183 q14 2 30 0 M52 184 q8 1.6 16 0" fill="none" stroke={WOOD} strokeWidth="1.2" /><circle cx="100" cy="179.6" r="3.4" fill={BRASS} {...line} strokeWidth="1.8" /><path d="M36 192 v3.4 h9 v-3.4 M155 192 v3.4 h9 v-3.4" fill={WOOD} {...line} strokeWidth="2.6" />
       {/* a row of brass weights, each a cube root of the one before */}
@@ -68,8 +70,8 @@ export const ScaleObject: Draw = ({ t }) => {
       <g transform={`rotate(${angle.toFixed(3)} ${CX} ${CY})`} {...line}><path d={`M${CX - 2.2} ${CY} L${CX} ${CY + 84} L${CX + 2.2} ${CY} Z`} fill="#E5484D" strokeWidth="1.3" /><path d={`M${CX - ARM - 4} ${CY - 1.6} Q${CX - 34} ${CY - 4} ${CX - 8} ${CY - 6.4} H${CX + 8} Q${CX + 34} ${CY - 4} ${CX + ARM + 4} ${CY - 1.6} V${CY + 1.8} Q${CX + 34} ${CY + 4} ${CX + 8} ${CY + 5.4} H${CX - 8} Q${CX - 34} ${CY + 4} ${CX - ARM - 4} ${CY + 1.8} Z`} fill={BRASS} strokeWidth="2.6" />{[-1, 1].map((k) => <path key={k} d={`M${CX + k * 12} ${CY - 2.6} Q${CX + k * 34} ${CY - 1.9} ${CX + k * 54} ${CY - 0.4} Q${CX + k * 34} ${CY + 1.9} ${CX + k * 12} ${CY + 2.4} Z`} fill="#F3EDE4" strokeWidth="1.3" />)}<path d={`M${CX - 56} ${CY - 2.9} Q${CX - 30} ${CY - 4.6} ${CX - 10} ${CY - 5}`} fill="none" stroke={BRASS_L} strokeWidth="1.3" />
         <path d={`M${CX - 4.4} ${CY - 4} H${CX + 4.4} L${CX} ${CY + 5} Z`} fill="#C6CFDC" strokeWidth="1.7" />{[-1, 1].map((k) => <path key={k} d={`M${CX + k * ARM - 3} ${CY + 1.6} H${CX + k * ARM + 3} L${CX + k * ARM} ${CY - 4.4} Z`} fill="#C6CFDC" strokeWidth="1.3" />)}<path d={`M${CX + ARM + 4} ${CY} h7`} strokeWidth="2.2" /><path d={`M${CX + ARM + 6} ${CY - 3} h3.4 v6 h-3.4 Z`} fill={BRASS_D} strokeWidth="1.4" /><path d={`M${CX - 5} ${CY - 6} Q${CX} ${CY - 15} ${CX + 5} ${CY - 6} Z`} fill={BRASS} strokeWidth="2" /></g>
       {/* dust and lines where something lands */}
-      {LOADS.map((l) => { const q = t - l.at; if (q < 0 || q > 9) return null; const [x, y] = end(l.side); const k = q / 9; return <path key={l.at} d={`M${x + l.x - l.w / 2 - 3 - k * 3} ${y + HANG - 2} l-4 -2.4 M${x + l.x + l.w / 2 + 3 + k * 3} ${y + HANG - 2} l4 -2.4`} {...line} strokeWidth="1.7" opacity={1 - k} />; })}
-      {level && (() => { const k = back(t, 394, 408); return <g transform={`translate(100 13) scale(${k.toFixed(3)})`} {...line}><circle r="9.4" fill="#2BAA6B" strokeWidth="2.6" /><path d="M-4.4 0.4 L-1.2 3.6 L4.8 -3.4" fill="none" stroke={PAPER} strokeWidth="2.8" /></g>; })()}
+      {LOADS.map((l) => { const q = t - l.at + 3; if (q < 0 || q > 30) return null; const [x, y] = end(l.side); const k = q / 30; return <path key={l.at} d={`M${x + l.x - l.w / 2 - 3 - k * 3} ${y + HANG - 2} l-4 -2.4 M${x + l.x + l.w / 2 + 3 + k * 3} ${y + HANG - 2} l4 -2.4`} {...line} strokeWidth="1.7" opacity={puff(k)} />; })}
+      {level && (() => { const k = soft(t, 392, 414); return <g transform={`translate(100 13) scale(${k.toFixed(3)})`} {...line}><circle r="9.4" fill="#2BAA6B" strokeWidth="2.6" /><path d="M-4.4 0.4 L-1.2 3.6 L4.8 -3.4" fill="none" stroke={PAPER} strokeWidth="2.8" /></g>; })()}
     </g>
   );
 };

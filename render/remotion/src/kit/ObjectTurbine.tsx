@@ -1,4 +1,5 @@
-import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
+import { blend, puff, soft } from "./calm";
+import { type Draw, INK, PAPER, reach } from "./objectStyle";
 import { BANDS, GRID, GUST, HUB, type P2, type P3, type Section, SUN, TEETH, add, bladeAt, brakeAt, cameraAt, clipNear, cross, dot, filmAt, gearsAt, gustAt, headAt, hullOf, shadowOf, toEye, unit, vaneAt, windFromAt, yawAt } from "./turbineMotion";
 
 /**
@@ -54,7 +55,7 @@ const Lens = ({ id, open, to, children }: { id: string; open: number; to: P2; ch
   return (
     <g>
       <path d={`M${f(x + ux * r * open)} ${f(y + uy * r * open)} L${f(x + ux * (r + (len - r) * open))} ${f(y + uy * (r + (len - r) * open))}`} {...line} strokeWidth="1.3" strokeDasharray="0.1 3" /><circle cx={f(to[0])} cy={f(to[1])} r={2.1 * open} fill="none" {...line} strokeWidth="1.2" />
-      <g transform={`translate(${x} ${y}) scale(${f(open)})`}><clipPath id={id}><circle r={r} /></clipPath><circle r={r} fill="#EAF4FB" /><g clipPath={`url(#${id})`}>{children}</g><circle r={r} fill="none" {...line} strokeWidth="3.4" /><path d="M-21.6 -7.4 A22.8 22.8 0 0 1 -9 -21" fill="none" stroke={PAPER} strokeWidth="1.6" strokeLinecap="round" opacity="0.8" /></g>
+      <g transform={`translate(${x} ${y}) scale(${open.toFixed(4)})`}><clipPath id={id}><circle r={r} /></clipPath><circle r={r} fill="#EAF4FB" /><g clipPath={`url(#${id})`}>{children}</g><circle r={r} fill="none" {...line} strokeWidth="3.4" /><path d="M-21.6 -7.4 A22.8 22.8 0 0 1 -9 -21" fill="none" stroke={PAPER} strokeWidth="1.6" strokeLinecap="round" opacity="0.8" /></g>
     </g>
   );
 };
@@ -79,9 +80,9 @@ const YawView = ({ t }: { t: number }) => {
       <circle r="9.6" fill="#7F8A98" {...line} strokeWidth="0.8" /><path d={gearRing(48, 9.6, 0.65, 0)} fill="#59657A" stroke={INK} strokeWidth="0.7" /><circle r="6.6" fill="#2B3344" {...line} strokeWidth="1" />
       {[-1, 0, 1].map((i) => <circle key={i} cx={i * 1.7} cy={i === 0 ? -1 : 0.8} r="1.3" fill={["#E5684A", "#3D8BF2", "#F2C230"][i + 1]} stroke={INK} strokeWidth="0.6" />)}
       {/* callipers let go of the ring */}
-      {[20, 92, 164, 236, 308].map((d) => <path key={d} d="M-2 -2.2 H2 V1.2 H-2 Z" transform={`rotate(${d + 62 - psi}) translate(0 ${f(-7.4 + open * 1.5)})`} fill={open > 0.5 ? "#4CB36B" : "#E5484D"} stroke={INK} strokeWidth="0.8" />)}
+      {[20, 92, 164, 236, 308].map((d) => <path key={d} d="M-2 -2.2 H2 V1.2 H-2 Z" transform={`rotate(${d + 62 - psi}) translate(0 ${f(-7.4 + open * 1.5)})`} fill={blend(open, "#E5484D", "#4CB36B")} stroke={INK} strokeWidth="0.8" />)}
       {[56, 128, 200, 272].map((d, i) => { const at = ((d + (psi - 62)) * Math.PI) / 180; const n = 11; return <g key={d} transform={`translate(${f(Math.cos(at) * 11.8)} ${f(Math.sin(at) * 11.8)})`}><circle r="3.6" fill="#2F6FB0" {...line} strokeWidth="1.1" /><path d={gearRing(n, 2, 0.55, i - turned * (1 + 48 / n))} fill="#F2C230" stroke={INK} strokeWidth="0.6" /><circle r="0.6" fill={INK} /></g>; })}
-      {[-6.5, 0, 6.5].map((k, i) => { const go = (t * 0.7 + i * 5) % 9; const [x, y] = dir(wind, 24 - go); const s = (wind * Math.PI) / 180; return <Arrow key={k} x={x + Math.cos(s) * k * 1.3} y={y + Math.sin(s) * k * 1.3} len={7} deg={wind - 90} fill="#3D8BF2" />; })}
+      {[-6.5, 0, 6.5].map((k, i) => { const go = (t * 0.3 + i * 3) % 9; const [x, y] = dir(wind, 24 - go); const s = (wind * Math.PI) / 180; return <g key={k} opacity={puff(go / 9)}><Arrow x={x + Math.cos(s) * k * 1.3} y={y + Math.sin(s) * k * 1.3} len={7} deg={wind - 90} fill="#3D8BF2" /></g>; })}
       <Tag x={0} y={-17.5}>{`${Math.round(Math.abs(psi - wind))}°`}</Tag>
     </g>
   );
@@ -95,7 +96,7 @@ const PitchView = ({ t, pitch, rpm, gain }: { t: number; pitch: number; rpm: num
   return (
     <g>
       <rect x="-27" y="-27" width="54" height="54" fill="#CFE4F2" />
-      {[-15, -5, 5, 15].map((x, i) => <Arrow key={x} x={x} y={-25 + ((t * 0.55 + i * 3.7) % 9)} len={6.4} deg={90} fill="#8EC5F4" />)}
+      {[-15, -5, 5, 15].map((x, i) => { const go = (t * 0.27 + i * 3.7) % 9; return <g key={x} opacity={puff(go / 9)}><Arrow x={x} y={-25 + go} len={6.4} deg={90} fill="#8EC5F4" /></g>; })}
       <circle r="15" fill="#DDE3E9" {...line} strokeWidth="1.6" />
       <g transform={`rotate(${f(-shown)})`}><path d={gearRing(60, 13.1, 0.5, 0)} fill="#8C97A6" stroke={INK} strokeWidth="0.5" /><circle r="11.4" fill="#F4F6F8" stroke={INK} strokeWidth="0.8" /><circle {...dots(10.2, 40)} />
         <path d="M13.6 0 C13.6 -3.4 7 -4.6 1 -4 C-6 -3.2 -13 -0.6 -17.6 1.7 C-12 2.2 -6 3.1 2 3.3 C8 3.4 13.6 2.8 13.6 0 Z" fill={PAPER} {...line} strokeWidth="1.5" /><path d="M10.8 -1.6 C8 -3 3 -3 -2 -2.2" fill="none" stroke="#B4BCC4" strokeWidth="1" strokeLinecap="round" /><path d="M4.5 -3.4 V3 M-3 -2.7 V2.8" stroke="#8C97A6" strokeWidth="1" /><circle cx="1" cy="-0.2" r="0.9" fill={INK} />
@@ -272,7 +273,7 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
           <path d={shell} fill="#4A566B" {...line} strokeWidth="3.4" />
           {faces.filter((q) => !q.seen && Math.abs(q.n[2]) < 0.4).map((q, i) => <path key={i} d={pathOf(q.p.map(cam))} fill="#5A6880" stroke="#46526A" strokeWidth="0.8" />)}
           {range(9).map((i) => <path key={i} d={wayOf([[-2.2, -2], [-2.2, 2.3], [1.2, 2.75]].map(([v, z]) => cam(inHead(1.2 - i * 1.65, v, z))))} fill="none" stroke="#7484A0" strokeWidth="1.6" />)}
-          {box(-7.9, -4.4, -2.2, -1.5, -1.7, 2.3, "#D9DEE5")}{[-7.3, -6.5, -5.7].map((a, i) => { const [x, y] = cam(inHead(a, -1.5, 1.85)); return <circle key={i} cx={f(x)} cy={f(y)} r="1" fill={i < 2 || t > 290 ? "#3FC26B" : "#F2C230"} stroke={INK} strokeWidth="0.5" />; })}
+          {box(-7.9, -4.4, -2.2, -1.5, -1.7, 2.3, "#D9DEE5")}{[-7.3, -6.5, -5.7].map((a, i) => { const [x, y] = cam(inHead(a, -1.5, 1.85)); return <circle key={i} cx={f(x)} cy={f(y)} r="1" fill={i < 2 ? "#3FC26B" : blend(soft(t, 284, 298), "#F2C230", "#3FC26B")} stroke={INK} strokeWidth="0.5" />; })}
           {box(-13.2, 2.4, -1.7, 1.7, -2.15, -1.7, "#3E67C9")}
           {/* flange, slow shaft and its bearing: they turn with the rotor */}
           {round(2.4, 2.9, 1.3, 1.3, "#AEB6C2")}{bolts(2.4, 1.08, 14, 0.8, m.seen)}{round(1.7, 2.4, 0.66, 0.95, STEEL)}
@@ -300,7 +301,7 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
         <path d={band(-1, 1)} fill={RED} />
         {near > 0.4 && <g fill="none" stroke="#8C97A6" strokeWidth="1.1">{[-1, -5, -9].map((a) => <path key={a} d={wayOf([cam(inHead(a, 2.4, 2)), cam(inHead(a, 2.4, -1.7))])} />)}{range(4).map((i) => <path key={i} d={wayOf([cam(inHead(-10 - i * 0.5, 2.42, 1.9)), cam(inHead(-10.3 - i * 0.5, 2.42, 1.3))])} stroke={INK} strokeWidth="1.3" />)}</g>}
         <path d={shell} fill="none" {...line} strokeWidth={0.95 + near * 2.4} />
-        {t >= GRID && (() => { const [x, y] = cam(inHead(-10.5, 1.4, 3.1)); return <g><circle cx={f(x)} cy={f(y)} r={f(w(5.4))} fill="#7BE39A" opacity="0.45" /><circle cx={f(x)} cy={f(y)} r={f(w(2.8))} fill="#2FB463" {...line} strokeWidth={w(1.4)} /></g>; })()}
+        {t >= GRID && (() => { const [x, y] = cam(inHead(-10.5, 1.4, 3.1)); return <g opacity={soft(t, GRID, GRID + 16)}><circle cx={f(x)} cy={f(y)} r={f(w(5.4))} fill="#7BE39A" opacity="0.45" /><circle cx={f(x)} cy={f(y)} r={f(w(2.8))} fill="#2FB463" {...line} strokeWidth={w(1.4)} /></g>; })()}
       </g>
       {/* rail on the roof, wind sensors at the back */}
       {near > 0.4 && <><path d={wayOf(range(9).map((i) => cam(inHead(0.6 - i * 1.4, 1.3, i % 8 ? 3.65 : 2.8))))} fill="none" {...line} strokeWidth="1.6" />{range(7).map((i) => <path key={i} d={wayOf([cam(inHead(-0.8 - i * 1.4, 1.3, 2.8)), cam(inHead(-0.8 - i * 1.4, 1.3, 3.65))])} {...line} strokeWidth="1.4" />)}</>}
@@ -317,7 +318,7 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
         {field && (
           <g>
             {/* bushes along the far edge */}
-            {range(19).map((i) => { const a = 0.35 + (i / 18) * 2.44 + rnd(i, 11) * 0.07; const [x, y] = [Math.cos(a) * 84, -22 + Math.sin(a) * 93]; const r = 3.6 + rnd(i, 13) * 3; const [sx, sy] = cam([x + Math.sin(m.second * 1.6 + i) * 0.25 + (m.wind - 9) * 0.07, y, r * 1.15]); const s = r * 0.85; const [, g0] = cam([x, y, 0]); return <g key={i} {...line} strokeWidth="1.3"><path d={`M${f(sx)} ${f(g0)} V${f(sy)}`} /><circle cx={f(sx)} cy={f(sy)} r={f(s)} fill={i % 3 ? "#4E9A57" : "#3E8449"} /><path d={`M${f(sx - s * 0.5)} ${f(sy - s * 0.2)} q${f(s * 0.2)} ${f(-s * 0.4)} ${f(s * 0.6)} ${f(-s * 0.4)}`} stroke="#9CD08C" fill="none" strokeWidth="0.8" /></g>; })}
+            {range(19).map((i) => { const a = 0.35 + (i / 18) * 2.44 + rnd(i, 11) * 0.07; const [x, y] = [Math.cos(a) * 84, -22 + Math.sin(a) * 93]; const r = 3.6 + rnd(i, 13) * 3; const [sx, sy] = cam([x + Math.sin(t * 0.09 + i) * 0.25 + (m.wind - 9) * 0.07, y, r * 1.15]); const s = r * 0.85; const [, g0] = cam([x, y, 0]); return <g key={i} {...line} strokeWidth="1.3"><path d={`M${f(sx)} ${f(g0)} V${f(sy)}`} /><circle cx={f(sx)} cy={f(sy)} r={f(s)} fill={i % 3 ? "#4E9A57" : "#3E8449"} /><path d={`M${f(sx - s * 0.5)} ${f(sy - s * 0.2)} q${f(s * 0.2)} ${f(-s * 0.4)} ${f(s * 0.6)} ${f(-s * 0.4)}`} stroke="#9CD08C" fill="none" strokeWidth="0.8" /></g>; })}
             {/* the rape field; the gust runs through it as a dark wave */}
             <path d={ground(ISLAND)} transform="translate(0 5)" fill="#7A5230" {...line} strokeWidth="3" /><path d={ground(ISLAND)} fill={RAPE} {...line} strokeWidth="2.6" />
             <g clipPath="url(#turbine-field)">
@@ -350,7 +351,7 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
 
         {field && <g>{(() => { const c = (x: number, y: number, z: number) => cam([hut[0] + x, hut[1] + y, z]); return <g {...line} strokeWidth="1"><path d={pathOf([c(-3.4, 0, 0), c(3.4, 0, 0), c(3.4, 0, 4.4), c(-3.4, 0, 4.4)])} fill="#5E9E68" /><path d={pathOf([c(-4, 0, 4.3), c(4, 0, 4.3), c(3.4, 3, 5.6), c(-3.4, 3, 5.6)])} fill="#3A4152" /><path d={pathOf([c(-2.6, 0, 0), c(-0.2, 0, 0), c(-0.2, 0, 3.4), c(-2.6, 0, 3.4)])} fill="#437A4E" strokeWidth="0.6" /><path d={pathOf([c(0.8, 0, 1.4), c(3, 0, 1.4), c(1.9, 0, 3.6)])} fill="#F2C230" strokeWidth="0.6" /></g>; })()}{plants(true)}</g>}
         {/* loose leaves fly as fast as the air; in the time lapse they would only flicker */}
-        {field && LEAVES.map((l, i) => { const show = t < 24 ? 1 - ease(t, 18, 24) : t > 326 ? ease(t, 332, 344) : 0; if (show < 0.02) return null; const go = ((l.start + (t < 60 ? m.second * 9 : m.second * 12 + Math.max(0, m.wind - 12) * 2)) % 260) - 130; const gusty = clamp01((windThere(go * down[0], go * down[1]) - 9) / 6); const [x, y] = cam([go * down[0] + l.side * down[1], go * down[1] - l.side * down[0] - 30, l.high * (0.5 + gusty * 0.6) + Math.sin(t * 0.12 + i) * 3]); return <path key={i} d="M-1.8 0 Q0 -1.7 1.8 0 Q0 1.7 -1.8 0 Z" transform={`translate(${f(x)} ${f(y)}) rotate(${f(t * (4 + l.size * 4) + i * 50)}) scale(${f(l.size)})`} fill={i % 3 ? "#7DB356" : "#E9803A"} stroke={INK} strokeWidth="0.7" opacity={f(show)} />; })}
+        {field && LEAVES.map((l, i) => { const show = t < 24 ? 1 - soft(t, 18, 32) : t > 326 ? soft(t, 332, 352) : 0; if (show < 0.02) return null; const go = ((l.start + (t < 60 ? m.second * 9 : m.second * 12 + Math.max(0, m.wind - 12) * 2)) % 260) - 130; const gusty = clamp01((windThere(go * down[0], go * down[1]) - 9) / 6); const [x, y] = cam([go * down[0] + l.side * down[1], go * down[1] - l.side * down[0] - 30, l.high * (0.5 + gusty * 0.6) + Math.sin(t * 0.12 + i) * 3]); return <path key={i} d="M-1.8 0 Q0 -1.7 1.8 0 Q0 1.7 -1.8 0 Z" transform={`translate(${f(x)} ${f(y)}) rotate(${f(t * (4 + l.size * 4) + i * 50)}) scale(${f(l.size)})`} fill={i % 3 ? "#7DB356" : "#E9803A"} stroke={INK} strokeWidth="0.7" opacity={f(show)} />; })}
     </g>
   );
   return { picture, m, cam, inHead, onShaft, hub, rings, mast };
@@ -362,16 +363,18 @@ export const TurbineObject: Draw = ({ t }) => {
   const glass = reach(t, [240, 262, 320, 340], [0, 1, 1, 0]);
   const close = glass > 0.01 ? drawTurbine(t, 1, 78 * reach(t, [246, 270, 312, 334], [0.35, 1, 1, 0.35])) : null;
   const onGlass = ([x, y]: P2): P2 => [GLASS_X + (x - 112) * GLASS, GLASS_Y + (y - 104) * GLASS];
-  const lensOpen = Math.max(reach(t, [1, 7, 170, 178], [0, 1, 1, 0]), reach(t, [350, 360], [0, 1]));
-  const gearOpen = reach(t, [269, 277, 306, 314], [0, 1, 1, 0]);
-  const showYaw = reach(t, [22, 27, 118, 122], [0, 1, 1, 0]);
-  const showPitch = t > 118 ? reach(t, [118, 122], [0, 1]) : 0;
+  const lensOpen = Math.max(reach(t, [2, 24, 164, 186], [0, 1, 1, 0]), reach(t, [346, 370], [0, 1]));
+  const gearOpen = reach(t, [262, 282, 300, 318], [0, 1, 1, 0]);
+  const showYaw = reach(t, [18, 34, 108, 128], [0, 1, 1, 0]);
+  const showPitch = reach(t, [108, 128], [0, 1]);
   const vaneCam = cameraAt(7.6, inHead(-13.6, 0, 5.1), 0, -1);
-  const lensTo = t < 24.5 ? cam(inHead(-13.6, 0, 4.4)) : t < 120 ? cam(inHead(0, 0, -2.8)) : cam(hub);
+  const [toVane, toRing, toHub] = [cam(inHead(-13.6, 0, 4.4)), cam(inHead(0, 0, -2.8)), cam(hub)];
+  const [first, then] = [soft(t, 14, 38), soft(t, 104, 132)]; // the line of the glass wanders from one place to the next
+  const lensTo = [0, 1].map((i) => { const a = toVane[i] + (toRing[i] - toVane[i]) * first; return a + (toHub[i] - a) * then; }) as P2;
   const power = clamp01(m.power / 5.6);
 
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       {CLOUDS.map(([x, y, s], i) => { const u = ((x + m.second * 0.42 + 40) % 270) - 40; const size = s * Math.min(1, Math.max(0, (u - 8) / 24), Math.max(0, (192 - u) / 24)); return size > 0.03 && <g key={i} transform={`translate(${f(u)} ${y}) scale(${f(size)})`}><path d="M-19 5 a5.4 5.4 0 0 1 1.6 -10.4 a8.4 8.4 0 0 1 14.6 -4.6 a7 7 0 0 1 12 3.6 a5.8 5.8 0 0 1 7.6 11.4 Z" fill={PAPER} {...line} strokeWidth="2.4" /><path d="M-17 3.4 q10 2 18 1 t16 -1" fill="none" stroke="#C9DFF0" strokeWidth="2.4" strokeLinecap="round" /></g>; })}
       {picture}
 
@@ -382,21 +385,21 @@ export const TurbineObject: Draw = ({ t }) => {
           {showPitch > 0 && <g opacity={showPitch}><PitchView t={t} pitch={m.pitch} rpm={m.rpm} gain={t > 300 ? 5 : 1} /></g>}
         </Lens>
       {close && (
-        <g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${f(glass)}) translate(${-GLASS_X} ${-GLASS_Y})`}>
+        <g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${glass.toFixed(4)}) translate(${-GLASS_X} ${-GLASS_Y})`}>
           <clipPath id="turbine-glass"><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} /></clipPath><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} fill="#CBE3F6" />
           <g clipPath="url(#turbine-glass)"><path d={`M${GLASS_X - 70} ${GLASS_Y + 38} q35 -9 70 -2 t70 -3 V${GLASS_Y + 70} H${GLASS_X - 70} Z`} fill="#E3F0FA" /><g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${GLASS}) translate(-112 -104)`}>{close.picture}</g></g>
           <circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R + 2} fill="none" {...line} strokeWidth="8" /><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R + 2} fill="none" stroke="#D6A544" strokeWidth="4" /><path d={`M${GLASS_X - 47} ${GLASS_Y - 19} A51 51 0 0 1 ${GLASS_X - 19} ${GLASS_Y - 47}`} fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
         </g>
       )}
       {close && <Lens id="turbine-gears" open={gearOpen} to={onGlass(close.cam(close.onShaft(-3.8, 1.5, 0.5)))}><GearView carrier={m.seen} /></Lens>}
-        {close && gearOpen > 0.01 && ([[-1, 0.62, 66, `${m.rpm.toFixed(1)} rpm`, "#E5484D"], [-6.4, 0.24, 134, `${Math.round((m.rpm * 97) / 10) * 10} rpm`, "#E9803A"]] as [number, number, number, string, string][]).map(([s, r, x, label, dotFill]) => { const [px, py] = onGlass(close.cam(close.onShaft(s, r, 1.9))); return <g key={x} opacity={gearOpen}><path d={`M${f(px)} ${f(py)} L${x} 176`} {...line} strokeWidth="1.4" /><circle cx={f(px)} cy={f(py)} r="1.8" fill={dotFill} {...line} strokeWidth="1.1" /><rect x={x - 20} y="174" width="40" height="13" rx="3" fill={PAPER} {...line} strokeWidth="2" /><text x={x} y="183.6" textAnchor="middle" fontSize="9.4" {...text}>{label}</text></g>; })}
+        {close && gearOpen > 0.01 && ([[-1, 0.62, 66, `${m.rpm.toFixed(2)} rpm`, "#E5484D"], [-6.4, 0.24, 134, `${Math.round((m.rpm * 97) / 10) * 10} rpm`, "#E9803A"]] as [number, number, number, string, string][]).map(([s, r, x, label, dotFill]) => { const [px, py] = onGlass(close.cam(close.onShaft(s, r, 1.9))); return <g key={x} opacity={gearOpen}><path d={`M${f(px)} ${f(py)} L${x} 176`} {...line} strokeWidth="1.4" /><circle cx={f(px)} cy={f(py)} r="1.8" fill={dotFill} {...line} strokeWidth="1.1" /><rect x={x - 20} y="174" width="40" height="13" rx="3" fill={PAPER} {...line} strokeWidth="2" /><text x={x} y="183.6" textAnchor="middle" fontSize="9.4" {...text}>{label}</text></g>; })}
 
         {/* instruments */}
         <g transform="translate(14.5 14.5)">
           <rect width="41" height="36" rx="4" fill={PAPER} {...line} strokeWidth="2.2" />
           <path d="M3.4 5 h5.4 a1.6 1.6 0 1 0 -1.4 -2.2 M3.4 7.2 h7 a1.4 1.4 0 1 1 -1.2 2" transform="translate(0 0.6)" fill="none" stroke="#3D8BF2" strokeWidth="1.2" strokeLinecap="round" /><text x="38" y="9.6" textAnchor="end" fontSize="7.4" {...text}>{`${m.wind.toFixed(0)} m/s`}</text>
-          <g transform={`translate(7 16) rotate(${f(m.seen)})`}>{range(3).map((i) => <path key={i} d="M0 0 Q1.3 -1.6 0 -4.4" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${i * 120})`} />)}</g><text x="38" y="18.4" textAnchor="end" fontSize="7.4" {...text}>{`${m.rpm.toFixed(1)} rpm`}</text>
-          <path d="M7.8 20.8 L4.8 24.6 H6.8 L6 27.4 L9.2 23.4 H7.2 Z" fill={m.power > 0.05 ? "#F2C230" : "#D3D9E2"} stroke={INK} strokeWidth="0.7" strokeLinejoin="round" /><rect x="12" y="21.6" width="26" height="5" rx="1.6" fill="#E4E9F0" stroke={INK} strokeWidth="1" />{power > 0.01 && <rect x="12.6" y="22.2" width={f(24.8 * power)} height="3.8" rx="1.1" fill="#2FB463" />}
+          <g transform={`translate(7 16) rotate(${f(m.seen)})`}>{range(3).map((i) => <path key={i} d="M0 0 Q1.3 -1.6 0 -4.4" fill="none" stroke={INK} strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${i * 120})`} />)}</g><text x="38" y="18.4" textAnchor="end" fontSize="7.4" {...text}>{`${m.rpm.toFixed(2)} rpm`}</text>
+          <path d="M7.8 20.8 L4.8 24.6 H6.8 L6 27.4 L9.2 23.4 H7.2 Z" fill={blend(soft(m.power, 0, 0.6), "#D3D9E2", "#F2C230")} stroke={INK} strokeWidth="0.7" strokeLinejoin="round" /><rect x="12" y="21.6" width="26" height="5" rx="1.6" fill="#E4E9F0" stroke={INK} strokeWidth="1" />{power > 0.01 && <rect x="12.6" y="22.2" width={f(24.8 * power)} height="3.8" rx="1.1" fill="#2FB463" />}
           <circle cx="7" cy="31.6" r="2.8" fill="#EEF3FA" stroke={INK} strokeWidth="1" /><path d="M0 0 V-2" transform={`translate(7 31.6) rotate(${f(m.second * 14)})`} stroke="#E5484D" strokeWidth="1" strokeLinecap="round" /><text x="38" y="34" textAnchor="end" fontSize="6.8" {...text}>{`time ×${Math.round(m.factor)}`}</text>
         </g>
     </g>

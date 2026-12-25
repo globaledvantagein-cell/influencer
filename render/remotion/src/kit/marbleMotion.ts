@@ -1,3 +1,6 @@
+import { soft } from "./calm";
+import { curveAt } from "./physics";
+
 /**
  * A marble machine, twice slower than life; 0.4 units = 1 mm. One marble's way is computed once, all others do the same
  * 60 frames later. A marble rolls, it does not slide: a part of the energy goes into turning, and between two wires it
@@ -96,7 +99,7 @@ const way = (side: 0 | 1) => {
   if (side) {
     marks.plates = out.length;
     let from: P2 = [SWITCH.x - 11, SWITCH.y + 6];
-    PLATES.forEach(([x, y]) => { const n = 24; const fall = y - R - from[1]; const t1 = 2 * Math.sqrt((2 * fall) / G); for (let f = 0; f < n; f++) { let h = 0; if (f < t1) h = fall * (1 - (f / t1) ** 2); else { let q = f - t1; let v = Math.sqrt(2 * (G / 4) * fall) * 0.55; for (let b2 = 0; b2 < 4; b2++) { const air = (2 * v) / (G / 4); if (q < air) { h = v * q - (G / 8) * q * q; break; } q -= air; v *= 0.55; } } turn -= 0.33; out.push({ x: from[0] + (x - from[0]) * Math.min(1, f / n), y: y - R - h, turn, size: 1, place: "track" }); } from = [x, y - R]; });
+    PLATES.forEach(([x, y]) => { const n = 24; const fall = y - R - from[1]; const t1 = 2 * Math.sqrt((2 * fall) / G); for (let f = 0; f < n; f++) { let h = 0; if (f < t1) h = fall * (1 - (f / t1) ** 2); else { let q = f - t1; let v = Math.sqrt(2 * (G / 4) * fall) * 0.36; for (let b2 = 0; b2 < 4; b2++) { const air = (2 * v) / (G / 4); if (q < air) { h = v * q - (G / 8) * q * q; break; } q -= air; v *= 0.36; } } turn -= 0.33; out.push({ x: from[0] + (x - from[0]) * Math.min(1, f / n), y: y - R - h, turn, size: 1, place: "track" }); } from = [x, y - R]; });
     marks.bell = out.length + 7;
     for (let f = 0; f < 9; f++) { turn -= 0.4; out.push({ x: PLATES[4][0] - (f / 9) * 13, y: PLATES[4][1] - R + 0.4 * (f / 9), turn, size: 1, place: "track" }); }
     add(drop(PLATES[4][0] - 13, PLATES[4][1] - R, 47, homeY(47), turn));
@@ -124,13 +127,12 @@ export const marbleAt = (n: number, time: number): Spot => {
   const { out, marks, turn } = WAYS[n % 2];
   // at the foot of the lift it queues behind those that leave before it, and moves up when one has gone
   const left = REST - q - 22;
-  const place = left < 0 ? 0 : Math.floor(left / EVERY) + Math.min(1, (left % EVERY) / 12);
+  const place = left < 0 ? 0 : Math.floor(left / EVERY) + soft(left % EVERY, 0, 26);
   const queue = LIFT.x + 5.4 + place * R * 2.04;
   if (q < out.length - 1) {
     const i = Math.floor(q);
-    const [a, b] = [out[i], out[i + 1]];
-    const k = q - i;
-    const spot = { ...a, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, turn: a.turn + (b.turn - a.turn) * k, size: a.size + (b.size - a.size) * k };
+    const along = (value: (spot: Spot) => number) => curveAt((n_) => value(out[n_]), out.length, q);
+    const spot = { ...out[i], x: along((s) => s.x), y: along((s) => s.y), turn: along((s) => s.turn), size: along((s) => s.size) };
     return i >= marks.home && spot.x < queue ? { ...spot, x: queue, y: homeY(queue), place: "wait" } : spot;
   }
   return { x: queue, y: homeY(queue), turn: turn + (queue - LIFT.x) / ROLL, size: 1, place: "wait" };
@@ -138,5 +140,5 @@ export const marbleAt = (n: number, time: number): Spot => {
 export const markOf = (side: 0 | 1, mark: string) => WAYS[side].marks[mark];
 /** Frames since the last marble of a side passed a mark of its way. */
 export const sinceMark = (side: 0 | 1, mark: string, time: number) => { const at = LIFT.time + markOf(side, mark); const q = time + LIFT.time - side * EVERY - at; return ((q % 120) + 120) % 120; };
-/** The seesaw: rests at one side, tips when the next marble's weight is on it, knocks at the stop. */
-export const switchAt = (time: number) => { const [r, l] = [sinceMark(0, "switch", time), sinceMark(1, "switch", time)]; const [q, to] = r < l ? [r, 1] : [l, -1]; const k = q < 13 ? (q / 13) ** 2.4 : 1 - 0.13 * Math.abs(Math.sin((q - 13) * 0.7)) * Math.exp(-(q - 13) / 4); return to * 22 * (2 * k - 1); };
+/** The seesaw: rests at one side and tips when the next marble's weight is on it. */
+export const switchAt = (time: number) => { const [r, l] = [sinceMark(0, "switch", time), sinceMark(1, "switch", time)]; const [q, to] = r < l ? [r, 1] : [l, -1]; const k = soft(q, 0, 20); return to * 22 * (2 * k - 1); };

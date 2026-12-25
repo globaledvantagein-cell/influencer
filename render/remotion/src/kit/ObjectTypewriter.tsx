@@ -1,5 +1,6 @@
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
-import { FEED, LOOP, OUT, PITCH, RETURN, ROWS, carriageAt, keyDownAt, keyOf, leverAt, part, pingAt, ribbonAt, rollerAt, shakeAt, strokeAt, strokes } from "./typeMotion";
+import { blend, puff, soft } from "./calm";
+import { type Draw, INK, PAPER, o } from "./objectStyle";
+import { FEED, LOOP, OUT, PITCH, RETURN, ROWS, carriageAt, keyDownAt, keyOf, leverAt, part, pingAt, ribbonAt, rollerAt, strokeAt, strokes, typedAt } from "./typeMotion";
 
 /**
  * A typewriter writes an application by itself, driven by a punched paper strip in the box on its right. German keys,
@@ -34,17 +35,17 @@ const keyPlace = (row: number, col: number): P2 => [31 + col * 12.1 + row * 3.6,
 const Letters = ({ sheet, t }: { sheet: number; t: number }) => (
   <g fontFamily={FONT} fontWeight="700" fontSize="6.6" textAnchor="middle" fill={INK}>
     <text x={PX + 6.5 * PITCH} y={-FEED * 4.7} fontSize="8.4">APPLICATION</text><path d={`M${PX - 3} ${-FEED * 4.7 + 2.6} H${PX + 6.5 * PITCH + 29}`} stroke={INK} strokeWidth="1" />
-    {strokes.map((s, i) => (sheet === 0 && t >= s.hit && s.char !== " " ? <text key={i} x={PX + s.col * PITCH} y={(s.line ? 0 : -FEED) + 2.4 + (rnd(i, 1) - 0.5) * 0.5} fill={s.isRed ? "#C8202B" : INK} opacity={0.82 + 0.18 * rnd(i, 2)}>{s.char}</text> : null))}
+    {strokes.map((s, i) => (sheet === 0 && t >= s.hit && s.char !== " " ? <text key={i} x={PX + s.col * PITCH} y={(s.line ? 0 : -FEED) + 2.4 + (rnd(i, 1) - 0.5) * 0.5} fill={s.isRed ? "#C8202B" : INK} opacity={(0.82 + 0.18 * rnd(i, 2)) * soft(t, s.hit - 0.2, s.hit + 1.6)}>{s.char}</text> : null))}
   </g>
 );
 
 export const TypewriterObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
-  const s = Math.max(0, t) % LOOP;
+  const up = soft(t, 0, 24);
+  const s = (Math.max(0, t) * 0.75) % LOOP;
   const shift = -carriageAt(s) * PITCH; // the carriage goes to the left while the text grows to the right
   const roller = rollerAt(s);
   const lever = leverAt(s);
-  const shake = shakeAt(s);
+
   const ribbon = ribbonAt(s) * 9;
   const ping = pingAt(s);
   const active = strokes.map((q) => ({ q, k: strokeAt(q, s), key: keyDownAt(q, s) }));
@@ -52,19 +53,19 @@ export const TypewriterObject: Draw = ({ t }) => {
   const isRed = active.some((a) => a.q.isRed && a.k > 0.03);
   const down = (row: number, col: number) => active.reduce((m, a) => { const p = keyOf(a.q.char); return p && p.row === row && p.col === col ? Math.max(m, a.key) : m; }, 0);
   const space = active.reduce((m, a) => (a.q.char === " " ? Math.max(m, a.key) : m), 0);
-  const typed = strokes.filter((q) => s > q.hit).length;
+  const typed = typedAt(s);
   const spool = typed * 11;
   const out = part(s, OUT, OUT + 34);
   const turned = roller * 24 + out * 420 + part(s, OUT + 36, OUT + 58) * 300;
   const paperTop = 9;
   // the sheet hangs from the printing line upwards; the first line sits one feed higher after the return
   const Sheet = ({ n, y }: { n: number; y: number }) => {
-    const nod = shake * 1.4;
+    const nod = 0.5 * Math.sin(s * 0.06);
     return <g transform={`translate(0 ${y.toFixed(2)})`}><path d={`M${PX - 13} 86 V${paperTop + 4} Q${PX + 26 + nod} ${paperTop - 1} ${PX + 77} ${paperTop + 4 + nod} V86 Z`} fill={PAPER} {...line} strokeWidth="2.4" /><path d={`M${PX - 9} ${paperTop + 9} V80`} stroke="#F3C6C6" strokeWidth="0.9" /><g transform={`translate(0 ${PY + (n ? 0 : -(roller - 1) * FEED)})`}><Letters sheet={n} t={s} /></g></g>;
   };
   const strip = (s * 0.9) % 6;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(${8.6 + shake * 0.2} ${(14 + (1 - up) * 40 + shake).toFixed(2)}) scale(0.93)`}>
+    <g opacity={soft(t, 0, 14)} transform={`translate(8.6 ${(14 + (1 - up) * 40).toFixed(2)}) scale(0.93)`}>
       <defs><clipPath id="type-paper"><path d={`M0 -20 H220 V88 H0 Z`} /></clipPath><clipPath id="type-strip"><path d="M181 96 H196 V131 H181 Z" /></clipPath></defs>
       {/* carriage: paper, roller, rail; all of it moves */}
       <g transform={`translate(${shift.toFixed(2)} 0)`}>
@@ -92,16 +93,16 @@ export const TypewriterObject: Draw = ({ t }) => {
       {/* bars in flight, and the ribbon that jumps up in front of the paper */}
       {(() => { const y = 95 - ribbon; const top = `M50 108 L76 ${y + 3} H124 L150 108`; return <g fill="none" strokeLinejoin="round"><path d={top} stroke={INK} strokeWidth="6.4" /><path d={top} stroke="#3A3D46" strokeWidth="2.4" transform="translate(0 -1.3)" /><path d={top} stroke="#C8202B" strokeWidth="2.2" transform="translate(0 1.4)" /><path d={`M93 ${y + 8} V${y - 1} M107 ${y + 8} V${y - 1}`} stroke={INK} strokeWidth="3.2" strokeLinecap="round" /><path d={`M93 ${y + 8} V${y - 1} M107 ${y + 8} V${y - 1}`} stroke={CHROME} strokeWidth="1.3" strokeLinecap="round" /></g>; })()}
       {flying.map(({ n, k, q }) => { const b = barOf(n, Math.max(0, k)); return <g key={`${q.line}${q.col}`} strokeLinecap="round"><path d={`M${b.foot[0]} ${b.foot[1]} L${b.head[0]} ${b.head[1]}`} stroke={INK} strokeWidth="4.2" /><path d={`M${b.foot[0]} ${b.foot[1]} L${b.head[0]} ${b.head[1]}`} stroke={CHROME} strokeWidth="1.9" /><g transform={`translate(${b.head[0].toFixed(2)} ${b.head[1].toFixed(2)})`}><rect x="-3" y="-3.6" width="6" height="7.2" rx="1" fill={CHROME} {...line} strokeWidth="1.6" />{q.rise > 9 && <text transform="scale(-1 1)" y="2" textAnchor="middle" fontSize="5.4" fontWeight="700" fontFamily={FONT} fill={INK} stroke="none">{q.char}</text>}</g></g>; })}
-      {active.filter((a) => a.q.rise > 9 && s >= a.q.hit && s < a.q.hit + 5).map((a) => <g key={a.q.hit} {...line} strokeWidth="1.5" opacity={0.75}><path d={`M${PX - 6} ${PY - 5} l-2.6 -2.6 M${PX} ${PY - 7} v-3 M${PX + 6} ${PY - 5} l2.6 -2.6`} stroke={isRed ? "#C8202B" : INK} /></g>)}
+      {active.filter((a) => a.q.rise > 9 && s >= a.q.hit && s < a.q.hit + 16).map((a) => <g key={a.q.hit} {...line} strokeWidth="1.5" opacity={0.75 * puff((s - a.q.hit) / 16)}><path d={`M${PX - 6} ${PY - 5} l-2.6 -2.6 M${PX} ${PY - 7} v-3 M${PX + 6} ${PY - 5} l2.6 -2.6`} stroke={isRed ? "#C8202B" : INK} /></g>)}
       {/* bell */}
-      <g transform={`translate(${(176 + (ping > 0.03 ? Math.sin(s * 2.4) * ping * 0.9 : 0)).toFixed(2)} 92)`} {...line}><path d="M-6 3 C-6 -6 6 -6 6 3 Z" fill="#FFC53D" strokeWidth="2" /><circle cy="-4.6" r="1.4" fill="#FFC53D" strokeWidth="1.2" />{ping > 0.12 && [0, 1].map((i) => <path key={i} d={`M${9 + i * 3.4} ${-5 - i * 2} q${2 + i} ${4 + i} 0 ${8 + i * 2} M${-9 - i * 3.4} ${-5 - i * 2} q${-2 - i} ${4 + i} 0 ${8 + i * 2}`} fill="none" strokeWidth="1.6" opacity={ping} />)}</g>
+      <g transform={`translate(${(176 + (Math.sin(s * 0.42) * ping * 0.7)).toFixed(2)} 92)`} {...line}><path d="M-6 3 C-6 -6 6 -6 6 3 Z" fill="#FFC53D" strokeWidth="2" /><circle cy="-4.6" r="1.4" fill="#FFC53D" strokeWidth="1.2" />{ping > 0 && [0, 1].map((i) => <path key={i} d={`M${9 + i * 3.4} ${-5 - i * 2} q${2 + i} ${4 + i} 0 ${8 + i * 2} M${-9 - i * 3.4} ${-5 - i * 2} q${-2 - i} ${4 + i} 0 ${8 + i * 2}`} fill="none" strokeWidth="1.6" opacity={ping} />)}</g>
       {/* front with the keyboard: four rows on a slope */}
       <path d="M14 128 H186 L194 186 Q194 192 188 192 H12 Q6 192 6 186 Z" fill={SAGE} {...o} strokeWidth={4.4} /><path d="M20 131.6 H180 L186 181 H14 Z" fill="#3A5E50" {...line} strokeWidth="2" /><path d="M12 187 H188" stroke={SAGE_D} strokeWidth="2.6" strokeLinecap="round" />
-      {ROWS.map((row, r) => range(11).map((c) => { const [x, y] = keyPlace(r, c); const k = down(r, c); const dy = k * 4.2; return <g key={`${r}${c}`} {...line}><path d={`M${x} ${y + 3} V${y + 8.4}`} stroke={CHROME_D} strokeWidth="1.7" /><ellipse cx={x} cy={y + 2.2 + dy * 0.6} rx="5.3" ry="4.5" fill={INK} strokeWidth="0" /><ellipse cx={x} cy={y + dy} rx="5" ry="4.2" fill={k > 0.3 ? "#FFE08A" : "#F8F1DF"} strokeWidth="1.6" /><ellipse cx={x} cy={y + dy} rx="4.1" ry="3.3" fill="none" stroke={CHROME_D} strokeWidth="0.7" /><text x={x} y={y + dy + 1.75} textAnchor="middle" fontSize="4.9" fontWeight="700" fontFamily="Arial, sans-serif" fill={INK} stroke="none">{row[c]}</text></g>; }))}
+      {ROWS.map((row, r) => range(11).map((c) => { const [x, y] = keyPlace(r, c); const k = down(r, c); const dy = k * 4.2; return <g key={`${r}${c}`} {...line}><path d={`M${x} ${y + 3} V${y + 8.4}`} stroke={CHROME_D} strokeWidth="1.7" /><ellipse cx={x} cy={y + 2.2 + dy * 0.6} rx="5.3" ry="4.5" fill={INK} strokeWidth="0" /><ellipse cx={x} cy={y + dy} rx="5" ry="4.2" fill={blend(k, "#F8F1DF", "#FFE08A")} strokeWidth="1.6" /><ellipse cx={x} cy={y + dy} rx="4.1" ry="3.3" fill="none" stroke={CHROME_D} strokeWidth="0.7" /><text x={x} y={y + dy + 1.75} textAnchor="middle" fontSize="4.9" fontWeight="700" fontFamily="Arial, sans-serif" fill={INK} stroke="none">{row[c]}</text></g>; }))}
       <rect x="58" y={179.4 + space * 2.4} width="86" height="6.4" rx="3" fill="#F8F1DF" {...line} strokeWidth="1.9" />
       {/* box that reads the punched strip and moves the keys */}
       <g {...line}><path d="M178 131 H199 V101 H178 Z" fill="#FFC53D" strokeWidth="2.6" transform="translate(-1 0)" /><g clipPath="url(#type-strip)"><path d="M182 96 H195 V131 H182 Z" fill={PAPER} strokeWidth="1.4" />{range(8).flatMap((i) => range(4).filter((c) => rnd((i - Math.floor((s * 0.9) / 6) + 400) % 97, c + 3) > 0.45).map((c) => <circle key={`${i}${c}`} cx={184.2 + c * 2.9} cy={94 + i * 6 + strip - 6} r="0.95" fill={INK} stroke="none" />))}</g><path d="M180 106 H197 M180 125 H197" strokeWidth="1.8" /></g>
-      {s > RETURN + 27 && s < RETURN + 34 && <path d={`M${PX + 100 + (s - RETURN - 27)} 74 l5 -2 M${PX + 100 + (s - RETURN - 27)} 82 h5`} {...line} strokeWidth="1.8" opacity={1 - (s - RETURN - 27) / 7} />}
+      {s > RETURN + 24 && s < RETURN + 42 && <path d={`M${(PX + 98 + (s - RETURN - 24) * 0.4).toFixed(2)} 74 l5 -2 M${(PX + 98 + (s - RETURN - 24) * 0.4).toFixed(2)} 82 h5`} {...line} strokeWidth="1.8" opacity={puff((s - RETURN - 24) / 18)} />}
     </g>
   );
 };

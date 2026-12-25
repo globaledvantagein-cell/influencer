@@ -59,12 +59,13 @@ export const watchTime = (t: number) => {
   return clock(t) + shift * jerk((t - START - 6) / 80);
 };
 /** 0 = whole movement, 1 = close to the fork. */
-export const closeUp = (t: number) => jerk((t - 158) / 30) * (1 - jerk((t - 286) / 28));
+export const closeUp = (t: number) => jerk((t - 150) / 40) * (1 - jerk((t - 282) / 40));
+const NUDGE = 18; // frames of the nudge that starts the balance
 
 /* ------------------------------------------------------------------ the parts, all from the balance */
 export const balanceAt = (time: number) => {
-  if (time < START - 6) return 0;
-  if (time < START) return -35 * jerk((time - START + 6) / 6); // the nudge that starts it
+  if (time < START - NUDGE) return 0;
+  if (time < START) return -35 * jerk((time - START + NUDGE) / NUDGE);
   const c = Math.min(LONG - 1.001, time);
   const f = Math.floor(c);
   const p = get().theta;
@@ -91,7 +92,7 @@ export const wheelAt = (time: number) => {
   const a = balanceAt(time);
   const fork = forkAt(time);
   const isIn = Math.abs(a) < LIFT;
-  if (!isIn) { const age = n ? time - zero[n - 1] : 99; return n * 12 + (age < 6 ? 0.3 * Math.exp(-age / 1.4) * Math.sin(age * 4.2) : 0); }
+  if (!isIn) return n * 12;
   // inside a beat: which one, and in which direction the fork goes
   const next = zero[n] ?? Infinity;
   const last = zero[n - 1] ?? -Infinity;
@@ -100,10 +101,21 @@ export const wheelAt = (time: number) => {
   return beat * 12 + read(isRising ? ENTRY : EXIT, isRising ? fork : -fork);
 };
 /** How long ago the last tooth fell onto its stone, in frames of the film. */
-export const tickAge = (t: number) => { for (let k = 0; k < 14; k++) { const [p, q] = [wheelAt(watchTime(t - k)), wheelAt(watchTime(t - k - 1))]; if (Math.floor((p + 0.4) / 12) > Math.floor((q + 0.4) / 12)) return k; } return 99; };
+export const tickAge = (t: number) => {
+  const teeth = (back: number) => Math.floor((wheelAt(watchTime(t - back)) + 0.4) / 12);
+  const now = teeth(0);
+  for (let k = 1; k <= 18; k++) {
+    if (teeth(k) >= now) continue;
+    let [near, far] = [k - 1, k];
+    for (let i = 0; i < 8; i++) { const middle = (near + far) / 2; if (teeth(middle) < now) far = middle; else near = middle; }
+    return far;
+  }
+  return 99;
+};
 
 /* ------------------------------------------------------------------ winding, and the play running through the train */
-/** Turns of the ratchet wheel: three strokes of the crown, eight clicks each. */
-export const windAt = (t: number) => { let v = 0; for (let i = 0; i < 3; i++) v += jerk((t - 12 - i * 13) / 9); return v / 3; };
+/** Winding, 0 to 1: one long calm turn of the crown. */
+export const windAt = (t: number) => jerk((t - 4) / 52);
+export const WOUND = 90; // degrees the ratchet wheel turns, six of its teeth
 /** Barrel, centre, third, fourth and escape wheel take up their play one after the other. */
-export const playAt = (t: number, i: number) => jerk((t - 52 - i) / 2);
+export const playAt = (t: number, i: number) => jerk((t - 44 - i * 2) / 14);

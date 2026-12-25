@@ -54,16 +54,16 @@ export const armAt = (t: number) => {
 };
 /** Height of the needle over the record: lifted fast, let down slowly by a piston in thick oil. */
 export const liftAt = (t: number) => {
-  if (t < 104) return 4 * minJerk((t - 40) / 12);
-  if (t < 140) { const q = t - 104; const oil = Math.max(0, 4 * Math.exp(-q / 12) - 0.25); const k = Math.min(1, q / 3); return 4 * (1 - k) + oil * k; }
+  if (t < 100) return 4 * minJerk((t - 32) / 22);
+  if (t < 140) return 4 * (1 - minJerk((t - 100) / 38));
   if (t < TRIP) return 0;
   const cam = camAt(t);
-  const down = t > 420 ? 0.3 * Math.max(0, Math.sin((t - 429) * 0.9)) * Math.exp(-(t - 429) / 3) * (t > 429 ? 1 : 0) : 0; // the clip clacks
-  return 4 * minJerk(cam / UP) * (1 - minJerk((cam - OVER) / (360 - OVER))) + down;
+
+  return 4 * minJerk(cam / UP) * (1 - minJerk((cam - OVER) / (360 - OVER)));
 };
 export const TOUCH = 137;
 /** No record is flat: a wave of one millimetre lifts the arm once in every turn. Only while the needle stands on it. */
-export const waveAt = (t: number) => (t > TOUCH - 8 && t < TRIP + 6 ? 0.225 * (1 + Math.sin((turnAt(t) * Math.PI) / 180)) * Math.min(1, (t - TOUCH + 8) / 10) * Math.min(1, (TRIP + 6 - t) / 8) : 0);
+export const waveAt = (t: number) => (t > TOUCH - 8 && t < TRIP + 6 ? 0.225 * (1 + Math.sin((turnAt(t) * Math.PI) / 180)) * minJerk((t - TOUCH + 8) / 24) * minJerk((TRIP + 6 - t) / 20) : 0);
 
 // ------------------------------------------------------------------ cam wheel, track and rod (a true slider crank)
 const RADII: [number, number] = [14, 17];
@@ -106,7 +106,7 @@ export const TIP = 12.6; // radius of the needle's ball end
 export const RIDE = TIP * Math.SQRT2; // its middle over the bottom of the groove: it never touches the bottom
 export const HALF = 19; // half width at the top, and depth
 /** Movement of the groove under the needle, slowed 1000 times: each wall carries one channel at 45 degrees. */
-export const grooveAt = (t: number) => { const left = 6 * Math.sin((TAU * t) / 30); const right = 4 * Math.sin((TAU * t) / 20); return { left, right, x: (left + right) * Math.SQRT1_2, y: (left - right) * Math.SQRT1_2 }; };
+export const grooveAt = (t: number) => { const left = 6 * Math.sin((TAU * t) / 48); const right = 4 * Math.sin((TAU * t) / 32); return { left, right, x: (left + right) * Math.SQRT1_2, y: (left - right) * Math.SQRT1_2 }; };
 export const GRAIN = 236;
-/** The needle jumps over a grain of dust: a hop of 5 units, then a small one. */
-export const hopAt = (t: number) => { const q = t - GRAIN; const hop = (from: number, len: number, h: number) => { const p = (q - from) / len; return p > 0 && p < 1 ? 4 * h * p * (1 - p) : 0; }; return hop(0, 9, 5) + hop(9, 6, 1.7); };
+/** The needle rides softly over a grain of dust, 5 units high. */
+export const hopAt = (t: number) => { const p = (t - GRAIN + 8) / 26; return p > 0 && p < 1 ? 5 * Math.sin(Math.PI * p) ** 2 : 0; };

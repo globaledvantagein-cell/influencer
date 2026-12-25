@@ -1,3 +1,5 @@
+import { curveAt } from "./physics";
+
 /**
  * An A4 sheet folds itself into a dart and flies. Folding is geometry: every fold cuts the paper along a line and turns
  * one side over it; the program keeps for every piece where it was on the sheet, so print, creases and the two sides of
@@ -10,8 +12,9 @@ export type V3 = [number, number, number];
 type Affine = [number, number, number, number]; // paper -> folded sheet; all folds go through the nose, so no shift
 export type Piece = { paper: P2[]; to: Affine; layer: number; wing: -1 | 0 | 1; side: -1 | 1; moved: number }; // moved = the last fold that turned it over
 export const SHEET = { w: 210, h: 297 };
-export const LAUNCH = 172;
-const SLOW = 1.8; // slow motion of the flight
+export const LAUNCH = 182;
+const PULLED = 11; // frames in which the band brings it to its speed
+const SLOW = 2.1; // slow motion of the flight
 const jerk = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 export const part = (t: number, a: number, b: number) => jerk((t - a) / (b - a));
 const put = (m: Affine, [x, y]: P2): P2 => [m[0] * x + m[1] * y, m[2] * x + m[3] * y];
@@ -66,11 +69,13 @@ export const middleAt = (t: number) => (t < 21 ? part(t, 8, 21) : 1 - part(t, 21
 export const foldAt = (i: number, t: number) => part(t, FOLDS[i].from, FOLDS[i].to) * 180;
 /** The halves rise like a closing book, then the wings come out to the sides; in the air they bend up with the load. */
 export const bookAt = (t: number) => 87 * part(t, 96, 118);
-export const wingsAt = (t: number, load: number) => { const open = part(t, 116, 140); return open * (79 - 5 * (load - 1) + 5 * Math.exp(-Math.max(0, t - 140) / 5) * Math.sin(Math.max(0, t - 140) * 0.9)); };
+export const wingsAt = (t: number, load: number) => { const open = part(t, 116, 140); return open * (79 - 5 * (load - 1)); };
 /** Camera: straight from above for the folding, then from the side. */
 export const viewAt = (t: number) => part(t, 98, 152);
-/** The rubber band pulls it back, trembles, lets go. */
-export const pullAt = (t: number) => (t < LAUNCH ? 17 * part(t, 153, 167) + (t > 166 ? 0.35 * Math.sin(t * 2.6) : 0) : 0);
+/** The rubber band pulls it back, and brings it evenly to the speed with which the flight begins. */
+export const pullAt = (t: number) => { const p = Math.min(1, Math.max(0, (t - LAUNCH + PULLED) / PULLED)); return 17 * part(t, 150, LAUNCH - PULLED) * (1 - p * p); };
+/** The latch lets go of the tail, 0 to 1. */
+export const latchAt = (t: number) => part(t, LAUNCH - PULLED - 10, LAUNCH - PULLED + 4);
 
 /* flight */
 export type Air = { x: number; h: number; v: number; path: number };
@@ -95,16 +100,18 @@ const flight: Air[] = (() => {
 })();
 export const TOUCH = LAUNCH + flight.length - 1;
 const last = flight[flight.length - 1];
+const SLIDE = 24; // frames of sliding on the sill
+const along = (value: (a: Air) => number, f: number) => curveAt((i) => value(flight[i]), flight.length, f);
 export const REST = last.x + 0.62; // here the flower pot stops it
 export const airAt = (t: number): Air => {
   const f = t - LAUNCH;
   if (f <= 0) return flight[0];
-  if (t < TOUCH) { const i = Math.floor(f); const [a, b] = [flight[i], flight[Math.min(flight.length - 1, i + 1)]]; const k = f - i; return { x: a.x + (b.x - a.x) * k, h: Math.max(0, a.h + (b.h - a.h) * k), v: a.v + (b.v - a.v) * k, path: a.path + (b.path - a.path) * k }; }
+  if (t < TOUCH) return { x: along((a) => a.x, f), h: Math.max(0, along((a) => a.h, f)), v: along((a) => a.v, f), path: along((a) => a.path, f) };
   const s = t - TOUCH;
-  return { x: last.x + 0.62 * (1 - (1 - Math.min(1, s / 12)) ** 2), h: 0, v: Math.max(0, last.v * (1 - s / 12)), path: last.path * Math.max(0, 1 - s / 7) };
+  return { x: last.x + 0.62 * (1 - (1 - Math.min(1, s / SLIDE)) ** 2.2), h: 0, v: Math.max(0, last.v * (1 - s / SLIDE)), path: last.path * (1 - part(s, 0, 16)) };
 };
 /** Nose angle: 9.4 degrees above the path, a little late, with a wobble at the stall; it settles on the sill. */
-export const noseAt = (t: number) => { if (t <= LAUNCH) return 8; const a = airAt(Math.max(LAUNCH, t - 3)); const stall = t - LAUNCH - 33; const land = Math.max(0, t - TOUCH); const free = (a.path * 180) / Math.PI + 9.4 * Math.min(1, (t - LAUNCH) / 8) + (stall > 0 ? 4 * Math.sin((stall / 13) * Math.PI * 2) * Math.exp(-stall / 14) : 0); return free * Math.max(0, 1 - land / 9) + (land > 0 ? 5 * Math.sin(land * 0.7) * Math.exp(-land / 6) : 0); };
+export const noseAt = (t: number) => { if (t <= LAUNCH) return 8; const a = airAt(Math.max(LAUNCH, t - 3)); const stall = t - LAUNCH - 38; const land = Math.max(0, t - TOUCH); const free = (a.path * 180) / Math.PI + 9.4 * part(t, LAUNCH, LAUNCH + 16) + (stall > 0 ? 3 * part(stall, 0, 12) * Math.sin((stall / 24) * Math.PI * 2) * Math.exp(-stall / 18) : 0); return free * (1 - part(land, 0, 18)); };
 /** One wing drops when it is slowest, and comes up again. */
-export const bankAt = (t: number) => { const s = t - LAUNCH - 26; return s < 0 ? 0 : 19 * Math.sin(Math.min(1, s / 32) * Math.PI) + 4 * Math.sin(s * 0.11) * Math.min(1, s / 40) * (t < TOUCH ? 1 : Math.max(0, 1 - (t - TOUCH) / 8)); };
-export const loadAt = (t: number) => { if (t < LAUNCH || t > TOUCH) return 1; const a = airAt(t); return Math.min(2.4, (CL * 0.6125 * a.v * a.v * WING) / (MASS * G)); };
+export const bankAt = (t: number) => { const s = t - LAUNCH - 28; return s < 0 ? 0 : 19 * Math.sin(Math.min(1, s / 44) * Math.PI) ** 2 + 4 * Math.sin(s * 0.09) * part(s, 0, 40) * (1 - part(t, TOUCH - 10, TOUCH + 14)); };
+export const loadAt = (t: number) => { const a = airAt(t); return 1 + (Math.min(2.4, (CL * 0.6125 * a.v * a.v * WING) / (MASS * G)) - 1) * part(t, LAUNCH - 6, LAUNCH + 10) * (1 - part(t, TOUCH - 6, TOUCH + 12)); };

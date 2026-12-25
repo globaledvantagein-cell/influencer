@@ -1,6 +1,7 @@
 import React from "react";
 import { interpolate } from "remotion";
-import { clamp } from "./motion";
+import { blend, during, loop, puff, roll, soft, toss } from "./calm";
+import { clamp, swell } from "./motion";
 import { AquariumObject } from "./ObjectAquarium";
 import { BeehiveObject } from "./ObjectBeehive";
 import { CradleObject } from "./ObjectCradle";
@@ -48,23 +49,23 @@ import { TypewriterObject } from "./ObjectTypewriter";
 import { VendingObject } from "./ObjectVending";
 import { WaterLockObject } from "./ObjectWaterLock";
 import { WatchObject } from "./ObjectWatch";
-import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, type Draw } from "./objectStyle";
+import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o, type Draw } from "./objectStyle";
 
 /** Object library, part: moving and living objects (suitcase, train, keys, flat …). Same drawing style as Objects.tsx (see objectStyle.tsx). */
 const TYRE = "#2B2F38";
 
 /** Suitcase: an upright ribbed hard-shell trolley lands, its stickers pop on, the telescopic handle extends, then it rolls (wheels spin, tag swings). */
 const SuitcaseObject: Draw = ({ t }) => {
-  const land = back(t, 0, 14);
-  const wheelsIn = back(t, 6, 20);
-  const guards = ease(t, 10, 22);
-  const handle = back(t, 26, 44);
-  const live = ease(t, 42, 54);
-  const spin = Math.max(0, t - 42) * 13;
+  const land = soft(t, 0, 22);
+  const wheelsIn = soft(t, 6, 28);
+  const guards = soft(t, 10, 29);
+  const handle = soft(t, 26, 55);
+  const live = soft(t, 42, 61);
+  const spin = roll(t, 40, 30) * 7;
   const rise = 36 * handle;
-  const bob = Math.sin(t / 5) * 0.8 * live;
-  const swing = Math.sin(t / 7) * (5 + 8 * live);
-  const pop = (delay: number) => back(t, delay, delay + 12);
+  const bob = Math.sin(t / 9) * 0.8 * live;
+  const swing = Math.sin(t / 12) * (5 + 8 * live);
+  const pop = (delay: number) => soft(t, delay, delay + 19);
   const wheel = (x: number) => (
     <g transform={`translate(${x} 176) scale(${wheelsIn})`}>
       <path d="M-8 -16 h16 v11 h-16 Z" fill={INK} {...none} />
@@ -156,15 +157,15 @@ const TRAIN_BODY = "M14 72 H128 Q160 73 182 106 Q190 119 184 126 L178 132 H14 Z"
 
 /** Train: a white high-speed train with a red stripe lowers onto its bogies, windows light up, the pantograph raises to the wire, then it runs (wheels turn, sleepers scroll). */
 const TrainObject: Draw = ({ t }) => {
-  const bogiesIn = back(t, 0, 12);
-  const land = back(t, 6, 20);
-  const raise = ease(t, 26, 42);
-  const live = ease(t, 40, 52);
-  const run = Math.max(0, t - 40);
-  const bob = Math.sin(t / 6) * 0.7 * live;
+  const bogiesIn = soft(t, 0, 19);
+  const land = soft(t, 6, 28);
+  const raise = soft(t, 26, 52);
+  const live = soft(t, 40, 59);
+  const run = roll(t, 38, 36) * 0.5;
+  const bob = Math.sin(t / 10) * 0.7 * live;
   const headY = 65 - 36 * raise;
   const elbowY = 66 - 18 * raise;
-  const isSparking = t > 44 && t % 9 < 3;
+  const spark = live * swell(((t % 58) / 58) * 2.4);
   const wheel = (x: number) => (
     <g transform={`translate(${x} 144)`}>
       <circle r="7.5" fill={TYRE} {...d} />
@@ -188,13 +189,13 @@ const TrainObject: Draw = ({ t }) => {
         </clipPath>
       </defs>
       {/* overhead line: messenger wire, droppers, contact wire */}
-      <g opacity={ease(t, 16, 26)}>
+      <g opacity={soft(t, 16, 32)}>
         <path d="M8 14 Q100 24 192 14" fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
         <path d="M40 17 V26 M100 19 V26 M160 17 V26" stroke={INK} strokeWidth="1.2" />
         <path d="M8 26 H192" stroke={INK} strokeWidth="2.5" strokeLinecap="round" />
       </g>
       {/* track: rail, scrolling sleepers, ballast line */}
-      <g opacity={ease(t, 0, 8)}>
+      <g opacity={soft(t, 0, 14)}>
         <path d="M14 160 H186" stroke="#8A5A3A" strokeWidth="5" strokeDasharray="7 9" strokeDashoffset={run * 4} />
         <path d="M8 154.5 H192" stroke={INK} strokeWidth="3" strokeLinecap="round" />
         <path d="M8 166 H192" stroke={INK} strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
@@ -208,7 +209,7 @@ const TrainObject: Draw = ({ t }) => {
         <path d={`M46 67 L68 ${elbowY} L54 ${headY}`} fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         <path d={`M43 ${headY + 2.5} l3 -2.5 H62 l3 2.5`} fill="none" stroke={INK} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
         <circle cx="68" cy={elbowY} r="2.2" fill={GREY} stroke={INK} strokeWidth="1.2" />
-        {isSparking ? <path d="M54 20 l1.6 4.4 l4.4 1.6 l-4.4 1.6 l-1.6 4.4 l-1.6 -4.4 l-4.4 -1.6 l4.4 -1.6 Z" fill={YELLOW} stroke={INK} strokeWidth="1" strokeLinejoin="round" /> : null}
+        {spark > 0 ? <path d="M54 20 l1.6 4.4 l4.4 1.6 l-4.4 1.6 l-1.6 4.4 l-1.6 -4.4 l-4.4 -1.6 l4.4 -1.6 Z" fill={YELLOW} stroke={INK} strokeWidth="1" strokeLinejoin="round" opacity={spark} /> : null}
         {/* gangway, underfloor box */}
         <rect x="8" y="80" width="8" height="48" fill={GREY} {...d} strokeWidth={2.5} />
         <rect x="72" y="130" width="38" height="9" rx="2" fill={GREY} {...d} strokeWidth={2.5} />
@@ -226,7 +227,7 @@ const TrainObject: Draw = ({ t }) => {
         {[20, 38, 56, 98, 116].map((x, i) => (
           <React.Fragment key={x}>
             <rect x={x} y="84.5" width="13" height="11" rx="1.5" fill={BLUE_D} {...none} />
-            <rect x={x} y="84.5" width="13" height="11" rx="1.5" fill={YELLOW} {...none} opacity={ease(t, 16 + i * 3, 21 + i * 3)} />
+            <rect x={x} y="84.5" width="13" height="11" rx="1.5" fill={YELLOW} {...none} opacity={soft(t, 16 + i * 3, i * 3 + 30)} />
             <path d={`M${x + 2} 93 l4 -6`} stroke={PAPER} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
           </React.Fragment>
         ))}
@@ -240,7 +241,7 @@ const TrainObject: Draw = ({ t }) => {
         {/* cab windscreen, headlight */}
         <path d="M138 82 H150 Q164 86 172 100 H138 Z" fill={TYRE} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
         <path d="M146 86 Q156 88 163 96" fill="none" stroke={BLUE_L} strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="178" cy="117" r="2.8" fill={live > 0.5 ? YELLOW : YELLOW_D} stroke={INK} strokeWidth="1.5" />
+        <circle cx="178" cy="117" r="2.8" fill={blend(live, YELLOW_D, YELLOW)} stroke={INK} strokeWidth="1.5" />
         <path d={TRAIN_BODY} fill="none" {...o} />
       </g>
     </g>
@@ -260,13 +261,14 @@ const WOOD = "#8A5A3A";
  */
 const FlatObject: Draw = ({ t }) => {
   const floor = (delay: number) => {
-    const p = back(t, delay, delay + 13);
+    const p = soft(t, delay, delay + 21);
     return { transform: `translate(0 ${(1 - p) * -34})`, opacity: Math.min(1, p * 3) };
   };
-  const live = ease(t, 50, 62);
-  const sway = Math.sin(t / 13) * 2.4;
-  const turn = Math.cos(ease(t, 48, 60) * Math.PI); // 1 = blank side, -1 = tick side
-  const lamp = (delay: number) => ease(t, delay, delay + 5);
+  const live = soft(t, 50, 69);
+  const sway = Math.sin(t / 22) * 2.2;
+  const leaf = loop(t, 56, 110);
+  const turn = Math.cos(soft(t, 48, 67) * Math.PI); // 1 = blank side, -1 = tick side
+  const lamp = (delay: number) => soft(t, delay, delay + 14);
   // a double casement window with its lamp, curtain, glazing bars, frame and sill
   const casement = (x: number, y: number, h: number, delay: number, hasCurtain = true) => (
     <g>
@@ -288,7 +290,7 @@ const FlatObject: Draw = ({ t }) => {
       {[0, 5, 10, 15].map((dx, i) => (
         <g key={dx}>
           <circle cx={x + dx + 1.5} cy={y - 1.5} r="3.2" fill={GREEN} />
-          <circle cx={x + dx + 1.5 + Math.sin(t / 9 + i) * 0.4} cy={y - 4} r="2" fill={i % 2 ? RED : YELLOW} stroke={INK} strokeWidth="0.8" />
+          <circle cx={x + dx + 1.5 + Math.sin(t / 15 + i) * 0.4} cy={y - 4} r="2" fill={i % 2 ? RED : YELLOW} stroke={INK} strokeWidth="0.8" />
         </g>
       ))}
       <rect x={x - 2} y={y - 0.5} width="22" height="5.5" rx="1.2" fill={WOOD} stroke={INK} strokeWidth="1.6" />
@@ -302,7 +304,7 @@ const FlatObject: Draw = ({ t }) => {
         </clipPath>
       </defs>
       {/* pavement and kerb */}
-      <g opacity={ease(t, 0, 6)}>
+      <g opacity={soft(t, 0, 14)}>
         <path d="M10 180 H192" {...o} />
         <path d="M22 186 H46 M62 186 H98 M116 186 H152 M168 186 H182" stroke={INK} strokeWidth="1.8" strokeLinecap="round" opacity="0.4" />
       </g>
@@ -314,8 +316,8 @@ const FlatObject: Draw = ({ t }) => {
         <path d="M50 9 H66 M118 12 H132" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
         <path d="M96 22 V6 M90 9 H102 M92 13 H100" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
         {[0, 1].map((i) => {
-          const p = ((t + i * 24) % 48) / 48;
-          return <circle key={i} cx={58 + Math.sin(p * 5) * 3} cy={6 - p * 12} r={2 + p * 3.4} fill={PAPER} stroke={INK} strokeWidth="1.2" opacity={(1 - p) * live} />;
+          const p = ((t + i * 46) % 92) / 92;
+          return <circle key={i} cx={58 + Math.sin(p * 5) * 3} cy={6 - p * 12} r={2 + p * 3.4} fill={PAPER} stroke={INK} strokeWidth="1.2" opacity={puff(p) * live} />;
         })}
         <path d="M42 20 H140 L149 47 H33 Z" fill="#46526B" {...o} />
         <path d="M128 22.5 H138.5 L146 44.5 H131 Z" fill="#333D52" />
@@ -344,7 +346,7 @@ const FlatObject: Draw = ({ t }) => {
           <path d="M86 81 Q85.5 74 90 73.5 L90 70.5 L92 72 H94.5 L96.5 70.5 V74 Q97.5 78 96.5 81 Z" fill={INK} />
           <circle cx="92" cy="74.4" r="0.7" fill={YELLOW} />
           <circle cx="94.8" cy="74.4" r="0.7" fill={YELLOW} />
-          <path d={`M88 81 Q${84 + Math.sin(t / 10) * 2.5} 87 ${87 + Math.sin(t / 10) * 3} 92`} fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+          <path d={`M88 81 Q${84 + Math.sin(t / 17) * 2.5} 87 ${87 + Math.sin(t / 17) * 3} 92`} fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
         </g>
         {/* main cornice with dentils */}
         <rect x="30" y="45" width="122" height="7.5" fill={PAPER} {...d} />
@@ -415,7 +417,7 @@ const FlatObject: Draw = ({ t }) => {
           <path key={i} d={`M${39 + i * 9.6} 140.8 h4.6 l0.6 9.4 h-5.6 Z`} fill={BLUE} transform={`translate(${(i - 2) * 0.7} 0)`} />
         ))}
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <path key={i} d={`M${34 + i * 7.86} 151 a3.93 ${3.4 + Math.sin(t / 8 + i) * 0.5} 0 0 0 7.86 0 Z`} fill={i % 2 ? PAPER : BLUE} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+          <path key={i} d={`M${34 + i * 7.86} 151 a3.93 ${3.4 + Math.sin(t / 14 + i) * 0.5} 0 0 0 7.86 0 Z`} fill={i % 2 ? PAPER : BLUE} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
         ))}
         {/* street door: stone arch with keystone, fanlight, panels, steps */}
         <path d="M99 178 V152 A13.5 13.5 0 0 1 126 152 V178 Z" fill={PAPER} {...d} />
@@ -432,14 +434,14 @@ const FlatObject: Draw = ({ t }) => {
         {[153.6, 156.4, 159.2, 162].map((y, i) => (
           <g key={y}>
             <path d={`M130.6 ${y} h3.4`} stroke={PAPER} strokeWidth="1.3" />
-            <circle cx="135.6" cy={y} r="0.8" fill={i === 1 && live > 0.5 ? YELLOW : INK} />
+            <circle cx="135.6" cy={y} r="0.8" fill={i === 1 ? blend(live, INK, YELLOW) : INK} />
           </g>
         ))}
         <path d="M44 175.5 h9 M66 175.5 h9" stroke={INK} strokeWidth="3.4" />
       </g>
 
       {/* ---- hanging sign: blank card turns over to a tick ---- */}
-      <g opacity={ease(t, 30, 36)} transform={`rotate(${Math.sin(t / 8) * 3} 24 96)`}>
+      <g opacity={soft(t, 30, 44)} transform={`rotate(${Math.sin(t / 17) * 2.4} 24 96)`}>
         <path d="M37 96 H14" stroke={INK} strokeWidth="3" strokeLinecap="round" />
         <path d="M37 104 Q30 103 28 96" fill="none" stroke={INK} strokeWidth="1.8" />
         <path d="M17 97 V102 M31 97 V102" stroke={INK} strokeWidth="1.6" />
@@ -454,7 +456,7 @@ const FlatObject: Draw = ({ t }) => {
       </g>
 
       {/* ---- street tree with its guard ---- */}
-      <g opacity={Math.min(1, back(t, 24, 38) * 2)} transform={`translate(172 180) scale(${back(t, 24, 38)}) translate(-172 -180)`}>
+      <g opacity={Math.min(1, soft(t, 24, 46) * 2)} transform={`translate(172 180) scale(${soft(t, 24, 46)}) translate(-172 -180)`}>
         <path d="M172 180 V132 M172 150 L163 140 M172 146 L180 136" stroke={INK} strokeWidth="8" strokeLinecap="round" />
         <path d="M172 180 V132 M172 150 L163 140 M172 146 L180 136" stroke={WOOD} strokeWidth="3.6" strokeLinecap="round" />
         <g transform={`rotate(${sway} 172 146)`}>
@@ -465,8 +467,8 @@ const FlatObject: Draw = ({ t }) => {
         <path d="M165 180 V166 M179 180 V166 M164 168 H180" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
       </g>
       {/* one leaf comes down now and then */}
-      {live > 0.5 && (
-        <path d="M0 0 q3 -4 6 0 q-3 3 -6 0 Z" fill={YELLOW} stroke={INK} strokeWidth="1" transform={`translate(${160 + Math.sin(t / 7) * 5} ${144 + ((t * 0.5) % 32)}) rotate(${Math.sin(t / 6) * 50})`} />
+      {leaf > 0 && (
+        <path d="M0 0 q3 -4 6 0 q-3 3 -6 0 Z" fill={YELLOW} stroke={INK} strokeWidth="1" opacity={Math.min(1, puff(leaf) * 2)} transform={`translate(${160 + Math.sin(t / 15) * 5} ${144 + leaf * 32}) rotate(${Math.sin(t / 13) * 40})`} />
       )}
     </>
   );
@@ -478,17 +480,17 @@ const FlatObject: Draw = ({ t }) => {
  * its guard, the lamp comes on, the road slides by and the bell gives one ring.
  */
 const BikeObject: Draw = ({ t }) => {
-  const wheelsIn = back(t, 0, 13);
-  const frameIn = back(t, 8, 22);
-  const cockpitIn = back(t, 17, 30);
-  const basketIn = back(t, 25, 38);
-  const stand = ease(t, 40, 48);
-  const live = ease(t, 44, 56);
-  const run = Math.max(0, t - 44);
-  const wheelTurn = run * 11;
-  const crankTurn = 35 + run * 5;
-  const bob = Math.sin(t / 5) * 0.6 * live;
-  const ring = Math.max(0, 1 - Math.abs(t - 62) / 9);
+  const wheelsIn = soft(t, 0, 21);
+  const frameIn = soft(t, 8, 30);
+  const cockpitIn = soft(t, 17, 38);
+  const basketIn = soft(t, 25, 46);
+  const stand = soft(t, 40, 54);
+  const live = soft(t, 44, 63);
+  const run = roll(t, 42, 36);
+  const wheelTurn = run * 4.6;
+  const crankTurn = 35 + run * 2.1;
+  const bob = Math.sin(t / 9) * 0.6 * live;
+  const ring = swell((t - 62) / 50);
   // a painted steel tube: ink edge, colour, a light line along its upper side
   const tube = (path: string, width = 5, color: string = BLUE) => (
     <>
@@ -533,11 +535,12 @@ const BikeObject: Draw = ({ t }) => {
   return (
     <>
       {/* road */}
-      <path d="M8 181 H192" {...o} opacity={ease(t, 0, 6)} />
-      <path d="M12 188 H188" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeDasharray="18 13" strokeDashoffset={run * 5} opacity={0.42 * ease(t, 0, 6)} />
-      {[64, 96, 118].map((y, i) => (
-        <path key={y} d={`M${20 - ((run * 3 + i * 14) % 22)} ${y} h${13 - i * 2}`} stroke={INK} strokeWidth="2.4" strokeLinecap="round" opacity={live * 0.35} />
-      ))}
+      <path d="M8 181 H192" {...o} opacity={soft(t, 0, 14)} />
+      <path d="M12 188 H188" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeDasharray="18 13" strokeDashoffset={run * 2.6} opacity={0.42 * soft(t, 0, 14)} />
+      {[64, 96, 118].map((y, i) => {
+        const p = (run / 40 + i / 3) % 1;
+        return <path key={y} d={`M${24 - p * 26} ${y} h${13 - i * 2}`} stroke={INK} strokeWidth="2.4" strokeLinecap="round" opacity={live * 0.35 * swell(p)} />;
+      })}
       {wheel(48, -46)}
       {wheel(154, 46)}
       {pedal(crankTurn + 180)}
@@ -602,15 +605,15 @@ const BikeObject: Draw = ({ t }) => {
         <path d="M113.6 71.4 L104.4 69.6" stroke={WOOD} strokeWidth="4.6" strokeLinecap="round" />
         <path d="M118 74 Q112 79 105 77" fill="none" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
         <path d="M128 64 Q140 76 136 98" fill="none" stroke={INK} strokeWidth="1.3" />
-        <g transform={`rotate(${Math.sin(t * 1.8) * 12 * ring} 121 60)`}>
+        <g transform={`rotate(${Math.sin((t - 62) * 0.38) * 7 * ring} 121 60)`}>
           <path d="M115.6 61 A5.6 5.6 0 0 1 126.8 61 Z" fill={YELLOW} stroke={INK} strokeWidth="1.9" strokeLinejoin="round" />
           <circle cx="121.2" cy="54.6" r="1.3" fill={INK} />
         </g>
-        {ring > 0.15 && <path d="M111 53 l-5 -4 M121 48 v-6 M131 53 l4 -5" {...d} strokeWidth={2.4} opacity={ring} />}
+        {ring > 0 && <path d="M111 53 l-5 -4 M121 48 v-6 M131 53 l4 -5" {...d} strokeWidth={2.4} opacity={ring} />}
       </g>
       {/* wicker basket with a baguette, flowers and a paper bag; head lamp under it */}
       <g transform={`translate(0 ${(1 - basketIn) * -38 + bob})`} opacity={Math.min(1, basketIn * 2.5)}>
-        <g transform={`rotate(${Math.sin(t / 6) * 1.6 * live} 160 74)`}>
+        <g transform={`rotate(${Math.sin(t / 10) * 1.6 * live} 160 74)`}>
           <path d="M168 76 L182 44" stroke={INK} strokeWidth="12" strokeLinecap="round" />
           <path d="M168 76 L182 44" stroke="#D99A52" strokeWidth="7.4" strokeLinecap="round" />
           <path d="M172.6 63 l5 1 M175.6 56 l5 1 M178.6 49.4 l4.6 1" stroke={PAPER} strokeWidth="1.7" strokeLinecap="round" />
@@ -619,7 +622,7 @@ const BikeObject: Draw = ({ t }) => {
             [156, 46, YELLOW],
             [163, 53, PAPER],
           ].map(([x, y, color], i) => (
-            <g key={x} transform={`rotate(${Math.sin(t / 7 + i) * 4} 156 76)`}>
+            <g key={x} transform={`rotate(${Math.sin(t / 12 + i) * 4} 156 76)`}>
               <path d={`M156 76 Q${(Number(x) + 156) / 2 - 2} 64 ${x} ${y}`} fill="none" stroke="#17804A" strokeWidth="2.2" />
               {[0, 72, 144, 216, 288].map((a) => (
                 <circle key={a} cx={Number(x) + Math.cos((a * Math.PI) / 180) * 3.6} cy={Number(y) + Math.sin((a * Math.PI) / 180) * 3.6} r="2.9" fill={String(color)} stroke={INK} strokeWidth="1" />
@@ -639,7 +642,7 @@ const BikeObject: Draw = ({ t }) => {
         <path d="M140 72 H184" stroke="#D9A574" strokeWidth="3" strokeLinecap="round" strokeDasharray="5 2" />
         <path d="M160 102 L190 96 V116 Z" fill={YELLOW_L} opacity={live * 0.85} />
         <path d="M148 100 h8 a5 5 0 0 1 0 10 h-8 q-4 -5 0 -10 Z" fill={GREY} {...d} strokeWidth={2.4} />
-        <path d="M157.4 101.6 v6.8" stroke={live > 0.4 ? YELLOW : PAPER} strokeWidth="3" strokeLinecap="round" />
+        <path d="M157.4 101.6 v6.8" stroke={blend(live, PAPER, YELLOW)} strokeWidth="3" strokeLinecap="round" />
       </g>
     </>
   );
@@ -654,12 +657,12 @@ const CANOPY_RIBS = [-84, -62, -24, 24, 62, 84]; // where the ribs meet the rim,
  * inside, with a ferrule on top, ball tips on the rim and a turned crook handle.
  */
 const UmbrellaObject: Draw = ({ t }) => {
-  const rise = back(t, 0, 14);
-  const open = back(t, 10, 28);
-  const rain = ease(t, 26, 38);
-  const homeIn = back(t, 22, 36);
-  const cardIn = back(t, 30, 44);
-  const gust = Math.sin(t / 15) * 1.8 * ease(t, 34, 50);
+  const rise = soft(t, 0, 22);
+  const open = soft(t, 10, 39);
+  const rain = soft(t, 26, 45);
+  const homeIn = soft(t, 22, 44);
+  const cardIn = soft(t, 30, 52);
+  const gust = Math.sin(t / 15) * 1.8 * soft(t, 34, 60);
   const spread = 0.1 + 0.9 * open;
   // height of the fabric above x (the canopy is half an ellipse)
   const fabricY = (x: number) => 94 - 64 * Math.sqrt(Math.max(0, 1 - ((x - 100) / 84) ** 2));
@@ -672,23 +675,24 @@ const UmbrellaObject: Draw = ({ t }) => {
   return (
     <>
       {/* wet ground, two puddles with rings */}
-      <g opacity={ease(t, 4, 14)}>
+      <g opacity={soft(t, 4, 20)}>
         <path d="M12 184 H188" {...o} />
         {[24, 176].map((x, i) => {
-          const p = ((t + i * 11) % 22) / 22;
+          const p = ((t + i * 32) % 64) / 64;
           return (
             <g key={x}>
               <ellipse cx={x} cy="180" rx="15" ry="4.4" fill={BLUE_L} stroke={INK} strokeWidth="2" opacity={rain} />
-              <ellipse cx={x} cy="180" rx={2 + p * 10} ry={0.8 + p * 2.6} fill="none" stroke={PAPER} strokeWidth="1.4" opacity={rain * (1 - p)} />
+              <ellipse cx={x} cy="180" rx={2 + p * 10} ry={0.8 + p * 2.6} fill="none" stroke={PAPER} strokeWidth="1.4" opacity={rain * puff(p)} />
             </g>
           );
         })}
       </g>
       {/* rain falling clear of the canopy */}
       <g opacity={rain}>
-        {[9, 191, 5, 194].map((x, i) => (
-          <g key={x}>{drop(x, 12 + ((t * 5.4 + i * 47) % 164), 0.95)}</g>
-        ))}
+        {[9, 191, 5, 194].map((x, i) => {
+          const p = ((t * 2.3 + i * 47) % 164) / 164;
+          return <g key={x} opacity={Math.min(1, puff(p, 0.5) * 5)}>{drop(x, 12 + p * 164, 0.95)}</g>;
+        })}
       </g>
       {/* the house kept dry */}
       <g transform={`translate(62 184) scale(${homeIn}) translate(-62 -184)`} opacity={Math.min(1, homeIn * 2)}>
@@ -760,19 +764,25 @@ const UmbrellaObject: Draw = ({ t }) => {
       <g opacity={rain}>
         {[30, 56, 84, 122, 146, 170].map((x, i) => {
           const land = fabricY(x) - 3;
-          const p = ((t + i * 7) % 20) / 20;
+          const p = ((t + i * 23) % 62) / 62;
           const fall = Math.min(1, p / 0.62);
-          const burst = Math.max(0, (p - 0.62) / 0.38);
-          return burst === 0 ? (
-            <g key={x} opacity={Math.min(1, fall * 4)}>{drop(x, land - 34 + fall * 34, 0.8)}</g>
-          ) : (
-            <path key={x} d={`M${x - 3 - burst * 5} ${land - 2 - burst * 4} l-3 -2.6 M${x} ${land - 5 - burst * 6} v-3.6 M${x + 3 + burst * 5} ${land - 2 - burst * 4} l3 -2.6`} stroke={BLUE} strokeWidth="2.2" strokeLinecap="round" opacity={1 - burst} />
+          const burst = Math.max(0, (p - 0.58) / 0.42);
+          return (
+            <g key={x}>
+              <g opacity={soft(fall, 0, 0.5) * (1 - soft(burst, 0, 0.32))}>{drop(x, land - 34 + fall ** 1.6 * 34, 0.8)}</g>
+              <path d={`M${x - 3 - burst * 5} ${land - 2 - burst * 4} l-3 -2.6 M${x} ${land - 5 - burst * 6} v-3.6 M${x + 3 + burst * 5} ${land - 2 - burst * 4} l3 -2.6`} stroke={BLUE} strokeWidth="2.2" strokeLinecap="round" opacity={puff(burst, 0.35)} />
+            </g>
           );
         })}
         {/* drips off the two outer rib tips, clear of what stands underneath */}
         {[16, 184].map((x, i) => {
-          const p = ((t + i * 13) % 28) / 28;
-          return p > 0.3 ? <g key={x}>{drop(x, 100 + ((p - 0.3) / 0.7) ** 2 * 76, 0.75)}</g> : <circle key={x} cx={x} cy={99 + p * 6} r={1 + p * 6} fill={BLUE_L} stroke={INK} strokeWidth="1.2" />;
+          const p = ((t + i * 37) % 86) / 86;
+          return (
+            <g key={x}>
+              <circle cx={x} cy={99 + p * 6} r={1 + p * 5} fill={BLUE_L} stroke={INK} strokeWidth="1.2" opacity={during(p, 0, 0.4, 0.16, 0.12)} />
+              <g opacity={during(p, 0.26, 0.99, 0.12, 0.1)}>{drop(x, 100 + Math.max(0, (p - 0.28) / 0.72) ** 2 * 76, 0.75)}</g>
+            </g>
+          );
         })}
       </g>
     </>
@@ -785,13 +795,13 @@ const UmbrellaObject: Draw = ({ t }) => {
  * the lecture rooms, the banners unroll and stir, and graduates' caps are thrown up from the steps.
  */
 const UniversityObject: Draw = ({ t }) => {
-  const steps = back(t, 0, 10);
-  const middle = back(t, 5, 18);
-  const wings = back(t, 13, 27);
-  const tower = back(t, 20, 34);
-  const banners = ease(t, 32, 44);
-  const clock = ease(t, 30, 52);
-  const lamp = (i: number) => ease(t, 34 + i * 2, 39 + i * 2);
+  const steps = soft(t, 0, 16);
+  const middle = soft(t, 5, 26);
+  const wings = soft(t, 13, 35);
+  const tower = soft(t, 20, 42);
+  const banners = soft(t, 32, 51);
+  const clock = soft(t, 30, 65);
+  const lamp = (i: number) => soft(t, 34 + i * 2, i * 2 + 48);
   const COPPER = "#5DB7A3";
   const COPPER_D = "#3C8E7C";
   const roomWindow = (x: number, y: number, i: number, isArched: boolean) => {
@@ -826,7 +836,7 @@ const UniversityObject: Draw = ({ t }) => {
     </g>
   );
   const banner = (x: number, fill: string, shade: string, phase: number) => {
-    const sway = Math.sin(t / 9 + phase) * 1.8;
+    const sway = Math.sin(t / 15 + phase) * 1.8;
     const bottom = 116 + 40 * banners;
     return (
       <g opacity={Math.min(1, banners * 4)}>
@@ -837,11 +847,11 @@ const UniversityObject: Draw = ({ t }) => {
     );
   };
   const thrownCap = (x: number, delay: number, drift: number) => {
-    const p = ((t - 50 - delay) % 46) / 30;
-    if (t < 50 + delay || p > 1) return null;
-    const height = Math.sin(p * Math.PI) * 96;
+    const p = loop(t, 48 + delay * 1.8, 116) * 1.3;
+    if (p <= 0 || p >= 1) return null;
+    const height = toss(p) * 96;
     return (
-      <g key={x} transform={`translate(${x + drift * p} ${168 - height}) rotate(${p * 330 * Math.sign(drift)}) scale(1.25)`}>
+      <g key={x} transform={`translate(${x + drift * p} ${168 - height}) rotate(${p * 330 * Math.sign(drift)}) scale(1.25)`} opacity={Math.min(1, puff(p, 0.5) * 6)}>
         {/* paper-white edge, so a black cap reads against the building */}
         <path d="M-10 -1 L0 -6 L10 -1 L5 2 V5 Q0 8 -5 5 V2 Z" fill={PAPER} stroke={PAPER} strokeWidth="5" strokeLinejoin="round" />
         <path d="M-5 0 V4 Q0 7 5 4 V0" fill={INK} stroke={INK} strokeWidth="1.4" />
@@ -852,13 +862,13 @@ const UniversityObject: Draw = ({ t }) => {
   };
   return (
     <>
-      <path d="M6 184 H194" {...o} opacity={ease(t, 0, 6)} />
+      <path d="M6 184 H194" {...o} opacity={soft(t, 0, 14)} />
       {wing(10, 1, 0)}
       {wing(130, -1, 6)}
       {/* ---- clock tower: belfry, dial, copper dome, lantern, weather cock ---- */}
       <g transform={`translate(0 ${(1 - tower) * -38})`} opacity={Math.min(1, tower * 2.5)}>
         <path d="M100 18 V5 M95 9 H105" stroke={INK} strokeWidth="2" strokeLinecap="round" />
-        <g transform={`translate(100 5) scale(${Math.cos(t / 16)} 1)`}>
+        <g transform={`translate(100 5) scale(${Math.cos(t / 28)} 1)`}>
           <path d="M-8 0 L6 -3.4 L3.4 0 L6 3.4 Z" fill={YELLOW} stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
         </g>
         <rect x="95" y="16" width="10" height="9" fill={PAPER} stroke={INK} strokeWidth="2.2" />
@@ -876,7 +886,7 @@ const UniversityObject: Draw = ({ t }) => {
           <path key={i} d="M100 53 V55" stroke={INK} strokeWidth={i % 3 ? 1 : 2} transform={`rotate(${i * 30} 100 64)`} />
         ))}
         <path d="M100 64 V57.6" stroke={INK} strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${clock * 300} 100 64)`} />
-        <path d="M100 64 V55" stroke={RED} strokeWidth="1.7" strokeLinecap="round" transform={`rotate(${clock * 1440 + Math.max(0, t - 52) * 0.6} 100 64)`} />
+        <path d="M100 64 V55" stroke={RED} strokeWidth="1.7" strokeLinecap="round" transform={`rotate(${clock * 360 + roll(t, 60) * 0.4} 100 64)`} />
         <circle cx="100" cy="64" r="1.7" fill={INK} />
       </g>
       {/* ---- middle block: pediment with an open book, columns, arcade ---- */}
@@ -948,11 +958,11 @@ const UniversityObject: Draw = ({ t }) => {
  */
 const BooksObject: Draw = ({ t }) => {
   const drop = (delay: number) => {
-    const p = back(t, delay, delay + 12);
+    const p = soft(t, delay, delay + 19);
     return { transform: `translate(0 ${(1 - p) * -52}) rotate(${(1 - p) * -7} 100 150)`, opacity: Math.min(1, p * 3) };
   };
-  const open = ease(t, 26, 40);
-  const live = ease(t, 40, 52);
+  const open = soft(t, 26, 48);
+  const live = soft(t, 40, 59);
   const breath = Math.sin(t / 14) * 0.8 * live;
   // a closed book lying flat, spine towards us
   const volume = (x: number, y: number, width: number, height: number, cover: string, shade: string, light: string, bands: number[]) => (
@@ -979,18 +989,18 @@ const BooksObject: Draw = ({ t }) => {
   const pageLines = (from: number, to: number, y: number) =>
     [0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${from} ${y + i * 6.4} Q${(from + to) / 2} ${y - 3.4 + i * 6.4} ${i === 4 ? (from + to) / 2 : to} ${y - 0.6 + i * 6.4}`} fill="none" stroke={GREY} strokeWidth="1.9" strokeLinecap="round" />);
   // the page in the air: 0 = lying on the right, 1 = lying on the left
-  const flip = t < 46 ? 0 : ((t - 46) % 34) / 34;
+  const flip = loop(t, 48, 88);
   const angle = Math.cos(EASE_FLIP(flip) * Math.PI);
   const lift = Math.sin(EASE_FLIP(flip) * Math.PI) * 26;
   const tipX = 100 + angle * 72;
   return (
     <>
-      <path d="M12 184 H188" {...o} opacity={ease(t, 0, 6)} />
+      <path d="M12 184 H188" {...o} opacity={soft(t, 0, 14)} />
       <g {...drop(0)}>{volume(26, 162, 142, 19, RED, RED_D, "#FF8A8F", [14, 98])}</g>
       <g {...drop(7)}>{volume(36, 142, 126, 17, GREEN, "#17804A", "#7FD3A2", [12, 84])}</g>
       <g {...drop(14)}>{volume(30, 122, 134, 17, BLUE, BLUE_D, BLUE_L, [13, 92])}</g>
       {/* pencil */}
-      <g opacity={ease(t, 30, 36)}>
+      <g opacity={soft(t, 30, 44)}>
         <path d="M170 180 L186 146" stroke={INK} strokeWidth="8.4" strokeLinecap="round" />
         <path d="M171.4 177 L184 150" stroke={YELLOW} strokeWidth="4.6" />
         <path d="M172.4 177.4 L185 150.4" stroke={YELLOW_D} strokeWidth="1.6" />
@@ -1000,7 +1010,7 @@ const BooksObject: Draw = ({ t }) => {
         <g transform={`translate(0 ${breath})`}>
           {/* cover boards, page blocks, pages */}
           <path d={`M100 116 Q${64} ${108 - open * 2} ${24 + (1 - open) * 60} 114 V${58 + (1 - open) * 6} Q64 50 100 60 Q136 50 ${176 - (1 - open) * 60} ${58 + (1 - open) * 6} V114 Q136 ${108 - open * 2} 100 116 Z`} fill={YELLOW} {...o} />
-          <g opacity={ease(t, 34, 39)}>
+          <g opacity={soft(t, 34, 48)}>
             <path d="M100 113 Q64 102 29 108 V54 Q64 45 100 58 Z" fill={PAPER} {...d} strokeWidth={2.4} />
             <path d="M100 113 Q136 102 171 108 V54 Q136 45 100 58 Z" fill={PAPER} {...d} strokeWidth={2.4} />
             <path d="M100 112 Q136 101 171 107 M100 110 Q136 98.6 171 104.4 M100 112 Q64 101 29 107 M100 110 Q64 98.6 29 104.4" fill="none" stroke={GREY} strokeWidth="1.1" />
@@ -1021,26 +1031,26 @@ const BooksObject: Draw = ({ t }) => {
             {/* the turning page */}
             {flip > 0 && flip < 1 && (
               // once it has landed it becomes the left page: it dissolves into it instead of snapping back
-              <g opacity={interpolate(flip, [0.62, 0.86], [1, 0], clamp)}>
+              <g opacity={interpolate(flip, [0, 0.08, 0.64, 0.9], [0, 1, 1, 0], clamp)}>
                 <path d={`M100 111 Q${(100 + tipX) / 2} ${104 - lift} ${tipX} ${107 - lift} V${53 - lift} Q${(100 + tipX) / 2} ${50 - lift} 100 58 Z`} fill={angle > 0 ? PAPER : "#F1F4F9"} {...d} strokeWidth={2.2} />
-                {Math.abs(angle) > 0.25 &&
+                {Math.abs(angle) > 0.2 &&
                   [0, 1, 2, 3].map((i) => (
-                    <path key={i} d={`M${100 + (tipX - 100) * 0.2} ${70 + i * 9 - lift * 0.4} L${100 + (tipX - 100) * 0.82} ${66 + i * 9 - lift * 0.9}`} stroke={GREY} strokeWidth="1.8" strokeLinecap="round" />
+                    <path key={i} d={`M${100 + (tipX - 100) * 0.2} ${70 + i * 9 - lift * 0.4} L${100 + (tipX - 100) * 0.82} ${66 + i * 9 - lift * 0.9}`} stroke={GREY} strokeWidth="1.8" strokeLinecap="round" opacity={soft(Math.abs(angle), 0.2, 0.6)} />
                   ))}
               </g>
             )}
             <path d="M100 58 V113" stroke={INK} strokeWidth="2.6" />
           </g>
           {/* ribbon */}
-          <path d={`M104 112 Q${108 + Math.sin(t / 8) * 2} 124 ${105 + Math.sin(t / 8) * 3} 140 L${109 + Math.sin(t / 8) * 3} 136 L${113 + Math.sin(t / 8) * 3} 140 Q${115 + Math.sin(t / 8) * 2} 124 110 110.6 Z`} fill={RED} stroke={INK} strokeWidth="1.9" strokeLinejoin="round" opacity={open} />
+          <path d={`M104 112 Q${108 + Math.sin(t / 14) * 2} 124 ${105 + Math.sin(t / 14) * 3} 140 L${109 + Math.sin(t / 14) * 3} 136 L${113 + Math.sin(t / 14) * 3} 140 Q${115 + Math.sin(t / 14) * 2} 124 110 110.6 Z`} fill={RED} stroke={INK} strokeWidth="1.9" strokeLinejoin="round" opacity={open} />
         </g>
       </g>
       {/* letters lifting off the page */}
       {["ä", "ß", "ö", "ü"].map((letter, i) => {
-        const p = ((t - 48 + i * 17) % 68) / 68;
-        if (t < 48 || p < 0) return null;
+        const p = loop(t, 46 + i * 14, 112);
+        if (p <= 0) return null;
         return (
-          <text key={letter} x={62 + i * 26 + Math.sin(p * 6 + i) * 7} y={52 - p * 38} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={15 + i} fill={[BLUE, RED, "#17804A", INK][i]} opacity={Math.sin(p * Math.PI) * live} transform={`rotate(${Math.sin(p * 5 + i) * 14} ${62 + i * 26} ${52 - p * 38})`}>
+          <text key={letter} x={62 + i * 26 + Math.sin(p * 6 + i) * 7} y={52 - p * 38} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={15 + i} fill={[BLUE, RED, "#17804A", INK][i]} opacity={Math.min(1, swell(p) * 1.4)} transform={`rotate(${Math.sin(p * 5 + i) * 14} ${62 + i * 26} ${52 - p * 38})`}>
             {letter}
           </text>
         );
@@ -1058,22 +1068,21 @@ const EASE_FLIP = (p: number) => {
 /** Rocket: a small launcher stands up on its pad (stage, fins, nose cone assemble), the engine lights with a flickering
  *  flame and smoke puffs, then it lifts a little and hovers. Drawn generic: no company markings. */
 const RocketObject: Draw = ({ t }) => {
-  const stand = back(t, 0, 16);
-  const fins = back(t, 8, 22);
-  const nose = back(t, 12, 26);
-  const window_ = back(t, 18, 30);
-  const ignite = ease(t, 30, 40);
-  const lift = ease(t, 40, 70);
-  const live = ease(t, 52, 64);
-  const y = -14 * lift + Math.sin(t / 6) * 1.4 * live;
-  const flick = 1 + Math.sin(t * 1.7) * 0.12 + Math.sin(t * 2.9) * 0.07;
+  const stand = soft(t, 0, 26);
+  const fins = soft(t, 8, 30);
+  const nose = soft(t, 12, 34);
+  const window_ = soft(t, 18, 37);
+  const ignite = soft(t, 30, 46);
+  const lift = soft(t, 40, 88);
+  const live = soft(t, 52, 71);
+  const y = -14 * lift + Math.sin(t / 10) * 1.4 * live;
+  const flick = 1 + Math.sin(t * 0.19) * 0.09 + Math.sin(t * 0.31) * 0.05;
   const flameLen = 30 * ignite * flick;
-  const puff = (i: number) => {
-    const p = ((t - 34 + i * 9) % 27) / 27;
-    const on = t > 34 + i * 3 ? 1 : 0;
+  const cloud = (i: number) => {
+    const p = loop(t, 32 + i * 18, 72);
     const dir = i % 2 === 0 ? -1 : 1;
     return (
-      <circle key={i} cx={100 + dir * (14 + p * 46)} cy={182 - p * 10} r={Math.max(0, 6 + p * 9)} fill={PAPER} stroke={INK} strokeWidth="2.5" opacity={on * (1 - p) * ignite} />
+      <circle key={i} cx={100 + dir * (14 + p * 46)} cy={182 - p * 10} r={Math.max(0, 6 + p * 9)} fill={PAPER} stroke={INK} strokeWidth="2.5" opacity={puff(p, 0.28)} />
     );
   };
   return (
@@ -1081,7 +1090,7 @@ const RocketObject: Draw = ({ t }) => {
       {/* launch pad */}
       <path d="M30 188 H170" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={Math.min(1, stand * 2)} />
       <rect x="70" y="176" width="60" height="10" rx="2" fill={GREY} {...d} opacity={Math.min(1, stand * 2)} />
-      {[0, 1, 2, 3].map((i) => puff(i))}
+      {[0, 1, 2, 3].map((i) => cloud(i))}
       <g transform={`translate(0 ${y})`}>
         {/* flame */}
         <g opacity={ignite}>
@@ -1128,7 +1137,7 @@ const RocketObject: Draw = ({ t }) => {
 };
 
 /** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 270, ferriswheel: 215, typewriter: 285, harbour: 160, canallock: 240, soapbubble: 180, candle: 236, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92, windturbine: 436, recordplayer: 174, vendingmachine: 294, safe: 420, cablecar: 118, drawbridge: 268, letterjourney: 456, towercrane: 462, aquarium: 180, beehive: 232, airport: 380, breadoven: 236 };
+export const STILL_AT: Record<string, number> = { builder: 180, chef: 197, hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 270, ferriswheel: 215, typewriter: 380, harbour: 160, canallock: 240, soapbubble: 180, candle: 236, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92, windturbine: 436, recordplayer: 174, vendingmachine: 294, safe: 420, cablecar: 118, drawbridge: 268, letterjourney: 456, towercrane: 462, aquarium: 180, beehive: 232, airport: 380, breadoven: 236 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cablecar: CableCarObject,
