@@ -1,0 +1,6 @@
+[
+  {"vfx": "jobMagnet", "text": "3 English-speaking jobs this week", "icon": "search", "dur": 240},
+  {"vfx": "searchBeam", "text": "Find your job in Germany", "icon": "key", "dur": 255},
+  {"vfx": "hiringStreet", "text": "Who is hiring this week?", "icon": "briefcase", "dur": 240},
+  {"vfx": "offerRain", "text": "Your job offer from Germany", "icon": "globe", "dur": 255}
+]

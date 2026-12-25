@@ -709,6 +709,15 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `workshopBuild` | one glide along a workbench: a pillar drill, a plane, a soldering iron and a caliper at the vice make one part after the other for a model steam engine on a trolley; it starts to run and lights a lamp. Round the object an exploded drawing of a ball bearing closes at the same time. On 16:9 the object stands on the bench. Needs 8 s | Ausbildung, apprenticeships, skilled trades, "learn on the job", "step by step", how something is put together |
 | `cvAssemble` | the loose papers of a messy CV go to pieces, fly like a flock beside the words and round the object and settle row by row into one clean Lebenslauf with a green tick; a few pieces go on circling. No readable personal data. On 16:9 the heap lies left, the sheet grows right. Needs 7 s | Career Tuesday: CV, cover letter, documents, "from messy to clear", before and after |
 
+**Jobs of the Week** (pack 23)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `jobMagnet` | 288 small job cards drift in like a flock of starlings, the object draws them in along its field lines and they turn into one ordered ring in three rows; one card is lifted out, gets a green tick and glides to the desk below, where tidy stacks grow under the town signs Hamburg, Berlin, München. After that a new card every 2.7 s. Needs 6 s | "3 jobs this week", hundreds of jobs and we pick the right ones, job search, filters, matching |
+| `searchBeam` | the object stands in a brass lighthouse lens with dust in its light; its beam sweeps over a painted German town at dusk, the roofs show their day colours in it and window after window stays warm; it rests on a half-timbered house, whose door opens with light. Needs 7 s | "find your job", where the jobs are, a hidden job market, finding a flat, a city of the week |
+| `hiringStreet` | the camera glides along a shopping street in six planes: bakery with its oven, office with a lift, workshop with a car on the hoist, clinic, laboratory; in front of each a sign turns from "WIR STELLEN EIN" to "WE'RE HIRING". Round the object an awning is cranked out over a doorstep with box trees. Needs 6 s, the street goes on for ever | "who is hiring?", jobs by branch, shortage jobs, English at work, opening of a weekly job video |
+| `offerRain` | letters and offers flutter down over a market square; at 1.5 s time almost stands still and the view turns more than half round them, thin lines show the air they stirred up; then one opens (JOB, ENGLISH, VISUM get their ticks), the others settle softly on the stones. Needs 7 s | "your job offer", an offer with visa sponsorship, applications that pay off, good news, end of a job video |
+
 <!-- packs:end -->
 
 ## Film language: camera, speed, look (`src/kit/film.tsx`)
