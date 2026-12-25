@@ -38,6 +38,7 @@ export const bakeAt = (age: number): Row => {
 };
 
 export const LOOP = 420;
+export const BEGIN = 104; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const SPEED = 0.5;
 export const PITCH = 30;
 export const OVEN = { from: 30, to: 180 };

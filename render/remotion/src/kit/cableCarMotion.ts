@@ -7,6 +7,7 @@ import { swell } from "./motion";
  * Units: 10 = one metre, real time at 30 frames a second. x to the mountain, y down, z = depth (0 near track, GAUGE far).
  */
 export const LOOP = 420;
+export const BEGIN = 30; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const LINE_SPEED = 5 / 3; // 5 m/s
 export const CRAWL = 0.1; // 0.3 m/s
 export const OPEN_AT = 90; // frame at which the first cabin lets go of the rope

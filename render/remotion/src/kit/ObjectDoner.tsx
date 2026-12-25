@@ -1,5 +1,5 @@
 import { type Draw, INK, PAPER, PAPER_D, RED, RED_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
-import { CUTS, CUT_ANGLE, FILM, LOOP, MEAT, MOUTH, POINTS, RAIL, SALAD, SAUCES, SPIT_X, STRIPS, type Bit, bedded, breadAt, coneAt, cutAt, drizzle, knife, ladle, loose, saladAt, shovel, spin, strip, tongs } from "./donerMotion";
+import { BEGIN, CUTS, CUT_ANGLE, FILM, LOOP, MEAT, MOUTH, POINTS, RAIL, SALAD, SAUCES, SPIT_X, STRIPS, type Bit, bedded, breadAt, coneAt, cutAt, drizzle, knife, ladle, loose, saladAt, shovel, spin, strip, tongs } from "./donerMotion";
 import { soften } from "./softSteps";
 import { swell } from "./motion";
 
@@ -251,7 +251,7 @@ const Stick = () => (
 const hanging = (points: Point[], n: number): Point[] => { const last = Math.min(POINTS - 1, Math.ceil(n)); const k = Math.min(1, n - last + 1); return points.slice(0, last + 1).map((q, p) => (p < last ? q : [points[p - 1][0] + (q[0] - points[p - 1][0]) * k, points[p - 1][1] + (q[1] - points[p - 1][1]) * k])); };
 
 export const DonerObject: Draw = ({ t: time }) => {
-  const t = Math.max(0, time) * FILM;
+  const t = Math.max(0, time) * FILM + BEGIN;
   const c = t % LOOP;
   const appear = back(time, 0, 13);
   const blade = knife(t);

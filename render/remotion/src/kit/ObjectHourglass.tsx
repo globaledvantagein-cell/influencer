@@ -128,7 +128,7 @@ export const HourglassObject: Draw = ({ t }) => {
       {after >= 0 && after < 34 && c < TURN[1] + 40 && range(8).map((i) => { const k = 1 - (1 - after / 34) ** 2.4; const s = i % 2 ? 1 : -1; return <circle key={i} cx={100 + s * (32 + k * (12 + rnd(i, "d") * 26))} cy={184 - k * rnd(i, "e") * 8} r={(2 + rnd(i, "f") * 3.4) * 0.8} fill="#EEF1F7" stroke={INK} strokeWidth="1.5" opacity={0.8 * swell(after / 34)} />; })}
       <g transform={`translate(${C[0]} ${C[1] - lift + (1 - up) * 46})`} opacity={ease(t, 0, 5)}>
         {/* behind the sand: discs, rear post, the far side of the glass */}
-        <g transform={`rotate(${swing.toFixed(2)})`}>
+        <g transform={`rotate(${swing.toFixed(3)})`}>
           {both(<Disc />)}
           <Post x={2.4} isBack />
           {both(<path d={glassPath} fill={GLASS} opacity="0.6" />)}
@@ -192,7 +192,7 @@ export const HourglassObject: Draw = ({ t }) => {
           {running && range(26).map((i) => { const y = 14 + rnd(i, "fy") * 36; const s = i % 2 ? 1 : -1; const r = radiusAt(y); if (y < surface(s * r) + 1 || y > FLAT + 2) return null; const slip = i % 5 === 0 ? ((c * 0.35 + rnd(i, "sl") * 20) % 14) : 0; const h = y - slip; return h > 2 && h > surface(s * radiusAt(h)) ? <circle key={i} cx={s * (radiusAt(h) - 0.7 - rnd(i, "in") * 3)} cy={-h} r="0.6" fill={SANDY_D} opacity={i % 5 === 0 ? (0.8 * swell(slip / 14)).toFixed(3) : 0.8} /> : null; })}
         </g>
         {/* in front: near side of the glass, neck, posts */}
-        <g transform={`rotate(${swing.toFixed(2)})`} strokeLinejoin="round" strokeLinecap="round">
+        <g transform={`rotate(${swing.toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
           {both(
             <>
               <path d={`${poly(wall(1, 0.8, 2), true)}`} fill="none" stroke={INK} strokeWidth="2.6" /><path d={`${poly(wall(-1, 0.8, 2), true)}`} fill="none" stroke={INK} strokeWidth="2.6" />

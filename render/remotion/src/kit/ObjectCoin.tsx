@@ -100,7 +100,7 @@ export const CoinObject: Draw = ({ t }) => {
   const isRolling = s > TIP && s < STOP;
   const track = isRolling ? range(15).map((i) => { const a = ((c.psi - (i / 14) * c.speed * 2.4) * Math.PI) / 180; const r = R * Math.cos((c.tilt * Math.PI) / 180); return at([c.centre[0] + Math.cos(a) * r, c.centre[1] + Math.sin(a) * r, 0]); }) : [];
   const crumbs = CRUMBS.map((k, i) => ({ ...k, i, p: crumbAt(i, s) }));
-  const Crumb = ({ i, p, size }: (typeof crumbs)[number]) => { const [x, y] = at(p); const low = at([p[0], p[1], 0]); return <g><ellipse cx={low[0] + 1} cy={low[1] + 0.8} rx={size * 1.1} ry={size * 0.5} fill={INK} opacity={0.28 / (1 + p[2] * 0.12)} /><path d={["M-1.3 0.5 L-0.9 -0.5 L-0.2 -0.4 L0.3 -1.1 L1.2 -0.2 L0.8 0.2 L0.9 0.8 L-0.3 0.9 Z", "M-1.2 0.7 L-1.1 -0.2 L-0.3 -1 L0.2 -0.6 L0.9 -0.8 L1.4 0.6 L0.2 1 Z", "M-1.4 0.3 L-0.4 -0.7 L0.8 -0.9 L1.1 0.1 L0.4 0.4 L0.2 1 L-0.8 0.8 Z"][i % 3]} fill={["#E3AE6B", "#C98A45", "#A8692F"][i % 3]} stroke={INK} strokeWidth={1.15 / size} strokeLinejoin="round" transform={`translate(${x.toFixed(2)} ${(y - size * 0.7).toFixed(2)}) rotate(${(i * 50 + p[2] * 12).toFixed(2)}) scale(${size})`} /></g>; };
+  const Crumb = ({ i, p, size }: (typeof crumbs)[number]) => { const [x, y] = at(p); const low = at([p[0], p[1], 0]); return <g><ellipse cx={low[0] + 1} cy={low[1] + 0.8} rx={size * 1.1} ry={size * 0.5} fill={INK} opacity={0.28 / (1 + p[2] * 0.12)} /><path d={["M-1.3 0.5 L-0.9 -0.5 L-0.2 -0.4 L0.3 -1.1 L1.2 -0.2 L0.8 0.2 L0.9 0.8 L-0.3 0.9 Z", "M-1.2 0.7 L-1.1 -0.2 L-0.3 -1 L0.2 -0.6 L0.9 -0.8 L1.4 0.6 L0.2 1 Z", "M-1.4 0.3 L-0.4 -0.7 L0.8 -0.9 L1.1 0.1 L0.4 0.4 L0.2 1 L-0.8 0.8 Z"][i % 3]} fill={["#E3AE6B", "#C98A45", "#A8692F"][i % 3]} stroke={INK} strokeWidth={1.15 / size} strokeLinejoin="round" transform={`translate(${x.toFixed(2)} ${(y - size * 0.7).toFixed(2)}) rotate(${(i * 50 + p[2] * 12).toFixed(3)}) scale(${size})`} /></g>; };
   const [gx, gy] = at([62, 38, 0]);
   const beat = (coinAt(Math.min(STOP - 0.01, Math.max(LAND, s))).psi / 360);
   const ringing = soften(s, LAND, LAND + 20) * (1 - soften(s, STOP - 10, STOP + 16));
@@ -134,7 +134,7 @@ export const CoinObject: Draw = ({ t }) => {
       <Coin c={c} />
       {crumbs.filter((k) => k.p[1] < 0).map((k) => <Crumb key={k.i} {...k} />)}
       {/* a last glint wanders over the number that lies still */}
-      {s > STOP + 8 && (() => { const k = (s - STOP - 8) / 44; return k < 1 ? <path d="M0 -1 L0.16 -0.16 L1 0 L0.16 0.16 L0 1 L-0.16 0.16 L-1 0 L-0.16 -0.16 Z" fill={PAPER} stroke={INK} strokeWidth="0.14" transform={`translate(${72 + k * 50} ${116 + k * 6}) scale(${(Math.sin(k * Math.PI) * 9).toFixed(2)})`} /> : null; })()}
+      {s > STOP + 8 && (() => { const k = (s - STOP - 8) / 44; return k < 1 ? <path d="M0 -1 L0.16 -0.16 L1 0 L0.16 0.16 L0 1 L-0.16 0.16 L-1 0 L-0.16 -0.16 Z" fill={PAPER} stroke={INK} strokeWidth="0.14" transform={`translate(${72 + k * 50} ${116 + k * 6}) scale(${(Math.sin(k * Math.PI) * 9).toFixed(4)})`} /> : null; })()}
     </g>
   );
 };

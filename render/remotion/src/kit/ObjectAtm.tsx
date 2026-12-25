@@ -276,7 +276,7 @@ export const AtmObject: Draw = ({ t }) => {
       <path d={quad([NR - 8, SHELF_FRONT[0] + 1.6, 12], [NR + 2.4, SHELF_FRONT[0] + 1.6, 12], [NR + 2.4, 155.4, 12], [NR - 4, 155.4, 12])} fill={STEEL} {...none} />
       <path d={roundBox(38, 135.6, 130, 152.6, 4, 12.5)} fill={BLUE} {...d} />
       <path d={roundBox(42, 139, 126, 149.2, 2, 13)} fill={INK} />
-      {[50, 84, 118].map((x) => <g key={x} transform={`translate(${cam.point([x, 140.2, 13]).join(" ")}) rotate(${belts.toFixed(2)})`}><circle r="2.4" fill={GREY} stroke={INK} strokeWidth="0.9" /><path d="M-1.6 0 H1.6" stroke={INK} strokeWidth="0.9" /></g>)}
+      {[50, 84, 118].map((x) => <g key={x} transform={`translate(${cam.point([x, 140.2, 13]).join(" ")}) rotate(${belts.toFixed(3)})`}><circle r="2.4" fill={GREY} stroke={INK} strokeWidth="0.9" /><path d="M-1.6 0 H1.6" stroke={INK} strokeWidth="0.9" /></g>)}
       {/* shutter: hinged at the top, thrown up and in */}
       {flap < 0.999 && (
         <g opacity={1 - soften(flap, 0.85, 0.999)}>

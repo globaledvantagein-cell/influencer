@@ -8,12 +8,13 @@ import { swell } from "./motion";
  * wind, so it hangs upright and nothing flutters. The path follows a separate simulation of air temperature, lift and
  * drift. Lengths in metres.
  */
-export const END = 440;
+export const END = 426;
+export const BEGIN = 104; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const FAN = [22, 106];
 export const RAISE = [108, 158];
-export const OFF = 176;
-export const TOUCH = 398;
-export const BURNS: [number, number][] = [[108, 118], [128, 137], [148, 158], [172, 186], [218, 228], [262, 271], [302, 309]];
+export const OFF = 162;
+export const TOUCH = 384;
+export const BURNS: [number, number][] = [[108, 118], [128, 137], [148, 172], [204, 214], [248, 257], [288, 295]];
 type P2 = [number, number];
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 export const part = (t: number, a: number, b: number) => smooth((t - a) / (b - a));

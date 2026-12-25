@@ -10,6 +10,7 @@ import { giveWay, soften } from "./softSteps";
  * x to the right, y away from us, z up.
  */
 export const HIT = 30; // the marble touches the first stone
+export const BEGIN = 16; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export type Stone = { x: number; y: number; dir: number; h: number; w: number; d: number; run: number; part: number; pips: [number, number] };
 const SMALL = { h: 20.6, w: 10.8, d: 3.4 };
 const PITCH = 10.3;

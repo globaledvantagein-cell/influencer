@@ -12,6 +12,7 @@ import { type State, simulate, spring, stateAt } from "./physics";
  */
 /** The story is filmed in slow motion: so many of its frames per frame of the picture. */
 export const FILM = 0.72;
+export const BEGIN = 76; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const LOOP = 360;
 export const G = 2.18;
 export const SPIT_X = 84;

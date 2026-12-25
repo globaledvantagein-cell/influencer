@@ -1,4 +1,4 @@
-import { CRASH, HIT, LATE, LATE_DOWN, MARBLE, SLAB, type Stone, anglesAt, bellAt, lateAt, marbleAt, quakeAt, stones } from "./dominoMotion";
+import { BEGIN, CRASH, HIT, LATE, LATE_DOWN, MARBLE, SLAB, type Stone, anglesAt, bellAt, lateAt, marbleAt, quakeAt, stones } from "./dominoMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
@@ -86,13 +86,14 @@ const ORDER = (angles: number[]) => [0, 1, 2, 3, 4].flatMap((part) => {
   return list;
 });
 
-export const DominoObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+export const DominoObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
+  const up = back(time, 0, 13);
   const angles = anglesAt(t);
   const late = lateAt(t);
   const quake = quakeAt(t);
   const crash = t - CRASH;
-  const rise = (i: number) => (1 - back(t, 1 + i * 0.13, 15 + i * 0.13)) * 26; // at the beginning they drop into their places
+  const rise = (i: number) => (1 - back(time, 1 + i * 0.13, 15 + i * 0.13)) * 26; // at the beginning they drop into their places
   const marble = marbleAt(t);
   const [mx, my] = see([marble.x, 104, marble.z + MARBLE]);
   const swing = bellAt(t);
@@ -100,7 +101,7 @@ export const DominoObject: Draw = ({ t }) => {
   const board = (x0: number, y0: number, x1: number, y1: number, z = 0) => poly([see([x0, y0, z]), see([x1, y0, z]), see([x1, y1, z]), see([x0, y1, z])]);
   const lateFace = late > 0.6;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 40 + quake).toFixed(2)})`}>
+    <g opacity={ease(time, 0, 5)} transform={`translate(0 ${((1 - up) * 40 + quake).toFixed(2)})`}>
       {/* table: wooden frame, green felt */}
       <path d={`M7 50 V185 Q7 189 11 189 H189 Q193 189 193 185 V50 Z`} fill="#8A552C" {...o} /><path d={board(-93, -54, 93, 129)} fill="#B9793F" {...o} /><path d={board(-86, -47, 86, 122)} fill="#5FAE83" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
       <clipPath id="domino-felt"><path d={board(-85, -46, 85, 121)} /></clipPath><path d={board(-86, 114, 86, 122)} fill={INK} opacity="0.14" /><path d="M20 185.4 H92 M112 185.4 H176" stroke="#C98A4E" strokeWidth="1.8" strokeLinecap="round" />
@@ -108,7 +109,7 @@ export const DominoObject: Draw = ({ t }) => {
       <path d={range(SLAB + 1).filter((i) => rise(i) < 2).map((i) => shadowOf(stones[i], angles[i], 0)).join("") + shadowOf(LATE, late, 0)} fill="#123D2A" fillRule="nonzero" opacity="0.3" clipPath="url(#domino-felt)" />
       {/* ramp with the marble */}
       <g strokeLinejoin="round">{(() => { const [a, b, c, e] = [see([-92.5, 100, 14]), see([-86, 100, 13]), see([-73, 100, 0]), see([-92.5, 100, 0])]; const deep = 8 * S; return <><path d={poly([[a[0], a[1] - deep], [b[0], b[1] - deep], [c[0], c[1] - deep], c, b, a])} fill="#E8B777" stroke={INK} strokeWidth="2.6" /><path d={poly([a, b, c, e])} fill="#C98A4E" stroke={INK} strokeWidth="2.6" /></>; })()}</g>
-      <g transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)})`}><ellipse cx="1.6" cy="3.8" rx="4.4" ry="2.2" fill="#123D2A" opacity={0.35 * (1 - soften(marble.z, 0, 4))} /><circle r={MARBLE} fill="#E5484D" stroke={INK} strokeWidth="1.7" /><path d="M-2 0.8 Q0 -1.8 2.2 0.6" fill="none" stroke="#FFC53D" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${(((marble.x + 90) / MARBLE) * 57.3).toFixed(2)})`} /><circle cx="-1.1" cy="-1.3" r="0.75" fill={PAPER} /></g>
+      <g transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)})`}><ellipse cx="1.6" cy="3.8" rx="4.4" ry="2.2" fill="#123D2A" opacity={0.35 * (1 - soften(marble.z, 0, 4))} /><circle r={MARBLE} fill="#E5484D" stroke={INK} strokeWidth="1.7" /><path d="M-2 0.8 Q0 -1.8 2.2 0.6" fill="none" stroke="#FFC53D" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${(((marble.x + 90) / MARBLE) * 57.3).toFixed(3)})`} /><circle cx="-1.1" cy="-1.3" r="0.75" fill={PAPER} /></g>
       {/* row, with the lonely stone and the bell between its parts */}
       {(() => {
         const order = ORDER(angles);
@@ -119,7 +120,7 @@ export const DominoObject: Draw = ({ t }) => {
             {order.slice(0, cut).map(block)}
             {!lateFace && <Block s={LATE} a={late} lift={rise(16)} />}{lateFace && <Block s={LATE} a={late} />}
             <g transform={`translate(${bx} ${by})`} strokeLinecap="round" strokeLinejoin="round"><ellipse cx="6" cy="1" rx="15" ry="4" fill="#123D2A" opacity="0.3" /><path d="M-11 0 V-19 Q-11 -23 -7 -23 H7 Q11 -23 11 -19 V0" fill="none" stroke={INK} strokeWidth="5.4" /><path d="M-11 0 V-19 Q-11 -23 -7 -23 H7 Q11 -23 11 -19 V0" fill="none" stroke="#C98A4E" strokeWidth="2.2" /><path d="M-14.6 0.6 H-7.4 M7.4 0.6 H14.6" stroke={INK} strokeWidth="4.4" />
-              <g transform={`rotate(${(-swing * 0.8).toFixed(2)} 0 -22)`}><path d="M0 -8.6 L0 -5.4" stroke={INK} strokeWidth="1.6" transform={`rotate(${(swing * 1.5).toFixed(2)} 0 -18)`} /><circle cx={-Math.sin((-swing * 1.5 * Math.PI) / 180) * 13} cy="-5.4" r="1.7" fill={INK} /><path d="M-6.6 -7.6 Q-5 -9.6 -4.6 -13.4 Q-4 -19 0 -19 Q4 -19 4.6 -13.4 Q5 -9.6 6.6 -7.6 Z" fill="#FFC53D" stroke={INK} strokeWidth="2.2" /><path d="M-2.4 -14 Q-2.2 -16.4 -0.6 -17" fill="none" stroke={PAPER} strokeWidth="1.3" /><path d="M0 -19 V-22" stroke={INK} strokeWidth="2" /></g>
+              <g transform={`rotate(${(-swing * 0.8).toFixed(3)} 0 -22)`}><path d="M0 -8.6 L0 -5.4" stroke={INK} strokeWidth="1.6" transform={`rotate(${(swing * 1.5).toFixed(3)} 0 -18)`} /><circle cx={-Math.sin((-swing * 1.5 * Math.PI) / 180) * 13} cy="-5.4" r="1.7" fill={INK} /><path d="M-6.6 -7.6 Q-5 -9.6 -4.6 -13.4 Q-4 -19 0 -19 Q4 -19 4.6 -13.4 Q5 -9.6 6.6 -7.6 Z" fill="#FFC53D" stroke={INK} strokeWidth="2.2" /><path d="M-2.4 -14 Q-2.2 -16.4 -0.6 -17" fill="none" stroke={PAPER} strokeWidth="1.3" /><path d="M0 -19 V-22" stroke={INK} strokeWidth="2" /></g>
               {crash > 1 && crash < 46 && [-1, 1].map((k) => { const q = (crash % 23) / 23; return <path key={k} d={`M${k * (13 + q * 5)} ${-17} q${k * 3} 4 0 9`} fill="none" stroke={INK} strokeWidth="1.8" opacity={Math.sin(q * Math.PI) * (1 - crash / 46)} />; })}
             </g>
             {order.slice(cut).map(block)}

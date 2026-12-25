@@ -30,7 +30,7 @@ const soft = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * 
 
 /** A free drop: it shows the world upside down, dark above and bright below. */
 const Bead = ({ x, y, rx, ry, isGold = false }: { x: number; y: number; rx: number; ry: number; isGold?: boolean }) => (
-  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(rx / 10).toFixed(3)} ${(ry / 10).toFixed(3)})`}>
+  <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(rx / 10).toFixed(4)} ${(ry / 10).toFixed(4)})`}>
     <circle r="10" fill={isGold ? GOLD : SEA} /><path d="M-9.4 -3 A10 10 0 0 1 9.4 -3 Q0 -7.4 -9.4 -3 Z" fill={isGold ? GOLD_D : SEA_D} /><path d="M-8 4.4 A9.2 9.2 0 0 0 8 4.4 Q0 8.4 -8 4.4 Z" fill={isGold ? "#FFF0B8" : FOAM} />
     <circle r="10" fill="none" stroke={INK} strokeWidth={(rx > 5 ? 28 : 13) / ((rx + ry) / 2)} /><ellipse cx="-3.6" cy="-3" rx="2.2" ry="1.7" fill={PAPER} />
   </g>

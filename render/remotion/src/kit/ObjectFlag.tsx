@@ -139,7 +139,7 @@ export const FlagObject: Draw = ({ t }) => {
         const [x, y] = [-10 + k * 220, 150 - Math.sin(k * 5) * 24 - k * 34];
         return (
           <g opacity={swell(k) ** 0.5}>
-            <g transform={`translate(${x} ${y}) rotate(${(c * 5).toFixed(2)}) scale(1 ${(0.67 + 0.33 * Math.cos(c / 9)).toFixed(3)})`}><path d="M0 7 C-6 3 -5 -5 0 -8 C5 -5 6 3 0 7 Z" fill={GREEN} stroke={INK} strokeWidth="1.8" /><path d="M0 6 V-5" stroke={INK} strokeWidth="1" /></g>
+            <g transform={`translate(${x} ${y}) rotate(${(c * 5).toFixed(3)}) scale(1 ${(0.67 + 0.33 * Math.cos(c / 9)).toFixed(4)})`}><path d="M0 7 C-6 3 -5 -5 0 -8 C5 -5 6 3 0 7 Z" fill={GREEN} stroke={INK} strokeWidth="1.8" /><path d="M0 6 V-5" stroke={INK} strokeWidth="1" /></g>
             {[0, 1, 2].map((i) => <path key={i} d={`M${x - 34 - i * 21} ${y + 14 - i * 19} q14 -4 ${24 - i * 4} 0`} fill="none" stroke="#9FB4DA" strokeWidth="2.2" strokeLinecap="round" />)}
           </g>
         );

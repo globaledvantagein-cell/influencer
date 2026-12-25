@@ -27,8 +27,8 @@ const Film = ({ id, path, x, y, r, t, knock, swing = 0 }: { id: string; path: st
         {/* the garden once more, small and upside down on the back wall */}
         <path d={`M${x - r} ${y - r * 0.2} Q${x - r * 0.4} ${y - r * 0.52} ${x} ${y - r * 0.4} T${x + r} ${y - r * 0.3} V${y - r} H${x - r} Z`} fill="#2E6B57" opacity="0.16" />
         {/* the window: upright and curved on the front, smaller and upside down on the back */}
-        <g transform={`translate(${(x - r * 0.42 - swing).toFixed(2)} ${(y - r * 0.4 + swing * 0.5).toFixed(2)}) scale(${(r / 47).toFixed(3)}) rotate(-34)`} fill={PAPER}><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z" opacity="0.92" /><path d="M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.74" /></g>
-        <g transform={`translate(${(x + r * 0.44 + swing).toFixed(2)} ${(y + r * 0.46 - swing * 0.5).toFixed(2)}) scale(${(r / 47 * 0.62).toFixed(3)}) rotate(146)`} fill="#FFF3CF"><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.6" /></g>
+        <g transform={`translate(${(x - r * 0.42 - swing).toFixed(2)} ${(y - r * 0.4 + swing * 0.5).toFixed(2)}) scale(${(r / 47).toFixed(4)}) rotate(-34)`} fill={PAPER}><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z" opacity="0.92" /><path d="M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.74" /></g>
+        <g transform={`translate(${(x + r * 0.44 + swing).toFixed(2)} ${(y + r * 0.46 - swing * 0.5).toFixed(2)}) scale(${(r / 47 * 0.62).toFixed(4)}) rotate(146)`} fill="#FFF3CF"><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.6" /></g>
         <path d={path} fill="none" stroke={PAPER} strokeWidth={r > 25 ? 8 : 5} opacity="0.5" />
       </g>
       <path d={path} fill="none" stroke={INK} strokeWidth={r > 25 ? 2.6 : 2} strokeLinejoin="round" />
@@ -98,7 +98,7 @@ export const BubbleObject: Draw = ({ t }) => {
         {/* mist after the burst */}
         {s > BURST && SPRAY.map((_, i) => { const p = sprayAt(i, s); return p && <circle key={i} cx={p.x} cy={p.y} r={p.size} fill={["#5FA8D8", "#8CC7E8", "#D98CC4"][i % 3]} opacity={p.fade} />; })}
         {/* dandelion seed: a touch is enough */}
-        {seed && <g transform={`translate(${seed.x.toFixed(2)} ${seed.y.toFixed(2)}) rotate(${seed.turn.toFixed(2)})`} strokeLinecap="round" opacity={part(s, LET_GO, LET_GO + 14) * (1 - part(s, 314, 336))}><path d="M0 -2 V9" stroke="#59627A" strokeWidth="1.1" />{range(11).map((i) => { const a = ((i / 10) * 156 - 78) * (Math.PI / 180); return <path key={i} d={`M0 -2 l${(Math.sin(a) * 9).toFixed(2)} ${(-Math.cos(a) * 7).toFixed(2)}`} stroke="#59627A" strokeWidth="0.8" />; })}<path d="M0 8 V13" stroke="#B98A4E" strokeWidth="2.2" /></g>}
+        {seed && <g transform={`translate(${seed.x.toFixed(2)} ${seed.y.toFixed(2)}) rotate(${seed.turn.toFixed(3)})`} strokeLinecap="round" opacity={part(s, LET_GO, LET_GO + 14) * (1 - part(s, 314, 336))}><path d="M0 -2 V9" stroke="#59627A" strokeWidth="1.1" />{range(11).map((i) => { const a = ((i / 10) * 156 - 78) * (Math.PI / 180); return <path key={i} d={`M0 -2 l${(Math.sin(a) * 9).toFixed(2)} ${(-Math.cos(a) * 7).toFixed(2)}`} stroke="#59627A" strokeWidth="0.8" />; })}<path d="M0 8 V13" stroke="#B98A4E" strokeWidth="2.2" /></g>}
       </g>
     </g>
   );
