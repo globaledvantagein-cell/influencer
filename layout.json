@@ -1,0 +1,129 @@
+{
+ "id": "eg034-career-guide-notice-period",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 45.4,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 5.4,
+   "events": [],
+   "texts": [
+    "Quit by *email*? Doesn't count",
+    "Career Tuesday",
+    "NOTICE",
+    "Quitting a job in Germany"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 4.933333333333334,
+   "t1": 9.2,
+   "events": [],
+   "texts": [
+    "Your notice: the *Kündigung*",
+    "Doesn't count",
+    "Email / chat",
+    "not written form",
+    "Counts",
+    "Paper + signature",
+    "signed by hand"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 8.733333333333333,
+   "t1": 13.4,
+   "events": [],
+   "texts": [
+    "On paper, *signed by hand*",
+    "§ 623 BGB: in writing"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 12.933333333333334,
+   "t1": 19.366666666666667,
+   "events": [
+    14.433333333333334,
+    18.066666666666666
+   ],
+   "texts": [
+    "Your *notice period*",
+    "Check your contract first",
+    "Nothing there? The law"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 18.9,
+   "t1": 24.066666666666666,
+   "events": [],
+   "texts": [
+    "Legal notice, if your contract says nothing",
+    "4 weeks",
+    "to the 15th or the end of a month"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 23.6,
+   "t1": 26.966666666666665,
+   "events": [],
+   "texts": [
+    "Probation: up to 6 months",
+    "2 weeks",
+    "notice during probation"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 26.5,
+   "t1": 32.333333333333336,
+   "events": [],
+   "texts": [
+    "After *years* in a company",
+    "Your boss",
+    "Longer notice",
+    "grows with your years",
+    "You",
+    "Same as before",
+    "unless your contract says more"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 31.866666666666667,
+   "t1": 35.96666666666667,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "gesetze-im-internet.de"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 35.5,
+   "t1": 41.333333333333336,
+   "events": [],
+   "texts": [
+    "Ready for your next move?",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 40.86666666666667,
+   "t1": 45.4,
+   "events": [],
+   "texts": [
+    "How long is *your* notice?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}

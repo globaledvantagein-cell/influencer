@@ -1,0 +1,132 @@
+{
+ "id": "eg034-career-guide-notice-period",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 5.4s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 45.42,
+  "size_mb": 18.86,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 5
+ },
+ "voice": {
+  "engine": "kokoro",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9154,
+    "misheard": [
+     {
+      "said": "got",
+      "heard": "bought",
+      "at": 0.08
+     },
+     {
+      "said": "kündigung",
+      "heard": "kundigung",
+      "at": 6.82
+     },
+     {
+      "said": "gesetze im internet dot de",
+      "heard": "gazettesayminternet d",
+      "at": 34.1
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermony",
+      "at": 39.72
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9077,
+    "misheard": [
+     {
+      "said": "kündigung",
+      "heard": "kindergarten",
+      "at": 7.02
+     },
+     {
+      "said": "law says",
+      "heard": "loss has",
+      "at": 20.38
+     },
+     {
+      "said": "gesetze im internet dot de",
+      "heard": "jezetsayiminternet ti",
+      "at": 33.78
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 38.92
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9077,
+    "misheard": [
+     {
+      "said": "kündigung",
+      "heard": "kundigung",
+      "at": 7.84
+     },
+     {
+      "said": "you",
+      "heard": "if",
+      "at": 33.12
+     },
+     {
+      "said": "gesetze im internet dot de",
+      "heard": "shasetsatiminternet d",
+      "at": 35.48
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 40.88
+     },
+     {
+      "said": "tell",
+      "heard": "team",
+      "at": 45.18
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9231,
+    "misheard": [
+     {
+      "said": "kündigung",
+      "heard": "kundigung",
+      "at": 7.16
+     },
+     {
+      "said": "gesetze im internet dot de",
+      "heard": "jessetsieiminternet da",
+      "at": 33.66
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 39.2
+     }
+    ]
+   }
+  ]
+ }
+}
