@@ -46,8 +46,9 @@ const MOVES_FREELY: TransitionName[] = ["lift", "push", "slide", "zoom", "smashC
  * starts before the transition is over, so no frame is empty: under a hidden cut the next scene is seen from the middle on
  * and has to be standing by then; in the other transitions its words arrive while it comes in.
  */
-const toScene = (scene: SceneBase, name: TransitionName, next: TransitionName | undefined, i: number, { fps, transition }: VideoProps): SceneBase => {
-  const length = toTicks(transition, fps);
+const toScene = (scene: SceneBase, name: TransitionName, next: TransitionName | undefined, i: number, video: VideoProps): SceneBase => {
+  const { fps } = video;
+  const length = toTicks(video.transition, fps);
   const end = toTicks(scene.dur, fps) - length;
   const leave: SceneBase["leave"] = next && MOVES_FREELY.includes(next) ? [end - 0.25 * length, end + 0.3 * length] : undefined;
   const lead = i === 0 ? 0 : name in SEAMLESS ? SEAMLESS_LEAD : SCENE_LEAD;
