@@ -17,6 +17,10 @@ import {
   DrawMark,
   EASE,
   EDGE,
+  type FilmPlace,
+  FilmBack,
+  FilmHero,
+  FilmObject,
   FitBox,
   fitFlapSize,
   FlagStripe,
@@ -50,6 +54,8 @@ import {
   SplitFlap,
   storyAt,
   TIME,
+  useFilmPicture,
+  useWhen,
   Vignette,
   WaveBreak,
   whenStory,
@@ -83,9 +89,28 @@ const zoneOf = (s: SceneBase, format: "short" | "long") => {
   const k = kOf(format);
   const maxWidth = format === "short" ? 920 : 1500;
   const gap = 36 * (format === "short" ? 1 : LONG_SCALE);
-  if (s.type === "quote") return deriveZone(format, { object: heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 }), gap, text: str(s.text), size: 128 * k, maxWidth, below: str(s.by) ? gap + 84 * k : 0 });
-  if (s.type === "hook" && !str(s.flap)) return deriveZone(format, { object: heroSize(format, str(s.headline).length, { min: 300, max: 600, longText: 60 }), gap, text: str(s.headline), size: 150 * k, maxWidth, below: gap + 14 * k + (str(s.kicker) ? gap + 76 * k : 0) });
+  if (s.type === "quote") return deriveZone(format, { object: heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 }, s), gap, text: str(s.text), size: 128 * k, maxWidth, below: str(s.by) ? gap + 84 * k : 0 });
+  if (s.type === "hook" && !str(s.flap)) return deriveZone(format, { object: heroSize(format, str(s.headline).length, { min: 300, max: 600, longText: 60 }, s), gap, text: str(s.headline), size: 150 * k, maxWidth, below: gap + 14 * k + (str(s.kicker) ? gap + 76 * k : 0) });
   return deriveZone(format, null);
+};
+/** Scenery that stands on the lower edge of the picture. */
+const SCENERY = ["skyline", "autobahn", "harbour", "alps", "christmasMarket", "forest", "trainView"];
+const isScenery = (v: unknown) => SCENERY.some((name) => name === v);
+/** What the film crew (kit/film.tsx) has to know about a scene: where things stand, what is behind them, when the action comes. */
+export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
+  const start = s.from === 0 ? OBJECT_HEAD_START : s.enter;
+  const { from = 0, speed } = storyOf(s);
+  let action: number | undefined; // the first fast moment of the object or its effect, once it stands there
+  for (let t = Math.max(0, start + 40); t < s.dur * 0.75 && action === undefined; t += 2) if (isFast("object", s.icon, from + storyAt(t - start, speed)) || isFast("around", s.vfx, t - start) || isFast("behind", s.vfx, t - start)) action = t;
+  return {
+    zone: zoneOf(s, format),
+    isExact: s.type === "quote" || (s.type === "hook" && !str(s.flap)),
+    hasEffect: isParticles(s.vfx) || isKeyOf(SCENE_FX, s.vfx) || s.vfx === "depthBlur",
+    isGround: isScenery(s.vfx),
+    isTwoPart: isKeyOf(SCENE_FX, s.vfx) && isKeyOf(OBJECT_FX, s.vfx),
+    isWide: isKeyOf(PLAY_FX, s.vfx),
+    action,
+  };
 };
 /** Free units of the object's artboard between the brand mark and the object. On 16:9 the mark is not above it. */
 const roomOf = (s: SceneBase, format: "short" | "long") => { const { y, size } = zoneOf(s, format).object; return format === "long" ? undefined : Math.max(6, (y - 268) / (size / 200)); };
@@ -114,7 +139,8 @@ const SceneBack: React.FC<{ s: SceneBase; at: number; objectStart?: number; form
   return null;
 };
 
-const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap?: number; back?: React.ReactNode; shakeAt?: number; isHandheld?: boolean }> = ({ format, children, gap = 48, back, shakeAt, isHandheld }) => {
+const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap?: number; back?: React.ReactNode; shakeAt?: number; isHandheld?: boolean }> = ({ format, children, gap = 48, back, shakeAt: shakes, isHandheld }) => {
+  const shakeAt = useWhen()(shakes);
   const isShort = format === "short";
   const page = (
     <AbsoluteFill
@@ -136,13 +162,11 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
     </AbsoluteFill>
   );
   const held = isHandheld ? <HandheldDrift>{page}</HandheldDrift> : shakeAt === undefined ? page : <CameraShake start={shakeAt}>{page}</CameraShake>;
-  return back ? (
+  return (
     <>
-      {back}
+      <FilmBack>{back}</FilmBack>
       {held}
     </>
-  ) : (
-    held
   );
 };
 
@@ -160,14 +184,21 @@ const storyOf = (s: SceneBase): Story => ({
   speed: typeof s.icon_speed === "number" ? Math.min(3, Math.max(0.25, s.icon_speed)) : undefined,
 });
 type HeroProps = { name: string; start: number; size: number; vfx?: string; story: Story; room?: number };
+/** The object itself, with the light and the thickness a camera gives it. */
+const Subject: React.FC<React.ComponentProps<typeof SceneObject> & { size: number }> = (p) => (
+  // a name without a drawing gets a smaller sign: it stands in the middle too
+  <div style={{ width: p.size, height: p.size * 1.04, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <FilmObject size={p.size}><SceneObject {...p} /></FilmObject>
+  </div>
+);
 /** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
 const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room }) => {
-  const hero = <SceneObject name={name} start={start} size={size} {...story} />;
+  const hero = <Subject name={name} start={start} size={size} {...story} />;
   const box = { width: size, height: size * 1.04 };
   if (vfx === "motionBlur" || vfx === "trail") return (
     <MotionTrail kind={vfx === "trail" ? "trail" : "blur"} start={start} duration={FLIGHT + 2} {...box}>
       <FlyIn start={start}>
-        <SceneObject name={name} start={start - 20} size={size} {...story} />
+        <Subject name={name} start={start - 20} size={size} {...story} />
       </FlyIn>
     </MotionTrail>
   );
@@ -185,7 +216,7 @@ const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room })
     return (
       // the sea needs the lower edge of the picture: there the object stands below the words
       <div style={{ position: "relative", isolation: "isolate", order: vfx === "waveBreak" ? 1 : undefined, ...box }}>
-        <Effect name={name} start={start} size={size}><SceneObject name={name} start={start + late} size={size} {...story} /></Effect>
+        <Effect name={name} start={start} size={size}><Subject name={name} start={start + late} size={size} {...story} /></Effect>
       </div>
     );
   }
@@ -206,13 +237,14 @@ const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room })
   );
 };
 /** The same as a camera sees it: while the object or its effect is fast, the shutter smears it; standing still it is sharp. */
-const Hero: React.FC<HeroProps> = (p) => {
+const HeroSeen: React.FC<HeroProps> = (p) => {
   const t = useKitFrame() - p.start;
   const { from = 0, speed } = p.story;
   const late = isKeyOf(OBJECT_FX, p.vfx) ? OBJECT_FX[p.vfx][1] : 0;
   const isOn = t > 0 && (isFast("object", p.name, from + storyAt(t, speed)) || isFast("around", p.vfx, t - late));
   return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}><Shutter isOn={isOn}><HeroParts {...p} /></Shutter></div>;
 };
+const Hero: React.FC<HeroProps> = (p) => <FilmHero size={p.size} order={p.vfx === "waveBreak" ? 1 : undefined} canCrop={!isKeyOf(PLAY_FX, p.vfx)}><HeroSeen {...p} /></FilmHero>;
 /** When the picture shakes: on request, or by itself when the scene's object stamps something. */
 const shakeOf = (s: SceneBase, objectStart: number): number | undefined => {
   if (s.vfx === "none") return undefined;
@@ -233,8 +265,10 @@ const kOf = (format: "short" | "long") => (format === "short" ? 1 : LONG_SCALE);
  * `min` once the text reaches `longText` characters), so its detail reads on a phone while the headline keeps
  * its size. A hook with a flap board is already full, so its object stays at `min`. 16:9 frames have no spare height: they keep `min`.
  */
-const heroSize = (format: "short" | "long", textLength: number, { min, max, longText }: { min: number; max: number; longText: number }) =>
-  format === "long" ? min * LONG_SCALE : Math.round(interpolate(textLength, [longText * 0.4, longText], [max, min], clamp));
+const heroSize = (format: "short" | "long", textLength: number, { min, max, longText }: { min: number; max: number; longText: number }, s?: SceneBase) => {
+  const near = s?.camera === "closeUp" || s?.camera === "macro" ? 1.3 : 1; // a camera that stands near sees a larger object
+  return format === "long" ? min * LONG_SCALE * near : Math.round(interpolate(textLength, [longText * 0.4, longText], [max * near, min], clamp));
+};
 
 // In the opening scene the object is already this far into its story at frame 0: the picture is complete for the
 // thumbnail, and its main action (the coin spins, the stamp lands) plays in the first second.
@@ -254,7 +288,7 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
   const W = isShort ? 920 : 1500;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={Math.max(0, e + 10)} objectStart={isOpening ? OBJECT_HEAD_START : e} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
-      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
+      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 }, flap ? undefined : s)} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
       <Kinetic text={str(s.headline)} start={e + 4} size={(flap ? 126 : 150) * k} maxWidth={W} />
       <FlagStripe start={e + 12} width={200 * k} height={14 * k} isSettled={isOpening} />
@@ -292,7 +326,7 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
       shakeAt={shakeOf(s, e)}
       isHandheld={s.vfx === "handheld"}
     >
-      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
+      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 }, s)} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
         <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={3} cycle={5} stagger={9 / Math.max(1, value.length)} />
@@ -554,6 +588,8 @@ export const ImageScene: React.FC<Props> = ({ s, format }) => {
   const k = kOf(format);
   const e = s.enter;
   const p = interpolate(frame, [e, e + TIME.object], [0, 1], { ...clamp, easing: EASE.out });
+  const box = format === "short" ? { width: 920, height: 900 } : { width: 1102, height: 620 };
+  const filmed = useFilmPicture(box);
   const kb = interpolate(frame, [0, durationInFrames], [1.0, 1.08], { ...clamp, easing: EASE.camera });
   return (
     <Stage format={format} gap={36}>
@@ -571,7 +607,7 @@ export const ImageScene: React.FC<Props> = ({ s, format }) => {
           rotate: `${(1 - p) * -2}deg`,
         }}
       >
-        <Img src={staticFile(str(s.src))} style={{ width: "100%", height: "100%", objectFit: "cover", scale: String(kb) }} />
+        <Img src={staticFile(str(s.src))} style={{ width: "100%", height: "100%", objectFit: "cover", ...(filmed ?? { scale: String(kb) }) }} />
       </div>
       {str(s.caption) && <Line text={str(s.caption)} start={e + 10} size={46 * k} color={COLORS.ink} weight={600} />}
       {str(s.credit) && <Line text={str(s.credit)} start={e + 14} size={26 * k} color={COLORS.inkMute} />}
@@ -587,7 +623,7 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const dots = Math.floor((frame - e) / 15) % 4;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
-      <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
+      <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 }, s)} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
       {str(s.by) && (
         <div style={{ position: "relative" }}>

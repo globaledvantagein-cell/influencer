@@ -15,6 +15,7 @@
  */
 import { Easing, interpolate, spring } from "remotion";
 import { useKitConfig, useKitFrame } from "./clock";
+import { softBlur } from "./softBlur";
 
 export const EASE = {
   out: Easing.bezier(0.3, 0.2, 0.15, 1),
@@ -69,8 +70,8 @@ export const useSec = () => {
   return (s: number) => s * fps;
 };
 
-/** A blur in px as a filter; below a quarter of a pixel there is none, so whatever stands still is sharp. */
-export const blurOf = (px: number): string | undefined => (px > 0.25 ? `blur(${px.toFixed(2)}px)` : undefined);
+/** A blur in px as a filter, without the steps of `blur()` (see softBlur.tsx); it ends at nothing, so whatever stands still is sharp. */
+export const blurOf = softBlur;
 
 /** Up and down again without a corner: 0 at both ends, 1 in the middle. For glows, nods, passing light. */
 export const swell = (p: number) => (p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * p) ** 2);

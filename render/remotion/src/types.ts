@@ -16,6 +16,11 @@ export type SceneBase = {
   icon_from?: number; // starts the object's story at this frame, e.g. 165 = the flock forms its pin
   icon_speed?: number; // story frames per film frame, 0.25 to 3
   vfx?: string; // asks for one effect by name (see VfxName in scenes/Scenes.tsx)
+  camera?: string; // asks for one camera shot by name (CAMERAS in kit/cameraShots.tsx); "none" ends a oneTake
+  speed?: string; // how time runs for the object and its effect (SPEEDS in kit/speedTools.ts)
+  speed_at?: number; // 0 to 1: where in the scene the slow part or the stop comes
+  look?: string | string[]; // one or several looks (LOOKS in kit/looks.tsx)
+  look_mood?: string; // colours of the look `grade`: tealOrange, golden, blueHour
   // the cues.json fields for this scene type:
   [key: string]: unknown;
 };
