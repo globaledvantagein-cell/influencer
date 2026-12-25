@@ -12,7 +12,7 @@ read `remotion-markup` before changing the kit.
 
 ```
 cues.json + words.json + mix.wav
-   └─ render/pipeline/remotion_props.py   every time → frame numbers; scene transitions centred on their word
+   └─ render/pipeline/remotion_props.py   every time → frame numbers at `fps`; scene transitions centred on their word
         └─ props.json
              └─ npx remotion render Short|Long   (render/pipeline/render_video.py does this + stills + final encode)
 ```
@@ -20,23 +20,60 @@ cues.json + words.json + mix.wav
 `python render/pipeline/build.py <pkg> --out <dir> [--preview]` runs everything (voice → mix → render → poster →
 captions → QA). Locally without Remotion's browser: `REMOTION_BROWSER=/path/to/chrome-headless-shell`.
 
-## Motion language (`src/kit/motion.ts`)
+## Motion language (`src/kit/motion.ts`, `src/kit/clock.tsx`)
+
+**Slow, soft and smooth (owner, 25 Dec 2026): like Apple animation. Nothing bounces, shakes, flashes or stops at once.**
+
+### Time: ticks, not frames
+
+The kit counts in **ticks of 1/30 second**, as fractions, whatever `fps` the props say. At 60 fps the clock goes 0, 0.5, 1,
+1.5 …, so everything has the same speed at 30 and at 60 fps, and at 60 fps every frame is a real moment of its own.
+`Video.tsx` turns the frame numbers of the props (`from`, `dur`, `enter`, `items`) into ticks; `fps` and `transition` are read
+from the props and never assumed.
+
+- `useKitFrame()` and `useKitConfig()` instead of `useCurrentFrame()` and `useVideoConfig()`; `sec(0.8)` = 24 ticks.
+- `t` is a fraction: never `table[t]`, `Math.floor(t)` or one simulation step per tick (that still looks like 30 fps). Use
+  `between(table, t)`.
+- `node tools/measureMotion.mjs <name>` compares every number of a drawing half a tick apart and reports what stutters or
+  jumps. `node tools/demo.mjs scenes.json build/x.mp4 --strip=12 --curve` renders a 60 fps clip without a voice and prints how
+  much the picture changes from frame to frame: a transition has to be one soft bell without a spike.
+
+### How long things take
+
+| What | Time | Where |
+|---|---|---|
+| scene transition | `transition` of the props (54 frames at 60 fps = 0.9 s), all of it used | transitions*.tsx |
+| a word, a line | 0.67 s; all words of a headline stand after 0.9 s, however many there are | `TIME.text`, `TIME.spread` |
+| hero object arrives | 0.8 s, then its story runs at 0.8 speed (`STORY_TEMPO`) and starts softly | `TIME.object`, `storyAt` |
+| chip, row, tag, board tile | 0.6 s; a flap of the board falls in 0.2 s | `TIME.piece` |
+| effect (VFX) | 1.5 to 3 s for its main action; scenery and long stories last as long as the scene | `TIME.fxMin` |
+
+### Curves
 
 | Name | Curve | Use |
 |---|---|---|
-| `EASE.out` | bezier(0.16, 1, 0.3, 1) | almost every entrance: fast start, long soft landing |
-| `EASE.outBack` | bezier(0.34, 1.36, 0.64, 1) | small overshoot (VS tag, parts of objects landing) |
-| `EASE.inOut` | bezier(0.65, 0, 0.35, 1) | camera, transitions, marker swipes |
-| `EASE.in` | bezier(0.7, 0, 0.84, 0) | exits: short, get out of the way |
-| `EASE.cine` | bezier(0.76, 0, 0.24, 1) | scene transitions: slow out of the old scene, fast through the middle, soft landing (both halves share it, so their speeds agree) |
-| `EASE.camera` | bezier(0.37, 0, 0.63, 1) | the camera's push-in over a whole scene |
-| `SPRING.snappy` | damping 24, stiffness 220, mass 0.7 (lands without overshoot) | panels, tags, UI |
-| `SPRING.bouncy` | damping 13, stiffness 180, mass 0.6 (one overshoot of about 8 %, then still) | signs, objects, logo |
-| `SPRING.soft` | damping 200, stiffness 120 (overdamped: slow, heavy settle) | bars, rings, big panels |
+| `EASE.out` | bezier(0.3, 0.2, 0.15, 1) | almost every entrance: soft start, long landing |
+| `EASE.outBack` | bezier(0.32, 0.1, 0.2, 1) | the name is old: it arrives and does **not** run too far any more |
+| `EASE.inOut` | bezier(0.5, 0, 0.3, 1) | moves inside the frame, marker swipes |
+| `EASE.in` | bezier(0.55, 0, 0.85, 0.5) | exits |
+| `EASE.cine` | bezier(0.5, 0, 0.2, 1) | scene transitions (both halves share it, so their speeds agree) |
+| `EASE.camera` | bezier(0.37, 0, 0.63, 1) | the camera's push-in, breathing light |
+| `EASE.glide` | bezier(0.35, 0.15, 0.65, 0.85) | things that cross the whole picture |
+| `SPRING.snappy` / `bouncy` / `soft` | critically damped, stand after 0.6 / 0.75 / 0.9 s | UI / objects, signs, logo / bars, rings, the job wheel |
+| `swell(p)` | sin² | light, glows and nods: up and away again without a corner |
 | `float()` | sine wobble | idle motion: nothing sits perfectly still |
 
-Rules: animate with `useCurrentFrame()` + `interpolate()`/`spring()` only (CSS animations don't render);
-use `scale` / `translate` / `rotate` properties; entrances 10–20 frames; stagger 2–4 frames; exits ≤ 8 frames.
+### Motion blur
+
+`Shutter` draws what is fast at five moments of the same frame and averages them, as a camera does while its shutter is open
+(`SHUTTER` = 0.9 of a frame). The smear is as long as the way made in that time, so it is gone by itself before the thing
+stands still. It is only switched on in the moments listed in `src/kit/fastParts.json`, measured by the tool: after changing or
+adding objects or effects run `node tools/measureMotion.mjs --write <names>`. Never put text inside a `Shutter`; words have
+their own blur while they arrive (`blurOf`) and are sharp when they stand.
+
+Rules: animate with the kit's clock + `interpolate()`/`spring()` only (CSS animations don't render); use `scale` /
+`translate` / `rotate` properties; entrances 18–27 ticks; everything of a scene but its items stands 0.9 s after its word;
+exits 18 ticks or more.
 
 ## Brand (`src/kit/theme.ts`, `src/kit/fonts.ts`)
 
@@ -59,17 +96,17 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 |---|---|---|---|
 | `Background` | Background.tsx | Site hero background; 4 glows drift on noise, film grain 3.5 %; `accent` changes which glow leads per scene | `accent` |
 | `Camera` | Camera.tsx | Virtual camera around every scene: an eased push-in over the whole scene (soft start and end), a tiny drift that fades in, and with `hasLanding` a small counter-move so the scene lands after its transition. Frame 0 of the video is exactly at rest | `push` (0.03), `drift` (6 px), `hasLanding` |
-| `SplitFlap` | SplitFlap.tsx | **Signature.** Departure-board tiles flip through random letters (real two-half flap) and land left→right with a bounce. Moulded tiles, recessed hinge with pins, stacked flaps under each tile, cast shadow while flipping, flash on landing, passing sheen. `isNumeric` = a number: digits flip through digits only, signs (€ , . %) on narrow fixed tiles | `word`, `start`, `size`, `flips`, `stagger`, `cycle`, `isNumeric` |
+| `SplitFlap` | SplitFlap.tsx | **Signature.** Departure-board tiles flip through random letters (real two-half flap) and land softly left→right. Moulded tiles, recessed hinge with pins, stacked flaps under each tile, cast shadow while flipping, soft light on landing, passing sheen. `isNumeric` = a number: digits flip through digits only, signs (€ , . %) on narrow fixed tiles | `word`, `start`, `size`, `flips`, `stagger`, `cycle`, `isNumeric` |
 | `DepartureBoard` | SplitFlap.tsx | The whole board: framed navy panel with screws, status lights, an amber LED label, a small tricolour and the tiles in a recessed tray. Tile size fits the word to `width` (`fitFlapSize`) | `word`, `label`, `width`, `start`, `maxSize`, `isVisible` |
-| `Kinetic` | Text.tsx | Headline: words rise into place with fade + blur→sharp, a small overshoot and tilt (never clipped). `*word*` = ink text on a solid yellow highlighter block that wipes in; numbers turn blue | `text`, `start`, `size`, `stagger`, `align`, `maxWidth` |
-| `Counter` | Text.tsx | Counting number in heavy type: keeps its final width from frame 1 (leading zeros dimmed), keeps prefix/suffix/separators (`€60,000`, `7,100+`, `4.5%`), pops when it lands. Text without digits just pops in. (The `stat` scene shows numbers on split-flap tiles instead) | `value`, `start`, `duration`, `size`, `color` |
+| `Kinetic` | Text.tsx | Headline: words rise into place with fade + blur→sharp (never clipped). `*word*` = ink text on a solid yellow highlighter block that wipes in; numbers turn blue | `text`, `start`, `size`, `stagger`, `align`, `maxWidth` |
+| `Counter` | Text.tsx | Counting number in heavy type: keeps its final width from frame 1 (leading zeros dimmed), keeps prefix/suffix/separators (`€60,000`, `7,100+`, `4.5%`). Text without digits fades in. (The `stat` scene shows numbers on split-flap tiles instead) | `value`, `start`, `duration`, `size`, `color` |
 | `Line` | Text.tsx | Supporting line that fades up; `hasBand` puts it on a flat yellow band with an ink outline (the high-contrast claim strip) | `text`, `start`, `size`, `hasBand` |
-| `IconBadge` | UI.tsx | Pictogram sign like in a station: flat square, ink outline, hard offset shadow, heavy icon (yellow with a black pictogram by default; other `bg` = white pictogram). Stamps in with a quarter-turn. For big illustrated objects use `SceneObject` | `name`, `start`, `size`, `bg`, `fg` |
+| `IconBadge` | UI.tsx | Pictogram sign like in a station: flat square, ink outline, hard offset shadow, heavy icon (yellow with a black pictogram by default; other `bg` = white pictogram). Grows into place with a small turn. For big illustrated objects use `SceneObject` | `name`, `start`, `size`, `bg`, `fg` |
 | `Chip` | UI.tsx | Label tag like a printed sticker: flat, squared corners, heavy type. outline / blue / yellow / green / dark, optional icon or live dot | `label`, `variant`, `icon`, `dot`, `size` |
 | `LiveDot` | UI.tsx | Flat status-lamp dot with one ring leaving it | `color`, `size` |
 | `Card` | UI.tsx | Panel: flat white sign with a 3 px ink outline and a hard offset shadow; rises a short way into place. `isActive` = blue outline and shadow, lifted | `start`, `from`, `isActive`, `width`, `padding` |
 | `JobCard` | UI.tsx | Job listing as a ticket: ink monogram block, role in heavy type, company and city with their own pictograms, yellow NEW tag, salary / tags as stickers. Active = blue, lifted, with a yellow reading bar along the bottom | `role`, `company`, `city`, `salary`, `tags`, `isActive`, `scale` |
-| `SearchBar` | UI.tsx | Address bar: white, ink outline, hard shadow; types its text with a yellow block caret, padlock for URLs, flat blue button pushed down onto its shadow, then a yellow loading bar along the bottom | `text`, `start`, `button`, `pressAt` |
+| `SearchBar` | UI.tsx | Address bar: white, ink outline, hard shadow; types its text with a breathing yellow block caret, padlock for URLs, flat blue button pushed down onto its shadow, then a yellow loading bar along the bottom | `text`, `start`, `button`, `pressAt` |
 | `Cursor` | UI.tsx | Pointer glides on a curve and clicks (press) | `from`, `to`, `start`, `clickAt` |
 | `LightSweep` | FX.tsx | Diagonal light band crossing a parent once. Not used by the flat elements; kept for special cases | `start`, `duration`, `strength` |
 | `Ripple` | FX.tsx | Expanding fading rings: "something happened here" | `start`, `size`, `color`, `rings`, `fill` |
@@ -81,11 +118,11 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 | `Bars` | Charts.tsx | Bars drawn like a printed chart: flat ink bars on an ink baseline with ticks, label above in heavy type, value counting up on the right; `highlight` = blue with a yellow end cap. Grow on their word | `bars[]`, `unit` |
 | `Ring` | Charts.tsx | Flat progress ring: ink track, blue arc filling to a % around its children | `pct`, `start`, `size` |
 | `Watermark` | Brand.tsx | Small logo + site, always on (top centre on Shorts, top right on 16:9) | `site`, `format` |
-| `LogoReveal` | Brand.tsx | Big logo springs in with a light sweep over its shape, then breathes | `start`, `size` |
+| `LogoReveal` | Brand.tsx | Big logo grows in with a light sweep over its shape, then breathes | `start`, `size` |
 | `JobPoster` | JobPoster.tsx | A whole job on one slide: ink outline and hard shadow, flag-colour band along the top, ink monogram, company, big title, info grid (salary, location, work mode, level), badges (visa, relocation, entry level, no German) | `job`, `start`, `width` |
 | `SalaryRange` | SalaryRange.tsx | Salary drawn as a measuring scale: ink axis with ticks and step labels, a flat blue block growing from low to high, both values counting up side by side above it, optional marker planted on the axis with its label (red = threshold, ink = median) | `min`, `max`, `marker`, `markerColor`, `labels`, `unit`, `axisMin`, `axisMax`, `width` |
 | `MythFact` | MythFact.tsx | MYTH panel: every line of the myth is struck through in red; then the FACT panel flips up under it with a green shadow and a tick that draws itself | `myth`, `fact`, `start`, `flipAt` |
-| `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow with a bounce, upcoming words dimmed. **OFF by default** (owner, 2026-12-06): shown only when `config/channel.json` → `video.burned_captions` is true. Don't rely on subtitles: the on-screen graphics must carry the story | `pages`, `bottom`, `size` |
+| `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow, upcoming words dimmed. **OFF by default** (owner, 2026-12-06): shown only when `config/channel.json` → `video.burned_captions` is true. Don't rely on subtitles: the on-screen graphics must carry the story | `pages`, `bottom`, `size` |
 | `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow` (`pin` = a road map of Germany unfolds, five pins go in, a red thread joins them), plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key tools medical coffee` (ObjectsWork.tsx; `tools` = Ausbildung and trades, `medical` = nursing and sick leave, `coffee` = breaks and office habits) and living objects `suitcase train flat bike umbrella university books flag rocket` (ObjectsLife.tsx; `flat` = renting, `umbrella` = insurance, `books` = learning German; `rocket` = a generic small launcher that assembles on its pad, ignites and lifts a little). **Simulated, with a long story** (own table below): `flag cradle hourglass watch glass coin drop snowglobe flock sunflower domino cuckoo lock paperplane ferriswheel typewriter scale harbour canallock daynight thunderstorm candle soapbubble marblerun elevator popupbook hotairballoon steamloco lighthouse musicbox orrery mokapot printingpress parcelsorter pinball windturbine recordplayer vendingmachine safe cablecar drawbridge letterjourney towercrane aquarium beehive airport breadoven`. The six most used ones tell a full story (ObjectsCore.tsx): `check` = a hand stamp approves a form, `euro` = notes, coin stacks and a spinning coin, `shield` = assembles, then blocks attacks, `chat` = a question gets its answer, `cross` = stop sign struck with ✕ while a barrier closes, `briefcase` = the bag opens and a CV and contract rise out. **Jobs, told by their tools, no people** (ObjectsJobs.tsx, for role, salary and jobs videos): `developer` (code on screen) `nurse` (heart, stethoscope, drip) `chef` (range, tossing pan) `electrician` (fuse box) `engineer` (blueprint, gears) `builder` (crane, brick wall) `driver` (truck) `scientist` (flask, microscope) `teacher` (board writes der/die/das) `warehouse` (conveyor, scanner gate) `waiter` (laid table) `interview` (two chairs, CV, tick) `users` (three staff cards = team, colleagues). **Town and home** (ObjectsTown.tsx): `tram` `atm` (cash) `postbox` `doner` `anmeldung` (address registration, gets stamped) `fridge` `heating` (radiator with thermostat: energy bill, winter). **Everyday Germany** (ObjectsDaily.tsx): `calculator` (tax, net pay) `healthcard` `pfand` (bottle deposit) `bakery` `cart` (supermarket) `washer` `car` (Autobahn, driving licence) `christmas` `wifi` (internet contract) `recycling` (the four bins). **Cities** (ObjectsCities.tsx, one per landmark): `berlin munich hamburg cologne frankfurt`. The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
 | `Globe3D` | Globe3D.tsx | Real 3-D dotted globe (land dots projected every frame) with routes from India, Turkey, Nigeria, the Philippines and Brazil arcing to a pin on Germany. It is the `globe` object | `t`, `radius` |
 | `FitBox` | FitBox.tsx | Safe-area guard: scales a scene's column down until it fits its box | `maxWidth`, `maxHeight`, `gap` |
@@ -94,9 +131,9 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 ### Simulated objects with a long story
 
 These objects are small physics simulations (`<name>Motion.ts`, computed once, the same on every machine) with a story
-of 240 to 470 frames, researched from photographs, papers and drawings. Most scenes are shorter, so a scene may say
-which part it wants: **`icon_from`** (first frame of the story to show) and **`icon_speed`** (story frames per film
-frame, 0.25 to 3). Without them the story starts at its beginning at normal speed, as before.
+of 240 to 470 ticks (8 to 16 s), researched from photographs, papers and drawings. Most scenes are shorter, so a scene may say
+which part it wants: **`icon_from`** (first tick of the story to show) and **`icon_speed`** (1 = its normal calm
+speed, 0.25 to 3). Without them the story starts at its beginning at normal speed, as before.
 
 | Icon | What happens | Good for | Parts worth asking for (`icon_from`) | Files |
 |---|---|---|---|---|
@@ -172,7 +209,7 @@ Each transition is one camera move: both halves use `EASE.cine`, the old scene s
 one's own content starts to appear (never an empty frame), and a short blur peaks mid-move and is exactly zero at rest.
 `Video.tsx` never uses the same transition twice in a row.
 
-Every transition is 14 frames, centred on the scene's spoken word. CSS only (no WebGL), so renders stay fast.
+Every transition takes the `transition` of the props (0.9 s), centred on the scene's spoken word. CSS only (no WebGL), so renders stay fast.
 
 ### Seamless transitions (`src/kit/transitions-seamless.tsx`, shared parts in `seamlessTools.tsx`)
 
@@ -246,8 +283,8 @@ How they work, and what to keep when adding one:
 - Scenes are transparent, so B never hides A: A is always clipped with exactly the opposite shape. Background and
   brand mark stay outside and never move.
 - Under a hidden cut the next scene is seen from the middle on. `Video.tsx` therefore starts its content
-  `SEAMLESS_LEAD` (26) frames earlier; items still land on their spoken word.
-- Motion blur follows a 180° shutter: half of the way moved in one frame (`smearOf`). Straight moves use an SVG blur along
+  `SEAMLESS_LEAD` (34) ticks earlier, and that of the other transitions `SCENE_LEAD` (10) ticks; items still land on their spoken word.
+- Motion blur follows the shutter in `clock.tsx`: 0.9 of the way moved in one frame (`smearOf`). Straight moves use an SVG blur along
   one axis (`DirectionalBlur`), turns and zooms average 8 moments (`Smear`). Both are off in slow frames and at rest.
 - Checked for every one on both formats: no empty frame, and over a quarter of the frame at most 6 changes between
   light and dark, which is the most that is allowed (WCAG 2.3.1: three flashes in a second). Five reach it: `movingVan`,
@@ -267,13 +304,13 @@ designed, 0 = off) and `lite` (the cheap version). `"vfx": "full" | "lite" | "of
 | `Particles` | `preset`, `duration`, `count`, `seed`, `origin` | `coins` money, `confetti` something achieved, `paper` offices, `rain` `snow` weather and seasons, `dust` old or quiet things |
 | `Glow` | `size`, `color` | a soft light behind one important object |
 | `LensStreak` | `width`, `color` | one horizontal flare when something is revealed |
-| `Shine` | `duration`, `repeatEvery` (at least 90), `radius`, `color` | a glint over a card or badge; put it last inside the card |
-| `CameraShake` | `direction` (90 = downwards) | something heavy lands: a stamp, a sign. Once per second at most |
-| `HandheldDrift` | `seed` | a quiet scene that should feel filmed. Not together with a shake |
+| `Shine` | `duration`, `repeatEvery` (at least 120), `radius`, `color` | a glint over a card or badge; put it last inside the card |
+| `CameraShake` | `direction` (90 = downwards) | something heavy lands: the picture gives way softly and comes back (1 s). It no longer shakes |
+| `HandheldDrift` | `seed` | a quiet scene that should feel filmed. Not together with `shake` |
 | `DepthBlur` | - | a back layer goes soft and pale, so the object in front stands out |
 | `Grain`, `Vignette` | - | on in every video, on the background only |
-| `Shockwave` | `size`, `color`, `children` (the object, for the bent air) | a ring that races away from a hit |
-| `ImpactFlash` | `color` | one soft flash, never above 20 %. On the light background use a colour: white cannot be seen |
+| `Shockwave` | `size`, `color`, `children` (the object, for the bent air) | a ring that swells away from where something landed (1.6 s) |
+| `ImpactFlash` | `color` | one light that swells and dies away in 1.5 s, never above 20 %. On the light background use a colour: white cannot be seen |
 
 More `Particles` presets (`src/kit/particleDrawings.tsx`): `leaves` autumn, winter semester; `petals` spring; `hearts` care jobs,
 thanks; `notes` banknotes, salary; `balloons` birthday, anniversary; `bubbles` home, washing; `stars` night, wishes; `sparks`
@@ -331,7 +368,7 @@ Sixteen more effects (`src/kit/VFXMore.tsx`). The first six lie behind the whole
 | `NewSticker` | a sticker is slapped on; `text` (default `NEU`) | new things |
 
 **Computed from nature** (`src/kit/VFXNatureA.tsx`; the calculations lie in `natureAMotion.ts` (ink), `burnMotion.ts`,
-`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 130 frames or more. All of them stay clear of the brand
+`frostMotion.ts`, `crumpleMotion.ts`, `sparkMotion.ts`). They need time: give the scene 4.5 seconds or more. All of them stay clear of the brand
 mark and end above the text; next to a small object they are drawn smaller for that.
 
 | Effect | What you see | When to use | Own props |
@@ -639,7 +676,7 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 |---|---|---|
 | `hook` | SceneObject? · Kinetic · FlagStripe · **DepartureBoard**? (kicker = its LED label; without `flap` the kicker is a dark tag) · Line on a yellow band | `headline`, `kicker`, `flap` (word on tiles, any length: tiles shrink to fit), `sub`, `icon` |
 | `stat` | SceneObject · the number on **split-flap tiles** (`SplitFlap isNumeric`: digits flip through digits, signs sit on narrow tiles; text values use `Counter`) · Ruler · Kinetic · Line | `value`, `label`, `sub`, `icon`, `tone: "warn"` |
-| `list` | Kinetic title · ruled board lines with a ✓/✕ block; the line being spoken flashes yellow | `title`, `items: [{text, on, icon: check/cross}]` |
+| `list` | Kinetic title · ruled board lines with a ✓/✕ block; the line being spoken glows yellow | `title`, `items: [{text, on, icon: check/cross}]` |
 | `steps` | Kinetic title · ruled board lines with big index numbers (01, 02 …) | `title`, `items: [{text, on}]` |
 | `jobs` | tag · **3-D wheel of JobCards**: the job being spoken sits in the middle, its neighbours tilt away above and below; two ink markers point at the reading line | `title`, `jobs: [{role, company, city, salary, tags, on}]` |
 | `compare` | Kinetic · two panels (✕ white / ✓ ink) with flat red / green mark blocks · Counter values · yellow VS tag | `title`, `left: {label, value, note}`, `right: {...}` |
@@ -711,7 +748,7 @@ Scripts will need new elements over time — that's expected. A script chat may 
 
 Objects live in `src/kit/Objects.tsx`, `ObjectsCore.tsx`, `ObjectsWork.tsx`, `ObjectsLife.tsx`, `ObjectsJobs.tsx`, `ObjectsDaily.tsx`, `ObjectsTown.tsx` and `ObjectsCities.tsx`; the shared drawing style (palette,
 outline presets, `ease` / `back`, isometric helpers) is `src/kit/objectStyle.tsx`. An object is a `Draw` component:
-an SVG fragment on a 200×200 artboard that takes `t` (frames since it appeared) and nothing else.
+an SVG fragment on a 200×200 artboard that takes `t` (ticks since it appeared, a fraction) and nothing else.
 
 1. Draw it with the style in `objectStyle.tsx`: 5 px ink outline, three tones per surface (fill, shade, highlight),
    palette colours only, no gradients or blur, plenty of small true-to-life detail, no invented numbers or names.
