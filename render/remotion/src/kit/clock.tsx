@@ -48,29 +48,30 @@ export const between = (table: ArrayLike<number>, t: number): number => {
 /* ------------------------------------------------------------------ motion blur */
 /** How long the shutter is open, as a part of one frame: 0.9 is the softest that still looks like a camera at 60 fps. */
 export const SHUTTER = 0.9;
-const SAMPLES = 5; // 255 / 5 is whole, so the five pictures add up to exactly the colours of one
+// How much each of the five pictures counts, in 255ths: a shutter opens and closes softly. The sum is exactly 255, and as the
+// parts are not equal, their rounding errors do not add up to a visible step in flat colours.
+const WEIGHTS = [29, 55, 87, 53, 31];
 
 /**
  * What a camera records while its shutter is open: everything inside is drawn at five moments of the same frame and the
  * pictures are averaged. The smear is as long as the way a thing moves in that time, so it fades to nothing by itself
- * before the thing stands still. Costs five drawings: switch `isOn` only while something is fast. Never around text.
+ * before the thing stands still. `open` = 0 to 1, how far it is open. Costs five drawings: only while something is fast. Never
+ * around text.
  */
-export const Shutter: React.FC<{ isOn: boolean; samples?: 3 | 5; children: React.ReactNode }> = ({ isOn, samples = SAMPLES, children }) => {
+export const Shutter: React.FC<{ open: number; children: React.ReactNode }> = ({ open, children }) => {
   const { fps } = useVideoConfig();
   const outer = useContext(ClockContext);
-  if (!isOn) return <AbsoluteFill>{children}</AbsoluteFill>;
-  const open = toTicks(SHUTTER, fps);
+  const time = toTicks(SHUTTER, fps) * Math.min(1, open);
+  // standing still it is drawn as one layer of the same kind: otherwise every edge moves by a part of a pixel when the shutter opens
+  const pictures = open > 0 ? WEIGHTS.map((weight, i) => ({ share: weight / 255, late: (i / (WEIGHTS.length - 1) - 0.5) * time })) : [{ share: 1, late: 0 }];
   return (
     <AbsoluteFill style={{ isolation: "isolate" }}>
-      {Array.from({ length: samples }, (_, i) => {
-        const late = (i / (samples - 1) - 0.5) * open;
-        return (
-          <AbsoluteFill key={i} style={{ opacity: 1 / samples, mixBlendMode: "plus-lighter" }}>
-            {/* late first, then the speed of the scene: in slow motion the smear is short too */}
-            <ClockContext.Provider value={(ticks) => outer(ticks + late)}>{children}</ClockContext.Provider>
-          </AbsoluteFill>
-        );
-      })}
+      {pictures.map(({ share, late }, i) => (
+        <AbsoluteFill key={i} style={{ opacity: share, mixBlendMode: "plus-lighter" }}>
+          {/* late first, then the speed of the scene: in slow motion the smear is short too */}
+          <ClockContext.Provider value={(ticks) => outer(ticks + late)}>{children}</ClockContext.Provider>
+        </AbsoluteFill>
+      ))}
     </AbsoluteFill>
   );
 };
