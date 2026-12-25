@@ -81,7 +81,7 @@ const LANDS = { tilt: 0.949, towards: 0.446 }; // how it stands when it touches 
 export const capAt = (t: number, from: Spot, to: Spot): Spot & { normal: Vec; ring: number } => {
   if (t < CAP.land) {
     const s = ramp(t, BEAT.off, CAP.land);
-    const high = 90;
+    const high = 24; // low, so that it passes under the words
     // a parabola through both places, `high` above the first
     const rise = Math.sqrt(high) / (Math.sqrt(high) + Math.sqrt(high + to.y - from.y));
     const y = from.y - high + high * ((s - rise) / rise) ** 2;

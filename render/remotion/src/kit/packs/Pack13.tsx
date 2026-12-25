@@ -135,7 +135,7 @@ const TireTracks: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const drive = driveOf(lot);
   const pose = poseAt(drive, t);
   const isBack = pose.isBack;
-  const come = soft(t, 0, 36);
+  const come = soft(t, -6, 40);
   const lean = -1.6 * Math.tanh((pose.speed ** 2 * Math.tan(pose.steer) * 1.3) / 1.6);
   const nod = nudge(t - DRIVE.stop + 6, 9) - nudge(t - DRIVE.parked + 6, 9);
   const locked = soft(t, DRIVE.parked + 14, DRIVE.parked + 38);
@@ -155,7 +155,7 @@ const TireTracks: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
     return r > 0.02 && y < foot && (isShort || lane < 380) ? [{ x, y, r }] : [];
   });
   const bird = { x: isShort ? left + 56 : left + 190, y: near + (isShort ? 30 : 16) };
-  const fly = ramp(t, 118, 184);
+  const fly = ramp(t, 104, 164);
   return (
     <Full opacity={seen}>
       <defs>
@@ -200,15 +200,15 @@ const TireTracks: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         {isBack && <><Print id={`${id}br`} k={k} /><Print id={`${id}bf`} k={k} /></>}
         {/* a crow walks through the snow until the car comes */}
         <g opacity={come}>
-          {range(9).map((i) => { const [x, y, pressed] = [bird.x - 48 + i * 6, bird.y + 10 + (i % 2) * 3.4 + Math.sin(i) * 1.2, soft(t, i * 12 + 4, i * 12 + 20)]; return pressed > 0 && <path key={i} d={`M${fine(x)} ${fine(y)}l3.600 -2.200M${fine(x)} ${fine(y)}h4.300M${fine(x)} ${fine(y)}l3.600 2.200M${fine(x)} ${fine(y)}h-2`} stroke="#6F86B8" strokeWidth="1" fill="none" opacity={pressed.toFixed(2)} />; })}
+          {range(9).map((i) => { const [x, y, pressed] = [bird.x - 48 + i * 6, bird.y + 10 + (i % 2) * 3.4 + Math.sin(i) * 1.2, soft(t, i * 10 + 3, i * 10 + 19)]; return pressed > 0 && <path key={i} d={`M${fine(x)} ${fine(y)}l3.600 -2.200M${fine(x)} ${fine(y)}h4.300M${fine(x)} ${fine(y)}l3.600 2.200M${fine(x)} ${fine(y)}h-2`} stroke="#6F86B8" strokeWidth="1" fill="none" opacity={pressed.toFixed(2)} />; })}
           {fly < 1 && (() => {
-            const step = Math.min(9, Math.floor(t / 12) + soft(t % 12, 2, 12));
+            const step = Math.min(9, Math.floor(t / 10) + soft(t % 10, 1, 10));
             const [x, y] = [bird.x - 48 + step * 6 - fly * fly * (isShort ? 100 : 270), bird.y + 11 - fly * fly * (isShort ? 8 : 4)];
-            const spread = soft(t, 108, 128);
-            const flap = 0.5 - 0.5 * Math.cos((t - 118) * 0.34);
+            const spread = soft(t, 94, 114);
+            const flap = 0.5 - 0.5 * Math.cos((t - 104) * 0.34);
             const wing = (out: number) => fine(2 + spread * (out - 2 + flap * 8));
             return (
-              <g transform={`translate(${fine(x)} ${fine(y)}) scale(${fine((1 + fly * 0.5) * (isShort ? 1 : 0.8))}) rotate(${fine(mix(Math.sin(t * 0.1) * 9, 180, soft(t, 106, 132)))})`} fill={INK}>
+              <g transform={`translate(${fine(x)} ${fine(y)}) scale(${fine((1 + fly * 0.5) * (isShort ? 1 : 0.8))}) rotate(${fine(mix(Math.sin(t * 0.1) * 9, 180, soft(t, 92, 118)))})`} fill={INK}>
                 <path d="M-3 0Q0 -4 6 -2.500Q9 -2.5 9.5 -.5L13 0L9.500 .8Q8 2.7 5 2.500Q0 3.8 -3 0L-9 2.200L-8 0L-9 -2.200Z" />
                 {spread > 0 && <path d={`M4 -2Q2 -${wing(8)} -5 -${wing(10)}Q-3 -${fine(2 + spread * 3)} -2 -1ZM4 2Q2 ${wing(8)} -5 ${wing(10)}Q-3 ${fine(2 + spread * 3)} -2 1Z`} />}
                 <circle cx="8.3" cy="-.8" r=".6" fill="#FFFFFF" />
@@ -236,7 +236,7 @@ const TireDrift: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const grow = soft(t, 0, 48);
   const drift = (low: number, high: number, seed: number) => `M${range(31).map((i) => { const k = i / 30; const hill = Math.sin(k * Math.PI) ** 0.6; return `${fine(mix(18, 182, k))} ${fine(191 - hill * grow * (low + high * (0.5 + 0.5 * Math.sin(k * 11 + seed))))}`; }).join("L")}Q100 201 18 191Z`;
   return (
-    <OnObject size={size} opacity={seen}>
+    <OnObject size={size} opacity={seen * soft(t, 0, 18)}>
       <path d={drift(6, 9, 1)} fill="#FFFFFF" stroke={INK} strokeWidth="1.8" />
       <path d={drift(1, 6, 3.4)} fill="#C9D6EE" />
       <path d={range(9).map((i) => { const x = mix(34, 168, pick(i, "twx")); return `M${fine(x)} 187.500h${fine(mix(3, 9, pick(i, "tww")))}`; }).join("")} stroke="#8FA6D2" strokeWidth="1.2" opacity={grow} />
@@ -386,7 +386,7 @@ const TrainSmoke: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const stopX = margin - LOCO.chimney.x * k;
   const air: Air = { chimneyY: rail + LOCO.chimney.y * k, stopX, calmLeft: wordsLeft, calmRight: wordsRight + 6, low: near - 4, wordsTop, ceiling: Math.max(page.ceiling, -32), gap: isShort ? (right - wordsRight) / 2 : 15, k };
   const puffs = puffsAt(t, air);
-  const come = soft(t, 0, 36);
+  const come = soft(t, -6, 40);
   const way = wayAt(t);
   const places = [stopX + way, stopX + pulledAt(t, 1), stopX + pulledAt(t, 2) - 134 * k, stopX + pulledAt(t, 3) - 222 * k];
   const speed = Math.abs(wayAt(t + 0.5) - wayAt(t - 0.5));
@@ -517,7 +517,7 @@ const ContrailLoop: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const field: Field = { start: isShort ? left + 34 : -60, runway: runway - 8.5 * size, left: isShort ? Math.max(left + 14, (left + wordsLeft) / 2) : wordsLeft - 30, right: isShort ? Math.min(right - 14, (wordsRight + right) / 2) : wordsRight + 30, ring: { left: -38, right: 238, top: roof, bottom: wordsTop - 14 }, inner: roof + 12, end: isShort ? 176 : 150 };
   const flight = flightOf(field);
   const plane = planeAt(flight, t);
-  const come = soft(t, 0, 36);
+  const come = soft(t, -6, 40);
   const smoke = smokeAt(flight, t, isShort ? 1 : 0.95, isLite ? 8 : 20);
   const height = Math.max(0, field.runway - plane.y);
   const onGround = 1 - ramp(height, 0, 40);
@@ -539,7 +539,7 @@ const ContrailLoop: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <linearGradient id={`${id}g`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={horizon} y2={foot}><stop offset="0" stopColor="#A6D68C" /><stop offset="1" stopColor="#5FB05A" /></linearGradient>
       </defs>
       <g transform={page.place}>
-        <rect x={left - 5} y={near - 12} width={right - left + 10} height={horizon - near + 30} fill={`url(#${id}y)`} opacity={come} />
+        <rect x={left - 5} y={near - 12} width={right - left + 10} height={horizon - near + 30} fill={`url(#${id}y)`} opacity={come} transform={`translate(0 ${fine((1 - come) * (foot - near + 30))})`} />
         <g opacity={come}><path d={lumps(1, 0, 0)} fill="#7F9FD8" stroke="#7F9FD8" strokeWidth="2.6" /><path d={lumps(1, 0, 0)} fill="#D6E3FA" /><path d={lumps(0.8, -1.5, -2)} fill="#FFFFFF" /></g>
         {/* the airfield: hills, wood, buildings, runway */}
         <g transform={`translate(0 ${fine((1 - come) * (foot - near + 30))})`}>
@@ -654,7 +654,7 @@ const BoatWake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const boat = boatAt(t);
   const lake: Lake = { sky, line, boatX: isShort ? right - 80 : wordsRight + 14, middle: isShort ? (left + right) / 2 : wordsRight - 90, tilt: isShort ? 0.56 : 0.3 };
   const power = Math.min(1, boat.speed / SPEED);
-  const come = soft(t, 0, 36);
+  const come = soft(t, -6, 40);
   /** From the water to the page; along the boat's course lengths are drawn at the size of the boat. */
   const spot = (x: number, z: number) => onPage(lake, x * k, z * k);
   const path = (points: { x: number; z: number }[]) => points.map((p) => { const q = spot(p.x, p.z); return `${fine(q.x)} ${fine(q.y)}`; }).join("L");
@@ -693,7 +693,7 @@ const BoatWake: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <clipPath id={`${id}c`}><rect x={left - 5} y={sky} width={right - left + 10} height={foot - sky + 10} /></clipPath>
       </defs>
       <g transform={page.place}>
-        <rect x={left - 5} y={near - 12} width={right - left + 10} height={sky - near + 14} fill={`url(#${id}s)`} opacity={come} />
+        <rect x={left - 5} y={near - 12} width={right - left + 10} height={sky - near + 14} fill={`url(#${id}s)`} opacity={come} transform={`translate(0 ${fine((1 - come) * (foot - near + 40))})`} />
         <g transform={`translate(0 ${fine((1 - come) * (foot - near + 40))})`}>
           <Shore page={page} y={sky} k={k} shift={(boat.x - 1900) * 0.055 * k} />
           {[INK, "#FFFFFF"].map((color, i) => <path key={color} d={gulls.map((g) => `M${fine(g.x - 8 * g.k)} ${fine(g.y - 1 - g.wing * 4 * g.k)}Q${fine(g.x - 4 * g.k)} ${fine(g.y - 4.5 * g.k - g.wing * 2)} ${fine(g.x)} ${fine(g.y)}Q${fine(g.x + 4 * g.k)} ${fine(g.y - 4.5 * g.k - g.wing * 2)} ${fine(g.x + 8 * g.k)} ${fine(g.y - 1 - g.wing * 4 * g.k)}`).join("")} fill="none" stroke={color} strokeWidth={fine((i ? 1.7 : 4) * k)} />)}
@@ -744,7 +744,7 @@ const WakeParasail: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     <>
       <OnObject size={size} opacity={seen} isBehind>
         <defs><linearGradient id={`${id}s`} x1="0" x2="1" y1="0" y2="0.25"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0.28" /><stop offset="0.45" stopColor="#FFFFFF" stopOpacity="0" /><stop offset="1" stopColor="#0C1C48" stopOpacity="0.42" /></linearGradient></defs>
-        <g opacity={show}>
+        <g opacity={soft(t, 34, 56)}>{/* seen from when it has risen above the seat */}
           {/* inside of the far half, seen below the skirt */}
           <path d={`M${range(n + 1).map((i) => { const p = onCanopy(t, edge(i), 1); return `${fine(p.x)} ${fine(p.y - 1)}`; }).join("L")}${range(n + 1).map((i) => { const p = onCanopy(t, -edge(i) * 0.96, 0.95); return `L${fine(p.x)} ${fine(p.y - 13 * openAt(t))}`; }).join("")}Z`} fill="#27428A" stroke={INK} strokeWidth="1.5" />
           {/* lines from every seam to the ends of the seat */}
@@ -838,8 +838,8 @@ const BikeLights: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <linearGradient id={`${id}p`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={quay} y2={foot}><stop offset="0" stopColor="#3A4780" /><stop offset="1" stopColor="#151F4C" /></linearGradient>
       </defs>
       <g transform={page.place}>
-        <rect x={left - 5} y={near - 5} width={span + 10} height={bank - near + 7} fill={`url(#${id}k)`} opacity={come} />
-        <g opacity={come}>
+        <rect x={left - 5} y={near - 5} width={span + 10} height={bank - near + 7} fill={`url(#${id}k)`} opacity={come} transform={`translate(0 ${fine((1 - come) * (foot - near + 40))})`} />
+        <g opacity={come} transform={`translate(0 ${fine((1 - come) * (foot - near + 40))})`}>
           <path d={range(isShort ? 26 : 60).map((i) => ellipse(mix(left, right, pick(i, "bsx")), mix(near + (isShort ? 17 : 9), bank - 34 * k, pick(i, "bsy")), mix(0.4, 1.1, pick(i, "bsr")) * (0.85 + 0.15 * Math.sin(t * 0.09 + i)))).join("")} fill="#E9F0FF" />
           <circle cx={moon.x} cy={moon.y} r={17 * thin} fill="#FFF0B8" opacity="0.18" /><circle cx={moon.x} cy={moon.y} r={10 * thin} fill="#FFF0B8" /><path d={`${ellipse(moon.x - 3 * thin, moon.y - 2 * thin, 2.2 * thin)}${ellipse(moon.x + 3.5 * thin, moon.y + 3 * thin, 1.7 * thin)}${ellipse(moon.x + 2 * thin, moon.y - 5 * thin, 1.1 * thin)}`} fill="#E8CF8A" />
         </g>
@@ -894,7 +894,7 @@ const LightWheel: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const { angle, speed } = wheelAt(t);
-  const come = soft(t, 0, 36);
+  const come = soft(t, -6, 40);
   const night = soft(t, 14, 58);
   const on = 30;
   const memory = memoryAt(t, on);

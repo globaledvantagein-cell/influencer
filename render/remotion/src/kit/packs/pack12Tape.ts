@@ -61,15 +61,16 @@ const FIGURES = {
   house: [0, 0, 0, -90, -180 + ROOF, -180 + ROOF, -180 - ROOF, -180 - ROOF, -270, -360],
   tick: [42, 42, -52, -52, -52, -232, -232, -232, -138, -138],
 };
-const STEPS = [{ at: 14, to: FIGURES.long, gap: 2.6 }, { at: 76, to: FIGURES.house, gap: 3.4 }, { at: 208, to: FIGURES.tick, gap: 2.6 }] as const;
+/** `isFromTip` = the last joint turns first: the rule rolls itself up low over the bench and never swings into the words. */
+const STEPS = [{ at: 14, to: FIGURES.long, gap: 2.6, isFromTip: false }, { at: 76, to: FIGURES.house, gap: 3.4, isFromTip: true }, { at: 208, to: FIGURES.tick, gap: 2.6, isFromTip: false }] as const;
 const JOINT = 52; // ticks a joint needs
 export type Limb = { x: number; y: number; angle: number; i: number };
 /** Limbs of the rule from joint to joint; the lowest point lies at y = 0, the middle at x = 0. */
 export const ruleAt = (t: number): Limb[] => {
   const angles = range(LIMBS).map((i) => {
     let angle: number = FIGURES.folded[i];
-    for (const { at, to, gap } of STEPS) {
-      const age = t - at - i * gap;
+    for (const { at, to, gap, isFromTip } of STEPS) {
+      const age = t - at - (isFromTip ? LIMBS - 1 - i : i) * gap;
       if (age > 0) angle = mix(angle, to[i], settleIn(age, JOINT));
     }
     return (angle * Math.PI) / 180;

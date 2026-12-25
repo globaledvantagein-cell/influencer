@@ -518,7 +518,7 @@ const mintOf = (page: Page) => {
   const k = isShort ? Math.min(1.12, (foot - near - 8) / 442) : 0.7;
   const x = isShort ? W * 0.36 : W - 176;
   const die = { x, y: foot + (PRESS.die - 30) * k };
-  const top = { x: W / 2, y: isShort ? page.ceiling + 27 * unit : object.y - 26 * unit };
+  const top = { x: W / 2, y: isShort ? page.ceiling + 37 * unit : object.y - 26 * unit };
   const way: Way = { die, pad: isShort ? { x: Math.min(W - 58, Math.max(W - 150, page.wordsRight + 22)), y: H - 252 } : null, wall: isShort ? W - 36 : null, top };
   return { unit, bench, foot, k, x, way };
 };
@@ -599,7 +599,7 @@ export const MedalOnObject: React.FC<ObjectFx> = ({ size, duration, room, ...fx 
   const id = useId().replace(/:/g, "");
   const { t, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn || t < OVER) return null;
-  const top = room === undefined ? -26 : 27 - room;
+  const top = room === undefined ? -26 : 37 - room;
   const m = hangAt(t, top);
   const open = soft(t, OVER, HANG.tight); // the loop opens and slips over the shoulders
   const half = mix(9, 50, open);
