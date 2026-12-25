@@ -434,6 +434,10 @@ Rules when adding one:
   or flies must go past the words on their left and right, or stay under them. An object effect gets `room`: the free units
   above the object up to the brand mark. If an object effect reaches further than there is room, object and effect are drawn smaller
   together (`Roomy` in Scenes.tsx, `fxReach.json`). An effect may have two parts with one name (in `SCENE_FX` and in `OBJECT_FX`).
+  `fxLists.ts` holds three more lists: `TIGHT_FX` (drawn a little smaller below the site name), `MELTING_FX` (thrown things melt away in
+  front of it) and `MIST_FX` (in 16:9 a soft mist keeps the words readable where the ground lies behind them).
+- **Check it with `node tools/checkCover.mjs name [--long]`:** a hook with a flap board, a hook, a quote and a stat, at four moments, compared with
+  the same page without the effect. Words up to 4.5 % and round up to 8.5 % are only half-pixel noise of the letters.
 - The background is almost white and light cannot be added to white: glows and flares are tinted, in normal blending.
 - Nothing flashes more than once a second.
 - **Blur only with `softBlur(px)` / `blurOf(px)`** (`src/kit/softBlur.tsx`), never `filter: "blur(...)"` for a blur that changes: the

@@ -39,3 +39,16 @@ export const clearOfWords = (W: number, H: number, zone?: SceneZone): CSSPropert
   const outside = (way: string, from: number, to: number) => `linear-gradient(${way}, #000 ${(from - soft).toFixed(1)}px, transparent ${(from + soft * 0.4).toFixed(1)}px, transparent ${(to - soft * 0.4).toFixed(1)}px, #000 ${(to + soft).toFixed(1)}px)`;
   return { maskImage: `${clearOfName(W, H)}, ${outside("90deg", W / 2 - half, W / 2 + half)}, ${outside("180deg", top, bottom)}`, maskComposite: "intersect, add, add" };
 };
+
+/**
+ * For scenery in 16:9, where the ground lies behind the words: a soft round mist round the words (a hint of the ground stays), and the site name free.
+ * What stands above the words stays whole. `scale`, `extra`: for a layer of another size, see `clearOfName`.
+ */
+export const mistBehindWords = (W: number, H: number, { text }: SceneZone, scale = 1, extra = 0): CSSProperties => {
+  const at = (px: number) => (px / scale + extra).toFixed(1);
+  const [half, tall] = [text.half / scale, (text.bottom - text.top) / 2 / scale];
+  const inner = 0.72; // up to here the mist is full; the corners of the words lie inside
+  const mist = `radial-gradient(${((half * 1.14) / inner).toFixed(1)}px ${((tall * 2.1) / inner).toFixed(1)}px at ${at(W / 2)}px ${at((text.top + text.bottom) / 2)}px, rgb(0 0 0 / 0.1) ${inner * 100}%, #000 100%)`;
+  const above = `linear-gradient(180deg, #000 ${at(text.top - 14)}px, transparent ${at(text.top + 2)}px)`;
+  return { maskImage: `${clearOfName(W, H, scale, extra)}, ${mist}, ${above}`, maskComposite: "intersect, add" };
+};

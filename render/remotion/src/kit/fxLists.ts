@@ -39,7 +39,12 @@ export const TIGHT_FX = ["luggageBelt", "starWarp", "paintRoller", "brickAssembl
 /** Those of them whose upper part belongs to the scene part. */
 export const TIGHT_SCENE_FX = ["starWarp", "paintRoller", "brickAssemble", "lavaLamp"];
 /** Effects with things that fly or hang freely: they melt away softly in front of the site name. */
-export const MELTING_FX = ["stampStorm", "partyPoppers", "priceTagRain", "mintStrike", "plasmaDome"];
+export const MELTING_FX = ["stampStorm", "partyPoppers", "priceTagRain", "mintStrike", "plasmaDome", "circuitTrace"];
+/** Effects whose ground or things lie behind the words in 16:9: a soft mist keeps the words readable there. */
+export const MIST_FX = [
+  "curtainOpen", "sunriseGlow", "rainbowArc", "aurora", "thermalRise", "volcano", "tornado", "fishSchool", "medalDrop", "confettiCannon",
+  "envelopeBurst", "stampStorm", "formsFly", "checklistRain", "origamiFold", "mirrorBall", "honeyDrip",
+];
 /** Moments (ticks from, to) in which something moves so fast that a camera would blur it: measured by tools/measureMotion.mjs. */
 const FAST = fastParts as unknown as Record<string, [number, number][]>;
 type FastKind = "object" | "behind" | "around";

@@ -1,6 +1,6 @@
 import { useKitConfig, useKitFrame } from "../kit/clock";
-import { FX_REACH, isFast, MELTING_FX, OBJECT_FX, SCENE_FX, shutterAt, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
-import { clearOfName } from "../kit/particleTools";
+import { FX_REACH, isFast, MELTING_FX, MIST_FX, OBJECT_FX, SCENE_FX, shutterAt, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
+import { clearOfName, mistBehindWords } from "../kit/particleTools";
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile } from "remotion";
 import {
@@ -147,7 +147,7 @@ const BackLayers: React.FC<BackProps> = ({ s, at, objectStart, format }) => {
     const seen = TIGHT_SCENE_FX.includes(s.vfx) && (roomOf(zone, format) ?? TIGHT_ROOM) < TIGHT_ROOM ? tightZone(zone) : zone;
     // a two-part effect keeps the time of its object
     const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
-    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={{ maskImage: clearOfName(W, H) }}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />}</Shutter>;
+    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{format === "long" || MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={netOf(s.vfx, W, H, zone)}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />}</Shutter>;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
@@ -218,6 +218,9 @@ const Subject: React.FC<React.ComponentProps<typeof SceneObject> & { size: numbe
     <FilmObject size={p.size}><SceneObject {...p} /></FilmObject>
   </div>
 );
+/** What keeps the site name free, and in 16:9 the words of the scene too. */
+const netOf = (vfx: string, W: number, H: number, zone: SceneZone | null | undefined, scale = 1, extra = 0): React.CSSProperties =>
+  zone && W > H && MIST_FX.includes(vfx) ? mistBehindWords(W, H, zone, scale, extra) : { maskImage: clearOfName(W, H, scale, extra) };
 /** Free units below the artboard of an object: most of the smallest gap a scene has, and the 4 % its box is higher than wide. */
 const roomBelow = (size: number) => 8 + (22 * 200) / size;
 /**
@@ -234,13 +237,14 @@ const Roomy: React.FC<{ vfx: string; size: number; room?: number; children: Reac
   const isTight = TIGHT_FX.includes(vfx) && above < TIGHT_ROOM;
   const place = isTight ? { transformOrigin: "50% 96%", scale: String(TIGHT) } : { transformOrigin: "50% 0%", scale: String(k), translate: `0px ${((down * size) / 200).toFixed(2)}px` };
   const box: React.CSSProperties = { position: "relative", isolation: "isolate", width: size, height: size * 1.04, ...place };
-  if ((top >= 0 && !MELTING_FX.includes(vfx)) || !zone) return <div style={box}>{children}</div>;
+  const hasMist = W > H && MIST_FX.includes(vfx);
+  if ((top >= 0 && !MELTING_FX.includes(vfx) && !hasMist) || !zone) return <div style={box}>{children}</div>;
   // the page as the object sees it, a little wider: only there the mask is needed
   const fit = zone.object.size / size;
   const [left, high, far] = [zone.object.x / fit + EDGE_ROOM, zone.object.y / fit + EDGE_ROOM, 2 * EDGE_ROOM];
   return (
     <div style={{ position: "relative", width: size, height: size * 1.04 }}>
-      <div style={{ position: "absolute", left: -left, top: -high, width: W / fit + far, height: H / fit + far, maskImage: clearOfName(W, H, fit, EDGE_ROOM) }}>
+      <div style={{ position: "absolute", left: -left, top: -high, width: W / fit + far, height: H / fit + far, ...netOf(vfx, W, H, zone, fit, EDGE_ROOM) }}>
         <div style={{ ...box, position: "absolute", left, top: high }}>{children}</div>
       </div>
     </div>
