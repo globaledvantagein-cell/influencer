@@ -12,7 +12,7 @@ import { type State, simulate, spring, stateAt } from "./physics";
  */
 /** The story is filmed in slow motion: so many of its frames per frame of the picture. */
 export const FILM = 0.72;
-export const BEGIN = 76; // the story is shown from here on, so that its main moment comes within a scene of 5 s
+export const BEGIN = 82; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const LOOP = 360;
 export const G = 2.18;
 export const SPIT_X = 84;
@@ -163,7 +163,10 @@ const slide = simulate(60, onBlade.flatMap((b) => [b.middle[0], 0, 0, 0, 0, 0, 0
     }
   }
 });
-export const MEAT_IN = slide[slide.length - 1].filter((_, i) => i % 7 === 6).map((v) => LIFT + v - 1000);
+/** The frame of the slide in which strip k leaves the blade, and how long it sinks from there into the bread: one after the other, soft at the end. */
+const LEFT = onBlade.map((_, k) => slide.findIndex((s) => s[k * 7 + 6] > 0));
+const SINK = onBlade.map((_, k) => 10 + k * 0.7);
+export const MEAT_IN = LEFT.map((left, k) => LIFT + left + SINK[k] * 0.8);
 /** A strip at rest in the bread, measured from its opening. */
 export const bedded = (k: number) => {
   const [x, y, a] = BED[k];
@@ -180,17 +183,19 @@ export const strip = (k: number, t: number): { place: Place; points: [number, nu
     return { place: loose(k, c) < POINTS ? "meat" : "tray", points: Array.from({ length: POINTS }, (_, p) => [stateAt(chain, (k * POINTS + p) * 4, lie), stateAt(chain, (k * POINTS + p) * 4 + 1, lie)]) };
   }
   const at = (n: number) => stateAt(slide, k * 7 + n, c - LIFT);
-  // the clock may stand between two computed frames: the time in the air is read between them, the place is not left early
-  const step = Math.min(slide.length - 2, Math.floor(c - LIFT));
-  const [now, next] = [slide[step][k * 7 + 6], slide[step + 1][k * 7 + 6]];
-  const run = now === 0 || now >= 900 ? now : now + (next < 900 ? next - now : 1) * (c - LIFT - step);
+  const run = c - LIFT - LEFT[k];
   const pose = shovel(c);
   const [co, si] = [Math.cos(pose.tilt * rad), Math.sin(pose.tilt * rad)];
-  if (run === 0) return { place: "shovel", points: onBlade[k].shape.map(([u, v]) => { const [s, h] = [u + at(0), v + onBlade[k].middle[1]]; return [pose.x + s * co - h * si, pose.y - s * si - h * co]; }) };
-  if (run < 900) {
-    const last = Math.min(1, run / 5);
+  if (run <= 0) return { place: "shovel", points: onBlade[k].shape.map(([u, v]) => { const [s, h] = [u + at(0), v + onBlade[k].middle[1]]; return [pose.x + s * co - h * si, pose.y - s * si - h * co]; }) };
+  if (run < SINK[k]) {
+    // it goes on with the speed it had on the blade and comes to rest in its place
+    const p = run / SINK[k];
+    const last = p * p * (3 - 2 * p);
+    const [x0, y0, vx, vy] = slide[LEFT[k]].slice(k * 7 + 2, k * 7 + 6);
+    const glide = (from: number, speed: number, to: number) => from + (to - from) * last + speed * SINK[k] * p * (1 - p) ** 2;
+    const [mx, my] = [glide(x0, vx, MOUTH[0] + BED[k][0]), glide(y0, vy, MOUTH[1] + BED[k][1])];
     const final = bedded(k);
-    return { place: "air", points: onBlade[k].shape.map(([u, v], p) => { const [x, y] = [u * co - v * si, -u * si - v * co]; const [fx, fy] = [final[p][0] - BED[k][0], final[p][1] - BED[k][1]]; return [at(2) + (MOUTH[0] + BED[k][0] - at(2)) * last * last + x + (fx - x) * last, at(3) + y + (fy - y) * last]; }) };
+    return { place: "air", points: onBlade[k].shape.map(([u, v], i) => { const [x, y] = [u * co - v * si, -u * si - v * co]; const [fx, fy] = [final[i][0] - BED[k][0], final[i][1] - BED[k][1]]; return [mx + x + (fx - x) * last, my + y + (fy - y) * last]; }) };
   }
   return { place: "bread", points: bedded(k) };
 };
@@ -270,7 +275,7 @@ export const breadAt = (t: number) => {
   return {
     y: stateAt(bread, 0, c),
     open: stateAt(bread, 2, c),
-    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 8)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 12))), // the old one goes down into its holder, the new one comes up out of it: solid, never see-through
+    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 13)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 13))), // the old one goes down into its holder, the new one comes up out of it: solid, never see-through
     isNew,
   };
 };

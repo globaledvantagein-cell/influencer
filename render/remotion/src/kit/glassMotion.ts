@@ -12,6 +12,7 @@ export const FLOOR = 184;
 export const T_HIT = 32;
 const PLAYED = 330; // frame in which everything lies still and the film turns round
 export const LOOP = 470;
+export const BEGIN = 14; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 const RAYS = 13;
 const RINGS = [5, 13, 26, 46, 74, 112, 170, 330];
 const CRACK = 3.6;

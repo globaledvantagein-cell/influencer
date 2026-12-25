@@ -1,4 +1,4 @@
-import { FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, story } from "./glassMotion";
+import { BEGIN, FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, story } from "./glassMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
@@ -30,8 +30,9 @@ const Outside = ({ t }: { t: number }) => (
   </g>
 );
 
-export const GlassObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+export const GlassObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
+  const up = back(time, 0, 13);
   const s = story(t);
   const c = Math.max(0, t) % LOOP;
   const since = s - T_HIT;
@@ -53,7 +54,7 @@ export const GlassObject: Draw = ({ t }) => {
     <g transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)}) scale(${(ball.r / 10).toFixed(4)})`}><circle r="10" fill="#AEB8C8" stroke={INK} strokeWidth="3" /><path d="M-7 2 Q0 7.6 7 2 A7.4 7.4 0 0 1 -7 2 Z" fill="#6F7A8E" /><path d="M-5.4 -3.6 Q-3.6 -6.8 0 -7" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" /></g>
   );
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={ease(time, 0, 5)}>
       <path d={`M6 ${FLOOR + 2} H194`} {...o} />
       <g transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
         {/* frame: outer case, mitred corners, sill */}

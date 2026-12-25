@@ -142,7 +142,7 @@ export const DropObject: Draw = ({ t }) => {
       </g>
       {/* the crater below the water: from outside its skin mirrors like silver; the yellow liquid lines the bottom */}
       {isOpen && depth > 1 && (
-        <g>
+        <g opacity={soft((depth - 1) / 11)}>
           <path d={poly(hull)} fill="url(#drop-skin)" opacity="0.93" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
           <path d={poly(hull.slice(7, 34).map(([x, y]): P2 => [100 + (x - 100) * 0.94, y - 2.6]), true)} fill="none" stroke={GOLD} strokeWidth={5.4 - Math.min(2.6, depth * 0.05)} strokeLinecap="round" />
           <path d={poly(hull.slice(9, 17).map(([x, y]): P2 => [100 + (x - 100) * 0.78, Y + (y - Y) * 0.74]), true)} fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.95" />
@@ -156,7 +156,7 @@ export const DropObject: Draw = ({ t }) => {
       <Crown a={a} isBack />
       {/* column */}
       {body.length > 0 && (
-        <g>
+        <g opacity={soft((top - 0.5) / 5)}>
           <path d={poly(body)} fill={SEA} />
           <g clipPath="url(#drop-body)">
             <path d={poly(body.map(([x, y]): P2 => [100 + (x - 100) * 0.66 + 6, y + 3]))} fill={SEA_D} opacity="0.45" /><path d={poly(body.map(([x, y]): P2 => [100 + (x - 100) * 0.62 - 3, y + 2]))} fill="#9CCDF8" />

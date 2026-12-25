@@ -9,6 +9,7 @@ import { soften } from "./softSteps";
  * State: card position (0 outside … 1 swallowed), speed; notes out (0 … 1), speed; sag of the free edge, speed.
  */
 export const LOOP = 250;
+export const BEGIN = 12; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const KEYS = [26, 31, 37, 42]; // the four digits of the PIN
 export const CHOOSE = 49; // the amount
 export const CARD_BACK = 53;

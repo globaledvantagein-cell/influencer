@@ -307,7 +307,7 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
     ...LEAVES.map((leaf) => ({ z: leaf.z, node: <Leaf key={`l${leaf.i}`} leaf={leaf} t={t} /> })),
     { z: 64, node: <Sword key="sword" t={t} /> }, { z: 50, node: <React.Fragment key="root">{Root}</React.Fragment> }, { z: 47, node: <React.Fragment key="stones">{Stones}</React.Fragment> },
     ...[[38, 66, 46, 0], [46, 70, 57, 1], [30, 64, 36, 2], [51, 62, 33, 3]].map(([x, z, tall, i]) => ({ z, node: <Stem key={`s${i}`} x={x} z={z} tall={tall} t={t} i={i} /> })),
-    ...tetras.map((fish, i) => ({ z: fish.at[n][2], node: <Tetra key={`t${i}`} fish={fish} t={t} i={i} /> })), ...angels.map((fish, i) => ({ z: fish.at[n][2], node: <Angel key={`a${i}`} fish={fish} t={t} i={i} /> })),
+    ...tetras.map((fish, i) => ({ z: fish.at[n][2], node: <Tetra key={`t${i}`} fish={fish} t={t} i={i} /> })), ...angels.map((fish, i) => ({ z: i ? 54 : 46, node: <Angel key={`a${i}`} fish={fish} t={t} i={i} /> })),
     { z: cat.z, node: <Catfish key="cat" t={t} /> },
     ...bubblesAt(t).filter((b) => b.burst < 0).map((b) => ({ z: b.z, node: (() => { const [x, y, k] = project(b.x, b.y, b.z); const r = b.r * k * 1.7; return <g key={`b${b.key}`} transform={`translate(${f(x)} ${f(y)}) rotate(${f3(b.tilt)})`}><ellipse rx={f(r * 1.14)} ry={f(r / 1.14)} fill="#D8F5F7" fillOpacity="0.75" stroke={INK} strokeWidth="0.35" /><circle cx={f(-r * 0.35)} cy={f(-r * 0.3)} r={f(r * 0.28)} fill={PAPER} /></g>; })() })),
     ...flakes.filter((k) => t > k.land - 11 && t < k.eaten).map((k, i) => {

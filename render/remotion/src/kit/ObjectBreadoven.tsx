@@ -231,6 +231,8 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
           <g {...line} strokeWidth={w(2.4)}><path d="M136 192 H182 L175 212 H143 Z" fill="#4F8FA8" /><path d="M134 192 H184" strokeWidth={w(5)} /><path d="M134 192 H184" stroke="#8CC0D2" strokeWidth={w(2.2)} /><path d="M152 197 v11 M166 197 v11" strokeWidth={w(1.3)} /></g>
           {/* chute with what is sliding on it */}
           <g {...line} strokeWidth={w(2)}><path d={`M${SLIDE.x} 113 L${SLIDE.x + 16} 131 V149 L${SLIDE.x} 131 Z`} fill={STEEL} /><path d={`M${SLIDE.x + 2.4} 120.6 L${SLIDE.x + 13.6} 133.2 M${SLIDE.x + 2.4} 126 L${SLIDE.x + 13.6} 138.6`} stroke={STEEL_L} strokeWidth="1.3" /></g>
+          {/* a piece that comes to the end of the belt lies over the chute, not under it */}
+          <g clipPath="url(#oven-exit)">{riders.filter((p) => p.x > SLIDE.x - 16 && isSeen(p.x)).map(({ j, kind, x }) => <g key={j} transform={`translate(${f2(x)} ${ROW + 1.5})`}><Piece kind={kind} look={lookAt(x, kind)} w={w} salted glow={0} isCooling /></g>)}</g>
           {falling.map(({ j, kind, q }) => { const way = Math.min(SLIDE.length, slideWay(q)); const a = SLIDE.slope * smooth(way, -0.2, 6); const k = Math.max(0, (q - SLIDE_TIME) / LAND); const edge: P = [LEAVE + way * Math.cos(a) + 4 * smooth(way, 0, 10), ROW + 1.5 + way * Math.sin(a) + 1.5 * smooth(way, 0, 10)]; const goal = SLOTS[orderOf(j)]; const x = mix(edge[0], goal[0], k); const y = mix(edge[1], goal[1], k * k) - 3 * k * (1 - k); return <g key={j} transform={`translate(${f2(x)} ${f2(y)}) rotate(${f3(((a * 180) / Math.PI) * (1 - k))})`}><Piece kind={kind} look={done(kind)} w={w} yaw={Math.PI * smooth(q, 1, SLIDE_TIME + LAND)} salted glow={0} isCooling /></g>; })}
           <path d={`M${SLIDE.x} 131 L${SLIDE.x + 16} 149`} stroke={INK} strokeWidth={w(4.6)} strokeLinecap="round" /><path d={`M${SLIDE.x} 131 L${SLIDE.x + 16} 149`} stroke={STEEL_L} strokeWidth={w(2)} strokeLinecap="round" />
     </g>
@@ -267,6 +269,7 @@ export const BreadovenObject: Draw = ({ t: time }) => {
         <linearGradient id="oven-inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8E3417" /><stop offset="0.45" stopColor="#6B2616" /><stop offset="1" stopColor="#A5431B" /></linearGradient>
         <radialGradient id="oven-glow"><stop offset="0" stopColor="#FFB14A" stopOpacity="0.95" /><stop offset="0.45" stopColor="#FF7A2A" stopOpacity="0.4" /><stop offset="1" stopColor="#FF7A2A" stopOpacity="0" /></radialGradient>
         <clipPath id="oven-spout"><path d="M-90 103 H-10 V140 H-90 Z" /></clipPath>
+        <clipPath id="oven-exit"><path d="M190 90 H240 V150 H190 Z" /></clipPath>
         <clipPath id="oven-hopper"><path d="M60 60 H260 V193 H60 Z" /></clipPath>
         <clipPath id="oven-lens"><circle r={LENS.r} /></clipPath>
         <clipPath id="oven-floor"><path d={FLOOR} /></clipPath>
