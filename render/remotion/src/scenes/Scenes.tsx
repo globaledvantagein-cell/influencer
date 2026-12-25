@@ -1,5 +1,6 @@
 import { useKitConfig, useKitFrame } from "../kit/clock";
-import { isFast, OBJECT_FX, SCENE_FX, shutterAt } from "../kit/fxLists";
+import { FX_REACH, isFast, MELTING_FX, OBJECT_FX, SCENE_FX, shutterAt, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
+import { clearOfName } from "../kit/particleTools";
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile } from "remotion";
 import {
@@ -14,6 +15,9 @@ import {
   DepartureBoard,
   DepthBlur,
   deriveZone,
+  type SceneZone,
+  WAITING,
+  ZoneContext,
   DrawMark,
   EASE,
   EDGE,
@@ -38,6 +42,7 @@ import {
   MotionTrail,
   ParticleForm,
   type ParticlePreset,
+  PARTICLES,
   Particles,
   Prism,
   RADIUS,
@@ -79,7 +84,6 @@ export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "
 /** Effects the object takes part in: they get it as their child. The number = frames the object appears after the effect starts. */
 const PLAY_FX = { silkReveal: [SilkReveal, 14], glassShatter: [GlassShatter, 0], particleForm: [ParticleForm, 6], prism: [Prism, -20], waveBreak: [WaveBreak, -20] } as const;
 const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
-const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
 const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
 const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) => name === v);
 /** Frame of an object's own story in which something heavy lands. The picture shakes with it. */
@@ -113,8 +117,15 @@ export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
     action,
   };
 };
+const [TIGHT, TIGHT_ROOM] = [0.9, 45]; // of the size; units above the object
+/** The page with an object that is a little smaller and stands on the same ground. */
+const tightZone = ({ text, object: { x, y, size } }: SceneZone): SceneZone => ({ text, object: { x: x + ((1 - TIGHT) / 2) * size, y: y + (1 - TIGHT) * size * 0.998, size: size * TIGHT } });
+/** Two places that look the same. */
+const isNear = (a: SceneZone, b: SceneZone) => Math.max(Math.abs(a.text.half - b.text.half), Math.abs(a.text.top - b.text.top), Math.abs(a.text.bottom - b.text.bottom), Math.abs(a.object.x - b.object.x), Math.abs(a.object.y - b.object.y), Math.abs(a.object.size - b.object.size)) < 2;
 /** Free units of the object's artboard between the brand mark and the object. On 16:9 the mark is not above it. */
-const roomOf = (s: SceneBase, format: "short" | "long") => { const { y, size } = zoneOf(s, format).object; return format === "long" ? undefined : Math.max(6, (y - 268) / (size / 200)); };
+const roomOf = ({ object: { y, size } }: SceneZone, format: "short" | "long") => {
+  return format === "long" ? undefined : Math.max(6, (y - 268) / (size / 200));
+};
 
 type BackProps = { s: SceneBase; at: number; objectStart?: number; format: "short" | "long" };
 /** Layers behind the content of a scene; nothing here can lie over text. */
@@ -128,12 +139,15 @@ const SceneBack: React.FC<BackProps> = (props) => {
 };
 const BackLayers: React.FC<BackProps> = ({ s, at, objectStart, format }) => {
   const frame = useKitFrame();
-  if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
+  const { width: W, height: H } = useKitConfig();
+  const zone = React.useContext(ZoneContext) ?? zoneOf(s, format);
+  if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} zone={zone} origin={{ x: (zone.object.x + zone.object.size / 2) / W, y: (zone.object.y + zone.object.size / 2) / H }} />;
   if (isKeyOf(SCENE_FX, s.vfx)) {
     const Effect = SCENE_FX[s.vfx];
+    const seen = TIGHT_SCENE_FX.includes(s.vfx) && (roomOf(zone, format) ?? TIGHT_ROOM) < TIGHT_ROOM ? tightZone(zone) : zone;
     // a two-part effect keeps the time of its object
     const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
-    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}><Effect start={start} zone={zoneOf(s, format)} /></Shutter>;
+    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={{ maskImage: clearOfName(W, H) }}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />}</Shutter>;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
@@ -151,6 +165,9 @@ const BackLayers: React.FC<BackProps> = ({ s, at, objectStart, format }) => {
 
 const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap?: number; back?: React.ReactNode; shakeAt?: number; isHandheld?: boolean }> = ({ format, children, gap = 48, back, shakeAt: shakes, isHandheld }) => {
   const shakeAt = useWhen()(shakes);
+  // measured once the page is laid out; a difference nobody sees changes nothing, so simulations are not worked out twice
+  const [zone, setZone] = React.useState<SceneZone | null>(null);
+  const place = React.useCallback((next: SceneZone) => setZone((old) => (old && isNear(old, next) ? old : next)), []);
   const isShort = format === "short";
   const page = (
     <AbsoluteFill
@@ -166,17 +183,17 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
     >
       {/* everything a scene draws must fit this box: 920×1060 on Shorts (64 px+ side margins, clear of the
           watermark above and the app buttons below), 1600×760 on 16:9 */}
-      <FitBox maxWidth={isShort ? 920 : 1600} maxHeight={isShort ? 1060 : 760} gap={isShort ? gap : gap * LONG_SCALE} maxGrow={isShort ? 1 : LONG_GROW}>
+      <FitBox maxWidth={isShort ? 920 : 1600} maxHeight={isShort ? 1060 : 760} gap={isShort ? gap : gap * LONG_SCALE} maxGrow={isShort ? 1 : LONG_GROW} onPlaced={place}>
         {children}
       </FitBox>
     </AbsoluteFill>
   );
   const held = isHandheld ? <HandheldDrift>{page}</HandheldDrift> : shakeAt === undefined ? page : <CameraShake start={shakeAt}>{page}</CameraShake>;
   return (
-    <>
+    <ZoneContext.Provider value={zone}>
       <FilmBack>{back}</FilmBack>
       {held}
-    </>
+    </ZoneContext.Provider>
   );
 };
 
@@ -201,8 +218,38 @@ const Subject: React.FC<React.ComponentProps<typeof SceneObject> & { size: numbe
     <FilmObject size={p.size}><SceneObject {...p} /></FilmObject>
   </div>
 );
+/** Free units below the artboard of an object: most of the smallest gap a scene has, and the 4 % its box is higher than wide. */
+const roomBelow = (size: number) => 8 + (22 * 200) / size;
+/**
+ * An object with an effect that reaches further than itself (fxReach.json, measured): if there is not enough room up to the site name
+ * or down to the words, both become smaller together, so the effect is seen whole and covers nothing. What is thrown high melts away before the name.
+ */
+const Roomy: React.FC<{ vfx: string; size: number; room?: number; children: React.ReactNode }> = ({ vfx, size, room: above = 24, children }) => {
+  const { width: W, height: H } = useKitConfig();
+  const zone = React.useContext(ZoneContext);
+  const [top, bottom] = FX_REACH[vfx] ?? [0, 0];
+  const [up, below] = [Math.max(0, top), roomBelow(size)];
+  const k = Math.min(1, (above + 200 + below) / (up + 200 + bottom));
+  const down = k < 1 || up > above ? up * k - above : Math.min(0, below - bottom);
+  const isTight = TIGHT_FX.includes(vfx) && above < TIGHT_ROOM;
+  const place = isTight ? { transformOrigin: "50% 96%", scale: String(TIGHT) } : { transformOrigin: "50% 0%", scale: String(k), translate: `0px ${((down * size) / 200).toFixed(2)}px` };
+  const box: React.CSSProperties = { position: "relative", isolation: "isolate", width: size, height: size * 1.04, ...place };
+  if ((top >= 0 && !MELTING_FX.includes(vfx)) || !zone) return <div style={box}>{children}</div>;
+  // the page as the object sees it, a little wider: only there the mask is needed
+  const fit = zone.object.size / size;
+  const [left, high, far] = [zone.object.x / fit + EDGE_ROOM, zone.object.y / fit + EDGE_ROOM, 2 * EDGE_ROOM];
+  return (
+    <div style={{ position: "relative", width: size, height: size * 1.04 }}>
+      <div style={{ position: "absolute", left: -left, top: -high, width: W / fit + far, height: H / fit + far, maskImage: clearOfName(W, H, fit, EDGE_ROOM) }}>
+        <div style={{ ...box, position: "absolute", left, top: high }}>{children}</div>
+      </div>
+    </div>
+  );
+};
+const EDGE_ROOM = 200; // px
 /** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
 const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room }) => {
+  const zone = React.useContext(ZoneContext) ?? undefined;
   const hero = <Subject name={name} start={start} size={size} {...story} />;
   const box = { width: size, height: size * 1.04 };
   if (vfx === "motionBlur" || vfx === "trail") return (
@@ -215,10 +262,10 @@ const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room })
   if (isKeyOf(OBJECT_FX, vfx)) {
     const [Effect, late] = OBJECT_FX[vfx];
     return (
-      <div style={{ position: "relative", isolation: "isolate", ...box }}>
+      <Roomy vfx={vfx} size={size} room={room}>
         {hero}
-        <Effect start={start + late} size={size} room={room} />
-      </div>
+        <Effect start={start + late} size={size} room={room} zone={zone} />
+      </Roomy>
     );
   }
   if (isKeyOf(PLAY_FX, vfx)) {
@@ -254,7 +301,11 @@ const HeroSeen: React.FC<HeroProps> = (p) => {
   const open = t > 0 ? Math.max(shutterAt("object", p.name, from + storyAt(t, speed)), shutterAt("around", p.vfx, t - late)) : 0;
   return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}><Shutter open={open}><HeroParts {...p} /></Shutter></div>;
 };
-const Hero: React.FC<HeroProps> = (p) => <FilmHero size={p.size} order={p.vfx === "waveBreak" ? 1 : undefined} canCrop={!isKeyOf(PLAY_FX, p.vfx)}><HeroSeen {...p} /></FilmHero>;
+const Hero: React.FC<Omit<HeroProps, "room"> & { format: "short" | "long" }> = ({ format, ...props }) => {
+  const zone = React.useContext(ZoneContext);
+  const p: HeroProps = { ...props, room: zone ? roomOf(zone, format) : format === "long" ? undefined : 40 };
+  return <FilmHero size={p.size} order={p.vfx === "waveBreak" ? 1 : undefined} canCrop={!isKeyOf(PLAY_FX, p.vfx)}><HeroSeen {...p} /></FilmHero>;
+};
 /** When the picture shakes: on request, or by itself when the scene's object stamps something. */
 const shakeOf = (s: SceneBase, objectStart: number): number | undefined => {
   if (s.vfx === "none") return undefined;
@@ -298,7 +349,7 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
   const W = isShort ? 920 : 1500;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={Math.max(0, e + 10)} objectStart={isOpening ? OBJECT_HEAD_START : e} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
-      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 }, flap ? undefined : s)} />}
+      {str(s.icon) && <Hero vfx={s.vfx} format={format} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 }, flap ? undefined : s)} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
       <Kinetic text={str(s.headline)} start={e + 4} size={(flap ? 126 : 150) * k} maxWidth={W} />
       <FlagStripe start={e + 12} width={200 * k} height={14 * k} isSettled={isOpening} />
@@ -336,7 +387,7 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
       shakeAt={shakeOf(s, e)}
       isHandheld={s.vfx === "handheld"}
     >
-      {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 }, s)} />}
+      {str(s.icon) && <Hero vfx={s.vfx} format={format} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 }, s)} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
         <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={3} cycle={5} stagger={9 / Math.max(1, value.length)} />
@@ -364,7 +415,7 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
   const items = arr<Item>(s.items_data);
   const W = format === "short" ? 920 : 1300;
   return (
-    <Stage format={format} gap={30}>
+    <Stage format={format} gap={30} back={<SceneBack s={s} format={format} at={e} />}>
       {str(s.title) && <Kinetic text={str(s.title)} start={e} size={104 * k} maxWidth={W} />}
       <div style={{ width: W }}>
         {items.map((it, i) => {
@@ -374,7 +425,9 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
           const rule = interpolate(frame, [drawAt, drawAt + TIME.text], [0, 1], { ...clamp, easing: EASE.inOut });
           const show = interpolate(frame, [at - 2, at + TIME.piece], [0, 1], { ...clamp, easing: EASE.out });
           const flash = interpolate(frame, [at - 2, at + 14, at + 48], [0, 0.8, 0], { ...clamp, easing: EASE.camera }); // it glows up and away, never blinks
-          const stamp = numbered ? 1 : interpolate(frame, [at, at + TIME.piece], [0.8, 1], { ...clamp, easing: EASE.out }); // a number fills in on its place
+          const stamp = interpolate(frame, [at, at + TIME.piece], [0.8, 1], { ...clamp, easing: EASE.out });
+          const waitsAt = Math.min(e + 2 + i * 3, at - 6); // the words stand there in pale grey until they are spoken
+          const waits = interpolate(frame, [waitsAt, waitsAt + TIME.text], [0, 1], { ...clamp, easing: EASE.out });
           return (
             <div key={i} style={{ position: "relative" }}>
               <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />
@@ -382,9 +435,9 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
               {/* the place that waits for its mark */}
               {!numbered && <div style={{ position: "absolute", left: 10 * k, top: "50%", marginTop: -42 * k + 2, width: 84 * k, height: 84 * k, boxSizing: "border-box", borderRadius: 14 * k, border: `${Math.max(2, 3 * k)}px solid ${COLORS.ink}`, opacity: 0.28 * rule * (1 - show) }} />}
               {numbered && <div style={{ position: "absolute", left: 10 * k, top: "50%", translate: "0px -50%", fontFamily: FONT.display, fontWeight: 700, fontSize: 104 * k, lineHeight: 0.9, color: COLORS.blue, fontVariantNumeric: "tabular-nums", opacity: 0.22 * rule * (1 - show) }}>{String(i + 1).padStart(2, "0")}</div>}
-              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 30 * k, padding: `${24 * k}px ${10 * k}px`, opacity: show }}>
+              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 30 * k, padding: `${24 * k}px ${10 * k}px` }}>
                 {numbered ? (
-                  <div style={{ width: 118 * k, flexShrink: 0, fontFamily: FONT.display, fontWeight: 700, fontSize: 104 * k, lineHeight: 0.9, color: COLORS.blue, fontVariantNumeric: "tabular-nums", scale: String(stamp), transformOrigin: "0% 60%" }}>
+                  <div style={{ width: 118 * k, flexShrink: 0, fontFamily: FONT.display, fontWeight: 700, fontSize: 104 * k, lineHeight: 0.9, color: COLORS.blue, fontVariantNumeric: "tabular-nums", opacity: show }}>
                     {String(i + 1).padStart(2, "0")}
                   </div>
                 ) : (
@@ -400,13 +453,14 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
                       alignItems: "center",
                       justifyContent: "center",
                       scale: String(stamp),
+                      opacity: show,
                       boxSizing: "border-box",
                     }}
                   >
                     <DrawMark kind={isCross ? "cross" : "check"} start={at + 6} size={52 * k} />
                   </div>
                 )}
-                <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 50 * k, color: COLORS.ink, lineHeight: 1.16, letterSpacing: "-0.02em", translate: `0px ${((1 - show) * 22).toFixed(2)}px` }}>{it.text}</div>
+                <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 50 * k, color: COLORS.ink, lineHeight: 1.16, letterSpacing: "-0.02em", opacity: waits * (WAITING + (1 - WAITING) * show), translate: `0px ${((1 - waits) * 16).toFixed(2)}px` }}>{it.text}</div>
               </div>
               {i === items.length - 1 && <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />}
             </div>
@@ -439,7 +493,7 @@ export const Jobs: React.FC<Props> = ({ s, format }) => {
   const pos = jobs.slice(1).reduce((acc, _, i) => acc + spring({ frame: frame - (s.items[i + 1] ?? e + 40 + i * 40), fps, config: SPRING.soft }), 0);
   const active = Math.round(pos);
   return (
-    <Stage format={format} gap={34}>
+    <Stage format={format} gap={34} back={<SceneBack s={s} format={format} at={e} />}>
       <Chip label={str(s.title, "New this week")} start={e} size={38 * k} variant="dark" dot={COLORS.green} />
       <div style={{ position: "relative", width: W, height: pitch * 3.1, perspective: 1500 }}>
         {jobs.map((j, i) => {
@@ -511,7 +565,7 @@ export const Compare: React.FC<Props> = ({ s, format }) => {
     </Card>
   );
   return (
-    <Stage format={format} gap={44}>
+    <Stage format={format} gap={44} back={<SceneBack s={s} format={format} at={e} />}>
       {str(s.title) && <Kinetic text={str(s.title)} start={e} size={100 * k} maxWidth={format === "short" ? 920 : 1500} />}
       <div style={{ position: "relative", display: "flex", gap: 44 * k, alignItems: "stretch" }}>
         {col(L, false, e + 6)}
@@ -556,9 +610,9 @@ export const BarsScene: React.FC<Props> = ({ s, format }) => {
   const e = s.enter;
   const bars = arr<BarIn>(s.bars).map((b, i) => ({ ...b, at: s.items[i] ?? e + 8 + i * 8 }));
   return (
-    <Stage format={format} gap={50}>
+    <Stage format={format} gap={50} back={<SceneBack s={s} format={format} at={e} />}>
       {str(s.title) && <Kinetic text={str(s.title)} start={e} size={104 * k} maxWidth={format === "short" ? 920 : 1300} />}
-      <Bars bars={bars} width={format === "short" ? 920 : 1300} unit={str(s.unit)} size={48 * k} />
+      <Bars bars={bars} width={format === "short" ? 920 : 1300} unit={str(s.unit)} size={48 * k} start={e} />
     </Stage>
   );
 };
@@ -638,11 +692,11 @@ export const Quote: React.FC<Props> = ({ s, format }) => {
   const dots = Math.floor((frame - e) / 15) % 4;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
-      <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 }, s)} />
+      <Hero vfx={s.vfx} format={format} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 }, s)} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
       {str(s.by) && (
         <div style={{ position: "relative" }}>
-          <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 14} size={40 * k} variant="yellow" icon="chat" />
+          <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}${"\u2008".repeat(3 - Math.max(0, dots))}`} start={e + 14} size={40 * k} variant="yellow" icon="chat" />
           {s.vfx === "shine" && <Shine start={e + 40} repeatEvery={90} radius={8} />}
         </div>
       )}
@@ -661,7 +715,7 @@ export const Cta: React.FC<Props> = ({ s, format }) => {
   const perChar = Math.min(1.6, room / url.length);
   const clickAt = e + 12 + 10 + url.length * perChar + 14; // click only after the URL is typed
   return (
-    <Stage format={format} gap={44}>
+    <Stage format={format} gap={44} back={<SceneBack s={s} format={format} at={e} />}>
       <LogoReveal start={e} size={250 * k} />
       {str(s.line) && <Kinetic text={str(s.line)} start={e + 8} size={104 * k} maxWidth={940} />}
       <div style={{ position: "relative" }}>

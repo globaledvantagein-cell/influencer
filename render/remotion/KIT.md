@@ -37,6 +37,9 @@ from the props and never assumed.
 - `node tools/measureMotion.mjs <name>` compares every number of a drawing half a tick apart and reports what stutters or
   jumps. `node tools/demo.mjs scenes.json build/x.mp4 --strip=12 --curve` renders a 60 fps clip without a voice and prints how
   much the picture changes from frame to frame: a transition has to be one soft bell without a spike.
+- `node tools/checkCover.mjs [names] [--long] [--keep]` puts every effect into a hook with a flap board, a plain hook, a quote and a
+  stat scene, looks at start, middle and end, and names those that cover the words or the site name. Run it for each new effect.
+- `node tools/measureReach.mjs` after a change of an effect round an object: how far it reaches above and below (`fxReach.json`).
 
 ### How long things take
 
@@ -115,7 +118,7 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 | `Underline` | FX.tsx | Hand-drawn marker underline: a thick stroke, then a thinner pass back under it | `start`, `width`, `color` |
 | `FlagStripe` | FX.tsx | Thin black / red / gold stripe that wipes in: the kit's signature under headlines | `start`, `width`, `height`, `isSettled` |
 | `DrawMark` | FX.tsx | Check / cross that draws its strokes on | `kind`, `start`, `size` |
-| `Bars` | Charts.tsx | Bars drawn like a printed chart: flat ink bars on an ink baseline with ticks, label above in heavy type, value counting up on the right; `highlight` = blue with a yellow end cap. Grow on their word | `bars[]`, `unit` |
+| `Bars` | Charts.tsx | Bars drawn like a printed chart: flat ink bars on an ink baseline with ticks, label above in heavy type, value counting up on the right; `highlight` = blue with a yellow end cap. The labels and full pale bars stand there from the start; each bar fills on its word | `bars[]`, `unit`, `start` |
 | `Ring` | Charts.tsx | Flat progress ring: ink track, blue arc filling to a % around its children | `pct`, `start`, `size` |
 | `Watermark` | Brand.tsx | Small logo + site, always on (top centre on Shorts, top right on 16:9) | `site`, `format` |
 | `LogoReveal` | Brand.tsx | Big logo grows in with a light sweep over its shape, then breathes | `start`, `size` |
@@ -125,7 +128,7 @@ Condensed** (headlines, numbers, tiles — the site's display font) and **Inter*
 | `Captions` | Captions.tsx | Burned-in captions: phrase pages pop in, the spoken word turns yellow, upcoming words dimmed. **OFF by default** (owner, 2026-12-06): shown only when `config/channel.json` → `video.burned_captions` is true. Don't rely on subtitles: the on-screen graphics must carry the story | `pages`, `bottom`, `size` |
 | `SceneObject` | Objects.tsx | **The object library.** A flat illustrated object that animates its meaning, picked by icon name — every icon name has one: `house briefcase plane euro calendar cap doc globe pin clock chat shield search trend building users question language check cross star sparkles arrow` (`pin` = a road map of Germany unfolds, five pins go in, a red thread joins them), plus object-only names for hooks, numbers and questions: `passport card laptop ticket` (`card` = a Blue Card style residence card), work objects `cv contract handshake payslip phone mail bank key tools medical coffee` (ObjectsWork.tsx; `tools` = Ausbildung and trades, `medical` = nursing and sick leave, `coffee` = breaks and office habits) and living objects `suitcase train flat bike umbrella university books flag rocket` (ObjectsLife.tsx; `flat` = renting, `umbrella` = insurance, `books` = learning German; `rocket` = a generic small launcher that assembles on its pad, ignites and lifts a little). **Simulated, with a long story** (own table below): `flag cradle hourglass watch glass coin drop snowglobe flock sunflower domino cuckoo lock paperplane ferriswheel typewriter scale harbour canallock daynight thunderstorm candle soapbubble marblerun elevator popupbook hotairballoon steamloco lighthouse musicbox orrery mokapot printingpress parcelsorter pinball windturbine recordplayer vendingmachine safe cablecar drawbridge letterjourney towercrane aquarium beehive airport breadoven`. The six most used ones tell a full story (ObjectsCore.tsx): `check` = a hand stamp approves a form, `euro` = notes, coin stacks and a spinning coin, `shield` = assembles, then blocks attacks, `chat` = a question gets its answer, `cross` = stop sign struck with ✕ while a barrier closes, `briefcase` = the bag opens and a CV and contract rise out. **Jobs, told by their tools, no people** (ObjectsJobs.tsx, for role, salary and jobs videos): `developer` (code on screen) `nurse` (heart, stethoscope, drip) `chef` (range, tossing pan) `electrician` (fuse box) `engineer` (blueprint, gears) `builder` (crane, brick wall) `driver` (truck) `scientist` (flask, microscope) `teacher` (board writes der/die/das) `warehouse` (conveyor, scanner gate) `waiter` (laid table) `interview` (two chairs, CV, tick) `users` (three staff cards = team, colleagues). **Town and home** (ObjectsTown.tsx): `tram` `atm` (cash) `postbox` `doner` `anmeldung` (address registration, gets stamped) `fridge` `heating` (radiator with thermostat: energy bill, winter). **Everyday Germany** (ObjectsDaily.tsx): `calculator` (tax, net pay) `healthcard` `pfand` (bottle deposit) `bakery` `cart` (supermarket) `washer` `car` (Autobahn, driving licence) `christmas` `wifi` (internet contract) `recycling` (the four bins). **Cities** (ObjectsCities.tsx, one per landmark): `berlin munich hamburg cologne frankfurt`. The calendar and trend chart are isometric 3-D (`Block`, `iso()` helpers). One drawing style (5 px ink outline, three tones per surface, brand palette). The plane assembles from an exploded view inside a turning instrument ring. Other icon names fall back to the pictogram sign | `name`, `start`, `size` |
 | `Globe3D` | Globe3D.tsx | Real 3-D dotted globe (land dots projected every frame) with routes from India, Turkey, Nigeria, the Philippines and Brazil arcing to a pin on Germany. It is the `globe` object | `t`, `radius` |
-| `FitBox` | FitBox.tsx | Safe-area guard: scales a scene's column down until it fits its box | `maxWidth`, `maxHeight`, `gap` |
+| `FitBox` | FitBox.tsx | Safe-area guard: scales a scene's column down until it fits its box; `onPlaced` tells where the words and the object really lie | `maxWidth`, `maxHeight`, `gap` |
 | `Ruler` | FX.tsx | Ink baseline with rising tick marks, under a hero number | `start`, `width`, `color` |
 
 ### Simulated objects with a long story
@@ -236,7 +239,7 @@ Each has a demo scene in `src/demo-props.json` (compositions `Short` and `Long`)
 | `doorsOpen` | A is on two tram doors that slide apart | welcome, opening up |
 | `cubeTurn` | the scenes are two sides of a box | the other side of the same thing |
 | `mapFold` | A folds up like a road map while B unfolds | travel, moving, regions |
-| `rackFocus` | the lens lets go of A and finds B | a detail matters |
+| `rackFocus` | the lens lets go of A and finds B; large words can be read all the time | a detail matters |
 | `inkSpread` | a drop of ink runs over the page | signing, contracts |
 | `rollerPaint` | a paint roller rolls B on | flat, renovating, a fresh start |
 | `routeGrow` | a tram line draws itself and widens until it is the next scene | commuting, "the way to ..." |
@@ -255,7 +258,7 @@ one per video.
 | `unzip` | a zip opens the picture from top to bottom | packing, "what is inside" |
 | `floorDown` | down through the ceiling of a house (boards, beams, pipe) into the next room | flats, housing |
 | `bookTurn` | A and B are pages of a book | learning German, studying |
-| `dialTurn` | the rings of a safe dial turn until they show B | bank, blocked account, solving something |
+| `dialTurn` | one dial turns a third round and opens, B stands still inside it | bank, blocked account, solving something |
 | `lensPass` | a magnifying glass slides in, shows B and takes over | job search, details |
 | `foamRise` | a glass is filled past the camera | after work, social life |
 | `leafStorm` | autumn leaves blow past | seasons, winter semester |
@@ -269,7 +272,7 @@ Twelve more things that turn, roll, fall and open (`src/kit/transitions-things.t
 
 | Name | What you see | Good for |
 |---|---|---|
-| `calendarFlip` | the pages of a wall calendar fly over, the last one is B | time passes, deadlines |
+| `calendarFlip` | one sheet of a wall calendar turns up over its rings, B lies under it | time passes, deadlines |
 | `windowOpen` | A is on two window wings that swing open | flats, a fresh start |
 | `newsSpin` | B comes spinning in on the front page of a newspaper | news, a new rule |
 | `scissorCut` | scissors cut A in two, the lower half falls | cutting costs, taxes, an old rule |
@@ -410,7 +413,7 @@ when it is seen, so they go round `SceneObject` (props `name`, `start`, `size`; 
 `node tools/buildObjectShapes.mjs` after adding objects; one that is missing there counts as a blue disc.
 
 **On without asking:** `Grain` + `Vignette` on the background; `CameraShake` when the stamp of `check` or `anmeldung` comes down.
-Coins only come on request (`"vfx": "coins"`): they fall through the words, so use them where little text stands.
+Coins only come on request (`"vfx": "coins"`): they fall beside the words, roll along the lower edge and lie down there.
 
 **On request:** a `hook`, `stat` or `quote` scene takes one effect by name: `"vfx": "confetti"`. Names: `coins confetti rain
 snow dust paper leaves petals hearts notes balloons bubbles stars sparks glow streak shake handheld depthBlur shockwave flash
@@ -419,16 +422,18 @@ lightning orbit scan viewfinder reflection skyline trainView autobahn harbour al
 fairyLights markerCircle markerArrows markerRays clockSpin gearWorks blueprint growArrow shieldDome questionMarks
 notificationPop steam newSticker inkWater paperBurn frost paperCrumple paperOpen grinderSparks ironFilings
 smokeRing chladni whirlwind ripples silkReveal glassShatter particleForm prism waveBreak`, plus `shine` on a
-`quote` with `by`. `salary` takes the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
+`quote` with `by`. `list`, `steps`, `jobs`, `compare`, `bars`, `salary` and `cta` take the ones that lie behind the scene. `depthBlur` reads `"vfx_back"` (an object name, default
 `berlin`). `"none"` switches off the scene's own effects. Demos: 80 scenes with a `vfx` field in `src/demo-props.json`.
 
 Rules when adding one:
 
 - **Text is never blurred or covered.** Particles, glows, flashes and grain lie before the text in the page, so text is
   drawn over them. Only `Shine` crosses text, and never stronger than 40 % (contrast stays at 4.8 : 1).
-- **A scene effect gets `zone`** (`src/kit/textZone.ts`): where the words and the object of this scene stand, in pixels. What falls
+- **A scene effect gets `zone`** (`src/kit/textZone.ts`): where the words and the object of this scene stand, in pixels, measured from the page by `FitBox`
+  (it may come one render later, so never keep the first one). What falls
   or flies must go past the words on their left and right, or stay under them. An object effect gets `room`: the free units
-  above the object up to the brand mark. An effect may have two parts with one name (in `SCENE_FX` and in `OBJECT_FX`).
+  above the object up to the brand mark. If an object effect reaches further than there is room, object and effect are drawn smaller
+  together (`Roomy` in Scenes.tsx, `fxReach.json`). An effect may have two parts with one name (in `SCENE_FX` and in `OBJECT_FX`).
 - The background is almost white and light cannot be added to white: glows and flares are tinted, in normal blending.
 - Nothing flashes more than once a second.
 - **Blur only with `softBlur(px)` / `blurOf(px)`** (`src/kit/softBlur.tsx`), never `filter: "blur(...)"` for a blur that changes: the
@@ -744,7 +749,7 @@ table, and `npx tsx tools/listNames.tsx`.
 |---|---|---|
 | `hook` | SceneObject? · Kinetic · FlagStripe · **DepartureBoard**? (kicker = its LED label; without `flap` the kicker is a dark tag) · Line on a yellow band | `headline`, `kicker`, `flap` (word on tiles, any length: tiles shrink to fit), `sub`, `icon` |
 | `stat` | SceneObject · the number on **split-flap tiles** (`SplitFlap isNumeric`: digits flip through digits, signs sit on narrow tiles; text values use `Counter`) · Ruler · Kinetic · Line | `value`, `label`, `sub`, `icon`, `tone: "warn"` |
-| `list` | Kinetic title · ruled board lines with a ✓/✕ block; the line being spoken glows yellow | `title`, `items: [{text, on, icon: check/cross}]` |
+| `list` | Kinetic title · ruled board lines with a ✓/✕ block; all lines stand there in pale grey, the one being spoken glows yellow and turns dark | `title`, `items: [{text, on, icon: check/cross}]` |
 | `steps` | Kinetic title · ruled board lines with big index numbers (01, 02 …) | `title`, `items: [{text, on}]` |
 | `jobs` | tag · **3-D wheel of JobCards**: the job being spoken sits in the middle, its neighbours tilt away above and below; two ink markers point at the reading line | `title`, `jobs: [{role, company, city, salary, tags, on}]` |
 | `compare` | Kinetic · two panels (✕ white / ✓ ink) with flat red / green mark blocks · Counter values · yellow VS tag | `title`, `left: {label, value, note}`, `right: {...}` |
@@ -756,7 +761,7 @@ table, and `npx tsx tools/listNames.tsx`.
 
 Layout: one vertical centre line. Every scene sits in a `FitBox`: 920 × 1060 px on Shorts (below the logo, above
 the app buttons in the bottom 400 px), 1600 × 760 px on 16:9, where the same scenes are drawn at `LONG_SCALE`
-(0.82). A scene that comes out bigger is scaled down to fit, so long text never leaves the frame.
+(0.82). Headlines break into lines of about equal length (`breakLines`), so no word stands alone at the end. A scene that comes out bigger is scaled down to fit, so long text never leaves the frame.
 `hook`, `stat` and `quote` also take `icon_from` and `icon_speed` (see "Simulated objects with a long story"). Every scene takes
 `camera`, `speed` and `look` (see "Film language").
 
@@ -822,7 +827,8 @@ an SVG fragment on a 200×200 artboard that takes `t` (ticks since it appeared, 
 1. Draw it with the style in `objectStyle.tsx`: 5 px ink outline, three tones per surface (fill, shade, highlight),
    palette colours only, no gradients or blur, plenty of small true-to-life detail, no invented numbers or names.
 2. Make it animate its meaning: parts assemble in the first second, one clear action follows (a stamp presses,
-   coins stack), then a small idle motion. It must read as finished by frame 60 and never leave the artboard.
+   coins stack), then a small idle motion. The main picture (the tick, the stamp, the sign) must be there 1.2 s after it appears, which is
+   23 ticks of its story, and it must never leave the artboard.
 3. Register it under its icon name in that file's map (`OBJECTS`, `CORE_OBJECTS`, `WORK_OBJECTS`, `LIFE_OBJECTS`, `JOB_OBJECTS`, `DAILY_OBJECTS`, `TOWN_OBJECTS` or `CITY_OBJECTS`) and add the
    name to the `SceneObject` row above. Scripts then use it through the ordinary `icon` field.
    **Never draw people** (owner's decision, 23 Dec 2026): no figures, faces or hands. A job is shown by its workplace

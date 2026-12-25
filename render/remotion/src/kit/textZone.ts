@@ -1,3 +1,4 @@
+import { createContext } from "react";
 /**
  * Where a scene's object and words stand, worked out before anything is drawn: a scene is one centred column (object,
  * gap, words) in the safe box of its format, scaled by FitBox. Effects behind the scene use it to stay away from the
@@ -52,16 +53,58 @@ const LETTERS: [number, string][] = [
 const widthOf = (word: string) => [...word].reduce((sum, c) => sum + (LETTERS.find(([, list]) => list.includes(c))?.[0] ?? 50) / 100 - 0.005, 0);
 const MARGIN = 30;
 
-/** Width and number of the lines, words wrapped as the browser does it. */
-const wrap = (text: string, size: number, maxWidth: number) => {
-  let [wide, line, lines] = [0, 0, 1];
-  for (const word of text.replace(/\*/g, "").split(/\s+/).filter(Boolean)) {
-    const long = widthOf(word) * size;
-    const next = line ? line + 0.24 * size + long : long;
-    if (next > maxWidth && line) { lines++; line = long; } else line = next;
-    wide = Math.max(wide, line);
+/**
+ * The words of a headline line by line: as few lines as fit into `maxWidth`, all about equally long, so that no word stands
+ * alone at the end. Measured with the font's own widths, the same on every machine.
+ */
+export const breakLines = (text: string, size: number, maxWidth: number): string[][] => {
+  const words = text.split(/\s+/).filter(Boolean);
+  const long = words.map((word) => widthOf(word.replace(/\*/g, "")) * size);
+  const widthFrom = (from: number, to: number) => { let sum = (to - from - 1) * 0.24 * size; for (let i = from; i < to; i++) sum += long[i]; return sum; };
+  let [least, line] = [1, 0];
+  long.forEach((w) => { const next = line ? line + 0.24 * size + w : w; if (next > maxWidth && line) { least++; line = w; } else line = next; });
+  // best[n][i]: the most even way to set the first i words in n lines
+  type Way = { cost: number; from: number };
+  const best: Way[][] = [words.map(() => ({ cost: Infinity, from: 0 }))];
+  best[0] = [{ cost: 0, from: 0 }, ...best[0]];
+  for (let n = 1; n <= least; n++) {
+    best[n] = range(words.length + 1).map((to) => {
+      let way: Way = { cost: Infinity, from: 0 };
+      for (let from = 0; from < to; from++) {
+        const w = widthFrom(from, to);
+        const cost = best[n - 1][from].cost + w * w + (w > maxWidth && to - from > 1 ? 1e9 : 0);
+        if (cost < way.cost) way = { cost, from };
+      }
+      return way;
+    });
   }
-  return { wide: Math.min(maxWidth, wide), lines };
+  const lines: string[][] = [];
+  for (let [n, to] = [least, words.length]; n > 0 && to > 0; n--) { const { from } = best[n][to]; lines.unshift(words.slice(from, to)); to = from; }
+  return lines;
+};
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+/** Width and number of the lines of a headline. */
+const wrap = (text: string, size: number, maxWidth: number) => {
+  const lines = breakLines(text, size, maxWidth);
+  const wide = Math.max(0, ...lines.map((words) => words.reduce((sum, word) => sum + widthOf(word.replace(/\*/g, "")) * size, (words.length - 1) * 0.24 * size)));
+  return { wide: Math.min(maxWidth, wide), lines: Math.max(1, lines.length) };
+};
+/** Where the words and the object of the running scene really stand, measured from the page (FitBox). Null before that. */
+export const ZoneContext = createContext<SceneZone | null>(null);
+/** A column of `FitBox` as it lies on the page. `hero` = the box with the object, `words` = everything else. All in px of the unscaled column. */
+type Box = { left: number; top: number; wide: number; high: number };
+export const placeZone = (isLong: boolean, column: { wide: number; high: number; fit: number; gap: number; hero?: Box; words: Box[] }): SceneZone => {
+  const box = BOX[isLong ? "long" : "short"];
+  const [middleX, { fit, hero, words }] = [isLong ? 960 : 540, column];
+  const xOf = (x: number) => middleX + (x - column.wide / 2) * fit;
+  const yOf = (y: number) => box.middle + (y - column.high / 2) * fit;
+  const top = Math.min(...words.map((w) => w.top));
+  const bottom = Math.max(...words.map((w) => w.top + w.high));
+  const half = Math.max(...words.map((w) => Math.max(column.wide / 2 - w.left, w.left + w.wide - column.wide / 2)));
+  return {
+    text: { half: half * fit + MARGIN, top: yOf(top) - (hero && hero.top < top ? column.gap * 0.5 * fit : MARGIN), bottom: yOf(bottom) + MARGIN * 0.6 },
+    object: hero ? { x: xOf(hero.left), y: yOf(hero.top), size: hero.wide * fit } : { x: middleX - 200, y: box.middle - box.high / 2, size: 400 },
+  };
 };
 export const deriveZone = (format: "short" | "long", column: { object: number; gap: number; text: string; size: number; maxWidth: number; below: number } | null): SceneZone => {
   const box = BOX[format];

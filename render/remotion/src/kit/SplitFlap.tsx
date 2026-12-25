@@ -192,7 +192,6 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
             inset: 0,
             borderRadius: r,
             background: flash > 0 ? `rgba(160,200,255,${flash})` : `linear-gradient(110deg, transparent 30%, rgba(255,255,255,${sheen}) 50%, transparent 70%)`,
-            mixBlendMode: "screen",
             pointerEvents: "none",
           }}
         />

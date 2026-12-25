@@ -58,8 +58,8 @@ const travel = (way: Way, x: number, y: number, k: number): Pick<Tool, "x" | "y"
   const e = smooth(k);
   if (way.lane === null) return { x: mix(way.homeX, x, e), y: mix(way.homeY, y, e) - 34 * Math.sin(Math.PI * e), yaw: 0.9 * Math.sin(Math.PI * e) };
   const at = mix(way.homeY, y, e);
-  const inLane = 1 - smooth(ramp(at, way.low, way.homeY));
-  const out = smooth(1 - ramp(at, y, way.high));
+  const inLane = 1 - smooth(ramp(at, way.low, Math.max(way.low + 1, way.homeY)));
+  const out = smooth(1 - ramp(at, y, Math.max(y + 1, way.high))); // with a small headline the wall ends close to the strip
   return { x: mix(mix(way.homeX, way.lane, inLane), x, out), y: at, yaw: (Math.PI / 2) * 0.93 * inLane * (1 - out) };
 };
 const TURNS = 0.24; // share of a stroke

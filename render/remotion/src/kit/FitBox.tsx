@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { flushSync } from "react-dom";
 import { continueRender, delayRender } from "remotion";
 import { fontsReady } from "./fonts";
+import { placeZone, type SceneZone } from "./textZone";
 
 /**
  * Safe-area guard: lays its children out in a centred column and, if they come out wider or taller than the
@@ -10,11 +11,12 @@ import { fontsReady } from "./fonts";
  * The size is measured from layout (transforms and opacity don't count), so a scene keeps one steady scale from
  * its first frame to its last. Measured again once the fonts have loaded.
  */
-export const FitBox: React.FC<{ maxWidth: number; maxHeight: number; gap?: number; maxGrow?: number; children: React.ReactNode }> = ({
+export const FitBox: React.FC<{ maxWidth: number; maxHeight: number; gap?: number; maxGrow?: number; onPlaced?: (zone: SceneZone) => void; children: React.ReactNode }> = ({
   maxWidth,
   maxHeight,
   gap = 0,
   maxGrow = 1, // > 1 lets small content grow to fill the box (16:9), never past maxWidth × maxHeight
+  onPlaced, // told where the words and the object lie on the page, for effects that keep clear of them
   children,
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -26,7 +28,13 @@ export const FitBox: React.FC<{ maxWidth: number; maxHeight: number; gap?: numbe
     if (!el) return;
     const next = Math.min(maxGrow, maxWidth / Math.max(1, el.offsetWidth), maxHeight / Math.max(1, el.offsetHeight));
     setFit((prev) => (Math.abs(prev - next) > 0.002 ? next : prev));
-  }, [maxWidth, maxHeight, maxGrow]);
+    if (!onPlaced) return;
+    const parts = [...el.children].filter((c): c is HTMLElement => c instanceof HTMLElement && c.offsetHeight > 0);
+    const boxOf = (c: HTMLElement) => ({ left: c.offsetLeft, top: c.offsetTop, wide: c.offsetWidth, high: c.offsetHeight });
+    const hero = parts.find((c) => c.matches("[data-scene-object]") || c.querySelector("[data-scene-object]"));
+    const words = parts.filter((c) => c !== hero).map(boxOf);
+    if (words.length) onPlaced(placeZone(maxWidth > 1000, { wide: el.offsetWidth, high: el.offsetHeight, fit: next, gap, hero: hero && boxOf(hero), words }));
+  }, [maxWidth, maxHeight, maxGrow, gap, onPlaced]);
 
   useLayoutEffect(measure);
 
@@ -45,7 +53,7 @@ export const FitBox: React.FC<{ maxWidth: number; maxHeight: number; gap?: numbe
   }, [handle, measure]);
 
   return (
-    <div ref={ref} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap, flexShrink: 0, scale: String(fit) }}>
+    <div ref={ref} style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", gap, flexShrink: 0, scale: String(fit) }}>
       {children}
     </div>
   );

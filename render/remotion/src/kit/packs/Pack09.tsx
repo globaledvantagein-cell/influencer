@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { INK, mix, type ObjectFx, OnObject, pick, ramp, range, useFx } from "../vfxTools";
+import type { SceneZone } from "../textZone";
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
 import { blend, blendAlong, soft, softWhile, wave } from "./softMotion";
@@ -33,12 +34,16 @@ const ribbon = (spots: readonly (readonly [number, number, number])[]) => {
  * Where the page and the words end, in units of the object's board. A scene centres object and words in a box of the page; on a
  * Short a smaller object means a longer text (two lines at 600 px, four at 360 px).
  */
-const roomOf = (size: number, W: number, H: number) => {
+const roomOf = (size: number, W: number, H: number, zone?: SceneZone) => {
+  if (zone) { // the scene has measured it
+    const [unit, top] = [zone.object.size / 200, zone.object.y];
+    return { isShort: H > W, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: (zone.text.bottom - top) / unit };
+  }
   const isShort = H > W;
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
   const tall = size * 1.04 + 36 + mix(572, 286, ramp(size, 360, 600));
   const top = isShort ? 830 - tall / 2 : 195;
-  return { isShort, half: W / 2 / unit, foot: (H - top) / unit };
+  return { isShort, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: ((isShort ? Math.min(1368, 890 + tall / 2) : 915) - top) / unit };
 };
 
 /* ------------------------------------------------------------------ CandleRing */
@@ -218,7 +223,7 @@ export const CandleRing: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, foot } = roomOf(size, W, H);
+  const { isShort, half, foot } = roomOf(size, W, H, fx.zone);
   const layout = layoutOf(isShort, foot, half);
   const flames = flamesOf(layout, `${size}-${isShort}`);
   const all = layout.candles.map((candle, i) => ({ candle, i }));
@@ -422,8 +427,9 @@ export const Volcano: React.FC<ObjectFx> = ({ size, duration, room: free = 40, .
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, foot } = roomOf(size, W, H);
+  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H, fx.zone);
   const under = underOf(isShort, half, foot);
+  if (isShort) under.top = Math.min(foot - 150, Math.max(under.top, wordsEnd + 5)); // behind the words lies only the pale sand
   const k = grownAt(t);
   const surge = surgeAt(t);
   const glow = soft(k, 0, 0.3) * (0.6 + 0.4 * surge);
@@ -601,7 +607,7 @@ export const EmberRise: React.FC<ObjectFx> = ({ size, duration, room: free = 40,
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, foot } = roomOf(size, W, H);
+  const { isShort, half, foot } = roomOf(size, W, H, fx.zone);
   const lane = half - 15;
   const fires = firesOf(isShort, foot);
   const embers = embersAt(t, waysOf(fires, isShort, lane, 18 - free), isLite ? 0.4 : 1, isShort ? 1 : 0.9);
@@ -726,7 +732,7 @@ export const SparklerDraw: React.FC<ObjectFx> = ({ size, duration, room: free = 
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, foot } = roomOf(size, W, H);
+  const { isShort, half, foot } = roomOf(size, W, H, fx.zone);
   const stage = stageOf(isShort, half, foot);
   const trail = trailOf(stage, half, foot, 12 - free);
   const isFree = ([x, y]: Spot) => y > 16 - free && !(y > 204 && y < (isShort ? 316 : 330) && Math.abs(x - 100) < (isShort ? 153 : 380));
@@ -966,7 +972,7 @@ const Ears: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, 
 export const ThermalRise: React.FC<ObjectFx> = ({ size, duration, room: free = 40, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, foot } = roomOf(size, W, H);
+  const { isShort, half, foot } = roomOf(size, W, H, fx.zone);
   const horizon = isShort ? foot - 104 : 344;
   const field: Spot = [100, isShort ? foot - 66 : 370];
   const ways = airWaysOf(isShort, half, field[1]);

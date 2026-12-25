@@ -1,4 +1,5 @@
 import fastParts from "./fastParts.json";
+import fxReach from "./fxReach.json";
 import { PACK_OBJECT_FX, PACK_SCENE_FX } from "./packs/registry";
 import { Blueprint, ClockSpin, GearWorks, GrowArrow, MarkerArrows, MarkerCircle, MarkerRays, NewSticker, NotificationPop, QuestionMarks, ShieldDome, Steam } from "./VFXMarks";
 import { ComicBurst, Fireworks, Flames, Fog, GodRays, InkSplash, Lightning, Orbit, Radar, Scan, SmokePuff, SpeedLines, Spotlight, Viewfinder, WindGust } from "./VFXMore";
@@ -31,6 +32,14 @@ export const OWN_OBJECT_FX = {
 export const SCENE_FX = { ...OWN_SCENE_FX, ...PACK_SCENE_FX };
 export const OBJECT_FX = { ...OWN_OBJECT_FX, ...PACK_OBJECT_FX } as const;
 
+/** Units an effect reaches above and below its object, measured by tools/measureReach.mjs; -1 = thrown high. */
+export const FX_REACH = fxReach as unknown as Record<string, [number, number] | undefined>;
+/** Effects in two parts whose object part ends just below the site name: with a large object it is drawn a little smaller, from the ground up. */
+export const TIGHT_FX = ["luggageBelt", "starWarp", "paintRoller", "brickAssemble", "boatWake", "compassNeedle", "lavaLamp", "workshopBuild", "bikeLights"];
+/** Those of them whose upper part belongs to the scene part. */
+export const TIGHT_SCENE_FX = ["starWarp", "paintRoller", "brickAssemble", "lavaLamp"];
+/** Effects with things that fly or hang freely: they melt away softly in front of the site name. */
+export const MELTING_FX = ["stampStorm", "partyPoppers", "priceTagRain", "mintStrike", "plasmaDome"];
 /** Moments (ticks from, to) in which something moves so fast that a camera would blur it: measured by tools/measureMotion.mjs. */
 const FAST = fastParts as unknown as Record<string, [number, number][]>;
 type FastKind = "object" | "behind" | "around";

@@ -2,7 +2,7 @@ import React from "react";
 import { interpolateColors } from "remotion";
 import { EASE } from "./motion";
 import { LEAF_COLORS, LEAVES } from "./leafShapes";
-import { flight, type ParticleScene, slowAge, softAbs } from "./particleTools";
+import { flight, keepIn, liftOf, type ParticleScene, slowAge, softAbs } from "./particleTools";
 import { COLORS } from "./theme";
 
 /** The second set of particles for `Particles` in VFX.tsx. Speeds in px per frame on a 1080 px wide picture. */
@@ -67,16 +67,18 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       );
     }),
   // Banknotes of no real design: paper of 1 m/s falling speed, thrown up, then they glide in wide swings.
-  notes: ({ n, t, u, W, pick, x0, y0 }) =>
-    range(n).map((i) => {
+  notes: (scene) => {
+    const { n, t, u, W, pick, x0, y0 } = scene;
+    const lift = liftOf(scene, 560);
+    return range(n).map((i) => {
       const age = slowAge(t - pick(i, "born") * 16, 0.55);
       if (age <= 0) return null;
       const a = mix(-155, -25, pick(i, "dir")) * (Math.PI / 180);
       const v = mix(56, 100, pick(i, "speed")) * u;
-      const at = flight(age, Math.cos(a) * v, Math.sin(a) * v, 10 * u, 8);
+      const at = flight(age, Math.cos(a) * v, Math.sin(a) * v * lift, 10 * u, 8);
       const settled = 1 - Math.exp(-age / 13);
       const swing = age / 6.4 + pick(i, "phase") * 6;
-      const x = x0 + at.x + Math.sin(swing) * W * 0.055 * settled;
+      const x = keepIn(x0 + at.x + Math.sin(swing) * W * 0.055 * settled, 112 * u, W); // half a note, turned any way
       const y = y0 + at.y - Math.cos(swing * 2) * 8 * u * settled;
       const [fill, dark, value] = NOTES[i % 3];
       const k = mix(0.85, 1.15, pick(i, "size")) * u;
@@ -89,7 +91,8 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
           <text x="-62" y="2" fontFamily="Barlow Condensed" fontWeight="700" fontSize="34" fill={INK}>{value}</text>
         </g>
       );
-    }),
+    });
+  },
   // Party balloons with 14 g of lift: about 1.6 m/s, the string trails behind.
   balloons: ({ n, t, u, W, H, pick }) =>
     range(n).map((i) => {
@@ -149,7 +152,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
   // Glowing metal: thrown out fast, free fall, one bounce. Its line is the way it makes while the shutter is open.
   sparks: ({ n, t, u, H, pick, x0, y0 }) => {
     const g = 3.27 * u;
-    const floor = Math.min(H * 0.98, y0 + H * 0.2);
+    const floor = H * 0.98;
     return range(n).map((i) => {
       const age = slowAge(t - pick(i, "born") * 34, 0.46, 6);
       const life = mix(16, 31, pick(i, "life"));

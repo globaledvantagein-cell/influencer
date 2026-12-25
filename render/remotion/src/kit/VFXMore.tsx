@@ -242,8 +242,10 @@ export const Fog: React.FC<SceneFx> = (fx) => {
 };
 
 /* ================================================================== behind an object */
+/** How much a round thing behind the object (middle at `y`, `reach` high) has to be flattened to stay below the site name. */
+const flatten = (room = 40, y: number, reach: number) => Math.min(1, (y + room - 3) / reach);
 /** A comic star with printing dots opens behind the object: "wow", a price, a record. */
-export const ComicBurst: React.FC<ObjectFx & { color?: string }> = ({ size, color = COLORS.yellow, ...fx }) => {
+export const ComicBurst: React.FC<ObjectFx & { color?: string }> = ({ size, room, color = COLORS.yellow, ...fx }) => {
   const { t, isLite, isOn, seen } = useFx(fx);
   const id = `burst-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
@@ -252,7 +254,7 @@ export const ComicBurst: React.FC<ObjectFx & { color?: string }> = ({ size, colo
   return (
     <OnObject size={size} isBehind opacity={seen}>
       {/* ends above the text under the object */}
-      <g transform={`translate(100 92) rotate(${Math.sin(t / 44) * 3 + (1 - k) * -34}) scale(${k * 0.84})`}>
+      <g transform={`translate(100 92) scale(1 ${flatten(room, 92, 136).toFixed(3)}) rotate(${Math.sin(t / 44) * 3 + (1 - k) * -34}) scale(${k * 0.84})`}>
         <path d={star(100, 142, 15, "a")} fill={COLORS.flagRed} stroke={INK} strokeWidth="5" transform="translate(5 6)" />
         <path d={star(98, 138, 15, "a")} fill={color} stroke={INK} strokeWidth="5" />
         <clipPath id={id}><path d={star(80, 112, 13, "b")} /></clipPath>
@@ -265,14 +267,14 @@ export const ComicBurst: React.FC<ObjectFx & { color?: string }> = ({ size, colo
 };
 
 /** A radar screen searches behind the object; what it finds lights up and fades until the beam comes round again. */
-export const Radar: React.FC<ObjectFx> = ({ size, ...fx }) => {
+export const Radar: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
   const { t, isLite, isOn, seen } = useFx(fx);
   if (!isOn) return null;
   const k = grow(t, 0, 28);
   const turn = slowly(t, 3, 30); // once round in four seconds
   return (
     <OnObject size={size} isBehind opacity={seen}>
-      <g transform={`translate(100 92) scale(${k * 0.9})`}>
+      <g transform={`translate(100 92) scale(${(k * 0.9 * flatten(room, 92, 122)).toFixed(4)})`}>
         <circle r="132" fill="#E3F6EA" stroke={INK} strokeWidth="5" />
         {[98, 64, 30].map((r) => <circle key={r} r={r} fill="none" stroke="#8FD0A8" strokeWidth="2.6" />)}
         <path d="M-132 0 H132 M0 -132 V132" stroke="#8FD0A8" strokeWidth="2.6" />
@@ -292,15 +294,17 @@ export const Radar: React.FC<ObjectFx> = ({ size, ...fx }) => {
 };
 
 /** Ink hits the paper behind the object: a splat with fingers, drops flying off, runs that creep down. */
-export const InkSplash: React.FC<ObjectFx & { color?: string; dark?: string }> = ({ size, color = COLORS.blue, dark = COLORS.blueDeep, ...fx }) => {
+export const InkSplash: React.FC<ObjectFx & { color?: string; dark?: string }> = ({ size, room, color = COLORS.blue, dark = COLORS.blueDeep, ...fx }) => {
   const { t, isLite, isOn, seen } = useSlowFx(fx, 0.5, { wake: 10 });
   if (!isOn) return null;
   const hit = EASE.out(ramp(t, 0, 15));
   const fingers = 17;
+  const flat = flatten(room, 96, 130); // the splat and the drops stay below the site name
+  const flatDrops = flatten(room, 96, 200);
   const edge = range(fingers * 2).map((i) => {
     const a = (i / (fingers * 2)) * Math.PI * 2;
     const r = i % 2 ? 80 + pick(i, "in") * 8 : 98 + pick(i, "out") ** 2 * 46;
-    return [Math.cos(a) * r * hit, Math.sin(a) * r * 0.92 * hit] as const;
+    return [Math.cos(a) * r * hit, Math.sin(a) * r * 0.92 * hit * (i > fingers ? flat : 1)] as const;
   });
   const n = edge.length;
   const mid = (i: number) => [(edge[i % n][0] + edge[(i + 1) % n][0]) / 2, (edge[i % n][1] + edge[(i + 1) % n][1]) / 2];
@@ -317,7 +321,7 @@ export const InkSplash: React.FC<ObjectFx & { color?: string; dark?: string }> =
           const a = (0.88 + pick(i, "da") * 1.24) * Math.PI; // to the sides and up, never down into the text
           const v = 100 + pick(i, "dv") * 96;
           const k = EASE.out(ramp(t, 1, 22));
-          const [x, y] = [Math.cos(a) * v * k, Math.sin(a) * v * k + 26 * soft(t, 4, 22)];
+          const [x, y] = [Math.cos(a) * v * k, Math.sin(a) * v * k * flatDrops + 26 * soft(t, 4, 22)];
           const r = 3 + pick(i, "dr") ** 2 * 9;
           const pull = 1 + (1 - k) * 1.8; // drops are long while they fly
           return <ellipse key={i} rx={r * pull} ry={r} fill={color} stroke={INK} strokeWidth="3" transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a * 180) / Math.PI})`} opacity={soft(t, 1, 5)} />;

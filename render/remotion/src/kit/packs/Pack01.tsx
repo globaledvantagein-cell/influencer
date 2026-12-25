@@ -2,6 +2,7 @@ import React, { useId } from "react";
 import { EASE } from "../motion";
 import { grow, soft, useSlowFx } from "../slowMotion";
 import { INK, mix, type ObjectFx, OnObject, pick, ramp, range } from "../vfxTools";
+import type { SceneZone } from "../textZone";
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
 import { type Drop, dropsOf, FLAT, fallTime, type Finger, fingersOf, flightOf, GRAVITY, jetAt, type Point, RING_SPEED, ringsAt, tipAt, wallAt } from "./pack01Crown";
@@ -21,7 +22,11 @@ const ellipse = (x: number, y: number, rx: number, ry: number) => `M${n1(x - rx)
  * Where the page and the words end, in units of the object's board. A scene centres object and words in a box of the page; on a
  * Short a smaller object means a longer text (two lines at 600 px, four at 360 px).
  */
-const roomOf = (size: number, W: number, H: number) => {
+const roomOf = (size: number, W: number, H: number, zone?: SceneZone) => {
+  if (zone) { // the scene has measured it
+    const [unit, top] = [zone.object.size / 200, zone.object.y];
+    return { isShort: H > W, unit, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: (zone.text.bottom - top) / unit };
+  }
   const isShort = H > W;
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
   const tall = size * 1.04 + 36 + mix(572, 286, ramp(size, 360, 600));
@@ -260,7 +265,7 @@ export const SplashCrown: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.62, { wake: 10 });
   if (!isOn) return null;
-  const room = roomOf(size, W, H);
+  const room = roomOf(size, W, H, fx.zone);
   const edge = room.isShort ? room.half - 23 : 150;
   const low = room.isShort ? room.foot - 80 : FLOOR;
   const { main, flown, hits, drips, flat } = planOf(t, edge, low, room.isShort);
@@ -426,7 +431,7 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.88);
   if (!isOn) return null;
-  const room = roomOf(size, W, H);
+  const room = roomOf(size, W, H, fx.zone);
   const { outline, water, pieces } = iceAt(t);
   const isThere = outline.length > 0;
   // a crack goes through softly: the whole block melts over into the block and its loose corner
@@ -565,7 +570,7 @@ export const RainWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.72, { wake: 8 });
   if (!isOn) return null;
-  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H);
+  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H, fx.zone);
   const glass: Glass = { left: Math.round(100 - half), right: Math.round(100 + half), top: -30, bottom: Math.round(foot), words: [208, Math.round(wordsEnd)], reach: isShort ? half - 26 : half - 62 };
   const { beads, tracks } = rainOn(glass, isShort, t);
   const strokes = strokesOf(glass, isShort).map((stroke) => ({ ...stroke, d: strokeOf(strokeAt(stroke, t)) })).filter(({ d }) => d);
@@ -691,7 +696,7 @@ export const Waterfall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.86);
   if (!isOn) return null;
-  const { isShort, half, foot } = roomOf(size, W, H);
+  const { isShort, half, foot } = roomOf(size, W, H, fx.zone);
   const low = foot - (isShort ? 66 : 20);
   const lane = isShort ? { away: half - 13, wide: 21 } : { away: half - 36, wide: 46 };
   const ledge = lane.away - lane.wide * 0.32;
@@ -836,7 +841,7 @@ export const BubbleColumn: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.94);
   if (!isOn) return null;
-  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H);
+  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H, fx.zone);
   const ground = foot - (isShort ? 26 : 12);
   const shells = isShort ? [100] : [100 - half + 62, 100 + half - 62];
   const ways = [-1, 1].map((side, i) => wayOf(shells[i % shells.length], ground - 10, isShort ? half - 14 : half - 34, [208, wordsEnd], SURFACE, side));

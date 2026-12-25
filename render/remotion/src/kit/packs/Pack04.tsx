@@ -5,6 +5,7 @@ import { softAbs } from "../particleTools";
 import { grow, soft, useSlowFx } from "../slowMotion";
 import { FONT } from "../theme";
 import { INK, mix, type ObjectFx, OnObject, pick, ramp, range } from "../vfxTools";
+import type { SceneZone } from "../textZone";
 import type { Pack } from "./pack";
 import { CURTAIN, dustAt, edgeOf, foldDepth, lampAt, NODES, tasselAt, tieAt } from "./pack04Curtain";
 import { beatAt, centreAt, during, type Facet, flyingCrane, FOLD, orderOf, paperAt, printOn, type Spot, turnInto, type View, wayAt } from "./pack04Origami";
@@ -24,8 +25,12 @@ const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} $
  * 16:9 scales the object with the width of its headline (1.07 to 1.48 times), so an effect cannot know the edges of the page: there things stand on a
  * board between object and text (`foot` = its lower edge) that is wide enough for every size, and nothing passes the text.
  */
-const roomOf = (size: number, W: number, H: number) => {
+const roomOf = (size: number, W: number, H: number, zone?: SceneZone) => {
   if (W > H) return { isShort: false, left: -520, right: 720, foot: 213, near: 318 };
+  if (zone) { // the scene has measured it
+    const [exact, y] = [zone.object.size / 200, zone.object.y];
+    return { isShort: true, left: 100 - W / 2 / exact, right: 100 + W / 2 / exact, foot: (H - y) / exact, near: (Math.max(1345, zone.text.bottom + 16) - y) / exact };
+  }
   const top = 812 - (size * 1.04 + mix(400, 250, ramp(size, 360, 600))) / 2;
   const [unit, half] = [size / 200, (W / 2 / size) * 200];
   return { isShort: true, left: 100 - half, right: 100 + half, foot: (H - top) / unit, near: (1345 - top) / unit };
@@ -198,7 +203,7 @@ export const RibbonWrap: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isOn, seen } = useSlowFx({ ...fx, duration }, 0.9);
   if (!isOn) return null;
-  const { isShort, left, right, foot, near } = roomOf(size, W, H);
+  const { isShort, left, right, foot, near } = roomOf(size, W, H, fx.zone);
   const satin = RED_SATIN;
   const side = isShort ? left + 9.5 : -238;
   const table = foot - (isShort ? 58 : 36);
@@ -479,7 +484,7 @@ export const CurtainOpen: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.84);
   if (!isOn) return null;
-  const { isShort, left, right, near } = roomOf(size, W, H);
+  const { isShort, left, right, near } = roomOf(size, W, H, fx.zone);
   const [from, to] = [left - 8, right + 8];
   const reach = isShort ? left + 42 : -196;
   const folds = isShort ? 7 : 13;
@@ -682,7 +687,7 @@ export const WaxSeal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isOn, seen } = useSlowFx({ ...fx, duration }, 0.95);
   if (!isOn) return null;
-  const { isShort, left, right, foot } = roomOf(size, W, H);
+  const { isShort, left, right, foot } = roomOf(size, W, H, fx.zone);
   const desk = foot - (isShort ? 60 : 36);
   const stand = desk + (isShort ? 22 : 17);
   const come = (1 - springTo(t, 30)) * 130;
@@ -866,7 +871,7 @@ const FoldingMat: React.FC<{ t: number; shadows: string }> = ({ t, shadows }) =>
 export const OrigamiFold: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.86);
   if (!isOn) return null;
-  const { isShort, left, foot, near } = roomOf(size, W, H);
+  const { isShort, left, foot, near } = roomOf(size, W, H, fx.zone);
   // a Short folds under the text, 16:9 beside the object; two smaller sheets follow the first one
   const mat = isShort ? { x: 100, y: foot - 9, k: 1 } : { x: -184, y: 204, k: 0.86 };
   const sheets = [
@@ -966,7 +971,7 @@ const PartyHat: React.FC<{ tilt: number }> = ({ tilt }) => (
 export const PaperStreamers: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.85);
   if (!isOn) return null;
-  const { isShort, left, right, foot } = roomOf(size, W, H);
+  const { isShort, left, right, foot } = roomOf(size, W, H, fx.zone);
   const floor = foot - (isShort ? 74 : 38);
   const stand = floor + (isShort ? 40 : 24);
   const come = (1 - springTo(t + 4, 30)) * 110;

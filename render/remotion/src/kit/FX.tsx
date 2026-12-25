@@ -17,7 +17,6 @@ export const LightSweep: React.FC<{ start?: number; duration?: number; strength?
         pointerEvents: "none",
         // a wide soft band with a thin bright core, like light catching a glossy edge
         background: `linear-gradient(105deg, transparent ${p * 100 - 18}%, rgba(255,255,255,${strength * 0.6}) ${p * 100 - 4}%, rgba(255,255,255,${strength}) ${p * 100}%, rgba(255,255,255,${strength * 0.6}) ${p * 100 + 4}%, transparent ${p * 100 + 18}%)`,
-        mixBlendMode: "screen",
         zIndex: 5,
       }}
     />

@@ -25,7 +25,7 @@ export const Camera: React.FC<{
   hasLanding?: boolean;
 }> = ({ children, push = 0.035, drift = 5, seed = "cam", hasLanding = false }) => {
   const frame = useKitFrame();
-  const { durationInFrames } = useKitConfig();
+  const { durationInFrames, width, height } = useKitConfig();
   const pushIn = interpolate(frame, [0, durationInFrames], [0, push], { ...clamp, easing: EASE.camera });
   const landing = hasLanding
     ? LANDING_SCALE * (1 - interpolate(frame, [0, LANDING_FRAMES], [0, 1], { ...clamp, easing: EASE.out }))
@@ -40,7 +40,8 @@ export const Camera: React.FC<{
         transform: STEADY,
         scale: String(1 + pushIn + landing),
         translate: `${dx.toFixed(3)}px ${dy.toFixed(3)}px`,
-        transformOrigin: "50% 45%",
+        // grows from the lower edge of the site name, so what stands close below it never moves up into it
+        transformOrigin: `50% ${width > height ? 120 : 268}px`,
       }}
     >
       {children}

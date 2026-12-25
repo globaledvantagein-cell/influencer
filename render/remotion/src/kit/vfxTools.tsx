@@ -17,7 +17,7 @@ export const line = (points: readonly (readonly [number, number])[], every = 1) 
 
 /** `zone`: where the scene has its words and its object (pixels), for effects that must keep away from them. */
 export type SceneFx = VfxProps & { duration?: number; zone?: SceneZone };
-export type ObjectFx = VfxProps & { size: number; duration?: number; room?: number }; // room = free units above the object, up to the brand mark
+export type ObjectFx = VfxProps & { size: number; duration?: number; room?: number; zone?: SceneZone }; // room = free units above the object, up to the brand mark; zone = where words and object are on the page
 
 /** Time since `start`, the strength for drawing, and nothing before the start or after the end. */
 export const useFx = ({ start = 0, intensity = 1, lite, duration }: SceneFx, fade = 12) => {
