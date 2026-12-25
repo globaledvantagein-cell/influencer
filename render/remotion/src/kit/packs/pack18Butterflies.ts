@@ -74,6 +74,9 @@ const tripAt = (key: string, { keys, k, species, seat, every, seed }: Trip, t: n
     return { key, x, y, k, angle: seat + Math.sin(t / 37 + seed * 9) * 4, lift: mix(82, baskAt(since, every, 0.5), settled), roll: mix(48, 24, settled), flip: Math.cos(seat * RAD) < 0 ? -1 : 1, grown: 1, species, rest: 1 };
   }
   const [[x, y], [px, py], [qx, qy]] = [along(keys, t), along(keys, t - 3), along(keys, t + 3)];
+  // it turns round slowly: which way it looks is the mean of its way over some time
+  const late = (at: number) => along(keys, Math.max(from + 6, Math.min(to - 6, at)));
+  const facing = range(9).reduce((sum, i) => sum + Math.tanh((late(t + (i - 4) * 3 + 3)[0] - late(t + (i - 4) * 3 - 3)[0]) / 3), 0) / 9;
   const near = minJerk(ramp(t, to - 20, to));
   const free = soft(t, from, from + 12) * (1 - near);
   const glide = glidesAt(t, seed) * (1 - near);
@@ -85,7 +88,7 @@ const tripAt = (key: string, { keys, k, species, seat, every, seed }: Trip, t: n
   return {
     key, x: x + free * (Math.sin(t / 10.3 + seed * 20) * 5 + Math.sin(t / 7.9 + seed * 7) * 1.6), y: y + free * (Math.sin(t / 9.1 + seed * 11) * 4 - 4.2 * (1 - glide) * Math.sin((t / beat) * Math.PI * 2 - 0.6)), k, angle: turned + (lead + Math.sin(t / 37 + seed * 9) * 4) * near,
     // on its last way it takes the pose of its seat, so nothing changes at the landing itself
-    lift: mix(flapAt(t, beat, glide), 82, near), roll: mix(38 + 14 * Math.sin(t / 15 + seed * 5), 48, near), flip: mix(Math.tanh((qx - px) / 1.6), Math.cos(seat * RAD) < 0 ? -1 : 1, near), grown: 1, species, rest: near,
+    lift: mix(flapAt(t, beat, glide), 82, near), roll: mix(38 + 14 * Math.sin(t / 15 + seed * 5), 48, near), flip: mix(Math.tanh(facing * 2.4), Math.cos(seat * RAD) < 0 ? -1 : 1, near), grown: 1, species, rest: near,
   };
 };
 
@@ -113,7 +116,7 @@ export const heroAt = (page: Page, t: number): Moth | null => {
   // filled through a thin pipe: the rest of the way shrinks by a constant share in each frame
   const pumped = 1 - Math.exp(-softStart(t - under + 10, 10) / 9.5);
   const tries = soft(t, full - 6, full + 14);
-  const sits: Moth = { key: "hero", x, y, k: HERO, angle: turn + mix(-14, 0, climb), lift: mix(88, 62 + 26 * Math.cos((t - full) / 7), tries), roll: mix(86, 52, tries), flip: Math.cos(round * Math.PI), grown: mix(0.24, 1, pumped), species: 0, rest: 1 };
+  const sits: Moth = { key: "hero", x, y, k: HERO * soft(t, opens, opens + 20), angle: turn + mix(-14, 0, climb), lift: mix(88, 62 + 26 * Math.cos((t - full) / 7), tries), roll: mix(86, 52, tries), flip: Math.cos(round * Math.PI), grown: mix(0.24, 1, pumped), species: 0, rest: 1 };
   const flown = t > flies ? tripAt("hero", heroTrip(page), t) : null;
   if (!flown) return sits;
   // it lets go of the stem: out of the pose there into the one of its flight

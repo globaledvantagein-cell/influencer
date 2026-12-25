@@ -145,7 +145,7 @@ const Flowers: React.FC<{ bed: Bed; t: number; sprout: number; sway: number }> =
       <path d={heads.map(({ x, y, px, py }) => `M${n1(x)} ${n1(y)}Q${n1(x)} ${n1(mix(y, py, 0.5))} ${n1(px)} ${n1(py)}`).join("")} fill="none" stroke={GREEN.deep} strokeWidth="2.4" />
       <path d={heads.map(({ x, y, up, tilt }) => [-1, 1].map((side) => { const long = up * 0.62 * sprout; return `M${n1(x)} ${n1(y + 0.6)}Q${n1(x + side * long * 0.3)} ${n1(y - long * 0.85)} ${n1(x + side * long * (0.72 + tilt * 0.4) + sway * 0.4)} ${n1(y - long * 0.82)}Q${n1(x + side * long * 0.72)} ${n1(y - long * 0.12)} ${n1(x)} ${n1(y + 0.6)}Z`; }).join("")).join("")} fill={GREEN.body} stroke={GREEN.deep} strokeWidth="0.9" />
       <path d={heads.map(({ px, py, r, open, tilt }) => petalsOf(px, py, r * sprout, kind, open, tilt)).join("")} fill={kind.tone} stroke={INK} strokeWidth={n2(mix(0.4, 1, wide))} />
-      <path d={heads.map(({ px, py, r, open, tilt }) => petalsOf(px, py, r * sprout, kind, open, tilt, mix(0.7, 0.52, wide))).join("")} fill={wide > 0.3 ? kind.dark : GREEN.body} />
+      <path d={heads.map(({ px, py, r, open, tilt }) => petalsOf(px, py, r * sprout, kind, open, tilt, mix(0.7, 0.52, wide))).join("")} fill={interpolateColors(soft(wide, 0.12, 0.62), [0, 1], [GREEN.body, kind.dark])} />
       <path d={heads.map(({ px, py, r }, i) => oval(px, py, r * 0.3 * isOpen[i] + 0.05, r * 0.24 * isOpen[i] + 0.05)).join("")} fill={kind.heart} stroke={INK} strokeWidth="0.8" />
     </>
   );
@@ -525,8 +525,9 @@ const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, 
   const shoot = ({ s }: Twig) => soft(grown - Math.min(s, 1 - s) * 2, 0, 0.16); // a twig comes out where the branch has passed
   const parts: { twig: Twig; season: number; k: number }[] = twigs.filter(({ s }) => Math.min(s, 1 - s) * 2 < grown).flatMap((twig) => {
     const { season, age } = placeSeason(t, twig.s);
-    const born = season === 0 ? springAt(t - 14 - Math.min(twig.s, 1 - twig.s) * 90, 0.12) : springAt(age - 8, 0.12);
-    const old = season > 0 ? 1 - soft(age, 0, 22) : 0;
+    const first = springAt(t - 14 - Math.min(twig.s, 1 - twig.s) * 90, 0.12);
+    const born = season === 0 ? first : springAt(age - 8, 0.12);
+    const old = season > 0 ? (1 - soft(age, 0, 22)) * (season === 1 ? first : 1) : 0; // it shrinks from the size it has reached
     return [{ twig, season: season % 4, k: born }, ...(old > 0.02 ? [{ twig, season: (season + 3) % 4, k: old }] : [])].filter(({ k }) => k > 0.02);
   });
   const of = (season: number, share = 1, rest = 0) => parts.filter((q) => q.season === season && q.twig.seed % share === rest);
@@ -829,7 +830,7 @@ export const CalendarPages: React.FC<SceneFx> = ({ zone, ...fx }) => {
           const way = hangs ? undefined : flightAt(i, t, wayOf(i, spot));
           const half = hangs ? Math.cos(Math.PI * turnedAt(i, t)) : 1;
           const [x, y] = way ? [way.x, way.y] : spot;
-          const byWords = way ? soft(y, wordsTop - 116, wordsTop - 66) * (1 - soft(y, -floor.high + 6, -floor.high + 50)) * (1 - soft(Math.abs(x), floor.words + 40, floor.words + 74)) : 0; // 1 = beside the words
+          const byWords = way ? soft(y, wordsTop - 116, wordsTop - 66) * (1 - soft(y, -floor.high + 6, -floor.high + 50)) * (1 - soft(Math.abs(x), floor.words + 40, floor.words + 74)) * (1 - soft(way.small, 0.78, 0.99)) : 0; // 1 = beside the words; it opens before it hangs
           const k = way ? mix(1.75 * scale, cords.k * ratio, way.small) : cords.k * ratio;
           const flat = way ? mix(Math.sqrt(0.03 + 0.97 * way.flip ** 2), 0.24, byWords) : Math.sqrt(0.003 + 0.997 * half ** 2);
           const peg = soft(t, hangsAt(i) - 8, hangsAt(i) + 10);
@@ -876,13 +877,15 @@ const TinTop: React.FC<{ unit: Unit; lift: number }> = ({ unit: { top, tone, dar
   const isTulip = top === "tulip";
   const petals = isTulip ? [-1, 1, -0.5, 0.5, 0] : [-1, 1, -0.72, 0.72, -0.44, 0.44, -0.16, 0.16];
   const open = mix(isTulip ? 9 : 14, isTulip ? 58 : 92, lift);
+  const heart = soft(lift, 0.12, 0.62);
   const shapes = petals.map((q) => { const a = (q * open * Math.PI) / 180; return leafShape(0, -24, [Math.sin(a), -Math.cos(a)], isTulip ? 27 : 24, isTulip ? 0.3 : 0.2); });
   return (
     <>
       <path d="M0 0V-24" stroke={INK} strokeWidth="5" /><path d="M0 0V-24" stroke={GREEN.body} strokeWidth="2.4" />
       <path d={[-1, 1].map((side) => leafShape(0, -3, [side * mix(0.5, 0.9, lift), -mix(0.86, 0.44, lift)], 23, 0.2)).join("")} fill={GREEN.body} stroke={INK} strokeWidth="1.7" />
       {shapes.map((d, i) => <path key={i} d={d} fill={i % 4 < 2 ? dark : tone} stroke={INK} strokeWidth={n2(mix(0.9, 1.8, lift))} />)}
-      {lift > 0.3 && <path d={isTulip ? range(3).map((i) => `M0 -26L${(i - 1) * 6} ${n1(-26 - 16 * lift)}`).join("") : oval(0, -25, 7, 5.4)} fill="#8E5A2A" stroke={INK} strokeWidth="1.6" />}
+      {/* the heart grows out from behind the brass button, so it is never there all at once */}
+      <path d={isTulip ? range(3).map((i) => `M0 -26L${n2((i - 1) * 6 * heart)} ${n1(-26 - 16 * lift * heart)}`).join("") : oval(0, -23 - 2 * heart, 2 + 5 * heart, 2 + 3.4 * heart)} fill="#8E5A2A" stroke={INK} strokeWidth="1.6" />
       <circle cy="-23" r="3.8" fill={BRASS.body} stroke={INK} strokeWidth="1.6" />
     </>
   );
@@ -1064,7 +1067,8 @@ const SandGlobe: React.FC<{ at: Spot; r: number; nozzle: Nozzle; which: 0 | 1; t
 const TinyTree: React.FC<{ tone: string; dark: string; lit: string }> = ({ tone, dark, lit }) => <><path d="M-2.6 3L-1.6 -14H1.6L2.6 3Z" fill={WOOD.dark} stroke={INK} strokeWidth="1.8" /><Blob spots={[[-7, -19, 8], [7, -20, 8], [0, -29, 9]]} fill={tone} dark={dark} lit={lit} /></>;
 /** The bowl: layers of sand as they fell, glass in front, a wooden foot with a plate. */
 const Bowl: React.FC<{ bowl: SandBowl; t: number; id: string; isLite: boolean }> = ({ bowl: { nozzles }, t, id, isLite }) => {
-  const shot = shotAt(sandOf(nozzles), t);
+  const shots = sandOf(nozzles);
+  const [shot, ground] = [shotAt(shots, t), shots[0][0]]; // the bowl is empty in the first shot, so that is the glass itself
   const wide = (HALF * 2) / COLUMNS;
   const edge = (layer: Float32Array): Spot[] => range(COLUMNS / 2 + 1).map((i) => { const c = Math.min(COLUMNS - 1, i * 2); return [(c + 0.5) * wide - HALF, -layer[c]]; });
   const count = nozzles.length;
@@ -1085,7 +1089,7 @@ const Bowl: React.FC<{ bowl: SandBowl; t: number; id: string; isLite: boolean }>
         </g>
       ))}
       <g clipPath={`url(#${id}wall)`}>
-        {range(shot.length).reverse().map((l) => { const upper = edge(shot[l]); if (!shot[l].some((h, c) => h > (l ? shot[l - 1][c] : 0) + 0.4) || shot[l][COLUMNS / 2] < 0.1) return null; const { body, dark } = SANDS[count === 2 ? ((l % 2) as 0 | 1) : nozzles[0].late ? 1 : 0][Math.floor(l / count)]; return <path key={l} d={`${wire(upper)}L${HALF} 2L${-HALF} 2Z`} fill={body} stroke={dark} strokeWidth="1.5" />; })}
+        {range(shot.length).reverse().map((l) => { const upper = edge(shot[l]); const thick = shot[l].reduce((most, h, c) => Math.max(most, h - (l ? shot[l - 1][c] : ground[c])), 0); if (thick < 0.02) return null; const { body, dark } = SANDS[count === 2 ? ((l % 2) as 0 | 1) : nozzles[0].late ? 1 : 0][Math.floor(l / count)]; return <path key={l} d={`${wire(upper)}L${HALF} 2L${-HALF} 2Z`} fill={body} stroke={dark} strokeWidth={n2(1.5 * soft(thick, 0, 5))} />; })}
         <path d={range(150).map((i) => { const x = HALF * (2 * pick(i, "speck-x") - 1); const y = 88 * pick(i, "speck-y"); const k = soft(heightAt(shot, x) - 2 - y, 0, 5); return k > 0.05 ? oval(x, -y, (0.75 + 0.4 * (i % 2)) * k) : ""; }).join("")} fill="#FFFFFF" opacity="0.55" />
         <path d={`${wire(wall.slice(19).map(([x, y]): Spot => [x - 16, y]))}L${HALF + 9} ${-DEEP}L${HALF + 9} 0Z`} fill={INK} opacity="0.13" />
         {things.map(({ i, x, land }) => land && land.age > -14 && land.age < 32 && <path key={i} d={range(8).map((n) => { const a = land.age + 14; const vx = (n - 3.5) * 0.24; return oval(x + vx * a + (n - 3.5) * 2, -heightAt(shot, x) - (0.6 + 0.3 * pick(n + i * 8, "puff")) * a + 0.017 * a * a, 1.5 * inOut(a, 46, 10, 20)); }).join("")} fill="#8CCB57" stroke={INK} strokeWidth="0.6" />)}

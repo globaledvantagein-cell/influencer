@@ -127,7 +127,7 @@ export const bigCoinAt = (i: number, t: number, mouth: number, left: number): Bi
     const g = Math.min(LAP, f - hop);
     const w = Math.PI + (2.5 * Math.PI) * (1 - (1 - g / LAP) ** 1.5);
     const on = { x: RIM.x + RIM.half * Math.cos(w), y: mouth + RIM.ry * Math.sin(w) - r * 0.96 };
-    if (f < hop + LAP) return { ...base, isFront: Math.sin(w) > 0, isOut: true, ...on, face: mix(0.95, 0.2, Math.abs(Math.cos(w)) ** 1.5) + 0.02, turn: 7 * Math.sin(g * 0.2) * soft(g, LAP * 0.4, LAP), spin: (w * RIM.half) / r };
+    if (f < hop + LAP) return { ...base, isFront: Math.sin(w) > 0, isOut: true, ...on, face: mix(0.75, mix(0.95, 0.2, Math.abs(Math.cos(w)) ** 1.5) + 0.02, soft(g, 0, 11)), turn: 7 * Math.sin(g * 0.2) * soft(g, LAP * 0.4, LAP), spin: (w * RIM.half) / r };
     f -= hop + LAP;
     from = on;
   }

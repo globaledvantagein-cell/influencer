@@ -38,8 +38,8 @@ export const openAt = (t: number) => stateAt(fan, FEATHERS - 1, t) / HALF_OPEN;
 /** The closed train lies behind the bird like a coat tail and is lifted; radians from upright, with a small swing at the top. */
 export const trainAt = (t: number) => mix(-1.86, 0, EASE.inOut(ramp(t, SHOW.lift, SHOW.lift + 34))) + swing(t - SHOW.lift - 30, 0.03, 0.16, 0.3);
 
-/** It walks in, eight steps; the head stands still in the air and then moves forward, as with all birds. */
-const STEP = 11;
+/** It walks in with slow steps, a foot stands still on the ground; the head stays behind and then moves forward, as with all birds. */
+const STEP = 18;
 export const walkAt = (t: number, from: number, to: number) => {
   const q = EASE.inOut(ramp(t, 6, SHOW.stop));
   const x = mix(from, to, q);
@@ -50,7 +50,7 @@ export const walkAt = (t: number, from: number, to: number) => {
 
   const calm = 1 - ramp(q, 0.94, 1);
   const legs = [leg(0), leg(0.5)].map((l, i) => (isWalking ? { x: l.x * calm + (i ? 5 : -4) * (1 - calm), up: l.up * calm } : { up: 0, x: q === 0 ? (i ? -9 : 9) : i ? 5 : -4 }));
-  const nod = isWalking ? mix(4, -5, beat < 0.55 ? beat / 0.55 : 1 - soft(beat, 0.55, 1)) * calm : 0;
+  const nod = isWalking ? 3 * Math.cos((beat + 0.12 * Math.sin(beat * 2 * Math.PI)) * 2 * Math.PI) * calm * soft(q, 0, 0.1) : 0;
   return { x, legs, nod, bob: isWalking ? Math.sin(phase * Math.PI) ** 2 * 1.8 * calm : 0 };
 };
 /** The hen picks up paper dots, does not look, then does, and answers with a small fan of her own. */

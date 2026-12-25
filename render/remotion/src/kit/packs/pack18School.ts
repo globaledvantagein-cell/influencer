@@ -150,8 +150,8 @@ export const surfaceAt = (x: number, t: number, level: number) => { const rising
 /** The big striped ones: they pass by, five in a loose line, and do not wait. */
 export const stripedAt = (isShort: boolean, t: number) => range(4).flatMap((i) => {
   const [left, right, y, step] = isShort ? [-120, 320, 404, 1] : [-380, 580, 350, 0.45];
-  const x = left - i * 58 + (t - 16) * 4.6 * (isShort ? 1 : 1.5);
-  return x < left || x > right ? [] : [{ i, x, y: y + (22 * Math.sin(i * 2.4) + 6 * Math.sin(t / 21 + i)) * step, tilt: 0.05 * Math.sin(t / 17 + i), beat: (t * 4.6 * TAIL) / 44 + i * 0.3 }];
+  const x = left - i * 58 + (t - 25) * 4.6 * (isShort ? 1 : 1.5);
+  return x < left - 120 || x > right + 120 ? [] : [{ i, x, y: y + (22 * Math.sin(i * 2.4) + 6 * Math.sin(t / 21 + i)) * step, tilt: 0.05 * Math.sin(t / 17 + i), beat: (t * 4.6 * TAIL) / 44 + i * 0.3 }];
 });
 /** A crab walks sideways over the sand, stops, looks, goes on. */
 export const crabAt = (isShort: boolean, t: number) => {

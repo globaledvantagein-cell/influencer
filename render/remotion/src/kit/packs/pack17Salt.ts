@@ -125,7 +125,11 @@ export const flightAt = (page: ScenePage, plain: Plain, side: number, t: number)
   const from: Spot = [lane - side * (page.isShort ? 30 : 10), plain.horizon + (plain.low - plain.horizon) * 0.34];
   const to: Spot = [page.x(100 + side * 143), page.y(201)];
   const [small, big] = [page.isShort ? 0.42 : 0.3, 0.84 * page.k];
-  if (t < leaves) return { x: from[0], y: from[1], k: small, side, pitch: 0, pose: between(POSES.STAND, POSES.FLY, 0.25 * soft((t - leaves + 30) / 18) * (1 - soft((t - leaves + 12) / 12))), flap: 0, isDown: 1 };
+  if (t < leaves) {
+    // it sets the second foot down before it goes
+    const ready = { ...POSES.STAND, legs: between(POSES.STAND, { ...POSES.STAND, legs: FEED.legs }, soft((t - leaves + 34) / 34)).legs };
+    return { x: from[0], y: from[1], k: small, side, pitch: 0, pose: between(ready, POSES.FLY, 0.25 * soft((t - leaves + 30) / 18) * (1 - soft((t - leaves + 12) / 12))), flap: 0, isDown: 1 };
+  }
   const s = Math.min(1, (t - leaves) / (lands - leaves));
   // one curve: out to the free lane, up, and in again; fast in the middle, slow at both ends
   const way = soft(s);

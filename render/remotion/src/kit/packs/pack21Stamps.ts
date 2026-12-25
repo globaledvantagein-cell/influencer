@@ -35,13 +35,13 @@ export const carouselAt = (t: number) => { let turn = 20; for (let i = 0; i < ST
 export const hangAt = (t: number) => { let turn = 0; for (let i = 0; i < STAMPS; i++) turn += settle(t - DESK.first - i * DESK.every, 3.5, 44); return turn; };
 export const wetAt = (age: number) => Math.exp(-Math.max(0, age) / 24);
 /** The large stamp at the object: slides in, is pressed, comes up, flies off to the side. Its times are real ones, without PACE. */
-export const LARGE = { in: 28, press: 36, up: 42, off: 86 } as const;
+export const LARGE = { in: 38, press: 46, up: 52, off: 120 } as const;
 /** `far` = way to the edge of the page, so that it comes from outside and leaves completely. */
 export const largeAt = (t: number, far: number) => {
   const come = 1 - ramp(t, 0, LARGE.in);
   const go = ramp(t, LARGE.up + 6, LARGE.off);
   const high = 1 - soft(t, LARGE.in - 4, LARGE.press) + soft(t, LARGE.up, LARGE.up + 18); // 1 = in the air
-  return { x: far * (come ** 2.4 + 1.05 * go ** 2.4), high, isGone: t >= LARGE.off };
+  return { x: far * (come ** 2 + 1.05 * go ** 2.2), high, isGone: t >= LARGE.off };
 };
 /** The bell at the end: struck once, its sound dies away; the button goes down and up. */
 export const bellAt = (t: number) => { const age = t - DONE; return { button: hump(age, 18), shake: settle(age - 6, 0.7, 34), age }; };

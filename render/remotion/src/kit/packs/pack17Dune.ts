@@ -103,12 +103,22 @@ export const strengthOf = (way: number, t: number) => (way > 0 ? flowAt(t) : 0.4
 export const streamAt = ({ x, from, way }: Fall, to: number, t: number): Spot[] | null => {
   const steps = 22;
   const [near, far]: Spot[][] = [[], []];
+  const depthOf = (s: number) => (to - from) * s * s; // close together at the top, where it bends
+  const ageOf = (y: number) => (-OVER + Math.sqrt(OVER ** 2 + 2 * GRAVITY * y)) / GRAVITY;
+  const LEAST = 0.002;
+  const over = Array.from({ length: 121 }, (_, i) => strengthOf(way, t - ageOf(depthOf(i / 120))) - LEAST);
+  // both ends of the stream lie between two of these places, so they move evenly
+  const first = over.findIndex((v) => v > 0);
+  if (first < 0) return null;
+  const after = over.findIndex((v, i) => i > first && v <= 0);
+  const start = first === 0 ? 0 : (first - over[first] / (over[first] - over[first - 1])) / 120;
+  const end = after < 0 ? 1 : (after - over[after] / (over[after] - over[after - 1])) / 120;
+  if (end - start < 0.02) return null;
   for (let i = 0; i <= steps; i++) {
-    const s = i / steps;
-    const y = (to - from) * s * s; // close together at the top, where it bends
-    const age = (-OVER + Math.sqrt(OVER ** 2 + 2 * GRAVITY * y)) / GRAVITY;
-    const strong = strengthOf(way, t - age);
-    if (strong < 0.002) { if (near.length) break; continue; }
+    const s = mix(start, end, i / steps);
+    const y = depthOf(s);
+    const age = ageOf(y);
+    const strong = Math.max(0, strengthOf(way, t - age));
     const half = (6.4 * Math.sqrt(strong)) / Math.sqrt(Math.sqrt(1 + (2 * GRAVITY * y) / OVER ** 2)) + 0.5 * Math.sin(y / 11 - t * 0.45) * strong;
     const across = x - way * 7 + way * 11.5 * (1 - Math.exp(-age / 4.5)); // it comes from under the edge of the rock
     near.push([across - half, from + y]); far.push([across + half, from + y]);
