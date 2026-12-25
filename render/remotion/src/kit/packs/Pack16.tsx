@@ -61,8 +61,8 @@ const slinkyPlan = (page: Page) => {
   const beat = 38; // ticks per step on the stairs
   const [throwAt, over, wait] = [24, 58, 14];
   const takes = [0, throwAt, throwAt + over + wait];
-  const lands = [0, throwAt + over, throwAt + 2 * over + wait];
-  for (let j = 3; j < 40; j++) { const isDown = j === down; takes.push(lands[j - 1] + (j === 3 ? 14 : 12)); lands.push(takes[j] + (isDown && !isShort ? 44 : beat - 12)); }
+  const lands = [0, throwAt + over, throwAt + 2 * over + wait + 14];
+  for (let j = 3; j < 40; j++) { const isDown = j === down; takes.push(lands[j - 1] + (j === 3 ? 14 : 12)); lands.push(takes[j] + (j === down + 1 ? 74 : isDown && !isShort ? 44 : beat - 12)); } // from the shelf to the stairs it is a long way: it sinks slowly
   // the stairs wake up when the spring is on them: they run against it, as fast as it walks
   const wake = lands[down + 3] - 12;
   const beltAt = (t: number) => { const s = Math.max(0, t - wake); const soft = 40; return (s < soft ? (s * s) / (2 * soft) : s - soft / 2) / beat; };
@@ -70,7 +70,7 @@ const slinkyPlan = (page: Page) => {
     spot: (j, t) => (j < down ? line[Math.max(0, j)] : j === down ? [stairs.x, stairs.y] : treadAt(stairs, j - down - beltAt(t))),
     take: (j) => takes[j], land: (j) => lands[j],
     reach: (j) => (j === 1 ? shelf - r - (isShort ? page.ceiling + 26 : 34) : j === down ? r * 1.7 : j < down ? r * 3.4 : r * 2.05),
-    mid: (j) => (j === 2 ? 0.62 : j === down ? 0.4 : 0.5), pop: (j) => (j === 1 ? shelf - TURNS * 3.9 * k - r - (isShort ? page.ceiling + 26 : 34) : r * (j === down ? 0.5 : 0.35)),
+    mid: (j) => (j === down + 1 ? 0.7 : j === 2 ? 0.62 : j === down ? 0.4 : 0.5), pop: (j) => (j === 1 ? shelf - TURNS * 3.9 * k - r - (isShort ? page.ceiling + 26 : 34) : r * (j === down ? 0.5 : 0.35)),
     r, gap: 3.9 * k, open: 21 * k,
   };
   return { r, k, shelf, shelfRight: shelfRight + r * 1.5, shelfLeft: first - r * (isShort ? 2.2 : 2.4), stairs, walk, wake, beltAt, throwAt, down };

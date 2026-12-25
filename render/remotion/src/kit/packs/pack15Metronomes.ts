@@ -80,22 +80,43 @@ export const wayOf = ({ board, isShort }: Page, side: number, start: Spot): Way 
 };
 /** Every pendulum has its own lane in the stream, side by side, so that five lines in step make one striped ribbon. */
 export const LANE = 2.4;
+/** How far the tip of a line has come: it sets off softly, keeps the pace of the stream and comes softly to its end. */
+const START = 26;
+export const headAt = (age: number, long: number) => {
+  const all = long / FLOW + START;
+  if (age <= 0) return 0;
+  if (age < START) return (FLOW * age * age) / (2 * START);
+  if (age > all - START) return long - (FLOW * Math.max(0, all - age) ** 2) / (2 * START);
+  return FLOW * (age - START / 2);
+};
+/** The tip fades away over this length, in so many steps; when it has arrived there is no fade any more. */
+const FADE = { long: 64, steps: 8 };
+/** A line as pieces with their opacity: first all that is written, then its tip. */
+export const fadedAt = (line: Spot[], fars: number[], long: number): { points: Spot[]; shown: number }[] => {
+  const head = fars[fars.length - 1] ?? 0;
+  const fade = Math.min(FADE.long, head * 0.8) * (1 - soft(head, long - 90, long));
+  if (fade < 1) return [{ points: line, shown: 1 }];
+  const cut = (far: number): Spot => { const i = Math.max(1, fars.findIndex((f) => f >= far)); const k = (far - fars[i - 1]) / (fars[i] - fars[i - 1] || 1); return [mix(line[i - 1][0], line[i][0], k), mix(line[i - 1][1], line[i][1], k)]; };
+  const piece = (a: number, b: number): Spot[] => [...(a > 0 ? [cut(a)] : []), ...line.filter((_, i) => fars[i] > a - (a > 0 ? 0 : 1) && fars[i] < b), cut(b)];
+  return [{ points: piece(0, head - fade), shown: 1 }, ...range(FADE.steps).map((n) => ({ points: piece(head - fade + (fade * n) / FADE.steps, head - fade + (fade * (n + 1)) / FADE.steps), shown: 1 - (n + 0.5) / FADE.steps }))];
+};
 /** The line of one pendulum along a way: what it did `far / FLOW` frames ago. It comes from its own place `from`. */
-export const strandAt = (way: Way, { angles, freed, lane, from, t }: { angles: number[]; freed: number; lane: number; from: number; t: number }): Spot[] => {
-  const head = (t - freed) * FLOW;
+export const strandAt = (way: Way, { angles, freed, lane, from, t }: { angles: number[]; freed: number; lane: number; from: number; t: number }) => {
+  const long = way[way.length - 1].far;
+  const head = headAt(t - freed, long);
   // the line ends exactly where it has come to, not at the last point before it
   const n = way.findIndex(({ far }) => far > head);
-  const written = head < 0 ? [] : n < 0 ? way : way.slice(0, n);
+  const written = head <= 0 ? [] : n < 0 ? way : way.slice(0, n);
   if (n > 0 && head > 0) {
     const [a, b] = [way[n - 1], way[n]];
     const k = (head - a.far) / (b.far - a.far);
     written.push({ far: head, at: [mix(a.at[0], b.at[0], k), mix(a.at[1], b.at[1], k)], out: [mix(a.out[0], b.out[0], k), mix(a.out[1], b.out[1], k)] });
   }
-  return written.map(({ at, out, far }) => {
+  return fadedAt(written.map(({ at, out, far }): Spot => {
     const joined = soft(far, 0, 84);
     const aside = joined * (valueAt(angles, t - far / FLOW) * 11 + lane * LANE);
-    return [at[0] + out[0] * aside + (from - way[0].at[0]) * (1 - joined) ** 2.6, at[1] + out[1] * aside] as const;
-  });
+    return [at[0] + out[0] * aside + (from - way[0].at[0]) * (1 - joined) ** 2.6, at[1] + out[1] * aside];
+  }), written.map(({ far }) => far), long);
 };
 /** Point of a way after `far` units. */
 export const onWay = (way: Way, far: number): Spot | null => {
