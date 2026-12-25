@@ -61,6 +61,7 @@ import {
   whenStory,
 } from "../kit";
 import { TOUCH as ANMELDUNG_TOUCH } from "../kit/anmeldungMotion";
+import { CHECK_TOUCH } from "../kit/ObjectsCore";
 import type { SceneBase } from "../types";
 
 /**
@@ -82,7 +83,7 @@ const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust"
 const ENDLESS: ParticlePreset[] = ["rain", "snow", "dust", "leaves", "petals", "bubbles", "stars"]; // as long as the scene
 const isParticles = (v: unknown): v is ParticlePreset => PARTICLES.some((name) => name === v);
 /** Frame of an object's own story in which something heavy lands. The picture shakes with it. */
-const LANDS_AT: Record<string, number> = { check: 24, anmeldung: ANMELDUNG_TOUCH };
+const LANDS_AT: Record<string, number> = { check: CHECK_TOUCH, anmeldung: ANMELDUNG_TOUCH };
 
 /** Where the words and the object of a scene stand; only hooks without a board and quotes are known in detail. */
 const zoneOf = (s: SceneBase, format: "short" | "long") => {

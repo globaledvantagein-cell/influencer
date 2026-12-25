@@ -1,3 +1,4 @@
+import { EdgeFade } from "./EdgeFade";
 import { blend, lamp, roundOf, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, ease, none, o, reach } from "./objectStyle";
 
@@ -80,10 +81,7 @@ const BerlinObject: Draw = ({ t }) => {
       </g>
       {/* S-Bahn on the line behind the gate */}
       <path d="M4 150 H196" {...o} strokeWidth={6} />
-      <clipPath id="city-rail">
-        <rect x="6" y="116" width="188" height="36" />
-      </clipPath>
-      <g clipPath="url(#city-rail)">
+      <EdgeFade id="city-rail" y={110} height={42} fade={18}>
         <g transform={`translate(${rail} 0)`}>
           {[0, 1].map((c) => (
             <g key={c} transform={`translate(${c * 66} 0)`}>
@@ -96,7 +94,7 @@ const BerlinObject: Draw = ({ t }) => {
             </g>
           ))}
         </g>
-      </g>
+      </EdgeFade>
       {/* the gate; the clip keeps its parts from showing below the ground while they rise */}
       <clipPath id="city-gate">
         <rect x="0" y="-40" width="200" height="213" />
@@ -270,10 +268,7 @@ const MunichObject: Draw = ({ t }) => {
       <path d="M8 174 H192" stroke={STEEL} strokeWidth="2" />
       <path d="M4 166 H196" {...o} />
       <path d="M4 143 H196" stroke={INK} strokeWidth="1.6" />
-      <clipPath id="city-tram">
-        <rect x="4" y="138" width="192" height="50" />
-      </clipPath>
-      <g clipPath="url(#city-tram)">
+      <EdgeFade id="city-tram" y={132} height={56} fade={18}>
         <g transform={`translate(${tram} 0)`}>
           <path d="M34 156 L42 149.5 L34 143" fill="none" {...d} strokeWidth={2.4} />
           <rect x="0" y="154" width="82" height="26" rx="7" fill={BLUE} {...o} strokeWidth={4} />
@@ -291,7 +286,7 @@ const MunichObject: Draw = ({ t }) => {
             </g>
           ))}
         </g>
-      </g>
+      </EdgeFade>
       <path d="M4 186.5 H196" {...o} />
     </>
   );
@@ -526,9 +521,6 @@ const CologneObject: Draw = ({ t }) => {
       </clipPath>
       <g clipPath="url(#city-pier)">
         <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * 50})`} opacity={ease(t, 10, 24)}>
-          <clipPath id="city-bridge">
-            <rect x="100" y="112" width="96" height="40" />
-          </clipPath>
           {/* arches behind the train */}
           {[0, 1, 2].map((i) => {
             const x = 100 + i * 32;
@@ -542,7 +534,7 @@ const CologneObject: Draw = ({ t }) => {
               </g>
             );
           })}
-          <g clipPath="url(#city-bridge)">
+          <EdgeFade id="city-bridge" x={100} width={96} y={112} height={40} fade={12}>
             <g transform={`translate(${train} 0)`}>
               <path d="M0 146 V141 Q3 133 12 133 H94 V146 Z" fill={RED} {...d} strokeWidth={2.6} />
               <path d="M5 138.4 Q8 135.6 13 135.6 V139 H5 Z" fill={SKY} stroke={INK} strokeWidth="1.2" />
@@ -551,7 +543,7 @@ const CologneObject: Draw = ({ t }) => {
               ))}
               <path d="M3 143 H93" stroke={PAPER} strokeWidth="1.8" />
             </g>
-          </g>
+          </EdgeFade>
           <path d="M98 149 H196" {...o} strokeWidth={8} />
           <path d="M99 149 H195" stroke={STONE_GL} strokeWidth="3" />
           {[100, 132, 164, 194].map((x) => (
@@ -562,10 +554,7 @@ const CologneObject: Draw = ({ t }) => {
         </g>
       </g>
       {/* river boat, in front of the bridge piers */}
-      <clipPath id="city-boat">
-        <rect x="6" y="150" width="188" height="35" />
-      </clipPath>
-      <g clipPath="url(#city-boat)">
+      <EdgeFade id="city-boat" x={6} width={188} y={140} height={45} fade={18}>
         <g transform={`translate(${boat} ${Math.sin(t / 15) * 0.9})`}>
           <path d="M8 170 V163 H42 L46 170 Z" fill={PAPER} {...d} strokeWidth={2.6} />
           {[12, 20, 28, 36].map((x) => (
@@ -577,7 +566,7 @@ const CologneObject: Draw = ({ t }) => {
           <path d="M5 172.6 H50" stroke={PAPER} strokeWidth="1.8" />
           <path d="M-2 180 q5 -4 10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke={PAPER} strokeWidth="2.2" strokeLinecap="round" />
         </g>
-      </g>
+      </EdgeFade>
     </>
   );
 };
