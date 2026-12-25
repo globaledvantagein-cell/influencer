@@ -57,6 +57,7 @@ const SAMPLES = 5; // 255 / 5 is whole, so the five pictures add up to exactly t
  */
 export const Shutter: React.FC<{ isOn: boolean; samples?: 3 | 5; children: React.ReactNode }> = ({ isOn, samples = SAMPLES, children }) => {
   const { fps } = useVideoConfig();
+  const outer = useContext(ClockContext);
   if (!isOn) return <AbsoluteFill>{children}</AbsoluteFill>;
   const open = toTicks(SHUTTER, fps);
   return (
@@ -65,7 +66,8 @@ export const Shutter: React.FC<{ isOn: boolean; samples?: 3 | 5; children: React
         const late = (i / (samples - 1) - 0.5) * open;
         return (
           <AbsoluteFill key={i} style={{ opacity: 1 / samples, mixBlendMode: "plus-lighter" }}>
-            <TimeWarp warp={(ticks) => ticks + late}>{children}</TimeWarp>
+            {/* late first, then the speed of the scene: in slow motion the smear is short too */}
+            <ClockContext.Provider value={(ticks) => outer(ticks + late)}>{children}</ClockContext.Provider>
           </AbsoluteFill>
         );
       })}
