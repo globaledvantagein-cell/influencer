@@ -203,7 +203,7 @@ licence, and an illustrated object). In `list` items only `check` / `cross` chan
 | Name | Look | Chosen automatically when the next scene is |
 |---|---|---|
 | `lift` | camera cranes up: the old scene sinks back and away, the new one rises from depth | hook, quote, image and anything else (alternating with slide) |
-| `push` | vertical push: the old scene is pushed up and back, the new one arrives from below | list, steps |
+| `push` | vertical push: the old scene is pushed up and stays visible until the new one, arriving from below, fills the page | list, steps |
 | `slide` | sideways parallax slide ("the other side") | compare |
 | `zoom` | dolly through the old scene into the new one | stat, cta (big reveals) |
 | `wipe` | a yellow sign with an ink leading edge sweeps across and uncovers the next scene | bars, salary (data) |
@@ -668,6 +668,15 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `clockworkBloom` | an automaton: wheels turn coloured cams, rods ride on them and lift tin birds, flowers and a butterfly; two long rods beside the words push a ratchet, and with every stroke one more petal of blue or red enamel springs open round the object. All fifteen are open after about 9.7 s, the machine runs on. 16:9: one box of wheels in each lower corner | small steps with big results, engineering, Ausbildung, teamwork, a career that opens up |
 | `hourSand` | sand in eight colours runs from two glass globes beside the object through hoses past the words, swinging spouts lay it into a big glass bowl, layer on layer, with real slopes; when the globes are empty (about 9 s) a small house, two trees and a flag are set on the landscape. Brass plate: STÜCK FÜR STÜCK (bit by bit). 16:9: a bowl in each lower corner | "little by little", savings, experience that adds up, building a life, patience |
 
+**Visa & News** (pack 24)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `guillocheWeave` | the fine security lines of passports and banknotes weave round the object, hundreds of thin curves in ink that shifts its colour; narrow ribbons run past the words to the edges, a round foil with a star catches the light as it tilts. Below, an intaglio press: ink roller, engraved copper plate cylinder, sheet after sheet slides towards us, a magnifier shows the wet lines. Never stops. Needs 5 s | explaining a card or paper: "What is the EU Blue Card?", "Chancenkarte explained", documents, how to check a paper, "read the small print" |
+| `borderOpens` | a road in the morning mist ends at a barrier; the lamps go from red to green, both arms rise, the mist parts, also round the object, and the view glides through past apple trees and delineator posts towards painted hills, a town and the sun; birds, a sign "WILLKOMMEN". Goes on softly for ever. Needs 6.5 s | arriving, first steps, "Your way to Germany", "How to apply", a new route or programme opens. It shows a way, never a promise: do not put it on "you will get the visa" |
+| `ruleBreaks` | a heavy paragraph sign of stone and a stone ring round the object get glowing cracks, break into 57 fitting pieces, fall in slow motion and pile up in dust; a light new sign in blue and yellow rises out of it, the ring closes in blue, the board turns from ALT (old) to NEU (new), green shoots come up. Needs 6 s, the break is at 1.9 s | "The rule has changed", new law, a requirement is gone, myth and fact, before and after |
+| `newsWave` | a radio mast stands in the middle of a turning relief map of Europe at dusk and sends calm rings of light; where they pass, villages, a train and newsstands light up and papers unfold; news slips fly past the words and circle the object in two tilted rings. Never stops. Needs 5 s | "Visa news this week", news round-ups, announcements, "did you hear?", what is new on the site |
+
 **Sea** (pack 25)
 
 | Effect | What you see | When to use |
@@ -677,6 +686,15 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `jellyfish` | in the dark sea one jellyfish starts to glow, its ring of light wakes the next one and so on; sparks rise beside the words and the big one behind the object lights up last. Even the angler fish switches its lamp on. Never stops. Needs 8.7 s | talent, ideas, learning from each other, confidence |
 | `coralGrow` | a larva settles on a bare stone, year by year (a board counts) a reef grows from it, fish, a clown fish and a turtle move in; the same reef grows round the object, some of it in front. Never stops. Needs 9.3 s | building a home, small steps, a network, the first years in Germany |
 | `messageBottle` | a letter in a bottle crosses the sea: palm island, storm, night with moon and whale, dawn, the lighthouse and the quay of Hamburg, a buoy counts the kilometres. The cork pops and the letter opens: WILLKOMMEN. Round the object a small bottle goes round on a ring of sea; best with the globe. Needs 10.3 s | applying from abroad, moving to Germany, "your message arrives" |
+
+**What It Pays** (pack 26)
+
+| Effect | What you see | When to use |
+| --- | --- | --- |
+| `bruttoNetto` | gold runs from a big glass vessel BRUTTO through tubes, valves and bulbs on the lower page; thin streams branch off to five small vessels (Steuer, Rente, Kranken, Pflege, Arbeitslos.), the rest fills NETTO, with drops, foam and a swaying surface; round the object a ring of liquid gold. The levels are a picture, not real shares. Needs 7 s | What It Pays: brutto and netto, payslip, tax class, "what is left of your pay" |
+| `mintStrike` | a coin press at work: a blank slides in, the dies close, the metal glows, a ring of light runs out, the coin rolls away to a growing row; round the object metal flakes fly in slow motion. Needs 6 s | What It Pays: salary of a role, minimum wage, first pay, "how much do you earn?" |
+| `payClimb` | a mountain railway climbs from the valley over forest and cloud to a sunny summit, past the stations EINSTIEG, ERFAHRUNG, EXPERTE, LEITUNG; the picture rises with it and the object stands above the clouds. Needs 7 s | What It Pays: pay with experience, Ausbildung to expert, career steps, asking for a raise |
+| `goldDust` | coins and notes dissolve into dust that streams up beside the words, circles the object and comes back; on the lower page it falls together as a house, a bike, a suitcase and a train ticket, one after the other (on 16:9 left and right of the object). Needs 8 s, all four pictures 20 s | What It Pays: what your pay is for, cost of living, saving, moving, travel |
 
 <!-- packs:end -->
 
