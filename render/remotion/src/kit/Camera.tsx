@@ -3,6 +3,7 @@ import { noise2D } from "@remotion/noise";
 import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
 import { clamp, EASE } from "./motion";
+import { STEADY } from "./seamlessTools";
 
 const LANDING_SCALE = 0.012; // how much larger a scene starts before it settles
 const LANDING_FRAMES = 42; // a little longer than the transition, so the settle outlives it
@@ -35,8 +36,10 @@ export const Camera: React.FC<{
   return (
     <AbsoluteFill
       style={{
+        // letters move by parts of a pixel, instead of hopping from one whole pixel to the next
+        transform: STEADY,
         scale: String(1 + pushIn + landing),
-        translate: `${dx.toFixed(2)}px ${dy.toFixed(2)}px`,
+        translate: `${dx.toFixed(3)}px ${dy.toFixed(3)}px`,
         transformOrigin: "50% 45%",
       }}
     >

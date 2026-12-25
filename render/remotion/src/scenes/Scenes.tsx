@@ -344,7 +344,8 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
 type Item = { text: string; icon?: string };
 /**
  * Lists and steps are lines on a board, not floating cards: ink rules that draw across, a big index number
- * (steps) or a ✓/✕ block (lists), and the text. The line being spoken glows yellow as it arrives.
+ * (steps) or a ✓/✕ block (lists), and the text. The empty board comes with the title, so the picture is never bare; each
+ * line is filled on its spoken word and glows yellow as it arrives.
  */
 const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered }) => {
   const frame = useKitFrame();
@@ -359,15 +360,19 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
         {items.map((it, i) => {
           const at = s.items[i] ?? e + 8 + i * 10;
           const isCross = it.icon === "cross";
-          const rule = interpolate(frame, [at - 8, at + 12], [0, 1], { ...clamp, easing: EASE.inOut });
+          const drawAt = Math.min(e - 6 + i * 3, at - 8);
+          const rule = interpolate(frame, [drawAt, drawAt + TIME.text], [0, 1], { ...clamp, easing: EASE.inOut });
           const show = interpolate(frame, [at - 2, at + TIME.piece], [0, 1], { ...clamp, easing: EASE.out });
           const flash = interpolate(frame, [at - 2, at + 14, at + 48], [0, 0.8, 0], { ...clamp, easing: EASE.camera }); // it glows up and away, never blinks
-          const stamp = interpolate(frame, [at, at + TIME.piece], [0.8, 1], { ...clamp, easing: EASE.out });
+          const stamp = numbered ? 1 : interpolate(frame, [at, at + TIME.piece], [0.8, 1], { ...clamp, easing: EASE.out }); // a number fills in on its place
           return (
             <div key={i} style={{ position: "relative" }}>
               <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />
               <div style={{ position: "absolute", inset: "4px 0 0 0", background: COLORS.yellow, opacity: flash * 0.55 }} />
-              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 30 * k, padding: `${24 * k}px ${10 * k}px`, opacity: show, translate: `0px ${(1 - show) * 22}px` }}>
+              {/* the place that waits for its mark */}
+              {!numbered && <div style={{ position: "absolute", left: 10 * k, top: "50%", marginTop: -42 * k + 2, width: 84 * k, height: 84 * k, boxSizing: "border-box", borderRadius: 14 * k, border: `${Math.max(2, 3 * k)}px solid ${COLORS.ink}`, opacity: 0.28 * rule * (1 - show) }} />}
+              {numbered && <div style={{ position: "absolute", left: 10 * k, top: "50%", translate: "0px -50%", fontFamily: FONT.display, fontWeight: 700, fontSize: 104 * k, lineHeight: 0.9, color: COLORS.blue, fontVariantNumeric: "tabular-nums", opacity: 0.22 * rule * (1 - show) }}>{String(i + 1).padStart(2, "0")}</div>}
+              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 30 * k, padding: `${24 * k}px ${10 * k}px`, opacity: show }}>
                 {numbered ? (
                   <div style={{ width: 118 * k, flexShrink: 0, fontFamily: FONT.display, fontWeight: 700, fontSize: 104 * k, lineHeight: 0.9, color: COLORS.blue, fontVariantNumeric: "tabular-nums", scale: String(stamp), transformOrigin: "0% 60%" }}>
                     {String(i + 1).padStart(2, "0")}
@@ -391,7 +396,7 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
                     <DrawMark kind={isCross ? "cross" : "check"} start={at + 6} size={52 * k} />
                   </div>
                 )}
-                <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 50 * k, color: COLORS.ink, lineHeight: 1.16, letterSpacing: "-0.02em" }}>{it.text}</div>
+                <div style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: 50 * k, color: COLORS.ink, lineHeight: 1.16, letterSpacing: "-0.02em", translate: `0px ${((1 - show) * 22).toFixed(2)}px` }}>{it.text}</div>
               </div>
               {i === items.length - 1 && <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />}
             </div>

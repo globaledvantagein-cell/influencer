@@ -3,6 +3,7 @@ import type { TransitionPresentation, TransitionPresentationComponentProps } fro
 import React, { useId } from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { clamp, EASE } from "./motion";
+import { softBlur, blurSteps } from "./softBlur";
 
 /** What the seamless transitions share (transitions-seamless.tsx, transitions-world.tsx): sizes, camera moves, blur. */
 export type Props<T extends Record<string, unknown> = Record<string, never>> = TransitionPresentationComponentProps<T>;
@@ -56,12 +57,17 @@ export const toSigma = (lengthPx: number) => lengthPx / Math.sqrt(12);
 /** Blur along one axis only. The filter area is larger than the frame, so nothing is cut at its edge. */
 export const DirectionalBlur: React.FC<{ x?: number; y?: number; children: React.ReactNode }> = ({ x = 0, y = 0, children }) => {
   const id = `pan-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const isOn = Math.max(x, y) > 0.2; // so little cannot be seen: the blur has no moment where it switches on
+  const [low, high, part] = blurSteps(Math.max(x, y));
+  const spread = (width: number) =>
+    x >= y ? `${width.toFixed(4)} ${((width * y) / Math.max(0.01, x)).toFixed(4)}` : `${((width * x) / Math.max(0.01, y)).toFixed(4)} ${width.toFixed(4)}`;
+  const isOn = Math.max(x, y) > 0.05; // it grows from nothing, so there is no moment where it switches on
   return (
     <>
       <svg width="0" height="0" style={{ position: "absolute" }}>
         <filter id={id} x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-          <feGaussianBlur stdDeviation={`${x.toFixed(2)} ${y.toFixed(2)}`} />
+          {low > 0 ? <feGaussianBlur in="SourceGraphic" stdDeviation={spread(low)} result="low" /> : <feOffset in="SourceGraphic" result="low" />}
+          <feGaussianBlur in="SourceGraphic" stdDeviation={spread(high)} result="high" />
+          <feComposite in="low" in2="high" operator="arithmetic" k1="0" k2={(1 - part).toFixed(4)} k3={part.toFixed(4)} k4="0" />
         </filter>
       </svg>
       <AbsoluteFill style={{ filter: isOn ? `url(#${id})` : undefined }}>{children}</AbsoluteFill>
@@ -78,7 +84,7 @@ export const SMEAR_COPIES = 8;
 export const Smear: React.FC<{ p: number; frames: number; isFast: boolean; step?: number; at: (p: number) => React.CSSProperties; children: React.ReactNode }> = ({ p, frames, isFast, step = 0, at, children }) => {
   if (!isFast) return <AbsoluteFill style={at(p)}>{children}</AbsoluteFill>;
   return (
-    <AbsoluteFill style={{ isolation: "isolate", filter: step > 1 ? `blur(${step.toFixed(1)}px)` : undefined }}>
+    <AbsoluteFill style={{ isolation: "isolate", filter: softBlur(step) }}>
       {range(SMEAR_COPIES).map((i) => (
         <AbsoluteFill key={i} style={{ ...at(p + (SHUTTER / frames) * (i / (SMEAR_COPIES - 1) - 0.5)), opacity: 1 / SMEAR_COPIES, mixBlendMode: "plus-lighter" }}>
           {children}

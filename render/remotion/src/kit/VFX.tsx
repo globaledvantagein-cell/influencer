@@ -7,6 +7,7 @@ import { clamp, EASE, swell } from "./motion";
 import { MORE_DRAWERS, type MoreParticles } from "./particleDrawings";
 import { flight, type ParticleScene, slowAge, softAbs } from "./particleTools";
 import { COLORS } from "./theme";
+import { softBlur } from "./softBlur";
 
 /**
  * VFX pack, made in code only: no footage, no overlays.
@@ -363,7 +364,7 @@ export const DepthBlur: React.FC<VfxProps & { children: React.ReactNode }> = ({ 
   const off = interpolate(frame, [start, start + 45], [0, 1], { ...clamp, easing: EASE.camera }) * intensity;
   // 6 px at 1080: about a 50 mm lens at f/2.8 focused at 1.5 m, with the back 8 m away
   const px = Math.min(8, 6 * off) * (Math.min(width, height) / 1080);
-  return <AbsoluteFill style={off > 0.02 ? { filter: isLite ? undefined : `blur(${px.toFixed(2)}px)`, opacity: 1 - 0.74 * Math.min(1, off), scale: String(1 + 0.02 * off) } : undefined}>{children}</AbsoluteFill>;
+  return <AbsoluteFill style={off > 0.02 ? { filter: isLite ? undefined : softBlur(px), opacity: 1 - 0.74 * Math.min(1, off), scale: String(1 + 0.02 * off) } : undefined}>{children}</AbsoluteFill>;
 };
 
 /* ------------------------------------------------------------------ film look */
@@ -390,32 +391,41 @@ const getGrainTile = () => {
   return canvas;
 };
 /**
- * Very light film grain, a new pattern ten times a second. Lay it over the background, under the content, so text keeps
+ * Very light film grain. Every fifth of a second one pattern melts into the next, so it lives without a flicker. Lay it over the background, under the content, so text keeps
  * clean edges. Moving grain cannot be compressed well and makes the video file larger; `lite` keeps it still.
  */
 export const Grain: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite }) => {
   const frame = useKitFrame();
   const { width, height } = useKitConfig();
   const isLite = useLite(lite);
-  const ref = useRef<HTMLCanvasElement>(null);
+  const sheets = [useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null)];
+  const [first, second] = sheets;
   const [w, h] = [Math.ceil(width / GRAIN_PX) + TILE, Math.ceil(height / GRAIN_PX) + TILE];
   const isOn = frame >= start && intensity > 0;
   // painted once; afterwards the whole sheet only jumps to another place
   useLayoutEffect(() => {
-    const paint = ref.current?.getContext("2d");
     const tile = getGrainTile();
-    const pattern = paint && tile && paint.createPattern(tile, "repeat");
-    if (!paint || !pattern) return;
-    paint.clearRect(0, 0, w, h);
-    paint.fillStyle = pattern;
-    paint.fillRect(0, 0, w, h);
-  }, [w, h, isOn]);
+    for (const sheet of [first, second]) {
+      const paint = sheet.current?.getContext("2d");
+      const pattern = paint && tile && paint.createPattern(tile, "repeat");
+      if (!paint || !pattern) continue;
+      paint.clearRect(0, 0, w, h);
+      paint.fillStyle = pattern;
+      paint.fillRect(0, 0, w, h);
+    }
+  }, [w, h, isOn, isLite, first, second]);
   if (!isOn) return null;
-  const step = isLite ? 0 : Math.floor((frame - start) / 3 + 1e-6);
-  const jump = (axis: string) => -Math.floor(random(`grain${axis}${step}`) * TILE) * GRAIN_PX;
+  const at = isLite ? 0 : (frame - start) / 6;
+  const step = Math.floor(at);
+  const jump = (axis: string, n: number) => -Math.floor(random(`grain${axis}${n}`) * TILE) * GRAIN_PX;
   return (
     <AbsoluteFill style={{ ...cover, overflow: "hidden", opacity: Math.min(0.12, 0.035 * intensity) }}>
-      <canvas ref={ref} width={w} height={h} style={{ position: "absolute", left: 0, top: 0, width: w * GRAIN_PX, height: h * GRAIN_PX, imageRendering: "pixelated", translate: `${jump("x")}px ${jump("y")}px` }} />
+      {/* sheet i carries pattern number `step` or `step + 1`, in turn; sine and cosine keep the strength of the sum the same */}
+      {(isLite ? [first] : [first, second]).map((ref, i) => {
+        const n = step + ((step + i) % 2);
+        const seen = isLite ? 1 : n === step ? Math.cos(((at - step) * Math.PI) / 2) : Math.sin(((at - step) * Math.PI) / 2);
+        return <canvas key={i} ref={ref} width={w} height={h} style={{ position: "absolute", left: 0, top: 0, width: w * GRAIN_PX, height: h * GRAIN_PX, imageRendering: "pixelated", opacity: seen, translate: `${jump("x", n)}px ${jump("y", n)}px` }} />;
+      })}
     </AbsoluteFill>
   );
 };

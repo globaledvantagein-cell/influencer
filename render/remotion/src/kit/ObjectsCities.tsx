@@ -56,21 +56,27 @@ const BerlinObject: Draw = ({ t }) => {
       <Bird t={t} x={62 + Math.sin(t / 30) * 6} y={20} />
       <Bird t={t + 5} x={78 + Math.sin(t / 30) * 6} y={28} s={0.8} />
       {/* television tower */}
-      <g transform={`translate(0 ${(1 - tower) * 120})`} opacity={Math.min(1, tower * 3)}>
-        <path d="M167 34 V6" {...o} strokeWidth={6} />
-        {[0, 1, 2].map((i) => (
-          <path key={i} d={`M167 ${31 - i * 8} v-4`} stroke={i % 2 ? PAPER : RED} strokeWidth="2.6" />
-        ))}
-        <path d="M163 60 H171 L177 185 H157 Z" fill={PAPER} {...o} strokeWidth={4} />
-        <path d="M168.6 62 H169.6 L175 183 H168 Z" fill={PAPER_D} {...none} />
-        <circle cx="167" cy="47" r="15" fill={STEEL} {...o} strokeWidth={4} />
-        <path d="M172 34.5 A13.4 13.4 0 0 1 172 59.5 Q178 47 172 34.5 Z" fill={GREY} {...none} />
-        <path d="M153.5 44 H180.5 M153.5 51 H180.5" stroke={INK} strokeWidth="1.8" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <circle key={i} cx={157.5 + i * 4.8} cy="47.5" r="1.4" fill={blend(lamp(t + i * 18, 54), NAVY, YELLOW)} />
-        ))}
-        <path d="M157 40 Q160 36 164 35.4" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="167" cy="5" r="3.6" fill={RED} stroke={INK} strokeWidth="1.6" opacity={lamp(t, 52)} />
+      {/* it comes out of the ground: below it stand the words of the scene */}
+      <clipPath id="city-ground">
+        <rect x="140" y="-10" width="56" height="197" />
+      </clipPath>
+      <g clipPath="url(#city-ground)">
+        <g transform={`translate(0 ${(1 - tower) * 120})`} opacity={Math.min(1, tower * 3)}>
+          <path d="M167 34 V6" {...o} strokeWidth={6} />
+          {[0, 1, 2].map((i) => (
+            <path key={i} d={`M167 ${31 - i * 8} v-4`} stroke={i % 2 ? PAPER : RED} strokeWidth="2.6" />
+          ))}
+          <path d="M163 60 H171 L177 185 H157 Z" fill={PAPER} {...o} strokeWidth={4} />
+          <path d="M168.6 62 H169.6 L175 183 H168 Z" fill={PAPER_D} {...none} />
+          <circle cx="167" cy="47" r="15" fill={STEEL} {...o} strokeWidth={4} />
+          <path d="M172 34.5 A13.4 13.4 0 0 1 172 59.5 Q178 47 172 34.5 Z" fill={GREY} {...none} />
+          <path d="M153.5 44 H180.5 M153.5 51 H180.5" stroke={INK} strokeWidth="1.8" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <circle key={i} cx={157.5 + i * 4.8} cy="47.5" r="1.4" fill={blend(lamp(t + i * 18, 54), NAVY, YELLOW)} />
+          ))}
+          <path d="M157 40 Q160 36 164 35.4" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="167" cy="5" r="3.6" fill={RED} stroke={INK} strokeWidth="1.6" opacity={lamp(t, 52)} />
+        </g>
       </g>
       {/* S-Bahn on the line behind the gate */}
       <path d="M4 150 H196" {...o} strokeWidth={6} />

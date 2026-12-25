@@ -3,6 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { EASE, swell } from "./motion";
 import { ChangeBehind, COVERED, DirectionalBlur, GroundShade, inFront, INK, mix, PAPER, pick, plain, type Point, type Props, ramp, range, smearOf, solidAt, toPath, toSigma, useFrameSize } from "./seamlessTools";
 import { COLORS } from "./theme";
+import { softBlur } from "./softBlur";
 
 /**
  * The third set of seamless transitions: things that turn, roll, fall and open. Rules as in transitions-seamless.tsx.
@@ -154,7 +155,7 @@ const NewsSpin: React.FC<Props> = ({ children, presentationDirection, presentati
   const [w, h] = [wide + W * 0.12, H * 1.42];
   const spin = toSigma(smearOf(spinAt, p, frames)) * u * 0.6;
   return (
-    <AbsoluteFill style={{ transformOrigin: "50% 48%", transform: `scale(${k.toFixed(4)}) rotate(${turn.toFixed(2)}deg)`, filter: spin > 1.5 ? `blur(${Math.min(5, spin).toFixed(1)}px)` : undefined }}>
+    <AbsoluteFill style={{ transformOrigin: "50% 48%", transform: `scale(${k.toFixed(4)}) rotate(${turn.toFixed(2)}deg)`, filter: softBlur(Math.min(5, Math.max(0, spin - 0.4))) }}>
       <Drawing opacity={solid}>
         <rect x={x + 26 * u} y={y + 34 * u} width={w} height={h} fill={INK} opacity="0.16" />
         <rect x={x - 12 * u} y={y + 12 * u} width={w} height={h} fill="#E2DDCD" stroke={INK} strokeWidth={7 * u} />
@@ -373,7 +374,7 @@ const CarWiper: React.FC<Props> = ({ children, presentationDirection, presentati
   const wet = EASE.camera(ramp(p, 0, 0.3));
   if (presentationDirection === "exiting") return (
     <AbsoluteFill style={{ clipPath: isWiping ? `path(evenodd, "${whole}${wiped}")` : undefined }}>
-      <AbsoluteFill style={{ filter: wet > 0.05 ? `blur(${(wet * 5 * u).toFixed(1)}px)` : undefined }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ filter: softBlur(wet * 5 * u) }}>{children}</AbsoluteFill>
       <AbsoluteFill style={{ background: "#CFE0FB", opacity: 0.42 * wet }} />
       <Drawing>
         {range(W > H ? 64 : 46).map((i) => {

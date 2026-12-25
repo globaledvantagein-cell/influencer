@@ -8,6 +8,7 @@ import { ChangeBehind, COVERED, DirectionalBlur, edgeAt, type Gap, GroundShade, 
 import { COLORS } from "./theme";
 import { THINGS } from "./transitions-things";
 import { WORLD } from "./transitions-world";
+import { softBlur } from "./softBlur";
 
 /**
  * Seamless transitions: the cuts film editors hide. The eye follows one movement and does not see where scene A ends.
@@ -660,7 +661,7 @@ const RackFocus: React.FC<Props> = ({ children, presentationDirection, presentat
   const off = isExiting ? EASE.inOut(ramp(p, 0, 0.72)) : 1 - EASE.inOut(ramp(p, 0.28, 1));
   const blur = off * DEFOCUS * u;
   return (
-    <AbsoluteFill style={{ opacity: isExiting ? 1 - ramp(p, 0.38, 0.68) : ramp(p, 0.32, 0.62), scale: String(isExiting ? 1 + 0.05 * off : 1 - 0.04 * off), filter: blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
+    <AbsoluteFill style={{ opacity: isExiting ? 1 - ramp(p, 0.38, 0.68) : ramp(p, 0.32, 0.62), scale: String(isExiting ? 1 + 0.05 * off : 1 - 0.04 * off), filter: softBlur(blur) }}>
       {children}
     </AbsoluteFill>
   );

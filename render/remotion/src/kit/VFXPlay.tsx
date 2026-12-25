@@ -9,6 +9,7 @@ import { interpolateColors } from "remotion";
 import { soft, stateAt, swellAt, useSlowFx } from "./slowMotion";
 import { floatAt, type Fleck, foamAt, FOOT, FRAMES as WAVE_FRAMES, sandAt, waterAt } from "./waveMotion";
 import { INK, mix, type ObjectFx, OnObject, pick, ramp, range } from "./vfxTools";
+import { softBlur } from "./softBlur";
 
 /**
  * Effects that play WITH the hero object: it is covered, revealed, built, coloured or lifted by them. The laws and numbers
@@ -147,7 +148,7 @@ export const GlassShatter: React.FC<PlayFx> = ({ size, children, ...fx }) => {
   return (
     <>
       <div style={{ rotate: `${(0.8 * swellAt(now, T_FALL + 4, 44)).toFixed(2)}deg`, transformOrigin: "50% 95%", clipPath: px ? `path(evenodd, "M${-all} ${-all}H${all}V${all}H${-all}Z${px}")` : undefined }}>{children}</div>
-      {px && <div style={{ position: "absolute", left: 0, top: 0, clipPath: `path("${px}")` }}><div style={{ filter: `blur(${(size * 0.021).toFixed(1)}px)`, opacity: 0.86 }}>{children}</div></div>}
+      {px && <div style={{ position: "absolute", left: 0, top: 0, clipPath: `path("${px}")` }}><div style={{ filter: softBlur(size * 0.021), opacity: 0.86 }}>{children}</div></div>}
       <OnObject size={size}>
         <defs>
           <radialGradient id={`${id}b`} cx="0.36" cy="0.3" r="0.75"><stop offset="0" stopColor="#F4F7FC" /><stop offset="0.45" stopColor="#9AA3B2" /><stop offset="1" stopColor="#4A566E" /></radialGradient>

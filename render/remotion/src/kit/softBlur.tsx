@@ -25,6 +25,13 @@ export const softBlur = (px: number): string | undefined => {
 };
 
 const WIDTH_PER_PX = (3 * Math.sqrt(2 * Math.PI)) / 4; // width of the box in pixels = floor(px * this + 0.5)
+/** The two strengths the browser can draw next to `px`, and how much of the upper one is needed. */
+export const blurSteps = (px: number): [number, number, number] => {
+  const density = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1;
+  const width = Math.max(0, px) * density * WIDTH_PER_PX;
+  const strengthOf = (n: number) => (n <= 1 ? 0 : n / WIDTH_PER_PX / density);
+  return width < 2 ? [0, strengthOf(2), width / 2] : [strengthOf(Math.floor(width)), strengthOf(Math.floor(width) + 1), width - Math.floor(width)];
+};
 /** The filters themselves. They take no room and are drawn only where they are used. */
 export const SoftBlurs: React.FC = React.memo(() => {
   const density = typeof window === "undefined" ? 1 : window.devicePixelRatio || 1; // previews are rendered smaller

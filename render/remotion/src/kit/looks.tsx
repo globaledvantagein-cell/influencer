@@ -65,10 +65,12 @@ export const BodyFilter: React.FC<{ id: string; size: number; turn?: { yaw: numb
         <feComponentTransfer in="SourceAlpha" result="body"><feFuncA type="linear" slope="1.28" intercept="-0.28" /></feComponentTransfer>
         {hasWall && (
           <>
+            {/* only what is solid has a thick edge: glass and parts that fade in would show the dark wall through themselves */}
+            <feComponentTransfer in="SourceAlpha" result="solid"><feFuncA type="linear" slope="7" intercept="-6" /></feComponentTransfer>
             {[1, 2, 4, 8].map((step, i) => (
               <React.Fragment key={step}>
-                <feOffset in={i ? `wall${i}` : "body"} dx={((wx * step) / 15).toFixed(2)} dy={((wy * step) / 15).toFixed(2)} result="moved" />
-                <feMerge result={`wall${i + 1}`}><feMergeNode in={i ? `wall${i}` : "body"} /><feMergeNode in="moved" /></feMerge>
+                <feOffset in={i ? `wall${i}` : "solid"} dx={((wx * step) / 15).toFixed(2)} dy={((wy * step) / 15).toFixed(2)} result="moved" />
+                <feMerge result={`wall${i + 1}`}><feMergeNode in={i ? `wall${i}` : "solid"} /><feMergeNode in="moved" /></feMerge>
               </React.Fragment>
             ))}
             <feFlood floodColor="#2C3A57" />
