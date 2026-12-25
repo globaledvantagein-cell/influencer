@@ -30,8 +30,10 @@ export const sunAt = (t: number) => (t < 200 || t > 268 ? 1 : Math.cos(((t - 200
 /** The young head follows it, with a little delay, and stays on the morning side when the stem stops growing. */
 export const swingAt = (t: number) => (t < 204 ? 20 * soft(t, 172, 200) : t < 272 ? 5 + 15 * sunAt(t - 4) : 20 - 11 * soft(t, 272, 300));
 const breeze = (t: number) => 0.6 * Math.sin((t / 90) * Math.PI * 2) + 0.35 * Math.sin((t / 37) * Math.PI * 2 + 1);
-/** The bee lands at 318 and leaves at 342: the stem dips and swings. */
-export const dipAt = (t: number) => { const ring = (at: number, k: number) => (t < at ? 0 : k * (1 - Math.exp(-(t - at) / 5) * Math.cos((t - at) * 0.32))); return ring(318, 1.6) - ring(342, 1.6); };
+const LANDS = 322;
+const LEAVES = 344;
+/** The bee lands and leaves again: the stem dips a little under it. */
+export const dipAt = (t: number) => { return 1.6 * (jerk((t - LANDS) / 24) - jerk((t - LEAVES + 4) / 28)); };
 export type Stem = { points: P2[]; angle: number[]; length: number };
 const PIECES = 60;
 /** The stem from the seed to the tip, in units of the grown plant, x from the middle, y up from the soil. */
@@ -91,7 +93,7 @@ export const leavesAt = (t: number): LeafPose[] => {
 };
 
 /* roots: screen length grows quickly and then stays inside the picture while the camera pulls back */
-export const rootAt = (t: number) => (t < 14 ? 0 : (35 * (1 - Math.exp(-(t - 14) / 46))) / zoomAt(t));
+export const rootAt = (t: number) => (t < 24 ? 0 : (35 * (1 - Math.exp(-(t - 24) / 46)) * soft(t, 24, 44)) / zoomAt(t));
 export const rootX = (d: number) => 0.55 * Math.sin(d * 0.9) + 0.9 * Math.sin(d * 0.23 + 1) - 0.76;
 export const sideRoots = Array.from({ length: 22 }, (_, i) => ({ depth: 0.8 + i * 0.32 + 0.035 * i * i, side: i % 2 ? 1 : -1, slope: mix(8, 34, rnd(i, 1)) * RAD, reach: mix(13, 27, rnd(i, 2)) }));
 
@@ -104,15 +106,18 @@ export const frontAt = (t: number) => 1.12 - 0.72 * soft(t, 288, 350);
 export const budAt = (t: number) => soft(t, 178, 262);
 export const PETALS = 34;
 export const petals = Array.from({ length: PETALS }, (_, i) => { const isOuter = i < 17; const step = (i % 17) + (isOuter ? 0 : 0.5); return { angle: (step / 17) * 360 + (rnd(i, 3) - 0.5) * 7, isOuter, long: mix(18, 22, rnd(i, 4)) * (isOuter ? 1 : 0.9), start: (isOuter ? 283 : 291) + ((i * 0.618) % 1) * 24, bend: (rnd(i, 5) - 0.5) * 8 }; });
-/** 0 = folded over the disc like a fist, 1 = open; swings a little too far. */
-export const petalAt = (t: number, start: number) => { const k = (t - start) / 26; if (k <= 0) return 0; if (k < 1) return 1.05 * jerk(k); return 1 + 0.05 * Math.exp(-(k - 1) * 3.4) * Math.cos((k - 1) * 7); };
+/** 0 = folded over the disc like a fist, 1 = open. */
+export const petalAt = (t: number, start: number) => jerk((t - start) / 38);
 
 /** The bee: in from the right, lands on the open ring, walks along it, off again. */
 export const beeAt = (t: number) => {
-  if (t < 300 || t > 362) return null;
+  const [from, to] = [LANDS - 34, LEAVES + 36];
+  if (t < from || t > to) return null;
+  const fly = 1 - soft(t, LANDS - 8, LANDS + 4) + soft(t, LEAVES - 6, LEAVES + 4);
+  const seen = soft(t, from, from + 12) * (1 - soft(t, to - 16, to));
   const walk = (a: number): P2 => [Math.cos(a) * 11, Math.sin(a) * 11];
-  if (t < 318) { const k = (t - 300) / 18; const e = 1 - (1 - k) ** 2; const [x, y] = walk(-0.5); return { x: mix(84, x, e) + Math.sin(k * 9) * 7 * (1 - k), y: mix(-24, y, e) + Math.sin(k * 14) * 5 * (1 - k), isFlying: true, turn: -20 }; }
-  if (t <= 342) { const a = -0.5 + 1.5 * jerk((t - 322) / 18); const [x, y] = walk(a); return { x, y, isFlying: false, turn: (a / RAD) + 90 }; }
-  const k = (t - 342) / 20; const [x, y] = walk(1);
-  return { x: x - 105 * k * k, y: y - 60 * k * k - Math.sin(k * 10) * 5 * k, isFlying: true, turn: 200 };
+  if (t < LANDS) { const k = (t - from) / 34; const e = jerk(k); const [x, y] = walk(-0.5); return { x: mix(84, x, e), y: mix(-24, y, e) - 9 * Math.sin(k * Math.PI) ** 2, fly, seen, turn: mix(-20, -0.5 / RAD + 90, jerk((k - 0.5) / 0.5)) }; }
+  if (t <= LEAVES) { const a = -0.5 + 1.5 * jerk((t - LANDS - 2) / 20); const [x, y] = walk(a); return { x, y, fly, seen, turn: (a / RAD) + 90 }; }
+  const k = (t - LEAVES) / 36; const [x, y] = walk(1);
+  return { x: x - 105 * k * k, y: y - 60 * k * k, fly, seen, turn: mix(1 / RAD + 90, 200, jerk(k * 1.8)) };
 };

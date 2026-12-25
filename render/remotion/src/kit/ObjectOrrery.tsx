@@ -1,6 +1,7 @@
+import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { AXLE_A, AXLE_B, type GearAt, PLANETS, START, SUN_Z, angleOf, gearsAt, moonAt, yearAt } from "./orreryMotion";
-import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
+import { type Draw, INK, PAPER, reach } from "./objectStyle";
 
 /**
  * A brass planet model on its table: a falling weight turns it, gears with counted teeth under glass give every arm its
@@ -42,7 +43,7 @@ export const OrreryObject: Draw = ({ t }) => {
   const [px, py] = spot(...p);
   const [lx, ly] = [Math.min(148, Math.max(52, px)), Math.min(150, Math.max(54, py))];
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <Model t={t} tilt={tilt} zoom={zoom} look={look} mid={mid} top={top} />
       <Magnifier id="orrery-lens" x={lx} y={ly} r={42} shown={shown} handle={48 + toEarth * 52} fill="#3A4A80"><Model t={t} tilt={tilt} zoom={zoom * (2 + toEarth * 1.05)} look={p} mid={[lx, ly]} top={top} /></Magnifier>
     </g>
@@ -51,7 +52,7 @@ export const OrreryObject: Draw = ({ t }) => {
 
 const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
   const year = yearAt(t);
-  const lamp = ease(t, 2, 26);
+  const lamp = soft(t, 2, 43);
   const earthAngle = angleOf("earth", year);
   const S = Math.sin(tilt);
   const C = Math.cos(tilt);
@@ -92,27 +93,28 @@ const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
   const [mercury, venus, earth] = arms;
   const moonTurn = moonAt(year);
   const moon = { x: earth.x + Math.cos(moonTurn) * 9.6, y: earth.y + Math.sin(moonTurn) * 9.6 };
-  const meet = Math.max(0, Math.cos(venus.a - earth.a) - 0.94) / 0.06; // Venus overtakes the earth
+  const meet = soft(Math.cos(venus.a - earth.a), 0.94, 1); // Venus overtakes the earth
+  const swift = soft(t, 288, 322); // the years fly past: the quick little moon steps back
   const orbit = (r: number, z: number) => disc(0, 0, z, r);
   const drop = Math.min(33, year * 4 * 1.02);
 
   const drawArm = (p: (typeof arms)[number]) => {
-    const shake = p.key === "earth" || p.key === "venus" ? Math.sin(t * 1.9) * 0.35 * meet : 0;
+
     const ux = Math.cos(p.a);
     const uy = Math.sin(p.a);
-    const rod = `M${pt(-ux * 7, -uy * 7, p.arm)} L${pt(p.x, p.y, p.arm)} L${pt(p.x, p.y, SUN_Z - p.r + shake)}`;
+    const rod = `M${pt(-ux * 7, -uy * 7, p.arm)} L${pt(p.x, p.y, p.arm)} L${pt(p.x, p.y, SUN_Z - p.r)}`;
     const smear = Math.abs(p.a - p.before);
     const n = 8;
-    const trail = smear > 0.13 ? `M${range(n + 1).map((i) => { const a = p.a - (p.a - p.before) * (i / n); return pt(Math.cos(a) * p.orbit, Math.sin(a) * p.orbit, SUN_Z); }).join(" L")}` : "";
+    const trail = smear > 0.1 ? `M${range(n + 1).map((i) => { const a = p.a - (p.a - p.before) * (i / n); return pt(Math.cos(a) * p.orbit, Math.sin(a) * p.orbit, SUN_Z); }).join(" L")}` : "";
     const day = { mercury: "#C9CDD6", venus: "#FFE9B8", earth: "#3D8BF2", mars: "#E0683C" }[p.key]!;
     return (
-      <g key={p.key}>
+      <g key={p.key} opacity={p.key === "mercury" ? 1 - 0.7 * swift : 1}>
         <circle cx={at(-ux * 7, -uy * 7, p.arm)[0]} cy={at(-ux * 7, -uy * 7, p.arm)[1]} r={1.9 * zoom} fill={BRASS} {...line} strokeWidth={w(1.1)} />
         <path d={rod} fill="none" {...line} strokeWidth={w(3.5)} /><path d={rod} fill="none" stroke={BRASS} strokeWidth={w(1.7)} strokeLinejoin="round" strokeLinecap="round" />
-        {trail && <path d={trail} fill="none" stroke={day} strokeWidth={p.r * 1.6 * zoom} strokeLinecap="round" opacity="0.38" />}
+        {trail && <path d={trail} fill="none" stroke={day} strokeWidth={p.r * 1.6 * zoom} strokeLinecap="round" opacity={f(0.38 * soft(smear, 0.1, 0.3))} />}
         {p.key === "earth" && moon.y < earth.y && moonDrawn}
-        <Ball x={p.x} y={p.y} z={SUN_Z + shake} r={p.r} day={day} dark="#141B33">
-          {p.key === "earth" && <g transform={`scale(${f(p.r * zoom)}) rotate(23)`}>{(() => { const go = ((t * 0.016) % 1) * 2.6; return <><clipPath id="orrery-earth"><circle r="0.98" /></clipPath><g clipPath="url(#orrery-earth)" fill="#FFF3D6" stroke="#FFF3D6" strokeWidth="0.14" strokeLinejoin="round">{[-2.6, 0].map((k) => <g key={k} transform={`translate(${f(k + go)} 0)`}><path d="M-0.6 -0.7 L0 -0.8 L0.25 -0.45 L0 -0.2 L0.05 0.1 L0.3 0.25 L0.1 0.75 L-0.1 0.8 L-0.15 0.3 L-0.4 0 Z" /><path d="M0.75 -0.75 L1.5 -0.8 L1.75 -0.3 L1.35 -0.1 L1.2 0.2 L1 -0.15 L0.85 0 L1.05 0.5 L0.85 0.6 L0.65 0 Z" /></g>)}<path d="M-1 -0.86 Q0 -0.72 1 -0.86 V-1 H-1 Z M-1 0.88 Q0 0.78 1 0.88 V1 H-1 Z" fill={PAPER} /></g></>; })()}</g>}
+        <Ball x={p.x} y={p.y} z={SUN_Z} r={p.r} day={day} dark="#141B33">
+          {p.key === "earth" && <g transform={`scale(${(p.r * zoom).toFixed(4)}) rotate(23)`}>{(() => { const go = ((t * 0.016) % 1) * 2.6; return <><clipPath id="orrery-earth"><circle r="0.98" /></clipPath><g clipPath="url(#orrery-earth)" fill="#FFF3D6" stroke="#FFF3D6" strokeWidth="0.14" strokeLinejoin="round">{[-2.6, 0].map((k) => <g key={k} transform={`translate(${f(k + go)} 0)`}><path d="M-0.6 -0.7 L0 -0.8 L0.25 -0.45 L0 -0.2 L0.05 0.1 L0.3 0.25 L0.1 0.75 L-0.1 0.8 L-0.15 0.3 L-0.4 0 Z" /><path d="M0.75 -0.75 L1.5 -0.8 L1.75 -0.3 L1.35 -0.1 L1.2 0.2 L1 -0.15 L0.85 0 L1.05 0.5 L0.85 0.6 L0.65 0 Z" /></g>)}<path d="M-1 -0.86 Q0 -0.72 1 -0.86 V-1 H-1 Z M-1 0.88 Q0 0.78 1 0.88 V1 H-1 Z" fill={PAPER} /></g></>; })()}</g>}
           {p.key === "venus" && <path d={`M${f(-p.r * zoom * 0.8)} ${f(-p.r * zoom * 0.2)} q${f(p.r * zoom * 0.8)} ${f(p.r * zoom * 0.34)} ${f(p.r * zoom * 1.6)} 0`} fill="none" stroke="#E7BE74" strokeWidth={w(1.2)} />}
           {p.key === "mars" && <ellipse cy={f(-p.r * zoom * 0.82)} rx={f(p.r * zoom * 0.4)} ry={f(p.r * zoom * 0.16)} fill={PAPER} />}
           {p.key === "mercury" && <circle cx={f(p.r * zoom * 0.2)} cy={f(p.r * zoom * 0.2)} r={f(p.r * zoom * 0.22)} fill="#9AA0AE" />}
@@ -122,12 +124,13 @@ const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
     );
   };
   const moonArm = `M${pt(earth.x, earth.y, SUN_Z - 11)} L${pt(moon.x, moon.y, SUN_Z - 11)} L${pt(moon.x, moon.y, SUN_Z - 2)}`;
-  const moonDrawn = <g>{Math.abs(moonAt(yearAt(t)) - moonAt(yearAt(t - 1))) > 0.35 && <ellipse {...disc(earth.x, earth.y, SUN_Z, 9.6)} fill="none" stroke="#F4EFDC" strokeWidth={2.4 * zoom} opacity="0.28" />}<path d={moonArm} fill="none" {...line} strokeWidth={w(1.9)} /><path d={moonArm} fill="none" stroke={BRASS_L} strokeWidth={w(0.8)} strokeLinejoin="round" /><Ball x={moon.x} y={moon.y} z={SUN_Z} r={2} day="#FFF8E4" dark="#141B33" /></g>;
+  const moonPace = Math.abs(moonAt(yearAt(t)) - moonAt(yearAt(t - 1)));
+  const moonDrawn = swift < 1 && <g opacity={1 - swift}>{moonPace > 0.2 && <ellipse {...disc(earth.x, earth.y, SUN_Z, 9.6)} fill="none" stroke="#F4EFDC" strokeWidth={2.4 * zoom} opacity={f(0.28 * soft(moonPace, 0.2, 0.8))} />}<path d={moonArm} fill="none" {...line} strokeWidth={w(1.9)} /><path d={moonArm} fill="none" stroke={BRASS_L} strokeWidth={w(0.8)} strokeLinejoin="round" /><Ball x={moon.x} y={moon.y} z={SUN_Z} r={2} day="#FFF8E4" dark="#141B33" /></g>;
 
   // --- the thread between Venus and earth, drawn 213 times in eight years: an odd number, so that no two threads fall together
   const threads = top > 0.84 ? range(Math.min(FLOWER, Math.floor((year * FLOWER) / 8) + 1)).map((i) => { const a = angleOf("venus", (i * 8) / FLOWER); const b = angleOf("earth", (i * 8) / FLOWER); return `M${pt(Math.cos(a) * 40, Math.sin(a) * 40, SUN_Z)} L${pt(Math.cos(b) * 56, Math.sin(b) * 56, SUN_Z)}`; }) : [];
   // a bead in the middle of the thread draws the flower: 13 turns of Venus against 8 of the earth leave 5 petals
-  const petals = top > 0.84 ? `M${range(Math.min(480, Math.floor(year * 60)) + 1).map((i) => { const y = Math.min(year, i / 60); const a = angleOf("venus", y); const b = angleOf("earth", y); return pt(Math.cos(a) * 20 + Math.cos(b) * 28, Math.sin(a) * 20 + Math.sin(b) * 28, SUN_Z); }).join(" L")}` : "";
+  const petals = top > 0.84 ? `M${range(Math.min(480, Math.floor(year * 60)) + 2).map((i) => { const y = Math.min(year, i / 60); const a = angleOf("venus", y); const b = angleOf("earth", y); return pt(Math.cos(a) * 20 + Math.cos(b) * 28, Math.sin(a) * 20 + Math.sin(b) * 28, SUN_Z); }).join(" L")}` : "";
   const behind = arms.filter((p) => p.y < 0).sort((p, q) => p.y - q.y);
   const front = arms.filter((p) => p.y >= 0).sort((p, q) => p.y - q.y);
   const [sx, sy] = at(0, 0, SUN_Z);
@@ -154,25 +157,25 @@ const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
         {tube(5.4, -20, -1, "#8A5530")}{tube(7.4, -9, -6, BRASS)}
         {/* drum: bottom plate, wheels, glass wall, ring with the months */}
         {drumBand(42, -2, 1, BRASS_D)}<ellipse {...glass(1, 42)} fill="#3B2C1A" {...line} strokeWidth={w(1.4)} /><ellipse {...glass(1, 39)} fill="none" stroke={BRASS_D} strokeWidth={w(0.8)} />
-        {gearsShown && wheels.map((g) => { const isSteel = steel.includes(g.key); const d = gearPath(g); return <g key={g.key}><path d={d} fillRule="evenodd" fill={INK} opacity="0.35" transform={`translate(${f(1 * zoom)} ${f(2.4 * zoom * C)})`} /><path d={d} fillRule="evenodd" fill={isSteel ? "#7C8796" : BRASS_D} stroke={INK} strokeWidth={w(0.5)} transform={`translate(0 ${f(1.1 * zoom * C)})`} /><path d={d} fillRule="evenodd" fill={isSteel ? "#C3CBD6" : g.key === "mars" ? "#E9BF63" : BRASS} stroke={INK} strokeWidth={w(0.55)} strokeLinejoin="round" /><ellipse {...disc(g.x, g.y, g.z + 0.4, 1.9)} fill="#3E67C9" stroke={INK} strokeWidth={w(0.6)} /></g>; })}
+        {gearsShown && <g opacity={1 - soft(top, 0.7, 0.98)}>{wheels.map((g) => { const isSteel = steel.includes(g.key); const d = gearPath(g); return <g key={g.key}><path d={d} fillRule="evenodd" fill={INK} opacity="0.35" transform={`translate(${f(1 * zoom)} ${f(2.4 * zoom * C)})`} /><path d={d} fillRule="evenodd" fill={isSteel ? "#7C8796" : BRASS_D} stroke={INK} strokeWidth={w(0.5)} transform={`translate(0 ${f(1.1 * zoom * C)})`} /><path d={d} fillRule="evenodd" fill={isSteel ? "#C3CBD6" : g.key === "mars" ? "#E9BF63" : BRASS} stroke={INK} strokeWidth={w(0.55)} strokeLinejoin="round" /><ellipse {...disc(g.x, g.y, g.z + 0.4, 1.9)} fill="#3E67C9" stroke={INK} strokeWidth={w(0.6)} /></g>; })}</g>}
         {gearsShown && [AXLE_A, AXLE_B].map((a, i) => <g key={i}><path d={`M${pt(a.x, a.y, 18)} L${pt(a.x, a.y, 23)}`} stroke={INK} strokeWidth={w(2.6)} /><path d={`M${pt(a.x, a.y, 18)} L${pt(a.x, a.y, 23)}`} stroke="#C3CBD6" strokeWidth={w(1.2)} /></g>)}
         {drumBand(42, 1, 22, "#BFE0F5", 0.16)}{[62, 118].map((d) => { const a = (d * Math.PI) / 180; return <path key={d} d={`M${pt(Math.cos(a) * 42, Math.sin(a) * 42, 3)} L${pt(Math.cos(a) * 42, Math.sin(a) * 42, 20)}`} stroke={PAPER} strokeWidth={w(2.4)} opacity="0.3" />; })}{range(6).map((i) => { const a = ((i * 60 + 30) * Math.PI) / 180; return Math.sin(a) > -0.2 ? <g key={i}><path d={`M${pt(Math.cos(a) * 42, Math.sin(a) * 42, 1)} L${pt(Math.cos(a) * 42, Math.sin(a) * 42, 22)}`} {...line} strokeWidth={w(3.6)} /><path d={`M${pt(Math.cos(a) * 42, Math.sin(a) * 42, 1)} L${pt(Math.cos(a) * 42, Math.sin(a) * 42, 22)}`} stroke={BRASS} strokeWidth={w(1.7)} /></g> : null; })}
         {(() => { const o1 = disc(0, 0, 22, 45); const i1 = disc(0, 0, 22, 34); const ring = (e: typeof o1) => `M${f(+e.cx - +e.rx)} ${e.cy} a${e.rx} ${e.ry} 0 1 0 ${f(2 * +e.rx)} 0 a${e.rx} ${e.ry} 0 1 0 ${f(-2 * +e.rx)} 0 Z`; return <g><path d={`${ring(o1)} ${ring(i1)}`} fillRule="evenodd" fill={BRASS_D} {...line} strokeWidth={w(1.6)} transform={`translate(0 ${f(2 * zoom * C)})`} /><path d={`${ring(o1)} ${ring(i1)}`} fillRule="evenodd" fill="#E3E6EB" {...line} strokeWidth={w(1.6)} /></g>; })()}
         <g stroke={INK}>{range(72).map((i) => { const a = -(i / 72) * TAU; return <path key={i} d={`M${pt(Math.cos(a) * 45, Math.sin(a) * 45, 22)} L${pt(Math.cos(a) * (i % 6 ? 43.6 : 34), Math.sin(a) * (i % 6 ? 43.6 : 34), 22)}`} strokeWidth={w(i % 6 ? 0.45 : 0.8)} />; })}</g>
-        {MONTHS.map((m, i) => { const a = -((i + 0.5) / 12) * TAU; const [x, y] = at(Math.cos(a) * 39.6, Math.sin(a) * 39.6, 22); const k = zoom; return <text key={m} transform={`matrix(${f(Math.sin(a) * k)} ${f(-Math.cos(a) * S * k)} ${f(Math.cos(a) * k)} ${f(Math.sin(a) * S * k)} ${f(x)} ${f(y)})`} y="2" textAnchor="middle" fontSize="6" fontWeight="800" fontFamily="Georgia, serif" fill={INK}>{m}</text>; })}
+        {MONTHS.map((m, i) => { const a = -((i + 0.5) / 12) * TAU; const [x, y] = at(Math.cos(a) * 39.6, Math.sin(a) * 39.6, 22); const k = zoom; return <text key={m} transform={`matrix(${(Math.sin(a) * k).toFixed(4)} ${(-Math.cos(a) * S * k).toFixed(4)} ${(Math.cos(a) * k).toFixed(4)} ${(Math.sin(a) * S * k).toFixed(4)} ${f(x)} ${f(y)})`} y="2" textAnchor="middle" fontSize="6" fontWeight="800" fontFamily="Georgia, serif" fill={INK}>{m}</text>; })}
         {/* date hand, turns with the earth */}
         <path d={`M${pt(Math.cos(earthAngle) * 28, Math.sin(earthAngle) * 28, 23)} L${pt(Math.cos(earthAngle) * 43, Math.sin(earthAngle) * 43, 23)}`} {...line} strokeWidth={w(2.6)} /><path d={`M${pt(Math.cos(earthAngle) * 28, Math.sin(earthAngle) * 28, 23)} L${pt(Math.cos(earthAngle) * 43, Math.sin(earthAngle) * 43, 23)}`} stroke="#E5484D" strokeWidth={w(1.3)} strokeLinecap="round" />
         {/* the drive: reel on the crank axle, cord and falling weight */}
-        <g><path d={`M${pt(42, 0, 8)} L${pt(56, 0, 8)}`} {...line} strokeWidth={w(3.6)} /><path d={`M${pt(42, 0, 8)} L${pt(56, 0, 8)}`} stroke="#C3CBD6" strokeWidth={w(1.7)} />{(() => { const [x, y] = at(55, 0, 8); const q = 5 * zoom; const rod = `M0 0 L${f(Math.sin(crank) * q * 0.3)} ${f(-Math.cos(crank) * q)}`; return <g transform={`translate(${f(x)} ${f(y)})`}><rect x={f(-2.2 * zoom)} y={f(-3.6 * zoom)} width={f(4.4 * zoom)} height={f(7.2 * zoom)} rx={zoom} fill={BRASS} {...line} strokeWidth={w(1.3)} /><path d={rod} {...line} strokeWidth={w(2.2)} transform={`translate(${f(4 * zoom)} 0)`} /><circle cx={f(4 * zoom + Math.sin(crank) * q * 0.3)} cy={f(-Math.cos(crank) * q)} r={1.5 * zoom} fill="#E5484D" {...line} strokeWidth={w(0.9)} /></g>; })()}<path d={`M${pt(55, 0, 5)} L${pt(55, 0, 1 - drop)}`} stroke="#EFE6D0" strokeWidth={w(0.9)} />{(() => { const [x, y] = at(55, 0, 1 - drop); return top < 0.8 ? <g transform={`translate(${f(x)} ${f(y)}) scale(${f(zoom)})`} opacity={1 - top}><path d="M-3 1 H3 L3.8 9 Q0 10.6 -3.8 9 Z" fill="#7C8796" {...line} strokeWidth="1.4" /><path d="M-1.6 2.6 L-2 8" stroke="#D7DDE6" strokeWidth="1" /></g> : null; })()}{t < START + 8 && (() => { const [x, y] = at(55, 0, -9); const q = ease(t, START - 2, START + 7); return <path d={`M${f(x + 13)} ${f(y)} h${f(-13 + q * 9)}`} {...line} strokeWidth="2.4" opacity={1 - q} />; })()}</g>
+        <g><path d={`M${pt(42, 0, 8)} L${pt(56, 0, 8)}`} {...line} strokeWidth={w(3.6)} /><path d={`M${pt(42, 0, 8)} L${pt(56, 0, 8)}`} stroke="#C3CBD6" strokeWidth={w(1.7)} />{(() => { const [x, y] = at(55, 0, 8); const q = 5 * zoom; const rod = `M0 0 L${f(Math.sin(crank) * q * 0.3)} ${f(-Math.cos(crank) * q)}`; return <g transform={`translate(${f(x)} ${f(y)})`}><rect x={f(-2.2 * zoom)} y={f(-3.6 * zoom)} width={f(4.4 * zoom)} height={f(7.2 * zoom)} rx={zoom} fill={BRASS} {...line} strokeWidth={w(1.3)} /><path d={rod} {...line} strokeWidth={w(2.2)} transform={`translate(${f(4 * zoom)} 0)`} /><circle cx={f(4 * zoom + Math.sin(crank) * q * 0.3)} cy={f(-Math.cos(crank) * q)} r={1.5 * zoom} fill="#E5484D" {...line} strokeWidth={w(0.9)} /></g>; })()}<path d={`M${pt(55, 0, 5)} L${pt(55, 0, 1 - drop)}`} stroke="#EFE6D0" strokeWidth={w(0.9)} />{(() => { const [x, y] = at(55, 0, 1 - drop); return top < 0.8 ? <g transform={`translate(${f(x)} ${f(y)}) scale(${f(zoom)})`} opacity={1 - top}><path d="M-3 1 H3 L3.8 9 Q0 10.6 -3.8 9 Z" fill="#7C8796" {...line} strokeWidth="1.4" /><path d="M-1.6 2.6 L-2 8" stroke="#D7DDE6" strokeWidth="1" /></g> : null; })()}{t < START + 26 && (() => { const [x, y] = at(55, 0, -9); const q = soft(t, START - 8, START + 16); return <path opacity={1 - soft(t, START + 8, START + 26)} d={`M${f(x + 13)} ${f(y)} h${f(-13 + q * 9)}`} {...line} strokeWidth="2.4" />; })()}</g>
 
         {/* darker underneath while the flower grows */}
         {top > 0.02 && <ellipse {...disc(0, 0, -40, TABLE - 7)} fill={NIGHT} opacity={f(top * 0.78)} />}
         {top > 0.84 && <g opacity={f((top - 0.84) / 0.16)} fill="none">{PLANETS.map((p) => <ellipse key={p.key} {...orbit(p.orbit, SUN_Z)} stroke="#8FA6E8" strokeWidth="0.9" opacity="0.75" />)}<g stroke="#FFD879" strokeWidth="0.45" opacity="0.34">{threads.map((d, i) => <path key={i} d={d} />)}</g><path d={petals} stroke="#7A4B0E" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round" opacity="0.8" /><path d={petals} stroke="#FFDD85" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" /><path d={petals} stroke={PAPER} strokeWidth="0.7" strokeLinejoin="round" /></g>}
-        {meet > 0 && top < 0.4 && <path d={`M${pt(venus.x, venus.y, SUN_Z)} L${pt(earth.x, earth.y, SUN_Z)}`} stroke="#FFE9A8" strokeWidth={w(1.4)} opacity={f(meet * lamp)} strokeLinecap="round" />}
+        {meet > 0 && top < 1 && <path d={`M${pt(venus.x, venus.y, SUN_Z)} L${pt(earth.x, earth.y, SUN_Z)}`} stroke="#FFE9A8" strokeWidth={w(1.4)} opacity={f(meet * lamp * (1 - soft(top, 0, 0.6)))} strokeLinecap="round" />}
         {behind.map(drawArm)}
         {/* nested tubes: each one carries one arm */}
         {tube(5.2, 22, 33, BRASS_D)}{tube(4.3, 33, 40, BRASS)}{tube(3.4, 40, 46, BRASS_D)}{tube(2.6, 46, 52, BRASS)}{tube(1.5, 52, 56, "#C3CBD6")}
-        <g transform={`translate(${f(sx)} ${f(sy)}) scale(${f(zoom)})`}><circle r="9" fill="url(#orrery-sun)" {...line} strokeWidth={w(2) / zoom} /><circle r="9" fill={BRASS_D} opacity={f(0.6 * (1 - lamp))} />{(() => { const a = Math.atan2(mercury.y * S, mercury.x); return <ellipse cx={f(Math.cos(a) * 5.4)} cy={f(Math.sin(a) * 5.4)} rx="1.5" ry="1" fill="#A97A20" opacity="0.6" />; })()}<path d="M-5.6 -3.4 Q-3.6 -6.6 0 -7" fill="none" stroke={PAPER} strokeWidth="1.5" strokeLinecap="round" /></g>
+        <g transform={`translate(${f(sx)} ${f(sy)}) scale(${zoom.toFixed(4)})`}><circle r="9" fill="url(#orrery-sun)" {...line} strokeWidth={w(2) / zoom} /><circle r="9" fill={BRASS_D} opacity={f(0.6 * (1 - lamp))} />{(() => { const a = Math.atan2(mercury.y * S, mercury.x); return <ellipse cx={f(Math.cos(a) * 5.4)} cy={f(Math.sin(a) * 5.4)} rx="1.5" ry="1" fill="#A97A20" opacity="0.6" />; })()}<path d="M-5.6 -3.4 Q-3.6 -6.6 0 -7" fill="none" stroke={PAPER} strokeWidth="1.5" strokeLinecap="round" /></g>
         {front.map(drawArm)}
       </g>
     </g>

@@ -51,7 +51,7 @@ export const flyAt = (f: number) => { const p = (f - FLIP) / 22; const turn = 17
 export const flyerAt = (f: number) => (f < FLIP ? 0 : f < FLIP + 24 ? flyAt(f).turn : 172 * (1 - soft((f - FLIP - 26) / 16)));
 /** Swing of the transfer roller: 0 = at the ink duct, 1 = at the drum. */
 export const swingAt = (f: number) => { const q = mod(f, SHEET); return soft((q - 20) / 9) - soft((q - 70) / 9); };
-export const jerkAt = (f: number) => [0, SHEET / 2].reduce((v, at) => { const q = mod(f - at, SHEET); return v + (q < 30 ? 0.3 * Math.sin(q * 0.8) * Math.exp(-q * 0.12) : 0); }, 0);
+
 
 /** Ink rollers that touch each other; `dir` = which way they turn while the bed runs to the right. */
 export const ROLLERS = [

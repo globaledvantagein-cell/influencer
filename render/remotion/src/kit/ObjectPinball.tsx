@@ -1,5 +1,6 @@
-import { type Draw, INK, PAPER, ease } from "./objectStyle";
-import { BACK_WAY, BUMPERS, INSERTS, LIT_FROM, LOOP, R, ballAt, flipperAt, lampAt, lookAt, plungerAt, ringAt, scoreAt, shakeAt, speedAt } from "./pinballMotion";
+import { soft } from "./calm";
+import { type Draw, INK, PAPER } from "./objectStyle";
+import { BACK_WAY, BUMPERS, INSERTS, LIT_FROM, R, ballAt, flipperAt, frameAt, lampAt, lookAt, plungerAt, ringAt, scoreAt, shakeAt, speedAt } from "./pinballMotion";
 
 /**
  * A pinball table from above that plays itself: plunger, arch, a storm between three bumpers, three saves by the
@@ -23,9 +24,10 @@ const Field = ({ f }: { f: number }) => {
   const ball = ballAt(f);
   const speed = speedAt(f);
   const tip = plungerAt(f);
-  const gate = f > 5 && f < 40 ? -70 * Math.exp(-(f - 5) / 9) * Math.cos((f - 5) * 0.55) : 0;
-  const near = BUMPERS.map(([x, y], j) => ({ j, d: Math.hypot(ball.x - x, ball.y - y), a: Math.atan2(y - ball.y, x - ball.x) })).sort((p, q) => p.d - q.d)[0];
-  const off = f > 356 ? ease(f, 356, 372) : 0; // lamps go out before the next ball
+  const gate = -60 * soft(f, 3, 9) * (1 - soft(f, 9, 40));
+  const near = BUMPERS.map(([x, y], j) => ({ j, d: Math.hypot(ball.x - x, ball.y - y), a: Math.atan2(y - ball.y, x - ball.x) })).sort((p, q) => p.d - q.d);
+  const mirrored = soft(26 - near[0].d, 0, 26) * soft(near[1].d - near[0].d, 0, 5);
+  const off = soft(f, 348, 374); // lamps go out before the next ball
   return (
     <g>
       <path d={FIELD} fill={TEAL} />
@@ -35,7 +37,7 @@ const Field = ({ f }: { f: number }) => {
         <circle cx="56" cy="58" r="25" fill={GOLD} stroke={INK} strokeWidth="1" /><circle cx="56" cy="58" r="19" fill="#FFDD7A" />
         <path d="M10 92 Q56 78 102 92 V132 Q56 118 10 132 Z" fill={CREAM} stroke={INK} strokeWidth="1" />{range(8).map((i) => <path key={i} d={`M${16 + i * 11} 98 q3 -5 6 0 q-3 4 -6 0 M${19 + i * 11} 100 v9`} fill="#5FA862" stroke="#2E7D4F" strokeWidth="0.9" />)}
         <path d="M30 172 L56 132 L82 172 Z" fill="#17555C" /><path d="M40 166 l6 -9 M72 166 l-6 -9 M50 160 h12" stroke={CREAM} strokeWidth="1.4" opacity="0.45" />
-        {INSERTS.map(([x, y], i) => { const lit = f >= LIT_FROM[i] ? Math.min(1, (f - LIT_FROM[i]) / 4) * (1 - off) : 0; return <g key={i}><circle cx={x} cy={y} r="3.4" fill={mixHex("#7A5A22", "#FFE9A0", lit)} stroke={INK} strokeWidth="0.8" /><circle cx={x} cy={y} r="5.4" fill="#FFE9A0" opacity={f2(lit * 0.28)} /></g>; })}
+        {INSERTS.map(([x, y], i) => { const lit = soft(f, LIT_FROM[i], LIT_FROM[i] + 12) * (1 - off); return <g key={i}><circle cx={x} cy={y} r="3.4" fill={mixHex("#7A5A22", "#FFE9A0", lit)} stroke={INK} strokeWidth="0.8" /><circle cx={x} cy={y} r="5.4" fill="#FFE9A0" opacity={f2(lit * 0.28)} /></g>; })}
       </g>
       {/* apron with its cards, outhole, the covered way back */}
       <path d="M10 150 L37 172 V177 L48 190 V204 H10 Z M94.5 156 L75 172 V177 L64 190 V204 H94.5 Z" fill={CREAM} {...line} strokeWidth="1.4" /><path d="M48 190 H64 V204 H48 Z" fill="#12222A" stroke={INK} strokeWidth="1.2" />
@@ -47,7 +49,7 @@ const Field = ({ f }: { f: number }) => {
       {/* launch lane, plunger with spring and cam, wire gate */}
       <path d="M94.5 114 V204 H102 V58" fill="#17555C" stroke="none" /><path d="M94.5 114 V156" {...line} strokeWidth="2.2" /><path d="M94.5 114 V156" stroke={STEEL} strokeWidth="0.9" />
       <path d={`M98 ${f2(tip + 1)} ${range(7).map((i) => `L${i % 2 ? 100.4 : 95.6} ${f2(tip + 1.5 + ((190 - tip - 2) * (i + 0.5)) / 7)}`).join(" ")} L98 190`} fill="none" stroke={STEEL} strokeWidth="1" strokeLinejoin="round" /><path d={`M98 ${f2(tip)} V204`} stroke={INK} strokeWidth="1.5" /><rect x="95.6" y={f2(tip)} width="4.8" height="2" rx="0.8" fill={RED} stroke={INK} strokeWidth="0.8" /><rect x="95" y="189" width="6" height="3" fill={STEEL} stroke={INK} strokeWidth="0.8" />
-      <g transform={`translate(98 198) rotate(${f2(f > 380 ? (f - 380) * 9 : 0)})`}><ellipse cx="1" rx="3" ry="2.2" fill={GOLD} stroke={INK} strokeWidth="0.8" /><circle r="0.8" fill={INK} /></g>
+      <g transform={`translate(98 198) rotate(${f2(360 * soft(f, 378, 418))})`}><ellipse cx="1" rx="3" ry="2.2" fill={GOLD} stroke={INK} strokeWidth="0.8" /><circle r="0.8" fill={INK} /></g>
       <path d="M94.5 113 L102 111" stroke={INK} strokeWidth="1.2" transform={`rotate(${f2(gate)} 94.5 113)`} />
       {/* slingshots */}
       {[[[22, 140], [36, 162], [20, 153]], [[90, 140], [76, 162], [92, 153]]].map((p, i) => <g key={i}><path d={`M${p.map((q) => q.join(" ")).join(" L")} Z`} fill={RED} stroke={PAPER} strokeWidth="2.6" strokeLinejoin="round" /><path d={`M${p.map((q) => q.join(" ")).join(" L")} Z`} fill="none" stroke={INK} strokeWidth="0.7" strokeLinejoin="round" />{p.map(([x, y], k) => <circle key={k} cx={x} cy={y} r="1.5" fill={STEEL} stroke={INK} strokeWidth="0.7" />)}</g>)}
@@ -65,10 +67,10 @@ const Field = ({ f }: { f: number }) => {
       {/* the ball: its shine does not turn with it */}
       {!ball.hidden && (
         <g>
-          {speed > 5 && [1, 2, 3].map((k) => { const b = ballAt(Math.max(0, f - k * 0.5)); return <circle key={k} cx={f2(b.x)} cy={f2(b.y)} r={R} fill="#E8EDF4" opacity={[0.25, 0.12, 0.05][k - 1]} />; })}
+          {speed > 4 && [1, 2, 3].map((k) => { const b = ballAt(Math.max(0, f - k * 0.5)); return <circle key={k} cx={f2(b.x)} cy={f2(b.y)} r={R} fill="#E8EDF4" opacity={[0.25, 0.12, 0.05][k - 1] * soft(speed, 4, 7)} />; })}
           <ellipse cx={f2(ball.x + 1.5)} cy={f2(ball.y + 1.6)} rx={R} ry={R * 0.8} fill={INK} opacity="0.32" />
           <circle cx={f2(ball.x)} cy={f2(ball.y)} r={R} fill="url(#pin-ball)" stroke={INK} strokeWidth="0.75" />
-          {near.d < 26 && <path d={`M${f2(ball.x + Math.cos(near.a - 0.7) * 1.7)} ${f2(ball.y + Math.sin(near.a - 0.7) * 1.7)} A1.7 1.7 0 0 1 ${f2(ball.x + Math.cos(near.a + 0.7) * 1.7)} ${f2(ball.y + Math.sin(near.a + 0.7) * 1.7)}`} fill="none" stroke={near.j === 1 ? GOLD : "#FF7A66"} strokeWidth="0.7" strokeLinecap="round" opacity={f2(1 - near.d / 26)} />}
+          {mirrored > 0 && <path d={`M${f2(ball.x + Math.cos(near[0].a - 0.7) * 1.7)} ${f2(ball.y + Math.sin(near[0].a - 0.7) * 1.7)} A1.7 1.7 0 0 1 ${f2(ball.x + Math.cos(near[0].a + 0.7) * 1.7)} ${f2(ball.y + Math.sin(near[0].a + 0.7) * 1.7)}`} fill="none" stroke={near[0].j === 1 ? GOLD : "#FF7A66"} strokeWidth="0.7" strokeLinecap="round" opacity={f2(mirrored)} />}
           <circle cx={f2(ball.x - 0.8)} cy={f2(ball.y - 0.9)} r="0.62" fill={PAPER} />
         </g>
       )}
@@ -77,14 +79,14 @@ const Field = ({ f }: { f: number }) => {
 };
 
 export const PinballObject: Draw = ({ t }) => {
-  const f = Math.max(0, t) % LOOP;
+  const f = frameAt(t);
   const shake = shakeAt(f);
   const look = lookAt(f);
   const score = scoreAt(f);
   const drums = [0, score.thousands, score.hundreds, 0, 0];
-  const bob = (f > 84 && f < 150 ? 2.4 * Math.sin((f - 84) * 0.42) * Math.exp(-Math.max(0, f - 96) / 16) : 0) + shake * 2;
+  const bob = 2.2 * Math.sin((f - 84) * 0.2) * soft(f, 84, 104) * (1 - soft(f, 104, 170)) + shake * 2;
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <defs>
         <clipPath id="pin-field"><path d={FIELD} /></clipPath>
         <clipPath id="pin-lens"><circle cx="152" cy="118" r="29" /></clipPath>

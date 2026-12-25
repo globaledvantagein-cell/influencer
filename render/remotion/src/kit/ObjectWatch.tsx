@@ -1,6 +1,7 @@
+import { puff, soft } from "./calm";
 import React from "react";
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
-import { balanceAt, balanceSpeed, closeUp, forkAt, playAt, tickAge, watchTime, wheelAt, windAt } from "./watchMotion";
+import { type Draw, INK, PAPER, o } from "./objectStyle";
+import { WOUND, balanceAt, balanceSpeed, closeUp, forkAt, playAt, tickAge, watchTime, wheelAt, windAt } from "./watchMotion";
 
 /**
  * The open movement of a mechanical watch. It is wound, the play runs through the train, the balance starts, and then we
@@ -77,20 +78,19 @@ const FORK_PATH = "M-2.6 -29 L-5.6 -36.4 Q-7.6 -38.6 -6.2 -39.6 Q-3.4 -38.4 -2 -
 export const WatchObject: Draw = ({ t }) => {
   const c = Math.max(0, t);
   const time = watchTime(c);
-  const up = back(t, 0, 13);
+  const up = soft(t, 0, 24);
   const theta = balanceAt(time);
   const fork = forkAt(time);
   const escape = wheelAt(time);
   const near = closeUp(c);
-  const tick = tickAge(c);
-  const shiver = tick < 5 ? Math.sin(tick * 3) * 0.22 * (1 - tick / 5) : 0;
+  const tick = near > 0.3 ? tickAge(c) : 99;
   const wound = windAt(c);
   const play = (i: number) => playAt(c, i) * 0.6;
   // the train: every wheel turns the other way than its neighbour, ten times slower each
   const fourth = -(escape * 8) / 80 - play(3);
   const third = (escape * 0.1 * 10) / 75 + play(2);
   const centre = -(escape * 0.1 * 0.1334 * 10) / 80 - play(1);
-  const speed = Math.abs(balanceSpeed(time)) * (near > 0.5 ? 0 : 1);
+  const speed = Math.abs(balanceSpeed(time)) * (1 - soft(near, 0.1, 0.6));
   const smear = Math.min(1, Math.max(0, (speed - 5) / 14));
   const cut = 1 - near * 0.86; // close up the balance turns to glass, so the fork can be seen under it
 
@@ -122,19 +122,19 @@ export const WatchObject: Draw = ({ t }) => {
     // empty: the coils press against the wall; wound: they lie round the hub
     const tight = 0.12 + wound * 0.76;
     const r = mixN(mixN(18, 28.5, s), mixN(8, 21, s), tight);
-    return at(s * springs * 360 + wound * 720, r + (s > 0.97 ? (s - 0.97) * 200 * (1 - tight * 0.4) : 0));
+    return at(s * springs * 360 + wound * WOUND, r + (s > 0.97 ? (s - 0.97) * 200 * (1 - tight * 0.4) : 0));
   }), true);
 
   return (
     <>
-      <g opacity={ease(t, 0, 6)}><ellipse cx="98" cy="193" rx="80" ry="4.4" fill={INK} opacity="0.16" /></g>
-      <g transform={`translate(0 ${(1 - up) * 46})`} opacity={ease(t, 0, 5)}>
+      <g opacity={soft(t, 0, 14)}><ellipse cx="98" cy="193" rx="80" ry="4.4" fill={INK} opacity="0.16" /></g>
+      <g transform={`translate(0 ${(1 - up) * 46})`} opacity={soft(t, 0, 14)}>
         {/* crown with its fluting; it turns in three strokes */}
         <g transform="translate(184 100)">
           <rect x="-4" y="-5" width="10" height="10" fill={STEEL_D} stroke={INK} strokeWidth="2.6" />
           <rect x="4" y="-12" width="12" height="24" rx="3.6" fill={BRASS} {...o} strokeWidth={3.6} />
           <clipPath id="watch-crown"><rect x="4" y="-12" width="12" height="24" rx="3.6" /></clipPath>
-          <g clipPath="url(#watch-crown)">{range(9).map((i) => { const k = ((i / 9 + wound * 6) % 1) * Math.PI; return <path key={i} d={`M4 ${-Math.cos(k) * 12} H16`} stroke={BRASS_D} strokeWidth={0.6 + Math.sin(k) * 1.9} />; })}</g>
+          <g clipPath="url(#watch-crown)">{range(9).map((i) => { const k = ((i / 9 + wound) % 1) * Math.PI; return <path key={i} d={`M4 ${-Math.cos(k) * 12} H16`} stroke={BRASS_D} strokeWidth={0.6 + Math.sin(k) * 1.9} />; })}</g>
         </g>
         <circle cx="94" cy="100" r="90" fill={BRASS} {...o} />
         <circle cx="94" cy="100" r="85.6" fill={BRASS_L} stroke={BRASS_D} strokeWidth="1.4" />
@@ -152,12 +152,11 @@ export const WatchObject: Draw = ({ t }) => {
               <path d={teethPath(32, 80, 1.1)} fill={BRASS} stroke={INK} strokeWidth="1.2" /><circle r="29.6" fill={BRASS_D} stroke={INK} strokeWidth="1.3" />
               <path d={mainspring} fill="none" stroke={INK} strokeWidth="2.1" /><path d={mainspring} fill="none" stroke={STEEL_L} strokeWidth="1" />
               {/* ratchet wheel on top, held by its click */}
-              <g transform={`rotate(${wound * 720})`}><path d={poly(range(24).flatMap((i) => [at(i * 15, 13.2), at(i * 15 + 3, 11)]))} fill={STEEL} stroke={INK} strokeWidth="1.1" strokeLinejoin="round" /><circle r="8.4" fill="none" stroke={STEEL_D} strokeWidth="0.8" /><rect x="-3" y="-3" width="6" height="6" fill={STEEL_D} stroke={INK} strokeWidth="0.9" /></g>
+              <g transform={`rotate(${wound * WOUND})`}><path d={poly(range(24).flatMap((i) => [at(i * 15, 13.2), at(i * 15 + 3, 11)]))} fill={STEEL} stroke={INK} strokeWidth="1.1" strokeLinejoin="round" /><circle r="8.4" fill="none" stroke={STEEL_D} strokeWidth="0.8" /><rect x="-3" y="-3" width="6" height="6" fill={STEEL_D} stroke={INK} strokeWidth="0.9" /></g>
             </g>
             {(() => {
-              // the click rises over each tooth and snaps back
-              const k = (wound * 48) % 1;
-              const lift = wound > 0 && wound < 1 ? (k < 0.8 ? k / 0.8 : 1 - (k - 0.8) / 0.2) * 9 : 0;
+              // the click rides softly over each tooth
+              const lift = 7 * Math.sin((wound * WOUND * Math.PI) / 15) ** 2;
               return <g transform={`translate(${BARREL[0] + 21} ${BARREL[1] - 14})`}><path d={`M10 -13 Q${2 - lift * 0.3} -11 -1 -4`} fill="none" stroke={INK} strokeWidth="2.6" /><path d={`M10 -13 Q${2 - lift * 0.3} -11 -1 -4`} fill="none" stroke={STEEL_L} strokeWidth="1.1" /><g transform={`rotate(${lift})`}><path d="M3.6 3.4 L-7.2 6 L-8 3.4 L1.6 -3.4 A4.4 4.4 0 0 1 3.6 3.4 Z" fill={STEEL} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" /></g><Screw c={[1.4, 0]} turn={70} r={1.9} /></g>;
             })()}
             <g opacity={1 - near * 0.72}><Wheel c={CENTRE} r={24} n={80} turn={centre} pinion={4} /></g>
@@ -169,9 +168,9 @@ export const WatchObject: Draw = ({ t }) => {
               {/* bankings */}
               {[-1, 1].map((s) => <circle key={s} cx={s * 5.6} cy="-21" r="2.6" fill={STEEL_L} stroke={INK} strokeWidth="1.3" />)}
               <g transform="translate(0 34.64)">
-                <g transform={`rotate(${240 + escape + shiver + play(4) - 0.6})`}><path d={ESCAPE_PATH} fillRule="evenodd" fill={INK} opacity="0.2" transform="translate(1.6 2.4)" /><path d={ESCAPE_PATH} fillRule="evenodd" fill={STEEL} stroke={INK} strokeWidth="1.5" /><circle r="20.4" fill="none" stroke={STEEL_L} strokeWidth="1.2" /><path d={teethPath(4, 8, 0.9)} fill={STEEL_D} stroke={INK} strokeWidth="0.9" /></g>
+                <g transform={`rotate(${240 + escape + play(4) - 0.6})`}><path d={ESCAPE_PATH} fillRule="evenodd" fill={INK} opacity="0.2" transform="translate(1.6 2.4)" /><path d={ESCAPE_PATH} fillRule="evenodd" fill={STEEL} stroke={INK} strokeWidth="1.5" /><circle r="20.4" fill="none" stroke={STEEL_L} strokeWidth="1.2" /><path d={teethPath(4, 8, 0.9)} fill={STEEL_D} stroke={INK} strokeWidth="0.9" /></g>
               </g>
-              <g transform={`rotate(${(fork + shiver * 0.8).toFixed(3)})`}>
+              <g transform={`rotate(${fork.toFixed(3)})`}>
                 <path d={FORK_PATH} fill={INK} opacity="0.2" transform="translate(1.8 2.6)" />
                 <path d={FORK_PATH} fill={STEEL} stroke={INK} strokeWidth="1.5" /><path d="M-1 -27 V-9 M-8 -1.8 L-13 -3 M8 -1 L16 -3" fill="none" stroke={STEEL_L} strokeWidth="1.2" strokeLinecap="round" />
                 {/* the two stones: entry on the left, exit on the right and lower */}
@@ -180,8 +179,8 @@ export const WatchObject: Draw = ({ t }) => {
                 <path d="M0 -31 V-36.8" stroke={INK} strokeWidth="1.5" /><circle r="3.6" fill={BRASS_L} stroke={INK} strokeWidth="1" /><circle r="1.6" fill={STEEL_D} stroke={INK} strokeWidth="0.7" />
               </g>
               {/* where the tooth touches: a line of light while it pushes, a tick when it drops */}
-              {near > 0.7 && Math.abs(theta) < 11 && Math.abs(fork) < 3.4 && (() => { const s = fork * (balanceSpeed(time) > 0 ? 1 : -1); const k = (s + 3.4) / 6.8; const isEntry = balanceSpeed(time) > 0; const [x, y] = isEntry ? [mixN(-15.4, -12, k), 8] : [mixN(15.6, 17.4, k), mixN(8.2, 11.4, k)]; return <g transform={`translate(${x} ${y})`} opacity={near}><circle r="2.6" fill={PAPER} opacity="0.5" /><circle r="1.1" fill={PAPER} /></g>; })()}
-              {near > 0.7 && tick < 8 && range(5).map((i) => <path key={i} d={`M0 ${-3.4 - tick * 0.9} v${-3.4 * (1 - tick / 8)}`} stroke={INK} strokeWidth="1.2" strokeLinecap="round" transform={`translate(${fork > 0 ? 14.7 : -14.7} 9.1) rotate(${(i - 2) * 40})`} />)}
+              {near > 0.6 && Math.abs(fork) < 3.4 && (() => { const s = fork * (balanceSpeed(time) > 0 ? 1 : -1); const k = (s + 3.4) / 6.8; const isEntry = balanceSpeed(time) > 0; const [x, y] = isEntry ? [mixN(-15.4, -12, k), 8] : [mixN(15.6, 17.4, k), mixN(8.2, 11.4, k)]; return <g transform={`translate(${x} ${y})`} opacity={soft(near, 0.6, 1) * soft(3.4 - Math.abs(fork), 0, 0.8)}><circle r="2.6" fill={PAPER} opacity="0.5" /><circle r="1.1" fill={PAPER} /></g>; })()}
+              {near > 0.6 && tick < 18 && range(5).map((i) => <path key={i} d={`M0 ${-3.4 - tick * 0.4} v-2.6`} opacity={puff(tick / 18, 0.2) * soft(near, 0.6, 1)} stroke={INK} strokeWidth="1.2" strokeLinecap="round" transform={`translate(${fork > 0 ? 14.7 : -14.7} 9.1) rotate(${(i - 2) * 40})`} />)}
             </g>
 
             <Finger from={[128, 193]} to={FOURTH} w={8} id="watch-f1"><Screw c={[14, 0]} turn={-30} r={2.6} /></Finger>

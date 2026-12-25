@@ -1,4 +1,5 @@
-import { type Draw, BLUE, BLUE_D, GREEN, GREEN_D, INK, PAPER, ease } from "./objectStyle";
+import { blend, puff, soft } from "./calm";
+import { type Draw, BLUE, BLUE_D, GREEN, GREEN_D, INK, PAPER } from "./objectStyle";
 import { CAM, FALL, FENCE, FENCE_AT, LOCK, MOVES, NOSE_AT, PICKUPS, PIVOT, SPINDLE, STOPS, THROW, WHEEL, boltsAt, dialAt, dialSpeed, doorAt, gateAt, handleAt, leverAt, lightAt, part, pinsAt, readingAt, slotAt, viewAt, windowAt, yawAt } from "./safeMotion";
 
 /**
@@ -60,7 +61,7 @@ const Lock = ({ t, detail }: { t: number; detail: number }) => {
   const pins = pinsAt(t);
   const gates = [0, 1, 2].map((k) => gateAt(k, t));
   const speed = dialSpeed(t);
-  const lined = part(t, 203, 210) - part(t, 236, 241);
+  const lined = part(t, 197, 213) - part(t, 236, 252);
   const tail = lever.lean * 0.55;
   const spin = slotAt(t) + NOSE_AT;
   const shift = (k: number) => k * 2.4;
@@ -86,12 +87,12 @@ const Lock = ({ t, detail }: { t: number; detail: number }) => {
       {[2, 1].map((k) => <g key={k} transform={`translate(${shift(k)} ${shift(k)}) rotate(${f2(gates[k] + FENCE_AT)})`}><path d={NOTCH_PATH} fill={WHEELS[k].fill} fillOpacity="0.35" stroke={INK} strokeWidth="1.1" strokeDasharray="2 1.3" /></g>)}
       <path d={`M${on(23, FENCE_AT)} L${on(43, FENCE_AT)}`} stroke="#FFE08A" strokeWidth="5.4" strokeLinecap="round" opacity={f2(lined * 0.95)} />
       {/* way each gate still has to go to the line of the fence */}
-      {detail > 0.02 && gates.map((g, k) => { const r = 38 + k * 3; const a = Math.max(-178, Math.min(178, g)); const far = Math.abs(a); return far > 2 && t < FALL ? <g key={k} opacity={f2(detail)}><path d={`M${on(r, FENCE_AT)} A${r} ${r} 0 0 ${a > 0 ? 1 : 0} ${on(r, FENCE_AT + a / 2)} A${r} ${r} 0 0 ${a > 0 ? 1 : 0} ${on(r, FENCE_AT + a)}`} fill="none" stroke={WHEELS[k].fill} strokeWidth="1.9" /><circle cx={on(r, FENCE_AT + a).split(" ")[0]} cy={on(r, FENCE_AT + a).split(" ")[1]} r="2.3" fill={WHEELS[k].fill} stroke={INK} strokeWidth="0.8" /></g> : null; })}
+      {detail > 0.02 && gates.map((g, k) => { const r = 38 + k * 3; const a = Math.max(-178, Math.min(178, g)); const far = Math.abs(a); const seen = detail * soft(far, 2, 9) * (1 - soft(far, 150, 177)) * (1 - part(t, FALL - 8, FALL + 4)); return seen > 0 ? <g key={k} opacity={f2(seen)}><path d={`M${on(r, FENCE_AT)} A${r} ${r} 0 0 ${a > 0 ? 1 : 0} ${on(r, FENCE_AT + a / 2)} A${r} ${r} 0 0 ${a > 0 ? 1 : 0} ${on(r, FENCE_AT + a)}`} fill="none" stroke={WHEELS[k].fill} strokeWidth="1.9" /><circle cx={on(r, FENCE_AT + a).split(" ")[0]} cy={on(r, FENCE_AT + a).split(" ")[1]} r="2.3" fill={WHEELS[k].fill} stroke={INK} strokeWidth="0.8" /></g> : null; })}
       {/* cam and spindle */}
       <g transform={`rotate(${f2(spin)})`}><path d={CAM_PATH} fill={BRASS} {...line} strokeWidth="1.7" /><path d="M-9 9 A12.8 12.8 0 0 0 11 6.4" fill="none" stroke="#FFE9A8" strokeWidth="1.4" strokeLinecap="round" /></g>
       <circle r="7.2" fill={STEEL} {...line} strokeWidth="1.6" /><path d="M0 0 V-6.4" stroke={INK} strokeWidth="1.8" strokeLinecap="round" transform={`rotate(${f2(spin)})`} /><path d="M-4.6 -2.4 A5.2 5.2 0 0 1 -1 -5" fill="none" stroke={PAPER} strokeWidth="1.2" strokeLinecap="round" />
       {/* pins (round, on the one that pushes) and stops (square, on the one that is pushed) */}
-      {pins.map((p, k) => { const r = [18.4, 25, 30][k]; const push = PICKUPS.filter((q) => q.wheel === k).reduce((v, q) => { const d = t - q.frame; return d >= 0 && d < 9 ? Math.max(v, 1 - d / 9) : v; }, 0); return <g key={k}><g transform={`rotate(${f2(p.stop)}) translate(0 ${-r})`}><rect x="-1.7" y="-2.6" width="3.4" height="5.2" rx="0.8" fill={WHEELS[k].fill} stroke={INK} strokeWidth="1" /></g><g transform={`rotate(${f2(p.pin)}) translate(0 ${-r})`}><circle r="2.1" fill={k ? WHEELS[k - 1].fill : BRASS} stroke={INK} strokeWidth="1" />{push > 0 && <circle r={f2(3 + (1 - push) * 6)} fill="none" stroke="#FFF3D0" strokeWidth={f2(1.6 * push)} />}</g></g>; })}
+      {pins.map((p, k) => { const r = [18.4, 25, 30][k]; const push = PICKUPS.filter((q) => q.wheel === k).reduce((v, q) => { const d = t - q.frame; return d >= 0 && d < 20 ? Math.max(v, 1 - d / 20) : v; }, 0); return <g key={k}><g transform={`rotate(${f2(p.stop)}) translate(0 ${-r})`}><rect x="-1.7" y="-2.6" width="3.4" height="5.2" rx="0.8" fill={WHEELS[k].fill} stroke={INK} strokeWidth="1" /></g><g transform={`rotate(${f2(p.pin)}) translate(0 ${-r})`}><circle r="2.1" fill={k ? WHEELS[k - 1].fill : BRASS} stroke={INK} strokeWidth="1" />{push > 0 && <circle r={f2(3 + (1 - push) * 6)} fill="none" stroke="#FFF3D0" strokeWidth="1.2" opacity={puff(push).toFixed(3)} />}</g></g>; })}
       {/* lever with nose and fence */}
       <g transform={`translate(${f2(PIVOT + lever.shift)} 0) rotate(${f2(lever.lean)})`}>
         <path d={LEVER} fill="#E5484D" fillOpacity="0.82" {...line} strokeWidth="2" /><path d="M-3 -4 L36 -39.5" stroke="#FFB9BB" strokeWidth="1.8" strokeLinecap="round" />
@@ -150,8 +151,8 @@ const Robot = ({ t }: { t: number }) => {
   const speed = dialSpeed(t);
   const [ax, ay, ar, bx, by, br] = [44, 63, 5, 78, SPINDLE.y, 8.2];
   const len = Math.hypot(bx - ax, by - ay); const [nx, ny] = [-(by - ay) / len, (bx - ax) / len];
-  const hum = speed > 0.3 ? 0.1 * Math.sin(t * 2.6) : 0;
-  const sag = 2.6 * (1 - tight) + (speed > 1 ? 0.4 * Math.sin(t * 1.9) : 0);
+  const hum = 0;
+  const sag = 2.6 * (1 - tight);
   const belt = `M${f2(ax + nx * ar)} ${f2(ay + ny * ar)} Q${f2((ax + bx) / 2 + nx * 6.6 - nx * sag)} ${f2((ay + by) / 2 + ny * 6.6 + sag * 1.4)} ${f2(bx + nx * br)} ${f2(by + ny * br)} A${br} ${br} 0 0 0 ${f2(bx - nx * br)} ${f2(by - ny * br)} Q${f2((ax + bx) / 2 - nx * 6.6)} ${f2((ay + by) / 2 - ny * 6.6 + sag)} ${f2(ax - nx * ar)} ${f2(ay - ny * ar)} A${ar} ${ar} 0 0 0 ${f2(ax + nx * ar)} ${f2(ay + ny * ar)} Z`;
   return (
     <g>
@@ -160,7 +161,7 @@ const Robot = ({ t }: { t: number }) => {
         <path d="M14 78 h8 v6 h-8 Z M34 78 h8 v6 h-8 Z" fill="#E5484D" {...line} strokeWidth="1.1" /><path d="M14 82 h8 v2 h-8 Z M34 82 h8 v2 h-8 Z" fill={PAPER} />
         <rect x="11" y="42" width="30" height="37" rx="3" fill="#F3F6FA" {...line} strokeWidth="1.5" /><path d="M41 58 H47 V68 H41 Z" fill={STEEL_D} {...line} strokeWidth="1.1" />
         <rect x="14" y="45.4" width="24" height="12" rx="1.4" fill="#1B2338" {...line} strokeWidth="0.9" /><text x="26" y="54.4" textAnchor="middle" fontSize="8" fontWeight="900" fontFamily="Consolas, monospace" fill="#8CF0B0" stroke="none">{String(Math.round(readingAt(t)) % 100).padStart(2, "0")}</text>
-        {[0, 1, 2].map((i) => <g key={i}><rect x={14 + i * 8.3} y="61" width="7.4" height="7" rx="1" fill={t > TAGS[i] ? WHEELS[2 - i].fill : "#DDE3EE"} {...line} strokeWidth="0.7" />{t > TAGS[i] && <text x={17.7 + i * 8.3} y="66.2" textAnchor="middle" fontSize="4.8" fontWeight="900" fontFamily={FONT} fill={PAPER} stroke="none">{STOPS[i]}</text>}</g>)}
+        {[0, 1, 2].map((i) => <g key={i}><rect x={14 + i * 8.3} y="61" width="7.4" height="7" rx="1" fill={blend(part(t, TAGS[i] - 4, TAGS[i] + 12), "#DDE3EE", WHEELS[2 - i].fill)} {...line} strokeWidth="0.7" />{t > TAGS[i] - 4 && <text opacity={part(t, TAGS[i] - 4, TAGS[i] + 12)} x={17.7 + i * 8.3} y="66.2" textAnchor="middle" fontSize="4.8" fontWeight="900" fontFamily={FONT} fill={PAPER} stroke="none">{STOPS[i]}</text>}</g>)}
         <path d="M15 72 h10 M15 75 h6" stroke={STEEL_D} strokeWidth="1.1" strokeLinecap="round" /><circle cx="35" cy="73.4" r="2" fill="#38C172" stroke={INK} strokeWidth="0.7" />
       </g>
       <g transform={`translate(${ax} ${ay}) rotate(${f2(dialAt(t) * 1.6)})`}><circle r={ar} fill={STEEL} {...line} strokeWidth="1.1" />{speed < 5 && <path d="M0 -3.6 V3.6 M-3.6 0 H3.6" stroke={INK} strokeWidth="0.8" />}<circle r="1.2" fill={INK} /></g>
@@ -205,7 +206,7 @@ export const SafeObject: Draw = ({ t }) => {
   const open = (list: V[]) => poly(list).slice(0, -2);
   /** Drawing plane through `at`, spanned by one step in each direction. */
   const plane = (at: (u: number, v: number) => V, u: number, v: number) => { const [x, y] = P(at(u, v)); const [xu, yu] = P(at(u + 1, v)); const [xv, yv] = P(at(u, v + 1)); return `matrix(${(xu - x).toFixed(4)} ${(yu - y).toFixed(4)} ${(xv - x).toFixed(4)} ${(yv - y).toFixed(4)} ${f2(x)} ${f2(y)}) translate(${-u} ${-v})`; };
-  const D = (u: number, y: number, k: number): V => [DOOR.x + u * ct + k * st, y - (handleAt(t) > 80 ? 0 : 0.3), u * st - k * ct];
+  const D = (u: number, y: number, k: number): V => [DOOR.x + u * ct + k * st, y - 0.3 * (1 - part(handleAt(t), 40, 90)), u * st - k * ct];
   const sheet = (inset: number, k: number) => poly([D(inset, DOOR.y0 + inset, k), D(DOOR.w - inset, DOOR.y0 + inset, k), D(DOOR.w - inset, DOOR.y1 - inset, k), D(inset, DOOR.y1 - inset, k)]);
   const rim = (inset: number, k0: number, k1: number) => poly([D(DOOR.w - inset, DOOR.y0 + inset, k0), D(DOOR.w - inset, DOOR.y0 + inset, k1), D(DOOR.w - inset, DOOR.y1 - inset, k1), D(DOOR.w - inset, DOOR.y1 - inset, k0)]);
   const isOut = P(D(112, 94, 0))[0] > P(D(0, 94, 0))[0]; // we see the outer side
@@ -223,7 +224,7 @@ export const SafeObject: Draw = ({ t }) => {
           <g clipPath="url(#safe-pane)"><g clipPath="url(#safe-body)"><g transform={`translate(78 ${f2(SPINDLE.y + pane.drop)}) scale(${f2(pane.zoom)}) translate(-78 ${-SPINDLE.y})`}>
             {/* the body cut, with the holes that wait for the bolts */}
             <path d={BODY_PATH} fill="#A9BFB4" /><path d="M0 28 H112 V160 H0 Z M112 42 h13 v12 h-13 Z M112 68 h13 v12 h-13 Z M112 102 h13 v12 h-13 Z M112 136 h13 v12 h-13 Z M29 15.6 h10 V28 h-10 Z M59 15.6 h10 V28 h-10 Z M25 160 h10 v11 h-10 Z M51 160 h10 v11 h-10 Z" fill="#F6F8FB" stroke={INK} strokeWidth="1.2" />
-            <Works t={t} detail={part(t, 58, 70) - part(t, 236, 242)} sw={pane.zoom ** -0.5} />
+            <Works t={t} detail={part(t, 54, 72) - part(t, 232, 250)} sw={pane.zoom ** -0.5} />
           </g></g><path d={BODY_PATH} fill="none" {...line} strokeWidth="2.6" /></g>
           <g fill="none" opacity={f2(rimOpacity)}><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} stroke={INK} strokeWidth="6" /><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} stroke={BRASS} strokeWidth="3" /><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(Math.max(0, pane.radius - 3.4))} stroke={PAPER} strokeWidth="1.1" opacity="0.7" /></g>
         </g>
@@ -240,12 +241,13 @@ export const SafeObject: Draw = ({ t }) => {
   const reachZ = 230;
   const strip = theta > 0.004 ? [[156, 184, 0] as V, ray([156, 184, 0], reachZ), E[2] - S[2] > 20 && ray(E, reachZ)[0] > -400 ? ray(E, reachZ) : ([-400, 184, reachZ] as V), E, [44, 184, 0] as V] : null;
   const hole: V[] = [[44, 28, 0], [156, 28, 0], [156, 160, 0], [44, 160, 0]];
-  const dir = MOVES.reduce((v, [a, b, way]) => (t > a + 1 && t < b - 1 ? Math.sign(way) : v), 0);
+  const dir = MOVES.reduce((v, [a, b, way]) => (t > a - 4 && t < b + 4 ? Math.sign(way) : v), 0);
+  const turning = MOVES.reduce((v, [a, b]) => Math.max(v, part(t, a - 4, a + 8) - part(t, b - 8, b + 4)), 0);
   const panel = part(t, 56, 68) - part(t, 246, 256);
   const ISLAND = range(48).map((i): V => { const a = (i / 48) * Math.PI * 2; const wave = 1 + 0.035 * Math.sin(a * 3 + 1) + 0.02 * Math.sin(a * 7); const full = (v: number) => Math.sign(v) * Math.abs(v) ** 0.36; return [102 + 84 * wave * full(Math.cos(a)), 184, 26 + 148 * wave * full(Math.sin(a))]; }); // a rounded piece, wide enough for all four feet
   const shelf = (y: number, node: React.ReactNode, x: number, z = -46) => { const [a, b] = P([x, y, z]); return <g transform={`translate(${f2(a)} ${f2(b)})`}>{node}</g>; };
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <defs>
         <clipPath id="safe-island"><path d={poly(ISLAND)} /></clipPath>
         <clipPath id="safe-hole"><path d={poly(hole)} /></clipPath>
@@ -321,8 +323,8 @@ export const SafeObject: Draw = ({ t }) => {
           {panel > 0.01 && (
             <g opacity={f2(panel)}>
               <g transform="translate(159 37)"><circle r="20.4" fill="#F3F6FA" {...line} strokeWidth="2.2" /><Dial t={t} sw={0.8} /></g>
-              {dir !== 0 && <g transform={`translate(${dir > 0 ? 186 : 131} ${dir > 0 ? 28 : 21}) scale(${dir} 1)`}><path d="M-5 5 A7.4 7.4 0 0 1 4.8 -4.6" fill="none" stroke={INK} strokeWidth="4.8" strokeLinecap="round" /><path d="M-5 5 A7.4 7.4 0 0 1 4.8 -4.6" fill="none" stroke="#FFD23F" strokeWidth="2.4" strokeLinecap="round" /><path d="M1.4 -8.2 L9 -3.8 L2 0.8 Z" fill="#FFD23F" {...line} strokeWidth="1.5" /></g>}
-              {[0, 1, 2].map((i) => { const set = part(t, TAGS[i] - 2, TAGS[i] + 8); const a = (24 - i * 24) * RAD; return <g key={i} transform={`translate(${f2(100 - 66 * Math.sin(a))} ${f2(93 + 66 * Math.cos(a))})`}><circle r="12" fill="#F3F6FA" {...line} strokeWidth="2.2" /><circle r="12" fill={WHEELS[2 - i].fill} opacity={f2(set)} {...line} strokeWidth="2.2" /><circle r="2.6" fill="#C3CBD6" opacity={f2(1 - set)} /><text y="4.5" textAnchor="middle" fontSize="12.5" fontWeight="900" fontFamily={FONT} fill={PAPER} opacity={f2(set)} stroke="none">{STOPS[i]}</text></g>; })}
+              {dir !== 0 && <g opacity={turning} transform={`translate(${dir > 0 ? 186 : 131} ${dir > 0 ? 28 : 21}) scale(${dir} 1)`}><path d="M-5 5 A7.4 7.4 0 0 1 4.8 -4.6" fill="none" stroke={INK} strokeWidth="4.8" strokeLinecap="round" /><path d="M-5 5 A7.4 7.4 0 0 1 4.8 -4.6" fill="none" stroke="#FFD23F" strokeWidth="2.4" strokeLinecap="round" /><path d="M1.4 -8.2 L9 -3.8 L2 0.8 Z" fill="#FFD23F" {...line} strokeWidth="1.5" /></g>}
+              {[0, 1, 2].map((i) => { const set = part(t, TAGS[i] - 4, TAGS[i] + 12); const a = (24 - i * 24) * RAD; return <g key={i} transform={`translate(${f2(100 - 66 * Math.sin(a))} ${f2(93 + 66 * Math.cos(a))})`}><circle r="12" fill="#F3F6FA" {...line} strokeWidth="2.2" /><circle r="12" fill={WHEELS[2 - i].fill} opacity={f2(set)} {...line} strokeWidth="2.2" /><circle r="2.6" fill="#C3CBD6" opacity={f2(1 - set)} /><text y="4.5" textAnchor="middle" fontSize="12.5" fontWeight="900" fontFamily={FONT} fill={PAPER} opacity={f2(set)} stroke="none">{STOPS[i]}</text></g>; })}
             </g>
           )}
         </g>

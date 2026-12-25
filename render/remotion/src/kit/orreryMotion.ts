@@ -9,7 +9,7 @@ const TAU = Math.PI * 2;
 export const START = 24;
 export const END = 450;
 const SLOW = 1 / 360;
-const RUN = 1 / 90;
+const RUN = 1 / 150;
 const FAST = (() => { const rest = (60 - START) * RUN * 0.5 + 162 * RUN + 7 * (RUN + SLOW) + 48 * SLOW + 14 * SLOW + 13 * SLOW; return (8 - rest) / (14 + 112 + 13); })();
 const PACE: [number, number][] = [[START, 0], [60, RUN], [222, RUN], [236, SLOW], [284, SLOW], [312, FAST], [424, FAST], [END, SLOW]];
 

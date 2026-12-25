@@ -1,5 +1,6 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
-import { BOTTLES, type BottleKind, LENGTH, LIE, LOOP, NEXT_CRATE, READ, STOP, accepted, beltRun, crateHeight, crateIn, crateLift, euro, fall, flight, insert, lifted, slip, total, turn } from "./pfandMotion";
+import { blend, puff, soft } from "./calm";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
+import { BOTTLES, type BottleKind, LENGTH, LIE, LOOP, NEXT_CRATE, READ, STOP, accepted, beltRun, crateHeight, crateIn, crateLift, euro, fall, flight, insert, lifted, slip, total, turn, working } from "./pfandMotion";
 
 /**
  * Bottle deposit machine (Pfandautomat), standing free, its side cut open. Bottles rise out of the crate and go into the
@@ -113,7 +114,7 @@ const Inside = ({ c }: { c: number }) => {
           <path d={`M${u - 2} 36 L${u - 7} 52 H${u + 7} L${u + 2} 36 Z`} fill={YELLOW_L} opacity={0.25 + busy * 0.6} {...none} />
           <rect x={u - 4} y="27" width="8" height="6.4" rx="1.4" fill={NAVY_L} {...fine} />
           <rect x={u - 2.4} y="33" width="4.8" height="3" fill={INK} {...none} />
-          <circle cx={u} cy="30.2" r="1.3" fill={busy > 0.5 ? MINT : i === 1 ? BLUE_L : STEEL_D} {...none} />
+          <circle cx={u} cy="30.2" r="1.3" fill={blend(busy, i === 1 ? BLUE_L : STEEL_D, MINT)} {...none} />
         </g>
       ))}
       {/* belt: it runs only while a bottle travels */}
@@ -125,7 +126,7 @@ const Inside = ({ c }: { c: number }) => {
           <path d="M-2 0 H2" stroke={INK} strokeWidth="1.2" />
         </g>
       ))}
-      {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${5 + (((i * 7 + run) % 42) + 42) % 42} 58.2 v1.8`} stroke={YELLOW} strokeWidth="1.6" />)}
+      {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${5 + (((i * 7 + run) % 42) + 42) % 42} 58.2 v1.8`} stroke={YELLOW} strokeWidth="1.6" opacity={puff(((((i * 7 + run) % 42) + 42) % 42) / 42, 0.12)} />)}
       {/* bin */}
       <path d="M9 82 V101 H72 V82" fill="#0D1830" {...thin} stroke={STEEL_D} strokeWidth={1.6} />
       {/* the two rollers come up through the belt and turn the bottle */}
@@ -141,7 +142,7 @@ const Inside = ({ c }: { c: number }) => {
 
 const Front = ({ c, t }: { c: number; t: number }) => {
   const { cents, pieces } = total(c);
-  const isWorking = pieces > 0 || cents > 0;
+  const on = working(c);
   return (
     <>
       <rect x={LEFT} y={TOP} width={RIGHT - LEFT} height={BASE - TOP} rx="3" fill={STEEL_L} {...o} strokeWidth={4.4} />
@@ -151,14 +152,15 @@ const Front = ({ c, t }: { c: number; t: number }) => {
       {/* control band: screen, opening, slot */}
       <rect x="36.2" y="62" width="69.6" height="58" fill={NAVY} {...none} />
       <path d="M36 62 H106 M36 120 H106" {...thin} />
-      <rect x="39" y="66" width="35" height="26" rx="2.4" fill={isWorking ? "#E4F8EC" : SKY} {...thin} />
-      {isWorking ? (
-        <>
+      <rect x="39" y="66" width="35" height="26" rx="2.4" fill={blend(on, SKY, "#E4F8EC")} {...thin} />
+      {on > 0 && (
+        <g opacity={on}>
           <text x="56.5" y="80.4" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="12.6" fill={INK}>{euro(cents)}</text>
           <text x="56.5" y="89" textAnchor="middle" fontFamily={FONT} fontWeight="600" fontSize="7.4" fill={GREEN_D}>{pieces} Stück</text>
-        </>
-      ) : (
-        <g transform={`translate(${Math.sin(t / 7) * 1.4} 0)`}>
+        </g>
+      )}
+      {on < 1 && (
+        <g opacity={1 - on} transform={`translate(${Math.sin(t / 16) * 1.4} 0)`}>
           <path d={LOOK.beer.body} fill={BLUE} {...none} transform="translate(54 79) rotate(-90) scale(0.72)" />
           <path d="M68.4 74.6 L71 79 L68.4 83.4" fill="none" stroke={BLUE} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(-0.8 0)" />
         </g>
@@ -202,12 +204,12 @@ const Slip = ({ c }: { c: number }) => {
 };
 
 export const PfandObject: Draw = ({ t }) => {
-  const c = t % LOOP;
-  const rise = t < 14 ? 1 - back(t, 0, 12) : 0;
-  const land = t < 14 ? 1 - back(t, 3, 13) : 0;
+  const c = (t * 0.8) % LOOP;
+  const rise = 1 - soft(t, 0, 24);
+  const land = 1 - soft(t, 3, 27);
   const tag = accepted(c);
-  const tagSize = tag ? Math.min(back(tag.age, 0, 8), 1 - ease(tag.age, 25, 32)) : 0;
-  const read = BOTTLES.find((b) => c > b.start + STOP - 2 && c < b.start + READ + 8);
+  const tagSize = tag ? soft(tag.age, 0, 15) * (1 - soft(tag.age, 24, 40)) : 0;
+  const read = BOTTLES.find((b) => c > b.start + STOP - 2 && c < b.start + READ + 13);
   const readAge = read ? c - read.start : 0;
   /* the crate: on the floor in front; lifted and pushed through its opening; then the next full one is set down */
   const isNext = c >= NEXT_CRATE;
@@ -238,13 +240,13 @@ export const PfandObject: Draw = ({ t }) => {
   return (
     <>
       {/* a patch of shop floor */}
-      <g transform={`translate(100 180) scale(${0.6 + 0.4 * ease(t, 0, 9)}) translate(-100 -180)`} opacity={ease(t, 0, 3)}>
+      <g transform={`translate(100 180) scale(${0.6 + 0.4 * soft(t, 0, 15)}) translate(-100 -180)`} opacity={soft(t, 0, 14)}>
         <path d={FLOOR_PATCH} fill="#CBD3E1" />
         <clipPath id="pfand-floor"><path d={FLOOR_PATCH} /></clipPath>
         <g clipPath="url(#pfand-floor)"><path d="M0 186.5 H200 M0 176 H200 M-14 200 L66 180 M34 200 L114 180 M82 200 L190 173 M130 200 L210 180" stroke="#AEB8CA" strokeWidth="1.4" /></g>
         <path d={FLOOR_PATCH} fill="none" {...o} strokeWidth={4} />
       </g>
-      <g transform={`translate(0 ${rise * 46})`} opacity={ease(t, 0, 3)}>
+      <g transform={`translate(0 ${rise * 46})`} opacity={soft(t, 0, 14)}>
         {/* case: top, side, cut-open window */}
         <path d={`M${LEFT} ${TOP} l${DEPTH[0]} ${DEPTH[1]} H${RIGHT + DEPTH[0]} V${BASE + DEPTH[1]} L${RIGHT} ${BASE} H${LEFT} Z`} fill={STEEL} {...o} />
         <path d={`M${LEFT + 3} ${TOP - 0.6} L${LEFT + DEPTH[0]} ${TOP + DEPTH[1] + 1.4} H${RIGHT + DEPTH[0] - 4} L${RIGHT} ${TOP - 0.6} Z`} fill={PAPER} {...none} />
@@ -263,9 +265,9 @@ export const PfandObject: Draw = ({ t }) => {
           {/* a red line looks for the code while the bottle turns; four corners close round it when it is found */}
           {read && (
             <g transform={SIDE}>
-              <path d={`M${LIE.u - 15} ${LIE.v - 2 + Math.sin((readAge - STOP) / 4.2) * 5.4} h30`} stroke={RED} strokeWidth="1.7" strokeLinecap="round" opacity={lifted(readAge)} />
-              {readAge > READ - 1 && (
-                <g transform={`translate(${LIE.u + (read.kind === "water" ? 10 : 5.4) + Math.max(0, fall(readAge).u - LIE.u)} ${LIE.v - 2 * lifted(readAge) - 1}) scale(${1.7 - 0.7 * ease(readAge, READ - 1, READ + 4)})`} opacity={ease(readAge, READ - 1, READ + 2) - ease(readAge, READ + 5, READ + 8)}>
+              <path d={`M${LIE.u - 15} ${LIE.v - 2 + Math.sin((readAge - STOP) / 6) * 5.4} h30`} stroke={RED} strokeWidth="1.7" strokeLinecap="round" opacity={lifted(readAge)} />
+              {readAge > READ - 4 && (
+                <g transform={`translate(${LIE.u + (read.kind === "water" ? 10 : 5.4) + Math.max(0, fall(readAge).u - LIE.u)} ${LIE.v - 2 * lifted(readAge) - 1}) scale(${1.7 - 0.7 * soft(readAge, READ - 4, READ + 5)})`} opacity={soft(readAge, READ - 4, READ + 3) * (1 - soft(readAge, READ + 4, READ + 12))}>
                   <path d="M-8 -4.6 V-8 H-4.6 M4.6 -8 H8 V-4.6 M8 4.6 V8 H4.6 M-4.6 8 H-8 V4.6" fill="none" stroke={GREEN} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </g>
               )}
@@ -293,7 +295,7 @@ export const PfandObject: Draw = ({ t }) => {
         </>
       )}
       {planeAt > 0 && (
-        <g transform={`translate(0 ${-land * 40})`} opacity={t < 14 ? ease(t, 3, 6) : isNext ? ease(c, NEXT_CRATE, NEXT_CRATE + 4) : 1}>
+        <g transform={`translate(0 ${-land * 40})`} opacity={soft(t, 3, 17) * (isNext ? soft(c, NEXT_CRATE, NEXT_CRATE + 14) : 1)}>
           {push === 0 ? <><CrateBack x={cx} y={cy} /><CrateInside x={cx} y={cy} /></> : null}
           {flying.filter((b) => b.isWaiting || b.age < 7).map(bottle)}
           {push === 0 ? <CrateFront x={cx} y={cy} /> : <g clipPath="url(#pfand-before)">{crate}</g>}
@@ -304,7 +306,7 @@ export const PfandObject: Draw = ({ t }) => {
       {inAir.filter((b) => b.age >= 7).map((b) => (b.age > 14 ? <g key={b.start} clipPath="url(#pfand-out)">{bottle(b)}</g> : bottle(b)))}
       {/* what the last piece was worth */}
       {tagSize > 0.04 && tag && (
-        <g transform={`translate(148 ${27 - ease(tag.age, 0, 10) * 5}) scale(${tagSize})`}>
+        <g transform={`translate(148 ${27 - soft(tag.age, 0, 18) * 5}) scale(${tagSize})`}>
           <rect x="-32" y="-10.5" width="64" height="21" rx="10.5" fill={GREEN} {...o} strokeWidth={3.6} />
           <path d="M-24 0.4 L-20.4 4 L-14 -4" fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
           <text x="8.6" y="4.9" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="14" fill={PAPER}>+{euro(tag.cents)}</text>

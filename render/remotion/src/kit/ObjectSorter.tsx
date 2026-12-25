@@ -1,6 +1,7 @@
+import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
-import { type Draw, INK, PAPER, ease, minJerk, reach } from "./objectStyle";
-import { BELTS, CAGE_AWAY, CHUTES, FEED_Y, FLOOR, FOOT, GATE_X, HALF, HERO, LOOP, MOUTH, type Pose, R0, RAIL, SCAN, SLOTS, SPEED, TRAYS, TRAY_Z, cageAt, chuteZ, handTime, lowerOf, mod, poseOf, rideFrames, trackAt, trayTilt, trayWay } from "./sorterMotion";
+import { type Draw, INK, PAPER, minJerk, reach } from "./objectStyle";
+import { BELTS, CAGE_AWAY, CHUTES, FEED_Y, FLOOR, FOOT, GATE_X, HALF, HERO, LOOP, MOUTH, type Pose, R0, RAIL, SCAN, SLOTS, SPEED, TILT_BACK, TRAYS, TRAY_Z, cageAt, chuteZ, flapAt, handTime, lampAt, lowerOf, mod, poseOf, rideFrames, trackAt, trayTilt, trayWay } from "./sorterMotion";
 
 /**
  * A parcel sorter from above, on its own piece of floor. Parcels leave a tunnel, belts pull the parcels apart, a gate reads the label, a 45 degree belt hands each one
@@ -54,7 +55,7 @@ const KINDS = [
   { w: 7, d: 5.6, h: 3.8, top: "#E9B9A0", a: "#CF9478", b: "#AE7357", mark: "tape" },
 ];
 
-const Parcel = ({ pose, kind, chute, lit }: { pose: Pose; kind: number; chute: number; lit?: boolean }) => {
+const Parcel = ({ pose, kind, chute, lit }: { pose: Pose; kind: number; chute: number; lit?: number }) => {
   const k = KINDS[kind];
   const ax = axes(pose.h, pose.alpha, pose.psi);
   const base: V = [pose.x, pose.y, pose.z + pose.hop];
@@ -71,7 +72,7 @@ const Parcel = ({ pose, kind, chute, lit }: { pose: Pose; kind: number; chute: n
       <path d={poly([on(-0.1, -0.2), on(0.72, -0.2), on(0.72, 0.74), on(-0.1, 0.74)])} fill={PAPER} stroke={INK} strokeWidth="0.5" />
       <path d={`${open([on(0, 0), on(0, 0.56)])} ${open([on(0.08, 0), on(0.08, 0.56)])} ${open([on(0.18, 0), on(0.18, 0.56)])}`} stroke={INK} strokeWidth="0.45" />
       <circle cx={f2(lx)} cy={f2(ly)} r="1.5" fill={DIGIT[chute - 1]} stroke={INK} strokeWidth="0.45" />
-      {lit && <path d={`${open([on(-1, -0.5), on(1, -0.5)])} ${open([on(-1, 0.1), on(1, 0.1)])} ${open([on(-1, 0.7), on(1, 0.7)])}`} stroke="#FF5A5F" strokeWidth="0.7" opacity="0.9" />}
+      {!!lit && <path d={`${open([on(-1, -0.5), on(1, -0.5)])} ${open([on(-1, 0.1), on(1, 0.1)])} ${open([on(-1, 0.7), on(1, 0.7)])}`} stroke="#FF5A5F" strokeWidth="0.7" opacity={0.9 * lit} />}
     </g>
   );
 };
@@ -133,7 +134,7 @@ const Chute = ({ c, lit, flap }: { c: number; lit: number; flap: number }) => {
       {(() => { const [sx, sy] = P(at(-8.6, MOUTH, 19)); return <g><circle cx={f2(sx)} cy={f2(sy)} r={f2(5 + lit * 1.6)} fill={DIGIT[c]} opacity={f2(lit * 0.4)} /><circle cx={f2(sx)} cy={f2(sy)} r="4.4" fill={DIGIT[c]} {...line} strokeWidth="1.4" /><text x={f2(sx)} y={f2(sy + 2.2)} textAnchor="middle" fontSize="6.4" fontWeight="900" fontFamily="Arial, sans-serif" fill={c === 3 ? INK : PAPER} stroke="none">{c + 1}</text></g>; })()}
       {/* rubber flaps at the mouth */}
       <path d={open([at(-8.6, MOUTH, 9), at(8.6, MOUTH, 9)])} stroke={INK} strokeWidth="1.8" />
-      {range(5).map((i) => { const dx = -7 + i * 3.5; const sway = flap * Math.sin(i * 1.3 + flap * 9) * 2.4; return <path key={i} d={open([at(dx, MOUTH, 9), [x + dx, R0 + MOUTH + 1.2 + sway, chuteZ(MOUTH) + 5.2 + Math.abs(sway) * 0.3]])} stroke="#3A4152" strokeWidth="2.3" strokeLinecap="butt" />; })}
+      {range(5).map((i) => { const dx = -7 + i * 3.5; const sway = flap * Math.sin(i * 1.3 + flap * 3) * 2.4; return <path key={i} d={open([at(dx, MOUTH, 9), [x + dx, R0 + MOUTH + 1.2 + sway, chuteZ(MOUTH) + 5.2 + Math.abs(sway) * 0.3]])} stroke="#3A4152" strokeWidth="2.3" strokeLinecap="butt" />; })}
     </g>
   );
 };
@@ -172,7 +173,7 @@ export const SorterObject: Draw = ({ t }) => {
   const depth = (p: { x: number; y: number }) => p.x + p.y;
 
   // --- trays and what rides on them, back to front
-  const trays = range(TRAYS).map((i) => { const way = trayWay(i, s); const p = trackAt(way); const near = CHUTES.map((x, c) => ({ c, f: (way - (144 + HALF - x - 12.8)) / SPEED })).find((q) => q.f >= 0 && q.f < 42); const tips = near ? parcels.some((q) => q.slot.chute === near.c + 1 && (q.pose.stage === "tilt" || q.pose.stage === "chute" || q.pose.stage === "cage") && Math.abs(mod(s - handTime(q.j) - rideFrames(q.slot.chute) - near.f + 180, LOOP) - 180) < 0.01) : false; return { i, p, alpha: tips && near ? trayTilt(near.f) : 0 }; });
+  const trays = range(TRAYS).map((i) => { const way = trayWay(i, s); const p = trackAt(way); const near = CHUTES.map((x, c) => ({ c, f: (way - (144 + HALF - x - 12.8)) / SPEED })).find((q) => q.f >= 0 && q.f < 30 + TILT_BACK); const tips = near ? parcels.some((q) => q.slot.chute === near.c + 1 && (q.pose.stage === "tilt" || q.pose.stage === "chute" || q.pose.stage === "cage") && Math.abs(mod(s - handTime(q.j) - rideFrames(q.slot.chute) - near.f + 180, LOOP) - 180) < 0.01) : false; return { i, p, alpha: tips && near ? trayTilt(near.f) : 0 }; });
   const layer: { key: number; node: React.ReactNode }[] = [];
   trays.forEach(({ i, p, alpha }) => {
     const ax = axes(p.h, alpha);
@@ -186,6 +187,7 @@ export const SorterObject: Draw = ({ t }) => {
   layer.sort((a, b) => a.key - b.key);
 
   const scanned = SLOTS.map((slot, j) => ({ slot, age: mod(s - handTime(j) + SCAN, LOOP) })).filter((q) => q.slot.chute).sort((a, b) => a.age - b.age)[0];
+  const scanShown = soft(scanned.age, 0, 13) * (1 - soft(scanned.age, 17, 29));
   const feedParcels = parcels.filter((q) => q.pose.stage === "feed").sort((a, b) => depth(a.pose) - depth(b.pose));
   const [gx, gy] = P([GATE_X, FEED_Y, 31]);
   const hall = (
@@ -198,10 +200,10 @@ export const SorterObject: Draw = ({ t }) => {
           {/* gate: far post, parcels, near post with the beam and its screen */}
           <path d={open([[GATE_X, FEED_Y - 9, TRAY_Z - 2], [GATE_X, FEED_Y - 9, 28]])} stroke={INK} strokeWidth="3.2" /><path d={open([[GATE_X, FEED_Y - 9, TRAY_Z - 2], [GATE_X, FEED_Y - 9, 28]])} stroke="#F5B921" strokeWidth="1.5" />
           <path d={open([[GATE_X, FEED_Y - 7, TRAY_Z + 0.1], [GATE_X, FEED_Y + 7, TRAY_Z + 0.1]])} stroke="#FF5A5F" strokeWidth="0.9" opacity="0.85" />
-          {Tunnel}{feedParcels.filter((q) => q.pose.x > IN1 - 6).map((q) => { const isNew = q.pose.x < IN1 + 14; return <g key={`f${q.j}${q.n}`} clipPath={isNew ? "url(#sorter-exit)" : undefined}><Parcel pose={q.pose} kind={q.slot.kind} chute={q.slot.chute} lit={Math.abs(q.pose.x - GATE_X) < 4.6} /></g>; })}<path d={STRIPS} stroke="#3A4152" strokeWidth="2.2" />
+          {Tunnel}{feedParcels.filter((q) => q.pose.x > IN1 - 6).map((q) => { const isNew = q.pose.x < IN1 + 14; return <g key={`f${q.j}${q.n}`} clipPath={isNew ? "url(#sorter-exit)" : undefined}><Parcel pose={q.pose} kind={q.slot.kind} chute={q.slot.chute} lit={soft(6.4 - Math.abs(q.pose.x - GATE_X), 0, 4)} /></g>; })}<path d={STRIPS} stroke="#3A4152" strokeWidth="2.2" />
           <path d={open([[GATE_X, FEED_Y + 9, TRAY_Z - 2], [GATE_X, FEED_Y + 9, 28], [GATE_X, FEED_Y - 9, 28]])} fill="none" stroke={INK} strokeWidth="3.2" strokeLinejoin="round" /><path d={open([[GATE_X, FEED_Y + 9, TRAY_Z - 2], [GATE_X, FEED_Y + 9, 28], [GATE_X, FEED_Y - 9, 28]])} fill="none" stroke="#F5B921" strokeWidth="1.5" strokeLinejoin="round" />
           {[-5, 0, 5].map((dy) => { const [x, y] = P([GATE_X, FEED_Y + dy, 27]); return <path key={dy} d={`M${f2(x - 1.4)} ${f2(y)} h2.8 l-0.8 2 h-1.2 Z`} fill="#23262C" stroke={INK} strokeWidth="0.5" />; })}
-          <g transform={`translate(${f2(gx)} ${f2(gy)})`}><rect x="-8.6" y="-6.4" width="17.2" height="10.4" rx="1.6" fill="#1B2338" {...line} strokeWidth="1.3" /><path d="M-6.6 -4 v5.6 M-5.4 -4 v5.6 M-3.6 -4 v5.6 M-2.6 -4 v5.6 M-0.8 -4 v5.6" stroke="#DDE3EE" strokeWidth="0.75" /><circle cx="4.2" cy="-1.2" r={f2(2.9 * ease(scanned.age, 0, 6))} fill={DIGIT[scanned.slot.chute - 1]} /><path d="M2.8 -1.2 l1 1.2 l2 -2.4" fill="none" stroke={scanned.slot.chute === 4 ? INK : PAPER} strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" opacity={f2(ease(scanned.age, 4, 9))} /></g>
+          <g transform={`translate(${f2(gx)} ${f2(gy)})`}><rect x="-8.6" y="-6.4" width="17.2" height="10.4" rx="1.6" fill="#1B2338" {...line} strokeWidth="1.3" /><path d="M-6.6 -4 v5.6 M-5.4 -4 v5.6 M-3.6 -4 v5.6 M-2.6 -4 v5.6 M-0.8 -4 v5.6" stroke="#DDE3EE" strokeWidth="0.75" /><circle cx="4.2" cy="-1.2" r={f2(2.9 * scanShown)} fill={DIGIT[scanned.slot.chute - 1]} /><path d="M2.8 -1.2 l1 1.2 l2 -2.4" fill="none" stroke={scanned.slot.chute === 4 ? INK : PAPER} strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" opacity={f2(soft(scanShown, 0.4, 1))} /></g>
 
           {/* the oval rail with its chain */}
           <path d={RAIL_LOW} fillRule="evenodd" fill="#59627A" {...line} strokeWidth="1.3" /><path d={RAIL_TOP} fillRule="evenodd" fill={STEEL_D} {...line} strokeWidth="1.3" /><path d={CHAIN} fill="none" stroke="#23262C" strokeWidth="1.5" strokeDasharray="2.2 1.6" strokeDashoffset={f2(-mod(s * SPEED * U * 0.87, 3.8))} />
@@ -210,9 +212,9 @@ export const SorterObject: Draw = ({ t }) => {
           {layer.map((q) => q.node)}
 
           {/* chutes and cages */}
-          {CHUTES.map((_, c) => { const active = parcels.filter((q) => q.slot.chute === c + 1 && (q.pose.stage === "tilt" || q.pose.stage === "chute")); const inChute = parcels.filter((q) => q.slot.chute === c + 1 && q.pose.stage === "chute"); const stored = parcels.filter((q) => q.slot.chute === c + 1 && q.pose.stage === "cage").sort((a, b) => a.pose.z - b.pose.z || depth(a.pose) - depth(b.pose)); const off = cageAt(c + 1, s); const passed = inChute.length ? 1 : Math.max(0, 1 - Math.min(...stored.map((q) => mod(s - handTime(q.j) - rideFrames(c + 1), LOOP) - 36).filter((v) => v >= 0).concat(99)) / 22); return (
+          {CHUTES.map((_, c) => { const inChute = parcels.filter((q) => q.slot.chute === c + 1 && q.pose.stage === "chute"); const stored = parcels.filter((q) => q.slot.chute === c + 1 && q.pose.stage === "cage").sort((a, b) => a.pose.z - b.pose.z || depth(a.pose) - depth(b.pose)); const off = cageAt(c + 1, s); return (
             <g key={c}>
-              <Chute c={c} lit={active.length ? 1 : 0} flap={passed} />
+              <Chute c={c} lit={lampAt(c + 1, s)} flap={flapAt(c + 1, s)} />
               {inChute.map((q) => <Parcel key={`c${q.j}${q.n}`} pose={q.pose} kind={q.slot.kind} chute={q.slot.chute} />)}
               <ChuteFront c={c} />
               <g opacity={f2(1 - Math.max(0, off / CAGE_AWAY - 0.3) / 0.7)}><Cage c={c} off={off} isFront={false} />{stored.map((q) => <Parcel key={`s${q.j}${q.n}`} pose={q.pose} kind={q.slot.kind} chute={q.slot.chute} />)}<Cage c={c} off={off} isFront /></g>
@@ -221,7 +223,7 @@ export const SorterObject: Draw = ({ t }) => {
         </g>
   );
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <g transform={`translate(${f2(100 - 103 * SIZE)} ${f2(100 - 95.5 * SIZE)}) scale(${SIZE})`}>{hall}</g>
       <Magnifier id="sorter-lens" x={lx} y={ly} r={29} shown={follow} handle={60 + 60 * minJerk(Math.min(1, Math.max(0, (hx - 128) / 40)))} fill="#E3E9F2"><g transform={`translate(${f2(lx - hx * GLASS)} ${f2(ly - hy * GLASS)}) scale(${GLASS})`}>{hall}</g></Magnifier>
     </g>

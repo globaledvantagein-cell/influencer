@@ -26,7 +26,7 @@ const SPEED: [number, number][] = [[24, 0], [34, 10], [112, 10], [120, 0], [126,
 export const drumSpeed = (t: number) => along(SPEED, t % LOOP);
 /** What the display says while spinning, in turns per minute. */
 export const spinRpm = (t: number) => { const c = t % LOOP; return c < 176 || c > 240 ? 0 : c < 218 ? 50 + 1350 * ((c - 176) / 36 > 1 ? 1 : (c - 176) / 36) ** 2.2 : 1400 * Math.max(0, 1 - (c - 218) / 20); };
-export const DOOR_SHUT = 14;
+export const DOOR_SHUT = 13;
 export const DOOR_OPEN = 260;
 
 /* drum angle, summed once; the end is brought to a third of a turn so the three-armed drum closes the loop */
@@ -100,14 +100,5 @@ export const tubShake = (t: number) => {
   const q = (rpm / 180) ** 2;
   return (3 * q) / Math.sqrt((1 - q) ** 2 + (0.2 * (rpm / 180)) ** 2);
 };
-/** Door angle: a push, friction in the hinge, the latch at the end; later the lock springs it open. */
-const door = simulate(LOOP, [108, 0], (s, time, dt) => {
-  const push = time > 1 && time < 7 ? -1.9 : time >= 7 && time < 20 && s[0] < 14 ? -0.5 : 0;
-  const lock = time > DOOR_OPEN && time < DOOR_OPEN + 5 ? 2.5 : 0;
-  s[1] += (push + lock - 0.07 * s[1] - 0.05 * Math.tanh(s[1] * 4)) * dt;
-  s[0] += s[1] * dt;
-  if (s[0] < 0) { s[0] = 0; s[1] = s[1] < -1 ? -s[1] * 0.12 : 0; }
-  if (time > 20 && time < DOOR_OPEN) { s[0] = 0; s[1] = 0; }
-  if (s[0] > 108) { s[0] = 108; s[1] *= -0.2; }
-});
-export const doorAngle = (t: number) => (t < 0 ? 108 : stateAt(door, 0, t % LOOP));
+/** Door angle: a calm hand shuts it; at the end it swings open again. */
+export const doorAngle = (t: number) => { const c = Math.max(0, t) % LOOP; return 108 * (1 - minJerk(Math.min(1, c / 21)) + minJerk(Math.min(1, Math.max(0, (c - DOOR_OPEN + 1) / 24)))); };

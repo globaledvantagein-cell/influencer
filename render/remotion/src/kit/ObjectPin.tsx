@@ -1,4 +1,5 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, ease, o, reach } from "./objectStyle";
+import { puff, soft } from "./calm";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, o, reach } from "./objectStyle";
 import { P, type Point, SIN, Turned, type Turning, lying, path, sizeAt } from "./desk";
 import { CITIES, LAND, type MapPoint, NEIGHBOURS, RIVERS } from "./germanyMap";
 import { LANDED, NEEDLE, PANELS, PINS, THREAD, foldAngle, pinHeight, pinTilt, threadSag } from "./pinMotion";
@@ -56,19 +57,19 @@ export const PinObject: Draw = ({ t }) => {
   const shape = (points: MapPoint[], isOpen = false, dx = 0, dy = 0) => path(points.map((p) => { const [u, v] = onMap(p); return at(u + dx, v + dy); }), isOpen);
   const long = (u0: number, v0: number, u1: number, v1: number) => path(Array.from({ length: 13 }, (_, i) => at(u0 + ((u1 - u0) * i) / 12, v0 + ((v1 - v0) * i) / 12)), true);
   const area = (u0: number, v0: number, u1: number, v1: number) => path([...Array.from({ length: 13 }, (_, i) => at(u0 + ((u1 - u0) * i) / 12, v0)), ...Array.from({ length: 13 }, (_, i) => at(u1 - ((u1 - u0) * i) / 12, v1))]);
-  const isOpen = ease(t, 8, 22);
+  const isOpen = soft(t, 8, 32);
   const label = (u: number, v: number, text: string, size: number, fill = INK) => {
     const [x, y, z] = spot(u, v);
     return <g key={text + u} transform={lying(x, y, z)}><text textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={size} fill={fill}>{text}</text></g>;
   };
   const pinAt = (i: number) => { const [u, v] = onMap(PIN_LOOKS[i].city); return spot(u, v); };
-  const drawn = reach(t, [THREAD, THREAD + 20], [0, 1]) * (ROUTE.length - 1);
+  const drawn = reach(t, [THREAD, THREAD + 50], [0, 1]) * (ROUTE.length - 1);
   const sag = threadSag(t);
 
   const pin = (i: number) => {
     const look = PIN_LOOKS[i];
     const h = pinHeight(i, t);
-    if (h > 63) return null;
+    if (h >= 64) return null;
     const [x, y, z] = pinAt(i);
     const s = look.size;
     const lift = h * 0.9;
@@ -77,7 +78,7 @@ export const PinObject: Draw = ({ t }) => {
     const k = sizeAt(y, z);
     const [sx, sy] = P(x + 4 + lift * 0.45, y - 2 - lift * 0.2, z);
     return (
-      <g key={i} opacity={Math.min(1, (63.9 - h) / 6)}>
+      <g key={i} opacity={soft(64 - h, 0, 12)}>
         <ellipse cx={sx} cy={sy} rx={5.6 * s * k} ry={5.6 * s * k * SIN} fill={INK} opacity={0.3 / (1 + lift * 0.05)} />
         <g transform={`rotate(${pinTilt(i, t)} ${tip[0]} ${tip[1]})`}>
           {lift > 0.4 && (
@@ -107,7 +108,7 @@ export const PinObject: Draw = ({ t }) => {
     );
   };
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       {/* table */}
       <path d={path([P(-96, -7), P(96, -7), P(96, 186), P(-96, 186)])} fill={WOOD} {...o} />
       {[[-93, 2, 20], [40, 1, 50], [-60, 181, 70], [66, 181, 24]].map(([x, y, w]) => <path key={`${x}${y}`} d={path([P(x, y), P(x + w * 0.5, y + 1), P(x + w, y)], true)} fill="none" stroke={WOOD_D} strokeWidth="1.6" strokeLinecap="round" />)}
@@ -157,7 +158,7 @@ export const PinObject: Draw = ({ t }) => {
         if (k <= 0 || k >= 1) return null;
         const [x, y, z] = pinAt(0);
         const [cx, cy] = P(x, y, z);
-        return <ellipse key={lag} cx={cx} cy={cy} rx={10 + k * 20} ry={(10 + k * 20) * SIN} fill="none" stroke={RED} strokeWidth={3 * (1 - k) + 0.5} opacity={(1 - k) * 0.85} />;
+        return <ellipse key={lag} cx={cx} cy={cy} rx={10 + k * 20} ry={(10 + k * 20) * SIN} fill="none" stroke={RED} strokeWidth={3 * (1 - k) + 0.5} opacity={puff(k) * 0.85} />;
       })}
       {/* thread: hangs in a curve, is drawn round the pins and pulled tight */}
       {drawn > 0 && ROUTE.slice(1).map((to, i) => {

@@ -1,4 +1,5 @@
-import { BLUE, BLUE_D, type Draw, GREY, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
+import { puff, soft } from "./calm";
+import { BLUE, BLUE_D, type Draw, GREY, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 import { flapAngle, flight, letterAt, poleSway, pushed } from "./postboxMotion";
 import { type Vec3, camera } from "./physics";
 
@@ -89,7 +90,7 @@ const Letter = ({ kind, clock }: { kind: LetterKind; clock: number }) => {
   };
   const line = (u0: number, u1: number, v: number) => (v < v0 ? "" : cam.path(edge((k) => at(u0 + (u1 - u0) * k, v)), true));
   return (
-    <g strokeLinejoin="round" strokeLinecap="round" opacity={Math.min(1, Math.max(0, clock) / 5)}>
+    <g strokeLinejoin="round" strokeLinecap="round" opacity={soft(clock, 0, 14)}>
       <path d={area(0, 0, 1, 1)} fill={kind.paper} {...o} strokeWidth={4} />
       <path d={area(0.94, 0.02, 0.99, 0.98)} fill={kind.shade} />
       {kind.air && Array.from({ length: 9 }, (_, i) => <path key={i} d={area(0.02 + i * 0.108, 0.93, 0.07 + i * 0.108, 0.985)} fill={i % 2 ? RED : BLUE} />)}
@@ -120,7 +121,7 @@ export const PostboxObject: Draw = ({ t }) => {
   const { n, clock } = letterAt(t);
   const f = (flapAngle(t) * Math.PI) / 180;
   const sway = poleSway(t);
-  const appear = back(t, 0, 13);
+  const appear = soft(t, 0, 24);
   const [px, py] = cam.point(B(52, 42, LOW + 8)); // where the pole meets the box
   const [slotL, slotR, slotT] = [13, NARROW - 13, 39];
   const FLAP = 12;
@@ -128,9 +129,9 @@ export const PostboxObject: Draw = ({ t }) => {
   const letter = clock >= 0 && clock < 52 ? <Letter kind={KINDS[n]} clock={clock} /> : null;
   const roof = [B(9, 0, TOP), ...COVER.slice(8, 16).map(([a, b]) => B(a, b, TOP)), ...COVER.slice(16, 24).map(([a, b]) => B(a, b, TOP)), B(WIDE - 6, 52, TOP - 10), B(12, 56, TOP - 10), ...COVER.slice(0, 8).map(([a, b]) => B(a, b, TOP))];
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       {/* low natural-stone wall and cobbles, quiet, behind everything */}
-      <g transform={`translate(0 ${(1 - ease(t, 0, 12)) * 14})`} strokeLinejoin="round">
+      <g transform={`translate(0 ${(1 - soft(t, 0, 20)) * 14})`} strokeLinejoin="round">
         <path d="M8 136 H192 V178 H8 Z" fill="#8E8882" stroke="#77716B" strokeWidth="2.4" />
         {([[10, 138, 30, 13], [42, 138, 22, 17], [66, 138, 34, 12], [102, 138, 26, 16], [130, 138, 32, 13], [164, 138, 26, 17], [10, 153, 24, 23], [36, 157, 34, 19], [72, 152, 24, 24], [98, 156, 34, 20], [134, 153, 27, 23], [163, 157, 27, 19]] as const).map(([x, y, w, h], i) => (
           <g key={i}>
@@ -211,10 +212,10 @@ export const PostboxObject: Draw = ({ t }) => {
         <path d={cam.path([onWide(16, 28, 0.4), onWide(60, 28, 0.4)], true)} stroke={YELLOW_L} strokeWidth="3" strokeLinecap="round" />
         {/* what the clap sounds like */}
         {(() => {
-          const k = (clock - 45) / 9;
+          const k = (clock - 42) / 16;
           if (k <= 0 || k >= 1) return null;
           const [hx, hy] = cam.point(onNarrow(0, 46, 2));
-          return [-30, 0, 30].map((g) => <path key={g} d={`M${-8 - k * 6} 0 H${-14 - k * 9}`} {...d} strokeWidth={3} opacity={1 - k} transform={`translate(${hx} ${hy}) rotate(${g})`} />);
+          return [-30, 0, 30].map((g) => <path key={g} d={`M${-8 - k * 6} 0 H${-14 - k * 9}`} {...d} strokeWidth={3} opacity={puff(k)} transform={`translate(${hx} ${hy}) rotate(${g})`} />);
         })()}
       </g>
     </g>
