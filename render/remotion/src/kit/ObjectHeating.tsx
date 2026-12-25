@@ -126,7 +126,7 @@ export const HeatingObject: Draw = ({ t }) => {
   const rise = (1 - back(t, 0, 13)) * 40;
   const view = back(t, 4, 17);
   const count = `${Math.floor(217 + s.units)}`.padStart(4, "0");
-  const sway = (i: number) => (0.5 + air * 1.6 + cold * 2) * (Math.sin(t / 17 + i * 1.7) + 0.4 * Math.sin(t / 9.1 + i));
+  const sway = (i: number) => (0.5 + air * 1.6 + cold * 2) * (Math.sin(t / 17 + i * 1.7) + 0.4 * Math.sin(t / 13 + i));
   return (
     <>
       <defs>
@@ -142,7 +142,7 @@ export const HeatingObject: Draw = ({ t }) => {
         const w = wispAt(n, t, MID);
         if (!w || w.power < 0.08) return null;
         const points = w.points.map((p) => ({ ...p, y: TOP - 5 - p.y }));
-        return <path key={n} d={ribbon(points)} {...none} fill={n % 3 === 0 ? "#F9B53C" : n % 3 === 1 ? "#F58A3A" : "#EE5F3A"} opacity={Math.min(1, w.power * 1.3)} />;
+        return <path key={n} d={ribbon(points)} {...none} fill={n % 3 === 0 ? "#F9B53C" : n % 3 === 1 ? "#F58A3A" : "#EE5F3A"} opacity={Math.min(1, (w.power - 0.08) * 1.5)} />;
       })}
       <g transform={`translate(0 ${n1(rise)})`} opacity={ease(t, 0, 5)}>
         {/* floor boards */}

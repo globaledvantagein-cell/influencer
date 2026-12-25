@@ -31,7 +31,7 @@ const wrap = (t: number) => ((Math.max(0, t) % LOOP) + LOOP) % LOOP;
 /** What the head points at: 0 = frost mark, 3 = the 3. */
 export const dialAt = (time: number) => { const t = wrap(time); return 3 * (part(t, 12, 34) - part(t, 540, 566)); };
 /** How far the window is open. */
-export const windowAt = (time: number) => { const t = wrap(time); return part(t, 290, 302) - part(t, 330, 344); };
+export const windowAt = (time: number) => { const t = wrap(time); return part(t, 288, 314) - part(t, 328, 358); };
 export const setAt = (t: number) => { const p = dialAt(t); const i = Math.min(4, Math.floor(p)); return SET_DEGREES[i] + (SET_DEGREES[i + 1] - SET_DEGREES[i]) * (p - i); };
 /** Heat given off, 1 = at 50 degrees over the room. */
 const giveOff = (over: number) => (Math.max(0, over) / 50) ** 1.3;

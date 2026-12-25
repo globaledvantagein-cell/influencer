@@ -1,4 +1,4 @@
-import { type Case, DOWN, FLOOR, HIGH, LOOP, RIDE, UP, brakeAt, cabinAt, caseAt, dingAt, doorAt, floorAt, nextCaseAt, part, speedAt } from "./elevatorMotion";
+import { type Case, DOWN, FLOOR, HIGH, LOOP, RIDE, UP, brakeAt, cabinAt, caseAt, dingAt, doorAt, floorAt, nextCaseAt, part } from "./elevatorMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
 

@@ -33,7 +33,6 @@ export const part = (t: number, a: number, b: number) => smooth((t - a) / (b - a
 const read = (f: number) => { const c = Math.min(RIDE - 0.001, Math.max(0, f)); const i = Math.floor(c); return ride[i] + (ride[i + 1] - ride[i]) * (c - i); };
 /** Height of the cabin's floor over the ground floor. */
 export const cabinAt = (t: number) => (t < DOWN ? read(t - UP) : FLOOR * HIGH - read(t - DOWN));
-export const speedAt = (t: number) => cabinAt(t + 0.5) - cabinAt(t - 0.5);
 /** Doors, 1 = open; they close more slowly than they open. Only the floor where the cabin stands has open ones. */
 export const doorAt = (t: number) => 1 - part(t, 28, 56) + part(t, UP + RIDE + 6, UP + RIDE + 28) - part(t, 238, 264) + part(t, DOWN + RIDE + 4, DOWN + RIDE + 24);
 export const floorAt = (t: number) => Math.round(cabinAt(t) / FLOOR);

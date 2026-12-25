@@ -17,7 +17,7 @@ const ramp = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a
 /** How strongly the pin calls: comes at 170, stands until 262, falls apart. */
 export const pinAt = (t: number) => Math.min(ramp(t, 170, 206), 1 - ramp(t, 262, 288));
 /** The falcon dives through the flock. */
-export const falconAt = (t: number) => { if (t < 92 || t > 130) return null; const k = (t - 92) / 38; return { x: 92 - 190 * k, y: 4, z: 74 - 150 * k + 130 * k * k, k }; };
+export const falconAt = (t: number) => { if (t < 88 || t > 140) return null; const k = (t - 88) / 52; return { x: 92 - 190 * k, y: 4, z: 74 - 150 * k + 130 * k * k, k }; };
 
 export type Flock = { at: Float32Array[]; left: Int16Array; landed: Int16Array };
 let flock: Flock | null = null;

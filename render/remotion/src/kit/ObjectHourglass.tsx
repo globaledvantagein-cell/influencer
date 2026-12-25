@@ -2,6 +2,8 @@ import React from "react";
 import { random } from "remotion";
 import { FLAT, FLOOR, LOOP, RUN, SAND, TURN, bulb, heightOf, peakAt, radiusAt, shareAt, turnAt, turningSand, upperAt } from "./hourglassMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { during, soften } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * Hourglass in a turned oak frame, in the proportions of a real one (172 high, 77 wide): two round discs with a groove,
@@ -57,7 +59,7 @@ const CRATER = Math.tan((36 * Math.PI) / 180);
 
 export const HourglassObject: Draw = ({ t }) => {
   const c = ((Math.max(0, t) % LOOP) + LOOP) % LOOP;
-  const { angle, lift, rattle, turning, after } = turnAt(c);
+  const { angle, lift, turning, after } = turnAt(c);
   const share = shareAt(c);
   const isBefore = c < TURN[1] - 0.001;
   const peak = isBefore ? peakAt(1) : peakAt(share);
@@ -66,9 +68,8 @@ export const HourglassObject: Draw = ({ t }) => {
 
   /* ---- sand above, seen as a cut through its middle */
   const top = upperAt(share);
-  const tilt = isBefore ? 0 : Math.tan((33 * 0.8 ** after * Math.PI) / 180);
+  const tilt = isBefore ? 0 : Math.tan((33 * 0.9 ** after * Math.PI) / 180);
   const surface = (x: number) => Math.min(top.level === 99 ? 99 : top.level - x * tilt, Math.abs(x) < top.dimple ? top.low + Math.abs(x) * CRATER : 99);
-  const hum = c > RUN[0] && c < RUN[1] ? Math.sin(c * 2.9) * 0.2 : 0;
   let roof: P2[] = [];
   const upperSand = (): P2[] => {
     const left: P2[] = [];
@@ -81,7 +82,7 @@ export const HourglassObject: Draw = ({ t }) => {
     }
     if (!left.length || !right.length) return [];
     const [x0, x1] = [left[left.length - 1][0], right[right.length - 1][0]];
-    roof = range(41).map((i): P2 => { const x = x0 + ((x1 - x0) * i) / 40; return [x, -Math.max(0, surface(x)) + hum]; });
+    roof = range(41).map((i): P2 => { const x = x0 + ((x1 - x0) * i) / 40; return [x, -Math.max(0, surface(x))]; });
     return [...left, ...roof, ...right.reverse()];
   };
   /* ---- the cone below, with its foot curving round the glass towards us */
@@ -91,18 +92,17 @@ export const HourglassObject: Draw = ({ t }) => {
     return [...at(-1).map(round), ...at(1).reverse().map(round)];
   };
   const footOf = (p: number) => { let z = 0; while (z < p && radiusAt(FLOOR - z) < (p - z) / PILE) z += 0.4; return z; };
-  const isPouring = c >= RUN[0] && c < RUN[1] + 4;
+  const isPouring = c >= RUN[0] && c < RUN[1] + 26;
   const running = share < 1 && !isBefore;
   const above = running ? upperSand() : [];
   const below = isBefore ? (turning ? [] : cone(peakAt(1))) : cone(peak);
   const swirl = turning ? turningSand(c) : [];
 
-  /* ---- the stream: its head and its tail both fall freely (7.1 units per frame²) */
+  /* ---- the stream: its head and its tail both fall freely, filmed in slow motion */
   const drop = FLOOR - peak;
-  const fallen = (age: number) => 1.5 * age + 3.55 * age * age;
+  const fallen = (age: number) => 0.6 * age + 0.15 * age * age;
   const head = Math.min(drop, fallen(Math.max(0, c - RUN[0] - 3)));
   const tail = Math.min(drop, fallen(Math.max(0, c - RUN[1])));
-  const stutter = c > RUN[1] - 9 && c < RUN[1] && Math.floor(c / 2) % 3 === 0;
   const thin = (y: number) => 1.35 * Math.sqrt(1.5 / Math.sqrt(2.25 + 14.2 * y)) + 0.45;
 
   const specks = (list: { x: number; y: number; i: number }[]) => (
@@ -115,7 +115,9 @@ export const HourglassObject: Draw = ({ t }) => {
   const grainsBelow = below.length ? range(330).map((i) => { const x = (rnd(i, "x") * 2 - 1) * 21; const z = rnd(i, "z") * 35; const y = FLOOR - z; return Math.abs(x) < radiusAt(y) - 0.8 && z < peak - Math.abs(x) * PILE - 1 ? { x, y, i } : null; }).filter((q) => q !== null) : [];
   const grainsTurning = turning ? range(300).map((i) => { const [y, x] = [rnd(i, "ty") * 64, (rnd(i, "tx") * 2 - 1)]; const g = ((angle * Math.PI) / 180); const px = x * radiusAt(y); return { x: px * Math.cos(g) - y * Math.sin(g), y: px * Math.sin(g) + y * Math.cos(g), i }; }) : [];
 
-  const swing = angle + rattle;
+  const swing = angle;
+  // the grains that turn are not the ones that lie or sink: one lot melts into the other
+  const lie = isBefore ? 1 - soften(c, 0, TURN[0]) : soften(c, RUN[0] + (1 - share) * 4, RUN[0] + 26);
   const glassPath = poly([...wall(1, 0.8), ...wall(-1, 0.8).reverse()]);
   return (
     <>
@@ -123,7 +125,7 @@ export const HourglassObject: Draw = ({ t }) => {
       {/* shadow on the table with the line of light that the glass collects in it */}
       <g opacity={ease(t, 4, 12)}><ellipse cx={108 + lift} cy="190" rx={turning ? 38 + 40 * Math.abs(Math.sin((angle * Math.PI) / 180)) : 38} ry="4.2" fill={INK} opacity={0.2 - lift * 0.009} /><path d={`M${100 + lift} 189.6 q14 1.8 30 0.4`} stroke="#FFE9B0" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity={0.9 - lift * 0.06} /></g>
       {/* dust ring when the feet come down */}
-      {after >= 0 && after < 18 && c < 70 && range(8).map((i) => { const k = (after / 18) ** 0.45; const s = i % 2 ? 1 : -1; return <circle key={i} cx={100 + s * (32 + k * (12 + rnd(i, "d") * 26))} cy={184 - k * rnd(i, "e") * 8} r={(2 + rnd(i, "f") * 3.4) * (1 - after / 18)} fill="#EEF1F7" stroke={INK} strokeWidth="1.5" />; })}
+      {after >= 0 && after < 34 && c < TURN[1] + 40 && range(8).map((i) => { const k = 1 - (1 - after / 34) ** 2.4; const s = i % 2 ? 1 : -1; return <circle key={i} cx={100 + s * (32 + k * (12 + rnd(i, "d") * 26))} cy={184 - k * rnd(i, "e") * 8} r={(2 + rnd(i, "f") * 3.4) * 0.8} fill="#EEF1F7" stroke={INK} strokeWidth="1.5" opacity={0.8 * swell(after / 34)} />; })}
       <g transform={`translate(${C[0]} ${C[1] - lift + (1 - up) * 46})`} opacity={ease(t, 0, 5)}>
         {/* behind the sand: discs, rear post, the far side of the glass */}
         <g transform={`rotate(${swing.toFixed(2)})`}>
@@ -132,13 +134,13 @@ export const HourglassObject: Draw = ({ t }) => {
           {both(<path d={glassPath} fill={GLASS} opacity="0.6" />)}
         </g>
         {/* sand */}
-        <g transform={`rotate(${rattle.toFixed(2)})`} strokeLinejoin="round">
+        <g strokeLinejoin="round">
           {above.length > 2 && (
             <>
               {/* the far wall of the crater */}
               {top.dimple > 1 && <path d={poly(roof)} fill={SANDY_D} opacity="0.75" />}
               <path d={poly(above)} fill={SANDY} stroke={SANDY_D} strokeWidth="1.4" />
-              {specks(grainsAbove)}
+              <g opacity={lie}>{specks(grainsAbove)}</g>
               <path d={poly(above.slice(0, above.length).filter((q) => q[0] < 0 && Math.abs(q[0]) > radiusAt(-q[1]) - 0.4), true)} fill="none" stroke={SANDY_L} strokeWidth="1.6" strokeLinecap="round" />
             </>
           )}
@@ -147,12 +149,12 @@ export const HourglassObject: Draw = ({ t }) => {
               <path d={poly(below)} fill={SANDY} stroke={SANDY_D} strokeWidth="1.4" />
               {/* shaded side of the cone */}
               <path d={poly([[0, FLOOR - peak + 0.8], ...below.filter((q) => q[0] > 0.5), [3, FLOOR]])} fill={SANDY_D} opacity="0.34" />
-              {specks(grainsBelow)}
+              <g opacity={lie}>{specks(grainsBelow)}</g>
               {/* foot of the cone where it meets the glass in front */}
               {(() => { const z = footOf(peak); const r = radiusAt(FLOOR - z); return z > 1 && <path d={`M${-r + 0.6} ${FLOOR - z} A${r} ${r * EYE * 1.5} 0 0 0 ${r - 0.6} ${FLOOR - z}`} fill="none" stroke={SANDY_L} strokeWidth="1.5" strokeLinecap="round" />; })()}
               {/* small slides: a pale tongue runs from the peak to the foot */}
-              {c > 58 && c < RUN[1] + 24 && range(3).map((q) => {
-                const every = 9 + q * 4;
+              {c > RUN[0] + 14 && c < RUN[1] + 24 && range(3).map((q) => {
+                const every = 36 + q * 9;
                 const n = Math.floor((c + q * 5) / every);
                 const k = ((c + q * 5) % every) / every;
                 const a = (rnd(n + q * 100, "a") - 0.5) * 2.5;
@@ -160,34 +162,34 @@ export const HourglassObject: Draw = ({ t }) => {
                 const [r0, r1] = [Math.max(0, k * 1.5 - 0.55) * far, Math.min(1, k * 1.5) * far];
                 const at = (r: number, w: number): P2 => [Math.sin(a + w) * r, FLOOR - peak + r * PILE + Math.cos(a) * r * EYE * 0.6];
                 const inside = (s: P2): P2 => { const lim = radiusAt(s[1]) - 0.8; return [Math.max(-lim, Math.min(lim, s[0])), Math.min(FLOOR - 0.6, s[1])]; };
-                return r1 - r0 > 1.4 ? <path key={q} d={poly([at(r0, 0), at(r1 * 0.8, -0.2), at(r1, -0.12), at(r1 * 1.01, 0.12), at(r1 * 0.8, 0.2)].map(inside))} fill={SANDY_L} opacity={0.85 * Math.sin(Math.PI * k)} /> : null;
+                return r1 - r0 > 1.4 ? <path key={q} d={poly([at(r0, 0), at(r1 * 0.8, -0.2), at(r1, -0.12), at(r1 * 1.01, 0.12), at(r1 * 0.8, 0.2)].map(inside))} fill={SANDY_L} opacity={0.85 * swell(k) * during(c, RUN[0] + 14, RUN[1] + 24, 16)} /> : null;
               })}
             </>
           )}
           {turning && swirl.length > 2 && (
             <>
               <clipPath id="hourglass-swirl"><path d={poly(swirl)} /></clipPath>
-              <path d={poly(swirl)} fill={SANDY} stroke={SANDY_D} strokeWidth="1.4" /><g clipPath="url(#hourglass-swirl)">{specks(grainsTurning)}</g>
+              <path d={poly(swirl)} fill={SANDY} stroke={SANDY_D} strokeWidth="1.4" /><g clipPath="url(#hourglass-swirl)" opacity={during(c, TURN[0], TURN[1], 12)}>{specks(grainsTurning)}</g>
               {/* grains that have come loose fly ahead of the slide */}
-              {angle > 60 && angle < 172 && range(12).map((i) => { const b = bulb(angle); const q = b[Math.floor(rnd(i, "fly") * b.length)]; const k = ((c * 0.19 + rnd(i, "ph")) % 1); return <circle key={i} cx={q[0] * (0.3 + k * 0.6)} cy={q[1] * (0.3 + k * 0.6)} r="0.8" fill={SANDY_D} />; })}
+              {angle > 60 && angle < 172 && range(12).map((i) => { const b = bulb(angle); const q = b[Math.floor(rnd(i, "fly") * b.length)]; const k = ((c * 0.045 + rnd(i, "ph")) % 1); return <circle key={i} cx={q[0] * (0.3 + k * 0.6)} cy={q[1] * (0.3 + k * 0.6)} r="0.8" fill={SANDY_D} opacity={(swell(k) * during(angle, 60, 172, 30)).toFixed(3)} />; })}
             </>
           )}
           {/* stream, broken up a little; it dents the peak and grains hop out of the dent */}
-          {isPouring && head > tail && !stutter && (
+          {isPouring && head > tail && (
             <>
               <path d={poly([[-thin(tail), tail + 0.5], [-thin(head) * 0.8, head], [thin(head) * 0.8, head], [thin(tail), tail + 0.5]])} fill={SANDY_D} />
-              <path d={`M0 ${tail + 1} V${head}`} stroke={SANDY_L} strokeWidth="0.9" strokeDasharray="7 3 4 5" strokeDashoffset={-c * 26} />
+              <path d={`M0 ${tail + 1} V${head}`} stroke={SANDY_L} strokeWidth="0.9" strokeDasharray="7 3 4 5" strokeDashoffset={(-c * 5).toFixed(2)} />
             </>
           )}
-          {c >= RUN[0] && c < RUN[0] + 5 && [0, 1].map((i) => { const y = fallen(c - RUN[0] - i); return y > 0 && y < FLOOR ? <circle key={i} cy={y} r="1" fill={SANDY_D} /> : null; })}
+          {c >= RUN[0] && c < RUN[0] + 24 && [0, 1].map((i) => { const y = fallen(c - RUN[0] - i * 2); return y > 0 && y < FLOOR ? <circle key={i} cy={y} r="1" fill={SANDY_D} /> : null; })}
           {isPouring && head >= drop - 1 && tail < drop - 1 && range(9).map((i) => {
-            const k = ((c * 0.17 + rnd(i, "hop")) % 1);
+            const k = ((c * 0.05 + rnd(i, "hop")) % 1);
             const s = rnd(i, "side") > 0.5 ? 1 : -1;
             const x = s * k * (3 + rnd(i, "far") * 9);
-            return <circle key={i} cx={x} cy={FLOOR - peak + Math.abs(x) * PILE - Math.sin(Math.PI * Math.min(1, k * 1.3)) * (2 + rnd(i, "hi") * 5)} r="0.75" fill={i % 3 ? SANDY_D : SANDY_L} />;
+            return <circle key={i} cx={x} cy={FLOOR - peak + Math.abs(x) * PILE - Math.sin(Math.PI * Math.min(1, k * 1.3)) * (2 + rnd(i, "hi") * 5)} r="0.75" fill={i % 3 ? SANDY_D : SANDY_L} opacity={(swell(k) ** 0.5).toFixed(3)} />;
           })}
           {/* film of dust the sand leaves on the glass above, single grains slip down it */}
-          {running && range(26).map((i) => { const y = 14 + rnd(i, "fy") * 36; const s = i % 2 ? 1 : -1; const r = radiusAt(y); if (y < surface(s * r) + 1 || y > FLAT + 2) return null; const slip = i % 5 === 0 ? ((c * 0.35 + rnd(i, "sl") * 20) % 14) : 0; const h = y - slip; return h > 2 && h > surface(s * radiusAt(h)) ? <circle key={i} cx={s * (radiusAt(h) - 0.7 - rnd(i, "in") * 3)} cy={-h} r="0.6" fill={SANDY_D} opacity="0.8" /> : null; })}
+          {running && range(26).map((i) => { const y = 14 + rnd(i, "fy") * 36; const s = i % 2 ? 1 : -1; const r = radiusAt(y); if (y < surface(s * r) + 1 || y > FLAT + 2) return null; const slip = i % 5 === 0 ? ((c * 0.35 + rnd(i, "sl") * 20) % 14) : 0; const h = y - slip; return h > 2 && h > surface(s * radiusAt(h)) ? <circle key={i} cx={s * (radiusAt(h) - 0.7 - rnd(i, "in") * 3)} cy={-h} r="0.6" fill={SANDY_D} opacity={i % 5 === 0 ? (0.8 * swell(slip / 14)).toFixed(3) : 0.8} /> : null; })}
         </g>
         {/* in front: near side of the glass, neck, posts */}
         <g transform={`rotate(${swing.toFixed(2)})`} strokeLinejoin="round" strokeLinecap="round">

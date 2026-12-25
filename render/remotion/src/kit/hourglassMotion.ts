@@ -2,13 +2,13 @@
  * The sand of an hourglass, by volume. Sand is no liquid: it leaves the hole at the same rate however much lies above
  * (Beverloo), so the volume runs in a straight line and the LEVELS move at different speeds. Above, a crater of 36°
  * opens in the flat top and wanders down; below, a cone of 33° grows, fast at first and slower and slower.
- * Turning: the free surface of sand can stand up to 33° off level, then it slides. The timer turns through 180° in 34
+ * Turning: the free surface of sand can stand up to 33° off level, then it slides. The timer turns through 180° in 54
  * frames; the sand first holds its cone, then slides round along the glass. A real three minutes runs in nine seconds.
  * Heights y are measured from the neck, z from the floor of a bulb; the drawing is 200 units high, time in frames.
  */
-export const LOOP = 360;
-export const TURN: [number, number] = [10, 44];
-export const RUN: [number, number] = [44, 304];
+export const LOOP = 388;
+export const TURN: [number, number] = [14, 68];
+export const RUN: [number, number] = [68, 328];
 export const FLOOR = 65; // from the neck to the cork
 const PROFILE: [number, number][] = [[0, 0.8], [3, 1.5], [6, 4.6], [10.6, 8.4], [17, 12.7], [25, 16.5], [32.7, 19.2], [40, 21], [45.3, 21.5], [50, 20.9], [54, 19.3], [58, 16.6], [61, 14], [63.5, 10], [65, 6.5]];
 /** Inner radius of a bulb at height y from the neck: a smooth curve through the measured points. */
@@ -73,14 +73,13 @@ export const heightOf = (v: number) => {
 
 /* ------------------------------------------------------------------ turning over */
 const jerk = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
-/** Angle of the timer in degrees, its height above the table, and the rattle when its feet come down. */
+/** Angle of the timer in degrees and its height above the table; it is set down without a knock. */
 export const turnAt = (t: number) => {
   const c = ((t % LOOP) + LOOP) % LOOP;
   const k = (c - TURN[0]) / (TURN[1] - TURN[0]);
   const turning = k > 0 && k < 1;
   const after = c - TURN[1];
-  const rattle = after >= 0 && after < 30 ? 1.2 * Math.exp(-after / 5) * Math.cos((2 * Math.PI * after) / 7) : 0;
-  return { angle: turning ? 180 * jerk(k) : 0, lift: turning ? 10 * Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 0.7 : 0, rattle, turning, after };
+  return { angle: turning ? 180 * jerk(k) : 0, lift: turning ? 10 * Math.sin(Math.PI * jerk(k)) ** 1.4 : 0, turning, after };
 };
 type P2 = [number, number];
 /** Outline of the bulb that starts below, in the drawing, turned by `angle` about the neck. */
@@ -99,7 +98,7 @@ export const turningSand = (t: number): P2[] => {
   const { angle, after, turning } = turnAt(t);
   const turned = turning ? angle : 180;
   const shape = bulb(turned);
-  const edge = 33 * (turning ? 1 : 0.8 ** after); // set down, the slope runs out level
+  const edge = 33 * (turning ? 1 : 0.9 ** after); // set down, the slope runs out level
   // the cone turns with the timer until one side gets steeper than sand can stand
   const lag = (a: number) => Math.max(-edge, Math.min(edge, a));
   const [right, left] = [lag(33 + turned), lag(-33 + turned)];

@@ -6,13 +6,15 @@
  *  - droplets thrown off by the crown only know gravity; the neck of the column thins like (time left)^(2/3);
  *  - the rings are real water waves: short ripples run faster than long ones, so the finest run in front.
  */
-export const LOOP = 380;
+export const LOOP = 392;
 export const LEAVE = 23; // the drop lets go of the tap
 export const HIT = 44;
 export const PINCH = 206; // frames after the hit
 export const SECOND = 236;
 export const WET = 11; // radius of the drop
 const G = 0.0294;
+/** Time since a splash: like a camera that is slowest at the moment of the hit, so the water rises softly. */
+export const after = (q: number, slow = 6) => (q <= 0 ? q : q - slow * (1 - Math.exp(-q / slow)));
 type P2 = [number, number];
 
 /** Smooth curve through measured points that never swings past them (monotone cubic). */
@@ -54,13 +56,13 @@ export const edgeAt = (g: number, a: number) => {
 };
 const curveJet = curve([[0, 0], [2, 7], [7, 10], [18, 6], [31, 5], [56, 3.6], [68, 0.8], [80, 0]]);
 /** Beads at the tips of the jets, before they tear off. */
-export const beads = (a: number) => (a < 2 || a > 20 ? [] : lobes.map((l, i) => ({ angle: lobeAngle(i, a), size: 1.7 * l.size * Math.min(1, (a - 2) / 3) * (1 - soft((a - 14) / 6)) })));
+export const beads = (a: number) => (a < 2 || a > 20 ? [] : lobes.map((l, i) => ({ angle: lobeAngle(i, a), size: 1.7 * l.size * soft((a - 2) / 6) * (1 - soft((a - 14) / 6)) })));
 
 /* ------------------------------------------------------------------ crater under the water */
 const RMAX = 44;
 const opened: number[] = [WET];
 for (let f = 0; f < 60 * 8; f++) { const r = opened[f]; opened.push(Math.min(RMAX, r + (Math.sqrt(Math.max(0, ((RMAX ** 4 - r ** 4) * G) / (4 * 1.34 * r ** 3))) + 0.004) / 8)); }
-export const depthAt = (a: number) => { if (a <= 0 || a >= 63) return 0; const open = opened[Math.min(opened.length - 1, Math.round(a * 8))] * soft(a / 5 + 0.25); return a < 50 ? open : opened[400] * (1 - ((a - 50) / 13) ** 2); };
+export const depthAt = (a: number) => { if (a <= 0 || a >= 63) return 0; const q = Math.min(opened.length - 1.001, a * 8); const n = Math.floor(q); const open = (opened[n] + (opened[n + 1] - opened[n]) * (q - n)) * soft(a / 6); return a < 50 ? open : opened[400] * (1 - ((a - 50) / 13) ** 2); };
 /** Shape of the crater: flat at the bottom first, then half a ball, at last a cone that becomes the hill. */
 export const bowl = (a: number, r: number, depth: number): P2[] => {
   const n = a < 40 ? mix(3.4, 2, soft(a / 40)) : mix(2, 1.15, soft((a - 44) / 16));
@@ -87,13 +89,13 @@ export const columnAt = (z: number, a: number) => {
 };
 /** The freed ball: it hangs over the water on a skin of air, swings between flat and tall, then goes in. */
 export const ballAt = (a: number) => {
-  if (a < PINCH || a > SECOND + 7) return null;
+  if (a < PINCH || a > SECOND + 14) return null;
   const s = a - PINCH;
   const rest = 13.2;
   const start = topAt(PINCH) - 9.6;
-  const z = a < SECOND ? rest + (start - rest) * Math.exp(-s / 6) * Math.cos(s * 0.22) - Math.max(0, s - 20) * 0.12 : rest - 1.2 - 2.9 * (a - SECOND);
-  const wobble = 0.13 * Math.cos((s / 45) * Math.PI * 2) * 0.33 ** (s / 45);
-  return { z, wide: 9.6 * (1 - wobble), tall: 9.6 * (1 + wobble * 1.6), sunk: Math.max(0, (a - SECOND) / 7) };
+  const z = a < SECOND ? rest + (start - rest) * Math.exp(-s / 6) * Math.cos(s * 0.22) - Math.max(0, s - 20) * 0.12 : rest - 1.92 - (2.2 * (a - SECOND) ** 2) / (a - SECOND + 6);
+  const wobble = 0.1 * soft(s / 5) * Math.cos((s / 45) * Math.PI * 2) * 0.33 ** (s / 45);
+  return { z, wide: 9.6 * (1 - wobble), tall: 9.6 * (1 + wobble * 1.6), sunk: Math.max(0, (a - SECOND) / 14) };
 };
 export const cakeAt = curve([[150, 0], [185, 4], [206, 5], [230, 3.4], [250, 0]]);
 /** Second, small splash (b = frames after the ball goes in). */
@@ -140,12 +142,12 @@ export const ripples = (age: number, size: number): Float32Array => {
 };
 /** All rings on the water in frame t of the film, still at both ends of the loop. */
 export const waterAt = (t: number): Float32Array => {
-  const a = t - HIT;
-  const [first, fine, next, last] = [ripples(a - 38, 9), ripples(a - 4, 2.6), ripples(a - SECOND - 8, 4.6), ripples(a - SECOND, 2.2)];
+  const a = after(t - HIT);
+  const [first, fine, next, last] = [ripples(a - 38, 9), ripples(a - 4, 2.6), ripples(after(a - SECOND, 4) - 8, 4.6), ripples(after(a - SECOND, 4), 2.2)];
   const calm = 1 - soft((t - (LOOP - 34)) / 30);
   for (let r = 0; r < first.length; r++) first[r] = (first[r] * 7 + fine[r] * 9 + next[r] * 3.4 + last[r] * 5) * calm;
   return first;
 };
 export const crests = (h: Float32Array, from: number) => { const out: { r: number; h: number }[] = []; for (let r = Math.max(2, Math.ceil(from)); r < h.length - 1; r++) if (h[r] > h[r - 1] && h[r] >= h[r + 1]) { const bend = h[r - 1] - 2 * h[r] + h[r + 1]; out.push({ r: r + (bend ? (0.5 * (h[r - 1] - h[r + 1])) / bend : 0), h: h[r] }); } return out; };
-/** The drop at the tap: it swells, stretches, lets go, falls faster and faster and wobbles. */
-export const fallAt = (t: number) => { if (t >= HIT) return null; if (t < LEAVE) return { far: 0, grow: soft(t / LEAVE), wobble: 0, isFree: false }; const k = (t - LEAVE) / (HIT - LEAVE); return { far: k * k, grow: 1, wobble: 0.1 * Math.cos((t - LEAVE) * 0.42) * (1 - k * 0.4), isFree: true }; };
+/** The drop at the tap: it swells, stretches, lets go, falls faster and faster and dives in. */
+export const fallAt = (t: number) => { if (t >= HIT + 6) return null; if (t < LEAVE) return { far: 0, grow: soft(t / LEAVE), wobble: 0, isFree: false }; const k = (t - LEAVE) / (HIT - LEAVE); return { far: k * k, grow: 1, wobble: 0.07 * soft(k * 3) * Math.cos((t - LEAVE) * 0.3), isFree: true }; };

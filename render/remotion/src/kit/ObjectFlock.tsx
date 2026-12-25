@@ -1,5 +1,7 @@
 import { BIRDS, LOOP, PIN, STALKS, falconAt, flockOf, pinAt, reedsAt } from "./flockMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { tint } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * Starlings over a lake at dusk: they rise from the reeds, dance, open a hole for a falcon, become a map pin that points
@@ -23,11 +25,15 @@ export const FlockObject: Draw = ({ t }) => {
   const { at: way, left, landed } = flockOf();
   const f = Math.floor(s);
   const k = s - f;
-  const read = (g: number, j: number) => { const a = way[Math.min(LOOP, Math.max(0, g))]; const b = way[Math.min(LOOP, Math.max(0, g + 1))]; return a[j] + (b[j] - a[j]) * k; };
+  // a curve through three computed frames (quadratic B-spline): place, speed and curve all change softly between them
+  const [q, w] = k < 0.5 ? [f - 1, k + 0.5] : [f, k - 0.5];
+  const [p0, p1, p2] = [q, q + 1, q + 2].map((g) => way[Math.min(LOOP, Math.max(0, g))]);
+  const [w0, w1, w2] = [(1 - w) ** 2 / 2, 0.75 - (w - 0.5) ** 2, w ** 2 / 2];
+  const read = (j: number) => p0[j] * w0 + p1[j] * w1 + p2[j] * w2;
+  const pace = (j: number) => 2 * ((p1[j] - p0[j]) * (1 - w) + (p2[j] - p1[j]) * w);
   const reeds = reedsAt(s);
-  const pin = pinAt(s);
   const dusk = 0.5 - 0.5 * Math.cos(((s - 10) / LOOP) * Math.PI * 2); // gets darker and brightens while nobody flies
-  const window = soft((s - 232) / 10) * (1 - soft((s - 330) / 24));
+  const window = soft((s - 226) / 20) * (1 - soft((s - 330) / 24));
 
   // birds in a few buckets, one path each: near or far, wings seen narrow or broad
   const buckets: Record<string, string> = {};
@@ -35,31 +41,31 @@ export const FlockObject: Draw = ({ t }) => {
   for (let i = 0; i < BIRDS; i++) {
     if (s <= left[i] || s >= landed[i]) continue;
     const j = i * 3;
-    const [x, y, z] = [read(f, j), read(f, j + 1), read(f, j + 2)];
-    const [vx, vy, vz] = [read(f + 1, j) - read(f - 1, j), read(f + 1, j + 1) - read(f - 1, j + 1), read(f + 1, j + 2) - read(f - 1, j + 2)];
-    const [ax, az] = [read(f + 1, j) + read(f - 1, j) - 2 * x, read(f + 1, j + 2) + read(f - 1, j + 2) - 2 * z];
+    const [x, y, z] = [read(j), read(j + 1), read(j + 2)];
+    const [vx, vy, vz] = [pace(j), pace(j + 1), pace(j + 2)];
+    const [ax, az] = [p0[j] + p2[j] - 2 * p1[j], p0[j + 2] + p2[j + 2] - 2 * p1[j + 2]];
     const v = Math.hypot(vx, vy, vz) + 1e-6;
     const bank = Math.min(1, Math.hypot(ax, az) / 0.17);
-    const beat = Math.floor(s * 1.1 + rnd(i, 1) * 7) % 7; // a few strokes, then a glide
-    const wing = beat < 3 ? [1, 0.62, 0.82][beat] : 0.9;
-    const near = Math.min(2, Math.max(0, Math.floor((y + 14) / 10)));
-    const broad = Math.min(3, Math.floor((0.35 + 0.65 * bank) * wing * 4));
+    const beat = s * 0.16 + rnd(i, 1) * 7; // soft strokes, then a glide
+    const wing = 0.88 + 0.14 * Math.sin(beat * 2.6) * (0.5 + 0.5 * Math.sin(beat));
+    const near = Math.min(2, Math.max(0, Math.round((y + 9) / 2.5) / 4));
+    const broad = Math.min(3, Math.round((0.35 + 0.65 * bank) * wing * 14) / 4);
     const [px, py] = at(x, y, z);
     const l = 1.15 + near * 0.22;
     const [dx, dy] = [(vx / v) * l, (-vz / v) * l];
     // two swept wings from the head backwards; seen from the side only a stroke is left
     const span = (0.5 + 0.8 * bank) * wing;
     const [nx, ny] = [-dy * span, dx * span];
-    const key = `${near}${broad}`;
+    const key = `${near}/${broad}`;
     buckets[key] = (buckets[key] ?? "") + `M${(px - dx - nx).toFixed(2)} ${(py - dy - ny).toFixed(2)}L${(px + dx).toFixed(2)} ${(py + dy).toFixed(2)}L${(px - dx + nx).toFixed(2)} ${(py - dy + ny).toFixed(2)}`;
     if (i % 2) mirror += `M${px.toFixed(2)} ${(SHORE + 3 + (SHORE - py) * 0.17 + Math.sin(py * 0.5 + s * 0.12) * 0.6).toFixed(2)}h1.6`;
   }
   const falcon = falconAt(s);
-  const wind = Math.sin(s / 31) * 1.6 + Math.sin(s / 13) * 0.6;
+  const wind = Math.sin(s / 31) * 1.6 + Math.sin(s / 19) * 0.5;
   const stalk = (i: number) => { const x = 20 + (160 * i) / (STALKS - 1); const q = Math.min(STALKS - 1, i); const tall = 21 + rnd(i, 2) * 15; const bend = wind * (0.7 + rnd(i, 3)) + reeds[q] * 3.4; return { x, tall, bend, tip: [x + bend, T + H + 2 - tall + Math.abs(bend) * 0.12] as P2 }; };
   const house = (x: number, w: number, h: number, wall: string, roof: string, isLit = false) => (
     <g key={x} strokeLinejoin="round"><path d={`M${x} ${SHORE + 1} V${SHORE - h} H${x + w} V${SHORE + 1} Z`} fill={wall} stroke={INK} strokeWidth="1.7" /><path d={`M${x - 1.6} ${SHORE - h} L${x + w / 2} ${SHORE - h - w * 0.62} L${x + w + 1.6} ${SHORE - h} Z`} fill={roof} stroke={INK} strokeWidth="1.7" />
-      {isLit ? <><rect x={x + w / 2 - 2} y={SHORE - h + 1.6} width="4" height="4.4" fill={window > 0.02 ? "#FFD04A" : "#51597A"} stroke={INK} strokeWidth="1.1" /><rect x={x + w / 2 - 2} y={SHORE - h + 1.6} width="4" height="4.4" fill="#51597A" opacity={1 - window} /></> : <path d={`M${x + w * 0.25} ${SHORE - h + 2.4} h2 v2.6 h-2 Z M${x + w * 0.62} ${SHORE - h + 2.4} h2 v2.6 h-2 Z`} fill="#51597A" />}
+      {isLit ? <><rect x={x + w / 2 - 2} y={SHORE - h + 1.6} width="4" height="4.4" fill="#FFD04A" stroke={INK} strokeWidth="1.1" /><rect x={x + w / 2 - 2} y={SHORE - h + 1.6} width="4" height="4.4" fill="#51597A" opacity={1 - window} /></> : <path d={`M${x + w * 0.25} ${SHORE - h + 2.4} h2 v2.6 h-2 Z M${x + w * 0.62} ${SHORE - h + 2.4} h2 v2.6 h-2 Z`} fill="#51597A" />}
     </g>
   );
   return (
@@ -82,9 +88,9 @@ export const FlockObject: Draw = ({ t }) => {
         <path d={`M62 ${SHORE + 1} h13 v5 l-6.5 4 l-6.5 -4 Z M118 ${SHORE + 1} h14 v5 l-7 4 l-7 -4 Z M146 ${SHORE + 1} h8 v12 l-4 9 l-4 -9 Z`} fill="#5C6B94" opacity="0.4" />{window > 0.02 && <path d={`M97 ${SHORE + 2} h6 l1 10 h-8 Z`} fill="#FFD04A" opacity={0.7 * window} />}
         <path d={mirror} stroke={BIRD} strokeWidth="0.9" opacity="0.4" />
         {range(9).map((i) => { const y = SHORE + 5 + i * 3.6; const x = L + ((rnd(i, 4) * W + s * (0.06 + 0.02 * i)) % W); return <path key={i} d={`M${x} ${y} h${12 + i * 2} M${x - 90} ${y + 1.4} h${9 + i * 2}`} stroke={PAPER} strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />; })}</g>
-        {Object.entries(buckets).sort().map(([key, d]) => <path key={key} d={d} fill="none" stroke={key[0] === "0" ? "#4C4D68" : BIRD} strokeWidth={0.55 + Number(key[0]) * 0.18 + Number(key[1]) * 0.24} strokeLinecap="round" strokeLinejoin="round" />)}
+        {Object.entries(buckets).sort().map(([key, d]) => { const [near, broad] = key.split("/").map(Number); return <path key={key} d={d} fill="none" stroke={tint("#4C4D68", BIRD, near)} strokeWidth={0.55 + near * 0.18 + broad * 0.24} strokeLinecap="round" strokeLinejoin="round" />; })}
         {/* the falcon: long pointed wings, folded in the dive */}
-        {falcon && (() => { const [x, y] = at(falcon.x, falcon.y, falcon.z); const fold = 0.45 + 0.55 * Math.abs(falcon.k - 0.5) * 2; const slope = Math.atan2(150 - 260 * falcon.k, -190); return <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((slope * 180) / Math.PI).toFixed(2)})`}><path d={`M7 0 Q4 -1.8 1 -1.6 L${-4 * fold - 3} ${-11 * fold} L-2.4 -1.4 L-8 -1.6 L-8 1.6 L-2.4 1.4 L${-4 * fold - 3} ${11 * fold} L1 1.6 Q4 1.8 7 0 Z`} fill="#4A3A3A" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" /></g>; })()}
+        {falcon && (() => { const [x, y] = at(falcon.x, falcon.y, falcon.z); const fold = 0.45 + 0.55 * Math.abs(falcon.k - 0.5) * 2; const slope = Math.atan2(150 - 260 * falcon.k, -190); return <g opacity={swell(falcon.k) ** 0.35} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((slope * 180) / Math.PI).toFixed(2)})`}><path d={`M7 0 Q4 -1.8 1 -1.6 L${-4 * fold - 3} ${-11 * fold} L-2.4 -1.4 L-8 -1.6 L-8 1.6 L-2.4 1.4 L${-4 * fold - 3} ${11 * fold} L1 1.6 Q4 1.8 7 0 Z`} fill="#4A3A3A" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" /></g>; })()}
         {/* reeds in front: leaves, stalks, brown plumes */}
         <path d="M17 178 Q34 170 60 175 T104 173 T150 175 T184 177 Q180 191 150 189 Q124 195 96 190 Q62 195 42 189 Q20 190 17 178 Z" fill="#47603F" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
         <g fill="none" strokeLinecap="round">
@@ -93,7 +99,7 @@ export const FlockObject: Draw = ({ t }) => {
         </g>
       </g>
       {/* the place the pin points at */}
-      {pin > 0.6 && s > 236 && s < 262 && (() => { const q = ((s - 236) % 26) / 26; const [x, y] = at(PIN.x, 0, PIN.z - PIN.r * 1.95); return <ellipse cx={x} cy={y + 3} rx={3 + q * 11} ry={1.2 + q * 3.4} fill="none" stroke="#1F6FEB" strokeWidth={2 * (1 - q)} />; })()}
+      {s > 224 && s < 268 && (() => { const q = (s - 224) / 44; const [x, y] = at(PIN.x, 0, PIN.z - PIN.r * 1.95); return <ellipse cx={x} cy={y + 3} rx={3 + q * 11} ry={1.2 + q * 3.4} fill="none" stroke="#1F6FEB" strokeWidth="1.6" opacity={swell(q)} />; })()}
     </g>
   );
 };
