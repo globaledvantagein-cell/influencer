@@ -19,8 +19,10 @@ on:
 permissions:
   contents: write
 
+# One group per video/commit: each run only writes its own voice/<id> branch, so runs may overlap.
+# (One shared group made GitHub cancel a waiting run when a newer one arrived: eg033, 25 Dec 2026.)
 concurrency:
-  group: voice-${{ github.ref }}
+  group: voice-${{ inputs.id || github.sha }}
   cancel-in-progress: false
 
 jobs:
