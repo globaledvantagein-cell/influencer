@@ -715,10 +715,10 @@ const PaperPlane: React.FC<Props> = ({ children, presentationDirection, presenta
     return <AbsoluteFill style={{ opacity: EASE.camera(ramp(p, COVERED, 0.36)), scale: String(0.94 + 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
   }
   const back = 1 - 0.16 * EASE.inOut(ramp(p, 0, 0.2));
-  const corners = EASE.inOut(ramp(p, 0.12, 0.32)); // both upper corners to the middle
-  const wings = EASE.inOut(ramp(p, 0.3, 0.46)); // the long sides once more
-  const shut = EASE.inOut(ramp(p, 0.42, 0.58)); // closed along the middle: we see it from the side
-  const fly = EASE.camera(ramp(p, 0.52, 1.04));
+  const corners = EASE.camera(ramp(p, 0.08, 0.34)); // both upper corners to the middle
+  const wings = EASE.camera(ramp(p, 0.24, 0.54)); // the long sides once more
+  const shut = EASE.camera(ramp(p, 0.42, 0.66)); // closed along the middle: we see it from the side
+  const fly = EASE.camera(ramp(p, 0.54, 1.03));
   const line = { stroke: INK, strokeWidth: 9 * u };
   const c = Math.min(W / 2, H * 0.42);
   // sheet with its corners gone, then narrower
