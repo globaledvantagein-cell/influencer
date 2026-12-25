@@ -1,0 +1,20 @@
+{
+ "id": "eg033-living-steuer-id",
+ "format": "short",
+ "scenes": [
+  {"type": "hook", "on": "You did your", "kicker": "Life & Work in Germany", "headline": "Where's your *Steuer-ID*?", "flap": "STEUER-ID", "sub": "Your tax ID after the Anmeldung", "icon": "anmeldung", "vfx": "whirlpool"},
+  {"type": "quote", "on": "Here's the thing", "text": "It comes *by post*", "by": "Nobody hands it to you at the office", "icon": "letterjourney", "vfx": "envelopeBurst", "transition_in": "mailAway"},
+  {"type": "quote", "on": "Good news", "text": "You *don't apply* for it", "by": "Sent after your first Anmeldung", "icon": "mail"},
+  {"type": "quote", "on": "Careful here", "text": "Your *surname* on the mailbox", "by": "Or the letter may not arrive", "icon": "postbox", "transition_in": "rackFocus"},
+  {"type": "stat", "on": "It's 11 digits", "value": "11", "label": "digits, yours for life", "sub": "Same number after a move", "icon": "key", "vfx": "constellation"},
+  {"type": "steps", "on": "Give it to", "title": "Your *first payslip*", "transition_in": "dominoes", "items": [
+    {"text": "Give HR your Steuer-ID + date of birth", "on": "Give it to"},
+    {"text": "Never give it? Tax class 6", "on": "Never give it"}
+  ]},
+  {"type": "quote", "on": "No letter after", "text": "No letter after *3 months*?", "by": "Ask on bzst.de", "icon": "hourglass"},
+  {"type": "quote", "on": "Rules can change", "text": "Rules can change", "by": "Check bzst.de", "icon": "shield"},
+  {"type": "cta", "on": "Find English-speaking jobs", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "18,363 jobs on the site"},
+  {"type": "quote", "on": "How long did", "text": "How long did *yours* take?", "by": "Tell us in the comments", "icon": "mail"}
+ ],
+ "thumbnail": {"words": "WHERE'S MY STEUER-ID?", "accent": "Your tax ID after the Anmeldung", "icon": "postbox"}
+}
