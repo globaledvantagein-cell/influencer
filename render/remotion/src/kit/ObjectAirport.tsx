@@ -1,5 +1,5 @@
 import { BAGS, type BagKind, CART_LENGTH, CART_X, DECK_Y, FOOT, LAST_BAG, NOSE_DOWN, SLOPE, STAND, STOP, TOUCH, bagAt, beltLift, beltWay, cartSink, cartSlack, chockAt, doorAt, fanAt, heightAt, legAt, liftAt, loaderAt, nodAt, sleeveAt, spoilerAt, trainAt, wayAt } from "./airportMotion";
-import { type Draw, INK, PAPER, back, ease, reach } from "./objectStyle";
+import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 
 /**
  * A free piece of land with a runway: a twin jet sinks more and more slowly, touches with its main wheels, lifts the
@@ -78,7 +78,7 @@ const Aircraft = ({ k, pitch, leg, noseLeg, lift, flap, spoiler, sleeve, fan, wh
         {/* near wing, its winglet and the four spoiler plates */}
         <path d={`M5 -2.5 Q${f2(0.6)} ${f2(-2.78 - 0.18 * lift)} -4.3 ${f2(tipY)} L-6 ${f2(tipY + 0.06)} Q-4 ${f2(-2.75 - 0.2 * lift)} -2.8 -2.15 Q1.4 -1.62 5 -2.5 Z`} fill="#D3DBE8" {...line} strokeWidth={w(2.4)} /><path d={`M3.4 -2.5 Q0 -2.72 -4 ${f2(tipY + 0.08)}`} fill="none" stroke={PAPER} strokeWidth={w(1.5)} strokeLinecap="round" />
         <path d={`M-1.4 -2.05 l-2.1 0.32 l0.3 0.26 l2 -0.2 Z`} fill="#B9C4D6" {...line} strokeWidth={w(1.1)} />
-        {spoiler > 1 && range(4).map((i) => <path key={i} d={plate(0.08 + i * 0.19, 0.24 + i * 0.19, edge, [-1.15 * Math.cos(a), -1.15 * Math.sin(a)])} fill="#F2F5FA" {...line} strokeWidth={w(1.5)} />)}
+        {spoiler > 0.2 && range(4).map((i) => <path key={i} opacity={f2(Math.min(1, spoiler / 16))} d={plate(0.08 + i * 0.19, 0.24 + i * 0.19, edge, [-1.15 * Math.cos(a), -1.15 * Math.sin(a)])} fill="#F2F5FA" {...line} strokeWidth={w(1.5)} />)}
         <path d={`M-4.2 ${f2(tipY + 0.1)} L-5.9 ${f2(tipY - 2.1)} H-6.9 L-6 ${f2(tipY + 0.1)} Z`} fill={BLUE} {...line} strokeWidth={w(1.9)} />
         {/* red body lamp: a soft pulse while the engines run */}
         {beacon > 0.01 && <><circle cx="3" cy="-6.05" r="0.9" fill="#FF5A5F" opacity={f2(beacon * 0.35)} /><circle cx="3" cy="-6.02" r="0.26" fill="#E5484D" stroke={INK} strokeWidth={w(0.6)} /></>}
@@ -137,9 +137,8 @@ const Loader = ({ t }: { t: number }) => {
   const [hx, hy] = [FOOT.x - len * Math.cos(a), FOOT.y - len * Math.sin(a)];
   const at = (s: number, off: number) => `${f2(hx + s * Math.cos(a) + off * Math.sin(a))} ${f2(hy + s * Math.sin(a) - off * Math.cos(a))}`;
   const way = beltWay(t);
-  const bounce = t < 290 ? Math.sin(t * 0.9) * 0.15 * Math.min(1, x / 20) : 0;
-  return (
-    <g transform={`translate(${f2(x)} ${f2(bounce)})`}>
+    return (
+    <g transform={`translate(${f2(x)} 0)`}>
       {/* rail, lifting ram, belt frame with the belt running around it */}
       <path d={`M${at(7, 0)} L${at(8, 7)} L${at(37, 7)} L${at(38, 0)} M${at(18, 0)} L${at(18, 7)} M${at(28, 0)} L${at(28, 7)}`} fill="none" {...line} strokeWidth="1.5" /><path d={`M${at(8, 7)} L${at(37, 7)}`} stroke={PAPER} strokeWidth="0.6" />
       <path d={`M108 -5 L${at(16, -2)}`} stroke={INK} strokeWidth="3" strokeLinecap="round" /><path d={`M108 -5 L${at(16, -2)}`} stroke={STEEL} strokeWidth="1.4" strokeLinecap="round" /><path d={`M115 -5 L${at(27, -2)}`} stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
@@ -188,7 +187,7 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
   const noseTouched = t - NOSE_DOWN;
   const lift = liftAt(t);
   // one puff for each wheel group: born at the touch, left behind at once, lying low
-  const puff = (at: number, wx: number, size: number, seed: number) => { const p = t - at; if (p < 0 || p > 34) return null; const cx = wx + (wayAt(at) - way) * 4; const grow = 1 - Math.exp(-p / 7); const balls = range(7).map((i) => { const r = size * (0.1 + 0.13 * grow) * (0.75 + 0.5 * rnd(i, seed)); return { r, x: cx - size * 0.1 + (i / 6) * size * (0.45 + 0.65 * grow) - size * 0.3 * grow, y: YM - r * 0.72 - grow * size * 0.05 * (i % 3) }; }); return <g key={seed} opacity={f2(0.95 * Math.max(0, 1 - p / 34) ** 0.7 * (isLens ? 1 : smooth(cx, 2, 34)))}>{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r + 0.6)} fill="#66738D" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r)} fill="#B4C1D6" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x + b.r * 0.12)} cy={f2(b.y - b.r * 0.22)} r={f2(b.r * 0.66)} fill="#DCE4EF" />)}</g>; };
+  const puff = (at: number, wx: number, size: number, seed: number) => { const p = t - at; if (p < 0 || p > 34) return null; const cx = wx + (wayAt(at) - way) * 4; const grow = 1 - Math.exp(-p / 7); const balls = range(7).map((i) => { const r = size * (0.1 + 0.13 * grow) * (0.75 + 0.5 * rnd(i, seed)); return { r, x: cx - size * 0.1 + (i / 6) * size * (0.45 + 0.65 * grow) - size * 0.3 * grow, y: YM - r * 0.72 - grow * size * 0.05 * (i % 3) }; }); return <g key={seed} opacity={f2(0.95 * smooth(p, 0, 7) * Math.max(0, 1 - p / 34) ** 0.7 * (isLens ? 1 : smooth(cx, 2, 34)))}>{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r + 0.6)} fill="#66738D" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r)} fill="#B4C1D6" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x + b.r * 0.12)} cy={f2(b.y - b.r * 0.22)} r={f2(b.r * 0.66)} fill="#DCE4EF" />)}</g>; };
 
   const ground = (
     <g>
@@ -220,12 +219,12 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
   const chock = chockAt(t);
   const bags = BAGS.map((bag, i) => ({ ...bag, i, at: bagAt(i, t) }));
   const put = (b: (typeof bags)[number], dx: number) => <g key={b.i} transform={`translate(${f2(b.at.x + dx)} ${f2(b.at.y + (b.row === 0 && b.at.inCart ? -0.9 : 0))}) rotate(${f2(b.at.tilt)})`}><Bag kind={b.kind} t={t} /></g>;
-  const wind = (a: number) => { const near = Math.max(0, 1 - Math.abs(-off - 40 - a) / 50); return running * near * (5 + 4 * Math.sin(t * 0.9)); }; // jet wind shakes the cones
+  const wind = (a: number) => { const near = Math.max(0, 1 - Math.abs(-off - 40 - a) / 50); return running * near * (5 + 1.5 * Math.sin(t * 0.2)); }; // jet wind leans on the cones
   const sparrow = ease(t, LAST_BAG + 6, LAST_BAG + 34);
   const hop = Math.max(0, Math.sin((t - LAST_BAG) * 0.11)) ** 10;
   const plane = (
     <g>
-      {range(3).map((i) => <path key={i} d={`M${XM - 2} ${f2(YM - 6.4 - h - i * 1.7)} ${range(9).map((j) => `L${XM - 8 - j * 5} ${f2(YM - 6.4 - h - i * 1.7 - j * 0.2 + Math.sin(j * 1.1 + t * 0.55 + i * 1.7) * (0.25 + j * 0.09))}`).join(" ")}`} fill="none" stroke="#A9B8D0" strokeWidth="0.8" strokeLinecap="round" opacity={f2(0.6 * Math.min(1 - sleeveAt(t) * (1 - ease(t, STOP - 40, STOP - 20)), Math.max(running, fan.speed / 300)))} />)}
+      {range(3).map((i) => <path key={i} d={`M${XM - 2} ${f2(YM - 6.4 - h - i * 1.7)} ${range(9).map((j) => `L${XM - 8 - j * 5} ${f2(YM - 6.4 - h - i * 1.7 - j * 0.2 + Math.sin(j * 1.1 + t * 0.3 + i * 1.7) * (0.25 + j * 0.09))}`).join(" ")}`} fill="none" stroke="#A9B8D0" strokeWidth="0.8" strokeLinecap="round" opacity={f2(0.6 * Math.min(1 - sleeveAt(t) * (1 - ease(t, STOP - 40, STOP - 20)), Math.max(running, fan.speed / 300)))} />)}
       <g transform={`translate(${XM} ${f2(YM - h)}) scale(4)`}><Aircraft k={4 * zoom} pitch={nodAt(t)} leg={legAt(t)} noseLeg={noseTouched < 0 ? 0.25 : 0.25 * Math.exp(-noseTouched / 4)} lift={lift} flap={1 - ease(t, STOP - 46, STOP + 10)} spoiler={spoilerAt(t) * (1 - ease(t, STOP - 40, STOP - 24))} sleeve={0.9 * sleeveAt(t) * (1 - ease(t, STOP - 52, STOP - 34))} fan={fan} wheelTurn={t < TOUCH ? 0.4 : v > 0.6 ? null : way / 0.58} door={doorAt(t)} beacon={running * (0.5 + 0.5 * Math.sin((t * Math.PI) / 15))} /></g>
     </g>
   );
@@ -236,14 +235,14 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
       {/* far side: trees, hangar, tower, wind sock, slope lamps, the terminal */}
       {row(182, 27, 5).filter(({ s }) => (s < 30 || s > 96) && s < STAND - 38).map(({ n, x: a }) => <Grow key={n} x={a} y={depthY(178)} r={14}><Tree n={n} /></Grow>)}
       <Grow x={x(52, 180)} y={depthY(176)} r={18}>{Hangar}</Grow><Grow x={x(84, 180)} y={depthY(176)} r={6}><Tower t={t} /></Grow><Grow x={x(STAND - 21, 180)} y={depthY(172)} r={6}><Tower t={t} /></Grow>
-      {(() => { const g = back(t, STOP - 34, STOP - 8); return g > 0.02 ? <g transform={`translate(${f2(Math.min(146, x(STAND + 22, 180)))} ${f2(depthY(172))}) scale(${f2(g * 0.92)})`}>{Terminal}</g> : null; })()}
-      <Grow x={x(24, 132)} y={depthY(132)} r={12}><g><path d="M0 0 V-15" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />{range(4).map((i) => { const wave = (k: number) => Math.sin(t * 0.28 - k * 0.9) * 0.4 * k; return <path key={i} d={`M${f2(-i * 3.6)} ${f2(-15 + i * 0.5 + wave(i))} v${f2(5 - i * 0.7)} L${f2(-(i + 1) * 3.6)} ${f2(-10.6 - i * 0.2 + wave(i + 1))} v${f2(-4.3 + i * 0.7)} Z`} fill={i % 2 ? PAPER : "#E5684A"} stroke={INK} strokeWidth="0.9" strokeLinejoin="round" />; })}</g></Grow>
+      {(() => { const g = smooth(t, STOP - 40, STOP - 4); return g > 0.02 ? <g transform={`translate(${f2(Math.min(146, x(STAND + 22, 180)))} ${f2(depthY(172))}) scale(${f2(g * 0.92)})`}>{Terminal}</g> : null; })()}
+      <Grow x={x(24, 132)} y={depthY(132)} r={12}><g><path d="M0 0 V-15" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />{range(4).map((i) => { const wave = (k: number) => Math.sin(t * 0.18 - k * 0.9) * 0.4 * k; return <path key={i} d={`M${f2(-i * 3.6)} ${f2(-15 + i * 0.5 + wave(i))} v${f2(5 - i * 0.7)} L${f2(-(i + 1) * 3.6)} ${f2(-10.6 - i * 0.2 + wave(i + 1))} v${f2(-4.3 + i * 0.7)} Z`} fill={i % 2 ? PAPER : "#E5684A"} stroke={INK} strokeWidth="0.9" strokeLinejoin="round" />; })}</g></Grow>
       {range(4).map((i) => <Grow key={i} x={x(-150, 118 + i * 6) + i * 4} y={depthY(118 + i * 6)}><path d="M-2.2 0 V-3.4 H2.2 V0 Z" fill="#59627A" stroke={INK} strokeWidth="0.8" /><circle cx="0" cy="-1.9" r="1.3" fill={i < 2 ? "#E5484D" : "#FFFBEA"} stroke={INK} strokeWidth="0.5" /></Grow>)}
       {row(118, 60, 20).filter(({ s }) => s < apron).map(({ n, x: a }) => <Grow key={n} x={a} y={depthY(118)}><circle cy="-1.6" r="2.4" fill="#FFE08A" opacity="0.6" /><circle cy="-1.6" r="1.1" fill="#FFF6DC" stroke={INK} strokeWidth="0.6" /></Grow>)}
       {plane}
       {puff(TOUCH + 1, XM - 4, 22, 2)}{puff(TOUCH, XM - 1, 26, 1)}{puff(NOSE_DOWN, XM + 61, 13, 3)}
       {/* reversers blow dust and spray forward */}
-      {(() => { const on = Math.min(1, Math.max(0, (t - TOUCH - 16) / 12)) * (1 - ease(t, STOP - 60, STOP - 40)); return on > 0.02 ? range(16).map((i) => { const k = mod(t + i * 5.3, 17) / 17; const a = (18 + 34 * rnd(i, 6)) * RAD; const r = 9 + k * 24; return <circle key={i} cx={f2(XM + 19 + Math.cos(a) * r - k * k * 17)} cy={f2(Math.min(YM - 0.8, YM - 6 + Math.sin(a) * r * (i % 2 ? 0.4 : -0.36)))} r={f2(1.2 + k * 3)} fill="#E8EEF6" stroke="#93A3BC" strokeWidth="0.5" opacity={f2(0.8 * on * Math.sin(Math.PI * k))} />; }) : null; })()}
+      {(() => { const on = Math.min(1, Math.max(0, (t - TOUCH - 16) / 12)) * (1 - ease(t, STOP - 60, STOP - 40)); return on > 0.02 ? range(16).map((i) => { const k = mod(t + i * 5.3, 32) / 32; const a = (18 + 34 * rnd(i, 6)) * RAD; const r = 9 + k * 24; return <circle key={i} cx={f2(XM + 19 + Math.cos(a) * r - k * k * 17)} cy={f2(Math.min(YM - 0.8, YM - 6 + Math.sin(a) * r * (i % 2 ? 0.4 : -0.36)))} r={f2(1.2 + k * 3)} fill="#E8EEF6" stroke="#93A3BC" strokeWidth="0.5" opacity={f2(0.8 * on * Math.sin(Math.PI * k))} />; }) : null; })()}
 
       {off < 330 && <g transform={`translate(${f2(XM + off / 2)} ${YM}) scale(0.5)`}>
         <Lift g={smooth(at8(-72), 12, 26) * (1 - smooth(at8(-72), 172, 186))} x={-72} y={3}><Cone x={-72} y={3} tilt={wind(-72)} /></Lift><Lift g={1 - smooth(at8(24), 172, 186)} x={24} y={9}><Cone x={24} y={9} tilt={wind(24)} /></Lift>
@@ -256,7 +255,7 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
         {doorAt(t) > 8 && <g clipPath="url(#airport-hold)">{bags.filter((b) => !b.at.inCart && (b.at.x > 98 || doorAt(t) > 88 || b.at.x - b.w / 2 > 83)).reverse().map((b) => put(b, 0))}</g>}
         <Lift g={1 - smooth(at8(-115), 160, 186)} x={cartX + 32} y={0}><Tractor x={CART_X + CART_LENGTH + 6.4 + train} t={t} /><Cart x={cartX} sink={sink} turn={-beltWay(t) * 0.7}>{[0, 1].flatMap((r) => bags.filter((b) => b.at.inCart && b.row === r).map((b) => put(b, -cartX)))}</Cart></Lift>
         {/* a sparrow comes down on the roof of the cart */}
-        {sparrow > 0 && (() => { const sx = cartX + 7 + (1 - sparrow) * 46; const sy = DECK_Y - 15.4 + sink - (1 - sparrow) * 30 - hop * 1.6; const flap = sparrow < 0.985; const beat = Math.sin(t * 1.25); return <g transform={`translate(${f2(sx)} ${f2(sy)}) scale(-1.7 1.7)`} {...line} strokeWidth="0.55"><path d="M-0.4 -0.1 v-1 M0.6 -0.1 v-1" /><path d="M-3.8 -1.6 L-1.4 -2.7 Q0 -4 1.4 -3.8 Q2.6 -5 3.4 -4 L4.2 -3.6 L3.3 -3.2 Q2.8 -1 0.6 -0.9 Q-1 -0.8 -1.6 -1.5 Z" fill="#B98354" /><path d="M1.2 -1.2 Q2.6 -1.6 3 -3 Q2 -3.2 1.6 -2.6 Z" fill="#F4E3C3" stroke="none" /><path d={flap ? `M0.8 -3 L-1.4 ${f2(-3 - 3.6 * beat)} L-1.8 -2.2 Z` : "M0.9 -2.9 L-2 -1.7 L-0.4 -1.5 Z"} fill="#7A4A2B" /><circle cx="2.7" cy="-3.8" r="0.28" fill={INK} stroke="none" /></g>; })()}
+        {sparrow > 0 && (() => { const sx = cartX + 7 + (1 - sparrow) * 46; const sy = DECK_Y - 15.4 + sink - (1 - sparrow) * 30 - hop * 1.6; const flap = sparrow < 0.985; const beat = Math.sin(t * 0.6); return <g transform={`translate(${f2(sx)} ${f2(sy)}) scale(-1.7 1.7)`} {...line} strokeWidth="0.55"><path d="M-0.4 -0.1 v-1 M0.6 -0.1 v-1" /><path d="M-3.8 -1.6 L-1.4 -2.7 Q0 -4 1.4 -3.8 Q2.6 -5 3.4 -4 L4.2 -3.6 L3.3 -3.2 Q2.8 -1 0.6 -0.9 Q-1 -0.8 -1.6 -1.5 Z" fill="#B98354" /><path d="M1.2 -1.2 Q2.6 -1.6 3 -3 Q2 -3.2 1.6 -2.6 Z" fill="#F4E3C3" stroke="none" /><path d={flap ? `M0.8 -3 L-1.4 ${f2(-3 - 3.6 * beat)} L-1.8 -2.2 Z` : "M0.9 -2.9 L-2 -1.7 L-0.4 -1.5 Z"} fill="#7A4A2B" /><circle cx="2.7" cy="-3.8" r="0.28" fill={INK} stroke="none" /></g>; })()}
       </g>}
     </g>
   );
@@ -266,7 +265,7 @@ const Lift = ({ g, x, y, children }: { g: number; x: number; y: number; children
 
 const LENS = { x: 133, y: 53, r: 42 };
 /** The lens grows softly and swings a little over its size. */
-const openLens = (t: number, a: number) => { const p = smooth(t, a, a + 24); return p + 0.07 * Math.sin(Math.PI * smooth(t, a + 12, a + 32)); };
+const openLens = (t: number, a: number) => smooth(t, a, a + 24);
 /** Round magnifier: first the main wheels at the touch, later the hold, the belt and the cart. */
 const Magnifier = ({ t }: { t: number }) => {
   const open = t < STOP ? openLens(t, TOUCH - 62) * (1 - smooth(t, TOUCH + 44, TOUCH + 64)) : openLens(t, STOP + 26);
@@ -289,8 +288,11 @@ const Magnifier = ({ t }: { t: number }) => {
   );
 };
 
-export const AirportObject: Draw = ({ t }) => (
-  <g opacity={ease(t, 0, 5)}>
+/** The landing is filmed in slow motion, so that the eye can follow the runway; on the stand the film picks up again. */
+const filmAt = (time: number) => 40 + 0.65 * time + 7 * Math.log(1 + Math.exp((time - 200) / 20));
+
+export const AirportObject: Draw = ({ t: time }) => { const t = filmAt(time); return (
+  <g opacity={ease(time, 0, 5)}>
     <defs>
       <clipPath id="airport-land"><path d={LAND} /></clipPath>
       <clipPath id="airport-lens"><circle r={LENS.r} /></clipPath>
@@ -302,4 +304,4 @@ export const AirportObject: Draw = ({ t }) => (
     <World t={t} zoom={1} />
     <Magnifier t={t} />
   </g>
-);
+); };

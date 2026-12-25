@@ -134,11 +134,12 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
 
   // --- chute, basket
   const falling = range7.map((j) => ({ j, kind: kindOf(j), q: mod(s - (LEAVE + 35 - 30 * j) / SPEED, LOOP) })).filter((p) => p.q < SLIDE_TIME + LAND);
-  const stored = range7.map((j) => { const k = orderOf(j); const arrived = arriveAt(j); return { j, k, kind: kindOf(j), age: mod(s - arrived, LOOP), stay: mod(TIP - arrived, LOOP) + 9 + (6 - k) * 0.8 }; }).filter((p) => p.age < p.stay + 60).sort((a, b) => a.k - b.k);
+  const stored = range7.map((j) => { const k = orderOf(j); const arrived = arriveAt(j); return { j, k, kind: kindOf(j), age: mod(s - arrived, LOOP), stay: mod(TIP - arrived, LOOP) + 12 + (6 - k) * 0.9 }; }).filter((p) => p.age < p.stay + 60).sort((a, b) => a.k - b.k);
   const inBasket = stored.filter((p) => p.age < p.stay);
   const last = inBasket.reduce((v, p) => Math.min(v, p.age), 99);
-  const weight = tip > 1 ? 0 : inBasket.length;
-  const pointer = -140 + 35 * (tip > 1 ? 7 * Math.max(0, 1 - (s - TIP) / 6) : weight - (last < 40 ? Math.exp(-last / 7) * Math.cos(last * 0.62) : 0));
+  const isTipping = s >= TIP && s < TIP + 50;
+  const weight = isTipping ? 7 : inBasket.length;
+  const pointer = -140 + 35 * (weight - (weight && last < 90 ? (1 + last / 7) * Math.exp(-last / 7) : 0)) * (isTipping ? 1 - smooth(s, TIP + 2, TIP + 26) : 1);
   const done = (kind: Kind) => lookAt(OVEN.to + 20, kind);
   const turned = ([x, y]: P): P => { const a = (tip * Math.PI) / 180; const [dx, dy] = [x - PIVOT[0], y - PIVOT[1]]; return [PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a), PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a)]; };
   const links = mod(s * SPEED, 3);
@@ -180,12 +181,12 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
             const y = ROW + 1.5 - fall.up - wait * 13;
             return (
               <g key={j}>
-                {fall.isOnBelt && <ellipse cx={f2(px + 0.6)} cy={ROW + 3.6} rx={kind === "pretzel" ? 12.4 : 8.4} ry={kind === "pretzel" ? 6.6 : 3.8} fill="#2B1410" opacity="0.32" />}
+                {fall.isOnBelt && <ellipse fillOpacity={smooth((x - DROP) / SPEED, 0, 12)} cx={f2(px + 0.6)} cy={ROW + 3.6} rx={kind === "pretzel" ? 12.4 : 8.4} ry={kind === "pretzel" ? 6.6 : 3.8} fill="#2B1410" opacity="0.32" />}
                 <g clipPath={fall.isOnBelt ? undefined : "url(#oven-spout)"}><g transform={`translate(${f2(px)} ${f2(y)}) scale(${(2 - fall.squash).toFixed(3)} ${fall.squash.toFixed(3)})`}><Piece kind={kind} look={look} w={w} salted={x > SHAKER + (kind === "seed" ? 4 : 0)} glow={heat} isCooling={x > OVEN.to + 2} /></g></g>
                 {/* steam: a puff at the entrance, thin wisps while water leaves the dough, none at the end */}
                 {look.age > 20 && look.age < 160 && range(3).map((i) => <Wisp key={i} x={px - 5 + i * 5} y={ROW - 9} k={mod(s + i * 14 + j * 60, 42) / 42} seed={i + mod(j, 7)} power={0.5 * smooth(look.age, 20, 40) * (1 - smooth(look.age, 120, 160))} />)}
                 {/* crumbs fall through the net */}
-                {look.age > 60 && look.age < 300 && (() => { const q = mod(s + j * 60, 60) - 20; return q > 0 && q < 7 ? <circle cx={f2(px + 5)} cy={f2(ROW + 12 + 0.6 * q * q)} r="0.5" fill={crust(look.brown)} stroke={INK} strokeWidth="0.2" /> : null; })()}
+                {look.age > 60 && look.age < 300 && (() => { const q = mod(s + j * 60, 60) - 20; return q > 0 && q < 16 ? <circle cx={f2(px + 5)} cy={f2(ROW + 12 + 0.115 * q * q)} r="0.5" fill={crust(look.brown)} stroke={INK} strokeWidth="0.2" /> : null; })()}
               </g>
             );
           })}
@@ -195,16 +196,16 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
           <g {...line} strokeWidth={w(2.4)}><path d="M-64 90 V62 Q-64 50 -52 50 H-44 Q-33 50 -33 62 V90 Z" fill="#F1EAD2" /><path d="M-60.6 86 V63 Q-60.6 54 -52 53.6" fill="none" stroke={PAPER} strokeWidth="2.4" /><path d="M-56 50 L-60 38 H-37 L-41 50 Z" fill={STEEL} /><path d="M-59 38 Q-54 31 -48.5 35 Q-43 31 -38 38 Z" fill="#F2E2BF" strokeWidth={w(1.7)} /><path d="M-56 90 H-31 L-33 104 H-54 Z" fill={STEEL} /><path d="M-53.4 101 H-33.6" strokeWidth={w(1.4)} /><g transform={`translate(-49 70) rotate(${f2(s * 6)})`}><circle r="7.6" fill="none" strokeWidth={w(4.4)} /><circle r="7.6" fill="none" stroke="#E5684A" strokeWidth={w(2)} /><path d="M0 -7 V7 M-7 0 H7" strokeWidth={w(1.7)} /><circle cx="0" cy="-7.6" r="1.8" fill={INK} /></g></g>
           {/* front of the lye: tank, sheet torn open over the pretzel, drops */}
           {lyeOn > 0.02 && <><path d={`M${LYE - 2.6} 90 Q${LYE - 1.8} 100 ${LYE - 1.8} ${under ? 113 : ROW + 9} H${LYE + 1.8} Q${LYE + 1.8} 100 ${LYE + 2.6} 90 Z`} fill={LYE_C} stroke="#C9AE4C" strokeWidth={w(0.8)} opacity={f2(lyeOn * 0.92)} /><path d={range(4).map((i) => { const y = 91 + mod((s * 22) / 8.4 + i * 6, 22); return `M${f2(LYE - 1.2 + i * 0.8)} ${f2(y)} v3`; }).join(" ")} stroke="#FFF6CF" strokeWidth="0.6" strokeLinecap="round" opacity={f2(lyeOn)} />{under && range(5).map((i) => { const q = mod(s + i * 2.4, 7); const side = i % 2 ? 1 : -1; return <circle key={i} cx={f2(LYE + side * (1 + q * (0.5 + 0.2 * i)))} cy={f2(113 - q * 0.9 + 0.2 * q * q)} r="0.65" fill={LYE_C} stroke="#A88B2C" strokeWidth="0.25" />; })}</>}
-          {riders.filter((p) => p.kind === "pretzel" && p.x > LYE + 2 && p.x < LYE + 16).map((p) => range(3).map((i) => { const q = mod(s + i * 7, 21) - 8; return q > 0 && q < 7 ? <circle key={`${p.j}${i}`} cx={f2(p.x - 7 + i * 6)} cy={f2(ROW + 13 + 0.45 * q * q)} r="0.8" fill={LYE_C} stroke="#A88B2C" strokeWidth="0.3" /> : null; }))}
+          {riders.filter((p) => p.kind === "pretzel" && p.x > LYE + 2 && p.x < LYE + 16).map((p) => range(3).map((i) => { const q = mod(s + i * 7, 21) - 6; return q > 0 && q < 14 ? <circle key={`${p.j}${i}`} cx={f2(p.x - 7 + i * 6)} cy={f2(ROW + 13 + 0.115 * q * q)} r="0.8" fill={LYE_C} stroke="#A88B2C" strokeWidth="0.3" /> : null; }))}
           <g {...line} strokeWidth={w(2)}><path d="M-30.6 64 H-13.4 V82 L-18.6 90 H-25.4 L-30.6 82 Z" fill={STEEL} /><path d="M-28.2 70 H-15.8 V81 L-19.8 87 H-24.2 L-28.2 81 Z" fill={LYE_C} strokeWidth={w(1)} /><path d={`M-28 ${f2(72 + 0.4 * Math.sin((s * 2 * Math.PI) / 30))} q3 -1 6 0 t6 0`} fill="none" stroke="#FFF6CF" strokeWidth="0.9" /></g>
           {/* the knife itself: at its lowest point it moves with the belt */}
           {(() => { const [kx, y0] = kPin(71); const y1 = y0 + 17; const low = 122 - knife.up; return <g {...line}><path d={`M${f2(kx)} ${f2(y0)} V${f2(y1 + 6)}`} strokeWidth={w(4)} /><path d={`M${f2(kx)} ${f2(y0)} V${f2(y1 + 6)}`} stroke="#F5B921" strokeWidth={w(1.8)} />{[y0, y1].map((y) => <circle key={y} cx={f2(kx)} cy={f2(y)} r="1.5" fill={PAPER} strokeWidth={w(1)} />)}<path d={`M${f2(kx - 1.6)} ${f2(y1 + 3)} h3.2 v6 h-3.2 Z`} fill="#7A4A2B" strokeWidth={w(1.2)} /><path d={`M${f2(kx - 1.9)} ${f2(y1 + 9)} h3.8 V${f2(low - 5)} L${f2(kx - 1.9)} ${f2(low)} Z`} fill={STEEL_L} strokeWidth={w(1.3)} /><path d={`M${f2(kx + 0.8)} ${f2(y1 + 10.4)} V${f2(low - 6)}`} stroke="#A7AFBB" strokeWidth="0.8" /></g>; })()}
           {/* salt for pretzels, poppy and sesame for the seed roll */}
-          {([["pretzel", SHAKER - 3, PAPER, 0.62], ["seed", SHAKER + 5.4, "#3A3F4C", 0.42]] as const).map(([kind, x, color, r]) => { const near = nearest(x, [kind]); return near < 11 ? <g key={kind}>{range(18).map((i) => { const q = mod(s + rnd(i, 31) * 10, 10); const y = 92 + 0.42 * q * q; const gx = x + (rnd(i, 32) - 0.5) * 7 + (q - 4) * (rnd(i, 33) - 0.5) * 0.4; return <rect key={i} x={f2(gx - r)} y={f2(y - r)} width={f2(r * 2)} height={f2(r * 2)} transform={`rotate(${f2(q * 40 + i * 20)} ${f2(gx)} ${f2(y)})`} fill={color} stroke={INK} strokeWidth="0.22" />; })}</g> : null; })}
+          {([["pretzel", SHAKER - 3, PAPER, 0.62], ["seed", SHAKER + 5.4, "#3A3F4C", 0.42]] as const).map(([kind, x, color, r]) => { const near = nearest(x, [kind]); return near < 13 ? <g key={kind} opacity={f2(1 - smooth(near, 7, 13))}>{range(18).map((i) => { const q = mod(s + rnd(i, 31) * 20, 20) / 2; const y = 92 + 0.42 * q * q; const gx = x + (rnd(i, 32) - 0.5) * 7 + (q - 4) * (rnd(i, 33) - 0.5) * 0.4; return <rect key={i} x={f2(gx - r)} y={f2(y - r)} width={f2(r * 2)} height={f2(r * 2)} transform={`rotate(${f2(q * 40 + i * 20)} ${f2(gx)} ${f2(y)})`} fill={color} stroke={INK} strokeWidth="0.22" />; })}</g> : null; })}
           <g {...line} strokeWidth={w(1.9)}><path d="M6.4 62 H18 V82 L15.4 90 H9.8 L6.4 82 Z" fill="#F4F7FB" /><path d="M18 66 H26.4 V83 L24 90 H20 L18 83 Z" fill="#5C6475" /><path d="M8.6 67 h7 M8.6 71 h7" stroke="#B9C4D6" strokeWidth="1.2" /><g transform={`translate(12.4 84) rotate(${f2(s * 6)})`}><circle r="2.9" fill={STEEL} strokeWidth={w(1.2)} /><path d="M-2.4 0 H2.4 M0 -2.4 V2.4" strokeWidth={w(1)} /></g></g>
 
           {SHELL}
-          {/* short flaps at the two mouths tremble in the hot air */}
+          {/* short flaps at the two mouths sway in the hot air */}
           {[34, 176].map((x, m) => range(3).map((i) => <path key={`${x}${i}`} d={`M${x - 2.6 + i * 2.6} 103 l${f2(0.5 * Math.sin((s * 2 * Math.PI) / 42 + i + m))} 5.4`} stroke={INK} strokeWidth={w(3)} strokeLinecap="round" />))}
           <Dial x={114} y={49} r={7.6} angle={78 + 1.6 * Math.sin((s * 2 * Math.PI) / 70)} /><Dial x={135} y={49} r={7.6} angle={84 + 1.4 * Math.sin((s * 2 * Math.PI) / 84)} />
           {/* damper in the flue */}
@@ -220,11 +221,11 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
           <path d="M138 188 H180 L174 212 H144 Z" fill="#4A2C18" {...line} strokeWidth={w(2)} />
           {/* basket: back, bread, front; a motor turns it over its left edge when seven are in */}
           <g transform={`rotate(${f2(tip)} ${PIVOT[0]} ${PIVOT[1]})`}><path d="M190 157 H236 L233 181 H193 Z" fill="#8A5A2E" {...line} strokeWidth={w(2)} /></g>
-          {inBasket.map((p) => { const [x, y] = turned(SLOTS[p.k]); const bump = p.age < 12 ? 1.6 * Math.exp(-p.age / 4) * Math.abs(Math.sin(p.age * 0.7)) : 0; return <g key={p.j} transform={`translate(${f2(x)} ${f2(y - bump)}) rotate(${f2(tip + (rnd(p.k, 41) - 0.5) * 16)})`}><Piece kind={p.kind} look={done(p.kind)} w={w} yaw={Math.PI + (rnd(p.k, 42) - 0.5) * 0.7} salted glow={0} isCooling /></g>; })}
+          {inBasket.map((p) => { const [x, y] = turned(SLOTS[p.k]); return <g key={p.j} transform={`translate(${f2(x)} ${f2(y)}) rotate(${f2(tip + (rnd(p.k, 41) - 0.5) * 16)})`}><Piece kind={p.kind} look={done(p.kind)} w={w} yaw={Math.PI + (rnd(p.k, 42) - 0.5) * 0.7} salted glow={0} isCooling /></g>; })}
           <g transform={`rotate(${f2(tip)} ${PIVOT[0]} ${PIVOT[1]})`}><path d="M189 167 H237 L233 182 H193 Z" fill="#C98D55" {...line} strokeWidth={w(2.2)} /><path d={`${range(3).map((i) => `M${189.8 + i} ${170.6 + i * 3.6} H${236.2 - i}`).join(" ")}`} stroke="#8A5A2E" strokeWidth="1" /><path d={range(9).map((i) => `M${194.4 + i * 4.6} 167.6 l${f2((4 - i) * -0.1)} 13.6`).join(" ")} stroke="#E7B47C" strokeWidth="1.3" /><path d="M188 167 H238" stroke={INK} strokeWidth={w(4.4)} strokeLinecap="round" /><path d="M188 167 H238" stroke="#E7B47C" strokeWidth={w(2)} strokeLinecap="round" /></g>
           <g transform={`translate(${PIVOT[0]} ${PIVOT[1]}) rotate(${f2(tip)})`} {...line}><circle r="4.6" fill="#F5B921" strokeWidth={w(2)} /><path d="M-2.6 0 H2.6 M0 -2.6 V2.6" strokeWidth={w(1.4)} /></g>
           {/* the bread falls into the hopper on wheels under the oven, that takes it away below */}
-          {stored.filter((p) => p.age >= p.stay && p.age < p.stay + 12).map((p) => { const q = p.age - p.stay; const a = (tipAt(TIP + 9 + (6 - p.k) * 0.8) * Math.PI) / 180; const [dx, dy] = [SLOTS[p.k][0] - PIVOT[0], SLOTS[p.k][1] - PIVOT[1]]; const start: P = [PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a), PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a)]; const k = q / 12; return <g key={p.j} clipPath="url(#oven-hopper)"><g transform={`translate(${f2(mix(start[0], OPEN[0] + ((p.k % 3) - 1) * 6, Math.min(1, k * 1.5)))} ${f2(mix(start[1], OPEN[1] + 28, k * k))}) rotate(${f2((a * 180) / Math.PI - k * 60)})`}><Piece kind={p.kind} look={done(p.kind)} w={w} yaw={Math.PI} salted glow={0} isCooling /></g></g>; })}
+          {stored.filter((p) => p.age >= p.stay && p.age < p.stay + 20).map((p) => { const q = p.age - p.stay; const a = (tipAt(TIP + 12 + (6 - p.k) * 0.9) * Math.PI) / 180; const [dx, dy] = [SLOTS[p.k][0] - PIVOT[0], SLOTS[p.k][1] - PIVOT[1]]; const start: P = [PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a), PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a)]; const k = q / 20; return <g key={p.j} clipPath="url(#oven-hopper)"><g transform={`translate(${f2(mix(start[0], OPEN[0] + ((p.k % 3) - 1) * 6, Math.min(1, k * 1.5)))} ${f2(mix(start[1], OPEN[1] + 28, k * k))}) rotate(${f2((a * 180) / Math.PI - k * 60)})`}><Piece kind={p.kind} look={done(p.kind)} w={w} yaw={Math.PI} salted glow={0} isCooling /></g></g>; })}
           <g {...line} strokeWidth={w(2.4)}><path d="M136 192 H182 L175 212 H143 Z" fill="#4F8FA8" /><path d="M134 192 H184" strokeWidth={w(5)} /><path d="M134 192 H184" stroke="#8CC0D2" strokeWidth={w(2.2)} /><path d="M152 197 v11 M166 197 v11" strokeWidth={w(1.3)} /></g>
           {/* chute with what is sliding on it */}
           <g {...line} strokeWidth={w(2)}><path d={`M${SLIDE.x} 113 L${SLIDE.x + 16} 131 V149 L${SLIDE.x} 131 Z`} fill={STEEL} /><path d={`M${SLIDE.x + 2.4} 120.6 L${SLIDE.x + 13.6} 133.2 M${SLIDE.x + 2.4} 126 L${SLIDE.x + 13.6} 138.6`} stroke={STEEL_L} strokeWidth="1.3" /></g>
@@ -239,15 +240,15 @@ const [X0, Y0] = [44.5, 60]; // where its point 0, 0 lies
 const LENS = { x: 82, y: 48, r: 41 };
 const FLOOR = "M6 193 Q3 185.6 16 183.6 Q50 180.6 100 181 T186 183.4 Q198 185.6 194 191 Q190 196.4 170 197 Q100 199.6 40 198 Q10 197.6 6 193 Z";
 
-/** The lens grows softly and swings a little over its size. */
-const openLens = (t: number, a: number) => smooth(t, a, a + 24) + 0.07 * Math.sin(Math.PI * smooth(t, a + 12, a + 32));
+/** The lens grows softly to its size. */
+const openLens = (t: number, a: number) => smooth(t, a, a + 24) ;
 
 export const BreadovenObject: Draw = ({ t }) => {
   const s = mod(Math.max(0, t), LOOP);
   // the lens goes with one pretzel, then along the belt to the basket; closes, and opens again over the next pretzel
   const toBasket = smooth(s, 256, 302);
   const isNext = s > 385;
-  const lx = isNext ? placeOf(-7, s) : mix(placeOf(0, s), 211 - 31 * (smooth(s, 300, 314) - smooth(s, 330, 348)), toBasket);
+  const lx = isNext ? placeOf(-7, s) : mix(placeOf(0, s), 211 - 31 * (smooth(s, 300, 314) - smooth(s, 338, 360)), toBasket);
   const ly = isNext ? 117 : mix(117, 166, toBasket);
   const zoom = isNext ? 1.72 : mix(1.72, 1.4, toBasket);
   const open = (t < 60 ? openLens(t, 10) : 1) * (1 - smooth(s, 366, 385)) + openLens(s, 386);

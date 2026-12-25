@@ -1,5 +1,7 @@
-import { FAN, OFF, RADIUS, TALL, TOUCH, burnAt, driftAt, eyeAt, farAt, fillAt, heightAt, isBurning, part, shapeAt, standAt, tipAt, ventAt } from "./balloonMotion";
+import { FAN, OFF, RADIUS, TALL, TOUCH, burnAt, driftAt, eyeAt, farAt, fillAt, heightAt, part, shapeAt, standAt, tipAt, ventAt } from "./balloonMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
+import { cruise, during, tint } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * A hot-air balloon from the bag to the landing. The land below is drawn in true perspective from the height of the
@@ -34,19 +36,19 @@ export const BalloonObject: Draw = ({ t }) => {
   /** Far shore at the picture place a. */
   const farShore = (a: number) => { const c = Math.min(1, Math.abs((a - 100) / WIDE)) ** 1.25; return mid - tall * (1 - c * c) ** 0.43; };
   /** How grown a thing at the picture point (a, b) is: 1 inland, 0 on the shore. */
-  const grown = (a: number, b: number) => { const k = smooth((1 - Math.abs((a - 100) / WIDE)) * 4.4 - 0.25) * smooth(1 - Math.abs((a - 100) / WIDE) ** 2.6 - ((b - mid) / tall) ** 2 + (b < mid ? 0.6 : 0.12)); return k < 0.16 ? 0 : k; };
+  const grown = (a: number, b: number) => { const k = smooth((1 - Math.abs((a - 100) / WIDE)) * 4.4 - 0.25) * smooth(1 - Math.abs((a - 100) / WIDE) ** 2.6 - ((b - mid) / tall) ** 2 + 0.6 - 0.48 * smooth((b - mid) / 10 + 0.5)); return Math.max(0, (k - 0.12) / 0.88); };
   const S = LENS / far;
   const R = RADIUS * S;
   const fill = fillAt(t);
   const stand = standAt(t);
   const burn = burnAt(t);
-  const isUp = stand > 80;
+  const upright = part(stand, 55, 88);
   const [bx, by] = see(x, far, high); // foot of the basket
   const mouthHigh = (3.4 + 1.2) * S;
   const lying = 1 - part(stand, 10, 88);
   const wide = fill ** 0.7;
   /* envelope in its own axes: along = from the mouth to the crown, r = across */
-  const ripple = 0.13 * (1 - fill) ** 1.1 + (isUp ? 0.006 : 0);
+  const ripple = 0.13 * (1 - fill) ** 1.1 + 0.006 * upright;
   const turn = t * 0.15;
   const LEVELS = 13;
   const point = (deg: number, k: number): P2 => { const s = k / (LEVELS - 1); const w = shapeAt(s) * wide * (1 + ripple * Math.sin(s * 19 - t * 0.23 + deg * 0.03)); const sag = lying * (1 - wide) * 0.3; return [w * Math.sin(deg * RAD) * R + sag * R * Math.sin(s * Math.PI), -s * TALL * R]; };
@@ -54,9 +56,9 @@ export const BalloonObject: Draw = ({ t }) => {
   const first = Math.floor(turn / 15);
   const FINE = range(53).map((i) => (LEVELS - 1) * (1 - (1 - i / 52) ** 1.7));
   const outline = poly([...FINE.map((k) => point(-90, k)), ...FINE.map((k) => point(90, k)).reverse()]);
-  const mouth: P2 = isUp ? [bx, by - mouthHigh] : [bx + 1.4 * S * lying * 2.2, by - (mouthHigh * (1 - lying) + 0.92 * R * wide * lying)];
+  const mouth: P2 = [bx + 1.4 * S * lying * 2.2, by - (mouthHigh * (1 - lying) + 0.92 * R * wide * lying)];
   const lean = 90 - stand;
-  const glowTop = burn * (isUp ? 1 : 0.8);
+  const glowTop = burn * (0.8 + 0.2 * upright);
   const shadow = see(x + high * 0.9, far + high * 0.5);
   const isSeen = high < 60 && t > 12;
 
@@ -76,7 +78,7 @@ export const BalloonObject: Draw = ({ t }) => {
   const basket = (
     <g transform={`translate(${bx.toFixed(2)} ${by.toFixed(2)}) rotate(${tipAt(t).toFixed(2)} ${-1.1 * S} 0) scale(${(S / 5.4).toFixed(4)})`} {...line}>
       {/* poles in sleeves, burner frame with coils, then the wicker basket with its padded rim */}
-      <path d="M-6.4 -7 L-5 -17 M6.4 -7 L5 -17 M-2.4 -7 L-2 -17 M2.4 -7 L2 -17" fill="none" strokeWidth="1.9" /><path d="M-6 -17.4 H6" strokeWidth="2.6" />{[-2.5, 2.5].map((q) => <g key={q}><path d={`M${q - 1.7} -18 h3.4 v-3.4 h-3.4 Z`} fill="#E5484D" strokeWidth="1.3" /><path d={`M${q - 1.6} -22.4 h3.2 M${q - 1.6} -23.9 h3.2`} stroke={isBurning(t) ? "#FF9A5A" : "#C6CFDC"} strokeWidth="1.2" /></g>)}
+      <path d="M-6.4 -7 L-5 -17 M6.4 -7 L5 -17 M-2.4 -7 L-2 -17 M2.4 -7 L2 -17" fill="none" strokeWidth="1.9" /><path d="M-6 -17.4 H6" strokeWidth="2.6" />{[-2.5, 2.5].map((q) => <g key={q}><path d={`M${q - 1.7} -18 h3.4 v-3.4 h-3.4 Z`} fill="#E5484D" strokeWidth="1.3" /><path d={`M${q - 1.6} -22.4 h3.2 M${q - 1.6} -23.9 h3.2`} stroke={tint("#C6CFDC", "#FF9A5A", burn)} strokeWidth="1.2" /></g>)}
       <path d="M-7.4 0 V-7.6 H7.4 V0 Q0 1.4 -7.4 0 Z" fill="#D9A866" strokeWidth="2.2" /><path d={range(4).map((i) => `M-7 ${-1.4 - i * 1.7} ${range(5).map(() => "q1.4 -1.1 2.8 0").join(" ")}`).join("")} fill="none" stroke="#A9743A" strokeWidth="0.9" /><path d="M-3.6 -7.4 v7.4 M3.6 -7.4 v7.4" stroke="#A9743A" strokeWidth="0.9" /><path d="M-7.9 -7.8 H7.9" strokeWidth="3.4" /><path d="M-4 -8.6 v-2.6 h3 v2.6 M1 -8.6 v-2.6 h3 v2.6" fill="#E5484D" strokeWidth="1.1" />
     </g>
   );
@@ -95,7 +97,7 @@ export const BalloonObject: Draw = ({ t }) => {
         <path d={shore()} fill="none" {...line} strokeWidth="3" />
         {things.filter((q) => q.z > far).map((q) => q.node)}
         {/* fan that blows the first, cold air in */}
-        {t < 176 && <g transform={`translate(${(bx - 5.4 * S).toFixed(2)} ${by.toFixed(2)}) scale(${(S / 5.4).toFixed(3)})`} opacity={1 - part(t, 160, 174)} {...line}><path d="M-5 0 L-3 -5 M5 0 L3 -5" strokeWidth="1.8" /><circle cy="-9" r="7" fill="#DCE3EC" strokeWidth="2.2" /><g transform={`translate(0 -9) rotate(${t > FAN[0] - 6 && t < FAN[1] + 20 ? t * 47 : 0})`}>{range(3).map((i) => <path key={i} d="M0 0 Q4 -2 2 -6 Q-1 -5 0 0 Z" fill="#E5484D" strokeWidth="1" transform={`rotate(${i * 120})`} />)}</g>{t > FAN[0] && t < FAN[1] && range(3).map((i) => { const k = (t * 0.07 + i / 3) % 1; return <path key={i} d={`M${9 + k * 12} ${-13 + i * 4} h5`} strokeWidth="1.3" stroke={PAPER} opacity={Math.sin(k * Math.PI)} />; })}</g>}
+        {t < 176 && <g transform={`translate(${(bx - 5.4 * S).toFixed(2)} ${by.toFixed(2)}) scale(${(S / 5.4).toFixed(3)})`} opacity={1 - part(t, 160, 174)} {...line}><path d="M-5 0 L-3 -5 M5 0 L3 -5" strokeWidth="1.8" /><circle cy="-9" r="7" fill="#DCE3EC" strokeWidth="2.2" /><g transform={`translate(0 -9) rotate(${2640 * cruise(t, FAN[0] - 10, FAN[1] + 46, 34)})`}>{range(3).map((i) => <path key={i} d="M0 0 Q4 -2 2 -6 Q-1 -5 0 0 Z" fill="#E5484D" strokeWidth="1" transform={`rotate(${i * 120})`} />)}</g>{t > FAN[0] && t < FAN[1] && range(3).map((i) => { const k = (t * 0.07 + i / 3) % 1; return <path key={i} d={`M${9 + k * 12} ${-13 + i * 4} h5`} strokeWidth="1.3" stroke={PAPER} opacity={swell(k) * during(t, FAN[0], FAN[1], 14)} />; })}</g>}
         {/* ropes, flame, envelope */}
         <path d={range(4).map((i) => { const m = 0.3 * R * wide * [-1, -0.4, 0.4, 1][i]; const a = lean * RAD; const g = tipAt(t) * RAD; const [u, v] = [([-5, -2, 2, 5][i] + 5.9) * (S / 5.4), -17.4 * (S / 5.4)]; const px = bx - 5.9 * (S / 5.4) + u * Math.cos(g) - v * Math.sin(g); const py = by + u * Math.sin(g) + v * Math.cos(g); return `M${px.toFixed(2)} ${py.toFixed(2)} L${(mouth[0] + m * Math.cos(a)).toFixed(2)} ${(mouth[1] + m * Math.sin(a)).toFixed(2)}`; }).join("")} stroke={INK} strokeWidth="0.9" />
         <g transform={`translate(${mouth[0].toFixed(2)} ${mouth[1].toFixed(2)}) rotate(${lean.toFixed(2)})`} {...line}>
@@ -107,12 +109,12 @@ export const BalloonObject: Draw = ({ t }) => {
           {ventAt(t) > 0.02 && <ellipse cy={-0.955 * TALL * R} rx={0.36 * R} ry={0.07 * R + 1.4 * ventAt(t)} fill="none" strokeWidth={1.2 + 1.6 * ventAt(t)} />}
           <path d={outline} fill="none" strokeWidth={Math.max(2, S * 0.5)} /><path d={`M${-0.3 * R * wide} 0 Q0 ${0.07 * R} ${0.3 * R * wide} 0 L${0.25 * R * wide} ${0.1 * R} Q0 ${0.17 * R} ${-0.25 * R * wide} ${0.1 * R} Z`} fill="#33425E" strokeWidth={Math.max(1.2, S * 0.3)} />
         </g>
-        {burn > 0.05 && isBurning(t) && (() => { const a = isUp ? 0 : lean; const f = (0.85 + 0.15 * Math.sin(t * 1.9)) * S; return <g transform={`translate(${(bx + (isUp ? 0 : 4 * (S / 5.4))).toFixed(2)} ${(by - 24 * (S / 5.4) * Math.max(0.35, Math.cos(tipAt(t) * RAD))).toFixed(2)}) rotate(${a.toFixed(2)})`}><path d={`M${-0.5 * S} 0 Q${-1 * S} ${-2 * f} ${-0.2 * S} ${-4.6 * f} Q${0.1 * S} ${-3.8 * f} ${0.3 * S} ${-5.2 * f} Q${1.1 * S} ${-2 * f} ${0.5 * S} 0 Z`} fill="#FF9A2E" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" /><path d={`M${-0.28 * S} 0 Q${-0.55 * S} ${-1.6 * f} 0 ${-3.4 * f} Q${0.6 * S} ${-1.6 * f} ${0.28 * S} 0 Z`} fill="#FFF0AE" /></g>; })()}
+        {burn > 0.01 && (() => { const a = lean * (1 - upright); const f = (0.94 + 0.06 * Math.sin(t * 0.4)) * (0.25 + 0.75 * burn) * S; return <g opacity={Math.min(1, burn * 2.5)} transform={`translate(${(bx + 4 * (1 - upright) * (S / 5.4)).toFixed(2)} ${(by - 24 * (S / 5.4) * Math.max(0.35, Math.cos(tipAt(t) * RAD))).toFixed(2)}) rotate(${a.toFixed(2)})`}><path d={`M${-0.5 * S} 0 Q${-1 * S} ${-2 * f} ${-0.2 * S} ${-4.6 * f} Q${0.1 * S} ${-3.8 * f} ${0.3 * S} ${-5.2 * f} Q${1.1 * S} ${-2 * f} ${0.5 * S} 0 Z`} fill="#FF9A2E" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" /><path d={`M${-0.28 * S} 0 Q${-0.55 * S} ${-1.6 * f} 0 ${-3.4 * f} Q${0.6 * S} ${-1.6 * f} ${0.28 * S} 0 Z`} fill="#FFF0AE" /></g>; })()}
         {basket}
         {things.filter((q) => q.z <= far).map((q) => q.node)}
         {/* birds go out of its way */}
-        {high > 8 && range(4).map((i) => { const k = ((t - 200) / 190 + i * 0.05) % 1; const a = Math.sin(t * 0.55 + i * 2) * 2.4; return k > 0 ? <path key={i} d={`M-4.6 ${a} Q-2 -2 0 0 Q2 -2 4.6 ${a}`} fill="none" {...line} strokeWidth="1.5" transform={`translate(${(192 - k * 184).toFixed(2)} ${(sky - 22 - i * 5 + 16 * Math.sin(k * 5)).toFixed(2)}) scale(${(smooth(k * 9) * smooth((1 - k) * 9)).toFixed(3)})`} /> : null; })}
-        {t > TOUCH && t < TOUCH + 12 && range(6).map((i) => { const k = (t - TOUCH) / 12; return <circle key={i} cx={bx + (i - 2.5) * (5 + 6 * k)} cy={by - 1 - 3 * k} r={1.6 + 2.6 * k} fill="#E9E2CF" stroke={INK} strokeWidth={0.9 * (1 - k)} opacity={1 - k} />; })}
+        {high > 3 && range(4).map((i) => { const k = ((t - 200) / 190 + i * 0.05) % 1; const a = Math.sin(t * 0.3 + i * 2) * 2.4; return k > 0 ? <path key={i} opacity={part(high, 3, 14)} d={`M-4.6 ${a} Q-2 -2 0 0 Q2 -2 4.6 ${a}`} fill="none" {...line} strokeWidth="1.5" transform={`translate(${(192 - k * 184).toFixed(2)} ${(sky - 22 - i * 5 + 16 * Math.sin(k * 5)).toFixed(2)}) scale(${(smooth(k * 9) * smooth((1 - k) * 9)).toFixed(3)})`} /> : null; })}
+        {t > TOUCH - 4 && t < TOUCH + 34 && range(6).map((i) => { const k = part(t, TOUCH - 4, TOUCH + 34); return <circle key={i} cx={bx + (i - 2.5) * (5 + 6 * k)} cy={by - 1 - 3 * k} r={1.6 + 2.6 * k} fill="#E9E2CF" stroke={INK} strokeWidth={0.9 * (1 - k)} opacity={during(t, TOUCH - 4, TOUCH + 34, 14)} />; })}
       </g>
 
     </g>

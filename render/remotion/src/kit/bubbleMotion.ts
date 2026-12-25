@@ -13,7 +13,7 @@ export const BIG = 47;
 export const SMALL = 14;
 export const MEET = 206;
 export const BURST = 300;
-export const TEAR = 22; // frames the hole needs to run round the bubble
+export const TEAR = 34; // frames the hole needs to run round the bubble
 type P2 = [number, number];
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 export const part = (t: number, a: number, b: number) => smooth((t - a) / (b - a));
@@ -63,32 +63,35 @@ export const bandLines = (cx: number, cy: number, r: number, t: number, knock: n
 /* ------------------------------------------------------------------ shape */
 const FULL = (4 / 3) * Math.PI * BIG ** 3;
 /** The film that bulges out of the ring: a part of a ball through the ring, hard to start, because a small ball has the
- * highest pressure, then faster and faster. */
+ * highest pressure, then fast, and softly to its full size. */
 export const bulgeAt = (t: number) => {
-  const V = FULL * Math.min(1, Math.max(0, (t - BLOW) / (SNAP - BLOW - 4))) ** 2.1;
+  const k = Math.min(1, Math.max(0, (t - BLOW) / (SNAP - BLOW))) ** 1.35;
+  const V = FULL * k * k * (3 - 2 * k); // full and at rest when it lets go of the ring
   let [lo, hi] = [0, 2 * BIG + 2];
   for (let i = 0; i < 40; i++) { const h = (lo + hi) / 2; if ((Math.PI * h * (3 * RING.r ** 2 + h * h)) / 6 < V) lo = h; else hi = h; }
   const h = (lo + hi) / 2;
   const R = h > 0.01 ? (RING.r ** 2 + h * h) / (2 * h) : 1e6;
   return { h, R };
 };
-/** Radius of the free bubble in the direction b from its axis: three tones, period 19, 10 and 6.7 frames. */
+/** Radius of the free bubble in the direction b from its axis: pulled long once, then round again. */
 export const radiusAt = (b: number, t: number) => {
   const q = t - SNAP;
   const c = Math.cos(b);
-  const [p2, p3, p4] = [(3 * c * c - 1) / 2, (5 * c ** 3 - 3 * c) / 2, (35 * c ** 4 - 30 * c * c + 3) / 8];
-  const air = 0.012 * Math.sin(t * 0.33) * Math.min(1, Math.max(0, q / 60));
-  const bump = t > MEET ? 0.03 * Math.exp(-(t - MEET) / 26) * Math.sin(((t - MEET) / 19) * Math.PI * 2) : 0;
-  return BIG * (1 + p2 * (0.12 * Math.exp(-q / 60) * Math.cos((q / 19) * Math.PI * 2) + air + bump) + p3 * 0.055 * Math.exp(-q / 36) * Math.cos((q / 10) * Math.PI * 2) + p4 * 0.028 * Math.exp(-q / 22) * Math.cos((q / 6.7) * Math.PI * 2));
+  const [p2, p3] = [(3 * c * c - 1) / 2, (5 * c ** 3 - 3 * c) / 2];
+  const pull = (tau: number) => (q / tau) * Math.exp(1 - q / tau); // the tug of letting go: comes and dies away without ringing
+  const air = 0.01 * Math.sin(q * 0.11) * part(q, 0, 60);
+  const knock = Math.max(0, t - MEET);
+  const bump = 0.03 * (knock / 12) * Math.exp(1 - knock / 12);
+  return BIG * (1 + p2 * (0.09 * pull(13) + air + bump) + p3 * 0.03 * pull(9));
 };
 /** Way of the free bubble: carried off by the breath of the fan, then hovering on a slow S. */
-export const centreAt = (t: number): P2 => { const q = Math.max(0, t - SNAP); const free = 1 - Math.exp(-q / 34); const { h, R } = bulgeAt(SNAP); const from: P2 = [RING.x + h - R, RING.y]; return [from[0] + (126 - from[0]) * free + 5 * Math.sin(q / 46) * free, from[1] + (84 - from[1]) * free + 5 * Math.sin(q / 33 + 0.4) * free]; };
+export const centreAt = (t: number): P2 => { const q = Math.max(0, t - SNAP); const free = 1 - (1 + q / 22) * Math.exp(-q / 22); const { h, R } = bulgeAt(SNAP); const from: P2 = [RING.x + h - R, RING.y]; return [from[0] + (126 - from[0]) * free + 5 * Math.sin(q / 46) * free, from[1] + (84 - from[1]) * free + 5 * Math.sin(q / 33 + 0.4) * free]; };
 /** The dandelion behind the jar: middle of its head. One seed lets go and is carried up and over to the top of the bubble. */
 export const HEAD: P2 = [68, 124];
 export const LET_GO = 226;
-export const seedAt = (t: number) => { const k = Math.min(1, Math.max(0, (t - LET_GO) / (BURST - LET_GO))); const [bx, by] = centreAt(BURST); const [ex, ey] = [bx - 8, by - BIG - 13]; const u = part(k, 0, 1) * 0.6 + k * 0.4; const v = 1 - u; const q = Math.max(0, t - BURST); return { x: v * v * HEAD[0] + 2 * u * v * 58 + u * u * ex + 4 * Math.sin(t / 11) * k * (1 - k) * 2 + q * 0.35, y: v * v * HEAD[1] + 2 * u * v * -8 + u * u * ey + Math.min(TEAR, q) * 0.5 + q * 0.6, turn: 9 * Math.sin(t / 13) * k }; };
+export const seedAt = (t: number) => { const k = Math.min(1, Math.max(0, (t - LET_GO) / (BURST - LET_GO))); const [bx, by] = centreAt(BURST); const [ex, ey] = [bx - 8, by - BIG - 13]; const u = part(k, 0, 1) * 0.6 + k * 0.4; const v = 1 - u; const q = Math.max(0, t - BURST); return { x: v * v * HEAD[0] + 2 * u * v * 58 + u * u * ex + 4 * Math.sin(t / 11) * k * (1 - k) * 2 + q * 0.35 * part(q, 0, 30), y: v * v * HEAD[1] + 2 * u * v * -8 + u * u * ey + q * 0.7 * part(q, 0, 30), turn: 9 * Math.sin(t / 13) * k }; };
 /** How lively the liquid is stirred. */
-export const knockAt = (t: number) => Math.exp(-Math.max(0, t - SNAP) / 40) + (t > MEET ? 0.8 * Math.exp(-(t - MEET) / 30) : 0);
+export const knockAt = (t: number) => Math.exp(-Math.max(0, t - SNAP) / 40) + (t > MEET ? 0.8 * part(t, MEET, MEET + 20) * Math.exp(-(t - MEET) / 40) : 0);
 /** Two joined bubbles meet at 120 degrees; the small one has more pressure and pushes the wall into the big one. */
 export const APART = Math.sqrt(BIG ** 2 + SMALL ** 2 - BIG * SMALL);
 export const WALL = 1 / (1 / SMALL - 1 / BIG);
@@ -97,15 +100,17 @@ export const smallAt = (t: number): P2 => {
   const [cx, cy] = centreAt(Math.min(t, BURST));
   const seat: P2 = [cx + Math.sin(SEAT) * APART, cy - Math.cos(SEAT) * APART];
   if (t < MEET) { const k = 1 - part(t, 130, MEET); return [seat[0] + 22 * k + 5 * k * Math.sin(t / 9), seat[1] - 22 * k + 5 * k * Math.sin(t / 13)]; }
-  if (t < BURST + 8) return seat;
-  const q = t - BURST - 8;
-  return [seat[0] + 0.008 * q * q + 5 * Math.sin(q / 9), seat[1] + 9 * (1 - Math.exp(-q / 8)) - 0.015 * q * q];
+  if (t < BURST + 10) return seat;
+  const q = t - BURST - 10;
+  return [seat[0] + 0.008 * q * q + 3 * Math.sin(q / 14) * part(q, 0, 40), seat[1] + 9 * part(q, 0, 40) - 0.012 * q * q];
 };
 /** The hole starts at the top and its edge runs down evenly; what it has not reached stands still. */
-export const tearAt = (t: number) => Math.min(1, Math.max(0, (t - BURST) / TEAR)) * Math.PI;
+export const tearAt = (t: number) => { const k = Math.min(1, Math.max(0, (t - BURST) / TEAR)); return k * k * (3 - 2 * k) * Math.PI; };
+/** When the edge of the hole reaches the share y of the way down (the way back through the curve of tearAt). */
+const tornAt = (y: number) => BURST + TEAR * (0.5 - Math.sin(Math.asin(1 - 2 * y) / 3));
 const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7 + 2.3) * 43758.5453; return v - Math.floor(v); };
-export const SPRAY = Array.from({ length: 64 }, (_, i) => { const b = (i / 64) * Math.PI * 0.96 + rnd(i, 1) * 0.05; return { b, side: rnd(i, 2) * 2 - 1, born: BURST + (b / Math.PI) * TEAR, size: 0.6 + rnd(i, 3) * 1.1, v: 0.9 + rnd(i, 4) * 1.3 }; });
+export const SPRAY = Array.from({ length: 64 }, (_, i) => { const b = (i / 64) * Math.PI * 0.96 + rnd(i, 1) * 0.05; return { b, side: rnd(i, 2) * 2 - 1, born: tornAt(Math.min(1, b / Math.PI)), size: 0.6 + rnd(i, 3) * 1.1, v: 0.9 + rnd(i, 4) * 1.3 }; });
 /** Droplets thrown off the edge along the skin; air stops them soon, then they sink as mist. */
-export const sprayAt = (i: number, t: number) => { const p = SPRAY[i]; const q = t - p.born; if (q < 0 || q > 46) return null; const [cx, cy] = centreAt(BURST); const go = 1 - Math.exp(-q / 7); const [x, y] = [Math.sin(p.b) * p.side, -Math.cos(p.b)]; const [dx, dy] = [Math.cos(p.b) * p.side * 0.8 + x * 0.5, Math.sin(p.b) * 0.8 + y * 0.5]; return { x: cx + x * BIG + dx * p.v * 9 * go, y: cy + y * BIG + dy * p.v * 9 * go + 0.012 * q * q, size: p.size * (1 - q / 60), fade: 1 - q / 46 }; };
+export const sprayAt = (i: number, t: number) => { const p = SPRAY[i]; const q = t - p.born; if (q < 0 || q > 60) return null; const [cx, cy] = centreAt(BURST); const go = 1 - Math.exp(-q / 13); const [x, y] = [Math.sin(p.b) * p.side, -Math.cos(p.b)]; const [dx, dy] = [Math.cos(p.b) * p.side * 0.8 + x * 0.5, Math.sin(p.b) * 0.8 + y * 0.5]; return { x: cx + x * BIG + dx * p.v * 9 * go, y: cy + y * BIG + dy * p.v * 9 * go + 0.012 * q * q, size: p.size * (1 - q / 80), fade: part(q, 0, 8) * (1 - part(q, 14, 60)) }; };
 /** The ring dips into the jar and comes up with a film. */
 export const ringAt = (t: number) => { const s = t < 180 ? part(t, 10, 30) : 1 - part(t, 340, 360); return RING.y + 61 * (1 - s); };

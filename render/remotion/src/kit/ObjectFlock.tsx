@@ -1,4 +1,4 @@
-import { BIRDS, LOOP, PIN, STALKS, falconAt, flockOf, pinAt, reedsAt } from "./flockMotion";
+import { BIRDS, LOOP, PIN, STALKS, falconAt, flockOf, reedsAt } from "./flockMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { tint } from "./softSteps";
 import { swell } from "./motion";
