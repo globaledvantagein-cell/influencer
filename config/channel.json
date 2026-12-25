@@ -93,6 +93,8 @@
   },
   "_approval_note": "2026-11-29: owner switched approval OFF — videos and posts publish automatically on schedule.",
   "video": {
+    "transition_s": 0.467,
+    "_motion": "Slow, smooth motion (owner, 25 Dec 2026): set fps to 60 in both formats and transition_s to 0.9 together, only once the kit works at 60 fps. Before that every kit animation would run twice as fast.",
     "burned_captions": false,
     "_note": "Owner's decision 2026-12-06: no burned-in subtitles. The kit draws the story itself. Set true only if the owner asks."
   }

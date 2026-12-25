@@ -21,7 +21,9 @@ import plan  # noqa: E402
 
 CH = json.loads((ROOT / "config" / "channel.json").read_text())
 PUBLIC = ROOT / "render" / "remotion" / "public"
-TRANSITION = 14  # frames
+TRANSITION = CH["video"]["transition_s"]  # seconds; everything here is in seconds, so 30 and 60 fps move alike
+SCENE_GAP = 0.2  # seconds a scene stands alone between two transitions, at least
+FIRST_ENTER = 4 / 30  # seconds before the opening scene starts to move
 TAIL = 1.0  # seconds after the last word
 
 
@@ -46,11 +48,12 @@ def build(pkg, words, duration, audio_rel):
     fps = CH["formats"][cues["format"]]["fps"]
     timing = plan.resolve(cues, words, duration)
     total = int(math.ceil(duration * fps))
-    T = TRANSITION
+    T = round(TRANSITION * fps)
+    gap = round(SCENE_GAP * fps)
     # S_k = frame where scene k starts entering (transition centred on its word)
     starts = [0] + [max(1, round(tm["t0"] * fps) - T // 2) for tm in timing[1:]]
-    for k in range(1, len(starts)):  # keep scenes at least T+6 frames apart
-        starts[k] = max(starts[k], starts[k - 1] + T + 6)
+    for k in range(1, len(starts)):  # a transition and a short rest between two scenes
+        starts[k] = max(starts[k], starts[k - 1] + T + gap)
     scenes = []
     for k, (sc, tm) in enumerate(zip(cues["scenes"], timing)):
         nxt = starts[k + 1] if k + 1 < len(starts) else total
@@ -60,7 +63,7 @@ def build(pkg, words, duration, audio_rel):
             data["items_data"] = sc["items"]
         items = [max(T // 2, round(t * fps) - starts[k]) for t in tm["items"]]
         scenes.append({**data, "type": sc["type"], "from": starts[k], "dur": dur, "items": items,
-                       "enter": T // 2 if k else 4})
+                       "enter": T // 2 if k else round(FIRST_ENTER * fps)})
     sw = merge_site(words)
     captions = []
     for i, w in enumerate(sw):

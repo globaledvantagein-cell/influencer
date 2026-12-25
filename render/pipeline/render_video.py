@@ -92,7 +92,7 @@ def main():
     # stills: each scene once it has settled (the only images a chat should look at)
     frames = []
     for s in props["scenes"]:
-        settle = s["from"] + max([s["enter"] + 40, int(s["dur"] * 0.72)] + [i + 25 for i in s["items"]])
+        settle = s["from"] + max([s["enter"] + round(4 / 3 * fps), int(s["dur"] * 0.72)] + [i + round(5 / 6 * fps) for i in s["items"]])
         frames.append(min(s["from"] + s["dur"] - props["transition"] - 2, settle))
     sd = out / "stills"
     sd.mkdir(exist_ok=True)
@@ -119,7 +119,8 @@ def main():
     # Final encode: standard TV-range yuv420p (Remotion writes full-range yuvj420p), animation tuning,
     # capped bitrate for 5–15 MB Shorts, +faststart so playback starts before the download finishes.
     tmp = out / "video.tmp.mp4"
-    rate = ["-maxrate", "4M", "-bufsize", "8M"] if props["format"] == "short" else ["-maxrate", "8M", "-bufsize", "16M"]
+    mbit = (4 if props["format"] == "short" else 8) * (1.5 if fps > 30 else 1)  # twice the frames need about half more
+    rate = ["-maxrate", f"{mbit:g}M", "-bufsize", f"{2 * mbit:g}M"]
     subprocess.check_call(["ffmpeg", "-y", "-v", "error", "-i", str(out / "video.mp4"), "-c:v", "libx264",
                            "-preset", "slow", "-tune", "animation", "-crf", "20", *rate, "-pix_fmt", "yuv420p",
                            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
