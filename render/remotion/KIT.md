@@ -188,7 +188,8 @@ speed, 0.25 to 3). Without them the story starts at its beginning at normal spee
 | `airport` | a free piece of land under a jet at sunrise: it sinks more and more slowly, main wheels first, one puff, spoilers, reverse, nose down; the land runs on until tower and terminal come; chocks, belt loader and baggage cart, five bags ride down the belt (one box has an ear); a round magnifier shows wheels and bags; calm end | arriving in Germany, moving, visa granted, first day, airport and ground staff jobs | 86 the landing · 189 it rolls to the stand · 306 the hold opens · 346 the bags | ObjectAirport, airportMotion |
 | `breadoven` | a free-standing tunnel oven cut open: dough drops, lye, knife, salt, heat; a magnifier goes with one pretzel (it rises for six minutes, then only browns); the basket on its scale tips after seven; runs for ever | bakery jobs and Ausbildung, night shifts, German food, "things need their time", step by step | 36 into the oven · 192 the basket · 336 the lye · 376 the knife | ObjectBreadoven, breadovenMotion |
 
-`STILL_AT` (ObjectsLife.tsx) holds the frame a thumbnail shows of such an object.
+`STILL_AT` (ObjectsLife.tsx) holds the story tick a thumbnail shows of such an object (135 without an entry). Do not show
+the same object in two neighbouring scenes: during the change parts of it can be drawn wrongly.
 
 Icon names for `icon` fields: `briefcase building calendar check clock euro doc globe cap house pin chat plane rocket
 search sparkles star trend users cross question shield language arrow` (each is both a Lucide pictogram, ISC
@@ -204,6 +205,8 @@ licence, and an illustrated object). In `list` items only `check` / `cross` chan
 | `zoom` | dolly through the old scene into the new one | stat, cta (big reveals) |
 | `wipe` | a yellow sign with an ink leading edge sweeps across and uncovers the next scene | bars, salary (data) |
 | `flap` | departure-board slats turn shut and open again | jobs |
+| `crossDissolve` | the old scene melts into the next one along a wide soft edge | only when asked for: calm changes, time passing |
+| `smashCut` | a short breath, then the camera is pulled back at once | only when asked for: a surprise; one per video |
 
 Each transition is one camera move: both halves use `EASE.cine`, the old scene stays solid until the new
 one's own content starts to appear (never an empty frame), and a short blur peaks mid-move and is exactly zero at rest.
@@ -283,7 +286,7 @@ How they work, and what to keep when adding one:
 - Scenes are transparent, so B never hides A: A is always clipped with exactly the opposite shape. Background and
   brand mark stay outside and never move.
 - Under a hidden cut the next scene is seen from the middle on. `Video.tsx` therefore starts its content
-  `SEAMLESS_LEAD` (34) ticks earlier, and that of the other transitions `SCENE_LEAD` (10) ticks; items still land on their spoken word.
+  `SEAMLESS_LEAD` (34) ticks earlier, and that of the other transitions `SCENE_LEAD` (20) ticks; items still land on their spoken word.
 - Motion blur follows the shutter in `clock.tsx`: 0.9 of the way moved in one frame (`smearOf`). Straight moves use an SVG blur along
   one axis (`DirectionalBlur`), turns and zooms average 8 moments (`Smear`). Both are off in slow frames and at rest.
 - Checked for every one on both formats: no empty frame, and over a quarter of the frame at most 6 changes between
