@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { fontsReady } from "./fonts";
 import { EASE } from "./motion";
-import { COVERED, DirectionalBlur, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, Smear, SMEAR_COPIES, smearOf, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
+import { COVERED, DirectionalBlur, type Gap, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, Smear, SMEAR_COPIES, smearOf, softSide, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
 import { COLORS } from "./theme";
 import { THINGS } from "./transitions-things";
 import { WORLD } from "./transitions-world";
@@ -17,7 +17,7 @@ import { WORLD } from "./transitions-world";
  *  whipPan      — the camera is thrown sideways; whipTilt: the same upwards
  *  lightSweep   — a soft diagonal glow passes, the scenes swap under it
  *  cameraRoll   — the camera rolls a quarter turn
- *  tramPass     — a tram drives past close to the camera, the cut is behind it
+ *  tramPass     — a whole tram drives past on its rail; the scenes change softly behind it and go along with it a little
  *  paperStorm   — forms, letters and tickets blow past the camera, the cut is behind them
  *  pagePeel     — A is the top sheet of a pad and is peeled off
  *  ticketTear   — A is torn in two along a ragged edge
@@ -278,63 +278,149 @@ const CameraRoll: React.FC<Props> = ({ children, presentationDirection, presenta
 
 /* ------------------------------------------------------------------ tramPass */
 /**
- * The side of a tram so close that its roof and wheels are out of the picture. Drawn 1000 high, as long as needed.
- * One long band of windows: many separate ones would pass as a flicker.
+ * A whole tram from the side, both ends the same (such cars turn round without a loop). Drawn with its rail at y = 0:
+ * 1300 long, 730 high with the pantograph on the wire. `turn` = how far the wheels have turned (degrees), `spin` = how far
+ * they turn while the shutter is open: then the spokes smear and the rims stay sharp.
  */
-const TramSide: React.FC<{ length: number }> = ({ length }) => {
-  const line = { stroke: INK, strokeWidth: 9, strokeLinejoin: "round" as const };
-  const body = `M70 -20 H${length - 70} Q${length} -20 ${length} 60 V1020 H0 V330 Q0 40 70 -20 Z`;
-  const units = Math.max(1, Math.round((length - 300) / 900));
-  const pitch = (length - 300) / units;
+const TRAM = { long: 1300, high: 745, wheel: 46 };
+const TRAM_GLASS = "#CFE0FB";
+const TRAM_SHELL = "M100 -548 Q58 -548 46 -500 L12 -300 Q6 -262 6 -224 V-116 Q6 -84 36 -84 H1264 Q1294 -84 1294 -116 V-224 Q1294 -262 1288 -300 L1254 -500 Q1242 -548 1200 -548 Z";
+const TramWheel: React.FC<{ x: number; turn: number; spin: number }> = ({ x, turn, spin }) => (
+  <g transform={`translate(${x} ${-TRAM.wheel})`} stroke={INK}>
+    <circle r={TRAM.wheel} fill="#5B6B8C" strokeWidth="8" />
+    <circle r="33" fill="#C3CBD8" strokeWidth="5" />
+    {range(5).map((i) => (
+      <g key={i} transform={`rotate(${(turn + (i / 4 - 0.5) * spin).toFixed(1)})`} opacity="0.34">
+        {[0, 60, 120].map((a) => <path key={a} d="M0 -31 V31" stroke="#33405C" strokeWidth="9" transform={`rotate(${a})`} />)}
+      </g>
+    ))}
+    <circle r="11" fill={COLORS.yellow} strokeWidth="5" />
+  </g>
+);
+const Tram: React.FC<{ id: string; turn: number; spin: number }> = ({ id, turn, spin }) => {
+  const line = { stroke: INK, strokeWidth: 8 };
+  const shine = (x: number) => <path d={`M${x + 52} -434 L${x + 26} -300 M${x + 84} -434 L${x + 54} -286`} stroke={PAPER} strokeWidth="11" opacity="0.75" />;
+  const door = (x: number) => (
+    <g key={x}>
+      <rect x={x} y="-462" width="120" height="352" rx="10" fill={COLORS.yellow} {...line} />
+      {[x + 12, x + 66].map((leaf) => <rect key={leaf} x={leaf} y="-444" width="42" height="222" rx="12" fill={TRAM_GLASS} {...line} strokeWidth={5} />)}
+      <path d={`M${x + 60} -462 V-110`} {...line} strokeWidth={7} />
+      <path d={`M${x + 50} -196 v40 M${x + 70} -196 v40`} {...line} strokeWidth={7} />
+      <circle cx={x + 60} cy="-476" r="8" fill={COLORS.green} {...line} strokeWidth={4} />
+    </g>
+  );
+  /** One end of the car: windscreen with a pillar and the side window of the cab, lamp, bumper. */
+  const end = (
+    <g>
+      <path d="M56 -452 H92 V-268 H26 Z" fill={TRAM_GLASS} {...line} strokeWidth={6} />
+      <path d="M106 -452 H150 V-268 H106 Z" fill={TRAM_GLASS} {...line} strokeWidth={6} />
+      <path d="M74 -436 L48 -290" stroke={PAPER} strokeWidth="10" opacity="0.8" />
+      <rect x="14" y="-196" width="46" height="32" rx="14" fill="#FFF6D8" {...line} strokeWidth={6} />
+      <path d="M-6 -106 H46" {...line} strokeWidth={20} />
+      <path d="M44 -446 H18 V-410" fill="none" {...line} strokeWidth={6} />
+      <rect x="8" y="-416" width="20" height="50" rx="7" fill="#33405C" {...line} strokeWidth={5} />
+    </g>
+  );
   return (
-    <>
-      <path d={body} fill={COLORS.blue} {...line} strokeWidth={12} />
-      {/* light roof: the brand mark stands in front of it and has to stay readable */}
-      <path d={`M16 158 H${length - 5} V60 Q${length - 5} -14 ${length - 70} -14 H70 Q30 40 16 158 Z`} fill="#FFF4D6" />
-      <path d={`M14 160 H${length}`} {...line} />
-      <path d={`M0 700 H${length} V830 H0 Z`} fill={PAPER} {...line} />
-      <path d={`M0 752 H${length} V782 H0 Z`} fill={COLORS.flagRed} />
-      <path d={`M0 900 H${length} V1020 H0 Z`} fill="#33405C" {...line} />
-      {/* driver's window and lamp */}
-      <path d="M34 360 Q34 200 96 190 H230 V560 H34 Z" fill="#CFE0FB" {...line} />
-      <path d="M150 206 L66 450 M200 206 L110 500" stroke={PAPER} strokeWidth="16" strokeLinecap="round" opacity="0.8" />
-      <rect x="22" y="612" width="70" height="46" rx="20" fill={COLORS.flagGold} {...line} />
-      {range(units).map((i) => (
-        <g key={i} transform={`translate(${244 + i * pitch} 0)`}>
-          <rect x="0" y="190" width={pitch - 254} height="370" rx="26" fill="#CFE0FB" {...line} />
-          <path d="M60 216 L20 440 M120 216 L50 530" stroke={PAPER} strokeWidth="16" strokeLinecap="round" opacity="0.8" />
-          <path d={`M12 296 H${pitch - 266}`} stroke={INK} strokeWidth="7" />
-          {/* door with two leaves */}
-          <rect x={pitch - 240} y="180" width="200" height="710" rx="10" fill={COLORS.yellow} {...line} />
-          <path d={`M${pitch - 140} 180 V890`} stroke={INK} strokeWidth="12" />
-          <rect x={pitch - 222} y="208" width="64" height="462" rx="18" fill="#CFE0FB" {...line} strokeWidth={7} />
-          <rect x={pitch - 122} y="208" width="64" height="462" rx="18" fill="#CFE0FB" {...line} strokeWidth={7} />
-          <circle cx={pitch - 16} cy="640" r="15" fill={COLORS.green} {...line} strokeWidth={6} />
+    <g strokeLinejoin="round" strokeLinecap="round">
+      {/* pantograph: lower and upper arm, the head presses on the wire */}
+      <path d="M612 -548 V-568 M688 -548 V-568 M596 -570 H704" {...line} strokeWidth={9} />
+      <path d="M694 -572 L588 -646" stroke={INK} strokeWidth="13" />
+      <path d="M588 -646 L664 -724" stroke={INK} strokeWidth="13" /><path d="M588 -646 L664 -724" stroke={COLORS.flagRed} strokeWidth="5" />
+      <path d="M606 -716 Q612 -730 628 -730 H700 Q716 -730 722 -716" fill="none" {...line} strokeWidth={10} />
+      {/* boxes on the roof */}
+      {[[210, 230], [860, 230]].map(([x, w]) => <g key={x}><rect x={x} y="-588" width={w} height="44" rx="9" fill="#E6EBF2" {...line} strokeWidth={7} /><path d={range(5).map((i) => `M${x + w * (0.2 + i * 0.15)} -576 v18`).join("")} stroke="#8D97A8" strokeWidth="6" /></g>)}
+      {/* underframe and bogies */}
+      <path d="M60 -100 H1240 V-64 Q1240 -54 1230 -54 H70 Q60 -54 60 -64 Z" fill="#22304C" stroke={INK} strokeWidth="6" />
+      {[380, 920].map((x) => (
+        <g key={x}>
+          <TramWheel x={x - 72} turn={turn} spin={spin} />
+          <TramWheel x={x + 72} turn={turn} spin={spin} />
+          <path d={`M${x - 104} -58 L${x - 84} -78 H${x + 84} L${x + 104} -58 L${x + 78} -44 H${x - 78} Z`} fill="#8D97A8" {...line} strokeWidth={6} opacity="0.96" />
+          <path d={`M${x - 12} -70 v18 M${x + 12} -70 v18`} stroke={INK} strokeWidth="7" />
         </g>
       ))}
-    </>
+      {/* body */}
+      <clipPath id={`${id}shell`}><path d={TRAM_SHELL} /></clipPath>
+      <path d={TRAM_SHELL} fill={COLORS.blue} />
+      <g clipPath={`url(#${id}shell)`}>
+        <path d="M0 -560 H1300 V-478 H0 Z" fill="#FFF4D6" />
+        <path d="M0 -240 H1300 V-190 H0 Z" fill={PAPER} />
+        <path d="M0 -224 H1300 V-206 H0 Z" fill={COLORS.flagRed} />
+        <path d="M0 -122 H1300 V-80 H0 Z" fill="#33405C" />
+        <path d="M0 -478 H1300 M0 -240 H1300 M0 -190 H1300 M0 -122 H1300" fill="none" stroke={INK} strokeWidth="6" />
+        <path d="M80 -532 H1220" stroke={PAPER} strokeWidth="10" />
+      </g>
+      {end}
+      <g transform="translate(1300 0) scale(-1 1)">{end}<rect x="14" y="-196" width="46" height="32" rx="14" fill={COLORS.flagRed} {...line} strokeWidth={6} /></g>
+      {[322, 490, 658, 826].map((x) => (
+        <g key={x}>
+          <rect x={x} y="-452" width="152" height="184" rx="16" fill={TRAM_GLASS} {...line} />
+          {shine(x)}
+          <path d={`M${x + 4} -404 H${x + 148}`} stroke={INK} strokeWidth="5" />
+        </g>
+      ))}
+      {door(172)}
+      {door(1008)}
+      <rect x="470" y="-534" width="360" height="50" rx="9" fill="#22262E" {...line} strokeWidth={6} />
+      <text x="650" y="-496" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="42" letterSpacing="4" fill="#FFB02E">5 ZENTRUM</text>
+      <path d={TRAM_SHELL} fill="none" stroke={INK} strokeWidth="11" />
+    </g>
   );
 };
+const TOW = 0.2; // the scenes go along with the tram by this part of the width: it is nearer, so it is faster
 const TramPass: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
-  const { W, H } = useFrameSize();
-  const long = W * 1.12 + H * 0.16;
-  const start = W + H * 0.03;
-  // a tram does not ease: it passes at one speed
-  const nose = start - p * (start + long + H * 0.03);
-  const speed = (start + long) / frames;
-  const cutA = nose + H * 0.09;
-  const cutB = nose + long - H * 0.09;
-  if (presentationDirection === "exiting") return <AbsoluteFill style={{ clipPath: `inset(0 ${Math.max(0, W - cutA).toFixed(1)}px 0 0)` }}>{children}</AbsoluteFill>;
-  // the air behind it pulls the new scene along a little
-  const pull = 46 * (1 - EASE.out(ramp(p, 0.45, 1)));
+  const { W, H, u } = useFrameSize();
+  const id = `tram-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const isExiting = presentationDirection === "exiting";
+  // the whole tram is in the picture: roof below the first lines of a scene, rail below its last one
+  const k = (H * (W > H ? 0.52 : 0.375)) / TRAM.high;
+  const rail = H * (W > H ? 0.9 : 0.745);
+  const long = TRAM.long * k;
+  const start = W + 30 * u;
+  const way = start + long + 30 * u;
+  const nose = start - EASE.glide(p) * way;
+  const step = smearOf(EASE.glide, p, frames) * way; // px while the shutter is open
+  // the scenes change behind the tram: a soft gap travels with its middle, so A is still ahead of it and B already behind it
+  const gap: Gap = { gap: 24 * u, soft: 230 * u, unit: "px" };
+  const tow = W * TOW * ((isExiting ? 0 : 1) - EASE.camera(p));
+  const scene = (
+    <AbsoluteFill style={{ maskImage: softSide(isExiting ? "before" : "after", nose + long / 2, "linear-gradient(to right", gap) }}>
+      <AbsoluteFill style={{ translate: `${tow.toFixed(1)}px 0px` }}>
+        <DirectionalBlur x={toSigma(smearOf(EASE.camera, p, frames) * W * TOW)}>{children}</DirectionalBlur>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+  if (isExiting) return scene;
+  const seen = Math.min(EASE.camera(ramp(p, 0, 0.2)), 1 - EASE.camera(ramp(p, 0.8, 1)));
+  const turn = -((nose - start) / k / TRAM.wheel) * (180 / Math.PI);
+  const around = 420 * k;
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ clipPath: `inset(0 0 0 ${Math.min(W, Math.max(0, cutB)).toFixed(1)}px)` }}>
-        <AbsoluteFill style={{ translate: `${-pull}px 0px` }}>{children}</AbsoluteFill>
-      </AbsoluteFill>
-      <DirectionalBlur x={toSigma(speed * SHUTTER) * 0.55}>
-        <svg width={long} height={H} viewBox={`0 0 ${(long / H) * 1000} 1000`} style={{ position: "absolute", left: nose, top: 0, overflow: "visible" }}>
-          <TramSide length={(long / H) * 1000} />
+      {scene}
+      <svg width={W} height={H} style={{ position: "absolute", overflow: "visible" }}>
+        <defs>
+          {/* the rail is there only around the tram and fades out ahead of and behind it */}
+          <linearGradient id={`${id}near`} gradientUnits="userSpaceOnUse" x1={nose - around} x2={nose + long + around} y1="0" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.24" stopColor="#fff" /><stop offset="0.76" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={`${id}wire`}><stop offset="0" stopColor={INK} stopOpacity="0" /><stop offset="0.4" stopColor={INK} /><stop offset="0.6" stopColor={INK} /><stop offset="1" stopColor={INK} stopOpacity="0" /></linearGradient>
+          <mask id={`${id}mask`} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}><rect width={W} height={H} fill={`url(#${id}near)`} /></mask>
+          <radialGradient id={`${id}shade`}><stop offset="0.3" stopColor={INK} stopOpacity="0.34" /><stop offset="1" stopColor={INK} stopOpacity="0" /></radialGradient>
+        </defs>
+        <g mask={`url(#${id}mask)`} opacity={seen}>
+          {range(Math.ceil(W / (92 * k)) + 1).map((i) => <rect key={i} x={(i * 92 - 30) * k} y={rail + 9 * k} width={54 * k} height={17 * k} rx={5 * k} fill="#C98B52" stroke={INK} strokeWidth={5 * k} />)}
+          <path d={`M0 ${rail + 5 * k} H${W}`} stroke={INK} strokeWidth={15 * k} />
+          <path d={`M0 ${rail + 3 * k} H${W}`} stroke="#C3CBD8" strokeWidth={5 * k} />
+        </g>
+        {/* only a short piece of the wire, so it does not run through the words */}
+        <rect x={nose + long / 2 - 330 * k} y={rail - 740.5 * k} width={660 * k} height={5 * k} fill={`url(#${id}wire)`} />
+        <ellipse cx={nose + long / 2} cy={rail + 12 * k} rx={long * 0.54} ry={34 * k} fill={`url(#${id}shade)`} />
+      </svg>
+      {/* the car itself is smeared only a little: the eye follows it, so it stays recognisable */}
+      <DirectionalBlur x={toSigma(step) * 0.3}>
+        <svg width={long} height={H} style={{ position: "absolute", left: nose, top: 0, overflow: "visible" }}>
+          <g transform={`translate(0 ${rail.toFixed(1)}) scale(${k.toFixed(4)})`}><Tram id={id} turn={-turn} spin={(step / k / TRAM.wheel) * (180 / Math.PI)} /></g>
         </svg>
       </DirectionalBlur>
     </AbsoluteFill>
@@ -825,4 +911,4 @@ export const SEAMLESS = {
  */
 export const SEAMLESS_LEAD = 34;
 /** The same for the other transitions: words and object arrive together with their scene. */
-export const SCENE_LEAD = 10;
+export const SCENE_LEAD = 20;

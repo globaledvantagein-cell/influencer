@@ -86,6 +86,19 @@ export const Smear: React.FC<{ p: number; frames: number; isFast: boolean; step?
   );
 };
 
+/* ------------------------------------------------------------------ the soft gap between two scenes */
+export type Gap = { gap: number; soft: number; unit?: "%" | "px" };
+/**
+ * A mask with one soft edge at `x` along a gradient (`shape` is its beginning). The scene before the edge has faded out
+ * `gap` ahead of it, the one after it only starts to fade in `gap` behind it, so at no point both can be seen.
+ */
+export const softSide = (side: "before" | "after", x: number, shape: string, { gap, soft, unit = "%" }: Gap) => {
+  const s = (v: number) => `${v.toFixed(2)}${unit}`;
+  return side === "after" ? `${shape}, transparent ${s(x + gap)}, #000 ${s(x + gap + soft)})` : `${shape}, #000 ${s(x - gap - soft)}, transparent ${s(x - gap)})`;
+};
+/** Where the edge is when it has come `k` of the way over a picture of length `size`; at 0 and 1 it is quite outside. */
+export const edgeAt = (k: number, size: number, { gap, soft }: Gap) => mix(-gap - soft, size + gap + soft, k);
+
 /* ------------------------------------------------------------------ building blocks */
 export const COVERED = 0.13; // sheets and doors that carry scene A are solid from here on; before it the next scene stays hidden behind them
 /** Torn halves and doors belong in front of the scene they uncover. */
