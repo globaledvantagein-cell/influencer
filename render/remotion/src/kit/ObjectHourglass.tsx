@@ -116,6 +116,9 @@ export const HourglassObject: Draw = ({ t }) => {
   const grainsTurning = turning ? range(300).map((i) => { const [y, x] = [rnd(i, "ty") * 64, (rnd(i, "tx") * 2 - 1)]; const g = ((angle * Math.PI) / 180); const px = x * radiusAt(y); return { x: px * Math.cos(g) - y * Math.sin(g), y: px * Math.sin(g) + y * Math.cos(g), i }; }) : [];
 
   const swing = angle;
+  // the light stays where it is: while the glass turns over, its shading melts into the one of the other way up
+  const over = turning ? soften(angle, 40, 140) : 0;
+  const rear = 2.4 * Math.cos((angle * Math.PI) / 180); // the rear post ends on the side where it began
   // the grains that turn are not the ones that lie or sink: one lot melts into the other
   const lie = isBefore ? 1 - soften(c, 0, TURN[0]) : soften(c, RUN[0] + (1 - share) * 4, RUN[0] + 26);
   const glassPath = poly([...wall(1, 0.8), ...wall(-1, 0.8).reverse()]);
@@ -130,7 +133,9 @@ export const HourglassObject: Draw = ({ t }) => {
         {/* behind the sand: discs, rear post, the far side of the glass */}
         <g transform={`rotate(${swing.toFixed(3)})`}>
           {both(<Disc />)}
-          <Post x={2.4} isBack />
+          {over > 0 && <g transform="rotate(180)" opacity={over}>{both(<Disc />)}</g>}
+          <g opacity={1 - over}><Post x={rear} isBack /></g>
+          {over > 0 && <g transform="rotate(180)" opacity={over}><Post x={-rear} isBack /></g>}
           {both(<path d={glassPath} fill={GLASS} opacity="0.6" />)}
         </g>
         {/* sand */}
@@ -203,6 +208,7 @@ export const HourglassObject: Draw = ({ t }) => {
           )}
           <path d="M-3.8 -2 Q-2.6 0 -3.8 2 M3.8 -2 Q2.6 0 3.8 2" fill="none" stroke={INK} strokeWidth="2.6" />
           <Post x={-27.5} /><Post x={27.5} />
+          {over > 0 && <g transform="rotate(180)" opacity={over}><Post x={-27.5} /><Post x={27.5} /></g>}
         </g>
         {/* light of the window: it stays where it is while the glass turns through it */}
         <clipPath id="hourglass-glass"><path d={`${poly(bulb(swing))}${poly(bulb(swing + 180))}`} /></clipPath>
