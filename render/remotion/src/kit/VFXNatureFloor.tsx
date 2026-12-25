@@ -120,8 +120,8 @@ export const PaperAsh: React.FC<SceneFx> = ({ zone, ...fx }) => {
     if (q.isEmber) {
       // yellow in the air, red on the floor, then only a grey crumb
       const heat = at.isDown ? 2 : at.age < 26 ? 0 : 1;
-      if (at.landed < 70) embers[heat].push(`M${at.x.toFixed(1)} ${at.y.toFixed(1)}h.01`);
-      else dark.push(`M${(at.x - 3 * u).toFixed(1)} ${at.y.toFixed(1)}h${5 * u}v${3 * u}h${-5 * u}Z`);
+      if (at.landed < 70) embers[heat].push(`M${at.x.toFixed(2)} ${at.y.toFixed(2)}h.01`);
+      else dark.push(`M${(at.x - 3 * u).toFixed(2)} ${at.y.toFixed(2)}h${5 * u}v${3 * u}h${-5 * u}Z`);
       continue;
     }
     const come = soft(at.age, 0, 9);

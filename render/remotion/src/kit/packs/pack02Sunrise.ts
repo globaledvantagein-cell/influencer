@@ -32,7 +32,7 @@ export const discPath = (t: number, isMirrored = false) => {
     const a = (i / 84) * Math.PI * 2;
     const up = seenHeight(high + SUN * Math.sin(a));
     const step = Math.exp(-(((up - 4) / 26) ** 2)) * (1.5 * Math.sin(up * 0.62 + t * 0.13) + 0.8 * Math.sin(up * 1.35 - t * 0.09));
-    return `${(x + SUN * Math.cos(a) + Math.sign(Math.cos(a)) * step).toFixed(1)} ${(HORIZON - (isMirrored ? 2 * MIRAGE - up : up)).toFixed(1)}`;
+    return `${(x + SUN * Math.cos(a) + Math.sign(Math.cos(a)) * step).toFixed(2)} ${(HORIZON - (isMirrored ? 2 * MIRAGE - up : up)).toFixed(2)}`;
   });
   return `M${points.join("L")}Z`;
 };

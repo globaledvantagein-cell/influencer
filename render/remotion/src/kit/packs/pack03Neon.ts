@@ -58,7 +58,7 @@ export const toPath = (line: Point[], isClosed = false) => {
       const long = Math.hypot(dx, dy);
       if (long > 1e-6 && Math.abs(dx * (p[1] - was[1]) - dy * (p[0] - was[0])) < FLAT * long && dx * (p[0] - was[0]) + dy * (p[1] - was[1]) > 0 && (next[0] - p[0]) * dx + (next[1] - p[1]) * dy > 0) continue;
     }
-    d += `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    d += `${i ? "L" : "M"}${p[0].toFixed(2)} ${p[1].toFixed(2)}`;
     was = p;
   }
   return isClosed ? `${d}Z` : d;

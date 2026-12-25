@@ -5,7 +5,7 @@ import React, { createContext, useContext, useLayoutEffect, useRef } from "react
 import { AbsoluteFill, interpolate, random } from "remotion";
 import { clamp, EASE, swell } from "./motion";
 import { MORE_DRAWERS, type MoreParticles } from "./particleDrawings";
-import { flight, type ParticleScene, slowAge, softAbs } from "./particleTools";
+import { clearOfName, flight, type ParticleScene, slowAge, softAbs } from "./particleTools";
 import { COLORS } from "./theme";
 import { softBlur } from "./softBlur";
 
@@ -86,7 +86,7 @@ type Body = {
 };
 /** Speeds are px per frame on a 1080 px wide picture; the physics behind them is written at each drawing below. */
 const BODIES: Record<ParticlePreset, Body> = {
-  coins: { count: 16, life: 135 },
+  coins: { count: 16, life: 125 },
   confetti: { count: 70, life: 140 },
   paper: { count: 9, life: 150 },
   rain: { count: 80, life: 90, isLoop: true },
@@ -129,7 +129,7 @@ export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duratio
   const gone = interpolate(t, [lasts * 0.62, lasts], [1, 0], { ...clamp, easing: EASE.camera }) * interpolate(t, [0, body.isLoop ? 30 : 8], [0, 1], { ...clamp, easing: EASE.camera });
   const draw = DRAWERS[preset];
   return (
-    <AbsoluteFill style={cover}>
+    <AbsoluteFill style={{ ...cover, maskImage: clearOfName(W, H) }}>
       <svg width={W} height={H} style={{ position: "absolute", overflow: "visible", opacity: gone }}>
         {draw({ n, t, u, W, H, pick, x0: origin.x * W, y0: origin.y * H })}
       </svg>
@@ -139,11 +139,11 @@ export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duratio
 const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
   ...MORE_DRAWERS,
   // Coins are heavy: free fall, one low hop on the floor, then they lie down flat.
-  // Shown at 0.46 of real time, so the eye can follow each of them.
+  // Shown at 0.62 of real time, so the eye can follow each of them.
   coins: ({ n, t, u, W, H, pick, x0, y0 }) => {
     const floor = Math.min(H * 0.97, y0 + H * 0.34);
     return range(n).map((i) => {
-      const age = slowAge(t - pick(i, "born") * 20, 0.46);
+      const age = slowAge(t - pick(i, "born") * 12, 0.62);
       if (age <= 0) return null;
       const size = mix(29, 44, pick(i, "size")) * u;
       const up = -mix(26, 44, pick(i, "up")) * u;
@@ -174,7 +174,7 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
       const flat = mix(1, 0.34, EASE.camera(Math.min(1, Math.max(0, age - rests + 5) / 13)));
       const w = softAbs(face, 0.17) * Math.min(1, age / 2);
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${(y + size * (1 - flat)).toFixed(1)}) rotate(${((pick(i, "tilt") - 0.5) * 70 * (1 - EASE.camera(near))).toFixed(1)}) scale(${size.toFixed(2)})`}>
+        <g key={i} transform={`translate(${x.toFixed(2)} ${(y + size * (1 - flat)).toFixed(2)}) rotate(${((pick(i, "tilt") - 0.5) * 70 * (1 - EASE.camera(near))).toFixed(2)}) scale(${size.toFixed(2)})`}>
           <ellipse cx={0.12 * ((flat - 0.34) / 0.66)} cy={0.16 * ((1 - flat) / 0.66)} rx={w} ry={flat} fill="#B97F12" stroke={INK} strokeWidth="0.13" />
           <ellipse rx={w} ry={flat} fill={COLORS.yellow} stroke={INK} strokeWidth="0.13" />
           {w > 0.4 && (
@@ -187,18 +187,18 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
       );
     });
   },
-  // Paper strips tumble round their long side at about 5 turns a second, filmed at half the speed, and glide sideways while they sink.
+  // Paper strips tumble round their long side at about 5 turns a second, filmed at 0.6 of the speed, and glide sideways while they sink.
   confetti: ({ n, t, u, pick, x0, y0 }) =>
     range(n).map((i) => {
-      const age = slowAge(t - pick(i, "born") * 12, 0.5);
+      const age = slowAge(t - pick(i, "born") * 12, 0.6);
       if (age <= 0) return null;
       const a = mix(-165, -15, pick(i, "dir")) * (Math.PI / 180);
       const speed = mix(34, 92, pick(i, "speed")) * u;
-      const at = flight(age, Math.cos(a) * speed, Math.sin(a) * speed * 1.15, mix(4, 9, pick(i, "fall")) * u, mix(6, 9, pick(i, "slow")), (pick(i, "wind") - 0.5) * 5 * u);
-      const tumble = Math.cos(age * mix(0.3, 0.62, pick(i, "spin")) + pick(i, "phase") * 6);
+      const at = flight(age, Math.cos(a) * speed, Math.sin(a) * speed * 1.15, mix(6, 11, pick(i, "fall")) * u, mix(6, 9, pick(i, "slow")), (pick(i, "wind") - 0.5) * 5 * u);
+      const tumble = Math.cos(age * mix(0.25, 0.5, pick(i, "spin")) + pick(i, "phase") * 6);
       const c = i % CONFETTI.length;
       const [w, h] = [mix(26, 42, pick(i, "w")) * u, mix(15, 22, pick(i, "h")) * u];
-      return <rect key={i} x={-w / 2} y={-h / 2} width={w} height={h} fill={tumble > 0 ? CONFETTI[c] : CONFETTI_BACK[c]} transform={`translate(${(x0 + at.x).toFixed(1)} ${(y0 + at.y).toFixed(1)}) rotate(${(pick(i, "turn") * 180 + age * (pick(i, "yaw") - 0.5) * 8).toFixed(1)}) scale(${Math.min(1, age / 2).toFixed(3)} ${(softAbs(tumble, 0.12) * Math.min(1, age / 2)).toFixed(3)})`} />;
+      return <rect key={i} x={-w / 2} y={-h / 2} width={w} height={h} fill={tumble > 0 ? CONFETTI[c] : CONFETTI_BACK[c]} transform={`translate(${(x0 + at.x).toFixed(2)} ${(y0 + at.y).toFixed(2)}) rotate(${(pick(i, "turn") * 180 + age * (pick(i, "yaw") - 0.5) * 8).toFixed(2)}) scale(${Math.min(1, age / 2).toFixed(3)} ${(softAbs(tumble, 0.12) * Math.min(1, age / 2)).toFixed(3)})`} />;
     }),
   // Office paper sinks at 1.1 m/s; it swings from side to side and is slowest where it turns round.
   paper: ({ n, t, u, W, pick, x0, y0 }) =>
@@ -216,7 +216,7 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
       const tilt = Math.cos(swing) * 24 * settled + (pick(i, "turn") - 0.5) * 50;
       const lean = mix(1, 0.72 + 0.28 * softAbs(Math.cos(swing)), settled) * Math.min(1, age / 3);
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(${k.toFixed(3)} ${(k * lean).toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
+        <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${tilt.toFixed(2)}) scale(${k.toFixed(3)} ${(k * lean).toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
           <path d="M-52 -74 H30 L52 -52 V74 H-52 Z" fill="#fff" stroke={INK} strokeWidth="5" />
           <path d="M30 -74 V-52 H52 Z" fill="#DDE3EE" stroke={INK} strokeWidth="5" />
           <path d="M-34 -50 H8" stroke={[COLORS.blue, COLORS.flagRed, COLORS.green][i % 3]} strokeWidth="9" />
@@ -238,7 +238,7 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
           const round = Math.floor(way / (H + 200));
           const y = (way % (H + 200)) - 100;
           const x = pick(i + round * 1000, "x") * W * 1.2 - W * 0.1 - y * slant;
-          return `M${x.toFixed(0)} ${y.toFixed(0)}l${(-long * slant).toFixed(1)} ${long.toFixed(1)}`;
+          return `M${x.toFixed(2)} ${y.toFixed(2)}l${(-long * slant).toFixed(2)} ${long.toFixed(2)}`;
         })
         .join("");
     return (
@@ -258,7 +258,7 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
       const round = Math.floor(way / (H + 80));
       const y = (way % (H + 80)) - 40;
       const x = pick(i + round * 1000, "x") * W + Math.sin((t / mix(100, 180, pick(i, "period"))) * Math.PI * 2 + i) * mix(18, 48, near) * u;
-      return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r} fill="#fff" stroke={COLORS.blueLight} strokeWidth={2.4 * u} opacity={mix(0.65, 1, near)} />;
+      return <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={r} fill="#fff" stroke={COLORS.blueLight} strokeWidth={2.4 * u} opacity={mix(0.65, 1, near)} />;
     }),
   // Dust hangs in the air and drifts on it; it comes and goes in the light.
   dust: ({ n, t, u, W, H, pick }) =>
@@ -266,7 +266,7 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
       const x = pick(i, "x") * W + noise2D(`dx${i}`, t / 130, 0) * 90 * u;
       const y = pick(i, "y") * H - t * mix(0.2, 0.9, pick(i, "rise")) * u + noise2D(`dy${i}`, t / 130, 3) * 70 * u;
       const seen = 0.5 + 0.5 * Math.sin((t / mix(90, 140, pick(i, "breath"))) * Math.PI * 2 + i * 1.7);
-      return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={mix(4, 10, pick(i, "r")) * u} fill="#B98A2E" opacity={(0.16 + 0.4 * seen).toFixed(3)} />;
+      return <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={mix(4, 10, pick(i, "r")) * u} fill="#B98A2E" opacity={(0.16 + 0.4 * seen).toFixed(3)} />;
     }),
 };
 

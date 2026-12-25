@@ -16,7 +16,7 @@ import { BRAKE, coffeeAt, GO, irisAt, planetAt, PORT, pushAt, rapidityAt, shakeA
  * Space. Laws and numbers are in the motion file of each effect; here they are only drawn. Every effect has two parts: one
  * behind the whole scene, which knows where the words are, and one in front of the object.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 /** A star with four thin points. */
 const sparkle = (x: number, y: number, r: number, waist = 0.13) => `M${n1(x)} ${n1(y - r)}Q${n1(x + r * waist)} ${n1(y - r * waist)} ${n1(x + r)} ${n1(y)}Q${n1(x + r * waist)} ${n1(y + r * waist)} ${n1(x)} ${n1(y + r)}Q${n1(x - r * waist)} ${n1(y + r * waist)} ${n1(x - r)} ${n1(y)}Q${n1(x - r * waist)} ${n1(y - r * waist)} ${n1(x)} ${n1(y - r)}Z`;
