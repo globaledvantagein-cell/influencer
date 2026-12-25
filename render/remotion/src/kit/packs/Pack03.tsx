@@ -4,6 +4,7 @@ import { EASE, swell } from "../motion";
 import { softAbs } from "../particleTools";
 import { grow, soft, useSlowFx } from "../slowMotion";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx } from "../vfxTools";
+import type { SceneZone } from "../textZone";
 import type { Pack } from "./pack";
 import { BALL_LAMPS, ballAt, type Facet, TURN_AT, turnAt } from "./pack03Ball";
 import { type Area, DROP_IN, netOf, poolEdge, ringAt, seenAt, type Splash, waterAt } from "./pack03Caustics";
@@ -20,9 +21,12 @@ import { type Car, CARS, classOf, comesTo, lineOf, loopRoad, type Road, windingR
  * Where the free lower part of the page begins, for an effect that only knows its object: the content of a scene is centred,
  * so the object's top lies at about the same height whatever the text is. Gives the board's y for a y on the page (px).
  */
-const boardOf = (size: number, isShort: boolean) => {
-  const unit = (size / 200) * (isShort ? 1 : 1.5);
-  return { unit, yOf: (pageY: number) => (pageY - (isShort ? 372 : 198)) / unit, xOf: (pageX: number) => 100 + (pageX - (isShort ? 540 : 960)) / unit };
+const boardOf = (size: number, isShort: boolean, zone?: SceneZone) => {
+  const unit = zone ? zone.object.size / 200 : (size / 200) * (isShort ? 1 : 1.5);
+  const top = zone?.object.y ?? (isShort ? 372 : 198);
+  const yOf = (pageY: number) => (pageY - top) / unit;
+  // `lowOf`: the same for what lies on the floor, moved down until it is below the words
+  return { unit, yOf, xOf: (pageX: number) => 100 + (pageX - (isShort ? 540 : 960)) / unit, lowOf: (pageY: number) => yOf(isShort && zone ? Math.max(pageY, zone.text.bottom + 14) : pageY) };
 };
 
 /* ------------------------------------------------------------------ NeonSign */
@@ -88,7 +92,7 @@ const NeonSign: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.9);
   if (!isOn) return null;
   const isShort = H > W;
-  const { unit, yOf, xOf } = boardOf(size, isShort);
+  const { unit, yOf, xOf } = boardOf(size, isShort, fx.zone);
   const hang = hangAt(t);
   const glows = TUBES.map((tube) => glowAt(tube, t));
   const lever = switchAt(t);
@@ -237,11 +241,11 @@ const RoseWindow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.9);
   if (!isOn) return null;
   const isShort = H > W;
-  const { unit, xOf, yOf } = boardOf(size, isShort);
+  const { unit, xOf, yOf, lowOf } = boardOf(size, isShort, fx.zone);
   const px = (n: number) => n / unit;
   const sun = sunAt(t);
   const built = grow(t, 0, 45);
-  const room: Room = isShort ? { x: 100, horizon: yOf(960), far: yOf(1405), near: yOf(1862), half: px(488) } : { x: 100, horizon: yOf(800), far: yOf(908), near: yOf(1050), half: px(760) };
+  const room: Room = isShort ? { x: 100, horizon: Math.min(yOf(960), lowOf(1405) - px(445)), far: lowOf(1405), near: yOf(1862), half: px(488) } : { x: 100, horizon: yOf(800), far: yOf(908), near: yOf(1050), half: px(760) };
   const onFloor = (across: number, away: number) => floorPoint(room, across, away);
   const ring = (r: number) => range(73).map((i): Point => onFloor(Math.sin((i / 72) * Math.PI * 2) * r, Math.cos((i / 72) * Math.PI * 2) * r));
 
@@ -469,9 +473,9 @@ const LightTrails: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.74);
   if (!isOn) return null;
   const isShort = H > W;
-  const { unit, yOf } = boardOf(size, isShort);
+  const { unit, yOf, lowOf } = boardOf(size, isShort, fx.zone);
   const loop = loopRoad(isShort ? 78 : 165);
-  const low = windingRoad(isShort ? { x: 100, horizon: yOf(1130), near: yOf(1858), wide: 1.12, unit: 23 / unit, tall: 1 } : { x: 100, horizon: yOf(824), near: yOf(1066), wide: 2.9, unit: 17 / unit, tall: 0.5 });
+  const low = windingRoad(isShort ? { x: 100, horizon: lowOf(1130), near: yOf(1858), wide: 1.12, unit: 23 / unit, tall: 1 } : { x: 100, horizon: yOf(824), near: yOf(1066), wide: 2.9, unit: 17 / unit, tall: 0.5 });
   const lowName = `low${unit.toFixed(3)}${isShort}`;
   const n = loop.spots.length;
   const onLoop = (k: number) => Math.round(loop.cuts[1] + (k - 0.25) * 2 * (loop.cuts[2] - loop.cuts[1])); // 0 = start of the bend, 1 = once round
@@ -715,7 +719,7 @@ const MirrorBall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.9);
   if (!isOn) return null;
   const isShort = H > W;
-  const { unit, xOf, yOf } = boardOf(size, isShort);
+  const { unit, xOf, yOf } = boardOf(size, isShort, fx.zone);
   const px = (n: number) => n / unit;
   const spot = isShort ? { x: 540, y: 1552, r: 180, wall: 3.4 } : { x: 368, y: 400, r: 150, wall: 5.6 };
   const rise = grow(t, 4, 36); // a gas spring lifts it
@@ -724,7 +728,8 @@ const MirrorBall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const power = BALL_LAMPS.map(({ litAt }) => soft(t, litAt, 26));
   const { facets, spots } = ballAt(turnAt(t), power, spot.wall);
   // text and logo stay free: how much of a spot is left near them (page px)
-  const zones = isShort ? [[540, 1160, 470, 150], [540, 220, 262, 46]] : [[960, 790, 760, 100], [1640, 78, 200, 42]];
+  const text = fx.zone?.text;
+  const zones = isShort ? [text ? [540, (text.top + text.bottom) / 2, text.half, (text.bottom - text.top) / 2] : [540, 1160, 470, 150], [540, 220, 262, 46]] : [[960, 790, 760, 100], [1640, 78, 200, 42]];
   const free = (x: number, y: number) => zones.reduce((k, [cx, cy, w, h]) => Math.min(k, ramp(Math.max(Math.abs(x - cx) - w, Math.abs(y - cy) - h), 34, 120)), 1);
   const spotPaths = spots.map((list) => {
     let d = "";

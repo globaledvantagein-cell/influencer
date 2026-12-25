@@ -248,12 +248,13 @@ const EuroObject: Draw = ({ t }) => {
 const SHIELD_RIM = "M100 12 Q126 30 163 32 V92 Q163 147 100 181 Q37 147 37 92 V32 Q74 30 100 12 Z";
 const SHIELD_FIELD = "M100 29 Q125 44 149 46 V92 Q149 136 100 164 Q51 136 51 92 V46 Q75 44 100 29 Z";
 const ShieldObject: Draw = ({ t }) => {
-  const SHUT = 26;
+  // whole with its tick after 1.2 s on screen (23 ticks of story), so a short scene shows it too
+  const SHUT = 13;
   const gap = reach(t, [0, SHUT], [28, 0]);
-  const rim = soft(t, SHUT - 6, 60);
-  const boss = soft(t, 34, 62);
-  const tick = soft(t, 56, 76);
-  const FIRST = 84;
+  const rim = soft(t, 5, 21);
+  const boss = soft(t, 6, 19);
+  const tick = soft(t, 13, 23);
+  const FIRST = 58;
   const EVERY = 120;
   const HIT = 32;
   const round = Math.max(0, Math.floor((t - FIRST) / EVERY));
@@ -272,10 +273,10 @@ const ShieldObject: Draw = ({ t }) => {
       {/* laurel: a stem and nine leaf pairs a side, each leaf rustling on its own */}
       {[-1, 1].map((m) => (
         <g key={m} transform={`translate(100 100) scale(${m} 1)`}>
-          <path d="M8 87 A84 87 0 0 0 76 -37" fill="none" stroke={GREEN_D} strokeWidth="4" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - soft(t, 14, 62)} opacity={soft(t, 14, 24)} />
+          <path d="M8 87 A84 87 0 0 0 76 -37" fill="none" stroke={GREEN_D} strokeWidth="4" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - soft(t, 4, 24)} opacity={soft(t, 4, 10)} />
           {Array.from({ length: 9 }, (_, i) => {
             const a = 1.36 - i * 0.215;
-            const p = soft(t, 20 + i * 3.4, 40 + i * 3.4);
+            const p = soft(t, 6 + i * 1.1, 17 + i * 1.1);
             const x = Math.cos(a) * 84;
             const y = Math.sin(a) * 87;
             const sway = Math.sin(t / 18 + i * 0.7) * 3.5;
@@ -317,7 +318,7 @@ const ShieldObject: Draw = ({ t }) => {
           [66, 146],
           [134, 146],
         ].map(([x, y], i) => {
-          const p = soft(t, 42 + i * 3, 60 + i * 3);
+          const p = soft(t, 9 + i, 19 + i);
           return (
             <g key={i} transform={`translate(${x} ${y}) scale(${p})`}>
               <circle r="5" fill={YELLOW} {...d} strokeWidth={2.4} />

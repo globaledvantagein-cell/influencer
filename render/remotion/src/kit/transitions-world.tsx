@@ -3,6 +3,7 @@ import { AbsoluteFill } from "remotion";
 import { LEAF_COLORS, LEAVES } from "./leafShapes";
 import { EASE, swell } from "./motion";
 import { ChangeBehind, COVERED, DirectionalBlur, edgeAt, type Gap, GroundShade, inFront, INK, mix, PAPER, pick, plain, type Point, type Props, ramp, range, smearOf, softSide, solidAt, toPath, toSigma, useFrameSize } from "./seamlessTools";
+import { clearOfName } from "./particleTools";
 import { COLORS } from "./theme";
 
 /**
@@ -425,44 +426,29 @@ const BookTurn: React.FC<Props> = ({ children, presentationDirection, presentati
 };
 
 /* ------------------------------------------------------------------ dialTurn */
-const RINGS = 5;
+/** One dial with its marks turns a third round and opens; B stands still inside it. The words never turn, the ring is gone before it is at the site name. */
 const DialTurn: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
   const [cx, cy] = [W / 2, H * 0.46];
-  const far = Math.hypot(W / 2, H * 0.54) + 20;
-  const radius = (i: number) => far * [0, 0.2, 0.38, 0.58, 0.78, 1][i];
-  const state = range(RINGS).map((i) => {
-    // from the middle outwards, every second ring the other way round
-    const k = EASE.camera(ramp(p, 0.02 + i * 0.08, 0.64 + i * 0.08));
-    const way = i % 2 ? -1 : 1;
-    return { angle: way * 120, k };
-  });
-  const seen = Math.min(solidAt(p), solidAt(1 - p));
+  const far = Math.hypot(W / 2, H * 0.54) + 40 * u;
+  const e = EASE.camera(ramp(p, 0.04, 0.96));
+  const r = far * e;
+  const ring = `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+  if (isExiting) return <AbsoluteFill style={{ clipPath: `path(evenodd, "M0 0H${W}V${H}H0Z${ring}")` }}>{children}</AbsoluteFill>;
+  const wide = 34 * u * ramp(r, 0, 260 * u);
   return (
     <AbsoluteFill>
-      {/* A turns away and fades, B comes in with the same turn: in no ring both can be seen */}
-      {state.map((ring, i) => (isExiting ? ring.k < 0.5 : ring.k > 0.5) && (
-        <AbsoluteFill key={i} style={{ opacity: ramp(Math.abs(ring.k - 0.5), 0, 0.2), transformOrigin: `${cx}px ${cy}px`, transform: `rotate(${(ring.angle * (ring.k - (isExiting ? 0 : 1))).toFixed(2)}deg)`, clipPath: `path(evenodd, "${[radius(i + 1), radius(i)].filter((r) => r > 0).map((r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`).join("")}")` }}>{children}</AbsoluteFill>
-      ))}
-      {!isExiting && (
-        <Drawing opacity={seen}>
-          {state.slice(0, RINGS - 1).map((ring, i) => {
-            const r = radius(i + 1);
-            const marks = 24 + i * 16;
-            return (
-              <g key={i} transform={`translate(${cx} ${cy}) rotate(${ring.angle * ring.k})`}>
-                <circle r={r} fill="none" stroke={INK} strokeWidth={46 * u} />
-                <circle r={r} fill="none" stroke={STEEL} strokeWidth={32 * u} />
-                <circle r={r} fill="none" stroke={COLORS.yellow} strokeWidth={32 * u} opacity={swell(ring.k) ** 0.5} />
-                {range(marks).map((m) => <path key={m} d={`M0 ${-r - 14 * u} V${-r + (m % 4 ? 2 : 13) * u}`} stroke={INK} strokeWidth={(m % 4 ? 4 : 7) * u} transform={`rotate(${(m * 360) / marks})`} />)}
-              </g>
-            );
-          })}
-          {/* the fixed pointer of the dial */}
-          <path d={`M${cx - 34 * u} ${cy - radius(4) - 78 * u} H${cx + 34 * u} L${cx} ${cy - radius(4) - 26 * u} Z`} fill={COLORS.flagRed} stroke={INK} strokeWidth={8 * u} />
+      <AbsoluteFill style={{ clipPath: `path("${ring}")` }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ maskImage: clearOfName(W, H) }}>
+        <Drawing opacity={ramp(r, 20 * u, 160 * u) * (1 - ramp(r, 430 * u, 640 * u))}>
+          <g transform={`translate(${cx} ${cy}) rotate(${(120 * e).toFixed(2)})`}>
+            <circle r={r} fill="none" stroke={INK} strokeWidth={wide + 14 * u} />
+            <circle r={r} fill="none" stroke={COLORS.yellow} strokeWidth={wide} />
+            {range(36).map((m) => <path key={m} d={`M0 ${-r - wide * 0.4} V${-r + wide * (m % 3 ? 0 : 0.4)}`} stroke={INK} strokeWidth={(m % 3 ? 4 : 7) * u} transform={`rotate(${m * 10})`} />)}
+          </g>
         </Drawing>
-      )}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

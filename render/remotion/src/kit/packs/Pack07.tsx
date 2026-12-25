@@ -1,5 +1,6 @@
 import React, { useId } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
+import type { SceneZone } from "../textZone";
 import { EASE, swell } from "../motion";
 import type { Pack } from "./pack";
 import { type Bead, fillBody, type Grid, gridOver, mirrored, outlineOf, slopesOf } from "./pack07Field";
@@ -20,7 +21,11 @@ const ellipse = (x: number, y: number, rx: number, ry: number) => `M${fine(x - r
  * Where the page and the words end, in units of the object's board. A scene centres object and words in a box of the page; on a
  * Short a smaller object means a longer text (two lines at 600 px, four at 360 px).
  */
-const roomOf = (size: number, W: number, H: number) => {
+const roomOf = (size: number, W: number, H: number, zone?: SceneZone) => {
+  if (zone) { // the scene has measured it
+    const [unit, top] = [zone.object.size / 200, zone.object.y];
+    return { isShort: H > W, unit, half: W / 2 / unit, foot: (H - top) / unit, wordsEnd: (zone.text.bottom - top) / unit };
+  }
   const isShort = H > W;
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
   const tall = size * 1.04 + 36 + mix(572, 286, ramp(size, 360, 600));
@@ -75,7 +80,7 @@ export const LiquidMetal: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H);
+  const { isShort, half, foot, wordsEnd } = roomOf(size, W, H, fx.zone);
   const edge = half - 17;
   const stages: Stage[] = isShort
     ? [{ x: 100, floor: foot - 26, high: Math.min(130, foot - wordsEnd - 66), edge, from: FLOOR + 24, sides: [-1, 1], isFalling: true }]
@@ -420,7 +425,7 @@ export const HoneyDrip: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
+  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H, fx.zone);
   const floor = FLOOR + 3;
   const shelf = isShort ? half - 14 : 150;
   const line = isShort ? 1.6 : 1.8;
@@ -597,7 +602,7 @@ export const OilFilm: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H);
+  const { isShort, unit, half, foot, wordsEnd } = roomOf(size, W, H, fx.zone);
   const streets = isShort ? [{ left: 100 - half + 16, right: 100 + half - 16, top: FLOOR - 20, bottom: FLOOR + 16, size: 20 }, { left: 100 - half, right: 100 + half, top: Math.max(wordsEnd + 16, foot - 158), bottom: foot + 8, size: 32 }] : [{ left: 100 - half, right: 100 + half, top: FLOOR - 62, bottom: FLOOR + 17, size: 25 }];
   const puddles: Puddle[] = isShort
     ? [{ x: 100, y: FLOOR - 1, wide: 134, deep: 54, seed: 2, grows: 0 }, { x: 100, y: (streets[1].top + foot) / 2 + 5, wide: half - 14, deep: 172, seed: 5, grows: 14 }]

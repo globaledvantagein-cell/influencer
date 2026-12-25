@@ -1,0 +1,8 @@
+[
+  {"vfx": "calmTown", "text": "Your new home town", "icon": "house", "dur": 240},
+  {"vfx": "calmTrain", "text": "On your way to work", "icon": "suitcase", "dur": 240},
+  {"vfx": "calmRiver", "text": "Take your time to choose", "icon": "globe", "dur": 240},
+  {"vfx": "calmDesk", "text": "Get your papers ready", "icon": "cv", "dur": 240},
+  {"vfx": "calmMeadow", "text": "Time off is part of the job", "icon": "calendar", "dur": 240},
+  {"vfx": "calmCrane", "text": "Build your career step by step", "icon": "briefcase", "dur": 260}
+]

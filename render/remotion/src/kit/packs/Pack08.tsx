@@ -1,5 +1,6 @@
 import React, { useId, useMemo } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
+import type { SceneZone } from "../textZone";
 import { COLORS } from "../theme";
 import type { Pack } from "./pack";
 import { type Flight, flightAt, gustAt, leavesOffAt, lifeAt, pointsAt, SEEDS } from "./pack08Clock";
@@ -248,8 +249,12 @@ const pageOf = (zone: SceneFx["zone"], W: number, H: number, u: number): Page & 
   return { isShort, k: ((isShort ? 3 : 2.18) * u) / unit, half: W / 2 / unit, foot: (H - y) / unit, wordsHalf: words.half / unit, wordsTop: (words.top - y) / unit, wordsEnd: (words.bottom - y) / unit, board: { x, y, unit } };
 };
 /** The same page as the object alone can know it: a scene centres object and words, and a smaller object means a longer text. */
-const guessPage = (size: number, W: number, H: number) => {
+const guessPage = (size: number, W: number, H: number, zone?: SceneZone) => {
   const isShort = H > W;
+  if (zone) { // the scene has measured it
+    const [exact, y] = [zone.object.size / 200, zone.object.y];
+    return { isShort, unit: exact, k: (isShort ? 3 : 2.18) / exact, half: (isShort ? 540 : 960) / exact, wordsTop: 214, wordsEnd: (zone.text.bottom - y) / exact };
+  }
   const unit = (size * (isShort ? 1 : 1.48)) / 200;
   const tall = size * 1.04 + 36 + mix(572, 286, ramp(size, 360, 600));
   const top = isShort ? 830 - tall / 2 : 195;
@@ -500,7 +505,7 @@ const VineClimb: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 export const VineGrow: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { isShort, k } = guessPage(size, W, H);
+  const { isShort, k } = guessPage(size, W, H, fx.zone);
   const side = (isFront: boolean) => <Shoots shoots={screwsOf(isShort)} isShort={isShort} isFront={isFront} k={k} t={t} />;
   return <><OnObject size={size} opacity={seen} isBehind>{side(false)}</OnObject><OnObject size={size} opacity={seen}>{side(true)}</OnObject></>;
 };
@@ -712,7 +717,7 @@ const SOD_FLOWERS: [Head, number, number, number, number][] = [["poppy", -8, 52,
 export const GrassWind: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, u, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const { unit } = guessPage(size, W, H);
+  const { unit } = guessPage(size, W, H, fx.zone);
   const wide = W / u;
   const pageX = (x: number) => wide / 2 + (x - 100) * unit;
   const rise = springTo(t, 0.16);
@@ -959,7 +964,7 @@ const DandelionLawn: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const guess = guessPage(size, W, H);
+  const guess = guessPage(size, W, H, fx.zone);
   const { isShort } = guess;
   const line = 1.5;
   const flights = seedsInAir(t, { ...guess, foot: guess.wordsEnd + 160 * guess.k }, isLite).filter(({ isNear }) => isNear);
@@ -1190,7 +1195,7 @@ const TreeOnPage: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 export const AutumnTree: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const guess = guessPage(size, W, H);
+  const guess = guessPage(size, W, H, fx.zone);
   const { falling } = autumnAt(t, { ...guess, wordsHalf: 0, foot: guess.wordsEnd + 160 * guess.k });
   return <OnObject size={size} opacity={seen}><FallenLeaves leaves={falling.filter(({ isAtObject }) => isAtObject)} line={1.4} /></OnObject>;
 };

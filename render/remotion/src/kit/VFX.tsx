@@ -5,7 +5,8 @@ import React, { createContext, useContext, useLayoutEffect, useRef } from "react
 import { AbsoluteFill, interpolate, random } from "remotion";
 import { clamp, EASE, swell } from "./motion";
 import { MORE_DRAWERS, type MoreParticles } from "./particleDrawings";
-import { clearOfName, flight, type ParticleScene, slowAge, softAbs } from "./particleTools";
+import { clearOfWords, flight, keepIn, liftOf, type ParticleScene, slowAge, softAbs } from "./particleTools";
+import type { SceneZone } from "./textZone";
 import { COLORS } from "./theme";
 import { softBlur } from "./softBlur";
 
@@ -85,8 +86,9 @@ type Body = {
   isLoop?: boolean; // falls through the picture again and again
 };
 /** Speeds are px per frame on a 1080 px wide picture; the physics behind them is written at each drawing below. */
+export const PARTICLES: ParticlePreset[] = ["coins", "confetti", "rain", "snow", "dust", "paper", "leaves", "petals", "hearts", "notes", "balloons", "bubbles", "stars", "sparks"];
 const BODIES: Record<ParticlePreset, Body> = {
-  coins: { count: 16, life: 125 },
+  coins: { count: 16, life: 230 },
   confetti: { count: 70, life: 140 },
   paper: { count: 9, life: 150 },
   rain: { count: 80, life: 90, isLoop: true },
@@ -112,8 +114,9 @@ type ParticlesProps = VfxProps & {
   seed?: string;
   /** Where bursts (coins, confetti, paper) start, as parts of the frame. */
   origin?: { x: number; y: number };
+  zone?: SceneZone; // where the words stand: nothing is seen in front of or behind them
 };
-export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duration, count, seed = "fx", origin = { x: 0.5, y: 0.42 }, intensity = 1, lite }) => {
+export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duration, count, seed = "fx", origin = { x: 0.5, y: 0.42 }, zone, intensity = 1, lite }) => {
   const frame = useKitFrame();
   const { width: W, height: H } = useKitConfig();
   const isLite = useLite(lite);
@@ -125,60 +128,55 @@ export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duratio
   const wide = W > H ? 1.5 : 1; // a wider picture needs more pieces for the same density
   const n = Math.round((count ?? body.count * (body.isLoop ? wide : 1)) * Math.min(2, intensity) * (isLite ? 0.5 : 1));
   const pick = (i: number, what: string) => random(`${seed}-${preset}-${i}-${what}`);
-  // everything fades over the last quarter, so nothing disappears at once
-  const gone = interpolate(t, [lasts * 0.62, lasts], [1, 0], { ...clamp, easing: EASE.camera }) * interpolate(t, [0, body.isLoop ? 30 : 8], [0, 1], { ...clamp, easing: EASE.camera });
+  // everything fades at the end, so nothing disappears at once
+  const gone = interpolate(t, [lasts - Math.min(lasts * 0.38, 54), lasts], [1, 0], { ...clamp, easing: EASE.camera }) * interpolate(t, [0, body.isLoop ? 30 : 8], [0, 1], { ...clamp, easing: EASE.camera });
   const draw = DRAWERS[preset];
   return (
-    <AbsoluteFill style={{ ...cover, maskImage: clearOfName(W, H) }}>
+    <AbsoluteFill style={{ ...cover, ...clearOfWords(W, H, zone) }}>
       <svg width={W} height={H} style={{ position: "absolute", overflow: "visible", opacity: gone }}>
         {draw({ n, t, u, W, H, pick, x0: origin.x * W, y0: origin.y * H })}
       </svg>
     </AbsoluteFill>
   );
 };
+const ROLL = 34; // ticks of its own clock a coin rolls
 const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
   ...MORE_DRAWERS,
-  // Coins are heavy: free fall, one low hop on the floor, then they lie down flat.
+  // Coins are heavy: free fall beside the words, then each one rolls along the lower edge to a place of its own and lies down.
   // Shown at 0.62 of real time, so the eye can follow each of them.
-  coins: ({ n, t, u, W, H, pick, x0, y0 }) => {
-    const floor = Math.min(H * 0.97, y0 + H * 0.34);
+  coins: (scene) => {
+    const { n, t, u, W, H, pick, x0, y0 } = scene;
+    const lift = Math.sqrt(liftOf(scene, 296));
     return range(n).map((i) => {
       const age = slowAge(t - pick(i, "born") * 12, 0.62);
       if (age <= 0) return null;
       const size = mix(29, 44, pick(i, "size")) * u;
-      const up = -mix(26, 44, pick(i, "up")) * u;
+      const floor = H - 22 * u - size * 1.2; // the lower edge of the picture; every coin lies whole inside it
+      const up = -mix(26, 44, pick(i, "up")) * u * lift;
       // out to both sides, so they come down beside the text and not behind the middle of it
-      const side = (i % 2 ? 1 : -1) * mix(8, 17, pick(i, "side")) * u * (W > H ? 1.6 : 1);
+      const way = i % 2 ? 1 : -1;
+      const side = way * mix(8, 17, pick(i, "side")) * u * (W > H ? 1.6 : 1);
       const g = GRAVITY * u;
-      let [x, y, vy, vx, left, hits] = [x0 + (pick(i, "x") - 0.5) * 60 * u, y0, up, side, age, 0];
-      // when it comes to rest: until then it turns so that it lands on its face
-      const first = (-up + Math.sqrt(up * up + 2 * g * Math.max(0, floor - y0))) / g;
-      const rests = first + (2 * (up + g * first) * 0.2) / g;
-      // from bounce to bounce in closed form
-      for (; hits < 2; hits++) {
-        const land = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, floor - y))) / g;
-        if (left < land) break;
-        x += vx * land;
-        y = floor;
-        vy = -(vy + g * land) * 0.2;
-        vx *= 0.7;
-        left -= land;
-      }
-      const isLying = hits === 2;
-      if (!isLying) {
-        x += vx * left;
-        y += vy * left + (g * left * left) / 2;
-      }
-      const near = Math.min(1, age / rests);
+      const [from, fall] = [x0 + (pick(i, "x") - 0.5) * 60 * u, Math.max(0, floor - y0)];
+      const lands = (-up + Math.sqrt(up * up + 2 * g * fall)) / g;
+      const since = age - lands; // on the ground
+      const hop = (2 * (up + g * lands) * 0.16) / g;
+      const landX = keepIn(from + side * lands, size * 1.25, W);
+      const goal = W / 2 + way * W * (0.05 + 0.39 * (((Math.floor(i / 2) * 5) % 8) + 0.5) / 8);
+      const rolled = (goal - landX) * EASE.camera(Math.min(1, Math.max(0, since) / ROLL));
+      const x = since < 0 ? keepIn(from + side * age, size * 1.25, W) : landX + rolled;
+      const y = since < 0 ? y0 + up * age + (g * age * age) / 2 : floor - Math.max(0, (g * since * (hop - since)) / 2);
+      const near = Math.min(1, age / lands);
       const face = Math.cos((1 - near) ** 1.3 * Math.round(mix(3, 6, pick(i, "spin"))) * Math.PI);
-      const flat = mix(1, 0.34, EASE.camera(Math.min(1, Math.max(0, age - rests + 5) / 13)));
+      const flat = mix(1, 0.34, EASE.camera(Math.min(1, Math.max(0, since - ROLL + 9) / 15)));
+      const turn = ((rolled / size) * 180) / Math.PI;
       const w = softAbs(face, 0.17) * Math.min(1, age / 2);
       return (
         <g key={i} transform={`translate(${x.toFixed(2)} ${(y + size * (1 - flat)).toFixed(2)}) rotate(${((pick(i, "tilt") - 0.5) * 70 * (1 - EASE.camera(near))).toFixed(2)}) scale(${size.toFixed(2)})`}>
           <ellipse cx={0.12 * ((flat - 0.34) / 0.66)} cy={0.16 * ((1 - flat) / 0.66)} rx={w} ry={flat} fill="#B97F12" stroke={INK} strokeWidth="0.13" />
           <ellipse rx={w} ry={flat} fill={COLORS.yellow} stroke={INK} strokeWidth="0.13" />
           {w > 0.4 && (
-            <g transform={`scale(${w.toFixed(3)} ${flat.toFixed(3)})`}>
+            <g transform={`scale(${w.toFixed(3)} ${flat.toFixed(3)}) rotate(${turn.toFixed(2)})`}>
               <circle r="0.74" fill="none" stroke="#D99A1B" strokeWidth="0.1" />
               <path d="M0.34 -0.36 A0.46 0.46 0 1 0 0.34 0.36 M-0.6 -0.1 H0.1 M-0.6 0.13 H0.06" fill="none" stroke={INK} strokeWidth="0.15" strokeLinecap="round" />
             </g>
@@ -188,29 +186,34 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
     });
   },
   // Paper strips tumble round their long side at about 5 turns a second, filmed at 0.6 of the speed, and glide sideways while they sink.
-  confetti: ({ n, t, u, pick, x0, y0 }) =>
-    range(n).map((i) => {
+  confetti: (scene) => {
+    const { n, t, u, W, pick, x0, y0 } = scene;
+    const lift = liftOf(scene, 700);
+    return range(n).map((i) => {
       const age = slowAge(t - pick(i, "born") * 12, 0.6);
       if (age <= 0) return null;
       const a = mix(-165, -15, pick(i, "dir")) * (Math.PI / 180);
       const speed = mix(34, 92, pick(i, "speed")) * u;
-      const at = flight(age, Math.cos(a) * speed, Math.sin(a) * speed * 1.15, mix(6, 11, pick(i, "fall")) * u, mix(6, 9, pick(i, "slow")), (pick(i, "wind") - 0.5) * 5 * u);
+      const at = flight(age, Math.cos(a) * speed, Math.sin(a) * speed * 1.15 * lift, mix(6, 11, pick(i, "fall")) * u, mix(6, 9, pick(i, "slow")), (pick(i, "wind") - 0.5) * 5 * u);
       const tumble = Math.cos(age * mix(0.25, 0.5, pick(i, "spin")) + pick(i, "phase") * 6);
       const c = i % CONFETTI.length;
       const [w, h] = [mix(26, 42, pick(i, "w")) * u, mix(15, 22, pick(i, "h")) * u];
-      return <rect key={i} x={-w / 2} y={-h / 2} width={w} height={h} fill={tumble > 0 ? CONFETTI[c] : CONFETTI_BACK[c]} transform={`translate(${(x0 + at.x).toFixed(2)} ${(y0 + at.y).toFixed(2)}) rotate(${(pick(i, "turn") * 180 + age * (pick(i, "yaw") - 0.5) * 8).toFixed(2)}) scale(${Math.min(1, age / 2).toFixed(3)} ${(softAbs(tumble, 0.12) * Math.min(1, age / 2)).toFixed(3)})`} />;
-    }),
+      return <rect key={i} x={-w / 2} y={-h / 2} width={w} height={h} fill={tumble > 0 ? CONFETTI[c] : CONFETTI_BACK[c]} transform={`translate(${keepIn(x0 + at.x, 24 * u, W).toFixed(2)} ${(y0 + at.y).toFixed(2)}) rotate(${(pick(i, "turn") * 180 + age * (pick(i, "yaw") - 0.5) * 8).toFixed(2)}) scale(${Math.min(1, age / 2).toFixed(3)} ${(softAbs(tumble, 0.12) * Math.min(1, age / 2)).toFixed(3)})`} />;
+    });
+  },
   // Office paper sinks at 1.1 m/s; it swings from side to side and is slowest where it turns round.
-  paper: ({ n, t, u, W, pick, x0, y0 }) =>
-    range(n).map((i) => {
+  paper: (scene) => {
+    const { n, t, u, W, pick, x0, y0 } = scene;
+    const lift = liftOf(scene, 640);
+    return range(n).map((i) => {
       const age = slowAge(t - pick(i, "born") * 18, 0.55);
       if (age <= 0) return null;
       const a = mix(-150, -30, pick(i, "dir")) * (Math.PI / 180);
       const speed = mix(50, 95, pick(i, "speed")) * u;
-      const at = flight(age, Math.cos(a) * speed, Math.sin(a) * speed, 11 * u, 8);
+      const at = flight(age, Math.cos(a) * speed, Math.sin(a) * speed * lift, 11 * u, 8);
       const swing = (age / 35) * Math.PI * 2 + pick(i, "phase") * 6;
       const settled = 1 - Math.exp(-age / 14); // it only starts to swing when the throw is over
-      const x = x0 + at.x + Math.sin(swing) * W * 0.06 * settled;
+      const x = keepIn(x0 + at.x + Math.sin(swing) * W * 0.06 * settled, 105 * u, W);
       const y = y0 + at.y - Math.cos(swing * 2) * 9 * u * settled;
       const k = mix(0.8, 1.15, pick(i, "size")) * u;
       const tilt = Math.cos(swing) * 24 * settled + (pick(i, "turn") - 0.5) * 50;
@@ -224,7 +227,8 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
           <path d="M-32 48 q9 -20 16 0 t16 -4 t18 0" fill="none" stroke={COLORS.blue} strokeWidth="4.5" />
         </g>
       );
-    }),
+    });
+  },
   // Drops of 2 to 3 mm fall at 7 to 8 m/s; the streak is the way they make while the shutter is open. Filmed at a third of the speed.
   rain: ({ n, t, u, W, H, pick }) => {
     const slant = 0.17;

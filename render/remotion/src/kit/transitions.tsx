@@ -47,17 +47,17 @@ const Lift: React.FC<Props> = ({ children, presentationDirection, presentationPr
 /** Two pages next to each other pass by; in the middle of the way the camera stands a little further back. */
 const DEEP = 0.07;
 const BLUR_SHARE = 0.7; // text is all edges: the full smear of a page would look like fog
-const PUSH_WAY = 0.74; // of the height: the pages are only as far apart as their content is high
+const PUSH_WAY = 0.6; // of the height: the pages are only as far apart as their content is high, so the middle is never empty
 const Push: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
   const { W, H } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
   const e = EASE.cine(p);
-  const way = H * (W > H ? 0.86 : PUSH_WAY);
+  const way = H * (W > H ? 0.76 : PUSH_WAY);
   const sigma = toSigma(smearOf(EASE.cine, p, frames) * way) * BLUR_SHARE;
   // what goes up fades out below the site name, which stands there
   const top = mix(-0.2, W > H ? 0.1 : 0.14, ramp(e, 0, 0.1)) * H;
   return (
-    <AbsoluteFill style={{ opacity: isExiting ? 1 - ramp(e, 0.72, 0.98) : 1, maskImage: isExiting ? `linear-gradient(transparent ${top.toFixed(1)}px, #000 ${(top + H * 0.09).toFixed(1)}px)` : undefined }}>
+    <AbsoluteFill style={{ opacity: isExiting ? 1 - ramp(e, 0.74, 0.99) : ramp(e, 0, 0.16), maskImage: isExiting ? `linear-gradient(transparent ${top.toFixed(1)}px, #000 ${(top + H * 0.09).toFixed(1)}px)` : undefined }}>
       <AbsoluteFill style={{ scale: String(1 - DEEP * (isExiting ? e : 1 - e)), translate: `0px ${((isExiting ? -e : 1 - e) * way).toFixed(1)}px` }}>
         <DirectionalBlur y={sigma}>{children}</DirectionalBlur>
       </AbsoluteFill>

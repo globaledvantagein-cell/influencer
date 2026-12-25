@@ -7,7 +7,7 @@ import { softBlur } from "./softBlur";
 
 /**
  * The third set of seamless transitions: things that turn, roll, fall and open. Rules as in transitions-seamless.tsx.
- *  calendarFlip — the pages of a wall calendar fly over, the last one is B
+ *  calendarFlip — the sheet of a wall calendar turns up over its rings, B is the next one
  *  windowOpen   — A is on the two wings of a window; they swing open onto B
  *  newsSpin     — B comes spinning in on the front page of a newspaper
  *  scissorCut   — scissors cut A in two, the lower half falls
@@ -42,34 +42,14 @@ const Behind: React.FC<{ p: number; from?: number; small?: number; children: Rea
 );
 
 /* ------------------------------------------------------------------ calendarFlip */
-const LEAVES = 3;
 const CalendarFlip: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
   const solid = Math.min(solidAt(p), solidAt(1 - p));
   const back = 1 - 0.1 * Math.min(EASE.inOut(ramp(p, 0, 0.24)), 1 - EASE.inOut(ramp(p, 0.76, 1)));
   const bar = 62 * u;
-  /** Page i turns up over the rings; the first one is A, the ones after it are days going by. */
-  const turned = (i: number) => EASE.camera(ramp(p, 0.08 + i * 0.17, 0.08 + i * 0.17 + 0.52)) * 180;
-  const page = (i: number, content: React.ReactNode) => {
-    const a = turned(i);
-    if (a >= 89.5) return null;
-    return (
-      <AbsoluteFill key={i} style={{ transformOrigin: "50% 0%", transform: `rotateX(${a.toFixed(2)}deg)`, zIndex: LEAVES - i, opacity: i && p < COVERED ? 0 : 1 }}>
-        <AbsoluteFill style={{ background: SHEET, border: `${8 * u}px solid ${INK}`, borderRadius: 14 * u, boxSizing: "border-box", opacity: i ? 1 : solid }} />
-        {content}
-        <AbsoluteFill style={{ background: INK, opacity: 0.13 * Math.sin((a * Math.PI) / 180) }} />
-      </AbsoluteFill>
-    );
-  };
-  const day = (i: number) => (
-    <Drawing>
-      <path d={`M${8 * u} ${H * 0.2} H${W - 8 * u} V${20 * u} H${8 * u} Z`} fill={i % 2 ? COLORS.blue : COLORS.flagRed} stroke={INK} strokeWidth={8 * u} />
-      {range(3).map((k) => <path key={k} d={`M${W * (0.16 + k * 0.26)} ${H * 0.145} h${W * 0.15}`} stroke={PAPER} strokeWidth={20 * u} />)}
-      <text x={W / 2} y={H * (W > H ? 0.72 : 0.6)} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={Math.min(W, H) * 0.62} fill={INK}>{i + 1}</text>
-      {range(14).map((k) => <rect key={k} x={W * (0.1 + (k % 7) * 0.117)} y={H * (W > H ? 0.82 : 0.78) + Math.floor(k / 7) * 74 * u} width={W * 0.085} height={52 * u} rx={8 * u} fill={k === i + 2 ? COLORS.yellow : "#E3E8F2"} stroke={INK} strokeWidth={4 * u} />)}
-    </Drawing>
-  );
+  /** One sheet turns up over the rings, calmly, over the whole change: it carries A, and B lies under it. */
+  const turned = EASE.camera(ramp(p, 0.12, 0.92)) * 180;
   const stage: React.CSSProperties = { perspective: `${2.2 * Math.max(W, H)}px`, perspectiveOrigin: "50% 30%", scale: String(back), transformOrigin: "50% 48%" };
   // B lies below all the pages; it is part of the pad from the first moment on
   if (!isExiting) return (
@@ -78,12 +58,18 @@ const CalendarFlip: React.FC<Props> = ({ children, presentationDirection, presen
         {[3, 2, 1].map((i) => <rect key={i} x={i * 9 * u} y={i * 12 * u} width={W} height={H} rx={14 * u} fill={i % 2 ? "#E3E8F2" : SHEET} stroke={INK} strokeWidth={6 * u} />)}
         <rect width={W} height={H} rx={14 * u} fill={SHEET} stroke={INK} strokeWidth={8 * u} />
       </Drawing>
-      {turned(LEAVES - 1) > 1 && children}
+      {turned > 1 && p > COVERED && children}
     </AbsoluteFill>
   );
   return (
     <AbsoluteFill style={stage}>
-      {range(LEAVES).map((i) => page(i, i ? day(i) : children))}
+      {turned < 89.5 && (
+        <AbsoluteFill style={{ transformOrigin: "50% 0%", transform: `rotateX(${turned.toFixed(2)}deg)` }}>
+          <AbsoluteFill style={{ background: SHEET, border: `${8 * u}px solid ${INK}`, borderRadius: 14 * u, boxSizing: "border-box", opacity: solid }} />
+          {children}
+          <AbsoluteFill style={{ background: INK, opacity: 0.13 * Math.sin((turned * Math.PI) / 180) }} />
+        </AbsoluteFill>
+      )}
       <AbsoluteFill style={{ zIndex: 9 }}>
         <Drawing opacity={solid}>
           <rect x={-14 * u} y={-bar * 0.55} width={W + 28 * u} height={bar} rx={18 * u} fill={WOOD} stroke={INK} strokeWidth={9 * u} />

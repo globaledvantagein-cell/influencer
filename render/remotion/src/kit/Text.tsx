@@ -2,6 +2,7 @@ import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
 import { interpolate, spring } from "remotion";
 import { blurOf, EASE, SPRING, TIME, clamp } from "./motion";
+import { breakLines } from "./textZone";
 import { COLORS, FONT } from "./theme";
 
 /**
@@ -26,8 +27,10 @@ export const Kinetic: React.FC<{
   const frame = useKitFrame();
   const ink = color ?? COLORS.ink;
   const accent = emphasis ?? COLORS.blue;
-  const words = text.split(/\s+/).filter(Boolean);
-  const step = Math.min(stagger, TIME.spread / Math.max(1, words.length - 1));
+  // lines of about equal length; a font without measured widths is wrapped by the browser
+  const lines = maxWidth !== undefined && font === "display" ? breakLines(text, size, maxWidth) : [text.split(/\s+/).filter(Boolean)];
+  const isWrapped = maxWidth === undefined || font !== "display";
+  const step = Math.min(stagger, TIME.spread / Math.max(1, lines.flat().length - 1));
   return (
     <div
       style={{
@@ -38,14 +41,13 @@ export const Kinetic: React.FC<{
         color: ink,
         textAlign: align,
         maxWidth,
-        display: "flex",
-        flexWrap: "wrap",
-        justifyContent: align === "center" ? "center" : "flex-start",
-        columnGap: size * 0.24,
         letterSpacing: font === "display" ? "-0.005em" : "-0.01em",
       }}
     >
-      {words.map((raw, i) => {
+      {lines.map((words, n) => (
+      <div key={n} style={{ display: "flex", flexWrap: isWrapped ? "wrap" : "nowrap", justifyContent: align === "center" ? "center" : "flex-start", columnGap: size * 0.24 }}>
+      {words.map((raw, inLine) => {
+        const i = lines.slice(0, n).reduce((sum, line) => sum + line.length, inLine);
         const isMarked = /^\*.*\*[.,!?:]*$/.test(raw);
         const isEmphasis = isMarked || /\d/.test(raw);
         const w = raw.replace(/\*/g, "");
@@ -89,6 +91,8 @@ export const Kinetic: React.FC<{
           </span>
         );
       })}
+      </div>
+      ))}
     </div>
   );
 };
@@ -211,6 +215,7 @@ export const Line: React.FC<{
           fontSize: size,
           color: hasBand ? COLORS.ink : (color ?? COLORS.inkSoft),
           textAlign: "center",
+          textWrap: "balance",
           lineHeight: 1.25,
           opacity: p,
           translate: `0px ${(1 - p) * 24}px`,

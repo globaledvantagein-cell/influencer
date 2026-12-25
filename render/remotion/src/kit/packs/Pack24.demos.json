@@ -1,0 +1,6 @@
+[
+  {"vfx": "guillocheWeave", "text": "What is the EU Blue Card?", "icon": "card", "dur": 330},
+  {"vfx": "borderOpens", "text": "Your way to Germany", "icon": "suitcase", "dur": 390},
+  {"vfx": "ruleBreaks", "text": "The rule has changed", "icon": "scale", "dur": 330},
+  {"vfx": "newsWave", "text": "Visa news this week", "icon": "phone", "dur": 360}
+]

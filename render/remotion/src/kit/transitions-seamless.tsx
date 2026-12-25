@@ -657,7 +657,7 @@ const MapFold: React.FC<Props> = ({ children, presentationDirection, presentatio
 };
 
 /* ------------------------------------------------------------------ rackFocus */
-const DEFOCUS = 30; // px at 1080
+const DEFOCUS = 9; // px at 1080: large words can be read at any moment
 const RackFocus: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
@@ -665,7 +665,7 @@ const RackFocus: React.FC<Props> = ({ children, presentationDirection, presentat
   const off = isExiting ? EASE.inOut(ramp(p, 0, 0.72)) : 1 - EASE.inOut(ramp(p, 0.28, 1));
   const blur = off * DEFOCUS * u;
   return (
-    <AbsoluteFill style={{ opacity: isExiting ? 1 - ramp(p, 0.38, 0.68) : ramp(p, 0.32, 0.62), scale: String(isExiting ? 1 + 0.05 * off : 1 - 0.04 * off), filter: softBlur(blur) }}>
+    <AbsoluteFill style={{ opacity: isExiting ? 1 - EASE.inOut(ramp(p, 0.42, 0.58)) : EASE.inOut(ramp(p, 0.42, 0.58)), scale: String(isExiting ? 1 + 0.05 * off : 1 - 0.04 * off), filter: softBlur(blur) }}>
       {children}
     </AbsoluteFill>
   );

@@ -1,0 +1,6 @@
+[
+  {"vfx": "filterFunnel", "text": "Filter the noise", "icon": "briefcase", "dur": 210},
+  {"vfx": "worldRoutes", "text": "The world works here", "icon": "suitcase", "dur": 200},
+  {"vfx": "siteBuilds", "text": "One website for it all", "icon": "laptop", "dur": 240},
+  {"vfx": "alertBells", "text": "Never miss a new job", "icon": "phone", "dur": 260}
+]
