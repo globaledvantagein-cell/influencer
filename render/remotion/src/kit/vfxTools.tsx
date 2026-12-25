@@ -13,7 +13,7 @@ export const ramp = (t: number, from: number, to: number) => interpolate(t, [fro
 export const pick = (i: number, what: string) => random(`vfx-${what}-${i}`);
 
 /** Points as the inside of a path, every `every`-th of them. */
-export const line = (points: readonly (readonly [number, number])[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L");
+export const line = (points: readonly (readonly [number, number])[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L");
 
 /** `zone`: where the scene has its words and its object (pixels), for effects that must keep away from them. */
 export type SceneFx = VfxProps & { duration?: number; zone?: SceneZone };
