@@ -1,0 +1,22 @@
+{
+  "id": "eg032-study-uni-assist",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Applying to a German", "kicker": "Study & First Job", "headline": "Applying via *uni-assist*?", "flap": "€75", "sub": "What it does, what it costs, when to send", "icon": "university", "vfx": "folderFan"},
+    {"type": "quote", "on": "Careful here. Many", "text": "Uploaded *too late*", "by": "No time to fix a missing document", "icon": "hourglass", "transition_in": "ticketTear"},
+    {"type": "list", "on": "Here's how it", "title": "What uni-assist *does*", "items": [
+      {"text": "Checks your certificates", "on": "checks your certificates", "icon": "cv"},
+      {"text": "For your chosen universities", "on": "for your chosen", "icon": "university"},
+      {"text": "Converts your grades", "on": "converts your grades", "icon": "calculator"}
+    ], "transition_in": "lensPass"},
+    {"type": "bars", "on": "Your first course", "title": "What it *costs*", "unit": "€", "bars": [
+      {"label": "First course in a semester", "value": 75, "display": "€75", "highlight": true, "on": "Your first course"},
+      {"label": "Each extra course, same semester", "value": 30, "display": "€30", "on": "Each extra course"}
+    ], "vfx": "priceTagRain", "transition_in": "dialTurn"},
+    {"type": "stat", "on": "Send everything at", "value": "8 weeks", "label": "Before the deadline, at least", "sub": "Time to send a missing document", "icon": "calendar", "vfx": "hourSand", "transition_in": "mailAway"},
+    {"type": "quote", "on": "And not every", "text": "Check your *university's* own website", "by": "Not every university uses uni-assist", "icon": "search", "transition_in": "bookTurn"},
+    {"type": "cta", "on": "Planning your first", "line": "Find your first job", "url": "englishjobsgermany.com", "sub": "Entry-level jobs, no German needed"},
+    {"type": "quote", "on": "Which university are", "text": "Which *university* are you applying to?", "by": "Tell us in the comments", "icon": "cap"}
+  ],
+  "thumbnail": {"words": "UNI-ASSIST: €75", "accent": "Send 8 weeks early", "icon": "university"}
+}
