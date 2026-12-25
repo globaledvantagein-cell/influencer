@@ -45,6 +45,8 @@ export const MIST_FX = [
   "curtainOpen", "sunriseGlow", "rainbowArc", "aurora", "thermalRise", "volcano", "tornado", "fishSchool", "medalDrop", "confettiCannon",
   "envelopeBurst", "stampStorm", "formsFly", "checklistRain", "origamiFold", "mirrorBall", "honeyDrip",
 ];
+/** Effects with a pale sky over the whole page: the site name is readable on it, a hole in the sky would look like a stain. */
+export const SKY_FX = ["rainToSun"];
 /** Moments (ticks from, to) in which something moves so fast that a camera would blur it: measured by tools/measureMotion.mjs. */
 const FAST = fastParts as unknown as Record<string, [number, number][]>;
 type FastKind = "object" | "behind" | "around";

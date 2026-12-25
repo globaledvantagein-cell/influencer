@@ -1,5 +1,5 @@
 import { useKitConfig, useKitFrame } from "../kit/clock";
-import { FX_REACH, isFast, MELTING_FX, MIST_FX, OBJECT_FX, SCENE_FX, shutterAt, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
+import { FX_REACH, isFast, MELTING_FX, MIST_FX, OBJECT_FX, SCENE_FX, shutterAt, SKY_FX, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
 import { clearOfName, mistBehindWords } from "../kit/particleTools";
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile } from "remotion";
@@ -99,7 +99,7 @@ const zoneOf = (s: SceneBase, format: "short" | "long") => {
   return deriveZone(format, null);
 };
 /** Scenery that stands on the lower edge of the picture. */
-const SCENERY = ["skyline", "autobahn", "harbour", "alps", "christmasMarket", "forest", "trainView"];
+const SCENERY = ["skyline", "autobahn", "harbour", "alps", "christmasMarket", "forest", "trainView", "calmTown", "calmTrain", "calmRiver", "calmDesk", "calmMeadow", "calmCrane"];
 const isScenery = (v: unknown) => SCENERY.some((name) => name === v);
 /** What the film crew (kit/film.tsx) has to know about a scene: where things stand, what is behind them, when the action comes. */
 export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
@@ -147,7 +147,7 @@ const BackLayers: React.FC<BackProps> = ({ s, at, objectStart, format }) => {
     const seen = TIGHT_SCENE_FX.includes(s.vfx) && (roomOf(zone, format) ?? TIGHT_ROOM) < TIGHT_ROOM ? tightZone(zone) : zone;
     // a two-part effect keeps the time of its object
     const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
-    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{format === "long" || MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={netOf(s.vfx, W, H, zone)}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />}</Shutter>;
+    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{(format === "long" && !SKY_FX.includes(s.vfx)) || MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={netOf(s.vfx, W, H, zone)}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />}</Shutter>;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
