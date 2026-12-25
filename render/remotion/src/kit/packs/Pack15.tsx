@@ -119,12 +119,12 @@ const CymbalStar: React.FC<{ y: number; k: number; turn: number }> = ({ y, k, tu
 
 /** Carved oak round a tower: a post towards the middle, a crown with teeth, gold leaves and a ball on top. */
 const Tower: React.FC<{ side: number; tower: ReturnType<typeof towerOf>; k: number }> = ({ side, tower: { top, inner, outer }, k }) => {
-  if (k <= 0.02) return null;
-  const y = mix(BASE - 20, top + 4, k);
+  if (k <= 0) return null;
+  const y = mix(BASE - 9, top + 4, k);
   const [mid, half] = [(inner + outer) / 2, (outer - inner) / 2];
   const hang = range(7).map((i) => { const s = (i - 3) / 3; return `M${n1(mid + s * half * 0.84 - half * 0.13)} ${n1(y)}q${n1(half * 0.13)} ${n1(8 + 9 * s * s)} ${n1(half * 0.26)} 0Z`; }).join("");
   return (
-    <g transform={`translate(100 0) scale(${side} 1)`}>
+    <g transform={`translate(100 0) scale(${side} 1)`} opacity={soft(k, 0, 0.2).toFixed(3)}>
       <path d={box(inner - 3, y, 6, BASE - y)} fill={OAK.lit} stroke={INK} strokeWidth="1.9" /><path d={`M${n1(inner + 1.2)} ${n1(y + 6)}V${BASE - 5}`} stroke={OAK.dark} strokeWidth="1.7" />
       <path d={box(inner - 4.4, y + 3, 8.8, 5) + box(inner - 4.4, BASE - 6, 8.8, 6)} fill={GOLD.body} stroke={INK} strokeWidth="1.5" />
       <path d={hang} fill={GOLD.body} stroke={INK} strokeWidth="1.3" />
@@ -842,7 +842,7 @@ export const WireSong: React.FC<SceneFx> = ({ zone, ...fx }) => {
       <g transform={placeOf(floor)}>
         {[-1, 1].map((side, i) => <g key={side} transform={`translate(0 ${n1(up(i))})`}><WirePole x={side * (wires.half + 4)} top={wires.top - 12 * wires.k} foot={foot} wires={ends} side={side} k={isShort ? 1 : 1.35} /></g>)}
         {t > 28 && <PageWires wires={wires} isShort={isShort} t={t} grown={soft(t, 28, 60)} />}
-        {t > 50 && <g transform={`translate(${n1(-wires.half + (isShort ? 26 : 40))} ${n1(wireAt(wires, isShort, 1, -wires.half + 15, t))}) scale(${n2(wires.gap)})`} fill="none"><path d={CLEF} pathLength={1} strokeDasharray="1 1" strokeDashoffset={(1 - soft(t, 50, 92)).toFixed(4)} stroke={INK} strokeWidth="0.3" /></g>}
+        {t > 50 && <g transform={`translate(${n1(-wires.half + (isShort ? 26 : 40))} ${n1(wireAt(wires, isShort, 1, -wires.half + 15, t))}) scale(${n2(wires.gap)})`} fill="none" opacity={soft(t, 50, 62).toFixed(3)}><path d={CLEF} pathLength={1} strokeDasharray="1 1" strokeDashoffset={(1 - soft(t, 50, 92)).toFixed(4)} stroke={INK} strokeWidth="0.3" /></g>}
         {birds.map((bird, i) => bird && <SwallowBird key={i} bird={bird} k={wires.k} />)}
       </g>
       <g transform={placeOf(board)}>
@@ -960,12 +960,12 @@ const Equalizer: React.FC<{ left: number; right: number; top: number; foot: numb
       <path d={blocks.map(({ x, y, there }) => box(x, y + full * (1 - there), w, full * there)).join("")} fill="#C9D2E3" opacity="0.4" />
       {LED.map((color, tone) => {
         // the glass fills up from below, so the light runs up and down without steps
-        const lit = blocks.filter((b) => b.lit > 0.02 && b.tone === tone).map((b) => ({ x: b.x, h: full * b.lit, y: b.y + full * (1 - b.lit) }));
+        const lit = blocks.map((b) => ({ ...b, lit: Math.min(b.lit, b.there) })).filter((b) => b.lit > 0.004 && b.tone === tone).map((b) => ({ x: b.x, h: full * b.lit, y: b.y + full * (1 - b.lit), rim: 0.8 * soft(b.lit, 0, 0.3) }));
         return (
           <g key={color}>
-            <path d={lit.map(({ x, y, h }) => box(x, y, w, h)).join("")} fill={color} stroke={INK} strokeWidth="1.6" />
+            <path d={lit.map(({ x, y, h, rim }) => box(x - rim, y - rim, w + 2 * rim, h + 2 * rim)).join("")} fill={INK} /><path d={lit.map(({ x, y, h, rim }) => box(x + rim, y + rim, w - 2 * rim, Math.max(0.01, h - 2 * rim))).join("")} fill={color} />
             <path d={lit.map(({ x, y, h }) => box(x + w * 0.76, y + 0.8, w * 0.24 - 0.8, Math.max(0, h - 1.6))).join("")} fill={INK} opacity="0.25" />
-            <path d={lit.filter(({ h }) => h > full * 0.5).map(({ x, y, h }) => `M${n1(x + 2)} ${n1(y + h * 0.3)}h${n1(w * 0.5)}`).join("")} stroke="#fff" strokeWidth="1.4" opacity="0.75" />
+            <path d={lit.filter(({ h }) => h > full * 0.4).map(({ x, y, h }) => `M${n1(x + 2)} ${n1(y + h * 0.3)}h${n1(w * 0.5 * soft(h, full * 0.4, full * 0.8))}`).join("")} stroke="#fff" strokeWidth="1.4" opacity="0.75" />
           </g>
         );
       })}

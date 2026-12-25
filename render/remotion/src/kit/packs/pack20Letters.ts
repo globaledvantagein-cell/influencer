@@ -30,8 +30,8 @@ export const dayAt = (t: number) => 1 - EASE.inOut(ramp(t, 34, 74)) + EASE.inOut
 /** Glow of evening and morning. */
 export const glowAt = (t: number) => Math.sin(ramp(t, 30, 78) * Math.PI) + Math.sin(ramp(t, 108, 156) * Math.PI);
 /** Sun and moon on their arcs, 0 = rises at the left, 1 = sets at the right. */
-export const sunAt = (t: number) => (t < 90 ? mix(0.62, 1.04, ramp(t, 0, 66)) : mix(-0.04, 0.36, EASE.out(ramp(t, 118, 230))));
-export const moonAt = (t: number) => mix(-0.05, 1.05, ramp(t, 52, 136));
+export const sunAt = (t: number) => (t < 90 ? mix(0.62, 1.16, ramp(t, 0, 80)) : mix(-0.16, 0.36, EASE.out(ramp(t, 118, 230))));
+export const moonAt = (t: number) => mix(-0.16, 1.16, ramp(t, 44, 144));
 /** Flowers follow the light, half an hour late. */
 export const bloomAt = (t: number) => mix(0.18, 1, dayAt(t - 7));
 

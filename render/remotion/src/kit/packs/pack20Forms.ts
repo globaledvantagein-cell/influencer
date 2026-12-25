@@ -17,13 +17,13 @@ export const FORMS = 20;
 export const PACE = 0.85;
 const COLS = 5;
 const DOWN_THE_LINE = [7, 7, 6]; // so many sit on each wire
-export const STARTLE = 46;
-const UP = 32; // frames from the wire up to the ring round the object, then round it, then down to the loft
+export const STARTLE = 36;
+const UP = 44; // frames from the wire up to the ring round the object, then round it, then down to the loft
 const ROUND = 78;
-const FLIGHT = UP + ROUND + 32;
+const FLIGHT = UP + ROUND + 44;
 const GAP = 2.8; // delay from one form to the next, tried out so that the page does not flicker
-const JOIN = 24; // frames from the wire into the swarm
-const DIVE = 20; // from the swarm into the hole
+const JOIN = 32; // frames from the wire into the swarm
+const DIVE = 26; // from the swarm into the hole
 export const HOLE = { dx: 23, dy: 23.5, top: -130 };
 /** Middle of the hole of form `i`, in units of the loft, whose foot is 0 0. */
 export const holeOf = (i: number) => ({ x: ((i % COLS) - (COLS - 1) / 2) * HOLE.dx, y: HOLE.top + Math.floor(i / COLS) * HOLE.dy });

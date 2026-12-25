@@ -27,26 +27,28 @@ export const RAIL_Y = -184;
 export const OUTLET = -139; // where a coin leaves the tube
 const START = 26;
 const EVERY = 4;
-const MOVE = 12; // frames from tower to tower
+const MOVE = 17; // frames from tower to tower
+const HIDDEN = 13; // a coin starts this far above the outlet, behind the glass
 const PUSH = 2.4; // speed of a coin when it leaves the tube
 const fallTime = (h: number, v = 0) => (Math.sqrt(v * v + 2 * GRAVITY * h) - v) / GRAVITY;
 const startOf = COUNTS.map((_, i) => START + COUNTS.slice(0, i).reduce((sum, n) => sum + n * EVERY + MOVE, 0));
 const topOf = (n: number) => BASE - n * HIGH; // height of the upper face of coin n (from 1)
-const landOf = (tower: number, n: number) => startOf[tower] + n * EVERY + fallTime(topOf(n + 1) - OUTLET, PUSH);
+const landOf = (tower: number, n: number) => startOf[tower] + n * EVERY + fallTime(topOf(n + 1) - OUTLET + HIDDEN, PUSH);
 export const DONE = COUNTS.map((n, i) => landOf(i, n - 1) + 2);
 
-/** Carriage and the tube under it: place, speed, angle, turning speed. */
+/** The tube under the carriage: angle and turning speed. */
 let run: number[][] | undefined;
 const EMPTY = startOf[COUNTS.length - 1] + COUNTS[COUNTS.length - 1] * EVERY + 6; // then it drives back and leaves the sky to the flag
-const goalAt = (t: number) => { const i = startOf.findIndex((from, n) => t < from + COUNTS[n] * EVERY - 2); return i < 0 ? (t > EMPTY ? 1 : COUNTS.length - 1) : i; };
+/** A motor that starts and brakes softly: one even move from tower to tower, and a long one back. */
+const driveAt = (t: number) => TOWER_X[0] - 60 * (1 - minJerk(ramp(t, 0, START - 1)))
+  + COUNTS.slice(1).reduce((sum, _, i) => sum + (TOWER_X[i + 1] - TOWER_X[i]) * minJerk(ramp(t, startOf[i + 1] - MOVE, startOf[i + 1])), 0)
+  - (TOWER_X[COUNTS.length - 1] - TOWER_X[1]) * minJerk(ramp(t, EMPTY, EMPTY + 64));
 export const carriageAt = (t: number) => {
-  run ??= simulate(330, [TOWER_X[0] - 60, 0, 0, 0], (s, time, dt) => {
-    // a motor with a soft controller, critically damped, faster than the time it has for the way
-    const push = 0.36 * (TOWER_X[goalAt(time)] - s[0]) - 1.2 * s[1];
-    s[1] += push * dt; s[0] += s[1] * dt;
-    s[3] += (-0.3 * s[2] - 0.22 * s[3] - push * 0.4) * dt; s[2] += s[3] * dt;
+  run ??= simulate(330, [0, 0], (s, time, dt) => {
+    const push = driveAt(time + 1) - 2 * driveAt(time) + driveAt(time - 1);
+    s[1] += (-0.1 * s[0] - 0.24 * s[1] - push * 0.45) * dt; s[0] += s[1] * dt;
   });
-  return { x: stateAt(run, 0, t), lean: stateAt(run, 2, t) };
+  return { x: driveAt(t), lean: stateAt(run, 0, t) };
 };
 export type Piece = { key: string; tower: number; n: number; x: number; y: number; face: number; turn: number; isTop: boolean; isFlying: boolean; isCopper: boolean };
 /** How far a tower leans at a height of `n` coins. The last and highest one gets a real fright. */
@@ -64,7 +66,7 @@ export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) =>
   const fly = landOf(tower, n) - startOf[tower] - n * EVERY;
   const base = { key: `${tower}-${n}`, tower, n, isCopper: (n * 5 + tower * 3) % 7 === 3 };
   const seat = (pick(n + tower * 20, "twx") - 0.5) * 3.6;
-  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET + PUSH * a + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly), isTop: true, isFlying: true }];
+  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET - HIDDEN + PUSH * a + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly), isTop: true, isFlying: true }];
   const lies = n + 1 < count && t >= landOf(tower, n + 1);
   return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y, face: FACE, turn: 0, isTop: !lies, isFlying: false }];
 }));
@@ -92,7 +94,7 @@ export const hopAt = (t: number) => {
   return { y: mix(from, to, minJerk(ramp(a, 0, HOP_LONG))) + HOP * hump(a, HOP_LONG), turn: side * 2.4 * hump(a, HOP_LONG), land: a < HOP_LONG ? 99 : a - HOP_LONG };
 };
 /** Big coin number k: it comes from the edge of the page, alternately from both sides, and stops under the object. */
-const SLIDE = 20;
+const SLIDE = 24;
 export const bigCoinAt = (k: number, t: number, left: number, right: number) => {
   const a = t - stepOf(k) - 1;
   if (a < 0) return null;
