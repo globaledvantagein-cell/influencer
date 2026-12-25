@@ -385,7 +385,7 @@ const FloorDown: React.FC<Props> = ({ children, presentationDirection, presentat
 const BookTurn: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
-  const turnAt = (q: number) => EASE.camera(ramp(q, 0.06, 0.94));
+  const turnAt = (q: number) => EASE.camera(ramp(q, 0.04, 0.8)); // the page lies flat before the book goes away
   const turn = 180 * turnAt(p);
   const solid = Math.min(solidAt(p), solidAt(1 - p));
   const back = 1 - 0.09 * Math.min(EASE.camera(ramp(p, 0, 0.4)), 1 - EASE.camera(ramp(p, 0.6, 1)));
@@ -412,7 +412,7 @@ const BookTurn: React.FC<Props> = ({ children, presentationDirection, presentati
         {[4, 3, 2, 1].map((i) => <rect key={i} x={-i * 13 * u} y={i * 9 * u} width={W + i * 26 * u} height={H} rx={8 * u} fill={i % 2 ? "#F3ECD8" : "#FFFDF6"} stroke={INK} strokeWidth={6 * u} />)}
         <path d={`M${W * 0.46} ${H} v${90 * u} l${26 * u} ${-26 * u} l${26 * u} ${26 * u} v${-90 * u} Z`} fill={COLORS.flagRed} stroke={INK} strokeWidth={7 * u} />
       </Drawing>
-      {page(-1, 0.18 * ramp(turn, 90, 180) * lift)}
+      {turn < 180 && page(-1, 0.18 * ramp(turn, 90, 180) * lift)}
       {turn < 90 && flying(-turn, 1)}
     </AbsoluteFill>
   );
@@ -711,8 +711,8 @@ const CraneLift: React.FC<Props> = ({ children, presentationDirection, presentat
 const PaperPlane: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   if (presentationDirection === "entering") {
-    const e = EASE.out(ramp(p, 0.2, 1));
-    return <AbsoluteFill style={{ opacity: p < COVERED ? 0 : 1, scale: String(0.94 + 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
+    const e = EASE.camera(ramp(p, 0.2, 1));
+    return <AbsoluteFill style={{ opacity: EASE.camera(ramp(p, COVERED, 0.36)), scale: String(0.94 + 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
   }
   const back = 1 - 0.16 * EASE.inOut(ramp(p, 0, 0.2));
   const corners = EASE.inOut(ramp(p, 0.12, 0.32)); // both upper corners to the middle
@@ -728,15 +728,18 @@ const PaperPlane: React.FC<Props> = ({ children, presentationDirection, presenta
   const wing = (s: -1 | 1): Point[] => [[W / 2, 0], [W / 2 + s * (W / 2) * slim, c + H * 0.16 * wings], [W / 2 + s * (W / 2) * slim, H], [W / 2 + s * mix((W / 2) * slim, 8 * u, wings), H], [W / 2 + s * mix((W / 2) * slim, 8 * u, wings), c + H * 0.1]];
   const size = Math.min(W, H) / 1080;
   const [fx, fy] = [mix(W * 0.5, W * 1.35, fly ** 1.3), H * 0.5 - Math.sin(fly * 1.9) * H * 0.34];
-  if (shut >= 1) return (
-    <Drawing>
+  // closed, the sheet is seen from the side: it turns into the dart while both lie in the same direction
+  const turned = ramp(shut, 0.5, 0.86);
+  const dart = shut > 0.5 && (
+    <Drawing opacity={turned}>
       {/* the way it has flown */}
       <path d={`M${range(14).map((i) => { const k = (fly * i) / 13; return `${mix(W * 0.5, W * 1.35, k ** 1.3) - 150 * u} ${H * 0.5 - Math.sin(k * 1.9) * H * 0.34 + 40 * u}`; }).join("L")}`} fill="none" stroke="#9FB4DA" strokeWidth={9 * u} strokeDasharray={`${26 * u} ${24 * u}`} opacity={ramp(fly, 0.02, 0.2) * (1 - ramp(fly, 0.6, 0.95))} />
-      <Dart x={fx} y={fy} size={size * mix(2.5, 1.7, fly)} turn={mix(-6, -30, Math.min(1, fly * 1.6)) + fly * 22} />
+      <Dart x={fx} y={fy} size={size * mix(2.3, 1.7, fly)} turn={-90 + shut * 62 + fly * 18} />
     </Drawing>
   );
-  return (
-    <AbsoluteFill style={{ transformOrigin: "50% 50%", transform: `scale(${back * mix(1, 0.62, wings) * (1 - 0.2 * shut)}) rotate(${shut * 62}deg) scale(${1 - 0.72 * shut}, 1)` }}>
+  if (shut >= 1) return dart;
+  const sheet = (
+    <AbsoluteFill style={{ opacity: 1 - ramp(shut, 0.66, 1), transformOrigin: "50% 50%", transform: `scale(${back * mix(1, 0.62, wings) * (1 - 0.2 * shut)}) rotate(${shut * 62}deg) scale(${1 - 0.72 * shut}, 1)` }}>
       <Drawing opacity={solidAt(p)}>
         <path d={corners > 0 ? toPath(body) : `M0 0H${W}V${H}H0Z`} fill={INK} opacity="0.13" transform={`translate(${20 * u} ${28 * u})`} />
         <path d={corners > 0 ? toPath(body) : `M0 0H${W}V${H}H0Z`} fill="#FBFCFE" {...line} />
@@ -745,12 +748,13 @@ const PaperPlane: React.FC<Props> = ({ children, presentationDirection, presenta
       {corners > 0 && (
         <Drawing>
           {([-1, 1] as const).map((s) => <path key={s} d={toPath(flap(s))} fill={s < 0 ? "#EEF2FA" : "#DDE4F1"} {...line} />)}
-          {wings > 0 && ([-1, 1] as const).map((s) => <path key={s} d={toPath(wing(s))} fill={s < 0 ? "#F7F9FD" : "#E6EBF6"} {...line} />)}
+          {wings > 0 && ([-1, 1] as const).map((s) => <path key={s} opacity={ramp(wings, 0, 0.3)} d={toPath(wing(s))} fill={s < 0 ? "#F7F9FD" : "#E6EBF6"} {...line} />)}
           <path d={`M${W / 2} 0 V${H}`} stroke="#9FB4DA" strokeWidth={6 * u} strokeDasharray={`${22 * u} ${18 * u}`} />
         </Drawing>
       )}
     </AbsoluteFill>
   );
+  return <>{sheet}{dart}</>;
 };
 const Dart: React.FC<{ x: number; y: number; size: number; turn: number }> = ({ x, y, size, turn }) => (
   <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)}) scale(${size.toFixed(3)})`} stroke={INK} strokeWidth="7" strokeLinejoin="round">
@@ -765,8 +769,8 @@ const Dart: React.FC<{ x: number; y: number; size: number; turn: number }> = ({ 
 const MailAway: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
   const { W, H, u } = useFrameSize();
   if (presentationDirection === "entering") {
-    const e = EASE.out(ramp(p, 0.3, 1));
-    return <AbsoluteFill style={{ opacity: p < COVERED ? 0 : 1, scale: String(0.94 + 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
+    const e = EASE.camera(ramp(p, 0.3, 1));
+    return <AbsoluteFill style={{ opacity: EASE.camera(ramp(p, COVERED, 0.36)), scale: String(0.94 + 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
   }
   const w = Math.min(W * 0.86, H * 0.92);
   const h = w * 0.64;

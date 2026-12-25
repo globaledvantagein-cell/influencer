@@ -41,7 +41,7 @@ const Behind: React.FC<{ p: number; from?: number; small?: number; children: Rea
 );
 
 /* ------------------------------------------------------------------ calendarFlip */
-const LEAVES = 4;
+const LEAVES = 3;
 const CalendarFlip: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
@@ -49,7 +49,7 @@ const CalendarFlip: React.FC<Props> = ({ children, presentationDirection, presen
   const back = 1 - 0.1 * Math.min(EASE.inOut(ramp(p, 0, 0.24)), 1 - EASE.inOut(ramp(p, 0.76, 1)));
   const bar = 62 * u;
   /** Page i turns up over the rings; the first one is A, the ones after it are days going by. */
-  const turned = (i: number) => EASE.camera(ramp(p, 0.1 + i * 0.13, 0.1 + i * 0.13 + 0.34)) * 180;
+  const turned = (i: number) => EASE.camera(ramp(p, 0.08 + i * 0.17, 0.08 + i * 0.17 + 0.52)) * 180;
   const page = (i: number, content: React.ReactNode) => {
     const a = turned(i);
     if (a >= 89.5) return null;

@@ -56,7 +56,7 @@ export const toSigma = (lengthPx: number) => lengthPx / Math.sqrt(12);
 /** Blur along one axis only. The filter area is larger than the frame, so nothing is cut at its edge. */
 export const DirectionalBlur: React.FC<{ x?: number; y?: number; children: React.ReactNode }> = ({ x = 0, y = 0, children }) => {
   const id = `pan-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const isOn = Math.max(x, y) > 0.6;
+  const isOn = Math.max(x, y) > 0.2; // so little cannot be seen: the blur has no moment where it switches on
   return (
     <>
       <svg width="0" height="0" style={{ position: "absolute" }}>

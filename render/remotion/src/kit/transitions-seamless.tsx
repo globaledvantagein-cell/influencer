@@ -4,7 +4,7 @@ import { flushSync } from "react-dom";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { fontsReady } from "./fonts";
 import { EASE, swell } from "./motion";
-import { ChangeBehind, COVERED, DirectionalBlur, GroundShade, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, Smear, SMEAR_COPIES, smearOf, softSide, solidAt, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
+import { ChangeBehind, COVERED, DirectionalBlur, edgeAt, type Gap, GroundShade, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, Smear, SMEAR_COPIES, smearOf, softSide, solidAt, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
 import { COLORS } from "./theme";
 import { THINGS } from "./transitions-things";
 import { WORLD } from "./transitions-world";
@@ -102,7 +102,8 @@ const MatchMorph: React.FC<Props> = ({ children, presentationDirection, presenta
   const k = size / own.size;
   // same place, same size: the drawings change over in four frames around the fastest moment
   const seen = isExiting ? 1 - ramp(p, 0.46, 0.66) : ramp(p, 0.3, 0.5);
-  const rest = isExiting ? 1 - ramp(p, 0.12, 0.5) : ramp(p, 0.42, 0.85);
+  // the words of A are gone before those of B come; between them the object flies alone
+  const rest = isExiting ? 1 - EASE.camera(ramp(p, 0.04, 0.42)) : EASE.camera(ramp(p, 0.42, 0.86));
   return (
     <AbsoluteFill ref={root}>
       <style>{HERO_CSS}</style>
@@ -257,15 +258,17 @@ const LightSweepSwap: React.FC<Props> = ({ children, presentationDirection, pres
 /* ------------------------------------------------------------------ cameraRoll */
 const ROLL = 90;
 const CameraRoll: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
-  const { W, H } = useFrameSize();
+  const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
   const turn = (q: number) => (EASE.cine(Math.min(1, Math.max(0, q))) - (isExiting ? 0 : 1)) * ROLL;
   const smear = ((smearOf(turn, p, frames) * Math.PI) / 180) * Math.hypot(W, H) * 0.3;
-  const seen = isExiting ? 1 - ramp(p, 0.34, 0.46) : ramp(p, 0.28, 0.4); // around the fastest moment
+  // B opens from the point the camera rolls around, at the fastest moment: a round edge is not turned by the roll
+  const gap: Gap = { gap: 14 * u, soft: 190 * u, unit: "px" };
+  const edge = edgeAt(EASE.camera(ramp(p, 0.16, 0.66)), Math.hypot(W / 2, H * 0.56), gap);
   // the camera leans in while it rolls, so the corners stay filled
   const lean = (q: number) => 1 + 0.22 * swell(q);
   return (
-    <AbsoluteFill style={{ opacity: seen }}>
+    <AbsoluteFill style={{ maskImage: softSide(isExiting ? "after" : "before", edge, "radial-gradient(circle at 50% 44%", gap) }}>
       <Smear p={p} frames={frames} isFast={smear > 4} step={smear / SMEAR_COPIES / 2.4} at={(q) => ({ transform: `rotate(${turn(q).toFixed(3)}deg) scale(${lean(q).toFixed(4)})`, transformOrigin: "50% 44%" })}>
         {children}
       </Smear>
