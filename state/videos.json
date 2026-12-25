@@ -317,12 +317,14 @@
    "id": "eg022-study-ausbildung-pay",
    "slot": "study",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "ikzti2sbr4k",
    "publish_at": "2026-12-25T04:30:00Z",
    "url": "https://youtube.com/watch?v=ikzti2sbr4k",
-   "updated": "2026-12-24T17:38:57+00:00",
-   "replaced_youtube_id": "mlk9kgfx4Bk"
+   "updated": "2026-12-25T16:11:30+00:00",
+   "replaced_youtube_id": "mlk9kgfx4Bk",
+   "comment_id": "UgyTWIHfoJzATIIabaZ4AaABAg",
+   "live_at": "2026-12-25T16:11:30+00:00"
   },
   {
    "id": "eg023-living-deutschlandticket-2027",
