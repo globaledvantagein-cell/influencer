@@ -21,11 +21,12 @@ export type Film = {
   zone: SceneZone;
   headroom: number; // px between the object's place and the brand mark
   hasEffect: boolean; // something is drawn behind the scene
+  isGround: boolean; // it stands on the lower edge of the picture
   from: number;
   start: number;
 };
 /** What the scene knows about itself (see `placeOf` in Scenes.tsx). */
-export type FilmPlace = { zone: SceneZone; isExact: boolean; hasEffect: boolean; isTwoPart: boolean; isWide: boolean; action?: number };
+export type FilmPlace = { zone: SceneZone; isExact: boolean; hasEffect: boolean; isGround: boolean; isTwoPart: boolean; isWide: boolean; action?: number };
 
 /** `oneTake` goes on through the scenes after it, until one of them asks for a camera of its own (or `"camera": "none"`). */
 export const pickCameras = (scenes: readonly { from: number; camera?: unknown }[]): { name?: CameraName; takeFrom?: number }[] => {
@@ -68,6 +69,7 @@ export const deriveFilm = (s: FilmFields, camera: { name?: CameraName; takeFrom?
     zone,
     headroom,
     hasEffect: place.hasEffect,
+    isGround: place.isGround,
     from: s.from,
     start: isOpening ? -30 : s.enter - 10,
   };
@@ -98,7 +100,7 @@ export const FilmBack: React.FC<{ children?: React.ReactNode }> = ({ children })
   const { shot, keys, looks, zone, mood } = film;
   const pose = shot && poseAt(shot, t);
   const time = film.from + t;
-  const middle = { x: width / 2, y: (zone.text.top + zone.text.bottom) / 2 };
+  const words = { x: width / 2, middle: (zone.text.top + zone.text.bottom) / 2, bottom: zone.text.bottom, isGround: film.isGround };
   const hero = { x: zone.object.x + zone.object.size / 2, y: zone.object.y + zone.object.size / 2 };
   const far = pose ? backView(pose) : { x: 0, y: 0, scale: 1 };
   const p = Math.min(1, Math.max(0, (t - film.start) / 30));
@@ -119,7 +121,7 @@ export const FilmBack: React.FC<{ children?: React.ReactNode }> = ({ children })
       )}
       {hasGrade && <GradeFilter id={`${id}-grade`} mood={mood} />}
       {children && (
-        <AbsoluteFill style={shot ? backStyle(shot, t, { width, height }, middle, isLite) : undefined}>
+        <AbsoluteFill style={shot ? backStyle(shot, t, { width, height }, words, isLite) : undefined}>
           <AbsoluteFill style={{ filter: hasGrade ? `url(#${id}-grade)` : undefined }}>
             <Warp keys={keys}>{children}</Warp>
           </AbsoluteFill>
@@ -147,7 +149,7 @@ export const FilmHero: React.FC<{ size: number; vfx?: string; order?: number; ca
   // the lamp goes slowly round, and with the camera: the bright line wanders along the outline
   const lamp = looks.includes("rimLight") ? 48 + 26 * Math.sin(time / 120) - (pose ? pose.yaw * 1.6 : 0) : undefined;
   const hasGrade = looks.includes("grade");
-  const lens = 2.05; // macro: life size and more
+  const lens = 1.75; // macro: life size and more
   let hero = <Warp keys={keys}>{children}</Warp>;
   if (hasGrade) hero = <div style={{ ...box, filter: `url(#${id}-grade)` }}><GradeFilter id={`${id}-grade`} mood={mood} />{hero}</div>;
   if (view) hero = (
@@ -165,7 +167,7 @@ export const FilmHero: React.FC<{ size: number; vfx?: string; order?: number; ca
     // the glass shows a round piece; its edge melts away, as nothing but the middle is in focus
     const edge = size * 0.1;
     hero = (
-      <div style={{ position: "absolute", left: -edge, right: -edge, top: -edge * 0.7, bottom: -edge * 0.3, maskImage: "radial-gradient(closest-side, #000 74%, rgba(0,0,0,0.86) 82%, rgba(0,0,0,0.3) 93%, transparent 100%)" }}>
+      <div style={{ position: "absolute", left: -edge, right: -edge, top: -edge * 0.7, bottom: -edge * 0.3, maskImage: "radial-gradient(closest-side, #000 56%, rgba(0,0,0,0.92) 66%, rgba(0,0,0,0.5) 82%, rgba(0,0,0,0.12) 94%, transparent 100%)" }}>
         <div style={{ position: "absolute", left: edge, top: edge * 0.7, ...box }}>{hero}</div>
       </div>
     );
@@ -191,7 +193,7 @@ export const FilmObject: React.FC<{ size: number; children: React.ReactNode }> =
   const id = useIds();
   if (!rig || (!rig.pose && rig.lamp === undefined)) return <>{children}</>;
   return (
-    <div style={{ width: size, height: size * 1.04, filter: `url(#${id}-body)` }}>
+    <div style={{ width: size, height: size * 1.04, display: "flex", alignItems: "center", justifyContent: "center", filter: `url(#${id}-body)` }}>
       <BodyFilter id={`${id}-body`} size={size} turn={rig.pose} lamp={rig.lamp} />
       {children}
     </div>
@@ -203,5 +205,5 @@ export const useFilmPicture = (size: { width: number; height: number }): React.C
   const film = useContext(FilmContext);
   const t = useKitFrame();
   if (!film?.shot) return undefined;
-  return { transform: backStyle({ ...film.shot, tie: 0.5 }, t, size, { x: size.width / 2, y: size.height / 2 }, true).transform };
+  return { transform: backStyle({ ...film.shot, tie: 0.5 }, t, size, { x: size.width / 2, middle: size.height / 2, bottom: size.height }, true).transform };
 };

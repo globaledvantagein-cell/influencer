@@ -43,8 +43,8 @@ const shotOf = (name: Exclude<CameraName, "oneTake">, grow: number): Shot => {
     case "dollyIn": return { from: { z: -0.42, open: 0 }, to: { z: near, open: 0.9 }, ticks: 150 };
     case "dollyOut": return { from: { z: near, open: 1 }, to: { z: -0.3, open: 0 }, ticks: 150 };
     case "tracking": return { from: { x: -0.5, ahead: -0.44, yaw: -9, open: 0.4 }, to: { x: 0.5, ahead: 0.47, yaw: 7, open: 0.4 }, ticks: 170 };
-    case "craneUp": return { from: { y: 0.4, z: -0.1, pitch: 15, open: 0.2 }, to: { y: -0.28, pitch: -5, open: 0.4 }, ticks: 150 };
-    case "craneDown": return { from: { y: -0.4, z: -0.16, pitch: -17, open: 0.2 }, to: { y: 0.28, pitch: 4, open: 0.4 }, ticks: 150 };
+    case "craneUp": return { from: { y: 0.15, z: -0.16, pitch: 20, open: 0.2 }, to: { pitch: -9, open: 0.4 }, ticks: 155 };
+    case "craneDown": return { from: { y: -0.06, z: -0.3, pitch: -21, open: 0.2 }, to: { y: 0.02, pitch: 7, open: 0.4 }, ticks: 155 };
     case "orbit": return { from: { yaw: -27, z: -0.08, pitch: -4, open: 0.5 }, to: { yaw: 20, z: 0, open: 0.5 }, ticks: 175 };
     case "dollyZoom": return { from: { z: 0 }, to: { z: -0.95, open: 0.7 }, ticks: 140 };
   }
@@ -75,7 +75,7 @@ export const poseAt = (s: ShotScene, t: number): Pose => {
     const since = Math.max(0, time - (s.takeFrom ?? 0));
     const way = (since < 50 ? since ** 2 / 100 : since - 25) / 330; // rounds
     const [turn, nod] = [Math.sin(way * 2 * Math.PI), Math.sin(way * 4 * Math.PI)];
-    pose = { ...REST, x: 0.3 * turn, ahead: 0.24 * turn, yaw: 13 * turn, y: 0.09 * nod, pitch: -4 * nod, z: (Math.cos(way * 2 * Math.PI) - 1) * 0.07, open: 0.3 * Math.min(1, since / 60) };
+    pose = { ...REST, x: 0.3 * turn, ahead: 0.24 * turn, yaw: 13 * turn, y: 0.03 * nod, pitch: -5 * nod, z: (Math.cos(way * 2 * Math.PI) - 1) * 0.07, open: 0.3 * Math.min(1, since / 60) };
   } else {
     const { from, to, ticks } = shotOf(s.camera, s.grow);
     const end = Math.max(s.start + 45, Math.min(s.dur - 14, s.start + ticks));
@@ -87,7 +87,8 @@ export const poseAt = (s: ShotScene, t: number): Pose => {
     if (s.camera === "dollyZoom") pose.zoom = 1 - pose.z; // the lens takes back what the dolly does
   }
   // a hand on the camera: slow, tiny, never quite still; it comes in softly
-  const alive = Math.min(1, Math.max(0, t - (s.isOpening ? 0 : s.start)) / 60) ** 2;
+  const woken = Math.min(1, Math.max(0, t - (s.isOpening ? 0 : s.start)) / 75);
+  const alive = woken * woken * (3 - 2 * woken);
   const sway = (what: string, slow: number) => noise2D(`shot-${what}`, time / slow, 0) * alive;
   pose.x += sway("x", 150) * 0.018;
   pose.y += sway("y", 170) * 0.012;
@@ -100,9 +101,10 @@ export const poseAt = (s: ShotScene, t: number): Pose => {
 /** The hero object: offsets in object sizes, scale, and its turn. */
 export const heroView = (p: Pose, room: number) => {
   const scale = p.zoom / (1 - p.z);
-  // high or low, the camera keeps the object in the picture: it only slips a little towards the edge, never over the mark
-  const slip = -p.y * 0.22;
-  return { x: (p.ahead - p.x) * scale, y: Math.max(-room, slip), scale, yaw: p.yaw, pitch: p.pitch };
+  // seen from below the object stands higher in the picture, but it never reaches the mark: it comes nearer and nearer to it
+  const slip = -p.y * scale;
+  const free = Math.max(0.01, room + (1 - scale) * 0.5);
+  return { x: (p.ahead - p.x) * scale, y: slip < 0 ? free * Math.tanh(slip / free) : slip, scale, yaw: p.yaw, pitch: p.pitch };
 };
 /** A point of the room (object sizes from the object's middle, z towards the camera) on the screen, in object sizes. */
 export const project = (p: Pose, x: number, y: number, z: number) => {
@@ -112,7 +114,7 @@ export const project = (p: Pose, x: number, y: number, z: number) => {
   const y2 = y * Math.cos(b) - z1 * Math.sin(b);
   const z2 = y * Math.sin(b) + z1 * Math.cos(b);
   const scale = (p.zoom * DISTANCE) / Math.max(0.5, DISTANCE * (1 - p.z) - z2);
-  return { x: (x1 - (p.x - p.ahead * 0.5)) * scale, y: (y2 - p.y * 0.5) * scale, z: z2, scale };
+  return { x: (x1 - (p.x - p.ahead * 0.5)) * scale, y: (y2 - p.y) * scale, z: z2, scale };
 };
 /** The far depth: a whole picture, in px. */
 export const backView = (p: Pose) => {
@@ -124,25 +126,33 @@ export const backView = (p: Pose) => {
     scale,
   };
 };
-const FAR_BLUR = 7; // px at an aperture of 1
+const GROUND = 0.77; // scenery stands in the picture from here down
+const FAR_BLUR = 4.5; // px at an aperture of 1
 
 /**
  * The far depth as a style. It is made just large enough that its edges never come into the picture during the whole shot,
- * and it grows away from the middle of the words, so what kept clear of them still does.
+ * and it grows away from the middle of the words, so what kept clear of them still does. Scenery that stands on the lower edge
+ * (`isGround`) grows from the ground instead and keeps its feet in the picture; its roofs rise, but only up to the words.
  */
-export const backStyle = (s: ShotScene, t: number, picture: { width: number; height: number }, middle: { x: number; y: number }, isLite: boolean): React.CSSProperties => {
-  let base = 1;
+export const backStyle = (s: ShotScene, t: number, picture: { width: number; height: number }, words: { x: number; middle: number; bottom: number; isGround?: boolean }, isLite: boolean): React.CSSProperties => {
+  const { width, height } = picture;
+  const viewAt = (moment: number) => { const v = backView(poseAt(s, moment)); return words.isGround ? { ...v, y: v.y * 0.35 } : v; };
+  const lowest = words.isGround ? 0.9 * height : words.middle;
+  let [base, most] = [1, 1];
   for (let i = 0; i <= 16; i++) {
-    const v = backView(poseAt(s, (s.dur * i) / 16));
-    const side = Math.min(middle.x, picture.width - middle.x);
-    const high = Math.min(middle.y, picture.height - middle.y);
-    base = Math.max(base, (1 + (Math.abs(v.x) + 14) / side) / v.scale, (1 + (Math.abs(v.y) + 14) / high) / v.scale);
+    const v = viewAt((s.dur * i) / 16);
+    const side = Math.min(words.x, width - words.x);
+    const high = Math.min(lowest, height - lowest);
+    base = Math.max(base, (1 + (Math.abs(v.x) + 14) / side) / v.scale, (1 + (Math.abs(v.y) + (words.isGround ? 5 : 14)) / high) / v.scale);
+    most = Math.max(most, v.scale);
   }
-  const v = backView(poseAt(s, t));
+  const grown = most * base;
+  const from = words.isGround && grown > 1.01 ? Math.min(lowest, Math.max(words.middle, (grown * GROUND * height - words.bottom - 24) / (grown - 1))) : words.middle;
+  const v = viewAt(t);
   const blur = isLite ? 0 : poseAt(s, t).open * FAR_BLUR;
   return {
     transform: `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${(v.scale * base).toFixed(4)})`,
-    transformOrigin: `${middle.x}px ${middle.y}px`,
+    transformOrigin: `${words.x}px ${from.toFixed(1)}px`,
     filter: blur > 0.4 ? `blur(${blur.toFixed(2)}px)` : undefined,
   };
 };

@@ -19,11 +19,16 @@ const transitionInto = (next: SceneBase, i: number): TransitionName => {
 };
 
 /** One transition per scene (index 0 is unused). Two in a row never match, unless the scenes ask for them (`transition_in`). */
-const pickTransitions = (scenes: SceneBase[]): TransitionName[] => {
+const pickTransitions = (scenes: SceneBase[], cameras: ReturnType<typeof pickCameras>): TransitionName[] => {
   const names: TransitionName[] = [];
   scenes.forEach((scene, i) => {
     if (isTransitionName(scene.transition_in)) {
       names.push(scene.transition_in);
+      return;
+    }
+    // one take: the camera goes on through the cut and only its focus changes
+    if (cameras[i].name === "oneTake" && cameras[i - 1]?.name === "oneTake") {
+      names.push("rackFocus");
       return;
     }
     const name = transitionInto(scene, i);
@@ -54,8 +59,8 @@ const GRAIN = 0.6; // very light; the background has a still grain of its own al
 
 export const Video: React.FC<VideoProps> = (p) => {
   const vfx = p.vfx ?? "full";
-  const transitions = pickTransitions(p.scenes);
   const cameras = pickCameras(p.scenes.map((s) => ({ ...s, from: toTicks(s.from, p.fps) })));
+  const transitions = pickTransitions(p.scenes, cameras);
   const hasHiddenCut = transitions.some((name) => name in SEAMLESS);
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff" }}>

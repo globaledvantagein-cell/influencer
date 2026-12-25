@@ -34,7 +34,7 @@ export const feather = (p: number) => (p <= 0 ? 0 : p >= 1 ? 1 : runAlong(PUSH, 
 
 const SLOW = 0.4; // slow motion: 60 pictures a second played at 24
 const RAMP_SLOW = 0.26;
-const RAMP_MAX = 2.2; // faster than this the eye loses the object
+const RAMP_MAX = 1.9; // faster than this the eye loses the object
 const ALMOST_STILL = 0.035; // bullet time: smoke and drops still creep
 type SpeedScene = { from: number; dur: number; at?: number }; // from = the object has arrived; at = the moment that matters
 
@@ -42,26 +42,28 @@ type SpeedScene = { from: number; dur: number; at?: number }; // from = the obje
 export const speedKeys = (name: SpeedName, { from, dur, at }: SpeedScene): RateKey[] => {
   const long = Math.max(20, dur - from);
   const soft = Math.min(20, long * 0.16); // a passage between two speeds: 0.67 s
-  const inside = (share: number) => Math.min(from + long * 0.72, Math.max(from + long * 0.3, at ?? from + long * share));
+  /** The middle of the slow part; `lead` = the share of the scene that is needed before it, so the way there is soft. */
+  const inside = (share: number, lead = 0.3) => Math.min(from + long * 0.7, Math.max(from + long * lead, at ?? from + long * share));
   if (name === "slowMotion") return [[from, 1], [from + soft * 1.6, SLOW]];
   if (name === "freezeFrame") {
     const stop = inside(0.55);
     return [[Math.max(from, stop - soft * 1.8), 1], [stop, 0]];
   }
   if (name === "bulletTime") {
-    const middle = inside(0.48);
+    const middle = inside(0.48, 0.44);
     const half = long * 0.24;
-    return [[Math.max(from, middle - half - soft), 1], [middle - half, ALMOST_STILL], [middle + half, ALMOST_STILL], [middle + half + soft * 1.4, 1]];
+    return [[middle - half - soft, 1], [middle - half, ALMOST_STILL], [middle + half, ALMOST_STILL], [middle + half + soft * 1.4, 1]];
   }
-  const middle = inside(0.5);
-  const half = long * 0.13;
+  const middle = inside(0.52, 0.45);
+  const half = long * 0.12;
+  const lead = middle - half - from;
   const keys = (fast: number): RateKey[] => [
     [from, 1],
-    [Math.max(from + 1, middle - half - soft * 1.8), fast],
+    [from + lead * 0.42, fast],
     [middle - half, RAMP_SLOW],
     [middle + half, RAMP_SLOW],
     [middle + half + soft * 1.4, fast],
-    [Math.max(middle + half + soft * 1.5, dur - soft), 1],
+    [Math.max(middle + half + soft * 1.4 + 1, dur - 2), fast],
   ];
   // the fast parts make up for the slow one, so the story ends where it would have ended anyway
   const [none, one] = [runAlong(keys(0), dur), runAlong(keys(1), dur)];

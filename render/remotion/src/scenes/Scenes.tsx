@@ -93,6 +93,9 @@ const zoneOf = (s: SceneBase, format: "short" | "long") => {
   if (s.type === "hook" && !str(s.flap)) return deriveZone(format, { object: heroSize(format, str(s.headline).length, { min: 300, max: 600, longText: 60 }, s), gap, text: str(s.headline), size: 150 * k, maxWidth, below: gap + 14 * k + (str(s.kicker) ? gap + 76 * k : 0) });
   return deriveZone(format, null);
 };
+/** Scenery that stands on the lower edge of the picture. */
+const SCENERY = ["skyline", "autobahn", "harbour", "alps", "christmasMarket", "forest", "trainView"];
+const isScenery = (v: unknown) => SCENERY.some((name) => name === v);
 /** What the film crew (kit/film.tsx) has to know about a scene: where things stand, what is behind them, when the action comes. */
 export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
   const start = s.from === 0 ? OBJECT_HEAD_START : s.enter;
@@ -103,6 +106,7 @@ export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
     zone: zoneOf(s, format),
     isExact: s.type === "quote" || (s.type === "hook" && !str(s.flap)),
     hasEffect: isParticles(s.vfx) || isKeyOf(SCENE_FX, s.vfx) || s.vfx === "depthBlur",
+    isGround: isScenery(s.vfx),
     isTwoPart: isKeyOf(SCENE_FX, s.vfx) && isKeyOf(OBJECT_FX, s.vfx),
     isWide: isKeyOf(PLAY_FX, s.vfx),
     action,
@@ -181,7 +185,12 @@ const storyOf = (s: SceneBase): Story => ({
 });
 type HeroProps = { name: string; start: number; size: number; vfx?: string; story: Story; room?: number };
 /** The object itself, with the light and the thickness a camera gives it. */
-const Subject: React.FC<React.ComponentProps<typeof SceneObject> & { size: number }> = (p) => <FilmObject size={p.size}><SceneObject {...p} /></FilmObject>;
+const Subject: React.FC<React.ComponentProps<typeof SceneObject> & { size: number }> = (p) => (
+  // a name without a drawing gets a smaller sign: it stands in the middle too
+  <div style={{ width: p.size, height: p.size * 1.04, display: "flex", alignItems: "center", justifyContent: "center" }}>
+    <FilmObject size={p.size}><SceneObject {...p} /></FilmObject>
+  </div>
+);
 /** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
 const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room }) => {
   const hero = <Subject name={name} start={start} size={size} {...story} />;

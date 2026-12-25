@@ -62,7 +62,7 @@ export const BodyFilter: React.FC<{ id: string; size: number; turn?: { yaw: numb
     <svg width="0" height="0" style={{ position: "absolute" }}>
       <filter id={id} x="-60%" y="-60%" width="220%" height="220%" colorInterpolationFilters="sRGB">
         {/* the body only: the pale shadow on the ground is left out */}
-        <feComponentTransfer in="SourceAlpha" result="body"><feFuncA type="linear" slope="5" intercept="-2.2" /></feComponentTransfer>
+        <feComponentTransfer in="SourceAlpha" result="body"><feFuncA type="linear" slope="1.28" intercept="-0.28" /></feComponentTransfer>
         {hasWall && (
           <>
             {[1, 2, 4, 8].map((step, i) => (
@@ -80,7 +80,7 @@ export const BodyFilter: React.FC<{ id: string; size: number; turn?: { yaw: numb
             {/* the glow in the air behind it */}
             <feGaussianBlur in="body" stdDeviation={(size * 0.022).toFixed(1)} />
             <feOffset {...at(size * 0.02)} result="air" />
-            <feFlood floodColor="#FFB23E" floodOpacity="0.85" />
+            <feFlood floodColor="#FFB23E" floodOpacity="0.6" />
             <feComposite in2="air" operator="in" result="glow" />
             {/* warm light that wraps round the edge */}
             <feGaussianBlur in="body" stdDeviation={(size * 0.012).toFixed(1)} result="softBody" />
@@ -91,7 +91,7 @@ export const BodyFilter: React.FC<{ id: string; size: number; turn?: { yaw: numb
             {/* the bright line itself */}
             <feOffset in="body" {...at(-line)} result="inner" />
             <feComposite in="body" in2="inner" operator="out" />
-            <feGaussianBlur stdDeviation={(size * 0.0018).toFixed(2)} result="edge" />
+            <feGaussianBlur stdDeviation={(size * 0.0022).toFixed(2)} result="edge" />
             <feFlood floodColor="#FFF6DC" />
             <feComposite in2="edge" operator="in" result="white" />
             {/* the cool lamp on the other side */}
@@ -234,8 +234,8 @@ export const FilmGrain: React.FC<{ time: number; seen: number }> = ({ time, seen
   const turn = Math.sin((Math.PI * ((((time % GRAIN_HOLD) + GRAIN_HOLD) % GRAIN_HOLD) / GRAIN_HOLD))) ** 2;
   return (
     <>
-      <AbsoluteFill style={{ opacity: seen * Math.sqrt(turn) }}><TimeWarp warp={() => 3000 + time}><Grain intensity={2.8} /></TimeWarp></AbsoluteFill>
-      <AbsoluteFill style={{ opacity: seen * Math.sqrt(1 - turn) }}><TimeWarp warp={() => 9000 + time + GRAIN_HOLD / 2}><Grain intensity={2.8} /></TimeWarp></AbsoluteFill>
+      <AbsoluteFill style={{ opacity: seen * Math.sqrt(turn) }}><TimeWarp warp={() => 3000 + time}><Grain intensity={2.3} /></TimeWarp></AbsoluteFill>
+      <AbsoluteFill style={{ opacity: seen * Math.sqrt(1 - turn) }}><TimeWarp warp={() => 9000 + time + GRAIN_HOLD / 2}><Grain intensity={2.3} /></TimeWarp></AbsoluteFill>
     </>
   );
 };
