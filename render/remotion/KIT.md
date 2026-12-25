@@ -391,6 +391,8 @@ Rules when adding one:
   above the object up to the brand mark. An effect may have two parts with one name (in `SCENE_FX` and in `OBJECT_FX`).
 - The background is almost white and light cannot be added to white: glows and flares are tinted, in normal blending.
 - Nothing flashes more than once a second.
+- **Blur only with `softBlur(px)` / `blurOf(px)`** (`src/kit/softBlur.tsx`), never `filter: "blur(...)"` for a blur that changes: the
+  browser rounds that one to whole pixels (nothing below 0.8 px, then 1.4, 1.9, 2.4 ...), so focus snaps in one frame.
 - Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.
 - Movement is real: free fall for coins, air drag and tumbling for paper, streaks as long as the shutter is open.
 - Expensive, so don't: `backdrop-filter`, live `feTurbulence`, one filter per particle.
@@ -633,6 +635,69 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 
 <!-- packs:end -->
 
+## Film language: camera, speed, look (`src/kit/film.tsx`)
+
+Optional fields of a scene in `cues.json`. They work on the hero object and on the effect behind it; **words, items, brand mark
+and background never move**, so everything stays readable from 0.9 s on. All may be used together. A name the kit does
+not know is ignored. Best in `hook`, `stat` and `quote` (they have an object); `image` moves the photo inside its frame; in
+the other scenes only the air behind the words moves.
+
+```json
+{ "type": "hook", "headline": "Your Blue Card", "icon": "passport", "vfx": "skyline",
+  "camera": "orbit", "speed": "bulletTime", "look": ["grade", "rimLight"] }
+```
+
+### `"camera"` (`src/kit/cameraShots.tsx`)
+
+A pinhole camera looks at three depths: words (on the lens), object (distance 1), effect (distance 2.6). A shot is a path
+of the camera (`shotOf`); how much each depth moves, grows, turns and blurs follows from the perspective. The far depth is always made
+large enough that no edge shows, and scenery on the lower edge (skyline, alps ...) keeps its feet in the picture. Shots take 4.5 to 6 s, or the whole scene if that is shorter, with a soft start and a longer
+soft stop (`feather`), and then go on breathing by a few pixels.
+
+| Name | What it does | When to use it | Example |
+|---|---|---|---|
+| `establishing` | begins wide and a little above, settles nearer | first look at a place or topic | `{"type":"hook","headline":"Berlin","icon":"berlin","vfx":"skyline","camera":"establishing"}` |
+| `closeUp` | a larger object, the far depth soft, a slow turn | one thing that matters | `{"type":"quote","text":"Is it valid?","icon":"passport","camera":"closeUp"}` |
+| `macro` | glides over the details; only the middle is in focus | clockwork, documents, small print. Not for plain objects | `{"type":"quote","text":"Look at the details","icon":"watch","camera":"macro"}` |
+| `dollyIn` | moves closer; the background goes soft | it becomes important, a reveal | `{"type":"stat","value":"€48,300","label":"Blue Card salary","icon":"coin","camera":"dollyIn"}` |
+| `dollyOut` | moves away; the background becomes sharp | the bigger picture, an ending | `{"type":"hook","headline":"All of Germany","icon":"pin","vfx":"alps","camera":"dollyOut"}` |
+| `tracking` | goes along sideways, the background passes | progress, travel, trams and trains | `{"type":"hook","headline":"On the way","icon":"tram","vfx":"skyline","camera":"tracking"}` |
+| `craneUp` | rises from below to above the object | growth, careers, hope | `{"type":"hook","headline":"Move up","icon":"towercrane","camera":"craneUp"}` |
+| `craneDown` | sinks from above down to it | arriving, "let us look at this" | `{"type":"hook","headline":"Landed","icon":"plane","vfx":"sky","camera":"craneDown"}` |
+| `orbit` | goes round the object, which shows its thickness | a product, a document, one winner | `{"type":"hook","headline":"Your passport","icon":"passport","camera":"orbit"}` |
+| `dollyZoom` | the background grows, the object keeps its size | "wait, what?", a shock in a calm way. Needs a `vfx` behind | `{"type":"hook","headline":"Rents doubled","icon":"house","vfx":"skyline","camera":"dollyZoom"}` |
+| `oneTake` | one endless slow loop that goes on through the next scenes, by the clock of the video | a whole chapter as one shot. Ends at the next scene with a `camera` of its own, or `"none"`. Without `transition_in` those cuts are `rackFocus` | `{"type":"hook","headline":"One day","icon":"tram","camera":"oneTake"}` |
+
+### `"speed"` (`src/kit/speedTools.ts`)
+
+Time for the object's story and its effect only. The rate always changes along a soft S. The slow part comes at the first fast
+moment of the object (`fastParts.json`), or in the middle; `"speed_at"` (0 to 1, part of the scene) sets it by hand.
+
+| Name | What it does | When to use it | Example |
+|---|---|---|---|
+| `slowMotion` | 40 % speed once the object has arrived | weight, beauty, drops and glass. Start a long story later with `icon_from` | `{"type":"hook","headline":"Every drop","icon":"drop","speed":"slowMotion"}` |
+| `speedRamp` | fast, 26 %, fast; the story still ends in time | a stamp, a landing, a splash | `{"type":"hook","headline":"Stamped","icon":"anmeldung","speed":"speedRamp","speed_at":0.4}` |
+| `bulletTime` | time nearly stands (3.5 %) for half the scene while the camera goes round; brings `orbit` along if no `camera` is given | one great moment per video | `{"type":"hook","headline":"This moment","icon":"coin","speed":"bulletTime"}` |
+| `freezeFrame` | eases to a stop and holds | "remember this", a result | `{"type":"stat","value":"90 days","label":"to register","icon":"calendar","speed":"freezeFrame"}` |
+
+### `"look"` (`src/kit/looks.tsx`): one name or a list
+
+| Name | What it does | When to use it | Example |
+|---|---|---|---|
+| `grade` | colour mood on object and effect: `"look_mood"` `tealOrange` (default), `golden`, `blueHour`. Brand colours stay recognisable | one mood for a chapter | `{"type":"hook","headline":"After work","icon":"tram","vfx":"skyline","look":"grade","look_mood":"blueHour"}` |
+| `rimLight` | a lamp behind the object: a bright line along its real outline, a cool one on the other side; it wanders slowly | the object has to stand out | `{"type":"hook","headline":"Open doors","icon":"lock","look":"rimLight"}` |
+| `anamorphic` | two long blue lines of light behind the object, tall oval bokeh | big, wide, cinema | `{"type":"hook","headline":"City lights","icon":"tram","look":"anamorphic"}` |
+| `bokeh` | round soft lights far behind, slowly drifting, pale behind words | evening, calm, no other effect behind | `{"type":"quote","text":"Home at last","icon":"house","look":"bokeh"}` |
+| `filmGrain` | fine living grain on the background only | memories, history. Makes the file larger | `{"type":"hook","headline":"Since 1961","icon":"watch","look":"filmGrain"}` |
+| `lensFlare` | one warm lamp with a streak and pale ghosts, wandering with the camera | sunrise, flight, a new start | `{"type":"hook","headline":"Take off","icon":"plane","look":"lensFlare"}` |
+
+The object also gets a thick edge on the side it turns away from (`BodyFilter`), so it is a body and not a sheet of card, and dust in
+the air passes at its own depth when no effect lies behind. In `Scenes.tsx` the crew is three wrappers: `FilmBack`
+(layer behind), `FilmHero` (object with its effect), `FilmObject` (the drawing alone).
+
+Adding a shot: one line in `shotOf`. Adding a speed: a list of rates in `speedKeys`. Then the name in `CAMERAS` / `SPEEDS` / `LOOKS`, this
+table, and `npx tsx tools/listNames.tsx`.
+
 ## Scenes (`src/scenes/Scenes.tsx`) — the `type` values in `cues.json`
 
 | type | Built from | Fields |
@@ -652,7 +717,8 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 Layout: one vertical centre line. Every scene sits in a `FitBox`: 920 × 1060 px on Shorts (below the logo, above
 the app buttons in the bottom 400 px), 1600 × 760 px on 16:9, where the same scenes are drawn at `LONG_SCALE`
 (0.82). A scene that comes out bigger is scaled down to fit, so long text never leaves the frame.
-`hook`, `stat` and `quote` also take `icon_from` and `icon_speed` (see "Simulated objects with a long story").
+`hook`, `stat` and `quote` also take `icon_from` and `icon_speed` (see "Simulated objects with a long story"). Every scene takes
+`camera`, `speed` and `look` (see "Film language").
 
 ## Instagram posts (`src/posts/Post.tsx`, composition `Post`, 1080×1350 stills)
 

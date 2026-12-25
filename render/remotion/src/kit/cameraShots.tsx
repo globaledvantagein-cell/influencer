@@ -1,6 +1,7 @@
 import { noise2D } from "@remotion/noise";
 import React from "react";
 import { random } from "remotion";
+import { softBlur } from "./softBlur";
 import { feather } from "./speedTools";
 import { COLORS } from "./theme";
 
@@ -149,11 +150,10 @@ export const backStyle = (s: ShotScene, t: number, picture: { width: number; hei
   const grown = most * base;
   const from = words.isGround && grown > 1.01 ? Math.min(lowest, Math.max(words.middle, (grown * GROUND * height - words.bottom - 24) / (grown - 1))) : words.middle;
   const v = viewAt(t);
-  const blur = isLite ? 0 : poseAt(s, t).open * FAR_BLUR;
   return {
     transform: `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${(v.scale * base).toFixed(4)})`,
     transformOrigin: `${words.x}px ${from.toFixed(1)}px`,
-    filter: blur > 0.4 ? `blur(${blur.toFixed(2)}px)` : undefined,
+    filter: isLite ? undefined : softBlur(poseAt(s, t).open * FAR_BLUR),
   };
 };
 

@@ -456,5 +456,32 @@
    "vignette",
    "reflection"
   ]
- }
+ },
+ "cameras": [
+  "establishing",
+  "closeUp",
+  "macro",
+  "dollyIn",
+  "dollyOut",
+  "tracking",
+  "craneUp",
+  "craneDown",
+  "orbit",
+  "dollyZoom",
+  "oneTake"
+ ],
+ "speeds": [
+  "slowMotion",
+  "speedRamp",
+  "bulletTime",
+  "freezeFrame"
+ ],
+ "looks": [
+  "grade",
+  "rimLight",
+  "anamorphic",
+  "bokeh",
+  "filmGrain",
+  "lensFlare"
+ ]
 }
