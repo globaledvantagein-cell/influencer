@@ -1,6 +1,6 @@
-import { useKitFrame } from "./clock";
 import React from "react";
 import { interpolate } from "remotion";
+import { loop, puff, soft } from "./calm";
 import { EASE, clamp } from "./motion";
 import { COLORS } from "./theme";
 
@@ -61,8 +61,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 const toVec = ([lon, lat]: LonLat): [number, number, number] => [Math.cos(rad(lat)) * Math.sin(rad(lon)), Math.sin(rad(lat)), Math.cos(rad(lat)) * Math.cos(rad(lon))];
 
 export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 78 }) => {
-  useKitFrame(); // re-render every frame
-  const lon0 = interpolate(t, [0, 60], [70, 22], { ...clamp, easing: EASE.inOut }) - Math.max(0, t - 60) * 0.12;
+  const lon0 = 70 - 48 * soft(t, 0, 72) - 0.12 * Math.max(0, t - 60) * soft(t, 60, 90);
   const lat0 = 28;
   const cosL = Math.cos(rad(lat0));
   const sinL = Math.sin(rad(lat0));
@@ -76,7 +75,7 @@ export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 
     return [100 + x1 * radius * lift, 100 - y2 * radius * lift, z2];
   };
   const pin = project(toVec(GERMANY));
-  const pulse = ((t % 40) / 40) * 1;
+  const pulse = loop(t, 0, 60);
   return (
     <>
       {/* sphere body with a shaded side and an atmosphere ring */}
@@ -98,7 +97,7 @@ export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 
         {DOTS.map((p, i) => {
           const [x, y, z] = project(toVec(p));
           if (z < 0.02) return null;
-          return <circle key={i} cx={x} cy={y} r={0.9 + z * 0.9} fill="#DCE8FF" opacity={0.25 + z * 0.75} />;
+          return <circle key={i} cx={x} cy={y} r={0.9 + z * 0.9} fill="#DCE8FF" opacity={(0.25 + z * 0.75) * Math.min(1, (z - 0.02) * 9)} />;
         })}
       </g>
       {/* routes: great-circle arcs lifted off the surface, drawing towards Germany with a travelling dot */}
@@ -106,7 +105,7 @@ export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 
         const a = toVec(from);
         const b = toVec(GERMANY);
         const omega = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
-        const grow = interpolate(t, [14 + n * 7, 44 + n * 7], [0, 1], { ...clamp, easing: EASE.inOut });
+        const grow = interpolate(t, [12 + n * 7, 56 + n * 7], [0, 1], { ...clamp, easing: EASE.inOut });
         if (grow <= 0) return null;
         const at = (u: number) => {
           const s1 = Math.sin((1 - u) * omega) / Math.sin(omega);
@@ -114,23 +113,28 @@ export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 
           return project([a[0] * s1 + b[0] * s2, a[1] * s1 + b[1] * s2, a[2] * s1 + b[2] * s2], 1 + Math.sin(u * Math.PI) * Math.min(0.32, omega * 0.22));
         };
         const steps = 28;
-        const pts = Array.from({ length: Math.max(2, Math.round(steps * grow) + 1) }, (_, i) => at((i / steps)));
+        // the last point is where the line has got to, not the next whole step
+        const pts = Array.from({ length: Math.ceil(steps * grow) + 1 }, (_, i) => at(Math.min(grow, i / steps)));
         const d = pts.map((p, i) => `${i === 0 || pts[i - 1][2] < -0.15 || p[2] < -0.15 ? "M" : "L"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
         const start = at(0);
-        const head = at(grow < 1 ? grow : ((t * 0.9 + n * 13) % 50) / 50);
+        // the first traveller leads the line and fades out in Germany; later ones follow, coming and going softly
+        const landed = 58 + n * 7;
+        const run = loop(t, landed + 14, 72);
+        const head = at(run > 0 ? soft(run, 0, 1) : grow);
+        const headOpacity = run > 0 ? puff(run, 0.2) * (run < 0.8 ? 1 : soft(1 - run, 0, 0.2)) : 1 - soft(t, landed, landed + 14);
         const color = [COLORS.yellow, "#FF8A4C", COLORS.green, "#F0447A", "#6FE3D6"][n];
         return (
           <g key={n}>
             <path d={d} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" />
-            {start[2] > 0 && <circle cx={start[0]} cy={start[1]} r="3" fill={color} stroke={COLORS.ink} strokeWidth="1.2" />}
-            {head[2] > -0.15 && <circle cx={head[0]} cy={head[1]} r="3.2" fill="#fff" stroke={color} strokeWidth="1.6" />}
+            {start[2] > 0 && <circle cx={start[0]} cy={start[1]} r="3" fill={color} stroke={COLORS.ink} strokeWidth="1.2" opacity={Math.min(1, start[2] * 8, grow * 20)} />}
+            {head[2] > -0.15 && <circle cx={head[0]} cy={head[1]} r="3.2" fill="#fff" stroke={color} strokeWidth="1.6" opacity={headOpacity * Math.min(1, (head[2] + 0.15) * 8, grow * 20)} />}
           </g>
         );
       })}
       {/* Germany: pulsing rings and a pin in the flag colours */}
       {pin[2] > 0 && (
         <g>
-          <circle cx={pin[0]} cy={pin[1]} r={4 + pulse * 14} fill="none" stroke="#fff" strokeWidth="1.6" opacity={1 - pulse} />
+          <circle cx={pin[0]} cy={pin[1]} r={4 + pulse * 14} fill="none" stroke="#fff" strokeWidth="1.6" opacity={puff(pulse, 0.25)} />
           <path d={`M${pin[0]} ${pin[1]} q-9 -12 -9 -19 a9 9 0 0 1 18 0 q0 7 -9 19 Z`} fill={COLORS.flagRed} stroke={COLORS.ink} strokeWidth="2.4" strokeLinejoin="round" />
           <circle cx={pin[0]} cy={pin[1] - 19} r="3.6" fill={COLORS.flagGold} stroke={COLORS.ink} strokeWidth="1.4" />
         </g>
