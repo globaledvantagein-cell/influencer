@@ -14,7 +14,7 @@ import { type Bead, edgeAt, type Glass, partOf, rainOn, strokeAt, strokesOf } fr
  * Rain and water. The laws and numbers are in the motion file of each effect; here they are only drawn.
  */
 const WATER = { deep: "#1C56C4", dark: "#2F72DE", mid: "#5B9DF3", light: "#A6CCFB", pale: "#E3EFFF" };
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry: number) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 
 /**
@@ -681,7 +681,7 @@ const Salmon: React.FC<{ t: number; low: number }> = ({ t, low }) => {
 /** Water falls behind the object on its shelf of rock, runs off at both ends past the words, and a salmon leaps in the pool. */
 export const Waterfall: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.72);
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.86);
   if (!isOn) return null;
   const { isShort, half, foot } = roomOf(size, W, H);
   const low = foot - (isShort ? 66 : 20);
@@ -826,7 +826,7 @@ const Eelgrass: React.FC<{ x: number; y: number; k: number; t: number; seed: num
 /** The page fills with water; a shell sends up bubbles, which part before the words, meet round the object and break up. */
 export const BubbleColumn: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.78);
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.94);
   if (!isOn) return null;
   const { isShort, half, foot, wordsEnd } = roomOf(size, W, H);
   const ground = foot - (isShort ? 26 : 12);

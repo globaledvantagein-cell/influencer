@@ -145,7 +145,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
     const inside = Math.min(x - SHEET.x, SHEET.x + SHEET.w - x, y - SHEET.y, SHEET.y + SHEET.h - y);
     return { i, x, y, high: Math.min(high, y + 56) * soft(inside, 0, 26) * (1 - soft(b, BURN - 10, 24)), lean: noise2D(`burn-l${i}`, t / 21, i) * 9 };
   }).filter((q) => isOnSheet(q.x, q.y) && q.high > 0.6);
-  const tongue = (q: (typeof flames)[number], k: number) => { const [w, h, l] = [q.high * 0.27 * k, q.high * k, q.lean * k]; return `M${(q.x - w).toFixed(1)} ${q.y.toFixed(1)}c${-w * 0.5} ${-h * 0.36} ${w * 0.5 + l * 0.2} ${-h * 0.55} ${w + l} ${-h}c${w * 0.35} ${h * 0.4} ${w * 1.6 - l * 0.6} ${h * 0.6} ${w - l} ${h}a${w} ${w * 0.8} 0 0 1 ${-w * 2} 0Z`; };
+  const tongue = (q: (typeof flames)[number], k: number) => { const [w, h, l] = [q.high * 0.27 * k, q.high * k, q.lean * k]; return `M${(q.x - w).toFixed(2)} ${q.y.toFixed(2)}c${-w * 0.5} ${-h * 0.36} ${w * 0.5 + l * 0.2} ${-h * 0.55} ${w + l} ${-h}c${w * 0.35} ${h * 0.4} ${w * 1.6 - l * 0.6} ${h * 0.6} ${w - l} ${h}a${w} ${w * 0.8} 0 0 1 ${-w * 2} 0Z`; };
   const ash = isLite ? [] : ashFlakes().map((q) => ({ ...q, age: b - q.born })).filter((q) => q.age > 0 && q.age < (q.isLoose ? 40 : 15));
   return (
     <OnObject size={size} isBehind opacity={seen}>
@@ -184,7 +184,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
           const r = q.r * soft(q.age, 0, 5) * (1 - (q.isLoose ? ramp(q.age, 16, 40) * 0.8 : ramp(q.age, 5, 15)));
           const flat = mix(1, 0.34, EASE.inOut(curl)) * (loose ? 0.62 + 0.38 * softAbs(Math.cos(q.age / 8 + q.i)) : 1);
           return (
-            <g key={q.i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(38 + q.i * 47 * (0.12 + curl * 0.06) + loose * (q.i % 2 ? 4 : -4)).toFixed(1)}) scale(${(r / 10).toFixed(3)} ${((r / 10) * flat).toFixed(3)})`} opacity={(1 - soft(q.age, 24, 16)) * clearOfMark(x, y - r, W > H)}>
+            <g key={q.i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(38 + q.i * 47 * (0.12 + curl * 0.06) + loose * (q.i % 2 ? 4 : -4)).toFixed(2)}) scale(${(r / 10).toFixed(3)} ${((r / 10) * flat).toFixed(3)})`} opacity={(1 - soft(q.age, 24, 16)) * clearOfMark(x, y - r, W > H)}>
               <path d="M-9 -3L-3 -9L5 -8L10 -1L6 8L-2 7L-8 5Z" fill="#37322F" stroke="#1B1614" strokeWidth="1.8" />{q.age < 14 && <path d="M-9 -3L-3 -9L5 -8L10 -1L6 8L-2 7L-8 5Z" fill="none" stroke="#E5542A" strokeWidth="1.8" opacity={1 - soft(q.age, 4, 10)} />}
               <path d="M-7 3C-3 8 4 8 8 2C4 4 -3 4 -7 3Z" fill="#8C8681" opacity={curl} />
             </g>
@@ -225,7 +225,7 @@ export const Frost: React.FC<SceneFx> = ({ zone, ...fx }) => {
     const long = lengthAt(q, grown);
     if (long < 0.3 * u || (isLite && q.level === 2)) continue;
     const bed = Math.floor(q.crystal / 2);
-    beds[q.level][bed] = `${beds[q.level][bed] ?? ""}M${q.x.toFixed(0)} ${q.y.toFixed(0)}l${(q.ux * long).toFixed(1)} ${(q.uy * long).toFixed(1)}`;
+    beds[q.level][bed] = `${beds[q.level][bed] ?? ""}M${q.x.toFixed(2)} ${q.y.toFixed(2)}l${(q.ux * long).toFixed(2)} ${(q.uy * long).toFixed(2)}`;
   }
   const layer = (level: number, stroke: string, width: number, strokeLinecap: "butt" | "round" = "round") => beds[level].map((d, bed) => <path key={`${level}${stroke}${bed}`} d={d} stroke={stroke} strokeWidth={width * u} strokeLinecap={strokeLinecap} />);
   const cold = EASE.inOut(ramp(t, 0, 80));
@@ -252,7 +252,7 @@ export const Frost: React.FC<SceneFx> = ({ zone, ...fx }) => {
         const q = twigs[Math.floor(random(`glint-${i}-${round}`) * twigs.length)];
         if (k <= 0.02 || q.level === 2 || lengthAt(q, grown - 12) < 20 * u) return null;
         const r = (15 + random(`glint-r${i}`) * 13) * u * k;
-        return <path key={i} d={`M0 ${-r}Q${r * 0.1} ${-r * 0.1} ${r} 0Q${r * 0.1} ${r * 0.1} 0 ${r}Q${-r * 0.1} ${r * 0.1} ${-r} 0Q${-r * 0.1} ${-r * 0.1} 0 ${-r}Z`} fill="#FFFFFF" stroke="#3F74C2" strokeWidth={2.2 * u * Math.min(1, k * 3)} transform={`translate(${(q.x + q.ux * q.long * 0.5).toFixed(1)} ${(q.y + q.uy * q.long * 0.5).toFixed(1)}) rotate(${(k * 24).toFixed(1)})`} />;
+        return <path key={i} d={`M0 ${-r}Q${r * 0.1} ${-r * 0.1} ${r} 0Q${r * 0.1} ${r * 0.1} 0 ${r}Q${-r * 0.1} ${r * 0.1} ${-r} 0Q${-r * 0.1} ${-r * 0.1} 0 ${-r}Z`} fill="#FFFFFF" stroke="#3F74C2" strokeWidth={2.2 * u * Math.min(1, k * 3)} transform={`translate(${(q.x + q.ux * q.long * 0.5).toFixed(2)} ${(q.y + q.uy * q.long * 0.5).toFixed(2)}) rotate(${(k * 24).toFixed(2)})`} />;
       })}
     </Full>
   );
@@ -275,11 +275,11 @@ const PaperSheet: React.FC<{ state: number; grow?: number; turn?: number; isLite
     const long = (Math.hypot(n[0], n[1], n[2]) || 1) * (isFront ? 1 : -1);
     const light = Math.max(0, (n[0] * -0.42 + n[1] * -0.62 + n[2] * 0.66) / long); // from the upper left, in front
     const z = (a[2] + b[2] + d[2]) / 3;
-    return { i, isFront, z, tone: Math.max(0, Math.min(5 * FINE, Math.round((light * 6.6 + 0.65 * (1 - ramp(state, 0, 6)) - 0.5) * FINE))), at: [a, b, d], d: `M${[a, b, d].map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}Z` };
+    return { i, isFront, z, tone: Math.max(0, Math.min(5 * FINE, Math.round((light * 6.6 + 0.65 * (1 - ramp(state, 0, 6)) - 0.5) * FINE))), at: [a, b, d], d: `M${[a, b, d].map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L")}Z` };
   });
   const low = Math.min(...facets.map((q) => q.z)); const high = Math.max(...facets.map((q) => q.z)) + 0.01;
   const layers = range(LAYERS).map((l) => facets.filter((q) => Math.floor(((q.z - low) / (high - low)) * LAYERS) === l));
-  const print = (list: typeof facets) => list.filter((q) => q.isFront).flatMap((q) => PRINT[q.i].map((piece) => `M${piece.map((share) => [0, 1].map((x) => (share[0] * q.at[0][x] + share[1] * q.at[1][x] + share[2] * q.at[2][x]).toFixed(1)).join(" ")).join("L")}`)).join("");
+  const print = (list: typeof facets) => list.filter((q) => q.isFront).flatMap((q) => PRINT[q.i].map((piece) => `M${piece.map((share) => [0, 1].map((x) => (share[0] * q.at[0][x] + share[1] * q.at[1][x] + share[2] * q.at[2][x]).toFixed(2)).join(" ")).join("L")}`)).join("");
   return (
     <>
       <path d={facets.map((q) => q.d).join("")} fill={INK} stroke={INK} strokeWidth="8" />
@@ -368,7 +368,7 @@ const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power
     return n >= 0 && random(`press${n % 977}`) < (0.72 + 0.28 * Math.sin(born / 19) * Math.sin(born / 7.3 + 1)) * ramp(born, -4, 16);
   }).map((n) => ({ n, s: sparkOf(n, ground), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 11) && (s.isLow || !isLow));
   const streaks = alive.filter(({ s, age }) => age < s.burst);
-  const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(1)).join(" ");
+  const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(2)).join(" ");
   const shower = (isFront: boolean) => HEAT.map(([from, core, rim], h) => {
     const list = streaks.filter(({ s, age }) => { const k = age / s.life; return s.isFront === isFront && k >= from && k < (HEAT[h + 1]?.[0] ?? 2); });
     // a streak is the way flown while the shutter is open: long and bright near the wheel, short at the end, thin at its tail
@@ -379,7 +379,7 @@ const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power
     return head && <g key={h}><path d={tail} stroke={rim} strokeWidth={w * 0.55 + 0.7} /><path d={head} stroke={rim} strokeWidth={w + 1.2} /><path d={`${tail}${head}`} stroke={core} strokeWidth={w * 0.8} /></g>;
   });
   const bursts = (isFront: boolean) => {
-    const d = alive.filter(({ s, age }) => s.isFront === isFront && age >= s.burst).flatMap(({ n, s, age }) => raysOf(n, s, age - s.burst)).map((q) => `M${q[0].toFixed(1)} ${q[1].toFixed(1)}L${q[2].toFixed(1)} ${q[3].toFixed(1)}`).join("");
+    const d = alive.filter(({ s, age }) => s.isFront === isFront && age >= s.burst).flatMap(({ n, s, age }) => raysOf(n, s, age - s.burst)).map((q) => `M${q[0].toFixed(2)} ${q[1].toFixed(2)}L${q[2].toFixed(2)} ${q[3].toFixed(2)}`).join("");
     return d && <><path d={d} stroke="#E0701F" strokeWidth="2" /><path d={d} stroke="#FFE07A" strokeWidth="0.95" /></>;
   };
   const heat = ramp(cut, 0, 10) * (0.9 + 0.1 * noise2D("grind-heat", t / 16, 0));
@@ -402,7 +402,7 @@ const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power
           <circle cx={wx} cy={wy} r="7.5" fill="#D5DBE6" stroke={INK} strokeWidth="4" />
         </g>
         <path d={`M${pivot[0] - 17} ${START.y}L${pivot[0] - 8} ${pivot[1] - 4}H${pivot[0] + 8}L${pivot[0] + 17} ${START.y}Z`} fill="#3C4A66" stroke={INK} strokeWidth="4.6" /><circle cx={pivot[0]} cy={pivot[1]} r="4" fill="#D5DBE6" stroke={INK} strokeWidth="3" />
-        {cut > 0 && <path d={range(8).map((i) => { const a = -0.9 + (i / 7) * 1.9; const r = 9 + noise2D(`grind-star${i}`, t / 9, i) * 5 + (i % 2) * 6; return `M${START.x + 3} ${START.y}L${(START.x + 3 + Math.cos(a) * r).toFixed(1)} ${(START.y + Math.sin(a) * r).toFixed(1)}`; }).join("")} stroke="#FFF3B8" strokeWidth="3" opacity={heat} />}
+        {cut > 0 && <path d={range(8).map((i) => { const a = -0.9 + (i / 7) * 1.9; const r = 9 + noise2D(`grind-star${i}`, t / 9, i) * 5 + (i % 2) * 6; return `M${START.x + 3} ${START.y}L${(START.x + 3 + Math.cos(a) * r).toFixed(2)} ${(START.y + Math.sin(a) * r).toFixed(2)}`; }).join("")} stroke="#FFF3B8" strokeWidth="3" opacity={heat} />}
     </>
   );
   return { cut, back, front: <g fill="none">{shower(true)}{bursts(true)}</g> };
@@ -430,7 +430,7 @@ export const GrinderFloor: React.FC<SceneFx> = (fx) => {
   const k = 2.6 * u;
   const { cut, back, front } = drawGrinder({ t, power, isLite, isLow: false, ground: START.y + DROP, id });
   // what has gone out lies on the floor as black grit, more and more of it
-  const grit = range(Math.min(90, Math.max(0, Math.floor((cut - 40) * 0.8)))).map((i) => `M${(START.x + 40 + random(`grit-x${i}`) ** 0.8 * 290).toFixed(1)} ${(START.y + DROP + (random(`grit-y${i}`) - 0.4) * 9).toFixed(1)}h.01`).join("");
+  const grit = range(Math.min(90, Math.max(0, Math.floor((cut - 40) * 0.8)))).map((i) => `M${(START.x + 40 + random(`grit-x${i}`) ** 0.8 * 290).toFixed(2)} ${(START.y + DROP + (random(`grit-y${i}`) - 0.4) * 9).toFixed(2)}h.01`).join("");
   return (
     <Full opacity={seen * soft(real, 0, 16)}>
       <g transform={`translate(${285 * u} ${H * 0.945}) scale(${k}) translate(${-START.x} ${-START.y - DROP})`}>

@@ -29,7 +29,7 @@ export const MarkerCircle: React.FC<ObjectFx> = ({ size, ...props }) => {
     const off = 1 + (i / n) * 0.075 + (random(`mc${Math.floor(i / 6)}`) - 0.5) * 0.03;
     return [100 + Math.cos(a) * 122 * off, 98 + Math.sin(a) * 104 * off] as const;
   });
-  const d = `M${at[0].map((v) => v.toFixed(1)).join(" ")}${at.slice(1).map((q, i) => { const m = at[Math.min(n, i + 2)]; return `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${((q[0] + m[0]) / 2).toFixed(1)} ${((q[1] + m[1]) / 2).toFixed(1)}`; }).join("")}`;
+  const d = `M${at[0].map((v) => v.toFixed(2)).join(" ")}${at.slice(1).map((q, i) => { const m = at[Math.min(n, i + 2)]; return `Q${q[0].toFixed(2)} ${q[1].toFixed(2)} ${((q[0] + m[0]) / 2).toFixed(2)} ${((q[1] + m[1]) / 2).toFixed(2)}`; }).join("")}`;
   return <OnObject size={size} opacity={seen}><Pen d={d} p={EASE.camera(ramp(t, 0, 54))} w={8} /></OnObject>;
 };
 
@@ -69,7 +69,7 @@ export const MarkerRays: React.FC<ObjectFx & { color?: string }> = ({ size, colo
         const long = i % 2 ? 24 : 38;
         const [r0, r1] = [112 + gone * long * 0.9, 112 + out * long];
         if (r1 - r0 < 1) return null;
-        const p = (r: number) => `${(100 + Math.cos(a) * r * 1.06).toFixed(1)} ${(104 + Math.sin(a) * r).toFixed(1)}`;
+        const p = (r: number) => `${(100 + Math.cos(a) * r * 1.06).toFixed(2)} ${(104 + Math.sin(a) * r).toFixed(2)}`;
         return <g key={i} opacity={soft(r1 - r0, 1, 9)}><path d={`M${p(r0)} L${p(r1)}`} stroke={INK} strokeWidth={i % 2 ? 9 : 12} /><path d={`M${p(r0)} L${p(r1)}`} stroke={i % 2 ? COLORS.yellow : color} strokeWidth={i % 2 ? 4.4 : 7} /></g>;
       })}
     </OnObject>
@@ -99,7 +99,7 @@ export const ClockSpin: React.FC<ObjectFx> = ({ size, ...props }) => {
 };
 
 const Cog: React.FC<{ x: number; y: number; r: number; teeth: number; turn: number; fill: string; shade: string }> = ({ x, y, r, teeth, turn, fill, shade }) => {
-  const rim = range(teeth).flatMap((i) => ([[-0.34, 0.9], [-0.2, 1.08], [0.2, 1.08], [0.34, 0.9]] as const).map(([a, k]) => { const g = ((i + a) / teeth) * Math.PI * 2; return `${(Math.cos(g) * r * k).toFixed(1)} ${(Math.sin(g) * r * k).toFixed(1)}`; }));
+  const rim = range(teeth).flatMap((i) => ([[-0.34, 0.9], [-0.2, 1.08], [0.2, 1.08], [0.34, 0.9]] as const).map(([a, k]) => { const g = ((i + a) / teeth) * Math.PI * 2; return `${(Math.cos(g) * r * k).toFixed(2)} ${(Math.sin(g) * r * k).toFixed(2)}`; }));
   return (
     <g transform={`translate(${x} ${y}) rotate(${turn})`}>
       <path d={`M${rim.join("L")}Z`} fill={fill} stroke={INK} strokeWidth="4.4" />
@@ -191,7 +191,7 @@ export const ShieldDome: React.FC<ObjectFx> = ({ size, ...props }) => {
   const up = EASE.camera(ramp(real, 0, 44));
   const r = 118;
   const point = (deg: number, k = 1) => [100 + Math.cos((deg * Math.PI) / 180) * r * k, 178 + Math.sin((deg * Math.PI) / 180) * r * 1.42 * k] as const;
-  const arc = (a: number, b: number, k = 1) => `M${range(25).map((i) => point(mix(a, b, i / 24), k).map((v) => v.toFixed(1)).join(" ")).join("L")}`;
+  const arc = (a: number, b: number, k = 1) => `M${range(25).map((i) => point(mix(a, b, i / 24), k).map((v) => v.toFixed(2)).join(" ")).join("L")}`;
   const hits = [[214, 22], [322, 46], [262, 70]] as const;
   return (
     <>
@@ -235,7 +235,7 @@ export const QuestionMarks: React.FC<ObjectFx> = ({ size, ...props }) => {
         const x = 100 + s * (104 + pick(i, "qx") * 46) + Math.sin(c / 9 + i) * 7;
         const y = 168 - pick(i, "qy") * 40 - c * 1.75;
         const k = grow(c, 0, 14) * (0.72 + pick(i, "qk") * 0.55) * (1 + soft(c, 56, 20) * 0.25);
-        return <text key={i} x="0" y="22" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="64" fill={[COLORS.yellow, COLORS.blueLight, "#F48A8F"][i % 3]} stroke={INK} strokeWidth="9" paintOrder="stroke" opacity={1 - soft(c, 56, 18)} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.sin(c / 8 + i) * 13).toFixed(1)}) scale(${k.toFixed(3)})`}>?</text>;
+        return <text key={i} x="0" y="22" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="64" fill={[COLORS.yellow, COLORS.blueLight, "#F48A8F"][i % 3]} stroke={INK} strokeWidth="9" paintOrder="stroke" opacity={1 - soft(c, 56, 18)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(Math.sin(c / 8 + i) * 13).toFixed(2)}) scale(${k.toFixed(3)})`}>?</text>;
       })}
     </OnObject>
   );
@@ -262,7 +262,7 @@ export const NotificationPop: React.FC<ObjectFx> = ({ size, ...props }) => {
         const count = 1 + Math.floor(ramp(age, 26, 130) * (3 + pick(i, "nc") * 6));
         const ring = EASE.out(ramp(age, 8, 46));
         return (
-          <g key={i} transform={`translate(${x} ${(y + Math.sin(t / 32 + i * 1.6) * 4).toFixed(1)}) scale(${k.toFixed(3)}) rotate(${((1 - k) * -18).toFixed(1)})`}>
+          <g key={i} transform={`translate(${x} ${(y + Math.sin(t / 32 + i * 1.6) * 4).toFixed(2)}) scale(${k.toFixed(3)}) rotate(${((1 - k) * -18).toFixed(2)})`}>
             {ring > 0 && ring < 1 && <circle r={24 + ring * 22} fill="none" stroke={color} strokeWidth={6 * (1 - ring)} />}
             <path d={`M-27 -20 Q-27 -28 -19 -28 H19 Q27 -28 27 -20 V16 Q27 24 19 24 H${x < 100 ? 12 : -4} L${x < 100 ? 20 : -20} 37 L${x < 100 ? -2 : -12} 24 H-19 Q-27 24 -27 16 Z`} fill={color} stroke={INK} strokeWidth="4.6" /><g transform="translate(0 -2)">{mark}</g>
             <circle cx="25" cy="-26" r="12.4" fill={RED} stroke={INK} strokeWidth="3.6" /><text x="25" y="-19.6" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="19" fill="#fff">{count}</text>
@@ -286,7 +286,7 @@ export const Steam: React.FC<ObjectFx> = ({ size, ...props }) => {
         const y = 48 - k * 42;
         // the curl runs up the wisp while it rises: wider and slower at the top, thin at both ends
         const middle = range(17).map((n) => { const h = n / 16; return { x: Math.sin(h * 5.4 - t / 17 + i * 2) * (2 + 11 * h) * (0.7 + 0.5 * k) + Math.sin(t / 41 + i) * 7 * h * h, y: -h * 48, w: Math.sin(Math.PI * Math.min(1, 0.08 + h * 0.92)) ** 0.7 * (4.4 - 1.2 * k) }; }); // ends below the brand mark
-        const d = `M${[...middle.map((q) => `${(q.x - q.w).toFixed(1)} ${q.y.toFixed(1)}`), ...middle.reverse().map((q) => `${(q.x + q.w).toFixed(1)} ${q.y.toFixed(1)}`)].join("L")}Z`;
+        const d = `M${[...middle.map((q) => `${(q.x - q.w).toFixed(2)} ${q.y.toFixed(2)}`), ...middle.reverse().map((q) => `${(q.x + q.w).toFixed(2)} ${q.y.toFixed(2)}`)].join("L")}Z`;
         return <g key={i} transform={`translate(${x} ${y})`} opacity={Math.sin(Math.PI * k) ** 1.4 * soft(t, 0, 30)}><path d={d} fill="#9FB4DA" stroke="#9FB4DA" strokeWidth="5" /><path d={d} fill="#fff" /></g>;
       })}
     </OnObject>
@@ -300,7 +300,7 @@ export const NewSticker: React.FC<ObjectFx & { text?: string }> = ({ size, text 
   const k = EASE.camera(ramp(t, 0, 28));
   const land = 1 + (1 - k) * 0.7; // from in front of the picture onto the object
   const curl = t > 34 ? 0.5 - 0.5 * Math.cos((t - 34) / 32) : 0;
-  const edge = `M${range(48).map((i) => { const a = (i / 48) * Math.PI * 2; const r = i % 2 ? 43 : 48; return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join("L")}Z`;
+  const edge = `M${range(48).map((i) => { const a = (i / 48) * Math.PI * 2; const r = i % 2 ? 43 : 48; return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`; }).join("L")}Z`;
   const ring = EASE.out(ramp(t, 24, 54));
   return (
     <OnObject size={size} opacity={seen * soft(t, 0, 16)}>

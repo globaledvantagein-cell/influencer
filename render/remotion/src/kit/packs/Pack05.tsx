@@ -18,7 +18,7 @@ import { clickAt, energyAt, frogAt, gearPath, HOPS, isRunning, keyAt, kickAt, la
  * Every effect has two parts with one name: `scene` lies behind everything and knows where the words are, `object` lies
  * in front of the hero object. Both draw in the units of the object's board and share one clock.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 const open = (points: readonly (readonly [number, number])[]) => `M${line(points)}`;
 
@@ -746,7 +746,7 @@ const HoloTable: React.FC<{ id: string; t: number; turn: number; isLite: boolean
         if (!faces.length) return null;
         const real = ramp(solid, 0.15 + far / 260, 0.4 + far / 260);
         const tones = new Map<string, string>();
-        faces.filter((f) => !f.isWindow).forEach((f) => { const c = litPaint(f.paint, Math.round(f.light * 3) / 3, real); tones.set(c, (tones.get(c) ?? "") + f.d); });
+        faces.filter((f) => !f.isWindow).forEach((f) => { const c = litPaint(f.paint, Math.round(f.light * 40) / 40, real); tones.set(c, (tones.get(c) ?? "") + f.d); });
         const glass = faces.filter((f) => f.isWindow).map((f) => f.d).join("");
         return (
           <g key={key} stroke={interpolateColors(real, [0, 1], [HOLO.ink, INK])} strokeWidth={mix(1.100, 0.850, real)} fillOpacity={mix(0.78, 1, real)}>

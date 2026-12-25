@@ -88,7 +88,7 @@ export const townAt = (turn: number, top: number): SeenSolid[] => {
       const long = (Math.hypot(...normal) || 1) * (out < 0 ? -1 : 1);
       // the eye looks down by the angle whose sine is TILT
       if ((normal[1] * TILT + normal[2] * Math.sqrt(1 - TILT * TILT)) / long < 0.01) return [];
-      return [{ d: `M${world.map(([x, y, z]) => `${x.toFixed(1)} ${(z * TILT - y).toFixed(1)}`).join("L")}Z`, light: Math.max(0, normal.reduce((sum, q, n) => sum + q * LAMP[n], 0) / long), paint, isWindow: !!isWindow }];
+      return [{ d: `M${world.map(([x, y, z]) => `${x.toFixed(2)} ${(z * TILT - y).toFixed(2)}`).join("L")}Z`, light: Math.max(0, normal.reduce((sum, q, n) => sum + q * LAMP[n], 0) / long), paint, isWindow: !!isWindow }];
     });
     return { key, near, far: Math.hypot(solid.x, solid.z), faces };
   }).sort((a, b) => a.near - b.near);

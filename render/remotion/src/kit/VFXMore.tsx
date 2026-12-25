@@ -1,7 +1,8 @@
 import { noise2D } from "@remotion/noise";
 import React, { useId } from "react";
-import { random } from "remotion";
+import { AbsoluteFill, random } from "remotion";
 import { EASE } from "./motion";
+import { clearOfName } from "./particleTools";
 import { COLORS } from "./theme";
 import { grow, slowly, soft, softAbs, swellAt, useSlowFx } from "./slowMotion";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
@@ -32,7 +33,7 @@ export const SpeedLines: React.FC<SceneFx & { origin?: { x: number; y: number } 
           const k = (t / mix(30, 52, pick(i, "v")) + pick(i, "p")) % 1;
           const near = mix(far * 0.98, Math.min(W, H) * 0.44, EASE.camera(k));
           const wide = mix(5, 24, pick(i, "w") ** 2) * u;
-          return <path key={i} d={`M0 ${-near} L${wide} ${-far * 1.15} L${-wide} ${-far * 1.15} Z`} fill={i % 5 === 0 ? COLORS.yellow : INK} opacity={(i % 5 === 0 ? 0.95 : 0.3) * Math.sin(Math.PI * k) ** 1.2} transform={`rotate(${a.toFixed(1)})`} />;
+          return <path key={i} d={`M0 ${-near} L${wide} ${-far * 1.15} L${-wide} ${-far * 1.15} Z`} fill={i % 5 === 0 ? COLORS.yellow : INK} opacity={(i % 5 === 0 ? 0.95 : 0.3) * Math.sin(Math.PI * k) ** 1.2} transform={`rotate(${a.toFixed(2)})`} />;
         })}
       </g>
     </Full>
@@ -50,7 +51,7 @@ export const Fireworks: React.FC<SceneFx> = ({ duration = 196, ...fx }) => {
   if (!isOn) return null;
   const rays = Math.round((isLite ? 14 : 24) * Math.min(1.5, power));
   return (
-    <Full opacity={seen}>
+    <AbsoluteFill style={{ pointerEvents: "none", maskImage: clearOfName(W, H) }}><Full opacity={seen}>
       {SHELLS.map(([sx, sy, late, color, dark], s) => {
         const age = t - late;
         if (age < 0 || age > CLIMB + BLOOM) return null;
@@ -90,8 +91,8 @@ export const Fireworks: React.FC<SceneFx> = ({ duration = 196, ...fx }) => {
               const [ex, ey] = tail[4];
               const long = Math.hypot(px - ex, py - ey) || 1;
               const [nx, ny] = [-(py - ey) / long, (px - ex) / long];
-              const side = (sign: number) => tail.slice(0, 4).map(([qx, qy], n) => { const w = sign * 5.4 * u * (1 - (n + 1) / 5); return `${(qx + nx * w).toFixed(1)} ${(qy + ny * w).toFixed(1)}`; });
-              const trail = `M${(px + nx * 5.4 * u).toFixed(1)} ${(py + ny * 5.4 * u).toFixed(1)}L${side(1).join("L")}L${ex.toFixed(1)} ${ey.toFixed(1)}L${side(-1).reverse().join("L")}L${(px - nx * 5.4 * u).toFixed(1)} ${(py - ny * 5.4 * u).toFixed(1)}Z`;
+              const side = (sign: number) => tail.slice(0, 4).map(([qx, qy], n) => { const w = sign * 5.4 * u * (1 - (n + 1) / 5); return `${(qx + nx * w).toFixed(2)} ${(qy + ny * w).toFixed(2)}`; });
+              const trail = `M${(px + nx * 5.4 * u).toFixed(2)} ${(py + ny * 5.4 * u).toFixed(2)}L${side(1).join("L")}L${ex.toFixed(2)} ${ey.toFixed(2)}L${side(-1).reverse().join("L")}L${(px - nx * 5.4 * u).toFixed(2)} ${(py - ny * 5.4 * u).toFixed(2)}Z`;
               const glitter = 0.72 + 0.28 * Math.sin(b / 5 + i * 2.4) * ramp(b, 24, 44); // they shimmer while they go out
               return (
                 <g key={i} opacity={fade * glitter}>
@@ -106,7 +107,7 @@ export const Fireworks: React.FC<SceneFx> = ({ duration = 196, ...fx }) => {
           </g>
         );
       })}
-    </Full>
+    </Full></AbsoluteFill>
   );
 };
 
@@ -186,7 +187,7 @@ export const WindGust: React.FC<SceneFx> = ({ duration = 168, ...fx }) => {
   if (!isOn) return null;
   const gusts: [number, number, number, number][] = [[0.16, 0, 1, 1], [0.3, 24, 0.72, -1], [0.72, 11, 0.9, 1], [0.8, 44, 0.66, -1], [0.91, 60, 1, 1]];
   return (
-    <Full opacity={seen}>
+    <AbsoluteFill style={{ pointerEvents: "none", maskImage: clearOfName(W, H) }}><Full opacity={seen}>
       {gusts.slice(0, isLite ? 3 : 5).map(([y, late, k, s], i) => {
         const p = ramp(t - late, 0, 92);
         if (p <= 0 || p >= 1) return null;
@@ -209,7 +210,7 @@ export const WindGust: React.FC<SceneFx> = ({ duration = 168, ...fx }) => {
         const y = (pick(i, "wy") < 0.5 ? 0.14 + pick(i, "wy") * 0.7 : 0.5 + pick(i, "wy") * 0.42) * H + Math.sin(p * 7 + i) * 80 * u;
         return <g key={i} transform={`translate(${x} ${y}) rotate(${t * 3.4 + i * 50}) scale(${u * (0.9 + pick(i, "ws") * 0.7)} ${u * (0.4 + 0.6 * softAbs(Math.cos(t / 17 + i)))})`}><path d="M0 40 C-26 22 -24 -18 0 -42 C24 -18 26 22 0 40 Z" fill={["#E8622A", COLORS.yellow, "#9DB04A"][i % 3]} stroke={INK} strokeWidth="5" /><path d="M0 34 V-26" stroke={INK} strokeWidth="3.4" /></g>;
       })}
-    </Full>
+    </Full></AbsoluteFill>
   );
 };
 
@@ -247,7 +248,7 @@ export const ComicBurst: React.FC<ObjectFx & { color?: string }> = ({ size, colo
   const id = `burst-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const k = grow(t, 0, 28);
-  const star = (r0: number, r1: number, n: number, seed: string) => `M${range(n * 2).map((i) => { const a = (i / (n * 2)) * Math.PI * 2; const r = (i % 2 ? r0 : r1) * (0.92 + random(`${seed}${i}`) * 0.16); return `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`; }).join("L")}Z`;
+  const star = (r0: number, r1: number, n: number, seed: string) => `M${range(n * 2).map((i) => { const a = (i / (n * 2)) * Math.PI * 2; const r = (i % 2 ? r0 : r1) * (0.92 + random(`${seed}${i}`) * 0.16); return `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`; }).join("L")}Z`;
   return (
     <OnObject size={size} isBehind opacity={seen}>
       {/* ends above the text under the object */}
@@ -303,7 +304,7 @@ export const InkSplash: React.FC<ObjectFx & { color?: string; dark?: string }> =
   });
   const n = edge.length;
   const mid = (i: number) => [(edge[i % n][0] + edge[(i + 1) % n][0]) / 2, (edge[i % n][1] + edge[(i + 1) % n][1]) / 2];
-  const splat = `M${mid(n - 1).map((v) => v.toFixed(1)).join(" ")}${edge.map((q, i) => `Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${mid(i).map((v) => v.toFixed(1)).join(" ")}`).join("")}Z`;
+  const splat = `M${mid(n - 1).map((v) => v.toFixed(2)).join(" ")}${edge.map((q, i) => `Q${q[0].toFixed(2)} ${q[1].toFixed(2)} ${mid(i).map((v) => v.toFixed(2)).join(" ")}`).join("")}Z`;
   return (
     <OnObject size={size} isBehind opacity={seen}>
       <g transform="translate(100 96) scale(0.96)">
@@ -319,7 +320,7 @@ export const InkSplash: React.FC<ObjectFx & { color?: string; dark?: string }> =
           const [x, y] = [Math.cos(a) * v * k, Math.sin(a) * v * k + 26 * soft(t, 4, 22)];
           const r = 3 + pick(i, "dr") ** 2 * 9;
           const pull = 1 + (1 - k) * 1.8; // drops are long while they fly
-          return <ellipse key={i} rx={r * pull} ry={r} fill={color} stroke={INK} strokeWidth="3" transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a * 180) / Math.PI})`} opacity={soft(t, 1, 5)} />;
+          return <ellipse key={i} rx={r * pull} ry={r} fill={color} stroke={INK} strokeWidth="3" transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a * 180) / Math.PI})`} opacity={soft(t, 1, 5)} />;
         })}
       </g>
     </OnObject>
@@ -401,7 +402,8 @@ export const Lightning: React.FC<ObjectFx> = ({ size, duration = 100, ...fx }) =
       return [100 + Math.cos(a) * r, 94 + Math.sin(a) * r * 0.9] as const;
     });
   };
-  const path = (points: readonly (readonly [number, number])[]) => `M${points.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}`;
+  const above = (y: number) => (y < 186 ? y : 186 + 17 * (1 - Math.exp(-(y - 186) / 17))); // flat over the words, which stand below
+  const path = (points: readonly (readonly [number, number])[]) => `M${points.map((q) => `${q[0].toFixed(2)} ${above(q[1]).toFixed(2)}`).join("L")}`;
   return (
     <OnObject size={size} opacity={seen * soft(t, 0, 16)}>
       {range(isLite ? 2 : 4).map((i) => {
@@ -417,7 +419,7 @@ export const Lightning: React.FC<ObjectFx> = ({ size, duration = 100, ...fx }) =
             {[points, twig].map((q, k) => <path key={k} d={path(q)} stroke={INK} strokeWidth={k ? 7 : mix(8, 10.6, alive)} />)}
             {[points, twig].map((q, k) => <path key={k} d={path(q)} stroke={COLORS.yellow} strokeWidth={k ? 3.6 : mix(4, 6.4, alive)} />)}
             <path d={path(points)} stroke="#FFF9E3" strokeWidth={mix(0.9, 2.8, alive)} />
-            {[points[0], points[points.length - 1]].map((q, k) => <circle key={k} cx={q[0]} cy={q[1]} r="5" fill={COLORS.blueLight} stroke={INK} strokeWidth="2.6" />)}
+            {[points[0], points[points.length - 1]].map((q, k) => <circle key={k} cx={q[0]} cy={above(q[1])} r="5" fill={COLORS.blueLight} stroke={INK} strokeWidth="2.6" />)}
           </g>
         );
       })}
@@ -444,7 +446,7 @@ export const Orbit: React.FC<ObjectFx & { items?: React.ReactNode[] }> = ({ size
   const half = (isFront: boolean) => (
     <g transform="translate(100 108) rotate(-11)">
       <path d={isFront ? `M${-rx} 0 A${rx} ${ry} 0 0 0 ${rx} 0` : `M${-rx} 0 A${rx} ${ry} 0 0 1 ${rx} 0`} fill="none" stroke="#9FB4DA" strokeWidth="3.4" strokeDasharray={isLite ? undefined : "3 9"} />
-      {placed.filter((q) => (q.near >= 0) === isFront).map((q) => <g key={q.i} transform={`translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(mix(0.72, 1.24, (q.near + 1) / 2) * Math.min(1, open)).toFixed(3)}) rotate(11)`}>{q.item}</g>)}
+      {placed.filter((q) => (q.near >= 0) === isFront).map((q) => <g key={q.i} transform={`translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) scale(${(mix(0.72, 1.24, (q.near + 1) / 2) * Math.min(1, open)).toFixed(3)}) rotate(11)`}>{q.item}</g>)}
     </g>
   );
   return (
@@ -492,14 +494,15 @@ export const Viewfinder: React.FC<ObjectFx> = ({ size, ...fx }) => {
   const { t, isLite, isOn, seen } = useFx(fx);
   if (!isOn) return null;
   const g = 16 + 34 * (1 - EASE.camera(ramp(t, 0, 40))) - 7 * swellAt(t, 36, 40);
+  const low = 200 + 13 + 0.1 * (g - 16); // the lower edge comes from no further away: the words stand there
   const locked = soft(t, 48, 18);
   const corner = (x: number, y: number, dx: number, dy: number) => `M${x} ${y + dy * 30} V${y + dy * 9} Q${x} ${y} ${x + dx * 9} ${y} H${x + dx * 30}`;
-  const all = [corner(-g, -g, 1, 1), corner(200 + g, -g, -1, 1), corner(-g, 200 + g, 1, -1), corner(200 + g, 200 + g, -1, -1)].join("");
+  const all = [corner(-g, -g, 1, 1), corner(200 + g, -g, -1, 1), corner(-g, low, 1, -1), corner(200 + g, low, -1, -1)].join("");
   return (
     <OnObject size={size} opacity={seen * soft(t, 0, 16)}>
       <path d={all} fill="none" stroke={INK} strokeWidth="10" />
       <path d={all} fill="none" stroke={COLORS.yellow} strokeWidth="5.6" /><path d={all} fill="none" stroke={COLORS.green} strokeWidth="5.6" opacity={locked} />
-      {!isLite && [[-g, 100, 1, 0], [200 + g, 100, -1, 0], [100, -g, 0, 1], [100, 200 + g, 0, -1]].map(([x, y, dx, dy]) => <path key={`${dx}${dy}`} d={`M${x} ${y} l${dx * 12} ${dy * 12}`} stroke={INK} strokeWidth="5" />)}
+      {!isLite && [[-g, 100, 1, 0], [200 + g, 100, -1, 0], [100, -g, 0, 1], [100, low, 0, -1]].map(([x, y, dx, dy]) => <path key={`${dx}${dy}`} d={`M${x} ${y} l${dx * 12} ${dy * 12}`} stroke={INK} strokeWidth="5" />)}
       {locked > 0 && <circle cx={200 + g} cy={-g - 16} r={6 * locked} fill={COLORS.green} stroke={INK} strokeWidth={3 * locked} />}
     </OnObject>
   );

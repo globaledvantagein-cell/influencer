@@ -11,3 +11,9 @@ export const flight = (age: number, v0x: number, v0y: number, fall: number, slow
   const k = slow * (1 - Math.exp(-age / slow));
   return { x: wind * age + (v0x - wind) * k, y: fall * age + (v0y - fall) * k };
 };
+
+/** A mask (CSS `maskImage`): what drifts across the site name melts away softly in front of it, so the name stays readable. */
+export const clearOfName = (W: number, H: number) => {
+  const name = W > H ? { x: W - 310, y: 82 } : { x: W / 2, y: 227 }; // where Brand.tsx puts the watermark
+  return `radial-gradient(330px 92px at ${name.x}px ${name.y}px, transparent 58%, #000 100%)`;
+};

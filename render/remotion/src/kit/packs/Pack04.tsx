@@ -15,7 +15,7 @@ import { DIE, edgeRadius, fillAt, flameAt, meltAt, pathTo, SPOT, spoonAt, stampA
 /**
  * Cloth and paper. Laws and numbers are in the motion file of each effect; here they are only drawn.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const at = (x: number, y: number) => `${n1(x)} ${n1(y)}`;
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 

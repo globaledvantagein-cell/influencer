@@ -30,7 +30,7 @@ const Strip: React.FC<{ fx: ReturnType<typeof useFx>; children: (wide: number) =
   const wide = (width / tall) * 300;
   return (
     <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden", opacity: fx.seen * soft(fx.t, 0, 20) }}>
-      <svg width={width} height={tall} viewBox={`0 0 ${wide} 300`} style={{ position: "absolute", left: 0, bottom: 0, overflow: "visible", translate: `0px ${((1 - come) * tall * 1.1).toFixed(1)}px` }} strokeLinejoin="round" strokeLinecap="round">{children(wide)}</svg>
+      <svg width={width} height={tall} viewBox={`0 0 ${wide} 300`} style={{ position: "absolute", left: 0, bottom: 0, overflow: "visible", translate: `0px ${((1 - come) * tall * 1.1).toFixed(2)}px` }} strokeLinejoin="round" strokeLinecap="round">{children(wide)}</svg>
     </AbsoluteFill>
   );
 };
@@ -369,7 +369,7 @@ const Bulbs: React.FC<{ from: [number, number]; to: [number, number]; sag: numbe
       const [x, y] = [mix(from[0], to[0], k), mix(from[1], to[1], k) + sag * 4 * k * (1 - k)];
       const glow = 0.5 + 0.5 * Math.sin(t / 28 + i * 2.1); // slow swelling, no blinking
       const color = [COLORS.yellow, COLORS.flagRed, "#7ED6A3", COLORS.blueLight][i % 4];
-      return <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}><circle cy={size * 1.4} r={size * (1.7 + glow * 0.9)} fill={color} opacity={0.16 + glow * 0.18} /><path d={`M0 0 V${size * 0.6}`} stroke={INK} strokeWidth="3" /><circle cy={size * 1.5} r={size} fill={color} stroke={INK} strokeWidth="2.4" /></g>;
+      return <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`}><circle cy={size * 1.4} r={size * (1.7 + glow * 0.9)} fill={color} opacity={0.16 + glow * 0.18} /><path d={`M0 0 V${size * 0.6}`} stroke={INK} strokeWidth="3" /><circle cy={size * 1.5} r={size} fill={color} stroke={INK} strokeWidth="2.4" /></g>;
     })}
   </>
 );
@@ -458,7 +458,8 @@ export const Sky: React.FC<SceneFx> = (props) => {
   if (!isOn) return null;
   const come = soft(t, 0, 36);
   const fly = ramp(t, 0, 190);
-  const [px, py] = [mix(-0.2, 1.25, fly) * W, mix(0.8, 0.1, fly) * H];
+  // on a Short it flies above the words and behind the object: it is slow now and would stand behind the words for seconds
+  const [px, py] = [mix(-0.2, 1.25, fly) * W, (W > H ? mix(0.8, 0.1, fly) : mix(0.66, -0.04, fly)) * H];
   const [dx, dy] = [1.45 * W, -0.7 * H];
   const turn = (Math.atan2(dy, dx) * 180) / Math.PI;
   return (
@@ -492,12 +493,12 @@ export const Bunting: React.FC<SceneFx> = (props) => {
     const at = (k: number) => [mix(x0, x1, k), mix(y0, y1, k) + 4 * k * (1 - k) * (sag + Math.sin(t / 36 + key) * 9 * u)] as const;
     return (
       <g key={key}>
-        <path d={`M${range(25).map((i) => at(i / 24).map((v) => v.toFixed(1)).join(" ")).join("L")}`} fill="none" stroke={INK} strokeWidth={6 * u} />
+        <path d={`M${range(25).map((i) => at(i / 24).map((v) => v.toFixed(2)).join(" ")).join("L")}`} fill="none" stroke={INK} strokeWidth={6 * u} />
         {range(n).map((i) => {
           const [x, y] = at((i + 0.5) / n);
           const wind = Math.sin(t / 19 - i * 0.7 + key * 2) * 9 + Math.sin(t / 43 + i) * 7;
           const s = 36 * u;
-          return <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${wind.toFixed(1)}) skewX(${(wind * 0.6).toFixed(1)})`}><path d={`M${-s} 0 H${s} L0 ${s * 2.3} Z`} fill={colors[(i + key * 2) % 5]} stroke={INK} strokeWidth={5 * u} /><path d={`M${s * 0.28} ${4 * u} H${s * 0.9} L${s * 0.06} ${s * 2} Z`} fill={INK} opacity="0.14" /></g>;
+          return <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${wind.toFixed(2)}) skewX(${(wind * 0.6).toFixed(2)})`}><path d={`M${-s} 0 H${s} L0 ${s * 2.3} Z`} fill={colors[(i + key * 2) % 5]} stroke={INK} strokeWidth={5 * u} /><path d={`M${s * 0.28} ${4 * u} H${s * 0.9} L${s * 0.06} ${s * 2} Z`} fill={INK} opacity="0.14" /></g>;
         })}
       </g>
     );
@@ -507,11 +508,10 @@ export const Bunting: React.FC<SceneFx> = (props) => {
       <g transform={`translate(0 ${(drop - 1) * 300 * u})`}>
         {isWide ? (
           <>{string(-20, -10 * u, W * 0.4, -10 * u, 96 * u, 10, 0)}{string(W * 0.4, -10 * u, W * 0.79, -10 * u, 96 * u, 10, 1)}</>
-        ) : (
-          // the brand mark keeps its place: one string above it, one below
-          <>{string(-20, -14 * u, W + 20, -14 * u, 76 * u, 11, 0)}{string(-20, 236 * u, W + 20, 250 * u, 62 * u, 11, 1)}</>
-        )}
+        ) : string(-20, -14 * u, W + 20, -14 * u, 76 * u, 11, 0)}
       </g>
+      {/* the brand mark keeps its place: one string above it, one below, which comes up to its place and never crosses the name */}
+      {!isWide && <g transform={`translate(0 ${(1 - grow(t, 8, 46)) * 70 * u})`} opacity={soft(t, 8, 30)}>{string(-20, 236 * u, W + 20, 250 * u, 62 * u, 11, 1)}</g>}
     </Full>
   );
 };
@@ -531,13 +531,13 @@ export const FairyLights: React.FC<SceneFx> = (props) => {
         const at = (k: number) => [mix(ax, bx, k), (mix(y0, y1, k) + 4 * k * (1 - k) * (sag + swing)) * u] as const;
         return (
           <g key={l}>
-            <path d={`M${range(21).map((i) => at(i / 20).map((v) => v.toFixed(1)).join(" ")).join("L")}`} fill="none" stroke={INK} strokeWidth={5 * u} />
+            <path d={`M${range(21).map((i) => at(i / 20).map((v) => v.toFixed(2)).join(" ")).join("L")}`} fill="none" stroke={INK} strokeWidth={5 * u} />
             {range(n).map((i) => {
               const [x, y] = at((i + 0.5) / n);
               const on = soft(t, 12 + i * 3, 30); // one after the other they go on
               const glow = on * (0.72 + 0.28 * Math.sin(t / 34 + i * 1.7 + l));
               return (
-                <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.sin(t / 32 + i) * 6).toFixed(1)}) scale(${u})`}>
+                <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(Math.sin(t / 32 + i) * 6).toFixed(2)}) scale(${u})`}>
                   {!isLite && <circle cy="40" r="58" fill={COLORS.yellow} opacity={0.12 * glow} />}<circle cy="40" r="38" fill={COLORS.yellow} opacity={0.26 * glow} />
                   <rect x="-9" y="2" width="18" height="17" rx="3" fill="#33405C" stroke={INK} strokeWidth="4" />
                   <path d="M-9 19 C-24 30 -20 58 0 60 C20 58 24 30 9 19 Z" fill={interpolateColors(on, [0, 1], ["#E6EBF2", "#FFE08A"])} stroke={INK} strokeWidth="5" /><path d="M-5 42 L0 30 L5 42" fill="none" stroke="#E0A211" strokeWidth="3.4" /><path d="M-12 38 q1 -8 6 -11" fill="none" stroke="#fff" strokeWidth="4" />

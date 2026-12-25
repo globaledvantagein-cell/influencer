@@ -31,7 +31,7 @@ export const IronFilings: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const come = Math.min(1, age / 8);
     const [dx, dy] = [f[i * 4 + 2] * come, f[i * 4 + 3] * come];
     const fall = age < 12 ? (1 - age / 12) ** 2 * 26 : 0;
-    marks[i % 3] += `M${(f[i * 4] - dx).toFixed(1)} ${(f[i * 4 + 1] - dy - fall).toFixed(1)}l${(2 * dx).toFixed(1)} ${(2 * dy).toFixed(1)}`;
+    marks[i % 3] += `M${(f[i * 4] - dx).toFixed(2)} ${(f[i * 4 + 1] - dy - fall).toFixed(2)}l${(2 * dx).toFixed(2)} ${(2 * dy).toFixed(2)}`;
   }
   return (
     <OnObject size={size} opacity={seen} isBehind>
@@ -60,11 +60,11 @@ const SMOKE = { rim: "#53648A", body: "#8C9BBD", mid: "#B3BFD8", light: "#D5DDEC
 /** All lumps as one path: `grow` = size, `edge` = wider by so much, `dx`, `dy` = moved towards the light, in radii. */
 const cloudOf = (lumps: readonly Lump[], { grow = 1, edge = 0, dx = 0, dy = 0 }) => lumps.map(({ x, y, r, flat }) => {
   const [wide, high] = [r * grow * (1 + flat) + edge, r * grow * (1 - 0.35 * flat) + edge];
-  const arc = `a${wide.toFixed(1)} ${high.toFixed(1)} 0 1 1`;
-  return `M${(x + dx * r - wide).toFixed(1)} ${(y + dy * r).toFixed(1)}${arc} ${(2 * wide).toFixed(1)} 0${arc} ${(-2 * wide).toFixed(1)} 0Z`;
+  const arc = `a${wide.toFixed(2)} ${high.toFixed(2)} 0 1 1`;
+  return `M${(x + dx * r - wide).toFixed(2)} ${(y + dy * r).toFixed(2)}${arc} ${(2 * wide).toFixed(2)} 0${arc} ${(-2 * wide).toFixed(2)} 0Z`;
 }).join("");
 /** The eddy inside a puff: a line that winds inwards, turned by `turn`. */
-const curlOf = (x: number, y: number, r: number, turn: number, winds: number) => `M${range(22).map((i) => { const s = i / 21; const a = turn + s * winds * Math.PI * 2; const q = r * (1 - 0.78 * s); return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q * 0.88).toFixed(1)}`; }).join("L")}`;
+const curlOf = (x: number, y: number, r: number, turn: number, winds: number) => `M${range(22).map((i) => { const s = i / 21; const a = turn + s * winds * Math.PI * 2; const q = r * (1 - 0.78 * s); return `${(x + Math.cos(a) * q).toFixed(2)} ${(y + Math.sin(a) * q * 0.88).toFixed(2)}`; }).join("L")}`;
 /** A wisp as a surface that runs out to a point. */
 const wispOf = (points: readonly (readonly [number, number])[], wide: number) => {
   const sides = points.map(([x, y], i) => {
@@ -73,7 +73,7 @@ const wispOf = (points: readonly (readonly [number, number])[], wide: number) =>
     const half = wide * (1 - i / (points.length - 1)) ** 0.8;
     return [[x - ((b[1] - a[1]) / long) * half, y + ((b[0] - a[0]) / long) * half], [x + ((b[1] - a[1]) / long) * half, y - ((b[0] - a[0]) / long) * half]];
   });
-  return `M${[...sides.map((q) => q[0]), ...sides.map((q) => q[1]).reverse()].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
+  return `M${[...sides.map((q) => q[0]), ...sides.map((q) => q[1]).reverse()].map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}Z`;
 };
 const WISPS = 5;
 /** Half a ring. The far half lies behind the object, the near one in front of it and lets it shine through. */
@@ -143,9 +143,9 @@ const SandPlate: React.FC<{ t: number; x: number; y: number; wide: number; tall:
     if (age < 0) continue; // it comes out of the hand far above
     const [gx, gy, k] = place(f[i * 3], f[i * 3 + 1]);
     const high = age < 9 ? (1 - (age / 9) ** 2) * (50 + ((i * 37) % 101) * 1.6) : f[i * 3 + 2] * 26;
-    marks[i % 3] += `M${gx.toFixed(1)} ${(gy - high * k * u).toFixed(1)}h.01`;
+    marks[i % 3] += `M${gx.toFixed(2)} ${(gy - high * k * u).toFixed(2)}h.01`;
   }
-  const edge = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => place(a, b).slice(0, 2).map((v) => v.toFixed(1)).join(" "));
+  const edge = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => place(a, b).slice(0, 2).map((v) => v.toFixed(2)).join(" "));
   const sheet = `M${edge.join(" L")} Z`;
   const thick = 11 * u;
   const buzz = Math.sin(t / 5) * 2.6 * u * loud; // the hum, as waves that swell
@@ -159,7 +159,7 @@ const SandPlate: React.FC<{ t: number; x: number; y: number; wide: number; tall:
         <rect x={-box} y={-30 * u} width={box * 2} height={158 * u} rx={16 * u} fill={COLORS.blue} />
         <rect x={-box + 18 * u} y={32 * u} width={206 * u} height={76 * u} rx={9 * u} fill="#12203B" />
         <circle cx={box - 62 * u} cy={70 * u} r={34 * u} fill="#EEF2F9" />
-        <path d={`M0 ${-8 * u} V${-28 * u}`} transform={`translate(${box - 62 * u} ${70 * u}) rotate(${(-130 + (hz / 5000) * 260).toFixed(1)})`} strokeWidth={8 * u} />
+        <path d={`M0 ${-8 * u} V${-28 * u}`} transform={`translate(${box - 62 * u} ${70 * u}) rotate(${(-130 + (hz / 5000) * 260).toFixed(2)})`} strokeWidth={8 * u} />
       </g>
       <text x={-box + 121 * u} y={88 * u} fontFamily={FONT.display} fontWeight="700" fontSize={52 * u} fill={COLORS.yellow} textAnchor="middle" style={{ fontVariantNumeric: "tabular-nums" }}>{`${hz} Hz`}</text>
       <g stroke={INK} strokeWidth={5.5 * u}>
@@ -168,7 +168,7 @@ const SandPlate: React.FC<{ t: number; x: number; y: number; wide: number; tall:
       </g>
       {loud > 0.05 && (
         <g fill="none" stroke={INK} strokeWidth={3 * u} opacity={(0.55 * loud).toFixed(2)}>
-          {[-1, 1].map((s) => range(3).map((i) => <path key={`${s}${i}`} d={`M${s * (wide + (20 + i * 17) * u)} ${(-26 - i * 7) * u} q${s * (10 + i * 3) * u} ${(26 + i * 7) * u} 0 ${(52 + i * 14) * u}`} transform={`translate(0 ${(buzz * (i % 2 ? 1 : -1)).toFixed(1)})`} />))}
+          {[-1, 1].map((s) => range(3).map((i) => <path key={`${s}${i}`} d={`M${s * (wide + (20 + i * 17) * u)} ${(-26 - i * 7) * u} q${s * (10 + i * 3) * u} ${(26 + i * 7) * u} 0 ${(52 + i * 14) * u}`} transform={`translate(0 ${(buzz * (i % 2 ? 1 : -1)).toFixed(2)})`} />))}
         </g>
       )}
       {marks.map((d, i) => <path key={i} d={d} fill="none" stroke={SAND[i]} strokeWidth={(5.6 - i * 0.5) * (wide / 430)} strokeLinecap="round" />)}
@@ -184,7 +184,7 @@ export const Chladni: React.FC<SceneFx> = ({ duration, ...fx }) => {
   // a Short has room under the text; on a wide picture two plates stand beside it, one going up the scale, one down
   return (
     <Full opacity={seen}>
-      <g transform={`translate(0 ${rise.toFixed(1)})`}>
+      <g transform={`translate(0 ${rise.toFixed(2)})`}>
         {H > W
           ? <SandPlate t={t} x={W / 2} y={H * 0.913} wide={440 * u} tall={345 * u} u={u} share={share} />
           : [0.15, 0.85].map((k) => <SandPlate key={k} t={t} x={W * k} y={H * 0.875} wide={250 * u} tall={188 * u} u={u * 0.72} share={share * 0.75} isFalling={k > 0.5} />)}
@@ -195,7 +195,7 @@ export const Chladni: React.FC<SceneFx> = ({ duration, ...fx }) => {
 
 /* ------------------------------------------------------------------ Whirlwind */
 const AIR = "#8CA3CC";
-const arc = (points: (readonly [number, number])[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`;
+const arc = (points: (readonly [number, number])[]) => `M${points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`;
 /** Leaves lie on the ground, a small whirlwind wanders past behind the object, lifts them, dies, and they flutter down. */
 export const Whirlwind: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { t, real, W, H, u, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.64);
@@ -241,7 +241,7 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
     const [fill, dark] = LEAF_COLORS[(i * 7) % LEAF_COLORS.length];
     const k = mix(0.27, 0.42, pick(i, "ws")) * (1 + d / 900);
     return (
-      <g key={i} transform={`translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(1 ${mix(0.42, 1, air).toFixed(3)}) rotate(${((turn * 180) / Math.PI).toFixed(1)}) scale(${(k * seenFace).toFixed(3)} ${k.toFixed(3)})`}>
+      <g key={i} transform={`translate(${px.toFixed(2)} ${py.toFixed(2)}) scale(1 ${mix(0.42, 1, air).toFixed(3)}) rotate(${((turn * 180) / Math.PI).toFixed(2)}) scale(${(k * seenFace).toFixed(3)} ${k.toFixed(3)})`}>
         <path d={shape.d} fill={seenFace < 0 ? dark : fill} stroke={INK} strokeWidth="11" />
         <path d={shape.veins} fill="none" stroke={seenFace < 0 ? fill : dark} strokeWidth="7" />
       </g>
@@ -253,7 +253,7 @@ export const Whirlwind: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       <g transform={`translate(${W / 2} ${ground}) scale(${u})`}>
         <g fill="#E9DCC0" stroke="#C5AF82" strokeWidth="4" opacity={whirl.power.toFixed(3)}>
           <ellipse cx={foot[0]} cy={foot[1]} rx="132" ry="26" stroke="none" opacity="0.55" />
-          {range(9).map((i) => { const a = i * 0.7 + t * 0.21; const r = 92 + 38 * pick(i, "wd"); const [x, y] = at(whirl.x + Math.cos(a) * r, whirl.d + Math.sin(a) * r, 8 + 16 * pick(i, "wz")); return <circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={(13 + 13 * pick(i, "wq") * (1 + 0.2 * Math.sin(t / 5 + i))).toFixed(1)} />; })}
+          {range(9).map((i) => { const a = i * 0.7 + t * 0.21; const r = 92 + 38 * pick(i, "wd"); const [x, y] = at(whirl.x + Math.cos(a) * r, whirl.d + Math.sin(a) * r, 8 + 16 * pick(i, "wz")); return <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(13 + 13 * pick(i, "wq") * (1 + 0.2 * Math.sin(t / 5 + i))).toFixed(2)} />; })}
         </g>
         <g fill="none" stroke={AIR}>{threads.filter((p) => p.half === 0 && p.d).map((p) => <path key={p.key} d={p.d} strokeWidth={p.wide * 0.9} opacity={(p.see * 0.42).toFixed(3)} />)}</g>
         {leaves.filter(isBack).map(leaf)}
@@ -313,8 +313,8 @@ export const Ripples: React.FC<SceneFx> = ({ duration, ...fx }) => {
     slope[at] = (water[at + w] - water[at - w]) / (rows[j - 1].z - rows[j + 1].z) + (0.45 * (water[at + 1] - water[at - 1]) * rows[j].cm) / (2 * cx);
   }
   const minus = slope.map((v) => -v);
-  const shine = TONES.map(([level]) => outlinesOf(level > 0 ? slope : minus, w, h, Math.abs(level)).map((l) => { let d = ""; for (let i = 0; i < l.length; i += 2) d += `${i ? "L" : "M"}${(l[i] * cx - half).toFixed(1)} ${(l[i + 1] * cy - tall).toFixed(1)}`; return `${d}Z`; }).join(""));
-  const shore = `M${PUDDLE.map(([x, y]) => `${(x * half).toFixed(1)} ${((y * tall) / 2 - tall / 2).toFixed(1)}`).join("L")}Z`;
+  const shine = TONES.map(([level]) => outlinesOf(level > 0 ? slope : minus, w, h, Math.abs(level)).map((l) => { let d = ""; for (let i = 0; i < l.length; i += 2) d += `${i ? "L" : "M"}${(l[i] * cx - half).toFixed(2)} ${(l[i + 1] * cy - tall).toFixed(2)}`; return `${d}Z`; }).join(""));
+  const shore = `M${PUDDLE.map(([x, y]) => `${(x * half).toFixed(2)} ${((y * tall) / 2 - tall / 2).toFixed(2)}`).join("L")}Z`;
   const come = grow(real, 0, 36);
   const boat = { x: half * 0.64, y: tall * 0.66 };
   const bk = (1 - boat.y / horizon) * 1.3;
@@ -335,11 +335,11 @@ export const Ripples: React.FC<SceneFx> = ({ duration, ...fx }) => {
           </g>
           <path d={shore} fill="none" stroke={INK} strokeWidth="5.5" />
         </g>
-        <g transform={`translate(${boat.x} ${(-boat.y - lift + 60 * (1 - come)).toFixed(1)}) rotate(${Math.max(-14, Math.min(14, lean)).toFixed(2)}) scale(${bk.toFixed(3)})`} opacity={soft(real, 14, 22)}>
+        <g transform={`translate(${boat.x} ${(-boat.y - lift + 60 * (1 - come)).toFixed(2)}) rotate(${Math.max(-14, Math.min(14, lean)).toFixed(2)}) scale(${bk.toFixed(3)})`} opacity={soft(real, 14, 22)}>
           <ellipse cy="14" rx="58" ry="9" fill="#3E74CC" opacity="0.4" />
           <g stroke={INK} strokeWidth="4.5" strokeLinejoin="round"><path d="M-27 -18 L0 -66 L27 -18 Z" fill="#fff" /><path d="M0 -66 L27 -18 H0 Z" fill="#DCE5F4" /><path d="M-66 -28 L0 -14 L66 -28 L40 14 H-40 Z" fill="#fff" /><path d="M0 -14 L66 -28 L40 14 H8 Z" fill="#DCE5F4" /></g>
         </g>
-        {places.map((p) => <g key={p.id} transform={`translate(${p.x.toFixed(1)} ${(-p.y).toFixed(1)})`}><Splash drop={p} k={p.k} /></g>)}
+        {places.map((p) => <g key={p.id} transform={`translate(${p.x.toFixed(2)} ${(-p.y).toFixed(2)})`}><Splash drop={p} k={p.k} /></g>)}
       </g>
     </Full>
   );

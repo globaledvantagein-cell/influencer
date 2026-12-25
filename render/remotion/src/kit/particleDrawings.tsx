@@ -34,7 +34,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const leaf = LEAVES[i % LEAVES.length];
       const k = mix(0.3, 0.62, near) * u;
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(pick(i, "turn") * 360 + Math.cos(swing) * 46 + t * (pick(i, "spin") - 0.5) * 1.6).toFixed(1)}) scale(${(k * (0.62 + 0.38 * softAbs(Math.sin(swing)))).toFixed(3)} ${k.toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
+        <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(pick(i, "turn") * 360 + Math.cos(swing) * 46 + t * (pick(i, "spin") - 0.5) * 1.6).toFixed(2)}) scale(${(k * (0.62 + 0.38 * softAbs(Math.sin(swing)))).toFixed(3)} ${k.toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
           <path d={leaf.d} fill={fill} stroke={INK} strokeWidth="9" />
           <path d={leaf.veins} fill="none" stroke={dark} strokeWidth="6" />
           <path d="M0 60 V98" stroke={INK} strokeWidth="9" />
@@ -48,7 +48,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const { at, round } = passing(pick(i, "y"), mix(2.6, 5.8, near) * u, t, H + 80);
       const x = (((pick(i + round * 1000, "x") * W * 1.3 + t * mix(2, 4.6, near) * u) % (W * 1.3)) + W * 1.3) % (W * 1.3) - W * 0.15 + Math.sin(t / 26 + i * 2) * 30 * u;
       const tumble = Math.cos(t * mix(0.06, 0.12, pick(i, "spin")) + i);
-      return <path key={i} d="M0 -20 C15 -17 17 4 0 21 C-17 4 -15 -17 0 -20 M0 -20 L-4 -12 M0 -20 L4 -12" fill={PETALS[i % 3]} stroke="#C9506F" strokeWidth="2.6" strokeLinecap="round" transform={`translate(${x.toFixed(1)} ${(at - 40).toFixed(1)}) rotate(${(pick(i, "turn") * 360 + t * 1.3).toFixed(1)}) scale(${(mix(0.8, 1.5, near) * u * softAbs(tumble, 0.27)).toFixed(3)} ${(mix(0.8, 1.5, near) * u).toFixed(3)})`} />;
+      return <path key={i} d="M0 -20 C15 -17 17 4 0 21 C-17 4 -15 -17 0 -20 M0 -20 L-4 -12 M0 -20 L4 -12" fill={PETALS[i % 3]} stroke="#C9506F" strokeWidth="2.6" strokeLinecap="round" transform={`translate(${x.toFixed(2)} ${(at - 40).toFixed(2)}) rotate(${(pick(i, "turn") * 360 + t * 1.3).toFixed(2)}) scale(${(mix(0.8, 1.5, near) * u * softAbs(tumble, 0.27)).toFixed(3)} ${(mix(0.8, 1.5, near) * u).toFixed(3)})`} />;
     }),
   // Hearts leave the object one after the other, rise and sway.
   hearts: ({ n, t, u, pick, x0, y0 }) =>
@@ -60,7 +60,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const y = y0 + 60 * u - age * mix(8, 13, pick(i, "v")) * u;
       const k = mix(1.3, 2.5, pick(i, "size")) * u * grow;
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(Math.sin(age / 9 + i + 1) * 13).toFixed(1)}) scale(${k.toFixed(3)})`} opacity={1 - EASE.camera(Math.min(1, Math.max(0, age - 32) / 18))} strokeLinecap="round" strokeLinejoin="round">
+        <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(Math.sin(age / 9 + i + 1) * 13).toFixed(2)}) scale(${k.toFixed(3)})`} opacity={1 - EASE.camera(Math.min(1, Math.max(0, age - 32) / 18))} strokeLinecap="round" strokeLinejoin="round">
           <path d={HEART} fill={i % 3 ? COLORS.flagRed : "#FF7A8A"} stroke={INK} strokeWidth="5.5" />
           <path d="M-24 -14 Q-23 -22 -16 -23" fill="none" stroke="#fff" strokeWidth="5" />
         </g>
@@ -81,7 +81,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const [fill, dark, value] = NOTES[i % 3];
       const k = mix(0.85, 1.15, pick(i, "size")) * u;
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((pick(i, "turn") - 0.5) * 110 + Math.cos(swing) * 20 * settled).toFixed(1)}) scale(${k.toFixed(3)} ${(k * mix(1, 0.6 + 0.4 * softAbs(Math.cos(swing)), settled) * Math.min(1, age / 3)).toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
+        <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((pick(i, "turn") - 0.5) * 110 + Math.cos(swing) * 20 * settled).toFixed(2)}) scale(${k.toFixed(3)} ${(k * mix(1, 0.6 + 0.4 * softAbs(Math.cos(swing)), settled) * Math.min(1, age / 3)).toFixed(3)})`} strokeLinejoin="round" strokeLinecap="round">
           <path d="M-82 -42 Q0 -50 82 -42 V42 Q0 34 -82 42 Z" fill={fill} stroke={INK} strokeWidth="5" />
           <path d="M-72 -33 Q0 -41 72 -33 V32 Q0 25 -72 32 Z" fill="none" stroke={dark} strokeWidth="3.4" />
           <path d="M-14 26 V-6 A19 19 0 0 1 24 -6 V26" fill="none" stroke={dark} strokeWidth="6.5" />
@@ -103,7 +103,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const color = [COLORS.flagRed, COLORS.yellow, COLORS.blue, COLORS.green][i % 4];
       const bend = Math.cos(age / 15 + i * 2) * -26;
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)}) rotate(${(sway * -6).toFixed(1)})`} strokeLinejoin="round" strokeLinecap="round">
+        <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${k.toFixed(3)}) rotate(${(sway * -6).toFixed(2)})`} strokeLinejoin="round" strokeLinecap="round">
           <path d={`M0 86 q${bend} 50 0 96 t${bend * 0.4} 84`} fill="none" stroke={INK} strokeWidth="4" />
           <path d="M0 74 L-11 90 H11 Z" fill={color} stroke={INK} strokeWidth="5" />
           <path d="M0 76 C-46 54 -62 14 -58 -16 C-54 -56 -28 -78 0 -78 C28 -78 54 -56 58 -16 C62 14 46 54 0 76 Z" fill={color} stroke={INK} strokeWidth="6" />
@@ -123,10 +123,10 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const r = mix(24, 78, near * near) * u;
       const gone = (top - y) / (r * 1.8); // 0 at the moment it bursts, 1 when the drops are gone
       if (gone >= 1) return null;
-      if (gone > 0) return <g key={i} transform={`translate(${x.toFixed(1)} ${top.toFixed(1)})`} fill="none" stroke={COLORS.blue} strokeWidth={4 * u} strokeLinecap="round" opacity={EASE.camera(1 - gone)}>{range(8).map((k) => <path key={k} d={`M0 ${-r * (0.94 + EASE.out(gone) * 0.6)} v${-r * 0.22 * (1 - gone * 0.8)}`} transform={`rotate(${k * 45})`} />)}</g>;
+      if (gone > 0) return <g key={i} transform={`translate(${x.toFixed(2)} ${top.toFixed(2)})`} fill="none" stroke={COLORS.blue} strokeWidth={4 * u} strokeLinecap="round" opacity={EASE.camera(1 - gone)}>{range(8).map((k) => <path key={k} d={`M0 ${-r * (0.94 + EASE.out(gone) * 0.6)} v${-r * 0.22 * (1 - gone * 0.8)}`} transform={`rotate(${k * 45})`} />)}</g>;
       const wobble = 1 + Math.sin(t / 15 + i) * 0.045;
       return (
-        <g key={i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r * wobble).toFixed(2)} ${(r / wobble).toFixed(2)})`} strokeLinecap="round">
+        <g key={i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(r * wobble).toFixed(2)} ${(r / wobble).toFixed(2)})`} strokeLinecap="round">
           <circle r="1" fill="#CFE0FB" fillOpacity="0.62" stroke={COLORS.blue} strokeWidth="0.11" />
           <path d="M-0.66 -0.24 A0.7 0.7 0 0 1 -0.24 -0.66" fill="none" stroke="#fff" strokeWidth="0.2" />
           <path d="M0.72 0.16 A0.74 0.74 0 0 1 0.2 0.72" fill="none" stroke="#FF9DB5" strokeWidth="0.11" />
@@ -141,7 +141,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const beat = 0.5 + 0.5 * Math.sin((t / mix(90, 150, pick(i, "period"))) * Math.PI * 2 + i * 2.1);
       const r = mix(24, 62, pick(i, "size") ** 1.6) * u * mix(0.35, 1, beat);
       return (
-        <g key={i} transform={`translate(${(pick(i, "x") * W).toFixed(1)} ${(pick(i, "y") * H).toFixed(1)}) rotate(${(t * 0.3 + i * 20).toFixed(1)}) scale(${r.toFixed(2)})`} opacity={mix(0.35, 1, beat)}>
+        <g key={i} transform={`translate(${(pick(i, "x") * W).toFixed(2)} ${(pick(i, "y") * H).toFixed(2)}) rotate(${(t * 0.3 + i * 20).toFixed(2)}) scale(${r.toFixed(2)})`} opacity={mix(0.35, 1, beat)}>
           <path d="M0 -1 C0.1 -0.28 0.28 -0.1 1 0 C0.28 0.1 0.1 0.28 0 1 C-0.1 0.28 -0.28 0.1 -1 0 C-0.28 -0.1 -0.1 -0.28 0 -1 Z" fill={[COLORS.yellow, COLORS.blueLight, COLORS.yellow][i % 3]} stroke={INK} strokeWidth="0.13" strokeLinejoin="round" />
         </g>
       );
@@ -165,7 +165,7 @@ export const MORE_DRAWERS: Record<MoreParticles, (s: ParticleScene) => React.Rea
       const y = isUp ? floor - (up + g * land) * 0.42 * left + (g * left * left) / 2 : y0 + up * left + (g * left * left) / 2;
       const hot = 1 - age / life;
       const open = Math.min(0.6, age * 0.3); // no line is longer than the way already made
-      return <path key={i} d={`M${x.toFixed(1)} ${Math.min(floor, y).toFixed(1)} l${(-vx * open).toFixed(1)} ${(-vy * open).toFixed(1)}`} stroke={interpolateColors(hot, [0.1, 0.4, 0.72], [COLORS.flagRed, "#F08A3C", COLORS.yellow])} strokeWidth={mix(4, 15, hot) * u} opacity={Math.min(1, hot * 4)} strokeLinecap="round" />;
+      return <path key={i} d={`M${x.toFixed(2)} ${Math.min(floor, y).toFixed(2)} l${(-vx * open).toFixed(2)} ${(-vy * open).toFixed(2)}`} stroke={interpolateColors(hot, [0.1, 0.4, 0.72], [COLORS.flagRed, "#F08A3C", COLORS.yellow])} strokeWidth={mix(4, 15, hot) * u} opacity={Math.min(1, hot * 4)} strokeLinecap="round" />;
     });
   },
 };

@@ -13,7 +13,7 @@ import { fieldAt, funnelAt, gustAt, type Kind, type Piece, PIECES, piecesAt, pow
 /**
  * The sky. Laws and numbers are in the motion file of each effect; here they are only drawn.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 
 /**
@@ -405,7 +405,8 @@ const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string; top: number }> = 
   const { down, lean } = kickAt(hits, t);
   const half = CANOPY.half * open;
   const sag = CANOPY.sag + Math.max(0, 1 - open) * 78;
-  const rise = (1 - grow(t, 0, 24)) * 150;
+  const rise = (1 - grow(t, 0, 24)) * 84; // from behind the object, never over the words
+  const foot = n1(178 - rise); // the shaft pushes up out of the stand
   const spot = (across: number, front: number, s: number): readonly [number, number] => {
     const x = across * half * s;
     return [x, top + sag * canopyDrop(s) + front * 9 * s ** 2 + dentAt(hits, CANOPY.x + x, t) * Math.sin(Math.PI * Math.min(1, s * 0.9 + 0.08))];
@@ -418,7 +419,7 @@ const Umbrella: React.FC<{ t: number; hits: Hit[]; id: string; top: number }> = 
   const front = `M${xy(rim[0])}${range(5).map((i) => scallop(i)).join("")}`;
   return (
     <g transform={`translate(100 ${n1(rise + down)}) rotate(${lean.toFixed(2)} 0 90)`} stroke={INK} strokeWidth="2.6">
-      <path d={`M0 ${top - 4}V178`} strokeWidth="7" /><path d={`M0 ${top - 4}V178`} stroke="#B9C6DC" strokeWidth="3" /><path d={`M-0.900 ${top + 12}V178`} stroke="#fff" strokeWidth="0.9" />
+      <path d={`M0 ${top - 4}V${foot}`} strokeWidth="7" /><path d={`M0 ${top - 4}V${foot}`} stroke="#B9C6DC" strokeWidth="3" /><path d={`M-0.900 ${top + 12}V${foot}`} stroke="#fff" strokeWidth="0.9" />
       {/* the dark inside, seen under the front edge, with its ribs */}
       <path d={`M${xy(rim[0])}Q0 ${n1(rim[0][1] - 9)} ${xy(rim[5])}${range(5).map((i) => { const j = 4 - i; const [a, b] = [rim[j], rim[j + 1]]; return `Q${n1((a[0] + b[0]) / 2)} ${n1((a[1] + b[1]) / 2 - 8.5)} ${xy(a)}`; }).join("")}Z`} fill="#16305F" />
       {seams.slice(0, 5).map((seam, i) => (

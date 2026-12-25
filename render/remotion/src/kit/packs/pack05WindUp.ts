@@ -99,5 +99,5 @@ export const mainspringOf = (wound: number, wall: number, turn: number) => range
 export const gearPath = (teeth: number, module = MODULE) => {
   const pitch = (teeth * module) / 2;
   const [tip, root] = [pitch + module * 0.95, pitch - module * 1.15];
-  return `M${range(teeth).flatMap((i) => { const at = (k: number, r: number) => { const angle = ((i + k) / teeth) * Math.PI * 2; return `${(Math.cos(angle) * r).toFixed(1)} ${(Math.sin(angle) * r).toFixed(1)}`; }; return [at(-0.27, root), at(-0.13, tip), at(0.13, tip), at(0.27, root)]; }).join("L")}Z`;
+  return `M${range(teeth).flatMap((i) => { const at = (k: number, r: number) => { const angle = ((i + k) / teeth) * Math.PI * 2; return `${(Math.cos(angle) * r).toFixed(2)} ${(Math.sin(angle) * r).toFixed(2)}`; }; return [at(-0.27, root), at(-0.13, tip), at(0.13, tip), at(0.27, root)]; }).join("L")}Z`;
 };
