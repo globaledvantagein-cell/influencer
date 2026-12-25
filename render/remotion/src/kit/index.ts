@@ -20,6 +20,7 @@ export { MythFact } from "./MythFact";
 export { Globe3D } from "./Globe3D";
 export { OBJECTS, SceneObject, storyAt, whenStory } from "./Objects";
 export { STILL_AT } from "./ObjectsLife";
+export { softBlur, SoftBlurs } from "./softBlur";
 export { SalaryRange } from "./SalaryRange";
 export { Counter, Kinetic, Line } from "./Text";
 export { COLORS, EDGE, FONT, RADIUS, SHADOW } from "./theme";

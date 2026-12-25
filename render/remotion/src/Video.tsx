@@ -2,7 +2,7 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import { Background, Camera, Captions, deriveFilm, FilmProvider, getPresentation, Grain, isTransitionName, pickCameras, SCENE_LEAD, SEAMLESS, SEAMLESS_LEAD, type TransitionName, toTicks, VfxLite, Vignette, Watermark } from "./kit";
+import { Background, Camera, Captions, deriveFilm, FilmProvider, getPresentation, Grain, isTransitionName, pickCameras, SCENE_LEAD, SEAMLESS, SEAMLESS_LEAD, SoftBlurs, type TransitionName, toTicks, VfxLite, Vignette, Watermark } from "./kit";
 import "./kit/fonts"; // loads the brand fonts before the first frame
 import { placeOf, SCENES } from "./scenes";
 import type { SceneBase, VideoProps } from "./types";
@@ -64,6 +64,7 @@ export const Video: React.FC<VideoProps> = (p) => {
   const hasHiddenCut = transitions.some((name) => name in SEAMLESS);
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff" }}>
+      <SoftBlurs />
       <LiveBackground scenes={p.scenes} />
       {/* the film look lies on the background only: text and objects keep their clean edges */}
       {vfx !== "off" && (
