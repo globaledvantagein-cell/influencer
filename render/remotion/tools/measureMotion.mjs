@@ -1,6 +1,7 @@
 // Measures how everything in the kit moves, in half ticks (1/60 s), and says what would not look smooth at 60 fps.
 // Usage: node tools/measureMotion.mjs [names...]        report only
 //        node tools/measureMotion.mjs --write [names]   also writes src/kit/fastParts.json (when the camera shutter is needed)
+//        node tools/measureMotion.mjs --lengths [names] draws everything in scenes of 1.5 to 20 s, both formats: nothing may crash
 //        --part=1/4 measures only the first quarter (run the quarters side by side, then once with --join)
 import { build } from "esbuild";
 import { existsSync, mkdirSync } from "node:fs";
@@ -21,7 +22,7 @@ const fakeTime = {
       loader: "jsx",
       contents: `export * from "${path.join(here, "../node_modules/remotion/dist/esm/index.mjs").replace(/\\/g, "/")}";
         export const useCurrentFrame = () => globalThis.kitTime;
-        export const useVideoConfig = () => ({ ...globalThis.kitSize, fps: 30, durationInFrames: 900 });
+        export const useVideoConfig = () => ({ ...globalThis.kitSize, fps: 30, durationInFrames: globalThis.kitLength ?? 900 });
         export const AbsoluteFill = ({ children, style }) => <div style={style}>{children}</div>;`,
     }));
   },

@@ -21,7 +21,8 @@ const channelsOf = (hex: string) => {
   const known = channels.get(hex);
   if (known) return known;
   const long = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, "$&$&") : hex;
-  const made = [1, 3, 5].map((i) => parseInt(long.slice(i, i + 2), 16));
+  // a colour can be a mixture already: rgb(1,2,3)
+  const made = hex.startsWith("rgb") ? (hex.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) : [1, 3, 5].map((i) => parseInt(long.slice(i, i + 2), 16));
   channels.set(hex, made);
   return made;
 };

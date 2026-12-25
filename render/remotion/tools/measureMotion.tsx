@@ -9,9 +9,11 @@ import { OWN_OBJECT_FX, OWN_SCENE_FX } from "../src/kit/fxLists";
 /** See measureMotion.mjs. What is compared is the drawing itself: every number in its markup, half a tick apart. */
 declare global {
   // eslint-disable-next-line no-var
-  var kitTime: number, kitSize: { width: number; height: number }, kitFolder: string;
+  var kitTime: number, kitLength: number | undefined, kitSize: { width: number; height: number }, kitFolder: string;
 }
 type Shot = { shape: string; values: number[]; kinds: number[] };
+const LONG = { width: 1920, height: 1080 };
+const LONG_ZONE = { text: { half: 700, top: 700, bottom: 880 }, object: { x: 725, y: 170, size: 470 } };
 const [SHORT, OBJECT] = [{ width: 1080, height: 1920 }, { x: 240, y: 357, size: 600 }];
 const ZONE = { text: { half: 440, top: 1000, bottom: 1270 }, object: OBJECT };
 const LAST = 330; // ticks of an effect that are measured; objects have longer stories
@@ -49,8 +51,8 @@ const target = path.join(globalThis.kitFolder, "src/kit/fastParts.json");
 
 type Thing = { key: string; board: "object" | "scene"; draw: () => React.ReactNode; last: number; unit: number };
 const things: Thing[] = [
-  ...Object.entries(OBJECTS).map(([name, Draw]): Thing => ({ key: `object:${name}`, board: "object", last: LAST_OBJECT, unit: 1, draw: () => <svg><Draw t={globalThis.kitTime} /></svg> })),
-  ...Object.entries({ ...OWN_SCENE_FX, ...PACK_SCENE_FX }).map(([name, Effect]): Thing => ({ key: `behind:${name}`, board: "scene", last: LAST, unit: 3, draw: () => <Effect start={0} zone={ZONE} /> })),
+  ...Object.entries(OBJECTS).map(([name, Draw]): Thing => ({ key: `object:${name}`, board: "object", last: LAST_OBJECT, unit: 1, draw: () => <svg><Draw t={Math.max(0, globalThis.kitTime)} /></svg> })),
+  ...Object.entries({ ...OWN_SCENE_FX, ...PACK_SCENE_FX }).map(([name, Effect]): Thing => ({ key: `behind:${name}`, board: "scene", last: LAST, unit: 3, draw: () => <Effect start={0} zone={globalThis.kitSize.width > globalThis.kitSize.height ? LONG_ZONE : ZONE} /> })),
   ...Object.entries({ ...OWN_OBJECT_FX, ...PACK_OBJECT_FX }).map(([name, [Effect]]): Thing => ({ key: `around:${name}`, board: "object", last: LAST, unit: 1, draw: () => <Effect start={0} size={600} room={48} /> })),
 ];
 
@@ -102,6 +104,23 @@ const measure = ({ draw, last, unit, board }: Thing) => {
   return { stutter: second > 1 ? stuck / second : 0, jumps, worst, windows };
 };
 
+const LENGTHS = [45, 62.5, 80, 100, 121.5, 150, 180, 210, 246, 300, 420, 600]; // ticks
+/** What goes wrong when the scene is shorter or longer than the effect likes. */
+const tryLengths = ({ draw }: Thing): string[] => {
+  const wrong = new Map<string, string[]>();
+  for (const size of [SHORT, LONG]) for (const length of LENGTHS) {
+    [globalThis.kitSize, globalThis.kitLength] = [size, length];
+    for (const share of [-0.1, 0, 0.13, 0.31, 0.5, 0.77, 0.93, 1.04]) {
+      globalThis.kitTime = Math.round(length * share * 2) / 2;
+      let trouble = "";
+      try { const bad = /.{0,70}(NaN|Infinity)/.exec(renderToStaticMarkup(draw())); if (bad) trouble = `no number in the drawing: ${bad[0]}`; } catch (error) { trouble = String(error).slice(0, 110); }
+      if (trouble) { const kind = trouble.replace(/-?[\d.]+/g, "#"); wrong.set(kind, [...(wrong.get(kind) ?? []), `${size.width > size.height ? "long" : "short"} ${length} at ${globalThis.kitTime}`]); }
+    }
+  }
+  globalThis.kitLength = undefined;
+  return [...wrong].map(([kind, where]) => `${kind} in scenes of ${[...new Set(where)].slice(0, 6).join(", ")} ticks`);
+};
+
 const readParts = () => readdirSync(folder).filter((f) => /^part-.*\.json$/.test(f)).map((f) => path.join(folder, f));
 if (args.includes("--join")) {
   const all = Object.assign({}, ...readParts().map((f) => JSON.parse(readFileSync(f, "utf8"))));
@@ -115,6 +134,11 @@ if (args.includes("--join")) {
     const name = thing.key.split(":")[1];
     if (only.length ? !only.includes(name) && !only.includes(thing.key) : part && i % part[1] !== part[0] - 1) return;
     count++;
+    if (args.includes("--lengths")) {
+      const wrong = tryLengths(thing);
+      if (wrong.length) { bad++; wrong.forEach((w) => console.log(`${thing.key}: ${w}`)); }
+      return;
+    }
     try {
       const r = measure(thing);
       delete fast[thing.key];

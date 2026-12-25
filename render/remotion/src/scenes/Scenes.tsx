@@ -1,5 +1,5 @@
 import { useKitConfig, useKitFrame } from "../kit/clock";
-import { isFast, OBJECT_FX, SCENE_FX } from "../kit/fxLists";
+import { isFast, OBJECT_FX, SCENE_FX, shutterAt } from "../kit/fxLists";
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile } from "remotion";
 import {
@@ -124,7 +124,7 @@ const SceneBack: React.FC<{ s: SceneBase; at: number; objectStart?: number; form
     const Effect = SCENE_FX[s.vfx];
     // a two-part effect keeps the time of its object
     const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
-    return <Shutter isOn={isFast("behind", s.vfx, frame - start)}><Effect start={start} zone={zoneOf(s, format)} /></Shutter>;
+    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}><Effect start={start} zone={zoneOf(s, format)} /></Shutter>;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
@@ -242,8 +242,8 @@ const HeroSeen: React.FC<HeroProps> = (p) => {
   const t = useKitFrame() - p.start;
   const { from = 0, speed } = p.story;
   const late = isKeyOf(OBJECT_FX, p.vfx) ? OBJECT_FX[p.vfx][1] : 0;
-  const isOn = t > 0 && (isFast("object", p.name, from + storyAt(t, speed)) || isFast("around", p.vfx, t - late));
-  return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}><Shutter isOn={isOn}><HeroParts {...p} /></Shutter></div>;
+  const open = t > 0 ? Math.max(shutterAt("object", p.name, from + storyAt(t, speed)), shutterAt("around", p.vfx, t - late)) : 0;
+  return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}><Shutter open={open}><HeroParts {...p} /></Shutter></div>;
 };
 const Hero: React.FC<HeroProps> = (p) => <FilmHero size={p.size} order={p.vfx === "waveBreak" ? 1 : undefined} canCrop={!isKeyOf(PLAY_FX, p.vfx)}><HeroSeen {...p} /></FilmHero>;
 /** When the picture shakes: on request, or by itself when the scene's object stamps something. */

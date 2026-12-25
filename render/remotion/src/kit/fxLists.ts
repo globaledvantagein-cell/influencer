@@ -33,4 +33,9 @@ export const OBJECT_FX = { ...OWN_OBJECT_FX, ...PACK_OBJECT_FX } as const;
 
 /** Moments (ticks from, to) in which something moves so fast that a camera would blur it: measured by tools/measureMotion.mjs. */
 const FAST = fastParts as unknown as Record<string, [number, number][]>;
-export const isFast = (kind: "object" | "behind" | "around", name: unknown, moment: number) => FAST[`${kind}:${String(name)}`]?.some(([from, to]) => moment >= from && moment <= to) ?? false;
+type FastKind = "object" | "behind" | "around";
+const OPENING = 3; // ticks the shutter takes to open and to close, so the blur never switches on in one frame
+/** How far the shutter is open at that moment, 0 to 1. */
+export const shutterAt = (kind: FastKind, name: unknown, moment: number): number =>
+  Math.max(0, ...(FAST[`${kind}:${String(name)}`] ?? []).map(([from, to]) => Math.min(1, (Math.min(moment - from, to - moment) + 1) / OPENING)));
+export const isFast = (kind: FastKind, name: unknown, moment: number) => shutterAt(kind, name, moment) > 0;

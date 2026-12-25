@@ -355,6 +355,7 @@ const Comb: React.FC<{ id: string; cells: Cell[]; t: number; line: number; isLit
   const arcOn = (x: number, y: number, r: number, from: number, to: number) => { const at = (a: number) => `${fine(x + r * Math.cos((a * Math.PI) / 180))} ${fine(y + r * Math.sin((a * Math.PI) / 180))}`; return `M${at(from)}A${fine(r)} ${fine(r)} 0 0 1 ${at(to)}`; };
   // honey that runs over the edge of a full cell into the one below, as long as that one still fills
   const runs = now.flatMap(({ x, y, r, from, fills }) => {
+    if (!Number.isFinite(fills)) return []; // a cell that stays empty
     const [grown, gone] = [EASE.inOut(ramp(t, fills - 13, fills + 6)), ramp(t, fills + FILL.lasts * 0.7, fills + FILL.lasts * 1.15)];
     if (!from || grown <= 0 || gone >= 1 || y - from[1] < 1) return [];
     const [dx, dy] = [x - from[0], y - from[1]];

@@ -1208,7 +1208,7 @@ export const TapeMeasure: React.FC<SceneFx> = ({ zone, ...fx }) => {
         {put(isShort ? 100 - 14 * site : right - 128, isShort ? bench - 6 * site : bench - 8, isShort ? 1 : 0.72, <FoldingRule t={t} />)}
         <SteelBlade course={{ ...course, mouth: course.mouth + sunk }} t={t} isLite={isLite} />
         <g transform={`translate(${fine(course.left)} ${fine(course.mouth + sunk + shell.y)}) scale(${site.toFixed(3)}) rotate(${fine(shell.turn)} 8 46)`}><TapeCase open={shell.open} spin={bladeAt(course, t) * 2.2} /></g>
-        <CarpenterPencil x={pencil.x} y={pencil.y + (t < 60 ? sunk : 0)} turn={pencil.turn} scale={mix(1, site, ramp(pencil.y, words.bottom, bench + 40))} />
+        <CarpenterPencil x={pencil.x} y={pencil.y + (t < 60 ? sunk : 0)} turn={pencil.turn} scale={isShort ? mix(1, site, ramp(pencil.y, words.bottom, bench + 40)) : Math.min(site, 1)} />
         {chips.length > 0 && <path d={chips.map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#FFE08A" stroke={INK} strokeWidth="1.1" />}
       </g>
     </Full>
