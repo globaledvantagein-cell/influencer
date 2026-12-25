@@ -50,7 +50,7 @@ export const carriageAt = (t: number) => {
   });
   return { x: driveAt(t), lean: stateAt(run, 0, t) };
 };
-export type Piece = { key: string; tower: number; n: number; x: number; y: number; face: number; turn: number; isTop: boolean; isFlying: boolean; isCopper: boolean };
+export type Piece = { key: string; tower: number; n: number; x: number; y: number; face: number; turn: number; isTop: boolean; isFlying: boolean; isCopper: boolean; covered: number };
 /** How far a tower leans at a height of `n` coins. The last and highest one gets a real fright. */
 const swayAt = (tower: number, n: number, t: number) => {
   const count = COUNTS[tower];
@@ -66,9 +66,9 @@ export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) =>
   const fly = landOf(tower, n) - startOf[tower] - n * EVERY;
   const base = { key: `${tower}-${n}`, tower, n, isCopper: (n * 5 + tower * 3) % 7 === 3 };
   const seat = (pick(n + tower * 20, "twx") - 0.5) * 3.6;
-  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET - HIDDEN + PUSH * a + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly), isTop: true, isFlying: true }];
+  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET - HIDDEN + PUSH * a + (GRAVITY * a * a) / 2, face: mix(0.15, FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), soft(a, 0, fly * 0.7)), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly) * soft(a, 0, 6), isTop: true, isFlying: true, covered: 0 }];
   const lies = n + 1 < count && t >= landOf(tower, n + 1);
-  return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y, face: FACE, turn: 0, isTop: !lies, isFlying: false }];
+  return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y, face: FACE, turn: 0, isTop: !lies, isFlying: false, covered: n + 1 < count ? t - landOf(tower, n + 1) : 0 }];
 }));
 /** How far the gate of the tube is open, 0-1: open as long as coins come out. */
 export const gateAt = (t: number) => COUNTS.reduce((sum, count, i) => sum + soft(t, startOf[i] - 8, startOf[i]) * (1 - soft(t, startOf[i] + count * EVERY - 3, startOf[i] + count * EVERY + 5)), 0);

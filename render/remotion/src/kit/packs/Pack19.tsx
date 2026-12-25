@@ -276,13 +276,13 @@ const Sheet: React.FC<{ note: Note; scale?: number }> = ({ note, scale = 1 }) =>
   const tone = NOTE_TONES[note.i % 3];
   const line = (points: readonly (readonly [number, number])[]) => points.map(([u, v], i) => { const [x, y] = at(u, v); return `${i ? "L" : "M"}${n1(x)} ${n1(y)}`; }).join("");
   const sheet = `${line([...EDGE_U.map((u) => [u, -1] as const), ...[...EDGE_U].reverse().map((u) => [u, 1] as const)])}Z`;
-  const isFlat = Math.abs(Math.cos(note.roll)) > 0.3;
+  const print = ease(Math.abs(Math.cos(note.roll)), 0.26, 0.5); // what is printed on it comes and goes with the angle
   return (
     <g stroke={INK} strokeWidth="1.9">
       <path d={sheet} fill={isFront ? tone.front : tone.back} />
-      {isFlat && <><path d={`${line([[0.62, -0.97], [0.86, -0.97], [0.86, 0.97], [0.62, 0.97]])}Z`} fill={tone.dark} stroke="none" opacity={isFront ? 1 : 0.45} />
-        <path d={`${line([...EDGE_U.slice(0, 7).map((u) => [Math.max(-0.88, u), -0.66] as const)])}${line([...EDGE_U.slice(0, 7).map((u) => [Math.max(-0.88, u), 0.66] as const)])}${line(range(13).map((i) => { const a = (i / 12) * 6.283; return [-0.18 + 0.25 * Math.cos(a), 0.46 * Math.sin(a)] as const; }))}M${at(-0.7, -0.2).map(n1).join(" ")}L${at(-0.7, 0.25).map(n1).join(" ")}M${at(0.28, -0.3).map(n1).join(" ")}L${at(0.28, 0.3).map(n1).join(" ")}`} fill="none" stroke={tone.dark} strokeWidth="1.3" /></>}
-      {isFlat && isFront && <path d={line(EDGE_U.slice(1, 5).map((u) => [u, -0.84] as const))} fill="none" stroke="#fff" strokeWidth="1.4" />}
+      {print > 0 && <><path d={`${line([[0.62, -0.97], [0.86, -0.97], [0.86, 0.97], [0.62, 0.97]])}Z`} fill={tone.dark} stroke="none" opacity={(print * (isFront ? 1 : 0.45)).toFixed(3)} />
+        <path opacity={print.toFixed(3)} d={`${line([...EDGE_U.slice(0, 7).map((u) => [Math.max(-0.88, u), -0.66] as const)])}${line([...EDGE_U.slice(0, 7).map((u) => [Math.max(-0.88, u), 0.66] as const)])}${line(range(13).map((i) => { const a = (i / 12) * 6.283; return [-0.18 + 0.25 * Math.cos(a), 0.46 * Math.sin(a)] as const; }))}M${at(-0.7, -0.2).map(n1).join(" ")}L${at(-0.7, 0.25).map(n1).join(" ")}M${at(0.28, -0.3).map(n1).join(" ")}L${at(0.28, 0.3).map(n1).join(" ")}`} fill="none" stroke={tone.dark} strokeWidth="1.3" /></>}
+      {print > 0 && isFront && <path opacity={print.toFixed(3)} d={line(EDGE_U.slice(1, 5).map((u) => [u, -0.84] as const))} fill="none" stroke="#fff" strokeWidth="1.4" />}
     </g>
   );
 };
@@ -330,10 +330,10 @@ const PayBox: React.FC<{ t: number }> = ({ t }) => {
   const lid = Math.max(0.02, 1 - EASE.inOut(ramp(t, startOf(NOTES - 1) + 20, startOf(NOTES - 1) + 42)));
   return (
     <g stroke={INK} strokeWidth="2.300">
-      <path d={`M-34 -38L${n1(-34 - 5 * lid)} ${n1(-38 - 36 * lid)}Q0 ${n1(-44 - 38 * lid)} ${n1(34 + 5 * lid)} ${n1(-38 - 36 * lid)}L34 -38Z`} fill={lid > 0.35 ? "#A92431" : "#E5383B"} />
-      {lid > 0.35 && <path d={`M-29 -42L${n1(-30 - 3 * lid)} ${n1(-40 - 28 * lid)}Q0 ${n1(-45 - 30 * lid)} ${n1(30 + 3 * lid)} ${n1(-40 - 28 * lid)}L29 -42Z`} fill="#7E1420" strokeWidth="1.500" />}
+      <path d={`M-34 -38L${n1(-34 - 5 * lid)} ${n1(-38 - 36 * lid)}Q0 ${n1(-44 - 38 * lid)} ${n1(34 + 5 * lid)} ${n1(-38 - 36 * lid)}L34 -38Z`} fill={interpolateColors(lid, [0.06, 0.4], ["#E5383B", "#A92431"])} />
+      {lid > 0.1 && <path opacity={ease(lid, 0.1, 0.45).toFixed(3)} d={`M-29 -42L${n1(-30 - 3 * lid)} ${n1(-40 - 28 * lid)}Q0 ${n1(-45 - 30 * lid)} ${n1(30 + 3 * lid)} ${n1(-40 - 28 * lid)}L29 -42Z`} fill="#7E1420" strokeWidth="1.500" />}
       <path d="M-34 -38H34V-32H-34Z" fill="#5E0F18" />
-      {range(left).map((k) => <path key={k} d={`M${-27 + (k % 3) * 1.200} ${n1(-34 - k * 2)}h50l3 -4.500h-50Z`} fill={NOTE_TONES[(NOTES - 1 - k) % 3].front} strokeWidth="1.300" />)}
+      {range(left).map((k) => <path key={k} d={`M${n1(-23.500 + (k % 3) * 1.200)} ${n1(-34 - k * 2)}h43l1.500 -4.500h-43Z`} fill={NOTE_TONES[(NOTES - 1 - k) % 3].front} strokeWidth="1.300" />)}
       {left > 0 && <path d={ellipse(1, -36.300 - (left - 1) * 2, 6, 1.500)} fill="none" stroke={NOTE_TONES[(NOTES - left) % 3].dark} strokeWidth="1.300" />}
       <path d="M-36 -34H36L33 0H-33Z" fill="#E5383B" /><path d="M20 -34H36L33 0H20Z" fill="#A92431" stroke="none" /><path d="M-30 -28L-28 -6" stroke="#FF9C94" strokeWidth="3" /><path d="M-36 -34H36L33 0H-33Z" fill="none" />
       <path d="M-15 -25h30v18h-30Z" fill="#FFF6E2" strokeWidth="1.700" /><path d="M-8 -18h16v8h-16ZM-3 -18v-3h6v3M-8 -14.500h16" fill="#8A5A3B" strokeWidth="1.300" />
@@ -411,7 +411,8 @@ const WhirlBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         {stand(rack.x, kitchen.ground, 10, <><Shadow x={3} y={2} rx={rack.half + 5} ry={6} /><path d={`M${n1(-rack.half)} -2V-58h6V-2ZM${n1(rack.half - 6)} -2V-58h6V-2Z`} fill="#C98F55" stroke={INK} strokeWidth="2.200" /><path d={`M${n1(-rack.half)} -50H${n1(rack.half)}`} stroke={INK} strokeWidth="6" /><path d={`M${n1(-rack.half)} -50H${n1(rack.half)}`} stroke="#D9A063" strokeWidth="2.400" /></>)}
         {envelopes.map(({ x, y }, job) => <React.Fragment key={job}>{stand(x, y + envelopeAt(job, t) * size, 13 + job * 2, <EnvelopeBack job={job} />)}{inside[job].map((note) => <Sheet key={note.i} note={note} scale={size} />)}{stand(x, y + envelopeAt(job, t) * size, 13 + job * 2, <EnvelopeFront job={job} t={t} />)}</React.Fragment>)}
         {stand(rack.x, kitchen.ground, 10, <g stroke={INK} strokeWidth="2.200"><path d={`M${n1(-rack.half - 3)} -15H${n1(rack.half + 3)}V2H${n1(-rack.half - 3)}Z`} fill="#D9A063" /><path d={`M${n1(-rack.half)} -12.500H${n1(rack.half)}`} stroke="#F6D3A2" strokeWidth="1.700" /><path d={`M${n1(-rack.half + 12)} -5q30 -4 60 0t60 0`} fill="none" stroke="#A9713A" strokeWidth="1.300" /><path d={ellipse(-rack.half + 3, -7, 1.800) + ellipse(rack.half - 3, -7, 1.800)} fill="#F2B632" strokeWidth="1.200" /></g>)}
-        {free.map((note) => <Sheet key={note.i} note={note} scale={mix(size, 1, isShort ? 0 : 0.5)} />)}
+        {/* the last one lies lowest on the pile, so it leaves behind the others */}
+        {[...free].reverse().map((note) => <Sheet key={note.i} note={note} scale={mix(size, 1, isShort ? 0 : 0.5)} />)}
       </g>
     </Full>
   );
@@ -623,7 +624,9 @@ const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
   const { COUNTS, TOWER_X, BASE, RAIL_Y, OUTLET, HIGH, R, FACE, DONE, FLAG } = towers;
   const pieces = towers.piecesAt(t);
   const { x: cx, lean } = towers.carriageAt(t);
-  const low = pieces.filter(({ isTop }) => !isTop);
+  // a coin on which the next one has just come down turns softly from a whole coin into an edge
+  const low = pieces.filter(({ isTop, covered }) => !isTop && covered >= 9);
+  const fresh = pieces.filter(({ isTop, covered }) => !isTop && covered < 9);
   const top = pieces.filter(({ isTop }) => isTop);
   const left = Math.min(5, towers.leftAt(t));
   const drop = towers.lastDropAt(t);
@@ -644,12 +647,13 @@ const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
         <path d={`M1 0V${RAIL_Y + 4}h7V0ZM332 0V${RAIL_Y + 4}h7V0Z`} fill="#8FA0C2" /><path d={`M3 -4V${RAIL_Y + 8}M334 -4V${RAIL_Y + 8}`} stroke="#DCE6F6" strokeWidth="1.800" /><path d="M-6 0V-6H15V0ZM325 0V-6H346V0Z" fill="#4A5B82" />
         <path d={`M-4 ${RAIL_Y - 4}H344V${RAIL_Y + 5}H-4Z`} fill="#F2B632" /><path d={`M-1 ${RAIL_Y - 1.4}H341`} stroke="#FFF3B8" strokeWidth="1.800" /><path d={range(43).map((i) => `M${i * 8} ${RAIL_Y + 5}v2.600`).join("")} strokeWidth="1.500" />
       </g>
-      {/* a coin that leaves the tube comes out from behind its glass */}
+      {/* a coin that leaves the tube comes out between its glass and its gate */}
+      <g transform={`translate(${n1(cx)} ${RAIL_Y}) rotate(${n1(lean)})`}><path d={`M-31 12H31V${OUTLET - RAIL_Y - 5}H-31Z`} fill="#D7ECF6" fillOpacity="0.9" stroke={INK} strokeWidth="2.200" /></g>
       {top.filter(({ isFlying, y }) => isFlying && y < OUTLET + 8).map((q) => <Coins key={q.key} coins={[faceUp(q)]} tone={q.isCopper ? TONES.copper : TONES.gold} line={1.700} />)}
       {/* carriage, and the tube with the coins that hangs under it */}
       <g transform={`translate(${n1(cx)} ${RAIL_Y})`} stroke={INK} strokeWidth="2.200">
         <g transform={`rotate(${n1(lean)})`}>
-          <path d="M-6 6h12v8h-12Z" fill="#8FA0C2" strokeWidth="1.800" /><path d={`M-31 12H31V${OUTLET - RAIL_Y - 5}H-31Z`} fill="#D7ECF6" fillOpacity="0.9" />
+          <path d="M-6 6h12v8h-12Z" fill="#8FA0C2" strokeWidth="1.800" />
           <Edges pieces={range(left).map((i) => ({ x: 0, y: OUTLET - RAIL_Y - 13 - i * HIGH - (1 - ease(drop, 0, 4)) * HIGH })).filter(({ y }) => y > 14)} tone={TONES.gold} r={R - 1} flat={4} />
           <path d={`M-26 16V${OUTLET - RAIL_Y - 10}`} stroke="#fff" strokeWidth="3" /><path d={`M-31 12H31V${OUTLET - RAIL_Y - 5}H-31Z`} fill="none" />
           <path d="M-34 9H34V15H-34Z" fill="#E5383B" /><path d={`M-35 ${OUTLET - RAIL_Y - 6}h12v7h-12Z`} fill="#E5383B" transform={`translate(${n1(-gate * 5)} 0)`} /><path d={`M23 ${OUTLET - RAIL_Y - 6}h12v7h-12Z`} fill="#E5383B" transform={`translate(${n1(gate * 5)} 0)`} />
@@ -667,6 +671,7 @@ const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
       ))}
       <path d={low.map(({ x, y }) => ellipse(x, y, R, R * FACE)).join("")} fill={TONES.gold.ring} stroke={INK} strokeWidth="1.300" />
       {[false, true].map((isCopper) => <Edges key={String(isCopper)} pieces={low.filter((q) => q.isCopper === isCopper)} tone={isCopper ? TONES.copper : TONES.gold} />)}
+      {fresh.map((q) => <g key={q.key}><Coins coins={[faceUp(q)]} tone={q.isCopper ? TONES.copper : TONES.gold} line={1.700} /><g opacity={ease(q.covered, 0, 9).toFixed(3)}><Edges pieces={[q]} tone={q.isCopper ? TONES.copper : TONES.gold} /></g></g>)}
       {/* flag on the highest tower */}
       {last && flagUp > 0 && <g transform={`translate(${n1(last.x)} ${n1(last.y)}) rotate(${n1((last.x - TOWER_X[4]) * 1.2)}) scale(${flagUp.toFixed(3)})`} stroke={INK} strokeWidth="2"><path d="M0 0V-42" strokeWidth="4.200" /><path d="M0 0V-42" stroke="#E9D9A8" strokeWidth="1.600" /><path d={`M1 -41Q-9 ${n1(-44 + Math.sin(t * 0.25) * 2.5)} -17 ${n1(-40 + Math.sin(t * 0.25 - 1) * 2)}T-33 ${n1(-39 + Math.sin(t * 0.25 - 2) * 3)}V${n1(-20 + Math.sin(t * 0.25 - 2) * 3)}Q-25 ${n1(-23 + Math.sin(t * 0.25 - 1) * 2)} -17 ${n1(-20 + Math.sin(t * 0.25 - 1) * 2)}T1 -21Z`} fill="#22A05A" /><path d={GOALS.home} transform={`translate(-16 ${n1(-30 + Math.sin(t * 0.25 - 1) * 2)}) scale(.72)`} fill="none" stroke="#fff" strokeWidth="2.600" /></g>}
       {[false, true].map((isCopper) => <Coins key={String(isCopper)} coins={top.filter((q) => !q.isFlying && q.isCopper === isCopper).map(faceUp)} tone={isCopper ? TONES.copper : TONES.gold} line={1.700} />)}
@@ -717,7 +722,7 @@ const TowerBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <path d={range(4).map((i) => { const w = (right - left + 20) / 4; const px = left - 10 + i * w; return `M${n1(px + 6)} ${ground + 17}H${n1(px + w - 6)}V${foot + SPARE}H${n1(px + 6)}Z`; }).join("")} fill="#5169AB" stroke={INK} strokeWidth="1.800" />
         </Table>
         {/* the big coins under the object */}
-        {big.length > 0 && <path d={ellipse(104, 203, 96 * ramp(t, towers.DONE[0], towers.DONE[0] + 16), 7)} fill={INK} opacity="0.2" />}
+        {big.length > 0 && <path d={ellipse(104, 203, 96 * mix(0.6, 1, ease(t, towers.DONE[0] + 3, towers.DONE[0] + 27)), 7)} fill={INK} opacity={(0.2 * ease(t, towers.DONE[0] + 3, towers.DONE[0] + 27)).toFixed(3)} />}
         {/* the pile, and on it the coin that is sliding in: the one under it keeps its face until it is covered */}
         {[big.slice(0, -1), big.slice(-1)].map((pile, layer) => pile.length > 0 && (
           <React.Fragment key={layer}>

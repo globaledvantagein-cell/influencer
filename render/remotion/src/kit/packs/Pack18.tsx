@@ -635,7 +635,7 @@ const Chrysalis: React.FC<{ t: number }> = ({ t }) => {
       )}
       <path d="M7 -7.500C8.500 -4 8.500 0 7.500 3M11.500 -9.500C13 -5 13 0 12 4.300M16 -11C17.500 -6 17.500 0 16.500 4.600" fill="none" stroke={INK} strokeWidth="1.100" opacity="0.65" />
       <path d="M19 -11C25 -8 36 -8 42 -10" fill="none" stroke={INK} strokeWidth="1" opacity="0.5" /><path d="M10 -8.200C16 -11 24 -12.500 30 -14.800" fill="none" stroke="#F3F7C8" strokeWidth="1.900" opacity="0.9" />
-      {crack > 0 && <><path d="M31 -16.500C35 -16 38 -12.500 41 -11.800L46 -13.800L45 -8L47.500 -3.500L42 -.5L36 -5Z" fill="#4A3B22" stroke={INK} strokeWidth="1.800" /><g transform={`translate(31 -16) rotate(${n1(-105 * crack)}) translate(-31 16)`}><path d="M31 -16.500C35 -16 38 -12.500 41 -11.800L48 -14.500L45.500 -8L38 -7Z" fill="#E4DBB2" stroke={INK} strokeWidth="1.800" /></g></>}
+      {crack > 0 && <g opacity={ease(crack, 0, 0.16).toFixed(3)}><path d="M31 -16.500C35 -16 38 -12.500 41 -11.800L46 -13.800L45 -8L47.500 -3.500L42 -.5L36 -5Z" fill="#4A3B22" stroke={INK} strokeWidth="1.800" /><g transform={`translate(31 -16) rotate(${n1(-105 * crack)}) translate(-31 16)`}><path d="M31 -16.500C35 -16 38 -12.500 41 -11.800L48 -14.500L45.500 -8L38 -7Z" fill="#E4DBB2" stroke={INK} strokeWidth="1.800" /></g></g>}
       {/* the belt of silk */}
       <path d={`M13 11C17 4 22 -6 ${n1(25)} -14.500`} fill="none" stroke={INK} strokeWidth="2.600" /><path d="M13 11C17 4 22 -6 25 -14.500" fill="none" stroke="#fff" strokeWidth="1.200" />
     </g>

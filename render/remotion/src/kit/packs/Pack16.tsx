@@ -211,10 +211,13 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
       <path d={bolts.map((s, i) => ellipse(...at(s, 1, (i % 2 ? 208 : 26) * k), 5 * k)).join("")} fill="#DCE4F0" stroke={INK} strokeWidth={2.6 * k} />
       {/* sides of the steps on their rollers */}
       <path d={open(way(0.2, to, 62 * k))} stroke={INK} strokeWidth={8 * k} fill="none" />
-      <path d={steps.map((s) => { const [x, y] = at(s); const h = drop(s); return `M${n1(x - g / 2)} ${n1(y)}H${n1(x + g / 2)}V${n1(y + 15 * k)}L${n1(x - g / 2 + 24 * k)} ${n1(y + 50 * k)}L${n1(x - g / 2 + 5 * k)} ${n1(y + Math.max(h, 10) + 10 * k)}Z`; }).join("")} fill={`url(#${id}side)`} stroke={INK} strokeWidth={4.5 * k} />
-      <path d={steps.map((s) => { const [x, y] = at(s); return poly([[x - g / 2 + 22 * k, y + 14 * k], [x + g / 2 - 40 * k, y + 14 * k], [x - g / 2 + 26 * k, y + 36 * k]]); }).join("")} fill="#33405F" stroke={INK} strokeWidth={3 * k} />
-      <path d={steps.map((s) => { const [x, y] = at(s); return ellipse(x + g / 2 - 16 * k, y + 50 * k, 12 * k) + ellipse(x - g / 2 + 22 * k, y + 54 * k, 12 * k); }).join("")} fill="#2C3550" stroke={INK} strokeWidth={3 * k} />
-      <path d={steps.map((s) => { const [x, y] = at(s); return ellipse(x + g / 2 - 16 * k, y + 50 * k, 4 * k) + ellipse(x - g / 2 + 22 * k, y + 54 * k, 4 * k); }).join("")} fill="#FFC53D" />
+      {/* a new step comes softly out of the dark under the lower landing */}
+      {[steps.filter((s) => s <= e.steps + 0.7), ...steps.filter((s) => s > e.steps + 0.7).map((s) => [s])].map((list, n) => <g key={n} opacity={n ? (1 - soft(list[0], e.steps + 0.72, e.steps + 1.3)).toFixed(3) : 1}>
+        <path d={list.map((s) => { const [x, y] = at(s); const h = drop(s); return `M${n1(x - g / 2)} ${n1(y)}H${n1(x + g / 2)}V${n1(y + 15 * k)}L${n1(x - g / 2 + 24 * k)} ${n1(y + 50 * k)}L${n1(x - g / 2 + 5 * k)} ${n1(y + Math.max(h, 10) + 10 * k)}Z`; }).join("")} fill={`url(#${id}side)`} stroke={INK} strokeWidth={4.5 * k} />
+        <path d={list.map((s) => { const [x, y] = at(s); return poly([[x - g / 2 + 22 * k, y + 14 * k], [x + g / 2 - 40 * k, y + 14 * k], [x - g / 2 + 26 * k, y + 36 * k]]); }).join("")} fill="#33405F" stroke={INK} strokeWidth={3 * k} />
+        <path d={list.map((s) => { const [x, y] = at(s); return ellipse(x + g / 2 - 16 * k, y + 50 * k, 12 * k) + ellipse(x - g / 2 + 22 * k, y + 54 * k, 12 * k); }).join("")} fill="#2C3550" stroke={INK} strokeWidth={3 * k} />
+        <path d={list.map((s) => { const [x, y] = at(s); return ellipse(x + g / 2 - 16 * k, y + 50 * k, 4 * k) + ellipse(x - g / 2 + 22 * k, y + 54 * k, 4 * k); }).join("")} fill="#FFC53D" />
+      </g>)}
       {/* risers and treads with their grooves, the yellow edges */}
       <path d={steps.map((s) => riser(s, -1, 1)).join("")} fill="#5D6C8E" stroke={INK} strokeWidth={4 * k} />
       <path d={steps.map((s) => range(8).map((i) => { const a = -0.88 + i * 0.25; const [x, y] = treadAt(e, s); return `M${n1(x - g / 2 + dx * a)} ${n1(y + dy * a + 6 * k)}v${n1(Math.max(0, drop(s) - 8 * k))}`; }).join("")).join("")} stroke="#8594B4" strokeWidth={2 * k} />
@@ -622,20 +625,26 @@ export const GyroRings: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const grow = EASE.outBack(ramp(t, 2 + i * 5, 30 + i * 5));
     if (grow <= 0) return null;
     const { band, face, middle, ticks, at } = bandOf(rings[i], r, thick, wide, isFront, isLite ? 24 : 40);
-    const { u, n } = rings[i];
+    const { u, v, n } = rings[i];
+    // a ring that lies in the plane of the page has no front and no back: there both halves have the same colour
+    const deep = soft(Math.hypot(u[2], v[2]), 0.02, 0.42);
+    const tone = (front: string, back: string) => interpolateColors(isFront ? 0.5 + deep / 2 : 0.5 - deep / 2, [0, 1], [back, front]);
+    const [bright, dull] = [tone(tones[0], tones[1]), tone(tones[2], tones[3])];
+    const before = (z: number) => soft(z, -0.09, 0.09); // from behind the other rings to before them
     // the axle on which the ring hangs in the next one, and the brass weight that puts it out of balance
-    const pins = [1, -1].filter((s) => u[2] * s >= 0 === isFront || (i === 0 && isFront)).map((s) => [u[0] * s * r, -u[1] * s * r] as P);
+    const pins = [1, -1].map((s) => ({ x: u[0] * s * r, y: -u[1] * s * r, near: i === 0 ? 1 : before(u[2] * s) })).filter((q) => (isFront ? q.near > 0 : q.near < 1));
     const heavy = at(Math.PI / 2, r - thick / 2, 0);
-    const isHeavyHere = i > 0 && rings[i].v[2] >= 0 === isFront;
+    const near = before(v[2]);
+    const isHeavyHere = i > 0 && (isFront ? near > 0 : near < 1);
     const tilt = discOf([n[0], n[1], n[2]], 0);
     return (
       <g key={i} transform={`translate(${MIDDLE.x} ${MIDDLE.y}) scale(${grow.toFixed(3)})`} stroke={INK} strokeWidth="2">
-        <path d={poly(band)} fill={isFront ? tones[2] : tones[3]} />
-        <path d={open(middle)} fill="none" stroke={isFront ? tones[0] : tones[1]} strokeWidth="1.700" />
-        <path d={ticks.map((q) => open(q)).join("")} strokeWidth=".9" fill="none" opacity={isFront ? 0.8 : 0.45} />
-        <path d={poly(face)} fill={isFront ? tones[0] : tones[1]} strokeWidth="1.700" />
-        {pins.map(([x, y]) => <g key={`${x > 0}${y > 0}`}><circle cx={n1(x)} cy={n1(y)} r="5" fill="#DD1F26" /><path d={`M${n1(x - 2.200)} ${n1(y)}h4.400`} strokeWidth="1.500" /><circle cx={n1(x - 1.500)} cy={n1(y - 2)} r="1.100" fill="#FFB8B0" stroke="none" /></g>)}
-        {isHeavyHere && <g transform={`translate(${n1(heavy[0])} ${n1(heavy[1])}) rotate(${n1(tilt.angle)})`}><rect x="-7" y="-5.500" width="14" height="11" rx="2.500" fill="#FFC53D" /><path d="M-4 -2.500h6" stroke="#FFF3C9" strokeWidth="1.600" /></g>}
+        <path d={poly(band)} fill={dull} />
+        <path d={open(middle)} fill="none" stroke={bright} strokeWidth="1.700" />
+        <path d={ticks.map((q) => open(q)).join("")} strokeWidth=".9" fill="none" opacity={(0.62 + (isFront ? 0.18 : -0.17) * deep).toFixed(3)} />
+        <path d={poly(face)} fill={bright} strokeWidth="1.700" />
+        {pins.map(({ x, y, near: shown }, side) => <g key={side} opacity={isFront ? shown.toFixed(3) : 1}><circle cx={n1(x)} cy={n1(y)} r="5" fill="#DD1F26" /><path d={`M${n1(x - 2.200)} ${n1(y)}h4.400`} strokeWidth="1.500" /><circle cx={n1(x - 1.500)} cy={n1(y - 2)} r="1.100" fill="#FFB8B0" stroke="none" /></g>)}
+        {isHeavyHere && <g opacity={isFront ? near.toFixed(3) : 1} transform={`translate(${n1(heavy[0])} ${n1(heavy[1])}) rotate(${n1(tilt.angle)})`}><rect x="-7" y="-5.500" width="14" height="11" rx="2.500" fill="#FFC53D" /><path d="M-4 -2.500h6" stroke="#FFF3C9" strokeWidth="1.600" /></g>}
       </g>
     );
   });
@@ -664,6 +673,12 @@ const Toy: React.FC<{ t: number; id: string }> = ({ t, id }) => {
   const cage = range(49).map((i) => { const a = (i / 48) * Math.PI * 2; const v = add(add([0, 0, 0], axis, TOY.wheel + Math.cos(a) * TOY.cage), up, Math.sin(a) * TOY.cage); return { at: flat(v), z: v[2] - axis[2] * TOY.wheel }; });
   const hoop = range(49).map((i) => { const a = (i / 48) * Math.PI * 2; const v = add(add([0, 0, 0], axis, TOY.wheel), add([side[0] * Math.cos(a), side[1] * Math.cos(a), side[2] * Math.cos(a)], up, Math.sin(a)), TOY.cage); return { at: flat(v), z: v[2] - axis[2] * TOY.wheel }; });
   const part = (list: typeof cage, isFront: boolean) => { let [d, isOnLine] = ["", false]; for (const q of list) { const mine = q.z >= 0 === isFront; if (mine) d += `${isOnLine ? "L" : "M"}${n1(q.at[0])} ${n1(q.at[1])}`; isOnLine = mine; } return d; };
+  // blue tube: bright where it is near, dull where it is far, one colour as long as the ring lies in the plane of the page
+  const tube = (list: typeof cage, isFront: boolean) => {
+    const deep = soft(Math.max(...list.map((q) => q.z)) / TOY.cage, 0.02, 0.4);
+    const to = isFront ? 0.5 + deep / 2 : 0.5 - deep / 2;
+    return <Rod d={part(list, isFront)} w={7} fill={interpolateColors(to, [0, 1], ["#1554C0", "#1F6FEB"])} shine={interpolateColors(to, [0, 1], ["#1554C0", "#A9C8FF"])} edge={6} />;
+  };
   const face = disc.facing >= 0 ? 1 : -1;
   const [near, far] = [p(TOY.wheel + face * 13), p(TOY.wheel - face * 13)];
   const long: P = [Math.cos((disc.angle * Math.PI) / 180) * TOY.r, Math.sin((disc.angle * Math.PI) / 180) * TOY.r]; // half the long axis of its oval
@@ -676,7 +691,7 @@ const Toy: React.FC<{ t: number; id: string }> = ({ t, id }) => {
   const inner = <Rod d={rod(6, TOY.wheel - 13)} w={8} fill="#C6D1E3" shine="#FFFFFF" edge={6} />;
   return (
     <g>
-      <Rod d={part(cage, false) + part(hoop, false)} w={7} fill="#1554C0" edge={6} />
+      {tube(cage, false)}{tube(hoop, false)}
       {isToUs ? inner : outer}
       <path d={`${discPath(disc, TOY.r, ...far)}`} fill="#8D5A0C" stroke={INK} strokeWidth="6" />
       {/* the rim between both faces */}
@@ -690,7 +705,7 @@ const Toy: React.FC<{ t: number; id: string }> = ({ t, id }) => {
       <path d={[-0.62, 2.52].map((a) => poly([onDisc(a, 20), ...range(5).map((i) => onDisc(a + i * 0.09, TOY.r * 0.96)), onDisc(a + 0.36, 20)])).join("")} fill="#FFFFFF" opacity="0.42" />
       <path d={discPath(disc, 15, ...near)} fill="#E8EEF8" stroke={INK} strokeWidth="4" />
       {isToUs ? outer : inner}
-      <Rod d={part(cage, true) + part(hoop, true)} w={7} fill="#1F6FEB" shine="#A9C8FF" edge={6} />
+      {tube(cage, true)}{tube(hoop, true)}
       <circle r="8" fill="#FFC53D" stroke={INK} strokeWidth="4" />
     </g>
   );
@@ -1194,6 +1209,7 @@ export const PendulumHarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           {met >= 0 && met < 44 && <path d={[-1, 1].map((s) => range(2).map((i) => `M${n1(s * (40 + i * 13 + met * 0.4))} -116q${s * 9} 13 ${s * 3} 28`).join("")).join("")} stroke="#E08A12" strokeWidth={n1(6 * hump(Math.sqrt(met / 44), 1))} fill="none" />}
           <circle r="78" fill={`url(#${id}brass)`} strokeWidth="6" /><circle r="64" fill="#FFFDF4" strokeWidth="4" />
           <path d={`M0 0V-58A58 58 0 ${turn % 360 > 180 ? 1 : 0} 1 ${n1(Math.sin((turn * Math.PI) / 180) * 58)} ${n1(-Math.cos((turn * Math.PI) / 180) * 58)}Z`} fill="#BFD9FF" stroke="none" />
+          {met >= 0 && met < 36 && <circle r="58" fill="#BFD9FF" stroke="none" opacity={(1 - soft(met, 4, 36)).toFixed(3)} />}
           <path d={range(24).map((i) => { const a = (i / 24) * Math.PI * 2; const q = i % 12 === 0 ? 42 : i % 6 === 0 || i % 8 === 0 ? 48 : 54; return `M${n1(Math.sin(a) * q)} ${n1(-Math.cos(a) * q)}L${n1(Math.sin(a) * 60)} ${n1(-Math.cos(a) * 60)}`; }).join("")} strokeWidth="4" />
           <path d="M-5 10L0 -52L5 10Z" fill="#DD1F26" strokeWidth="3" transform={`rotate(${n1(turn)})`} /><circle r="8" fill="#FFC53D" strokeWidth="4" />
         </g>

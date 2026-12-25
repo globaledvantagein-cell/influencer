@@ -296,7 +296,7 @@ const Apron: React.FC<{ id: string; left: number; right: number; top: number; fo
           <path d="M-92 -38Q-80 -46 -60 -46H52Q76 -44 84 -31Q86 -20 60 -18H-46Q-74 -20 -92 -38Z" fill="#FFFFFF" /><path d="M-86 -34Q-70 -20 -46 -18.500H60Q84 -20 84 -29Q70 -25 50 -25H-46Q-70 -26 -86 -34Z" fill="#C9D5EA" stroke="none" /><path d="M-80 -31Q-60 -25 -40 -25H60L83 -29" stroke="#1F6FEB" strokeWidth="2.400" fill="none" />
           <path d={range(13).map((i) => box(-54 + i * 8, -38, 3.400, 5)).join("")} fill="#35425F" stroke="none" /><path d="M64 -40Q74 -39 78 -34H66Z" fill="#35425F" /><path d="M-24 -22L-62 -8H-48L8 -22Z" fill="#9FB1D4" /><path d="M-34 -14H-14Q-10 -10 -14 -6H-34Q-37 -10 -34 -14Z" fill="#1F6FEB" /><path d="M-8 -18V-5M64 -18V-5" strokeWidth="2" /><path d={`${ellipse(-8, -2, 4)}${ellipse(64, -2, 3.400)}`} fill="#35425F" />
           <path d="M27 -33H40V-20H27Z" fill="#35425F" /><path d="M36 -23L60 -5L57 -1L33 -19Z" fill="#FFC53D" /><path d="M42 1H64V-4H42Z" fill="#DD1F26" /><path d={`${ellipse(47, 2, 3)}${ellipse(60, 2, 3)}`} fill="#35425F" />
-          {range(3).map((i) => { const go = (t * 0.012 + i / 3) % 1; return <path key={i} d="M-4 -7H4V0H-4Z" transform={`translate(${n1(mix(35, 58, go))} ${n1(mix(-22, -5, go))}) rotate(37)`} fill={["#22A05A", "#DD1F26", "#6FA3F7"][i]} strokeWidth="1" />; })}
+          {range(3).map((i) => { const go = (t * 0.012 + i / 3) % 1; return <path key={i} d="M-4 -7H4V0H-4Z" transform={`translate(${n1(mix(35, 58, go))} ${n1(mix(-22, -5, go))}) rotate(37) scale(${n3(soft(go, 0, 0.14) * (1 - soft(go, 0.86, 1)))})`} fill={["#22A05A", "#DD1F26", "#6FA3F7"][i]} strokeWidth="1" />; })}
         </g></g>
         <g transform={`translate(${n1(middle + cart)} ${n1(foot - 2)}) scale(${k})`}><path d="M-44 -3H28M-44 -3" strokeWidth="1.800" /><path d="M-62 -4V-13H-54L-51 -18H-44V-4Z" fill="#FFC53D" /><path d="M-36 -4H-14V-7H-36ZM-8 -4H14V-7H-8Z" fill="#6E7F9F" /><path d="M-34 -7V-14H-26V-7ZM-24 -7V-12H-16V-7ZM4 -7V-15H12V-7Z" fill="#1F6FEB" /><path d="M-6 -7V-13H2V-7Z" fill="#C07A43" /><path d={[-58, -48, -32, -18, -4, 10].map((x) => ellipse(x, -2, 2.600)).join("")} fill="#35425F" /></g>
       </g>
@@ -325,15 +325,18 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const ring = all * gap;
   const middle = way / 2 - runAt(BELT.stop + 4); // the blue case has the place that ends in the middle
   const bags = range(all).map((i) => { const s = (((middle + run - i * gap) % ring) + ring) % ring - 30; return { i, s, kind: i === 0 ? 0 : 1 + ((i * 3) % 7) }; }).filter((b) => b.s > -14 && b.s < way + 12);
-  const passing = (at: number) => bags.map((b) => b.s - at).filter((past) => past > -16 && past < 260);
+  // also the cases that are gone behind the wall count: their strips still swing out
+  const passing = (at: number) => range(all).map((i) => ((((middle + run - i * gap - 14 - at) % ring) + ring) % ring) - 16).filter((past) => past < 260);
   const bits = Math.ceil(way / 8);
   const edge = (side: number) => range(bits + 1).map((i) => { const q = beltAt(loop, mix(-16, way + 16, i / bits), side); return `${n1(q.x)} ${n1(q.y)}`; });
   const belt = `M${edge(-BELT.half).join("L")}L${edge(BELT.half).reverse().join("L")}Z`;
   const plates = range(Math.ceil((way + 30) / 11)).map((i) => { const s = ((run + i * 11) % (Math.ceil((way + 30) / 11) * 11)) - 14; const [a, b, c] = [beltAt(loop, s, -BELT.half), beltAt(loop, s + 7, 0), beltAt(loop, s, BELT.half)]; return `M${n1(a.x)} ${n1(a.y)}Q${n1(b.x)} ${n1(b.y)} ${n1(c.x)} ${n1(c.y)}`; }).join("");
   const lean = (i: number) => rockAt(t, i);
   const pop = soft(t, BELT.stop + 4, BELT.stop + 32);
-  const draw = (list: typeof bags) => [...list].sort((a, b) => beltAt(loop, a.s).y - beltAt(loop, b.s).y).map((b) => { const q = beltAt(loop, b.s); return <Bag key={b.i} kind={b.kind} x={q.x} y={q.y} turn={q.turn} lean={lean(b.i)} tag={-lean(b.i) * 3 + 6 * Math.sin(t * 0.13 + b.i)} />; });
-  const isInside = (b: (typeof bags)[number]) => b.s < 16 || b.s > way - 10;
+  const draw = (list: typeof bags, shown: (s: number) => number) => [...list].sort((a, b) => beltAt(loop, a.s).y - beltAt(loop, b.s).y).map((b) => { const q = beltAt(loop, b.s); return <g key={b.i} opacity={shown(b.s) < 1 ? shown(b.s).toFixed(3) : undefined}><Bag kind={b.kind} x={q.x} y={q.y} turn={q.turn} lean={lean(b.i)} tag={-lean(b.i) * 3 + 6 * Math.sin(t * 0.13 + b.i)} /></g>; });
+  // a case is drawn behind the strips and before them; the second one gets clear while the strips slide off it
+  const outside = (s: number) => soft(s, 2, 26) * (1 - soft(s, way - 24, way));
+  const inside = (s: number) => soft(s, -14, -4) * (1 - soft(s, way + 2, way + 12));
   const windowSpan = isShort ? [-72, 72] : [-loop.reach + 62, loop.reach - 62];
   const signY = -high + (isShort ? 8 : 5);
   return (
@@ -354,9 +357,9 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <path d={belt} transform="translate(5 17)" fill="#8C8068" opacity="0.45" />
             <path d={belt} transform="translate(0 12)" fill="#8FA0C0" stroke={INK} strokeWidth="1.600" /><path d={belt} transform="translate(0 7)" fill="#C9D5EA" /><path d={belt} transform="translate(0 2.500)" fill="#EEF3FB" />
             <path d={belt} fill="#3A4664" stroke={INK} strokeWidth="1.700" /><path d={plates} fill="none" stroke="#1B2542" strokeWidth="1.900" /><path d={plates} transform="translate(1.200 .6)" fill="none" stroke="#667599" strokeWidth=".9" />
-            {draw(bags.filter(isInside))}
+            {draw(bags.filter(({ s }) => outside(s) < 1), inside)}
             <Hatch x={-loop.reach} y={-loop.wall * DEPTH + 2} w={50} h={62} past={passing(4)} isOut t={t} /><Hatch x={loop.reach} y={-loop.wall * DEPTH + 2} w={50} h={62} past={passing(way - 6)} isOut={false} t={t} />
-            {draw(bags.filter((b) => !isInside(b)))}
+            {draw(bags.filter(({ s }) => outside(s) > 0), outside)}
             {/* yours has come: a heart jumps up */}
             {pop > 0 && <g transform={`translate(0 ${n1(-68 - 5 * pop + 1.500 * Math.sin(t * 0.09))}) scale(${n1(pop * 2)})`}><path d={HEART} fill="#DD1F26" stroke={INK} strokeWidth=".9" /><path d="M-2.600 -2.500Q-2.300 -3.800 -1.300 -3.700" stroke="#FFB3AE" strokeWidth=".9" fill="none" /></g>}
           </g>
@@ -841,15 +844,16 @@ const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duratio
       </OnObject>
     );
   }
-  const age = t - LARGE.press - 2;
+  const age = t - LARGE.press + 2;
   if (age < 0) return null;
+  const ink = soft(age, 0, 16); // the ink comes out from under the rubber softly
   const color = blend(wetAt(age), "#5B63D6", "#1E1F86");
-  const give = 1 + settle(age, 0.008, 36);
+  const give = mix(0.972, 1, ink);
   const words = "WILLKOMMEN IN DEUTSCHLAND ★ GUT ANGEKOMMEN ★ ";
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <defs><path id={`${id}r`} d={`M${cx} ${cy + 90}A90 90 0 1 1 ${cx + 0.1} ${cy + 90}`} /></defs>
-      <g transform={`rotate(44 ${cx} ${cy}) translate(${cx} ${cy}) scale(${n3(give)}) translate(${-cx} ${-cy})`}>
+      <g opacity={n3(ink)} transform={`rotate(44 ${cx} ${cy}) translate(${cx} ${cy}) scale(${n3(give)}) translate(${-cx} ${-cy})`}>
         <circle cx={cx} cy={cy} r="112" fill={color} opacity="0.09" />
         <circle cx={cx} cy={cy} r="110" fill="none" stroke={color} strokeWidth="4.600" strokeDasharray="190 1.500 74 2.500 210 1 120 3" /><circle cx={cx} cy={cy} r="104.5" fill="none" stroke={color} strokeWidth="1.200" strokeDasharray="120 2 260 4" />
         <circle cx={cx} cy={cy} r="83" fill="none" stroke={color} strokeWidth="2.200" strokeDasharray="90 1.500 160 3" />

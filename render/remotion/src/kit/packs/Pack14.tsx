@@ -774,21 +774,21 @@ const ForkOnMotor: React.FC<{ angle: number; wound: number; t: number }> = ({ an
   const body = `M0 ${n1(-h - 4)}C${n1(rx * 0.9)} ${n1(-h - 2)} ${n1(rx * 1.150)} ${n1(-h * 0.55)} ${n1(rx)} ${n1(-h * 0.36)}Q${n1(rx * 0.7)} 2 0 4Q${n1(-rx * 0.7)} 2 ${n1(-rx)} ${n1(-h * 0.36)}C${n1(-rx * 1.150)} ${n1(-h * 0.55)} ${n1(-rx * 0.9)} ${n1(-h - 2)} 0 ${n1(-h - 4)}Z`;
   const edgeAt = (y: number) => { const v = (y + h + 4) / (h + 8); return rx * 0.93 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, v ** 0.8)))); };
   const count = 8;
-  const wraps = range(count).map((i) => { const v = ((i + (angle / (Math.PI * 2)) * 1) % count) / count; const y = -h - 2 + v * (h + 4); const e = edgeAt(y); return e < 3 ? "" : `M${n1(-e)} ${n1(y - 2)}Q0 ${n1(y + 6)} ${n1(e)} ${n1(y + 3 - 2)}`; }).join("");
-  const loose = (isFront: boolean) => [0, 2.600].map((o) => { const c = Math.cos(angle * 0.98 + o); const s = Math.sin(angle * 0.98 + o); return s > 0 === isFront ? `M${n1(c * rx)} ${n1(-h * 0.4)}q${n1(c * 9)} ${n1(5 + s * 3)} ${n1(c * 10 - 2)} ${n1(17 + Math.sin(t * 0.12 + o) * 3)}` : ""; }).join("");
+  const wraps = range(count).map((i) => { const v = ((i + (angle / (Math.PI * 2)) * 1) % count) / count; const y = -h - 2 + v * (h + 4); const e = edgeAt(y) * soft(v, 0, 0.12) * (1 - soft(v, 0.88, 1)); return e < 0.4 ? "" : `M${n1(-e)} ${n1(y - 2)}Q0 ${n1(y + 6)} ${n1(e)} ${n1(y + 3 - 2)}`; }).join("");
+  const loose = [0, 2.600].map((o) => { const c = Math.cos(angle * 0.98 + o); const s = Math.sin(angle * 0.98 + o); return { front: soft(s, 0, 0.35), d: `M${n1(c * rx)} ${n1(-h * 0.4)}q${n1(c * 9)} ${n1(5 + s * 3)} ${n1(c * 10 - 2)} ${n1(17 + Math.sin(t * 0.12 + o) * 3)}` }; });
   return (
     <g>
       <g stroke={INK}>
         <path d={teeth.map(({ x }) => `M${n1(x)} -2V-34`).join("")} strokeWidth="5" /><path d={teeth.map(({ x }) => `M${n1(x)} -2V-34`).join("")} stroke="#DCE4F1" strokeWidth="2.200" />
         <path d={`M${n1(-w - 1)} -34Q${n1(-w)} -50 -3 -56V-96H3V-56Q${n1(w)} -50 ${n1(w + 1)} -34Z`} fill="#C9D3E6" strokeWidth="2.200" /><path d={`M${n1(-w * 0.5)} -38Q${n1(-w * 0.4)} -48 -1 -54V-92`} fill="none" stroke="#fff" strokeWidth="1.800" />
       </g>
-      {wound > 0.03 && <>
-        <Strings wide={3.400} d={loose(false)} />
+      {wound > 0.002 && <g transform={`scale(${n1(soft(wound, 0, 0.3))})`}>
+        <Strings wide={3.400} d={loose.map((q) => q.d).join("")} />
         <path d={body} fill={PASTA.dark} stroke={INK} strokeWidth="2.400" /><path d={body} fill={PASTA.body} transform="translate(-1.500 -1) scale(.9 .93)" />
         <path d={wraps} fill="none" stroke={PASTA.edge} strokeWidth="1.700" /><path d={wraps} fill="none" stroke={PASTA.light} strokeWidth="1.600" transform="translate(0 -2.300)" />
         {/* two loose ends swing round with it */}
-        <Strings wide={3.400} d={loose(true)} />
-      </>}
+        {loose.map((q, i) => q.front > 0 && <g key={i} opacity={q.front.toFixed(3)}><Strings wide={3.400} d={q.d} /></g>)}
+      </g>}
     </g>
   );
 };
@@ -797,7 +797,7 @@ const SpaghettiPlate: React.FC<{ t: number }> = ({ t }) => {
   const heap = 1 - wound * 0.42;
   const stir = Math.sin(angle) * 1.800 * stirs;
   const forkY = -96 + y; // tip of the teeth
-  const pulled = stirs > 0 ? range(6).map((i) => { const a = angle * 0.9 + (i * Math.PI) / 3; const far = 34 + 9 * Math.sin(i * 2.1); return { front: Math.sin(a) > 0, d: `M${n1(Math.cos(a) * far)} ${n1(-15 + Math.sin(a) * 7)}Q${n1(Math.cos(a + 0.7) * far * 0.6)} ${n1(-27 + Math.sin(a) * 4)} ${n1(Math.cos(a + 1.2) * (8 + wound * 14))} ${n1(-31 - (i % 3) * 5)}` }; }) : [];
+  const pulled = stirs > 0 ? range(6).map((i) => { const a = angle * 0.9 + (i * Math.PI) / 3; const far = 34 + 9 * Math.sin(i * 2.1); return { front: soft(Math.sin(a), 0, 0.4), d: `M${n1(Math.cos(a) * far)} ${n1(-15 + Math.sin(a) * 7)}Q${n1(Math.cos(a + 0.7) * far * 0.6)} ${n1(-27 + Math.sin(a) * 4)} ${n1(Math.cos(a + 1.2) * (8 + wound * 14))} ${n1(-31 - (i % 3) * 5)}` }; }) : [];
   const hanging = lift > 0 ? range(4).map((i) => { const x = -13 + i * 8.500; const long = (12 + ((i * 7) % 11)) * soft(lift, 0, 0.5); return `M${x} ${n1(forkY + 1)}q${n1(sway * 1.500 + 2)} ${n1(long * 0.6)} ${n1(sway * 2.500)} ${n1(long)}`; }).join("") : "";
   return (
     <>
@@ -816,11 +816,11 @@ const SpaghettiPlate: React.FC<{ t: number }> = ({ t }) => {
         <g transform={`translate(0 ${n1(wound * 6)})`}><Strings d={LOOPS[2]} wide={3.800} /></g>
       </g>
       <g transform="translate(47 -24) rotate(14)" stroke={INK} strokeWidth="1.800"><path d="M0 0Q4 -14 19 -12Q18 2 0 0Z" fill="#3F9A48" /><path d="M0 0Q-13 -8 -8 -18Q4 -13 0 0Z" fill="#58B45D" /><path d="M2 -1.500L14 -9M-1 -3L-6 -13" strokeWidth="1" /></g>
-      <g opacity={stirs.toFixed(3)}><Strings d={pulled.filter((q) => !q.front).map((q) => q.d).join("")} wide={3.200} /></g>
+      <g opacity={stirs.toFixed(3)}><Strings d={pulled.map((q) => q.d).join("")} wide={3.200} /></g>
       {forkY > -88 && <g transform={`translate(${n1(sway)} 0)`}><path d={`M0 -183V${n1(forkY - 92)}`} stroke={INK} strokeWidth="6" /><path d={`M0 -183V${n1(forkY - 92)}`} stroke="#8FA0C2" strokeWidth="2.600" /></g>}
       {hanging && <Strings d={hanging} wide={3.400} />}
       <g transform={`translate(${n1(sway)} ${n1(forkY)})`}><ForkOnMotor angle={angle} wound={wound} t={t} /></g>
-      <g opacity={stirs.toFixed(3)}><Strings d={pulled.filter((q) => q.front).map((q) => q.d).join("")} wide={3.200} /></g>
+      <g opacity={stirs.toFixed(3)}>{pulled.map((q, i) => q.front > 0 && <g key={i} opacity={q.front.toFixed(3)}><Strings d={q.d} wide={3.200} /></g>)}</g>
       {/* motor on its slider, drawn last: the rod goes into it */}
       <g stroke={INK} strokeWidth="2.200" transform="translate(0 -186)"><path d="M-17 -6H17V11H-17Z" fill="#FFC53D" /><path d="M-9 11H9L6 17H-6Z" fill="#5A6B91" /><circle cx="-8" cy="2" r="2.800" fill={interpolateColors(stirs, [0, 1], ["#33415F", "#4BD07E"])} strokeWidth="1.400" /><path d={`M8 2L${n1(8 + Math.cos(angle) * 5)} ${n1(2 + Math.sin(angle) * 5)}`} strokeWidth="2.400" /></g>
       <Steam t={t} x={-46} y={-44} high={44} threads={2} wide={16} seed="spg" opacity={0.9} />
@@ -923,7 +923,7 @@ const NoodleBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         </Worktop>
         {!kitchen.isShort && plate}
         {nestAt(t).map(({ ring, back }) => <Strings key={ring} d={nestPath(back)} />)}
-        <Strings d={feed} />
+        <g opacity={cut > 0.7 ? n1(1 - soft(cut, 0.7, 0.98)) : undefined}><Strings d={feed} /></g>
         {come > 0.02 && <g transform={`translate(${n1(px)} ${PRESS_AT.y})`} stroke={INK} strokeWidth="2.500" opacity={seenPress.toFixed(2)}>
           {kitchen.isShort && <><path d="M-60 -44H-10" strokeWidth="9" /><path d="M-60 -44H-10" stroke="#C9D3E6" strokeWidth="4" /></>}
           <path d="M-4 -92H36L30 -72H2Z" fill="#E6F0FB" /><path d={`M1 ${n1(mix(-87, -77, ramp(t, PRESS.from, PRESS.to)))}Q16 ${n1(mix(-94, -76, ramp(t, PRESS.from, PRESS.to)))} 32 ${n1(mix(-87, -77, ramp(t, PRESS.from, PRESS.to)))}L29 -73H3Z`} fill="#F7E2B0" strokeWidth="1.400" />
@@ -940,9 +940,9 @@ const CHEESE_ON = PRESS.to + 14;
 const NoodleFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ...fx }) => {
   const { t, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const cheese = t > CHEESE_ON ? range(34).map((i) => {
+  const cheese = t > CHEESE_ON ? range(34).flatMap((i) => {
     const a = t - CHEESE_ON - pick(i, "chd") * 34;
-    if (a < 0) return "";
+    if (a < 0) return [];
     const front = Math.abs(pick(i, "chx") * 2 - 1);
     const floor = mix(186, 176, pick(i, "chf")) + (1 - front) * 10;
     const v = 2.200; // a flake falls at one speed after a moment, it is all air resistance
@@ -953,14 +953,16 @@ const NoodleFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
     const turn = (b * 0.13 + i) * 1.300;
     const [half, flat] = [3 * soft(a, 0, 10), mix(2.5, 1, lies)];
     const x = mix(14, 186, pick(i, "chx")) + 3 + Math.sin(b * 0.13 + i) * 4;
-    return `M${n1(x - Math.cos(turn) * half)} ${n1(y - Math.sin(turn) * flat)}L${n1(x + Math.cos(turn) * half)} ${n1(y + Math.sin(turn) * flat)}`;
-  }).join("") : "";
+    return [{ i, grown: soft(a, 0, 12), d: `M${n1(x - Math.cos(turn) * half)} ${n1(y - Math.sin(turn) * flat)}L${n1(x + Math.cos(turn) * half)} ${n1(y + Math.sin(turn) * flat)}` }];
+  }) : [];
+  const flakes = cheese.filter((q) => q.grown >= 1).map((q) => q.d).join("");
   const leaf = ramp(t, CHEESE_ON + 12, CHEESE_ON + 92);
   const q = 1 - (1 - leaf) ** 1.600;
   return (
     <OnObject size={size} opacity={seen}>
       {nestAt(t).map(({ ring, front }) => <Strings key={ring} d={nestPath(front)} />)}
-      {cheese && <><path d={cheese} stroke={INK} strokeWidth="4.600" /><path d={cheese} stroke="#FFF2B8" strokeWidth="2.600" /></>}
+      {flakes && <><path d={flakes} stroke={INK} strokeWidth="4.600" /><path d={flakes} stroke="#FFF2B8" strokeWidth="2.600" /></>}
+      {cheese.map((q) => q.grown < 1 && <g key={q.i}><path d={q.d} stroke={INK} strokeWidth={n1(4.6 * q.grown)} /><path d={q.d} stroke="#FFF2B8" strokeWidth={n1(2.6 * q.grown)} /></g>)}
       {leaf > 0 && <g transform={`translate(${n1(150 + Math.sin(q * 10) * 26 * (1 - q))} ${n1(mix(-room * 0.1, 180, q))}) rotate(${n1(-18 + Math.sin(q * 10 + 1.200) * 42 * (1 - q))})`} stroke={INK} strokeWidth="2" opacity={ramp(leaf, 0, 0.1)}><path d="M0 0Q4 -17 23 -15Q22 3 0 0Z" fill="#3F9A48" /><path d="M0 0Q-17 -9 -11 -22Q5 -17 0 0Z" fill="#58B45D" /><path d="M0 0Q-20 6 -22 -4Q-10 -10 0 0Z" fill="#2F8240" /><path d="M2 -2L17 -11M-1 -4L-8 -16M-3 -.5L-17 -2.500" strokeWidth="1.200" /></g>}
     </OnObject>
   );
