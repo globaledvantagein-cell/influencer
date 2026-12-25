@@ -47,7 +47,7 @@ export const cordsOf = ({ board, isShort }: Page) => {
 export const cordY = (x: number, row: number, base: number, { hooks }: { hooks: Hook[] }, from: number, to: number, t: number) => {
   const s = (x - from) / (to - from);
   const sag = 9 * 4 * s * (1 - s);
-  return base + sag + hooks.reduce((sum, hook, i) => { if (hook.row !== row) return sum; const weight = 5 * springAt(t - hangsAt(i), 0.3, 0.1); return sum + weight * Math.max(0, 1 - Math.abs(x - hook.x) / (x < hook.x ? hook.x - from + 1 : to - hook.x + 1)); }, 0);
+  return base + sag + hooks.reduce((sum, hook, i) => { if (hook.row !== row) return sum; const weight = 5 * springAt(t - hangsAt(i), 0.186); return sum + weight * Math.max(0, 1 - Math.abs(x - hook.x) / (x < hook.x ? hook.x - from + 1 : to - hook.x + 1)); }, 0);
 };
 export const swingOf = (i: number, t: number) => { const age = t - hangsAt(i); return age < 0 ? 0 : 17 * Math.exp(-age / 34) * Math.sin(age * 0.2) * (i % 2 ? 1 : -1) + 1.6 * Math.sin(t / 19 + i * 1.7) * ramp(age, 20, 60); };
 /** When all hang there, the sheets turn round one after the other: German, English, German ... `turn` = cosine of the angle. */

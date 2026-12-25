@@ -16,18 +16,28 @@ export const ellipseShape = (x: number, y: number, rx: number, ry: number): Shap
   { sign: "C", at: [x - rx * ROUND, y + ry, x - rx, y + ry * ROUND, x - rx, y] },
   { sign: "Z", at: [] },
 ];
-export type Place = { x: number; y: number; k: number; angle?: number; flip?: 1 | -1; squeeze?: number };
-/** The path of a drawing at a place; `flip` mirrors it upside down before turning, `squeeze` makes it flatter. */
-export const stamp = (shape: Shape, { x, y, k, angle = 0, flip = 1, squeeze = 1 }: Place) => {
-  const [c, s, up] = [Math.cos(angle) * k, Math.sin(angle) * k, flip * squeeze];
+/** `way` = 1 looks to the right, -1 to the left; in between it turns round and looks narrow. */
+export type Place = { x: number; y: number; k: number; angle?: number; way?: number; squeeze?: number };
+/** The path of a drawing at a place; `way` mirrors it after turning, `squeeze` makes it flatter. */
+export const stamp = (shape: Shape, { x, y, k, angle = 0, way = 1, squeeze: up = 1 }: Place) => {
+  const [c, s] = [Math.cos(angle) * k, Math.sin(angle) * k];
   let out = "";
   for (const { sign, at } of shape) {
     out += sign;
-    for (let i = 0; i < at.length; i += 2) out += `${i ? " " : ""}${(x + at[i] * c - at[i + 1] * up * s).toFixed(1)} ${(y + at[i] * s + at[i + 1] * up * c).toFixed(1)}`;
+    for (let i = 0; i < at.length; i += 2) out += `${i ? " " : ""}${(x + way * (at[i] * c - at[i + 1] * up * s)).toFixed(2)} ${(y + at[i] * s + at[i + 1] * up * c).toFixed(2)}`;
   }
   return out;
 };
-const n = (v: number) => v.toFixed(1);
+/** A drawing between two of the same build: 0 = the first, 1 = the second. */
+export const between = (a: Shape, b: Shape, q: number): Shape => a.map(({ sign, at }, i) => ({ sign, at: at.map((v, j) => v + (b[i].at[j] - v) * q) }));
+/** The first part of a line, 0-1, with an end that runs on evenly between its points. */
+export const partOf = (dots: readonly Dot[], part: number): Dot[] => {
+  const end = Math.min(1, Math.max(0, part)) * (dots.length - 1);
+  const [i, q] = [Math.floor(end), end % 1];
+  const next = dots[i + 1];
+  return [...dots.slice(0, i + 1), ...(next && q > 0 ? [[dots[i][0] + (next[0] - dots[i][0]) * q, dots[i][1] + (next[1] - dots[i][1]) * q] as const] : [])];
+};
+const n = (v: number) => v.toFixed(2);
 export const open = (dots: readonly Dot[]) => `M${dots.map(([x, y]) => `${n(x)} ${n(y)}`).join("L")}`;
 export const closed = (dots: readonly Dot[]) => `${open(dots)}Z`;
 /** A soft line through all points (Catmull-Rom as cubic curves). */

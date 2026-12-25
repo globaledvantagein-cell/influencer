@@ -15,7 +15,7 @@ import { bellAt, carouselAt, DESK, DONE, LARGE, largeAt, printedAt, stampAt, STA
  * Travel. Laws and numbers are in the motion file of each effect; here they are only drawn. Every effect has a scene in the
  * free part under the words and a part at the object that belongs to the same story.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const n3 = (v: number) => v.toFixed(3);
 const turnOf = (degrees: number) => (degrees * Math.PI) / 180;
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;

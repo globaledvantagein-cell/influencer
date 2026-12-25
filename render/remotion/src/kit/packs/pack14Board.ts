@@ -1,16 +1,17 @@
 import { deriveZone, type SceneZone } from "../textZone";
 import { line } from "../vfxTools";
+import { soft } from "./packTiming";
 
 /**
  * Where the kitchen of pack 14 stands. All lengths are units of the object's 200 x 200 board.
  * A worktop with two places on it, A and B, each about 180 wide and 194 high: on a Short side by side under the words, on 16:9
  * left and right of the object, which then stands on the same worktop.
  */
-export const n1 = (v: number) => v.toFixed(1);
+export const n1 = (v: number) => v.toFixed(2);
 export const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 export const open = (points: readonly (readonly [number, number])[]) => `M${line(points)}`;
-/** A swing that starts at once with `size` and dies away: `w` = radians per frame, `z` = damping ratio. */
-export const swing = (age: number, size: number, w: number, z: number) => (age < 0 ? 0 : size * Math.sin(w * age) * Math.exp(-z * w * age));
+/** A hanging thing after a push: it starts softly and dies away. `w` = radians per tick, `z` = damping ratio. */
+export const swing = (age: number, size: number, w: number, z: number) => (age < 0 ? 0 : size * Math.sin(w * age) * Math.exp(-z * w * age) * soft(age, 0, 12));
 
 export const SPARE = 30; // the worktop goes on past the edges, for the slow push of the camera
 export const ROOM_ON_LONG = 60;

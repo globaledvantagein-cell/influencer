@@ -68,7 +68,7 @@ const STROKE = ROUND / 6; // both rods together: six strokes a turn, a petal ope
 export const PETALS = 15;
 export const opensAt = (order: number) => START + 28 + order * STROKE;
 /** 0 = folded behind the object, 1 = open; springs a little too far. */
-export const petalOpen = (order: number, t: number) => springAt(t - opensAt(order), 0.24, 0.13);
+export const petalOpen = (order: number, t: number) => springAt(t - opensAt(order), 0.149);
 /** The ratchet wheel goes on by one tooth with every stroke and stands still in between. */
 export const ratchetAt = (t: number) => { const s = Math.max(0, (t - opensAt(0)) / STROKE); const n = Math.min(PETALS, Math.floor(s)); return 9 * (n + (n < PETALS ? ramp(s - n, 0, 0.5) ** 2 : 0)); };
 /** Outline of a petal of enamel, foot at the middle of the flower. */

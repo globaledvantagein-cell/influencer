@@ -14,7 +14,7 @@ import { boatAt, CATCH, circleAt, deepAt, FILLS, foamAt, formsAt, isHidden, LIP,
  * Effects of the sea. Laws and numbers are in the motion file of each effect; here they are only drawn. The scene part
  * plays in the lower page and beside the words, the object part round the object; both share one clock.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 const open = (points: readonly P[]) => `M${points.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`;
 const poly = (points: readonly P[]) => `${open(points)}Z`;

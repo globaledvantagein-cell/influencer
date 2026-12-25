@@ -1,10 +1,12 @@
 import React, { useId } from "react";
+import { interpolateColors } from "remotion";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import { minJerk } from "../objectStyle";
 import type { Pack } from "./pack";
+import { hump, soft as ease } from "./packTiming";
 import { type Page, pageOf, pageOfObject } from "./pack10Page";
-import { closed, type Dot, ellipseShape, open, type Place, shapeOf, soft, stamp } from "./pack18Shapes";
-import { branchAt, BUNCH, DANCE, danceAt, DANCERS, EIGHT, type Flyer, heartOf, HOLE, leftAt, LET_GO, pickersAt, planOf, pointedAt, scoutAt, scoutsOf, settlersAt, swarmAt, swayAt, trailOf } from "./pack18Bees";
+import { between, closed, type Dot, ellipseShape, open, partOf, type Place, shapeOf, soft, stamp } from "./pack18Shapes";
+import { branchAt, BUNCH, DANCE, danceAt, DANCERS, EIGHT, type Flyer, heartOf, holdsAt, HOLE, leftAt, LET_GO, pickersAt, planOf, pointedAt, scoutAt, scoutsOf, settlersAt, sizeOf, swarmAt, swayAt, trailOf } from "./pack18Bees";
 import { caterpillarAt, guestsAt, heroAt, heroNear, type Moth, type Segment, skyAt, SPOT, stemOf, strippedAt, TIMES, trembleAt, visitorsAt, wingsOf } from "./pack18Butterflies";
 import { firefliesAt, type Fly, lampAt, nightOf, owlAt, swarmLightAt } from "./pack18Fireflies";
 import { bubblesAt, crabAt, type Fish, LENGTH, levelAt, schoolAt, stripedAt, surfaceAt, TIDE } from "./pack18School";
@@ -13,7 +15,7 @@ import { carrierAt, cordAt, flockAt, type Goose, groundAt, liftAt, passedAt, PLA
 /**
  * Animals. How they move, and where the numbers come from, is told in the motion file of each effect; here they are drawn.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const oval = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 const box = (x: number, y: number, w: number, h: number) => `M${n1(x)} ${n1(y)}h${n1(w)}v${n1(h)}h${n1(-w)}Z`;
 /** The page in units of pack10Page.ts: its edges, and the words with a margin. */
@@ -80,7 +82,7 @@ const FlyingGoose: React.FC<{ goose: Goose; line: number; hasBand?: boolean }> =
   return (
     <g transform={`translate(${n1(x)} ${n1(y + liftAt(turns, power) * size)}) rotate(${n1(tilt)}) scale(${(size / 100).toFixed(4)})`}>
       <WingPart side={-1} goose={goose} line={own} />
-      <GooseBody line={own} hasBand={hasBand} look={Math.round(Math.sin(turns / 2.2 + seed * 2) * 5) - tilt * 0.6} />
+      <GooseBody line={own} hasBand={hasBand} look={Math.sin(turns / 2.2 + seed * 2) * 5 - tilt * 0.6} />
       <WingPart side={1} goose={goose} line={own} />
     </g>
   );
@@ -102,9 +104,9 @@ export const GeeseFormation: React.FC<ObjectFx> = ({ size, duration, ...fx }) =>
     const long = Math.hypot(rest.x + 7 - knots[n][0], rest.y + 5 - knots[n][1]);
     return soft(cordAt(t, knots[n], ringOf(g), long, t - TIGHT[n]));
   });
-  const isPicked = [t > 16, t > 14]; // before that the goose has not reached the end of its cord
-  const isBehind = [false, t < 19];
-  const swing = Math.sin(t / 13) * 7 * (1 - ramp(t, 60, 140) * 0.6);
+  const picked = [ease(t, 14, 30), ease(t, 14, 30)]; // before that the goose has not reached the end of its cord
+  const isBehind = [false, t < 26]; // then it is beside the plank
+  const swing = Math.sin(t / 20) * 6 * (1 - ramp(t, 60, 140) * 0.6);
   const { y, half } = PLANK;
   const at = (n: 0 | 1) => <FlyingGoose goose={geese[n]} line={1.7} hasBand />;
   return (
@@ -117,7 +119,7 @@ export const GeeseFormation: React.FC<ObjectFx> = ({ size, duration, ...fx }) =>
       <OnObject size={size} opacity={seen}>
         <path d={`M${100 - half} ${y}H${100 + half}V${y + 7}Q${100 + half} ${y + 9} ${100 + half - 2} ${y + 9}H${100 - half + 2}Q${100 - half} ${y + 9} ${100 - half} ${y + 7}Z`} fill="#C98E54" stroke={INK} strokeWidth="2.600" />
         <path d={`M14 ${y + 2.2}H186`} stroke="#F7DDB4" strokeWidth="1.500" /><path d={`M30 ${y + 6}H66M74 ${y + 5}H118M130 ${y + 6.4}H168`} stroke="#8A5527" strokeWidth="1.200" />
-        {knots.map((_, n) => isPicked[n] && <Cord key={n} d={cords[n]} />)}
+        {knots.map((_, n) => picked[n] > 0 && <g key={n} opacity={picked[n].toFixed(3)}><Cord d={cords[n]} /></g>)}
         {knots.map(([x, top], n) => (
           <g key={n}>
             {/* the cord runs through the plank; its end hangs down and swings */}
@@ -293,7 +295,7 @@ const GeeseJourney: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { isShort } = page;
   const { left, right, foot } = edgesOf(page, zone, W);
   const passed = passedAt(t);
-  const rise = (k: number) => 1 - (1 - ramp(t, 0, 26)) ** 3 * k;
+  const rise = (k: number) => 1 - (1 - minJerk(ramp(t, 0, 40))) * k;
   // a wide page shows the land smaller, so that it stays below the words
   const [scale, zero] = isShort ? [1, 0] : [0.8, -360];
   const world = `translate(${n1(isShort ? 0 : left)} ${foot}) scale(${scale}) translate(${-zero} ${-foot})`;
@@ -364,18 +366,21 @@ const Bees: React.FC<{ shapes: BeeShapes; places: Place[]; line: number; legs?: 
     </>
   );
 };
-/** Bees in the air: the wings are only a blur of two positions, taken in turn. */
+/** The wings between their two positions, from up to down. */
+const WINGS = range(33).map((i) => between(FROM_SIDE.wingUp, FROM_SIDE.wingDown, i / 32));
+const wingsAt = (turn: number) => WINGS[Math.round((0.5 - 0.5 * Math.cos(turn)) * 32)];
+/** Bees in the air: the wings beat in slow motion, each bee in its own time. */
 const FlyingBees: React.FC<{ flyers: Flyer[]; t: number }> = ({ flyers, t }) => {
   if (!flyers.length) return null;
-  const places = flyers.map(({ x, y, k, way, tilt }): Place => ({ x, y, k, angle: way > 0 ? tilt * 0.8 : Math.PI - tilt * 0.8, flip: way }));
-  return <Bees shapes={FROM_SIDE} places={places} line={0.75} legs={places.map((p) => stamp(FROM_SIDE.legs, p)).join("")} wings={places.map((p, i) => stamp((t + i) % 2 < 1 ? FROM_SIDE.wingUp : FROM_SIDE.wingDown, p)).join("")} />;
+  const places = flyers.map(({ x, y, k, way, tilt }): Place => ({ x, y, k, angle: tilt * 0.8, way }));
+  return <Bees shapes={FROM_SIDE} places={places} line={0.75} legs={places.map((p) => stamp(FROM_SIDE.legs, p)).join("")} wings={places.map((p, i) => stamp(wingsAt(t * 0.8 + Number(flyers[i].key.replace(/\D/g, "")) * 2.4), p)).join("")} />;
 };
 /** Dashed lines behind the scouts: grey while they only look, golden when the way leads to the house. */
 const BeeTrailsOf: React.FC<{ page: Page; layer: Flyer["layer"]; t: number }> = ({ page, layer, t }) => (
   <>
     {(["grey", "gold"] as const).map((color) => {
       const scouts = scoutsOf(page).filter((scout) => scout.color === color);
-      const fade = color === "grey" ? 1 - ramp(t, 128, 150) : 1 - ramp(t, 214, 244);
+      const fade = color === "grey" ? 1 - ease(t, 128, 156) : 1 - ease(t, 210, 244);
       const d = scouts.flatMap((scout) => trailOf(scout, t, layer).map(open)).join("");
       return d && fade > 0 && <path key={color} d={d} fill="none" stroke={color === "grey" ? "#7C8AA6" : "#E08A00"} strokeWidth={color === "grey" ? 2 : 2.6} strokeDasharray="5 6.500" opacity={(fade * 0.95).toFixed(2)} />;
     })}
@@ -410,26 +415,26 @@ const Swarm: React.FC<{ t: number; plan: ReturnType<typeof planOf> }> = ({ t, pl
   const left = leftAt(t);
   const { run, back } = DANCE;
   if (left <= 0) return null;
-  const groups = range(6).map((g) => BUNCH.filter((bee) => bee.group === g && bee.leaves > t).map((bee): Place => ({ x: bee.x + Math.sin(t / 8 + bee.i * 2.4) * 0.45, y: bee.y + Math.sin(t / 11 + bee.i) * 0.5, k: 1.12, angle: bee.angle + Math.sin(t / 9 + bee.i * 1.7) * 0.1 })));
+  const groups = range(6).map((g) => BUNCH.filter((bee) => bee.group === g && holdsAt(bee, t) > 0).map((bee): Place => ({ x: bee.x + Math.sin(t / 14 + bee.i * 2.4) * 0.45, y: bee.y + Math.sin(t / 18 + bee.i) * 0.5, k: 1.12 * holdsAt(bee, t), angle: bee.angle + Math.sin(t / 15 + bee.i * 1.7) * 0.1 })));
   const way = pointedAt(plan);
   return (
     <>
       <path d={closed(heartOf(left))} fill="#7B4A14" stroke={INK} strokeWidth="2.600" />
       {groups.map((places, g) => places.length > 0 && <Bees key={g} shapes={FROM_ABOVE} places={places} line={0.75} clear={0.3} wings={places.map((p) => stamp(FROM_ABOVE.wings, p)).join("")} />)}
-      <path d={closed([...heartOf(left).slice(0, 13), [12, 90 * Math.sqrt(left)], [16, 40 * Math.sqrt(left)], [20, 0]])} fill={INK} opacity="0.2" />
-      {DANCERS.filter(({ from, to }) => t >= from && t < to).map(({ x, y, k, from }) => {
+      <path d={closed([...heartOf(left).slice(0, 13), [12, 90 * sizeOf(left)], [16, 40 * sizeOf(left)], [20, 0]])} fill={INK} opacity="0.2" />
+      {DANCERS.filter(({ from, to }) => t >= from && t < to).map(({ x, y, k, from, to }) => {
         const u = t - from;
         const bee = danceAt(u);
         const ink = ramp(u, 2, run + back);
-        const body: Place = { x: bee.x, y: bee.y, k: 1.25, angle: bee.angle + bee.wag * 0.3 * Math.sin(t * 2.7) };
+        const body: Place = { x: bee.x, y: bee.y, k: 1.25, angle: bee.angle + bee.wag * 0.28 * Math.sin(t * 0.85) };
         return (
-          <g key={from} transform={`translate(${x} ${y}) rotate(${n1((way * 180) / Math.PI)}) scale(${k})`} opacity={ramp(u, 0, 6)}>
+          <g key={from} transform={`translate(${x} ${y}) rotate(${n1((way * 180) / Math.PI)}) scale(${k})`} opacity={(ease(u, 0, 14) * (1 - ease(t, to - 14, to))).toFixed(3)}>
             {/* the others make room for the dancer */}
             <ellipse rx="11.500" ry="13" fill="#7B4A14" /><ellipse rx="10" ry="11.500" fill="#94601F" />
-            <path d={open(EIGHT.slice(0, 2 + Math.floor(ink * (EIGHT.length - 2))))} fill="none" stroke="#FFD98A" strokeWidth="1.300" strokeDasharray="1.600 2.600" />
+            <path d={open(partOf(EIGHT, 0.02 + ink * 0.98))} fill="none" stroke="#FFD98A" strokeWidth="1.300" strokeDasharray="1.600 2.600" />
             <path d={`M0 ${DANCE.long / 2}V${-DANCE.long / 2 + 1}M-2.600 ${-DANCE.long / 2 + 3.4}L0 ${-DANCE.long / 2}L2.600 ${-DANCE.long / 2 + 3.4}`} fill="none" stroke="#FFC53D" strokeWidth="1.900" />
             <Bees shapes={FROM_ABOVE} places={[body]} line={0.8} wings={stamp(FROM_ABOVE.wings, body)} />
-            {bee.wag > 0.3 && <path d={[-1, 1].map((side) => `M${side * 6.5} ${n1(bee.y - 1)}q${side * 2} 2.500 0 5M${side * 9.5} ${n1(bee.y - 2)}q${side * 2.600} 3.500 0 7`).join("")} fill="none" stroke="#FFF0C4" strokeWidth="1.100" />}
+            {bee.wag > 0.05 && <path opacity={ease(bee.wag, 0.05, 0.8).toFixed(3)} d={[-1, 1].map((side) => `M${side * 6.5} ${n1(bee.y - 1)}q${side * 2} 2.500 0 5M${side * 9.5} ${n1(bee.y - 2)}q${side * 2.600} 3.500 0 7`).join("")} fill="none" stroke="#FFF0C4" strokeWidth="1.100" />}
           </g>
         );
       })}
@@ -473,12 +478,12 @@ const BeeSwarm: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { isShort } = page;
   const { left, right, foot } = edgesOf(page, zone, W);
   const plan = planOf(isShort);
-  const come = 1 - (1 - ramp(t, 0, 24)) ** 3;
+  const come = minJerk(ramp(t, 0, 36));
   const turn = branchAt(t) - 2.6;
   const flyers = [...scoutsOf(page).flatMap((scout) => scoutAt(scout, t) ?? []), ...swarmAt(page, t), ...pickersAt(plan, t)].filter(({ layer }) => layer === "page");
   const [reach, high] = [plan.hang[0] - plan.root[0], plan.hang[1] - plan.root[1]];
   // blossoms that the branch shakes off when it swings up: they sink at 20 units a second and rock
-  const petals = range(16).flatMap((i): Place[] => { const age = t - LET_GO.to + 14 - pick(i, "fall-at") * 26; const y = plan.root[1] + 6 + age * 0.95 * mix(0.8, 1.2, pick(i, "fall-v")); return age < 0 || y > plan.lawn + 6 ? [] : [{ x: mix(plan.root[0] + 30, plan.tip[0], pick(i, "fall-x")) + Math.sin(age / 7 + i) * 7, y, k: 1.2, angle: Math.sin(age / 7 + i) * 1.2, squeeze: 0.4 + 0.5 * Math.abs(Math.cos(age / 9 + i)) }]; });
+  const petals = range(16).flatMap((i): Place[] => { const age = t - LET_GO.to + 14 - pick(i, "fall-at") * 26; const y = plan.root[1] + 6 + age * 0.95 * mix(0.8, 1.2, pick(i, "fall-v")); return age < 0 || y > plan.lawn + 6 ? [] : [{ x: mix(plan.root[0] + 30, plan.tip[0], pick(i, "fall-x")) + Math.sin(age / 12 + i) * 7, y, k: 1.2 * ease(age, 0, 14) * ease(plan.lawn + 6 - y, 0, 14), angle: Math.sin(age / 12 + i) * 1.2, squeeze: 0.4 + 0.5 * Math.cos(age / 15 + i) ** 2 }]; });
   return (
     <Full opacity={seen}>
       <g transform={page.to}>
@@ -502,7 +507,7 @@ export const BeeTrails: React.FC<ObjectFx> = ({ size, room, duration, ...fx }) =
   const flyers = [...scoutsOf(page).flatMap((scout) => scoutAt(scout, t) ?? []), ...swarmAt(page, t), ...settlersAt(page, t)];
   const on = (layer: Flyer["layer"]) => flyers.filter((flyer) => flyer.layer === layer);
   const [x, y] = [page.x(HOLE[0]), page.y(HOLE[1])];
-  const lived = ramp(t, 262, 330);
+  const lived = ease(t, 262, 330);
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind><g transform={page.to}><BeeTrailsOf page={page} layer="back" t={t} /><FlyingBees flyers={on("back")} t={t} /></g></OnObject>
@@ -510,7 +515,7 @@ export const BeeTrails: React.FC<ObjectFx> = ({ size, room, duration, ...fx }) =
         <g transform={page.to}>
           <BeeTrailsOf page={page} layer="front" t={t} />
           {/* the window hums and glows once somebody lives there */}
-          {lived > 0 && <path d={range(3).map((i) => { const a = (t / 44 + i / 3) % 1; return oval(x, y, (13 + a * 17) * page.k); }).join("")} fill="none" stroke="#FFC53D" strokeWidth="2" opacity={(0.75 * lived).toFixed(2)} />}
+          {lived > 0 && range(3).map((i) => { const a = (t / 78 + i / 3) % 1; return <path key={i} d={oval(x, y, (13 + a * 17) * page.k)} fill="none" stroke="#FFC53D" strokeWidth="2" opacity={(0.85 * lived * hump(a, 1)).toFixed(3)} />; })}
           <FlyingBees flyers={on("front")} t={t} />
         </g>
       </OnObject>
@@ -565,15 +570,16 @@ const WingArt = React.memo<{ species: number; isUpper: boolean }>(function WingA
 });
 /** A butterfly 60 long before it is scaled: far wing, body, near wing. */
 const Butterfly: React.FC<{ moth: Moth }> = ({ moth }) => {
-  const { x, y, k, angle, grown, species, flip, isFlying } = moth;
+  const { x, y, k, angle, grown, species, flip, rest } = moth;
   const { far, near } = wingsOf(moth);
   // wet wings are short and creased; a wing seen from its edge is still a thin line
   const wing = ({ wide, isUpper }: { wide: number; isUpper: boolean }) => (
     <g transform={`matrix(${grown.toFixed(3)} ${((1 - grown) * 0.3 * Math.sign(wide)).toFixed(3)} ${((1 - Math.abs(wide)) * 0.16).toFixed(3)} ${((wide < 0 ? -1 : 1) * Math.max(0.07, Math.abs(wide)) * grown).toFixed(3)} 0 0)`}><WingArt species={species} isUpper={isUpper} /></g>
   );
   const body = (
-    <g transform={`scale(1 ${flip})`}>
-      <path d={isFlying ? "M8 -1Q4 7 -8 8M4 -1Q-2 6 -13 6" : "M9 0L13 8L11 13M5 1L5 9L1 13M0 1L-5 8L-9 11"} fill="none" stroke={INK} strokeWidth="1.500" />
+    <g transform={`scale(1 ${flip.toFixed(3)})`}>
+      {/* the legs: folded back in the air, on the ground when it sits */}
+      {[["M8 -1Q4 7 -8 8M4 -1Q-2 6 -13 6", 1 - rest] as const, ["M9 0L13 8L11 13M5 1L5 9L1 13M0 1L-5 8L-9 11", rest] as const].map(([d, shown]) => shown > 0 && <path key={d} d={d} fill="none" stroke={INK} strokeWidth="1.500" opacity={shown.toFixed(3)} />)}
       <path d="M17 -1.500C24 -3 30 -8 34 -14M17 .5C25 0 32 -3 38 -8" fill="none" stroke={INK} strokeWidth="1.300" /><path d={`${oval(34.4, -14.6, 1.7)}${oval(38.4, -8.6, 1.7)}`} fill={INK} />
       <path d="M12 -4C16 -5 20 -3 20 0C20 3 16 4.500 12 4C6 6 -2 5 -8 3.500C-16 4 -24 2.500 -27 0C-24 -3 -16 -4 -8 -3.500C-2 -5.500 6 -6 12 -4Z" fill={KINDS[species].body} stroke={INK} strokeWidth="1.900" />
       <path d="M10 -2.600C4 -3.800 -2 -3.600 -7 -2.200M-11 -2L-11 2.600M-15 -2L-15 2.600M-19 -1.800L-19 2" stroke="#E9C77A" strokeWidth="1.200" fill="none" /><path d={oval(16.500, -1, 1.700, 2)} fill={INK} /><path d={oval(17, -1.700, 0.7)} fill="#fff" />
@@ -589,22 +595,23 @@ const Butterfly: React.FC<{ moth: Moth }> = ({ moth }) => {
 const LARVA = { green: "#9BCB52", light: "#CBE68A", shade: "#6FA03A", dot: "#F59A2C" };
 /** The green caterpillar with its black bands; the part of it that has slipped out of the skin is no longer drawn. */
 const Caterpillar: React.FC<{ segments: Segment[]; look: number; from?: number }> = ({ segments, look, from = 0 }) => {
-  const left = segments.filter(({ i }) => i >= from);
+  // where the skin has just come to, the segment draws in instead of vanishing
+  const left = segments.filter(({ i }) => i > from - 1).map((q) => ({ ...q, r: q.r * Math.min(1, q.i + 1 - from) }));
   if (!left.length) return null;
-  const head = from <= 0;
+  const head = Math.max(0, 1 - from);
   const at = (q: Segment): Dot => [q.s, -q.up - q.r];
   const bodies = (grow: number) => [...left].reverse().map((q) => oval(at(q)[0], at(q)[1], q.r * 0.86 + grow, q.r + grow)).join("");
   return (
     <>
       {/* three pairs of pointed legs in front, soft ones with suckers behind */}
-      <path d={left.filter(({ i }) => i > 0 && i < 4).map((q) => `M${n1(q.s)} ${n1(-q.up - 3)}L${n1(q.s + 1.5)} ${n1(-q.up)}L${n1(q.s + 3)} ${n1(-q.up * 0.9 + 0.8)}`).join("")} fill="none" stroke={INK} strokeWidth="1.900" />
-      <path d={left.filter(({ i }) => [5, 6, 7, 8, 11].includes(i)).map((q) => `M${n1(q.s - 2.4)} ${n1(-q.up - 4)}L${n1(q.s - 2)} ${n1(-q.up + 0.6)}H${n1(q.s + 2)}L${n1(q.s + 2.4)} ${n1(-q.up - 4)}Z`).join("")} fill={LARVA.shade} stroke={INK} strokeWidth="1.500" />
+      <path d={left.filter(({ i }) => i > 0 && i < 4 && i >= from).map((q) => `M${n1(q.s)} ${n1(-q.up - 3)}L${n1(q.s + 1.5)} ${n1(-q.up)}L${n1(q.s + 3)} ${n1(-q.up * 0.9 + 0.8)}`).join("")} fill="none" stroke={INK} strokeWidth="1.900" />
+      <path d={left.filter(({ i }) => i >= from && [5, 6, 7, 8, 11].includes(i)).map((q) => `M${n1(q.s - 2.4)} ${n1(-q.up - 4)}L${n1(q.s - 2)} ${n1(-q.up + 0.6)}H${n1(q.s + 2)}L${n1(q.s + 2.4)} ${n1(-q.up - 4)}Z`).join("")} fill={LARVA.shade} stroke={INK} strokeWidth="1.500" />
       <path d={bodies(1.1)} fill={INK} /><path d={bodies(-0.3)} fill={LARVA.green} />
       <path d={left.map((q) => { const [x, y] = at(q); return `M${n1(x - q.r * 0.6)} ${n1(y + q.r * 0.45)}Q${n1(x)} ${n1(y + q.r * 0.9)} ${n1(x + q.r * 0.6)} ${n1(y + q.r * 0.45)}`; }).join("")} fill="none" stroke={LARVA.shade} strokeWidth="2.200" />
       <path d={left.filter(({ i }) => i > 0).map((q) => { const [x, y] = at(q); return `M${n1(x + 0.6)} ${n1(y - q.r * 0.92)}Q${n1(x + 2.200)} ${n1(y)} ${n1(x + 0.6)} ${n1(y + q.r * 0.72)}`; }).join("")} fill="none" stroke={INK} strokeWidth="2.700" />
       <path d={left.filter(({ i }) => i > 0).map((q) => { const [x, y] = at(q); return dots([[x + 1.1, y - q.r * 0.6, 1.15], [x + 1.700, y - q.r * 0.08, 1.15], [x + 1.300, y + q.r * 0.42, 1.1]]); }).join("")} fill={LARVA.dot} />
       <path d={left.map((q) => { const [x, y] = at(q); return `M${n1(x - q.r * 0.42)} ${n1(y - q.r * 0.66)}q1 -1 2 -1.200`; }).join("")} fill="none" stroke={LARVA.light} strokeWidth="1.300" />
-      {head && <g transform={`translate(${n1(segments[0].s + 1)} ${n1(-segments[0].up - 6.4)}) rotate(${n1(look)} -4 0)`}><path d={oval(1.5, 0.3, 5, 5.7)} fill={LARVA.green} stroke={INK} strokeWidth="1.700" /><path d="M1 -5.200V-1M4 -4V-1M1.500 2.500Q4 4.500 5.800 3" fill="none" stroke={INK} strokeWidth="1.500" /><path d={dots([[4, 0.8, 1.3], [1.4, 1, 0.8]])} fill={INK} /><path d={oval(4.400, 0.4, 0.45)} fill="#fff" /></g>}
+      {head > 0 && <g transform={`translate(${n1(segments[0].s + 1)} ${n1(-segments[0].up - 6.4)}) rotate(${n1(look)} -4 0) scale(${head.toFixed(3)})`}><path d={oval(1.5, 0.3, 5, 5.7)} fill={LARVA.green} stroke={INK} strokeWidth="1.700" /><path d="M1 -5.200V-1M4 -4V-1M1.500 2.500Q4 4.500 5.800 3" fill="none" stroke={INK} strokeWidth="1.500" /><path d={dots([[4, 0.8, 1.3], [1.4, 1, 0.8]])} fill={INK} /><path d={oval(4.400, 0.4, 0.45)} fill="#fff" /></g>}
     </>
   );
 };
@@ -614,15 +621,15 @@ const Chrysalis: React.FC<{ t: number }> = ({ t }) => {
   if (t < TIMES.skin) return null;
   const bare = ramp(t, TIMES.skin, TIMES.bare);
   const ripe = ramp(t, TIMES.ripe, TIMES.opens - 4);
-  const crack = minJerk(ramp(t, TIMES.opens - 2, TIMES.opens + 12));
-  const isEmpty = t > TIMES.opens + 6;
+  const crack = minJerk(ramp(t, TIMES.opens - 4, TIMES.opens + 20));
+  const empty = ease(t, TIMES.opens + 2, TIMES.opens + 22);
   return (
-    <g transform={`translate(${SPOT.tail} -3) rotate(${n1(-13 + trembleAt(t))}) scale(${n1(1.05)} ${(1.05 * mix(0.8, 1, bare)).toFixed(3)})`}>
+    <g transform={`translate(${SPOT.tail} -3) rotate(${n1(-13 + trembleAt(t))}) scale(${n1(1.05)} ${(1.05 * mix(0.8, 1, bare)).toFixed(3)})`} opacity={ease(t, TIMES.skin, TIMES.skin + 14).toFixed(3)}>
       <path d="M-4 3L2 -1.500" stroke={INK} strokeWidth="4" /><path d="M-4 3L2 -1.500" stroke="#F4F1E4" strokeWidth="1.800" />
-      <path d={SHELL} fill={isEmpty ? "#D9CFA4" : "#A9CC62"} stroke={INK} strokeWidth="2.200" />
-      <path d="M2 1C9 5 33 3.500 42 -1.500C40 -6 24 -1 14 -2C8 -2.500 4 -2 2 1Z" fill={isEmpty ? "#B5A777" : "#7FA844"} />
-      {ripe > 0 && !isEmpty && (
-        <g opacity={(ripe * 0.92).toFixed(2)}>
+      <path d={SHELL} fill={interpolateColors(empty, [0, 1], ["#A9CC62", "#D9CFA4"])} stroke={INK} strokeWidth="2.200" />
+      <path d="M2 1C9 5 33 3.500 42 -1.500C40 -6 24 -1 14 -2C8 -2.500 4 -2 2 1Z" fill={interpolateColors(empty, [0, 1], ["#7FA844", "#B5A777"])} />
+      {ripe > 0 && empty < 1 && (
+        <g opacity={(ripe * 0.92 * (1 - empty)).toFixed(3)}>
           <path d="M17 -9.500C24 -11 29 -13.500 33 -13C37 -8 38 -4 34 -1.500C27 1 20 1.500 15 -1Z" fill="#F6CF45" /><path d="M21 -10L24 .5M27 -12L29 0M32 -13L33.500 -1.500" stroke={INK} strokeWidth="2.200" /><path d="M16 -1C22 2 30 1 35 -2" stroke={INK} strokeWidth="2.600" fill="none" /><path d={dots([[20, -0.6, 0.9], [25, 0, 0.9], [30, -0.8, 0.9]])} fill="#5C9CF5" />
         </g>
       )}
@@ -630,7 +637,7 @@ const Chrysalis: React.FC<{ t: number }> = ({ t }) => {
       <path d="M19 -11C25 -8 36 -8 42 -10" fill="none" stroke={INK} strokeWidth="1" opacity="0.5" /><path d="M10 -8.200C16 -11 24 -12.500 30 -14.800" fill="none" stroke="#F3F7C8" strokeWidth="1.900" opacity="0.9" />
       {crack > 0 && <><path d="M31 -16.500C35 -16 38 -12.500 41 -11.800L46 -13.800L45 -8L47.500 -3.500L42 -.5L36 -5Z" fill="#4A3B22" stroke={INK} strokeWidth="1.800" /><g transform={`translate(31 -16) rotate(${n1(-105 * crack)}) translate(-31 16)`}><path d="M31 -16.500C35 -16 38 -12.500 41 -11.800L48 -14.500L45.500 -8L38 -7Z" fill="#E4DBB2" stroke={INK} strokeWidth="1.800" /></g></>}
       {/* the belt of silk */}
-      <path d={`M13 11C17 4 22 -6 ${n1(25)} -14.500`} fill="none" stroke={INK} strokeWidth="2.600" opacity={ramp(t, TIMES.skin, TIMES.skin + 6)} /><path d="M13 11C17 4 22 -6 25 -14.500" fill="none" stroke="#fff" strokeWidth="1.200" />
+      <path d={`M13 11C17 4 22 -6 ${n1(25)} -14.500`} fill="none" stroke={INK} strokeWidth="2.600" /><path d="M13 11C17 4 22 -6 25 -14.500" fill="none" stroke="#fff" strokeWidth="1.200" />
     </g>
   );
 };
@@ -694,7 +701,7 @@ const ButterflyLife: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { isShort } = page;
   const { foot } = edgesOf(page, zone, W);
   const stem = stemOf(isShort);
-  const come = 1 - (1 - ramp(t, 0, 26)) ** 3;
+  const come = minJerk(ramp(t, 0, 38));
   const hero = t < heroNear(isShort) ? heroAt(page, t) : null;
   const first = caterpillarAt(t, 0, TIMES.stops, SPOT.tail + 38);
   const next = caterpillarAt(t, 236, 318, 62);
@@ -704,8 +711,8 @@ const ButterflyLife: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   return (
     <Full opacity={seen}>
       <g transform={page.to}>
-        {skyAt(isShort, t).map(({ i, isSun, x, y, turn }) => (
-          <g key={i} transform={`translate(${n1(x)} ${n1(y)})`}>{isSun
+        {skyAt(isShort, t).map(({ i, isSun, x, y, turn, seen: shown }) => (
+          <g key={i} transform={`translate(${n1(x)} ${n1(y)})`} opacity={shown.toFixed(3)}>{isSun
             ? <><path transform={`rotate(${n1(turn)})`} d={range(10).map((q) => { const a = q * 0.6283; return `M${n1(Math.cos(a) * 16)} ${n1(Math.sin(a) * 16)}L${n1(Math.cos(a) * 21)} ${n1(Math.sin(a) * 21)}`; }).join("")} stroke="#F0A21E" strokeWidth="3" /><circle r="11.500" fill="#FFC53D" stroke={INK} strokeWidth="2.200" /><path d="M-7 -3A7.500 7.500 0 0 1 -1 -7.500" fill="none" stroke="#FFF0C4" strokeWidth="2.200" /></>
             : <><path d="M4 -12A12.500 12.500 0 1 0 10 8A10.500 10.500 0 0 1 4 -12Z" fill="#C9D6F2" stroke={INK} strokeWidth="2.200" /><path d={dots([[-5, -1, 1.7], [-2, 6, 1.2], [-3, -6.500, 1]])} fill="#93A6CF" /></>}</g>
         ))}
@@ -714,8 +721,8 @@ const ButterflyLife: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <StoryStem long={stem.long} />
           <Chrysalis t={t} />
           {t < TIMES.bare && <Caterpillar {...first} from={strippedAt(t)} />}
-          {t >= TIMES.bare - 2 && <path d={`M${SPOT.tail - 9} 0q-3 -5 1 -6q4 -3 6 1q3 3 0 5Z`} fill="#4A4552" stroke={INK} strokeWidth="1.500" />}
-          {t > 236 && <Caterpillar {...next} />}
+          {t > TIMES.bare - 14 && <path opacity={ease(t, TIMES.bare - 14, TIMES.bare + 2).toFixed(3)} d={`M${SPOT.tail - 9} 0q-3 -5 1 -6q4 -3 6 1q3 3 0 5Z`} fill="#4A4552" stroke={INK} strokeWidth="1.500" />}
+          {t > 236 && <g opacity={ease(t, 236, 254).toFixed(3)}><Caterpillar {...next} /></g>}
         </g>
         {hero && <Butterfly moth={hero} />}
         {visitorsAt(isShort, t).map((moth) => <Butterfly key={moth.key} moth={moth} />)}
@@ -730,11 +737,11 @@ export const Butterflies: React.FC<ObjectFx> = ({ size, room, duration, ...fx })
   const page = pageOfObject(size, room, W, H);
   const hero = t >= heroNear(page.isShort) ? heroAt(page, t) : null;
   const moths = [...guestsAt(page, t), ...(hero ? [hero] : [])];
-  const sitting = moths.filter(({ isFlying }) => !isFlying);
+  const sitting = moths.filter(({ rest }) => rest > 0);
   return (
     <OnObject size={size} opacity={seen}>
       <g transform={page.to}>
-        <path d={sitting.map(({ x, y, k, lift }) => oval(x + 3, y + 5, 34 * k * Math.max(0.25, Math.cos((lift * Math.PI) / 180)), 20 * k)).join("")} fill={INK} opacity="0.2" />
+        {sitting.map(({ key, x, y, k, lift, rest }) => <path key={key} d={oval(x + 3, y + 5, 34 * k * Math.max(0.25, Math.cos((lift * Math.PI) / 180)), 20 * k)} fill={INK} opacity={(0.2 * rest).toFixed(3)} />)}
         {moths.map((moth) => <Butterfly key={moth.key} moth={moth} />)}
       </g>
     </OnObject>
@@ -751,15 +758,15 @@ const GLOWFLY = {
 /** Fireflies: halo and streak of light first, the insect on top, its lamp at the tail. */
 const GlowFlies: React.FC<{ id: string; flies: Fly[]; t: number }> = ({ id, flies, t }) => {
   if (!flies.length) return null;
-  const places = flies.map(({ x, y, k, way, isSitting }): Place => ({ x, y, k: 1.05 * k, angle: way > 0 ? (isSitting ? -0.9 : -0.35) : Math.PI + (isSitting ? 0.9 : 0.35), flip: way }));
-  const lampOf = (p: Place): Dot => { const [c, s] = [Math.cos(p.angle ?? 0) * p.k, Math.sin(p.angle ?? 0) * p.k]; return [p.x - 3.6 * c - 0.5 * s * (p.flip ?? 1), p.y - 3.6 * s + 0.5 * c * (p.flip ?? 1)]; };
+  const places = flies.map(({ x, y, k, way, rest }): Place => ({ x, y, k: 1.05 * k, angle: mix(-0.35, -0.9, rest), way }));
+  const lampOf = (p: Place): Dot => { const [c, s] = [Math.cos(p.angle ?? 0) * p.k, Math.sin(p.angle ?? 0) * p.k]; return [p.x - (p.way ?? 1) * (3.6 * c + 0.5 * s), p.y - 3.6 * s + 0.5 * c]; };
   const lamps = places.map(lampOf);
   return (
     <>
       {flies.map(({ i, light, k }, n) => <circle key={i} cx={n1(lamps[n][0])} cy={n1(lamps[n][1])} r={n1((9 + 19 * light) * k)} fill={`url(#${id}h)`} opacity={(0.3 + 0.7 * light).toFixed(2)} />)}
       <path d={places.map((p) => stamp(GLOWFLY.body, p)).join("")} fill="#2B2536" stroke={INK} strokeWidth="1.100" /><path d={places.map((p) => stamp(GLOWFLY.neck, p)).join("")} fill="#E8745A" stroke={INK} strokeWidth=".7" />
-      <path d={places.filter((_, n) => !flies[n].isSitting).map((p, n) => stamp(GLOWFLY.wings, { ...p, squeeze: (t + n) % 2 < 1 ? 1 : 0.35 })).join("")} fill="#DCE8FF" fillOpacity="0.75" stroke="#7E92B8" strokeWidth=".5" />
-      <path d={lamps.map(([x, y], n) => oval(x, y, (1.7 + 1.5 * flies[n].light) * flies[n].k)).join("")} fill={NIGHT.glow} stroke="#6E8A1E" strokeWidth=".6" /><path d={lamps.map(([x, y], n) => (flies[n].light > 0.35 ? oval(x, y, 1.4 * flies[n].light * flies[n].k) : "")).join("")} fill="#fff" />
+      <path d={places.map((p, n) => (flies[n].rest < 1 ? stamp(GLOWFLY.wings, { ...p, squeeze: (0.68 + 0.32 * Math.sin(t * 0.8 + flies[n].i * 2.4)) * (1 - flies[n].rest) }) : "")).join("")} fill="#DCE8FF" fillOpacity="0.75" stroke="#7E92B8" strokeWidth=".5" />
+      <path d={lamps.map(([x, y], n) => oval(x, y, (1.7 + 1.5 * flies[n].light) * flies[n].k)).join("")} fill={NIGHT.glow} stroke="#6E8A1E" strokeWidth=".6" /><path d={lamps.map(([x, y], n) => (flies[n].light > 0.2 ? oval(x, y, 1.4 * ease(flies[n].light, 0.2, 0.9) * flies[n].k) : "")).join("")} fill="#fff" />
     </>
   );
 };
@@ -796,7 +803,7 @@ const NightBush = React.memo<{ wide: number; high: number; seed: number; grown: 
 /** A brown owl on its post; `turn` = where the head looks (-1 left, 1 right). */
 const Owl: React.FC<{ x: number; y: number; t: number }> = ({ x, y, t }) => {
   const { turn, blink, puff } = owlAt(t);
-  const eye = (side: 1 | -1) => { const ex = side * 6.4 + turn * 3.6; const wide = 1 - 0.32 * Math.max(0, side * turn); return <g key={side}><ellipse cx={n1(ex)} cy="-38" rx={n1(6.6 * wide)} ry="6.800" fill="#F1E3C8" stroke={INK} strokeWidth="1.300" /><ellipse cx={n1(ex + turn * 0.6)} cy="-38" rx={n1(4.6 * wide)} ry={n1(4.7 * (1 - blink) + 0.4)} fill="#FFC53D" stroke={INK} strokeWidth="1.200" />{blink < 0.6 && <><ellipse cx={n1(ex + turn * 1.6)} cy="-38" rx={n1(2.5 * wide)} ry="2.700" fill={INK} /><circle cx={n1(ex + turn * 1.6 - 0.9)} cy="-39" r=".9" fill="#fff" /></>}</g>; };
+  const eye = (side: 1 | -1) => { const ex = side * 6.4 + turn * 3.6; const wide = 1 - 0.32 * Math.max(0, side * turn); return <g key={side}><ellipse cx={n1(ex)} cy="-38" rx={n1(6.6 * wide)} ry="6.800" fill="#F1E3C8" stroke={INK} strokeWidth="1.300" /><ellipse cx={n1(ex + turn * 0.6)} cy="-38" rx={n1(4.6 * wide)} ry={n1(4.7 * (1 - blink) + 0.4)} fill="#FFC53D" stroke={INK} strokeWidth="1.200" /><ellipse cx={n1(ex + turn * 1.6)} cy="-38" rx={n1(2.5 * wide)} ry={n1(2.7 * (1 - blink))} fill={INK} /><circle cx={n1(ex + turn * 1.6 - 0.9)} cy={n1(-39 + blink)} r={n1(0.9 * (1 - blink))} fill="#fff" /></g>; };
   return (
     <g transform={`translate(${x} ${y})`}>
       <path d="M-5 -4L-8 13L0 10L7 14L5 -4Z" fill="#6A4D37" stroke={INK} strokeWidth="1.700" />
@@ -820,7 +827,7 @@ const StormLantern: React.FC<{ id: string; x: number; y: number; t: number; chil
       <g transform={`translate(${x} ${y})`}>
         <path d="M-17 -12C-24 -40 -14 -58 0 -58C14 -58 24 -40 17 -12" fill="none" stroke={INK} strokeWidth="5" /><path d="M-17 -12C-24 -40 -14 -58 0 -58C14 -58 24 -40 17 -12" fill="none" stroke="#C6432F" strokeWidth="2.200" />
         <path d={`M-19 -40C-26 -68 -10 ${-78} 0 -78C10 -78 26 -68 19 -40`} fill="none" stroke={INK} strokeWidth="2.600" /><path d="M-5 -78.500H5" stroke="#B98A62" strokeWidth="3.600" />
-        <path d={`M-9 ${n1(-12 - up)}C-15 ${n1(-19 - up)} -15 ${n1(-33 - up)} -8 ${n1(-41 - up)}H8C15 ${n1(-33 - up)} 15 ${n1(-19 - up)} 9 ${n1(-12 - up)}Z`} fill={light > 0.05 ? "#FFF3A0" : "#A9BEDF"} fillOpacity={(0.55 + 0.4 * light).toFixed(2)} stroke={INK} strokeWidth="1.700" />
+        <path d={`M-9 ${n1(-12 - up)}C-15 ${n1(-19 - up)} -15 ${n1(-33 - up)} -8 ${n1(-41 - up)}H8C15 ${n1(-33 - up)} 15 ${n1(-19 - up)} 9 ${n1(-12 - up)}Z`} fill={interpolateColors(light, [0, 0.4], ["#A9BEDF", "#FFF3A0"])} fillOpacity={(0.55 + 0.4 * light).toFixed(2)} stroke={INK} strokeWidth="1.700" />
       </g>
       {children}
       <g transform={`translate(${x} ${y})`}>
@@ -871,7 +878,7 @@ const FireflyNight: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const night = nightOf(isShort);
   const come = 1 - minJerk(ramp(t, 0, 44));
   const flies = firefliesAt(page, t).filter(({ isAtObject }) => !isAtObject);
-  const inLamp = flies.filter(({ k }) => k < 1);
+  const inLamp = flies.filter(({ isInLamp }) => isInLamp);
   const lamp = lampAt(t).light;
   const moon: Dot = isShort ? [214, 378 + come * 90] : [430, 34 + come * 60];
   const front = isShort ? 48 : 118;
@@ -887,7 +894,7 @@ const FireflyNight: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <Owl x={night.owl[0]} y={night.owl[1]} t={t} />
           <StormLantern id={id} x={night.lamp[0]} y={night.lamp[1]} t={t}><GlowFlies id={id} flies={inLamp} t={t} /></StormLantern>
         </g>
-        <GlowFlies id={id} flies={flies.filter(({ k }) => k === 1)} t={t} />
+        <GlowFlies id={id} flies={flies.filter(({ isInLamp }) => !isInLamp)} t={t} />
         <g transform={`translate(0 ${n1(come * 40)})`}><path d={blades("night-b", isShort ? 26 : 17)} fill={NIGHT.front} stroke={INK} strokeWidth="1" />{lamp > 0.02 && <ellipse cx={night.lamp[0]} cy={foot} rx="60" ry="9" fill={`url(#${id}w)`} opacity={(lamp * 0.45).toFixed(2)} />}</g>
       </g>
     </Full>
@@ -900,10 +907,10 @@ export const Fireflies: React.FC<ObjectFx> = ({ size, room, duration, ...fx }) =
   if (!isOn) return null;
   const page = pageOfObject(size, room, W, H);
   const flies = firefliesAt(page, t).filter(({ isAtObject }) => isAtObject);
-  const here = ramp(flies.filter(({ isSitting }) => isSitting).length, 0, 16);
+  const here = ease(flies.reduce((sum, { rest }) => sum + rest, 0), 0, 18);
   const pulse = swarmLightAt(t) * here;
-  const grown = 1 - (1 - ramp(t, 0, 26)) ** 3;
-  const lit = Math.round((0.25 * here + 0.75 * pulse) * 20) / 20;
+  const grown = minJerk(ramp(t, 0, 40));
+  const lit = Math.round((0.25 * here + 0.75 * pulse) * 200) / 200; // too fine to see, so the bush rests while nothing changes
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
@@ -935,7 +942,7 @@ const FISH = {
 type FishPlace = { x: number; y: number; k: number; way: number; tilt: number; seen: number; beat: number };
 /** A drawing at the place of a fish: narrow when it swims towards us; the tail beats, seen from the side as narrow and wide. */
 const fishPath = (shape: typeof FISH.body, { x, y, k, way, tilt, seen, beat }: FishPlace, isTail = false) => {
-  const fan = isTail ? 0.55 + 0.45 * Math.abs(Math.sin(beat * Math.PI * 2)) : 1;
+  const fan = isTail ? 0.55 + 0.45 * Math.sin(beat * Math.PI * 2) ** 2 : 1;
   const [c, s] = [Math.cos(tilt) * k * 0.01, Math.sin(tilt) * k * 0.01];
   let out = "";
   for (const { sign, at } of shape) {
@@ -1023,8 +1030,8 @@ const SeaBed = React.memo<{ isShort: boolean; left: number; right: number; foot:
   );
 });
 const Crab: React.FC<{ isShort: boolean; y: number; t: number }> = ({ isShort, y, t }) => {
-  const { x, legs, wave } = crabAt(isShort, t);
-  const leg = (side: 1 | -1) => range(3).map((i) => { const step = Math.sin(legs + i * 2.1 + (side > 0 ? 1 : 0)); return `M${side * 8} ${-5 + i * 1.5}L${n1(side * (15 + i * 1.500))} ${n1(-9 + i * 2 - Math.max(0, step) * 3)}L${n1(side * (18 + i) + step * 2)} ${n1(1 - Math.max(0, step) * 3)}`; }).join("");
+  const { x, legs, walks, wave } = crabAt(isShort, t);
+  const leg = (side: 1 | -1) => range(3).map((i) => { const step = Math.sin(legs + i * 2.1 + (side > 0 ? 1 : 0)) * Math.min(1, walks * 2); return `M${side * 8} ${-5 + i * 1.5}L${n1(side * (15 + i * 1.500))} ${n1(-9 + i * 2 - Math.max(0, step) * 3)}L${n1(side * (18 + i) + step * 2)} ${n1(1 - Math.max(0, step) * 3)}`; }).join("");
   const claw = (side: 1 | -1) => { const lift = side > 0 ? wave * 9 : wave * 3; return `M${side * 9} -9L${side * 15} ${n1(-15 - lift)}`; };
   const pinch = (side: 1 | -1) => { const lift = side > 0 ? wave * 9 : wave * 3; const [px, py] = [side * 16, -18 - lift]; return `M${px} ${n1(py + 4)}C${n1(px - side * 6)} ${n1(py)} ${n1(px - side * 4)} ${n1(py - 8)} ${n1(px + side)} ${n1(py - 8)}L${n1(px + side)} ${n1(py - 2)}L${n1(px + side * 5)} ${n1(py - 7)}C${n1(px + side * 8)} ${n1(py - 2)} ${n1(px + side * 5)} ${n1(py + 4)} ${px} ${n1(py + 4)}Z`; };
   return (
@@ -1050,7 +1057,7 @@ const SchoolSea: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const fish = schoolAt(page, t).filter(({ layer }) => layer === "page");
   const bed = foot - (isShort ? 24 : 18);
   const deepAt = isShort ? 350 : 322; // here the water gets darker, below the words
-  const isAtWords = level > words.top - 6 && level < words.bottom + 4; // there the line stays pale
+  const atWords = ease(level, words.top - 30, words.top - 6) * (1 - ease(level, words.bottom + 4, words.bottom + 26)); // there the line stays pale
   const bubbles = bubblesAt(isShort ? [[-63, 484], [252, 480], [268, 492]] : [[-304, 380], [506, 376], [-318, 390]], t, level);
   return (
     <Full opacity={seen}>
@@ -1065,14 +1072,14 @@ const SchoolSea: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <path d={`M${left - 6} ${Math.max(deepAt - 22, level + 8)}H${right + 6}V${foot + 8}H${left - 6}Z`} fill={`url(#${id}d)`} />
           {/* light falls in from above and wanders */}
           <path d={range(isShort ? 4 : 8).map((i) => { const x = mix(left, right, (i + 0.3) / (isShort ? 4 : 8)) + Math.sin(t / 47 + i * 2) * 16; const wide = 9 + 7 * Math.sin(t / 31 + i * 1.7); const y = level + 6; return `M${n1(x)} ${n1(y)}h${n1(wide + 9)}L${n1(x - (bed - y) * 0.3 + wide * 3)} ${bed}h${n1(-wide * 3 - 6)}Z`; }).join("")} fill={`url(#${id}l)`} />
-          <path d={open(waterLine(left - 6, right + 6, t, level))} fill="none" stroke={INK} strokeWidth="2.200" opacity={isAtWords ? 0.22 : 1} /><path d={open(waterLine(left - 6, right + 6, t, level, 3.6))} fill="none" stroke="#fff" strokeWidth="2.400" />
+          <path d={open(waterLine(left - 6, right + 6, t, level))} fill="none" stroke={INK} strokeWidth="2.200" opacity={(1 - 0.78 * atWords).toFixed(3)} /><path d={open(waterLine(left - 6, right + 6, t, level, 3.6))} fill="none" stroke="#fff" strokeWidth="2.400" />
           <Weeds at={isShort ? [[-66, 92], [262, 70], [84, 44]] : [[-322, 64], [-206, 44], [118, 40], [356, 46], [520, 74]]} foot={bed + 8} t={t} />
           <SeaBed isShort={isShort} left={left - 6} right={right + 6} foot={foot} />
           <Crab isShort={isShort} y={foot - (isShort ? 10 : 7)} t={t} />
         </g>
         {come < 0.02 && <Striped isShort={isShort} t={t} />}
         <path d={bubbles.map(({ x, y, r }) => oval(x, y, r)).join("")} fill="#E9FAFC" fillOpacity="0.7" stroke={INK} strokeWidth="1" /><path d={bubbles.map(({ x, y, r }) => oval(x - r * 0.3, y - r * 0.35, r * 0.3)).join("")} fill="#fff" />
-        <g opacity={ramp(t, 30, 42)}><School fish={fish} /></g>
+        <g opacity={ease(t, 26, 46).toFixed(3)}><School fish={fish} /></g>
       </g>
     </Full>
   );
@@ -1084,15 +1091,15 @@ export const FishSchool: React.FC<ObjectFx> = ({ size, room, duration, ...fx }) 
   const page = pageOfObject(size, room, W, H);
   const fish = schoolAt(page, t).filter(({ layer }) => layer !== "page");
   const level = levelAt(page, t);
-  const isPassing = level < 206 && t < TIDE.to + 30;
-  const bubbles = bubblesAt([[page.x(30), page.y(176)], [page.x(168), page.y(170)], [page.x(104), page.y(70)]], t, level).filter(() => t > TIDE.to);
+  const passing = ease(214 - level, 0, 22) * (1 - ease(t, TIDE.to + 4, TIDE.to + 34));
+  const bubbles = bubblesAt([[page.x(30), page.y(176)], [page.x(168), page.y(170)], [page.x(104), page.y(70)]], t, level, TIDE.to);
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind><g transform={page.to}><School fish={fish.filter(({ layer }) => layer === "back")} /></g></OnObject>
       <OnObject size={size} opacity={seen}>
         <g transform={page.to}>
           {/* the surface climbs up the object in front of it */}
-          {isPassing && [[0, INK, 2.2], [3.6, "#fff", 2.4]].map(([down, color, wide]) => <path key={color} d={open(waterLine(page.x(-8), page.x(208), t, level, Number(down)))} fill="none" stroke={String(color)} strokeWidth={wide} />)}
+          {passing > 0 && [[0, INK, 2.2], [3.6, "#fff", 2.4]].map(([down, color, wide]) => <path key={color} d={open(waterLine(page.x(-8), page.x(208), t, level, Number(down)))} fill="none" stroke={String(color)} strokeWidth={wide} opacity={passing.toFixed(3)} />)}
           <path d={bubbles.map(({ x, y, r }) => oval(x, y, r)).join("")} fill="#E9FAFC" fillOpacity="0.7" stroke={INK} strokeWidth="1" />
           <School fish={fish.filter(({ layer }) => layer === "front")} />
         </g>

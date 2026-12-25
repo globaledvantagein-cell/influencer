@@ -105,7 +105,7 @@ export const bedsOf = () => (beds ??= HOURS.map((hour, i) => {
   return { hour, kind, plot: [...edge(hour - 0.44, hour + 0.44, INNER), ...edge(hour + 0.44, hour - 0.44, OUTER)], stone: side(hour, INNER - 7), blooms };
 }));
 /** 0 = bud, 1 = open; a little more than 1 when it springs open. */
-export const openAt = ({ hour, kind }: Bed, { at }: Bloom, t: number) => springAt(t - frameOf(hour) + 5 - at, 0.21, 0.15) - (kind.closes ? 0.9 * ramp(hourAt(t), kind.closes, kind.closes + 1.4) : 0);
+export const openAt = ({ hour, kind }: Bed, { at }: Bloom, t: number) => springAt(t - frameOf(hour) + 5 - at, 0.13) - (kind.closes ? 0.9 * ramp(hourAt(t), kind.closes, kind.closes + 1.4) : 0);
 /** One flower head: closed, all petals stand together; open, they lie in a flat ring. `share` = how much of a petal is drawn. */
 export const petalsOf = (x: number, y: number, r: number, { petals, wide }: Kind, open: number, tilt: number, share = 1) => range(petals).map((i) => {
   const round = ((i + 0.5) / petals) * 2 - 1; // -1 ... 1 round the flower from the back

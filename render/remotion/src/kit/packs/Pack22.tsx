@@ -159,7 +159,7 @@ const FlowerClock: React.FC<{ t: number; bright: number; isLite: boolean }> = ({
   const sway = Math.sin(t / 17) + 0.5 * Math.sin(t / 7.3);
   const back = beds.filter(({ stone }) => stone[1] < 4);
   const front = beds.filter((bed) => !back.includes(bed)).sort((a, b) => a.stone[1] - b.stone[1]);
-  const sprout = (bed: Bed) => springAt(t - 8 - Math.abs(bed.hour - 12) * 1.5, 0.17, 0.13);
+  const sprout = (bed: Bed) => springAt(t - 8 - Math.abs(bed.hour - 12) * 1.5, 0.105);
   const flowers = (bed: Bed) => <Flowers key={bed.hour} bed={bed} t={t} sprout={sprout(bed)} sway={sway} />;
   const shadows = beds.flatMap(({ blooms }) => blooms.map(({ x, y, up: h }) => { const [dx, dy] = onGround(-east * long * h * 0.5, -north * long * h * 0.5); return `M${n1(x)} ${n1(y)}L${n1(x + dx)} ${n1(y + dy)}`; })).join("");
   const young = beds.map((bed) => ({ bed, age: t - frameOf(bed.hour) + 3 })).filter(({ age }) => age > 0 && age < 34);
@@ -247,7 +247,7 @@ export const SundialShadow: React.FC<SceneFx> = ({ zone, ...fx }) => {
     return { side, root, head: [headX, headY] as Spot, yaw: Math.max(-1, Math.min(1, (late[0] - boardX) / 210)) };
   });
   const beds = bedsOf();
-  const spikes = range(isShort ? 44 : 60).map((i) => { const q = (i + pick(i, "lavender")) / (isShort ? 44 : 60); const x = isShort ? mix(-floor.half, floor.half, q) : mix(-floor.words - 6, floor.words + 6, q); return { x, y: -lawn + 9 + 4 * pick(i, "lavender-y"), h: mix(13, 19, pick(i, "lavender-h")) * springAt(t - 6 - i * 0.4, 0.17, 0.13), lean: 5 * (pick(i, "lavender-lean") - 0.5) }; });
+  const spikes = range(isShort ? 44 : 60).map((i) => { const q = (i + pick(i, "lavender")) / (isShort ? 44 : 60); const x = isShort ? mix(-floor.half, floor.half, q) : mix(-floor.words - 6, floor.words + 6, q); return { x, y: -lawn + 9 + 4 * pick(i, "lavender-y"), h: mix(13, 19, pick(i, "lavender-h")) * springAt(t - 6 - i * 0.4, 0.105), lean: 5 * (pick(i, "lavender-lean") - 0.5) }; });
   const daisies = range(isShort ? 16 : 40).map((i): Spot => [mix(-floor.half + 4, floor.half - 4, (i + pick(i, "daisy")) / (isShort ? 16 : 40)), -4 - (isShort ? 12 + spare * 0.3 : 26) * pick(i, "daisy-y")]);
   const hive: Spot = [skep.x, skep.y - 26 * skep.k];
   const flower = (i: number, n: number): Spot => { const b = beds[i].blooms[n]; return garden([b.x, b.y - b.up - 5]); };
@@ -521,7 +521,7 @@ const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, 
   const grown = EASE.inOut(ramp(t, 4, 44));
   const parts: { twig: Twig; season: number; k: number }[] = twigs.filter(({ s }) => Math.min(s, 1 - s) * 2 < grown).flatMap((twig) => {
     const { season, age } = placeSeason(t, twig.s);
-    const born = season === 0 ? springAt(t - 8 - Math.min(twig.s, 1 - twig.s) * 74, 0.24, 0.16) : springAt(age - 4, 0.24, 0.16);
+    const born = season === 0 ? springAt(t - 8 - Math.min(twig.s, 1 - twig.s) * 74, 0.149) : springAt(age - 4, 0.149);
     const old = season > 0 ? 1 - ramp(age, 0, 9) : 0;
     return [{ twig, season: season % 4, k: born }, ...(old > 0.02 ? [{ twig, season: (season + 3) % 4, k: old }] : [])].filter(({ k }) => k > 0.02);
   });
@@ -558,7 +558,7 @@ const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, 
       <path d={of(3, 6, 3).map(({ twig, k }) => { const [x, y] = tip(twig, k, 1); return [oval(x - 2, y, 2 * k), oval(x + 2, y - 0.6, 2 * k), oval(x, y + 2.6, 2 * k)].join(""); }).join("")} fill={COLORS.red} stroke={INK} strokeWidth="1" />
       {/* a nest: eggs, a singing blackbird, a leaf, a cap of snow */}
       {grown > 0.72 && (
-        <g transform={`translate(${n1(nest[0])} ${n1(nest[1] - 3)}) scale(${n2(springAt(t - 38, 0.24, 0.16))})`}>
+        <g transform={`translate(${n1(nest[0])} ${n1(nest[1] - 3)}) scale(${n2(springAt(t - 38, 0.149))})`}>
           {inNest === 0 && <path d={oval(-4.6, -7, 3.2, 4) + oval(4.6, -7, 3.2, 4) + oval(0, -8.4, 3.2, 4.2)} fill="#8FD3E8" stroke={INK} strokeWidth="1.3" />}
           {inNest === 1 && <g transform={`translate(0 -9) rotate(${n1(7 * Math.sin(t / 7))})`}><path d="M-9 4L-18 1L-9 -1Q-6 -8 2 -8Q10 -8 9 0Q7 6 -2 6Z" fill="#2A2530" stroke={INK} strokeWidth="1.5" /><path d={`M8.6 -4.6L16 ${n1(-5.6 - 1.8 * Math.abs(Math.sin(t / 3)))}L9 -2ZM8.8 -2L15 ${n1(-0.8 + Math.abs(Math.sin(t / 3)))}L8 -0.6Z`} fill="#F5A52A" stroke={INK} strokeWidth="0.9" /><circle cx="4.8" cy="-4" r="1.7" fill="#F5A52A" /><circle cx="4.8" cy="-4" r="0.8" fill={INK} /></g>}
           {inNest === 2 && <path d={leafShape(-7, -3, [0.86, -0.5], 17)} fill="#F5A52A" stroke={INK} strokeWidth="1.4" />}
@@ -567,9 +567,9 @@ const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, 
         </g>
       )}
       {[way[0], way[60]].map(([x, y], i) => {
-        const winter = placeSeason(t, i).season % 4 === 3 ? springAt(placeSeason(t, i).age, 0.2, 0.2) : 0;
+        const winter = placeSeason(t, i).season % 4 === 3 ? springAt(placeSeason(t, i).age, 0.124) : 0;
         return (
-          <g key={i} transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(springAt(t, 0.2, 0.16))})`}>
+          <g key={i} transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(springAt(t, 0.124))})`}>
             <ellipse cx="3" cy="20" rx="19" ry="3.4" fill={INK} opacity="0.2" /><path d="M-12 1L-9 20H9L12 1Z" fill="#D9703F" stroke={INK} strokeWidth="2.2" /><path d="M5 2L4 19H8L11 2Z" fill="#A84C24" /><path d={box(-14, -4.4, 28, 7)} fill="#E98A56" stroke={INK} strokeWidth="2.1" /><path d="M-9 8L-7.8 16" stroke="#FFC39B" strokeWidth="1.8" />
             {winter > 0.05 && <path d={`M-15 -3Q-13 ${n1(-3 - 8 * winter)} 0 ${n1(-3 - 8.6 * winter)}Q13 ${n1(-3 - 8 * winter)} 15 -3Q9 0 4 -2.4Q-2 1 -7 -2Q-12 0 -15 -3Z`} fill={SNOW.body} stroke={INK} strokeWidth="1.7" />}
           </g>
@@ -733,7 +733,7 @@ const LetterBlocks: React.FC<{ t: number }> = ({ t }) => (
 );
 /** A plant that gets one leaf more for every word. */
 const WordPlant: React.FC<{ t: number }> = ({ t }) => {
-  const grown = range(COUNT + 1).map((i) => (i === 0 ? 1 : springAt(t - hangsAt(i - 1) + 6, 0.2, 0.14)));
+  const grown = range(COUNT + 1).map((i) => (i === 0 ? 1 : springAt(t - hangsAt(i - 1) + 6, 0.124)));
   const high = 12 + grown.reduce((a, b) => a + b, 0) * 6.6;
   const sway = 2 * Math.sin(t / 23);
   const at = (s: number): Spot => [sway * s * s * 2 + 3 * Math.sin(s * 5), -28 - high * s];

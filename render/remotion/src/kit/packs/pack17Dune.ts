@@ -1,6 +1,7 @@
 import { mix, pick, range } from "../vfxTools";
 import type { Spot } from "./pack17Facets";
 import type { ScenePage } from "./pack17Page";
+import { hump, inOut, soft } from "./packTiming";
 
 /**
  * Sand that the wind takes away.
@@ -68,18 +69,23 @@ export const heapOf = (): Heap => (heap ??= (() => {
   const most = Math.max(...flow);
   return { high, flow: flow.map((v) => v / most) };
 })());
-const frameOf = (t: number) => Math.max(0, Math.min(FRAMES - 1, Math.round(t)));
+/** The heap is known for every tick and every second unit; in between it is read off a straight line. */
+const partsOf = (at: number, last: number): [number, number, number] => { const c = Math.max(0, Math.min(last - 0.001, at)); const i = Math.floor(c); return [i, i + 1, c - i]; };
 /** Surface of the heap on the object's board. */
-export const surfaceAt = (t: number): Spot[] => Array.from(heapOf().high[frameOf(t)], (h, i): Spot => [FIRST + i * STEP, TOP - h]);
-export const heightAt = (t: number, x: number) => heapOf().high[frameOf(t)][Math.max(0, Math.min(SPOTS - 1, Math.round((x - FIRST) / STEP)))];
-export const flowAt = (t: number) => (t < 0 ? 0 : heapOf().flow[frameOf(t)]);
+export const surfaceAt = (t: number): Spot[] => { const { high } = heapOf(); const [a, b, s] = partsOf(t, FRAMES - 1); return Array.from(high[a], (h, i): Spot => [FIRST + i * STEP, TOP - mix(h, high[b][i], s)]); };
+export const heightAt = (t: number, x: number) => {
+  const { high } = heapOf();
+  const [[a, b, s], [i, j, q]] = [partsOf(t, FRAMES - 1), partsOf((x - FIRST) / STEP, SPOTS - 1)];
+  return mix(mix(high[a][i], high[a][j], q), mix(high[b][i], high[b][j], q), s);
+};
+export const flowAt = (t: number) => { if (t < 0) return 0; const { flow } = heapOf(); const [a, b, s] = partsOf(t, FRAMES - 1); return mix(flow[a], flow[b], s); };
 
 /** Grains in the wind hop: up fast, then a long flat arc, and the next hop starts where they come down. */
 export const hopsAt = (t: number, count: number, from: number, to: number, seed: string): { x: number; up: number; long: number }[] => range(count).map((i) => {
-  const speed = mix(4.2, 7, pick(i, `${seed}v`));
+  const speed = mix(2.6, 4.4, pick(i, `${seed}v`));
   const x = from + ((pick(i, `${seed}x`) * (to - from) + t * speed) % (to - from));
   const s = ((x - from) / mix(26, 52, pick(i, `${seed}l`)) + pick(i, `${seed}p`)) % 1;
-  return { x, up: mix(3, 15, pick(i, `${seed}h`)) * 4 * (1 - Math.sqrt(s)) * Math.sqrt(s), long: speed * 0.9 };
+  return { x, up: mix(3, 15, pick(i, `${seed}h`)) * 4 * (1 - Math.sqrt(s)) * Math.sqrt(s), long: speed * 1.4 * inOut(x - from, to - from, 30, 30) };
 });
 
 /* the falling sand */
@@ -90,7 +96,7 @@ export const fallsOf = (page: ScenePage): { left: number; right: number; falls: 
   const y = page.y(TOP);
   return { left, right, falls: [{ x: right + 3, from: y + 2, way: 1 }, { x: left - 3, from: y + 2, way: -1 }] };
 };
-const GRAVITY = 0.45, OVER = 1.6;
+const GRAVITY = 0.2, OVER = 1.1; // slow motion
 /** Down the wind it goes on and on; at the other end only the foot of the heap slides off once. */
 export const strengthOf = (way: number, t: number) => (way > 0 ? flowAt(t) : 0.45 * flowAt(t) * Math.exp(-Math.max(0, t - 48) / 16));
 /** Outline of the stream: every piece of it is as thick as the sand that left the edge at its time. */
@@ -102,9 +108,9 @@ export const streamAt = ({ x, from, way }: Fall, to: number, t: number): Spot[] 
     const y = (to - from) * s * s; // close together at the top, where it bends
     const age = (-OVER + Math.sqrt(OVER ** 2 + 2 * GRAVITY * y)) / GRAVITY;
     const strong = strengthOf(way, t - age);
-    if (strong < 0.03) { if (near.length) break; continue; }
-    const half = (6.4 * Math.sqrt(strong)) / Math.sqrt(Math.sqrt(1 + (2 * GRAVITY * y) / OVER ** 2)) + 0.5 * Math.sin(y / 9 - t * 1.2) * strong;
-    const across = x - way * 7 + way * 11.5 * (1 - Math.exp(-age / 3)); // it comes from under the edge of the rock
+    if (strong < 0.002) { if (near.length) break; continue; }
+    const half = (6.4 * Math.sqrt(strong)) / Math.sqrt(Math.sqrt(1 + (2 * GRAVITY * y) / OVER ** 2)) + 0.5 * Math.sin(y / 11 - t * 0.45) * strong;
+    const across = x - way * 7 + way * 11.5 * (1 - Math.exp(-age / 4.5)); // it comes from under the edge of the rock
     near.push([across - half, from + y]); far.push([across + half, from + y]);
   }
   return near.length > 2 ? [...near, ...far.reverse()] : null;
@@ -133,8 +139,6 @@ export const lowOf = (page: ScenePage, top: number): Low => {
 /** The fox comes out when the dune is gone; its ears move on their own. */
 export const FOX_OUT = 142;
 export const foxAt = (t: number) => {
-  const s = Math.max(0, Math.min(1, (t - FOX_OUT) / 16));
-  const out = 1 - Math.exp(-5 * s) * Math.cos(s * 7);
-  const twitch = (every: number, off: number) => { const age = (t + off) % every; return age < 9 ? Math.sin((age / 9) * Math.PI * 2) : 0; };
-  return { out: s <= 0 ? 0 : Math.min(1.08, out), left: twitch(47, 0), right: twitch(61, 20), look: Math.sin(t / 37) > 0 ? 1 : 0, blink: t % 83 < 4 };
+  const twitch = (every: number, off: number) => hump((t + off) % every, 26);
+  return { out: soft(t, FOX_OUT, FOX_OUT + 34), left: twitch(67, 0), right: twitch(83, 20), look: soft(Math.sin(t / 37), -0.35, 0.35), blink: hump(t % 97, 12) };
 };

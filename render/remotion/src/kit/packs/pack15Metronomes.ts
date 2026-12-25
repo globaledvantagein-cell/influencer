@@ -1,5 +1,6 @@
-import { mix, ramp, range } from "../vfxTools";
+import { mix, range } from "../vfxTools";
 import { type Page, type Spot } from "./pack15Page";
+import { soft } from "./packTiming";
 
 /**
  * Metronomes on one board that rolls on two tins, as Huygens' clocks (1665) and the experiment of J. Pantaleone (Am. J. Phys.
@@ -7,10 +8,10 @@ import { type Page, type Spot } from "./pack15Page";
  *   a'' = -(1 + d) sin a - M ((a / A)^2 - 1) a' + cos a (B (sum of all sin a)'' + K sum of all (cos a a'))
  * d = small difference in tempo, M = push of the escapement, A = the swing it wants, B = share of one weight in the whole.
  * Real ones need more than twenty swings; K is a stronger pull towards the common beat (as in Kuramoto's model), so that it
- * takes six seconds here. The tins roll half as far as the board, as every wheel under a load does.
+ * takes seven seconds here. The tins roll half as far as the board, as every wheel under a load does.
  */
-const RATE = (2 * Math.PI) / 24; // one swing there and back in 24 frames
-const [PUSH, WANTED, COUPLING, PULL] = [0.13, 0.2, 0.05, 0.042];
+const RATE = (2 * Math.PI) / 34; // one swing there and back in 34 ticks
+const [PUSH, WANTED, COUPLING, PULL] = [0.13, 0.2, 0.05, 0.062];
 const HELD = 0.44; // the pendulums start from this side, where a clip holds them
 export const TONES = ["#E5383B", "#1F6FEB", "#F5B01F", "#22A05A", "#8A55D6", "#EE7A2B"];
 const DIFFERENCE = [0.012, -0.02, 0.006, 0.02, -0.012, 0.0];
@@ -49,7 +50,7 @@ export const runOf = (count: number): Run => {
 export const valueAt = (list: number[], t: number) => { const at = Math.min(list.length - 1.001, Math.max(0, t)); const i = Math.floor(at); return mix(list[i], list[i + 1], at - i); };
 
 /* ---------------------------------------------------------------- the lines the pendulums write */
-export const FLOW = 5.6; // units of the board per frame
+export const FLOW = 4.2; // units of the board per tick
 /** Point of the ring round the object, a rounded rectangle; `a` = 0 at the top, grows towards `side`. */
 const ringAt = (a: number, side: number, rx: number, ry: number): Spot => {
   const [s, c] = [Math.sin(a), Math.cos(a)];
@@ -82,8 +83,16 @@ export const LANE = 2.4;
 /** The line of one pendulum along a way: what it did `far / FLOW` frames ago. It comes from its own place `from`. */
 export const strandAt = (way: Way, { angles, freed, lane, from, t }: { angles: number[]; freed: number; lane: number; from: number; t: number }): Spot[] => {
   const head = (t - freed) * FLOW;
-  return way.filter(({ far }) => far <= head).map(({ at, out, far }) => {
-    const joined = ramp(far, 0, 84);
+  // the line ends exactly where it has come to, not at the last point before it
+  const n = way.findIndex(({ far }) => far > head);
+  const written = head < 0 ? [] : n < 0 ? way : way.slice(0, n);
+  if (n > 0 && head > 0) {
+    const [a, b] = [way[n - 1], way[n]];
+    const k = (head - a.far) / (b.far - a.far);
+    written.push({ far: head, at: [mix(a.at[0], b.at[0], k), mix(a.at[1], b.at[1], k)], out: [mix(a.out[0], b.out[0], k), mix(a.out[1], b.out[1], k)] });
+  }
+  return written.map(({ at, out, far }) => {
+    const joined = soft(far, 0, 84);
     const aside = joined * (valueAt(angles, t - far / FLOW) * 11 + lane * LANE);
     return [at[0] + out[0] * aside + (from - way[0].at[0]) * (1 - joined) ** 2.6, at[1] + out[1] * aside] as const;
   });
@@ -95,5 +104,5 @@ export const onWay = (way: Way, far: number): Spot | null => {
   const k = (far - way[i - 1].far) / (way[i].far - way[i - 1].far);
   return [mix(way[i - 1].at[0], way[i].at[0], k), mix(way[i - 1].at[1], way[i].at[1], k)];
 };
-/** Beats at which all pendulums pass their middle within two frames and a half. */
-export const togetherAt = (run: Run) => run.ticks[0].filter((at) => run.ticks.every((list) => list.some((other) => Math.abs(other - at) < 2.5)));
+/** Beats at which all pendulums pass their middle within three ticks and a half. */
+export const togetherAt = (run: Run) => run.ticks[0].filter((at) => run.ticks.every((list) => list.some((other) => Math.abs(other - at) < 3.5)));

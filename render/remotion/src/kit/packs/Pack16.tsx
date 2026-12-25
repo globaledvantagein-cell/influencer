@@ -1,14 +1,16 @@
 import React, { useId } from "react";
+import { interpolateColors } from "remotion";
 import { EASE } from "../motion";
 import { deriveZone, type SceneZone } from "../textZone";
 import { FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
+import { hump, settle, slide, soft } from "./packTiming";
 import { discOf, discPath } from "./pack11Disc";
-import { angleAt, ballOf, ballStart, crankAt, eye, facesOf, type Fall, fallOf, placeOf, RING, RING_TILE, ringAngle, rowOf, spotsOf, START, type Tile } from "./pack16Domino";
+import { angleAt, ballOf, ballStart, crankAt, eye, facesOf, type Fall, fallOf, placeOf, restOf, RING, RING_TILE, ringAngle, rowOf, spotsOf, START, type Tile } from "./pack16Domino";
 import { axisAt, bandOf, CORD, FREE, hammerAt, KNOCK, outerAt, ringsAt, spinAt, STORM, type V, weightAt, wheelAt } from "./pack16Gyro";
-import { BOUNCE, buildCourt, type Court, goneAt, HOOP, releaseOf, SLIDE } from "./pack16Marbles";
-import { buildHarp, combAt, COUNT, type Harp, LET_GO, metAt, roundAt, swingAt } from "./pack16Pendulum";
+import { BOUNCE, buildCourt, type Court, EVERY, goneAt, HOOP, releaseOf, SLIDE } from "./pack16Marbles";
+import { buildHarp, combAt, COUNT, type Harp, LET_GO, HALF, metAt, roundAt, swingAt } from "./pack16Pendulum";
 import { flightNo, springAt, type Stairs, treadAt, TURNS, type Walk, wireOf } from "./pack16Slinky";
 
 /**
@@ -16,7 +18,7 @@ import { flightNo, springAt, type Stairs, treadAt, TURNS, type Walk, wireOf } fr
  * where the words are and plays round them and in the lower page. Both parts of an effect share one clock.
  */
 type P = readonly [number, number];
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 const open = (points: readonly P[]) => `M${points.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`;
 const poly = (points: readonly P[]) => `${open(points)}Z`;
@@ -56,11 +58,11 @@ const slinkyPlan = (page: Page) => {
   const going = isShort ? 148 : 92;
   const stairs: Stairs = { x: col, y: isShort ? near + 186 : Math.max(near + 44, H - 190), going, rise: going * 0.577, steps: isShort ? 4 : 2 };
   const down = line.length; // the number of the spot on the upper landing
-  const beat = 24; // frames per step on the stairs
-  const [throwAt, over] = [24, 40];
-  const takes = [0, throwAt, throwAt + over + 12];
-  const lands = [0, throwAt + over, throwAt + 2 * over + 12];
-  for (let j = 3; j < 40; j++) { const isDown = j === down; takes.push(lands[j - 1] + (j === 3 ? 9 : 6)); lands.push(takes[j] + (isDown && !isShort ? 30 : beat - 6)); }
+  const beat = 38; // ticks per step on the stairs
+  const [throwAt, over, wait] = [24, 58, 14];
+  const takes = [0, throwAt, throwAt + over + wait];
+  const lands = [0, throwAt + over, throwAt + 2 * over + wait];
+  for (let j = 3; j < 40; j++) { const isDown = j === down; takes.push(lands[j - 1] + (j === 3 ? 14 : 12)); lands.push(takes[j] + (isDown && !isShort ? 44 : beat - 12)); }
   // the stairs wake up when the spring is on them: they run against it, as fast as it walks
   const wake = lands[down + 3] - 12;
   const beltAt = (t: number) => { const s = Math.max(0, t - wake); const soft = 40; return (s < soft ? (s * s) / (2 * soft) : s - soft / 2) / beat; };
@@ -129,10 +131,10 @@ const StairsBack: React.FC<{ plan: SlinkyPlan; W: number; belt: number; run: num
     </g>
   );
 };
-const mixGlow = (run: number) => (run > 0.02 ? "#46C66F" : "#93A2BC");
+const mixGlow = (run: number) => interpolateColors(run, [0, 1], ["#93A2BC", "#46C66F"]);
 
 /** What lies in front of the slinky's plane but under its feet: the steps, the landings and the open machine. */
-const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: number; t: number; id: string }> = ({ plan, page: { W, H, isShort }, belt, run, t, id }) => {
+const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: number; id: string }> = ({ plan, page: { W, H, isShort }, belt, run, id }) => {
   const { stairs: e, k } = plan;
   const w = 80 * k;
   const [dx, dy] = [0.2 * w, 0.24 * w];
@@ -161,7 +163,6 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
   const pitLow = way(0.9, to, 214 * k);
   const bolts = range(e.steps * 2 + 3).map((i) => mix(0.7, to - 0.1, i / (e.steps * 2 + 2)));
   const lattice = bolts.slice(1).map((s, i) => `M${at(bolts[i], 1, (i % 2 ? 206 : 26) * k).map(n1).join(" ")}L${at(s, 1, (i % 2 ? 26 : 206) * k).map(n1).join(" ")}`).join("");
-  const hum = run * Math.sin(t * 1.9) * 0.7;
   const earth = poly([...way((e.x - W - 60) / g, (e.x + 60) / g, 2), [-40, H + 20], [W + 40, H + 20]]);
   const speckle = range(46).map((i) => { const x = pick(i, "scx") * W; const y = mix(at((e.x - x) / g, 1, 16)[1], H, pick(i, "scy")); return ellipse(x, y, mix(1.5, 5, pick(i, "scr")) * k); }).join("");
   return (
@@ -183,7 +184,7 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
       <path d={`${open(chainLow)}`} fill="none" stroke="#B9C4D8" strokeWidth={6 * k} strokeDasharray={`${n1(g / 14)} ${n1(g / 14)}`} strokeDashoffset={n1(-belt * g * 1.1)} />
       <path d={teeth(low, 16, turn * 1.15, 9 * k)} fill={`url(#${id}steel)`} stroke={INK} strokeWidth={4 * k} /><path d={spokes(low, 5, turn * 1.15)} fill="#33405F" stroke={INK} strokeWidth={3 * k} />
       {/* motor, belt and the driven wheel */}
-      <g transform={`translate(0 ${n1(hum)})`}>
+      <g>
         <path d={`M${n1(motor.x - 86 * k)} ${n1(H - 70 * k)}h${n1(196 * k)}`} stroke={INK} strokeWidth={16 * k} /><path d={`M${n1(motor.x - 84 * k)} ${n1(H - 70 * k)}h${n1(192 * k)}`} stroke="#8C9AB8" strokeWidth={8 * k} />
         <rect x={motor.x - 78 * k} y={motor.y - 84 * k} width={136 * k} height={80 * k} rx={16 * k} fill={`url(#${id}motor)`} stroke={INK} strokeWidth={5 * k} />
         <path d={range(9).map((i) => `M${n1(motor.x + (-48 + i * 10) * k)} ${n1(motor.y - 78 * k)}v${n1(68 * k)}`).join("")} stroke="#A8740A" strokeWidth={3 * k} />
@@ -201,7 +202,7 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
         <path d="M34 92C34 132 -30 118 -70 132" stroke={INK} strokeWidth="9" fill="none" /><path d="M34 92C34 132 -30 118 -70 132" stroke="#DD1F26" strokeWidth="4" fill="none" />
         <rect width="78" height="96" rx="7" fill="#E3E9F5" stroke={INK} strokeWidth="5" /><rect x="10" y="12" width="58" height="26" rx="4" fill="#0C1628" />
         <path d={`M16 ${n1(28 - run * 4)}q7 ${n1(-10 * run)} 14 0t14 0t14 0`} stroke="#46C66F" strokeWidth="3" fill="none" />
-        <circle cx="20" cy="54" r="7" fill={run > 0.1 ? "#46C66F" : "#8FA39A"} stroke={INK} strokeWidth="3" /><circle cx="40" cy="54" r="7" fill={run > 0.1 ? "#B98F8F" : "#FF5B52"} stroke={INK} strokeWidth="3" /><path d="M58 47v14" stroke={INK} strokeWidth="6" /><path d="M14 74h50M14 84h34" stroke="#93A2BC" strokeWidth="4" />
+        <circle cx="20" cy="54" r="7" fill={interpolateColors(run, [0, 1], ["#8FA39A", "#46C66F"])} stroke={INK} strokeWidth="3" /><circle cx="40" cy="54" r="7" fill={interpolateColors(run, [0, 1], ["#FF5B52", "#B98F8F"])} stroke={INK} strokeWidth="3" /><path d="M58 47v14" stroke={INK} strokeWidth="6" /><path d="M14 74h50M14 84h34" stroke="#93A2BC" strokeWidth="4" />
       </g>}
       {/* lattice of the frame */}
       <path d={lattice} stroke={INK} strokeWidth={13 * k} fill="none" /><path d={lattice} stroke="#9DB0D3" strokeWidth={6.5 * k} fill="none" />
@@ -240,7 +241,7 @@ const StairsFront: React.FC<{ plan: SlinkyPlan; page: Page; belt: number; run: n
 const StepCounter: React.FC<{ x: number; y: number; k: number; t: number; steps: number; since: number }> = ({ x, y, k, t, steps, since }) => {
   // the red hand of a station clock waits at the top, then runs
   const second = (t / 30 + 21) * 6;
-  const hop = 1 + 0.09 * Math.exp(-since / 4) * Math.cos(since * 0.8);
+  const hop = 1 + 0.07 * hump(since, 22);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`}>
       <path d={ellipse(6, 4, 46, 10)} fill={INK} opacity="0.2" />
@@ -267,8 +268,8 @@ const StepCounter: React.FC<{ x: number; y: number; k: number; t: number; steps:
 /** The arm that throws the first turn over the object: a weight falls on one side, the hook flies up on the other. */
 const Thrower: React.FC<{ x: number; y: number; r: number; k: number; age: number }> = ({ x, y, r, k, age }) => {
   // latched, a quarter turn in 7 frames, then it rings down round its rest
-  const a = age < 0 ? 0 : age < 7 ? 82 * (age / 7) ** 2 : 74 + 16 * Math.exp(-(age - 7) / 11) * Math.cos((age - 7) * 0.5);
-  const hang = age < 0 ? 0 : 34 * Math.exp(-age / 13) * Math.sin(age * 0.42);
+  const a = 74 * soft(age, -8, 20) + settle(age - 10, 8, 50);
+  const hang = settle(age, 26, 60);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`} stroke={INK} strokeWidth="5">
       <path d="M-12 4L-5 -146H5L12 4Z" fill="#C98A3E" /><path d="M-3 -138L-8 0" stroke="#F0C98E" strokeWidth="3" />
@@ -313,9 +314,9 @@ export const SlinkyWalk: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const j = flightNo(walk, t);
   const landed = t >= walk.land(j) ? j : j - 1;
   const since = j ? t - walk.land(Math.max(1, landed)) : 99;
-  const come = EASE.outBack(ramp(t, 0, 20));
-  const feet = j ? [[j - 1, 1], [j, ramp(t, walk.land(j) - 9, walk.land(j))], [j - 2, 1 - ramp(t, walk.take(j), walk.take(j) + 6)]].filter(([n, a]) => n >= 0 && a > 0) : [[0, 1]];
-  const hits = [landed, landed - 1].filter((n) => n > 0).map((n) => ({ n, age: t - walk.land(n) })).filter(({ age }) => age < 13);
+  const come = EASE.outBack(ramp(t, 0, 26));
+  const feet = j ? [[j - 1, 1], [j, soft(t, walk.land(j) - 16, walk.land(j))], [j - 2, 1 - soft(t, walk.take(j), walk.take(j) + 14)]].filter(([n, a]) => n >= 0 && a > 0) : [[0, 1]];
+  const hits = [landed, landed - 1].filter((n) => n > 0).map((n) => ({ n, age: t - walk.land(n) })).filter(({ age }) => age < 30);
   const lower = treadAt(stairs, stairs.steps + 1.4);
   const post = page.isShort ? { x: 86, y: lower[1] - 4 } : { x: 112, y: lower[1] - 2 };
   return (
@@ -327,15 +328,15 @@ export const SlinkyWalk: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       <g transform={`translate(0 ${n1((1 - EASE.out(ramp(t, 0, 24))) * (H - page.near + 40))})`}>
         <StairsBack plan={plan} W={W} belt={belt} run={run} id={id} />
         <StepCounter {...post} k={k * 0.86} t={t} steps={Math.max(0, landed)} since={landed > 0 ? since : 99} />
-        <StairsFront plan={plan} page={page} belt={belt} run={run} t={t} id={id} />
+        <StairsFront plan={plan} page={page} belt={belt} run={run} id={id} />
       </g>
-      <g transform={`translate(${n1((1 - come) * -40)} 0) scale(1)`} opacity={ramp(t, 0, 7)}>
-        <Shelf plan={plan} thud={landed > 0 && landed < plan.down ? 5 * k * Math.exp(-since / 5) * Math.cos(since * 0.9) : 0} id={id} />
+      <g transform={`translate(${n1((1 - come) * -40)} 0) scale(1)`} opacity={soft(t, 0, 14)}>
+        <Shelf plan={plan} thud={landed > 0 && landed < plan.down ? 2.5 * k * hump(since, 24) : 0} id={id} />
         <Thrower x={walk.spot(0, t)[0] - r - 22 * k} y={plan.shelf - 2} r={r} k={k} age={t - plan.throwAt} />
       </g>
       <path d={feet.map(([n, a]) => { const [x, y] = walk.spot(n, t); return ellipse(x + r * 0.16, y + r * 0.06, r * 1.16 * a, r * 0.32 * a); }).join("")} fill={INK} opacity="0.24" />
-      {hits.map(({ n, age }) => { const [x, y] = walk.spot(n, t); const go = EASE.out(age / 13); return <path key={n} d={[-1, 1].map((s) => range(3).map((i) => ellipse(x + s * r * (1.05 + go * (0.45 + i * 0.22)), y - go * (4 + i * 9) * k, (9 - i * 2) * k * (1 - age / 13) + 0.1)).join("")).join("")} fill="#C4B59C" stroke={INK} strokeWidth={2 * k} opacity={1 - (age / 13) ** 2} />; })}
-      <g transform={`translate(${n1((1 - come) * -40)} 0)`} opacity={ramp(t, 0, 7)}><Spring walk={walk} t={t} isLite={isLite} /></g>
+      {hits.map(({ n, age }) => { const [x, y] = walk.spot(n, t); const go = EASE.out(age / 30); return <path key={n} d={[-1, 1].map((s) => range(3).map((i) => ellipse(x + s * r * (1.05 + go * (0.45 + i * 0.22)), y - go * (4 + i * 9) * k, (9 - i * 2) * k * (1 - age / 40) * soft(age, 0, 7) + 0.1)).join("")).join("")} fill="#C4B59C" stroke={INK} strokeWidth={2 * k} opacity={(soft(age, 0, 5) * (1 - soft(age, 10, 30))).toFixed(3)} />; })}
+      <g transform={`translate(${n1((1 - come) * -40)} 0)`} opacity={soft(t, 0, 14)}><Spring walk={walk} t={t} isLite={isLite} /></g>
     </Full>
   );
 };
@@ -362,8 +363,9 @@ const DRUMS = [["#DD1F26", "#8E1016", "#FF7A70"], ["#1F6FEB", "#134A9E", "#7FB0F
 /** A drum on a joint: the skin gives way and rings, the lamp on its stand answers, a screw with a scale sets the tilt. `foot` = how far below the skin its stand ends. */
 const Drum: React.FC<{ x: number; y: number; k: number; tilt: number; since: number; n: number; foot: number; screw: number; id: string }> = ({ x, y, k, tilt, since, n, foot, screw, id }) => {
   const [mid, dark, light] = DRUMS[n % DRUMS.length];
-  const deep = since < 60 ? 11 * Math.exp(-since / 5.5) * Math.cos(since * 1.25) : 0;
-  const lit = Math.exp(-since / 16);
+  // the skin gives way once and comes back softly, before the next marble lands
+  const deep = 10 * hump(Math.sqrt(since / EVERY), 1);
+  const lit = hump(Math.sqrt(since / EVERY), 1);
   const [w, h] = [58, 40];
   const sag = 13; // half the height of the skin's oval
   const zigzag = range(9).map((i) => { const s = -1 + i * 0.25; const drop = sag * Math.sqrt(Math.max(0, 1 - s * s)); return `${n1(s * w * (i % 2 ? 0.93 : 1))} ${n1((i % 2 ? h - 5 : 9) + drop)}`; }).join("L");
@@ -373,7 +375,7 @@ const Drum: React.FC<{ x: number; y: number; k: number; tilt: number; since: num
       <path d={`M-7 52L-11 ${n1(foot)}H11L7 52Z`} fill={`url(#${id}steelx)`} /><path d={`M-34 ${n1(foot)}h68l-9 -14h-50Z`} fill="#5B6A89" />
       <path d="M-30 46A52 52 0 0 0 30 46L22 66A40 40 0 0 1 -22 66Z" fill="#F7F1E3" strokeWidth="4" /><path d={range(7).map((i) => { const a = Math.PI / 2 + (i - 3) * 0.2; return `M${n1(Math.cos(a) * 60)} ${n1(8 + Math.sin(a) * 60)}L${n1(Math.cos(a) * (i % 3 ? 54 : 50))} ${n1(8 + Math.sin(a) * (i % 3 ? 54 : 50))}`; }).join("")} strokeWidth="2.500" fill="none" />
       <g transform={`translate(0 86) rotate(${n1(screw * 360)})`}><circle r="13" fill={`url(#${id}brass)`} strokeWidth="4" /><path d="M-8 0H8" strokeWidth="4" /></g>
-      <circle cx="25" cy="88" r="7" fill={lit > 0.08 ? "#FFE27A" : "#F2F4F8"} strokeWidth="3.500" />{lit > 0.08 && <circle cx="25" cy="88" r={n1(11 + lit * 6)} fill="#FFC53D" stroke="none" opacity={lit * 0.45} />}
+      <circle cx="25" cy="88" r="7" fill={interpolateColors(lit, [0, 1], ["#F2F4F8", "#FFE27A"])} strokeWidth="3.500" />{lit > 0 && <circle cx="25" cy="88" r={n1(11 + lit * 6)} fill="#FFC53D" stroke="none" opacity={lit * 0.45} />}
       <g transform={`rotate(${n1((tilt * 180) / Math.PI)})`}>
         <path d="M0 40V64" stroke="#DD1F26" strokeWidth="4.500" />
         <path d={`M${-w} 0L${-w * 0.93} ${h}Q0 ${h + sag * 1.9} ${w * 0.93} ${h}L${w} 0Z`} fill={mid} />
@@ -381,7 +383,7 @@ const Drum: React.FC<{ x: number; y: number; k: number; tilt: number; since: num
         <path d={`M${zigzag}`} fill="none" stroke={INK} strokeWidth="5.500" /><path d={`M${zigzag}`} fill="none" stroke="#FFFDF4" strokeWidth="2.600" />
         <path d={`M${-w * 0.95} ${h - 4}Q0 ${h + sag * 1.7} ${w * 0.95} ${h - 4}`} fill="none" stroke={INK} strokeWidth="11" /><path d={`M${-w * 0.95} ${h - 4}Q0 ${h + sag * 1.7} ${w * 0.95} ${h - 4}`} fill="none" stroke="#E8BB7E" strokeWidth="5" />
         <path d={ellipse(0, 0, w + 4, sag + 3)} fill="#E8BB7E" /><path d={ellipse(0, -1, w - 5, sag - 1)} fill="#FFFBEF" strokeWidth="3" />
-        {Math.abs(deep) > 0.4 && <path d={`${ellipse(0, -1 + deep * 0.35, w * 0.6, sag * 0.55)}${ellipse(0, -1 + deep * 0.7, w * 0.3, sag * 0.28)}`} fill={deep > 0 ? "#E4D9BC" : "#FFFFFF"} stroke="#B9A77C" strokeWidth="2.500" />}
+        {deep > 0 && <path opacity={Math.min(1, deep / 4).toFixed(3)} d={`${ellipse(0, -1 + deep * 0.35, w * 0.6, sag * 0.55)}${ellipse(0, -1 + deep * 0.7, w * 0.3, sag * 0.28)}`} fill="#E4D9BC" stroke="#B9A77C" strokeWidth="2.500" />}
         <path d={`M${-w * 0.7} -4Q${-w * 0.35} -11 0 -11.500`} stroke="#FFFFFF" strokeWidth="3" fill="none" />
       </g>
     </g>
@@ -434,7 +436,8 @@ const MarbleRail: React.FC<{ plan: MarblePlan; t: number; glad: number; id: stri
   const { x0, y0, x1, y1 } = c.rail;
   const y = (x: number) => mix(y0, y1, (x - x0) / (x1 - x0));
   const ties = range(Math.round((x1 - x0) / (62 * k))).map((i, _, all) => mix(x0 + 30 * k, x1 - 16 * k, i / (all.length - 1)));
-  const bulbs = range(Math.round((x1 - x0) / (74 * k))).map((i, _, all) => { const s = (i + 0.5) / all.length; const x = mix(x0, x1, s); return { x, y: y(x) + (17 + 13 * Math.sin(s * all.length * 0.5 * Math.PI) ** 2) * k, c: i % DRUMS.length, isLit: glad > 0 && glad > (1 - s) * 26 && (glad < 60 || (Math.floor(glad / 16) + i) % 3 !== 0) }; });
+  const bulbs = range(Math.round((x1 - x0) / (74 * k))).map((i, _, all) => { const s = (i + 0.5) / all.length; const x = mix(x0, x1, s); return { x, y: y(x) + (17 + 13 * Math.sin(s * all.length * 0.5 * Math.PI) ** 2) * k, c: i % DRUMS.length, lit: soft(glad, (1 - s) * 36, (1 - s) * 36 + 18) * (1 - 0.4 * soft(glad, 60, 100) * (0.5 + 0.5 * Math.sin(glad / 14 + i * 2.1))) }; });
+  const bulb = (b: { x: number; y: number }) => `M${n1(b.x - 4 * k)} ${n1(b.y + 4 * k)}C${n1(b.x - 14 * k)} ${n1(b.y + 14 * k)} ${n1(b.x - 7 * k)} ${n1(b.y + 25 * k)} ${n1(b.x)} ${n1(b.y + 26 * k)}S${n1(b.x + 14 * k)} ${n1(b.y + 14 * k)} ${n1(b.x + 4 * k)} ${n1(b.y + 4 * k)}Z`;
   const cord = `M${n1(x0)} ${n1(y0 + 8 * k)}${bulbs.map((b) => `L${n1(b.x)} ${n1(b.y)}`).join("")}L${n1(x1)} ${n1(y1 + 8 * k)}`;
   const step = goneAt(t);
   return (
@@ -442,8 +445,8 @@ const MarbleRail: React.FC<{ plan: MarblePlan; t: number; glad: number; id: stri
       <Rod d={`M${n1(x0 - 4)} ${n1(y0 - 9 * k)}L${n1(x1)} ${n1(y1 - 9 * k)}`} w={3.5 * k} fill="#8FA0C2" edge={5 * k} />
       <path d={cord} fill="none" stroke="#24503A" strokeWidth={3.5 * k} />
       <path d={bulbs.map((b) => `M${n1(b.x - 4 * k)} ${n1(b.y - 3 * k)}h${n1(8 * k)}v${n1(7 * k)}h${n1(-8 * k)}Z`).join("")} fill="#24503A" stroke={INK} strokeWidth={2.4 * k} />
-      {glad > 0 && <path d={bulbs.filter((b) => b.isLit).map((b) => ellipse(b.x, b.y + 13 * k, 17 * k)).join("")} fill="#FFC53D" opacity="0.32" />}
-      {DRUMS.map(([mid, dark, light], q) => { const of = (isLit: boolean) => bulbs.filter((b) => b.c === q && b.isLit === isLit).map((b) => `M${n1(b.x - 4 * k)} ${n1(b.y + 4 * k)}C${n1(b.x - 14 * k)} ${n1(b.y + 14 * k)} ${n1(b.x - 7 * k)} ${n1(b.y + 25 * k)} ${n1(b.x)} ${n1(b.y + 26 * k)}S${n1(b.x + 14 * k)} ${n1(b.y + 14 * k)} ${n1(b.x + 4 * k)} ${n1(b.y + 4 * k)}Z`).join(""); return <React.Fragment key={mid}><path d={of(false)} fill={dark} stroke={INK} strokeWidth={3 * k} /><path d={of(true)} fill={light} stroke={INK} strokeWidth={3 * k} /></React.Fragment>; })}
+      {glad > 0 && bulbs.map((b, i) => b.lit > 0 && <path key={i} d={ellipse(b.x, b.y + 13 * k, 17 * k)} fill="#FFC53D" opacity={(0.32 * b.lit).toFixed(3)} />)}
+      {DRUMS.map(([mid, dark, light], q) => <React.Fragment key={mid}>{bulbs.filter((b) => b.c === q).map((b) => <path key={b.x} d={bulb(b)} fill={b.lit > 0 ? interpolateColors(b.lit, [0, 1], [dark, light]) : dark} stroke={INK} strokeWidth={3 * k} />)}</React.Fragment>)}
       <path d={ties.map((x) => `M${n1(x - 3 * k)} ${n1(y(x) - 10 * k)}L${n1(x + 3 * k)} ${n1(y(x) + 4 * k)}`).join("")} stroke={INK} strokeWidth={7 * k} /><path d={ties.map((x) => `M${n1(x - 3 * k)} ${n1(y(x) - 10 * k)}L${n1(x + 3 * k)} ${n1(y(x) + 4 * k)}`).join("")} stroke="#C98A3E" strokeWidth={3.4 * k} />
       <Rod d={`M${n1(x0 - 4)} ${n1(y0 + 3 * k)}L${n1(x1)} ${n1(y1 + 3 * k)}`} w={5 * k} fill="#B7C3D8" shine="#FFFFFF" edge={5.5 * k} />
       {/* the star wheel at the gate lets one marble pass with every quarter turn */}
@@ -497,7 +500,7 @@ const MarbleLift: React.FC<{ plan: MarblePlan; t: number; part: "back" | "front"
       <Rod d={`M${n1(x + half)} ${n1(head)}V${n1(floor)}`} w={8 * k} fill="#1F6FEB" shine="#A9C8FF" edge={6 * k} /><Rod d={`M${n1(x - half)} ${n1(top + r * 1.9)}V${n1(floor)}`} w={8 * k} fill="#1F6FEB" shine="#A9C8FF" edge={6 * k} />
       <g transform={`translate(${n1(x)} ${n1(head)})`} stroke={INK}>
         <path d={`M${n1(-half - 8 * k)} ${n1(4 * k)}Q0 ${n1(-52 * k)} ${n1(half + 8 * k)} ${n1(4 * k)}Z`} fill="#DD1F26" strokeWidth={5 * k} /><path d={`M${n1(-half * 0.6)} ${n1(-11 * k)}Q${n1(-half * 0.2)} ${n1(-22 * k)} ${n1(half * 0.2)} ${n1(-21 * k)}`} fill="none" stroke="#FF9A92" strokeWidth={4 * k} />
-        {isShort && <g transform={`translate(0 ${n1(-42 * k)}) rotate(${n1(glad > 0 ? 72 * EASE.inOut(ramp(glad, 0, 40)) + Math.sin(glad * 0.09) * 7 : 0)})`}>{glad > 0 && <circle r={n1(34 * k)} fill="#FFC53D" stroke="none" opacity="0.35" />}<path d={poly(star)} fill={glad > 0 ? "#FFE27A" : "#E3E9F5"} strokeWidth={4 * k} /></g>}
+        {isShort && <g transform={`translate(0 ${n1(-42 * k)}) rotate(${n1(glad > 0 ? 72 * EASE.inOut(ramp(glad, 0, 40)) + Math.sin(glad * 0.09) * 7 : 0)})`}>{glad > 0 && <circle r={n1(34 * k)} fill="#FFC53D" stroke="none" opacity={(0.35 * soft(glad, 0, 24)).toFixed(3)} />}<path d={poly(star)} fill={interpolateColors(glad, [0, 24], ["#E3E9F5", "#FFE27A"])} strokeWidth={4 * k} /></g>}
       </g>
     </g>
   );
@@ -517,7 +520,7 @@ const TryBoard: React.FC<{ x: number; y: number; k: number; marks: { isIn: boole
       {range(3).map((i) => {
         const [cx, cy] = cell(i);
         const mark = marks[i];
-        const s = mark ? EASE.outBack(ramp(mark.age, 0, 9)) : 0;
+        const s = mark ? EASE.outBack(ramp(mark.age, 0, 12)) : 0;
         return (
           <g key={i} transform={`translate(${cx} ${cy})`} fill="none">
             <text x="-26" y="14" fontSize="42" fill="#FFFDF4" {...LETTERS}>{i + 1}</text><rect x="-4" y="-20" width="42" height="42" rx="5" stroke="#FFFDF4" strokeWidth="3" strokeDasharray="60 3 20 2" />
@@ -525,22 +528,24 @@ const TryBoard: React.FC<{ x: number; y: number; k: number; marks: { isIn: boole
           </g>
         );
       })}
-      {more > 0 && !isWide && <text x="0" y={h - 4} fontSize="22" fill="#7FF0A4" {...LETTERS}>+ {more}</text>}
+      {more > 0 && !isWide && <text opacity={soft(more, 1, 1.6).toFixed(3)} x="0" y={h - 4} fontSize="22" fill="#7FF0A4" {...LETTERS}>+ {Math.floor(more)}</text>}
     </g>
   );
 };
 
 /** Missed? A turn of the screw and once more: marbles jump over tuned drums, the third one makes it, then they all do. */
+const MARBLE_PACE = 0.72; // the marbles are filmed in slow motion
 export const MarbleCourt: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t: time, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const t = time * MARBLE_PACE;
   if (!isOn) return null;
   const plan = marblePlanOf(pageOf(zone, W, H));
   const { court: c, sim, r, k, floor, liftX, isShort } = plan;
   const list = range(isLite ? 45 : 80).map((n) => ({ n, at: sim.marbleAt(n, t) })).filter((m) => m.at).map(({ n, at }) => ({ n, ...at! }));
   const layer = (name: string) => list.filter((m) => m.layer === name);
-  const rise = 1 - EASE.outBack(ramp(t, 2, 24));
-  const hang = EASE.outBack(ramp(t, 0, 18));
+  const rise = 1 - EASE.outBack(ramp(time, 2, 34));
+  const hang = EASE.outBack(ramp(time, 0, 28));
   const glad = t - sim.good.end;
   const late = releaseOf(4) - releaseOf(3);
   const marks = [0, 1, 2].map((n) => { const run = sim.run(n); const at = n < 2 ? run.knocks[0].t : run.end; return { isIn: run.isIn, age: t - at }; }).filter((m) => m.age >= 0);
@@ -549,10 +554,11 @@ export const MarbleCourt: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const peak = -loop.vy / c.g;
   const hoop = { x: loop.x + loop.vx * peak, y: loop.y + loop.vy * peak + (c.g * peak * peak) / 2, rx: 17 * k, ry: isShort ? 62 : 33 };
   const through = glad + (sim.good.end - loop.t - peak); // since the first marble went through the ring
-  const lit = through < 0 ? 0 : Math.exp(-(through % late) / 9);
+  const pass = through < 0 ? 0 : (through % late) / late; // each marble through the ring lets it glow once
+  const lit = hump(Math.sqrt(pass), 1);
   const ring = (isFront: boolean) => `M${n1(hoop.x)} ${n1(hoop.y - hoop.ry)}A${n1(hoop.rx)} ${n1(hoop.ry)} 0 0 ${isFront ? 0 : 1} ${n1(hoop.x)} ${n1(hoop.y + hoop.ry)}`;
   const hoopDots = (isFront: boolean) => range(6).map((i) => { const a = Math.PI * ((i + 0.5) / 6) + (isFront ? Math.PI : 0) - Math.PI / 2; return ellipse(hoop.x + Math.cos(a) * hoop.rx, hoop.y + Math.sin(a) * hoop.ry, 3.2 * k); }).join("");
-  const trails = [0, 1, 2].map((n) => { const run = sim.run(n); const gone = t - (run.roll?.t ?? run.end); return { n, isIn: run.isIn, seen: 1 - ramp(gone, 18, 40), dots: gone < 40 ? sim.dots(n, t - 4) : [] }; }).filter((q) => q.dots.length);
+  const trails = [0, 1, 2].map((n) => { const run = sim.run(n); const gone = t - (run.roll?.t ?? run.end); return { n, isIn: run.isIn, seen: 1 - ramp(gone, 18, 40), dots: gone < 40 ? sim.dots(n, t - 4) : [], from: releaseOf(n) + SLIDE }; }).filter((q) => q.dots.length);
   const funnel = { x: c.goal[0], y: c.goal[1] + r * 0.6, w: isShort ? 58 : 54 };
   const tray = (x: number) => mix(c.tray.y0, c.tray.y1, (x - c.tray.x0) / (c.tray.x1 - c.tray.x0));
   const trayEnd = c.tray.x1 + (isShort ? 6 : 14);
@@ -562,8 +568,8 @@ export const MarbleCourt: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   return (
     <Full opacity={seen}>
       <defs><Across id={`${id}steelx`} stops={STEEL} /><Across id={`${id}brass`} stops={BRASS} /><Across id={`${id}wood`} stops={WOOD} isDown /></defs>
-      <g transform={`translate(0 ${n1((1 - hang) * -160)})`} opacity={ramp(t, 0, 8)}><MarbleRail plan={plan} t={t} glad={glad} id={id} /></g>
-      <g transform={`translate(0 ${n1((1 - hang) * 200)})`} opacity={ramp(t, 0, 8)}>
+      <g transform={`translate(0 ${n1((1 - hang) * -160)})`} opacity={soft(time, 0, 16)}><MarbleRail plan={plan} t={t} glad={glad} id={id} /></g>
+      <g transform={`translate(0 ${n1((1 - hang) * 200)})`} opacity={soft(time, 0, 16)}>
         <Marbles list={layer("behind")} r={r} />
         <MarblePole plan={plan} part="back" id={id} />
         <MarbleLift plan={plan} t={t} part="back" glad={glad} />
@@ -574,18 +580,18 @@ export const MarbleCourt: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       <g transform={`translate(0 ${n1(drop)})`}>
         {/* back wall of the tray, then what stands in it */}
         <path d={poly([[-20, tray(0) - 30 * k], [trayEnd, floor - 30 * k], [trayEnd, floor + 8], [-20, tray(0) + 8]])} fill="#A66C30" stroke={INK} strokeWidth={5 * k} /><path d={`M-20 ${n1(tray(0) - 25 * k)}L${n1(trayEnd)} ${n1(floor - 25 * k)}`} stroke="#D9A867" strokeWidth={4 * k} />
-        <path d={ring(false)} fill="none" stroke={INK} strokeWidth={13 * k} /><path d={ring(false)} fill="none" stroke="#A8141A" strokeWidth={7 * k} /><path d={hoopDots(false)} fill={lit > 0.1 ? "#FFE27A" : "#E9C9C4"} />
+        <path d={ring(false)} fill="none" stroke={INK} strokeWidth={13 * k} /><path d={ring(false)} fill="none" stroke="#A8141A" strokeWidth={7 * k} /><path d={hoopDots(false)} fill={interpolateColors(lit, [0, 1], ["#E9C9C4", "#FFE27A"])} />
         <Rod d={`M${n1(hoop.x)} ${n1(hoop.y + hoop.ry + 5)}V${n1(floor - 4)}`} w={7 * k} fill="#8FA0C2" shine="#FFFFFF" edge={6 * k} />
         {c.pads.map(([x, y], i) => <Drum key={i} x={x} y={y} k={k} tilt={sim.tiltAt(i, t)} since={sim.sinceHit(i, t)} n={i} foot={(tray(x) - y + 2) / k} screw={sim.tiltAt(i, t) * 14} id={id} />)}
-        <TryBoard {...board} marks={marks} more={Math.max(0, Math.floor(glad / late))} isWide={!isShort} />
+        <TryBoard {...board} marks={marks} more={glad < late ? 0 : glad / late} isWide={!isShort} />
       </g>
-      {trails.map((q) => <path key={q.n} d={q.dots.map(([x, y]) => ellipse(x, y, 4.2 * k)).join("")} fill={q.isIn ? "#22A05A" : "#DD1F26"} opacity={q.seen * 0.8} />)}
-      {waves.map((q) => <path key={q.i} d={[-1, 1].map((s) => range(2).map((n) => { const a = 62 + n * 13 + q.since * 2.6; return `M${n1(q.x + s * a * k)} ${n1(q.y - 24 * k)}Q${n1(q.x + s * (a + 11) * k)} ${n1(q.y - 6 * k)} ${n1(q.x + s * a * k)} ${n1(q.y + 12 * k)}`; }).join("")).join("")} fill="none" stroke={DRUMS[q.i][0]} strokeWidth={n1(5 * k * (1 - q.since / 13) + 0.2)} />)}
+      {trails.map((q) => <path key={q.n} d={q.dots.map(([x, y], i) => ellipse(x, y, 4.2 * k * soft(t - 4 - q.from - i * 3, 0, 6) + 0.05)).join("")} fill={q.isIn ? "#22A05A" : "#DD1F26"} opacity={q.seen * 0.8} />)}
+      {waves.map((q) => <path key={q.i} d={[-1, 1].map((s) => range(2).map((n) => { const a = 62 + n * 13 + q.since * 2.6; return `M${n1(q.x + s * a * k)} ${n1(q.y - 24 * k)}Q${n1(q.x + s * (a + 11) * k)} ${n1(q.y - 6 * k)} ${n1(q.x + s * a * k)} ${n1(q.y + 12 * k)}`; }).join("")).join("")} fill="none" stroke={DRUMS[q.i][0]} strokeWidth={n1(5 * k * hump(Math.sqrt(q.since / 13), 1))} />)}
       <Marbles list={layer("front")} r={r} />
-      {knocks.map((q, i) => <path key={i} d={[-1, 1].map((s) => range(3).map((n) => ellipse(q.x + s * (14 + q.age * (2 + n)) * k, q.y + r - (3 + n * 6 * Math.sin((q.age / 14) * Math.PI)) * k, (8 - n * 2) * k * (1 - q.age / 14) + 0.1)).join("")).join("")} fill="#E2C79C" stroke={INK} strokeWidth={1.8 * k} />)}
+      {knocks.map((q, i) => <path key={i} d={[-1, 1].map((s) => range(3).map((n) => ellipse(q.x + s * (14 + q.age * (2 + n)) * k, q.y + r - (3 + n * 6 * Math.sin((q.age / 14) * Math.PI)) * k, (8 - n * 2) * k * (1 - q.age / 14) * soft(q.age, 0, 3) + 0.05)).join("")).join("")} opacity={(soft(q.age, 0, 2) * (1 - soft(q.age, 8, 14))).toFixed(3)} fill="#E2C79C" stroke={INK} strokeWidth={1.8 * k} />)}
       <g transform={`translate(0 ${n1(drop)})`}>
-        <path d={ring(true)} fill="none" stroke={INK} strokeWidth={14 * k} /><path d={ring(true)} fill="none" stroke="#DD1F26" strokeWidth={8 * k} /><path d={hoopDots(true)} fill={lit > 0.1 ? "#FFE27A" : "#FFFFFF"} stroke={INK} strokeWidth={1.4 * k} />
-        {lit > 0.06 && <path d={range(10).map((i) => { const a = (i / 10) * Math.PI * 2; const [p, q] = [1.16, 1.16 + 0.26 * (1 - lit) + 0.1]; return `M${n1(hoop.x + Math.cos(a) * (hoop.rx * p + 12 * k))} ${n1(hoop.y + Math.sin(a) * hoop.ry * p)}L${n1(hoop.x + Math.cos(a) * (hoop.rx * q + 24 * k))} ${n1(hoop.y + Math.sin(a) * hoop.ry * q)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(6 * k * lit)} fill="none" />}
+        <path d={ring(true)} fill="none" stroke={INK} strokeWidth={14 * k} /><path d={ring(true)} fill="none" stroke="#DD1F26" strokeWidth={8 * k} /><path d={hoopDots(true)} fill={interpolateColors(lit, [0, 1], ["#FFFFFF", "#FFE27A"])} stroke={INK} strokeWidth={1.4 * k} />
+        {lit > 0 && <path d={range(10).map((i) => { const a = (i / 10) * Math.PI * 2; const [p, q] = [1.16, 1.16 + 0.26 * pass + 0.1]; return `M${n1(hoop.x + Math.cos(a) * (hoop.rx * p + 12 * k))} ${n1(hoop.y + Math.sin(a) * hoop.ry * p)}L${n1(hoop.x + Math.cos(a) * (hoop.rx * q + 24 * k))} ${n1(hoop.y + Math.sin(a) * hoop.ry * q)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(6 * k * lit)} fill="none" />}
         {/* front of the tray: arrows show that a miss only goes back to the start */}
         <path d={poly([[-20, tray(0) - 9 * k], [trayEnd, floor - 9 * k], [trayEnd, H + 20], [-20, H + 20]])} fill={`url(#${id}wood)`} stroke={INK} strokeWidth={5.5 * k} />
         <path d={`M-20 ${n1(tray(0) - 2 * k)}L${n1(trayEnd - 6)} ${n1(floor - 2 * k)}`} stroke="#F8DDB0" strokeWidth={3.6 * k} />
@@ -612,7 +618,7 @@ export const GyroRings: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   if (!isOn) return null;
   const rings = ringsAt(t);
   const half = (isFront: boolean) => RINGS.map(({ r, thick, wide, tones }, i) => {
-    const grow = EASE.outBack(ramp(t, 4 + i * 5, 24 + i * 5));
+    const grow = EASE.outBack(ramp(t, 2 + i * 5, 30 + i * 5));
     if (grow <= 0) return null;
     const { band, face, middle, ticks, at } = bandOf(rings[i], r, thick, wide, isFront, isLite ? 24 : 40);
     const { u, n } = rings[i];
@@ -704,9 +710,9 @@ type GyroPlan = ReturnType<typeof gyroPlan>;
 
 /** Dial of the wheel's speed and the switch from calm to storm. 0, 0 = middle of its foot. */
 const GyroPanel: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
-  const needle = -120 + 218 * spinAt(t) + Math.sin(t * 0.9) * 1.6 * spinAt(t);
-  const lever = -34 + 68 * EASE.inOut(ramp(t, STORM - 8, STORM)) + 7 * Math.exp(-Math.max(0, t - STORM) / 5) * (t > STORM ? Math.sin((t - STORM) * 0.9) : 0);
-  const isOn = t >= STORM;
+  const needle = -120 + 218 * spinAt(t) + Math.sin(t * 0.13) * 1.4 * spinAt(t);
+  const lever = slide(t, STORM - 14, STORM + 12, -34, 34);
+  const on = soft(t, STORM - 4, STORM + 14);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`} stroke={INK}>
       <path d={ellipse(6, 2, 92, 13)} fill={INK} opacity="0.2" stroke="none" />
@@ -717,8 +723,8 @@ const GyroPanel: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x
       <text y="-108" fontSize="17" fill={INK} {...LETTERS}>U/MIN</text>
       <path d="M-4 -128L0 -178L4 -128Z" fill="#DD1F26" strokeWidth="2.500" transform={`rotate(${n1(needle)} 0 -138)`} /><circle cy="-138" r="7" fill={INK} />
       <rect x="-54" y="-70" width="108" height="26" rx="5" fill="#0C3A22" strokeWidth="4" />
-      <g transform={`translate(0 -56) rotate(${n1(lever)})`}><path d="M0 0V-26" strokeWidth="12" transform="scale(1 -1)" /><path d="M0 2V22" stroke="#D5DEEC" strokeWidth="5" /><circle cy="32" r="11" fill={isOn ? "#FF5B52" : "#FFC53D"} strokeWidth="4.500" /></g>
-      <text x="-37" y="-51" fontSize="17" fill={isOn ? "#7FA892" : "#FFFFFF"} {...LETTERS}>RUHE</text><text x="34" y="-51" fontSize="17" fill={isOn ? "#FFC53D" : "#7FA892"} {...LETTERS}>STURM</text>
+      <g transform={`translate(0 -56) rotate(${n1(lever)})`}><path d="M0 0V-26" strokeWidth="12" transform="scale(1 -1)" /><path d="M0 2V22" stroke="#D5DEEC" strokeWidth="5" /><circle cy="32" r="11" fill={interpolateColors(on, [0, 1], ["#FFC53D", "#FF5B52"])} strokeWidth="4.500" /></g>
+      <text x="-37" y="-51" fontSize="17" fill={interpolateColors(on, [0, 1], ["#FFFFFF", "#7FA892"])} {...LETTERS}>RUHE</text><text x="34" y="-51" fontSize="17" fill={interpolateColors(on, [0, 1], ["#7FA892", "#FFC53D"])} {...LETTERS}>STURM</text>
     </g>
   );
 };
@@ -730,7 +736,7 @@ export const GyroStand: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   if (!isOn) return null;
   const plan: GyroPlan = gyroPlan(pageOf(zone, W, H));
   const { k, left, right, axle, reach, middle, bench, tip, arm, isShort } = plan;
-  const come = 1 - EASE.out(ramp(t, 0, 22));
+  const come = 1 - EASE.out(ramp(t, 0, 30));
   const place = (v: V): P => { const [x, y] = flat(v); return [tip.x + x * k, tip.y + y * k]; };
   const now = axisAt(t);
   const isToyInFront = now.axis[2] > -0.05;
@@ -750,11 +756,11 @@ export const GyroStand: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const weightY = mix(high, low, fallen);
   const axleAt = place(add([0, 0, 0], now.axis, 58));
   const isPulling = t < CORD.to;
-  const slack = ramp(t, CORD.to, CORD.to + 16) ** 2;
+  const slack = soft(t, CORD.to, CORD.to + 30);
   // the fork folds away
   const fork = add([0, 0, 0], axisAt(0).axis, TOY.end - 26);
   const [fx0, fy0] = [place(fork), ground(fork)];
-  const fold = t < FREE ? 0 : 96 * EASE.in(ramp(t, FREE - 1, FREE + 9)) - 7 * Math.exp(-Math.max(0, t - FREE - 9) / 5) * Math.abs(Math.sin((t - FREE - 9) * 0.6));
+  const fold = t < FREE ? 0 : 96 * soft(t, FREE, FREE + 26);
   // the hammer over the tower
   const swing = hammerAt(t);
   const knockAt = place(add([0, 0, 0], axisAt(KNOCK).axis, TOY.end));
@@ -764,7 +770,6 @@ export const GyroStand: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const motor = { x: isShort ? left + 26 : left - 70, y: bench - 46 * k };
   const belt = (outerAt(t) * 26 * k) % 1000;
   const drive = { x: isShort ? left : left, r: 25 * (isShort ? 1 : 0.8) };
-  const hum = t > STORM ? Math.sin(t * 2.1) * 0.8 : 0;
   const postTop = axle - 40 * k;
   const holes = range(isShort ? 27 : 46).flatMap((i) => range(3).map((j): P => [(i + (j % 2) * 0.5) * 42, bench + (isShort ? 14 : 8) + j * (isShort ? 24 : 13)])).filter(([x, y]) => ((x - tip.x) / (rose * 1.1)) ** 2 + ((y - bench) / (rose * 0.4)) ** 2 > 1);
   const board = bench - (isShort ? 34 : 18);
@@ -812,7 +817,7 @@ export const GyroStand: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <path d={`M${n1(motor.x - 17 * k)} ${n1(motor.y)}L${n1(drive.x - drive.r)} ${n1(axle)}A${n1(drive.r)} ${n1(drive.r)} 0 0 1 ${n1(drive.x + drive.r)} ${n1(axle)}L${n1(motor.x + 17 * k)} ${n1(motor.y)}Z`} fill="none" stroke={INK} strokeWidth={8 * k} />
           <path d={`M${n1(motor.x - 17 * k)} ${n1(motor.y)}L${n1(drive.x - drive.r)} ${n1(axle)}A${n1(drive.r)} ${n1(drive.r)} 0 0 1 ${n1(drive.x + drive.r)} ${n1(axle)}L${n1(motor.x + 17 * k)} ${n1(motor.y)}Z`} fill="none" stroke="#C97B45" strokeWidth={3.6 * k} strokeDasharray={`${n1(22 * k)} ${n1(12 * k)}`} strokeDashoffset={n1(-belt)} />
           <circle cx={drive.x} cy={axle} r={drive.r * 0.82} fill={`url(#${id}steel)`} stroke={INK} strokeWidth={5 * k} /><path d={range(3).map((i) => { const a = ((turn + i * 60) * Math.PI) / 180; const q = drive.r * 0.7; return `M${n1(drive.x - Math.cos(a) * q)} ${n1(axle - Math.sin(a) * q)}L${n1(drive.x + Math.cos(a) * q)} ${n1(axle + Math.sin(a) * q)}`; }).join("")} stroke={INK} strokeWidth={4 * k} />
-          <g transform={`translate(${n1(hum)} 0)`}>
+          <g>
             <rect x={motor.x - 40 * k} y={motor.y - 32 * k} width={80 * k} height={70 * k} rx={13 * k} fill="#FFC53D" stroke={INK} strokeWidth={5 * k} /><path d={range(5).map((i) => `M${n1(motor.x - 31 * k)} ${n1(motor.y + (4 + i * 7) * k)}h${n1(62 * k)}`).join("")} stroke="#A8740A" strokeWidth={2.8 * k} />
             <circle cx={motor.x} cy={motor.y - 6 * k} r={17 * k} fill={`url(#${id}steel)`} stroke={INK} strokeWidth={4.5 * k} /><path d={`M${n1(motor.x - 12 * k)} ${n1(motor.y - 6 * k)}h${n1(24 * k)}`} stroke={INK} strokeWidth={4 * k} transform={`rotate(${n1(turn * 1.5)} ${n1(motor.x)} ${n1(motor.y - 6 * k)})`} />
           </g>
@@ -824,9 +829,9 @@ export const GyroStand: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <path d="M0 -30V0" stroke={INK} strokeWidth="13" /><circle r="25" fill={`url(#${id}brass)`} stroke={INK} strokeWidth="5" /><path d={range(3).map((i) => { const a = fallen * 14 + (i * Math.PI) / 3; return `M${n1(-Math.cos(a) * 18)} ${n1(-Math.sin(a) * 18)}L${n1(Math.cos(a) * 18)} ${n1(Math.sin(a) * 18)}`; }).join("")} stroke={INK} strokeWidth="3.500" /><circle r="6" fill="#DD1F26" stroke={INK} strokeWidth="3" />
         </g>
         <g>
-          {(() => { const [sx, sy] = [wheelX - 24 * k, arm + 32 * k]; const loose = `M${n1(sx)} ${n1(sy)}q${n1(-10 * k - Math.sin(t * 0.12) * 5 * k)} ${n1(60 * k)} ${n1(2 * k)} ${n1(128 * k)}`; const tight = `M${n1(axleAt[0])} ${n1(axleAt[1])}Q${n1(mix(axleAt[0], sx, 0.5))} ${n1(mix(axleAt[1], sy, 0.5) + (t < CORD.from ? 16 : 0) * k + slack * 200 * k)} ${n1(sx)} ${n1(sy)}`; const d = `${isPulling ? tight : slack >= 1 ? loose : ""}M${n1(wheelX + 24 * k)} ${n1(arm + 34 * k)}V${n1(weightY - 30 * k)}`; const whip = !isPulling && slack < 1 ? `M${n1(sx)} ${n1(sy)}Q${n1(mix(axleAt[0], sx, 0.5 + slack * 0.5))} ${n1(mix(sy + 60 * k, sy + 90 * k, slack))} ${n1(mix(axleAt[0], sx, slack))} ${n1(mix(axleAt[1], sy + 128 * k, slack))}` : ""; return <><path d={d + whip} fill="none" stroke={INK} strokeWidth={6.5 * k} /><path d={d + whip} fill="none" stroke="#F0C98E" strokeWidth={3 * k} /></>; })()}
+          {(() => { const [sx, sy] = [wheelX - 24 * k, arm + 32 * k]; const loose = `M${n1(sx)} ${n1(sy)}q${n1(-10 * k - Math.sin(t * 0.12) * 5 * k)} ${n1(60 * k)} ${n1(2 * k)} ${n1(128 * k)}`; const tight = `M${n1(axleAt[0])} ${n1(axleAt[1])}Q${n1(mix(axleAt[0], sx, 0.5))} ${n1(mix(axleAt[1], sy, 0.5) + 16 * (1 - soft(t, CORD.from - 12, CORD.from + 4)) * k + slack * 200 * k)} ${n1(sx)} ${n1(sy)}`; const d = `${isPulling ? tight : slack >= 1 ? loose : ""}M${n1(wheelX + 24 * k)} ${n1(arm + 34 * k)}V${n1(weightY - 30 * k)}`; const whip = !isPulling && slack < 1 ? `M${n1(sx)} ${n1(sy)}Q${n1(mix(axleAt[0], sx, 0.5 + slack * 0.5) - (10 + Math.sin(t * 0.12) * 5) * k * slack)} ${n1(sy + 60 * k)} ${n1(mix(axleAt[0], sx + 2 * k, slack))} ${n1(mix(axleAt[1], sy + 128 * k, slack))}` : ""; return <><path d={d + whip} fill="none" stroke={INK} strokeWidth={6.5 * k} /><path d={d + whip} fill="none" stroke="#F0C98E" strokeWidth={3 * k} /></>; })()}
           <g transform={`translate(${n1(wheelX + 24 * k)} ${n1(weightY)}) scale(${k})`} stroke={INK}><path d="M-9 -26a9 9 0 0 1 18 0" fill="none" strokeWidth="6" /><path d="M-24 -20H24L33 34H-33Z" fill="#5B6A89" strokeWidth="5.500" /><path d="M-18 -13L-25 27" stroke="#B7C3D8" strokeWidth="5" /><text y="21" fontSize="27" fill="#FFFFFF" {...LETTERS}>5</text></g>
-          {t > CORD.to && t < CORD.to + 12 && <path d={[-1, 1].map((s) => range(3).map((i) => ellipse(wheelX + 24 * k + s * (34 + (t - CORD.to) * (2 + i)) * k, bench - 4 - i * 8 * k, (9 - i * 2) * k * (1 - (t - CORD.to) / 12) + 0.1)).join("")).join("")} fill="#E3E9F5" stroke={INK} strokeWidth={2 * k} />}
+          {t > CORD.to && t < CORD.to + 28 && <path opacity={hump(Math.sqrt((t - CORD.to) / 28), 1).toFixed(3)} d={[-1, 1].map((s) => range(3).map((i) => ellipse(wheelX + 24 * k + s * (34 + (t - CORD.to) * (1 + i * 0.5)) * k, bench - 4 - i * 8 * k, (9 - i * 2) * k * (1 - (t - CORD.to) / 40))).join("")).join("")} fill="#E3E9F5" stroke={INK} strokeWidth={2 * k} />}
         </g>
       </g>
       <g transform={`translate(0 ${n1(come * (H - plan.near + 60))})`}>
@@ -848,7 +853,7 @@ export const GyroStand: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <g transform={`translate(0 ${n1(rod)}) scale(${k})`}><rect x="16" y="-26" width="66" height="52" rx="9" fill="#C98A3E" strokeWidth="5" /><rect x="8" y="-23" width="17" height="46" rx="6" fill="#F7F1E3" strokeWidth="4" /><path d="M34 -16h38" stroke="#F0C98E" strokeWidth="5" /><path d="M50 -24v48" strokeWidth="3" opacity=".6" /></g>
         <circle r={11 * k} fill="#FFC53D" strokeWidth={4.5 * k} />
       </g>
-      {hit >= 0 && hit < 12 && <path d={range(9).map((i) => { const a = (i / 9) * Math.PI * 2 + 0.3; const [q, w] = [22 + 30 * EASE.in(hit / 12), 30 + 44 * EASE.out(hit / 12)]; return `M${n1(end[0] + Math.cos(a) * q * k)} ${n1(end[1] + Math.sin(a) * q * k)}L${n1(end[0] + Math.cos(a) * w * k)} ${n1(end[1] + Math.sin(a) * w * k)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(8 * k * (1 - (hit / 12) * 0.7))} />}
+      {hit >= 0 && hit < 26 && <path opacity={hump(Math.sqrt(hit / 26), 1).toFixed(3)} d={range(9).map((i) => { const a = (i / 9) * Math.PI * 2 + 0.3; const [q, w] = [22 + 30 * EASE.in(hit / 26), 30 + 44 * EASE.out(hit / 26)]; return `M${n1(end[0] + Math.cos(a) * q * k)} ${n1(end[1] + Math.sin(a) * q * k)}L${n1(end[0] + Math.cos(a) * w * k)} ${n1(end[1] + Math.sin(a) * w * k)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(8 * k * (1 - (hit / 12) * 0.7))} />}
     </Full>
   );
 };
@@ -878,15 +883,15 @@ export const DominoCircle: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     const a = placeOf(i);
     const s = isFront ? 1 : -1;
     // they are put up one after the other
-    const up = EASE.outBack(ramp(t, 3 + i * 0.8, 11 + i * 0.8));
+    const up = EASE.outBack(ramp(t, 1 + i * 0.6, 14 + i * 0.6));
     if (up <= 0) return null;
     const faces = facesOf(RING_EYE, { ...RING_TILE, h: RING_TILE.h * up }, [Math.cos(a) * r, 0, s * Math.sin(a) * r], [Math.sin(a), -s * Math.cos(a)], ringAngle(i, t), [...spotsOf((i % 6) + 1, 1), ...spotsOf(((i * 5) % 6) + 1, -1)]);
     return { i, z: Math.sin(a), node: <Domino key={i} faces={faces} tone={i} line={1.700} /> };
   }).filter((q) => q !== null).sort((a, b) => (isFront ? a.z - b.z : b.z - a.z)).map((q) => q.node);
-  const push = t < START - 3 ? 0 : 5 * ramp(t, START - 3, START) - 2.5 * ramp(t, START + 8, START + 30);
-  const grow = EASE.outBack(ramp(t, 0, 14));
+  const push = 5 * soft(t, START - 10, START + 2) - 2.5 * soft(t, START + 10, START + 36);
+  const grow = EASE.outBack(ramp(t, 0, 20));
   const plateAt = `translate(${x} ${y}) scale(${grow.toFixed(3)})`;
-  const press = 4 * ramp(t, START - 8, START - 3) * (1 - ramp(t, START + 6, START + 16));
+  const press = 4 * soft(t, START - 14, START - 2) * (1 - soft(t, START + 6, START + 26));
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
@@ -917,7 +922,7 @@ const dominoPlan = (page: Page) => {
   const high = isShort ? Math.min(338, ground - near - 30) : Math.min(172, ground - near - 18);
   const tiles = isShort ? rowOf(7, 42, high) : rowOf(9, 27, high);
   const col = Math.min(W - 34, Math.max(W - 70, wordsRight + 34));
-  const g = isShort ? 4 : 2.2;
+  const g = isShort ? 1.6 : 0.95;
   const cam = eye(0.42, 0.2);
   const first = col - (isShort ? 104 : 90);
   const place = (i: number) => first / Math.cos(0.42) - tiles[i].at; // x in the world of the row
@@ -928,7 +933,7 @@ const dominoPlan = (page: Page) => {
   const last = tiles[tiles.length - 1];
   const pivot = place(tiles.length - 1) * Math.cos(0.42);
   const bridge = { right: pivot, left: pivot - last.h * Math.cos(0.42) };
-  const fall: Fall = fallOf(tiles, g, 0.32 * Math.sqrt((g / 4) * (42 / tiles[0].h)), 190);
+  const fall: Fall = fallOf(tiles, g, 0.32 * Math.sqrt((g / 4) * (42 / tiles[0].h)), 300);
   return { ...page, ground, tiles, cam, place, from, edge, cup, ball, col, bridge, fall, gorge: { right: bridge.right - (isShort ? 30 : 14), left: bridge.left + (isShort ? 44 : 24) }, k: isShort ? 1 : 0.62, unit };
 };
 type DominoPlan = ReturnType<typeof dominoPlan>;
@@ -951,7 +956,7 @@ const Gorge: React.FC<{ plan: DominoPlan; t: number; joy: number; id: string }> 
   const house = (x: number, b: number, s: number, i: number) => ({ wall: `M${n1(x)} ${n1(b)}v${n1(-20 * s)}h${n1(30 * s)}v${n1(20 * s)}Z`, roof: `M${n1(x - 4 * s)} ${n1(b - 19 * s)}l${n1(19 * s)} ${n1(-19 * s)}l${n1(19 * s)} ${n1(19 * s)}Z`, light: `M${n1(x + 6 * s)} ${n1(b - 13 * s)}h${n1(6 * s)}v${n1(6 * s)}h${n1(-6 * s)}ZM${n1(x + (18 + (i % 2)) * s)} ${n1(b - 13 * s)}h${n1(6 * s)}v${n1(6 * s)}h${n1(-6 * s)}Z` });
   const town = range(6).map((i) => house((isShort ? 380 : 470) + i * 46 * k + (i > 2 ? 60 * k : 0), back + (8 + (i % 2) * 8) * k, 1.15 * k, i));
   const tower = (isShort ? 380 : 470) + 3 * 46 * k + 2 * k;
-  const flow = t * 0.9;
+  const flow = t * 0.7;
   const river = `M${n1(mid + 96 * k)} ${n1(back + 6 * k)}C${n1(mid + 10 * k)} ${n1(back + 22 * k)} ${n1(mid + 150 * k)} ${n1(back + 34 * k)} ${n1(right - 6 * k)} ${n1(y - 6)}L${n1(right + 40 * k)} ${n1(H + 10)}H${n1(left - 40 * k)}L${n1(left + 10 * k)} ${n1(y - 6)}C${n1(left + 60 * k)} ${n1(back + 40 * k)} ${n1(mid - 60 * k)} ${n1(back + 22 * k)} ${n1(mid + 62 * k)} ${n1(back + 6 * k)}Z`;
   const waves = range(15).map((i) => { const s = (pick(i, "dwy") + flow * 0.0035) % 1; const wy = mix(water - 20 * k, H + 4, s ** 1.3); const x = mix(left + 26 * k, right - 70 * k, pick(i, "dwx")); const l = mix(16, 46, s) * k; return `M${n1(x)} ${n1(wy)}q${n1(l / 4)} ${n1(-5 * k)} ${n1(l / 2)} 0t${n1(l / 2)} 0`; }).join("");
   const duckAt = (i: number) => { const s = ((t * 0.62 + i * 34 + 40) % 330) / 330; return { x: mix(right - 44 * k, left + 20 * k, s) + Math.sin(t * 0.05 + i) * 6 * k, y: mix(water + 4 * k, H - (isShort ? 26 : 8), 0.25 + 0.3 * i) + Math.sin(t * 0.13 + i * 2) * 2 * k }; };
@@ -979,7 +984,7 @@ const Gorge: React.FC<{ plan: DominoPlan; t: number; joy: number; id: string }> 
       <path d={hill("a", back - 30 * k, 60 * k, 0.0052)} fill="#CFE6DA" stroke="#8FB9A6" strokeWidth={3 * k} />
       <path d={hill("b", back - 4 * k, 34 * k, 0.0078)} fill="#A9D79B" stroke={INK} strokeWidth={4 * k} />
       <path d={town.map((q) => q.wall).join("") + `M${n1(tower)} ${n1(back + 10 * k)}v${n1(-46 * k)}h${n1(19 * k)}v${n1(46 * k)}Z`} fill="#FFFDF4" stroke={INK} strokeWidth={3 * k} /><path d={town.map((q) => q.roof).join("")} fill="#D9502F" stroke={INK} strokeWidth={3 * k} /><path d={`M${n1(tower - 3 * k)} ${n1(back - 35 * k)}l${n1(12.5 * k)} ${n1(-40 * k)}l${n1(12.5 * k)} ${n1(40 * k)}Z`} fill="#2C6E77" stroke={INK} strokeWidth={3 * k} />
-      <path d={town.map((q) => q.light).join("")} fill={joy > 0 ? "#FFC53D" : "#6F8FB4"} />
+      <path d={town.map((q) => q.light).join("")} fill={interpolateColors(joy, [0, 30], ["#6F8FB4", "#FFC53D"])} />
       <path d={trees.map((q) => q.stem).join("")} stroke={INK} strokeWidth={5 * k} /><path d={trees.map((q) => q.top).join("")} fill="#3E9A4B" stroke={INK} strokeWidth={3 * k} />
       <path d={river} fill={`url(#${id}river)`} stroke={INK} strokeWidth={4 * k} />
       <path d={waves} fill="none" stroke="#E4F4FF" strokeWidth={4 * k} />
@@ -1001,10 +1006,10 @@ export const DominoGorge: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const b = ball.at(t - go);
   const landed = t - go - ball.time;
   const crank = crankAt(landed);
-  const s = landed - 4; // time of the row
-  const joy = s - fall.end;
-  const come = 1 - EASE.out(ramp(t, 0, 22));
-  const shake = joy > 0 ? 7 * k * Math.exp(-joy / 6) * Math.cos(joy * 1.1) : 0;
+  const s = landed - 6; // time of the row
+  const joy = s - restOf(fall);
+  const come = 1 - EASE.out(ramp(t, 0, 30));
+  const shake = 3 * k * hump(joy + 6, 26); // the ground gives way once under the bridge
   const r = 15 * k;
   const pin = { x: cup[0] - 52 * k, y: cup[1] + 14 * k };
   const arm = (a: number, long: number): P => [pin.x + Math.cos(a) * long, pin.y + Math.sin(a) * long];
@@ -1013,16 +1018,17 @@ export const DominoGorge: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const low = arm(Math.PI / 2 + 0.12 + crank, ground - pin.y - 24 * k);
   const railEnd: P = [edge[0], edge[1]];
   const post = { x: isShort ? Math.max(58, gorge.left - 76) : gorge.left - 120, y: ground + 10 * k };
-  const flag = joy > 0 ? EASE.outBack(ramp(joy, 4, 18)) : 0;
-  const puffs = joy > 0 && joy < 16 ? [bridge.left + 20 * k, bridge.right].flatMap((x) => [-1, 1].flatMap((side) => range(4).map((i) => ellipse(x + side * (20 + joy * (3 + i * 1.6)) * k, ground + 10 * k - Math.sin((joy / 16) * Math.PI) * (10 + i * 13) * k, (20 - i * 3) * k * (1 - joy / 16) + 0.1)))).join("") : "";
-  const drops = joy > 0 && joy < 26 ? range(9).map((i) => { const vx = (i - 4) * 2.6 * k; const vy = -(9 + pick(i, "dvy") * 6) * k; return ellipse((gorge.left + gorge.right) / 2 + vx * joy + (i - 4) * 8 * k, H - 40 * k + vy * joy + 0.5 * joy * joy * k, (6 - joy * 0.15) * k); }).join("") : "";
+  const flag = EASE.outBack(ramp(joy, 4, 34));
+  const puffs = joy > 0 && joy < 40 ? [bridge.left + 20 * k, bridge.right].flatMap((x) => [-1, 1].flatMap((side) => range(4).map((i) => ellipse(x + side * (20 + 40 * EASE.out(joy / 40) * (1 + i * 0.5)) * k, ground + 10 * k - Math.sin((joy / 40) * Math.PI) * (10 + i * 13) * k, (20 - i * 3) * k * hump(Math.sqrt(joy / 40), 1))))).join("") : "";
+  const wet = joy * 0.55; // the water flies in slow motion
+  const drops = joy > 0 && wet < 26 ? range(9).map((i) => { const vx = (i - 4) * 2.6 * k; const vy = -(9 + pick(i, "dvy") * 6) * k; return ellipse((gorge.left + gorge.right) / 2 + vx * wet + (i - 4) * 8 * k, H - 40 * k + vy * wet + 0.5 * wet * wet * k, (6 - wet * 0.15) * k * soft(wet, 0, 4) * (1 - soft(wet, 18, 26))); }).join("") : "";
   const list = tiles.map((tile: Tile, i) => ({ i, faces: facesOf(cam, tile, [place(i), 0, 0], [-1, 0], s > 0 ? angleAt(fall, i, s) : 0, [...spotsOf(i % 7, 1), ...spotsOf((i + 3) % 7, -1)]) }));
   const shadow = tiles.map((tile, i) => { const a = s > 0 ? angleAt(fall, i, s) : 0; const at = (x: number, z: number) => { const [px, py] = cam.see([x, 0, z]); return [px, ground + py] as P; }; const reach = Math.sin(a) * tile.h; const x = place(i); return i === tiles.length - 1 && a > 0.9 ? "" : poly([at(x + tile.d, tile.w * 0.6), at(x - reach - 8 * k, tile.w * 0.6), at(x - reach - 8 * k, -tile.w * 0.4), at(x + tile.d, -tile.w * 0.4)]); }).join("");
   return (
     <Full opacity={seen}>
       <defs><Across id={`${id}river`} isDown stops={[[0, "#A9D8F5"], [0.45, "#4D9BE8"], [1, "#1B5FB8"]]} /><Across id={`${id}steel`} stops={STEEL} isDown /><Across id={`${id}brass`} stops={BRASS} /></defs>
       {/* rail from the ring to the side of the page */}
-      <g opacity={ramp(t, 4, 12)}>
+      <g opacity={soft(t, 2, 18)}>
         <Rod d={`M${n1(from[0] - 16 * unit)} ${n1(from[1] + r + 2)}L${n1(railEnd[0])} ${n1(railEnd[1] + r + 2)}`} w={6 * k} fill="#B7C3D8" shine="#FFFFFF" edge={5.500 * k} />
         <path d={`M${n1(col + r + 7 * k)} ${n1(railEnd[1] - 34 * k)}V${n1(railEnd[1] + 34 * k)}`} stroke={INK} strokeWidth={13 * k} /><path d={`M${n1(col + r + 7 * k)} ${n1(railEnd[1] - 34 * k)}V${n1(railEnd[1] + 34 * k)}`} stroke="#DD1F26" strokeWidth={7 * k} />
       </g>
@@ -1044,10 +1050,10 @@ export const DominoGorge: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         {puffs && <path d={puffs} fill="#E9D8BC" stroke={INK} strokeWidth={2.4 * k} />}
         {drops && <path d={drops} fill="#8CC8F5" stroke={INK} strokeWidth={2.2 * k} />}
       </g>
-      <g transform={`translate(${n1(inCup ? cupAt[0] : b.x)} ${n1((inCup ? cupAt[1] - r * 0.9 + (b.y - cup[1]) : b.y))}) rotate(${n1((b.roll / r) * 57.3)})`} opacity={ramp(t, 4, 10)}>
+      <g transform={`translate(${n1(inCup ? cupAt[0] : b.x)} ${n1((inCup ? cupAt[1] - r * 0.9 + (b.y - cup[1]) : b.y))}) rotate(${n1((b.roll / r) * 57.3)})`} opacity={soft(t, 2, 18)}>
         <circle r={r} fill="#FFC53D" stroke={INK} strokeWidth={4.5 * k} /><path d={`M${n1(-r)} 0A${n1(r)} ${n1(r)} 0 0 0 ${n1(r)} 0Z`} fill="#DD1F26" stroke={INK} strokeWidth={3 * k} />
       </g>
-      <path d={ellipse((inCup ? cupAt[0] : b.x) - r * 0.35, (inCup ? cupAt[1] - r * 0.9 + (b.y - cup[1]) : b.y) - r * 0.42, r * 0.22)} fill="#FFFFFF" opacity={ramp(t, 4, 10)} />
+      <path d={ellipse((inCup ? cupAt[0] : b.x) - r * 0.35, (inCup ? cupAt[1] - r * 0.9 + (b.y - cup[1]) : b.y) - r * 0.42, r * 0.22)} fill="#FFFFFF" opacity={soft(t, 2, 18)} />
       <path d={`M${n1(cupAt[0] - 23 * k)} ${n1(cupAt[1] - 12 * k + come * 900 + shake)}Q${n1(cupAt[0])} ${n1(cupAt[1] + 26 * k + come * 900 + shake)} ${n1(cupAt[0] + 23 * k)} ${n1(cupAt[1] - 12 * k + come * 900 + shake)}Z`} fill="#1F6FEB" stroke={INK} strokeWidth={5 * k} />
     </Full>
   );
@@ -1080,25 +1086,25 @@ export const PendulumStar: React.FC<ObjectFx> = ({ size, duration, room = 30, ..
   const beads = range(n).map((i) => {
     const ball = i < COUNT ? i : n - 1 - i;
     const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2;
-    const up = EASE.outBack(ramp(t, 2 + ball * 1.4, 14 + ball * 1.4));
+    const up = EASE.outBack(ramp(t, 1 + ball * 1.2, 20 + ball * 1.2));
     const r = (middle.r + swing * out[ball]) * up;
     return { ball, a, up, at: [middle.x + Math.cos(a) * r, middle.y + Math.sin(a) * r] as P };
   });
   const met = metAt(t);
-  const glad = met >= 0 ? Math.exp(-met / 26) : 0;
+  const glad = soft(met, -8, 12) * (1 - soft(met, 24, 90));
   const ray = (q0: number, q1: number) => beads.map(({ a, up }) => `M${n1(middle.x + Math.cos(a) * q0 * up)} ${n1(middle.y + Math.sin(a) * q0 * up)}L${n1(middle.x + Math.cos(a) * q1 * up)} ${n1(middle.y + Math.sin(a) * q1 * up)}`).join("");
   const line = through(beads.map((q) => q.at), true);
-  const show = ramp(t, 14, 26);
+  const show = soft(t, 12, 34);
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <defs><radialGradient id={`${id}disc`} cx="100" cy="94" r="112" gradientUnits="userSpaceOnUse"><stop offset="0.55" stopColor="#BFD9FF" stopOpacity="0.25" /><stop offset="1" stopColor="#5E9BF5" stopOpacity="0.72" /></radialGradient></defs>
       <path d={ray(70, middle.r + swing + 3)} stroke={INK} strokeWidth="3.600" /><path d={ray(70, middle.r + swing + 3)} stroke="#E9B23A" strokeWidth="1.800" />
       <g opacity={show}>
-        <path d={line} fill={`url(#${id}disc)`} stroke={INK} strokeWidth="4.600" /><path d={line} fill="none" stroke={glad > 0.05 ? "#FFC53D" : "#FFFFFF"} strokeWidth="2" />
+        <path d={line} fill={`url(#${id}disc)`} stroke={INK} strokeWidth="4.600" /><path d={line} fill="none" stroke={interpolateColors(glad, [0, 0.6], ["#FFFFFF", "#FFC53D"])} strokeWidth="2" />
         <path d={ellipse(middle.x, middle.y, middle.r)} fill="none" stroke="#1554C0" strokeWidth="1" strokeDasharray="2 4" />
       </g>
       {BALLS.map(([light, main], c) => <g key={main}><path d={beads.filter((q) => q.ball === c).map((q) => ellipse(...q.at, 5.4 * Math.min(1, q.up))).join("")} fill={main} stroke={INK} strokeWidth="1.900" /><path d={beads.filter((q) => q.ball === c).map((q) => ellipse(q.at[0] - 1.700, q.at[1] - 1.900, 1.600)).join("")} fill={light} /></g>)}
-      {met >= 0 && met < 22 && <path d={range(n).map((i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; const [q0, q1] = [116 + 8 * EASE.in(met / 22), 119 + 9 * EASE.out(met / 22)]; const y1 = middle.y + Math.sin(a) * q1; return y1 > 205 || y1 < -room - 2 ? "" : `M${n1(middle.x + Math.cos(a) * q0)} ${n1(middle.y + Math.sin(a) * q0)}L${n1(middle.x + Math.cos(a) * q1)} ${n1(y1)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(3.4 * (1 - met / 22) + 0.1)} />}
+      {met >= 0 && met < 40 && <path d={range(n).map((i) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; const [q0, q1] = [116 + 8 * EASE.in(met / 40), 119 + 9 * EASE.out(met / 40)]; const y1 = middle.y + Math.sin(a) * q1; return y1 > 205 || y1 < -room - 2 ? "" : `M${n1(middle.x + Math.cos(a) * q0)} ${n1(middle.y + Math.sin(a) * q0)}L${n1(middle.x + Math.cos(a) * q1)} ${n1(y1)}`; }).join("")} stroke="#E08A12" strokeWidth={n1(3.4 * hump(Math.sqrt(met / 40), 1))} />}
     </OnObject>
   );
 };
@@ -1126,9 +1132,8 @@ export const PendulumHarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const low = big * 1.5 * cos; // from the middle of a hanging ball down to the table
   const floor = (z: number) => row + low + z * sin;
   const balls = out.map((q, i) => { const a = swingAt(harp, i, t); const l = harp.long[i] * k; const z = q * deep; return { i, z, x: x(i), y: pivot(i) + l * Math.cos(a) * cos + z * sin, r: big * (1 + z / (1500 * k)) }; });
-  const come = 1 - EASE.out(ramp(t, 0, 24));
+  const come = 1 - EASE.out(ramp(t, 0, 30));
   const met = metAt(t);
-  const glad = met >= 0 ? Math.exp(-met / 30) : 0;
   const [left, right] = [x(0) - gap * 0.86, x(COUNT - 1) + gap * 0.86];
   const [backEdge, frontEdge] = [floor(-deep * margin), floor(deep * margin)];
   const slant = (y: number, s: number) => (s < 0 ? left - 30 * body : right + 30 * body) + s * ((y - backEdge) / (frontEdge - backEdge)) * 34 * body;
@@ -1137,8 +1142,8 @@ export const PendulumHarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const lie = combAt(t);
   const comb = (s: 1 | -1) => through([-0.6, ...range(COUNT), COUNT - 0.4].map((i): P => { const n = Math.max(0, Math.min(COUNT - 1, Math.round(i))); const l = harp.long[n] * k; const held = pivot(n) + Math.sqrt(l * l - (HARP.reach * k) ** 2) * cos + s * (deep + big * 0.9) * sin; return [mid + (i - (COUNT - 1) / 2) * gap, mix(held, floor(s * deep * (margin - 0.23)), Math.min(1, lie / 1.5))]; }));
   const dial = isShort ? { x: W - 104, y: Math.min(near + 128, pivot(COUNT - 1) - 176), r: 78 } : { x: right + 120, y: H - 128, r: 52 };
-  const turn = roundAt(t) * (t < LET_GO + 210 ? 180 : 360) + (t < LET_GO + 210 ? 180 : 0);
-  const ringing = met >= 0 ? Math.exp(-met / 16) * Math.sin(met * 1.4) * 9 : 0;
+  const turn = roundAt(t) * (t < LET_GO + HALF ? 180 : 360) + (t < LET_GO + HALF ? 180 : 0);
+  const ringing = settle(met, 9, 36);
   const lamps = out.map((q) => ramp(q, 0.35, 0.95));
   const cord = through(balls.map((b): P => [b.x, floor(b.z)]));
   const lanes = range(COUNT).map((i) => `M${n1(x(i))} ${n1(floor(-deep * 1.25))}V${n1(floor(deep * 1.25))}`).join("");
@@ -1156,9 +1161,9 @@ export const PendulumHarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <path d={poly([[slant(backEdge, -1), backEdge], [slant(backEdge, 1), backEdge], [slant(frontEdge, 1), frontEdge], [slant(frontEdge, -1), frontEdge]])} fill={`url(#${id}felt)`} stroke={INK} strokeWidth={4 * body} />
         <path d={lanes} stroke="#7FB0FF" strokeWidth={7 * body} opacity="0.35" /><path d={range(COUNT).map((i) => [-1, 1].map((s) => `M${n1(x(i) - 13 * body)} ${n1(floor(s * deep))}h${n1(26 * body)}`).join("")).join("") + `M${n1(x(0) - gap * 0.5)} ${n1(floor(0))}H${n1(x(COUNT - 1) + gap * 0.5)}`} stroke="#CFE0FB" strokeWidth={2.6 * body} />
         <path d={poly([[slant(frontEdge, -1) - 26 * body, frontEdge + 12 * body], [slant(frontEdge, 1) + 26 * body, frontEdge + 12 * body], [slant(frontEdge, 1) + 26 * body, frontEdge + (isShort ? 66 : 34)], [slant(frontEdge, -1) - 26 * body, frontEdge + (isShort ? 66 : 34)]])} fill={`url(#${id}wood)`} stroke={INK} strokeWidth={6 * body} /><path d={`M${n1(slant(frontEdge, -1) - 20 * body)} ${n1(frontEdge + 18 * body)}H${n1(slant(frontEdge, 1) + 20 * body)}`} stroke="#E8AE70" strokeWidth={3.5 * body} />
-        {lamps.map((q, i) => { const [cx, cy, r] = [x(i) + (x(i) - mid) * 0.03, frontEdge + (isShort ? 40 : 23), 14 * (isShort ? 1 : 0.62)]; return <g key={i}>{q > 0.05 && <circle cx={cx} cy={cy} r={n1(r * (1.3 + q * 0.6))} fill={BALLS[i][0]} opacity={0.75 * q} />}<circle cx={cx} cy={cy} r={r} fill={q > 0.4 ? BALLS[i][0] : BALLS[i][2]} stroke={INK} strokeWidth={4 * body} /><circle cx={cx - r * 0.3} cy={cy - r * 0.35} r={r * 0.25} fill="#FFFFFF" opacity={0.4 + 0.6 * q} /></g>; })}
+        {lamps.map((q, i) => { const [cx, cy, r] = [x(i) + (x(i) - mid) * 0.03, frontEdge + (isShort ? 40 : 23), 14 * (isShort ? 1 : 0.62)]; return <g key={i}>{q > 0 && <circle cx={cx} cy={cy} r={n1(r * (1.3 + q * 0.6))} fill={BALLS[i][0]} opacity={0.75 * q} />}<circle cx={cx} cy={cy} r={r} fill={interpolateColors(q, [0, 1], [BALLS[i][2], BALLS[i][0]])} stroke={INK} strokeWidth={4 * body} /><circle cx={cx - r * 0.3} cy={cy - r * 0.35} r={r * 0.25} fill="#FFFFFF" opacity={0.4 + 0.6 * q} /></g>; })}
         {/* shadows, joined by a cord of light: the wave as seen from above */}
-        <path d={cord} fill="none" stroke="#FFFFFF" strokeWidth={5 * body} opacity={0.5 * ramp(t, LET_GO + 6, LET_GO + 24)} />
+        <path d={cord} fill="none" stroke="#FFFFFF" strokeWidth={5 * body} opacity={0.5 * soft(t, LET_GO + 4, LET_GO + 36)} />
         <path d={balls.map((b) => ellipse(b.x + 5 * body, floor(b.z), b.r * 0.98, b.r * 0.55)).join("")} fill="#081A3A" opacity="0.5" />
         <Leg at={left} top={pivot(0) - 26 * body} /><Leg at={right} top={(isShort ? dial.y + dial.r : pivot(COUNT - 1) - 6 * body)} />
         <path d={comb(-1)} fill="none" stroke={INK} strokeWidth={15 * body} /><path d={comb(-1)} fill="none" stroke="#E9B23A" strokeWidth={8 * body} />
@@ -1185,7 +1190,7 @@ export const PendulumHarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         {/* the dial of the round; its bell rings when all meet */}
         <g transform={`translate(${n1(dial.x)} ${n1(dial.y)}) scale(${(dial.r / 78).toFixed(3)})`} stroke={INK}>
           <g transform={`rotate(${n1(ringing)} 0 -78)`}><path d="M-30 -84C-28 -118 28 -118 30 -84Z" fill="#FFC53D" strokeWidth="5" /><path d="M-19 -92C-17 -105 -8 -109 0 -109" stroke="#FFF3C9" strokeWidth="4" fill="none" /><circle cy="-114" r="6" fill="#DD1F26" strokeWidth="4" /></g>
-          {glad > 0.08 && met < 40 && <path d={[-1, 1].map((s) => range(2).map((i) => `M${n1(s * (40 + i * 13 + met * 0.4))} -116q${s * 9} 13 ${s * 3} 28`).join("")).join("")} stroke="#E08A12" strokeWidth={n1(6 * glad)} fill="none" />}
+          {met >= 0 && met < 44 && <path d={[-1, 1].map((s) => range(2).map((i) => `M${n1(s * (40 + i * 13 + met * 0.4))} -116q${s * 9} 13 ${s * 3} 28`).join("")).join("")} stroke="#E08A12" strokeWidth={n1(6 * hump(Math.sqrt(met / 44), 1))} fill="none" />}
           <circle r="78" fill={`url(#${id}brass)`} strokeWidth="6" /><circle r="64" fill="#FFFDF4" strokeWidth="4" />
           <path d={`M0 0V-58A58 58 0 ${turn % 360 > 180 ? 1 : 0} 1 ${n1(Math.sin((turn * Math.PI) / 180) * 58)} ${n1(-Math.cos((turn * Math.PI) / 180) * 58)}Z`} fill="#BFD9FF" stroke="none" />
           <path d={range(24).map((i) => { const a = (i / 24) * Math.PI * 2; const q = i % 12 === 0 ? 42 : i % 6 === 0 || i % 8 === 0 ? 48 : 54; return `M${n1(Math.sin(a) * q)} ${n1(-Math.cos(a) * q)}L${n1(Math.sin(a) * 60)} ${n1(-Math.cos(a) * 60)}`; }).join("")} strokeWidth="4" />

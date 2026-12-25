@@ -1,5 +1,6 @@
-import { mix, pick, ramp, range } from "../vfxTools";
+import { mix, pick, range } from "../vfxTools";
 import type { Page, Spot } from "./pack15Page";
+import { hump, soft } from "./packTiming";
 
 /**
  * Church bells on ropes, and the news they ring out over a town.
@@ -55,10 +56,10 @@ const between = (list: number[], t: number) => { const at = Math.min(list.length
 export const bellAt = (bell: Bell, t: number) => { const { bell: angles, clapper, strikes } = swingOf(bell); const last = strikes.filter((at) => at <= t).pop(); return { turn: between(angles, t), clapper: between(clapper, t), rung: last === undefined ? 999 : t - last }; };
 
 /* ---------------------------------------------------------------- sound */
-export const SPEED = 8.5; // units of the board per frame
+export const SPEED = 5.6; // units of the board per tick
 /** Rings on their way: middle, radius, strength. */
-export const ringsAt = (bells: Bell[], t: number, y: number, far: number) => bells.flatMap((bell) => swingOf(bell).strikes.filter((at) => at <= t && (t - at) * SPEED < far).map((at) => { const r = (t - at) * SPEED + bell.r; return { x: bell.x, y, r, strong: Math.min(1, 95 / r) * (1 - ramp(r, far * 0.75, far)) }; }));
-/** Time since the first ring reached a place; negative before. Every later ring that arrives makes `knock` jump to 1. */
+export const ringsAt = (bells: Bell[], t: number, y: number, far: number) => bells.flatMap((bell) => swingOf(bell).strikes.filter((at) => at <= t && (t - at) * SPEED < far).map((at) => { const r = (t - at) * SPEED + bell.r; return { x: bell.x, y, r, strong: Math.min(1, 95 / r) * soft(t - at, 0, 12) * (1 - soft(r, far * 0.6, far)) }; }));
+/** Time since the first ring reached a place; negative before. Every later ring that arrives makes `knock` swell to 1 and die away. */
 export const heardAt = (bells: Bell[], y: number, [px, py]: Spot, t: number) => {
   let [first, last] = [Infinity, Infinity];
   for (const bell of bells) for (const at of swingOf(bell).strikes) {
@@ -66,7 +67,7 @@ export const heardAt = (bells: Bell[], y: number, [px, py]: Spot, t: number) => 
     const age = t - at - (Math.hypot(px - bell.x, py - y) - bell.r) / SPEED;
     if (age >= 0) { first = first === Infinity ? age : Math.max(first, age); last = Math.min(last, age); }
   }
-  return { since: first === Infinity ? -1 : first, knock: last === Infinity ? 0 : Math.exp(-last / 5) };
+  return { since: first === Infinity ? -1 : first, knock: last === Infinity ? 0 : hump(Math.sqrt(last / 26), 1) };
 };
 
 /* ---------------------------------------------------------------- the town */
@@ -95,12 +96,15 @@ export const panesOf = ({ w, wall, look }: House): Pane[] => {
 };
 
 /* ---------------------------------------------------------------- pigeons */
-export type Pigeon = { x: number; y: number; flap: number; look: number; isFlying: boolean; k: number };
+export type Pigeon = { x: number; y: number; flap: number; look: number; sits: number; k: number }; // look: -1 to 1, turning round; sits: 0 = in the air
 /** Pigeons sit on the beam, are startled by the first stroke, fly one round (faster downhill, slower uphill) and come back. */
 export const pigeonsAt = (t: number, startle: number, seats: Spot[], around: { x: number; y: number; rx: number; ry: number }): Pigeon[] => seats.map(([sx, sy], i) => {
-  const age = t - startle - i * 2.5;
-  const flight = 96 + 9 * i;
-  if (age < 0 || age > flight) return { x: sx, y: sy + (age > flight ? -1.6 * Math.exp(-(age - flight) / 4) * Math.abs(Math.sin((age - flight) / 2)) : 0), flap: 0, look: Math.floor((t + i * 23) / 40) % 2 ? 1 : -1, isFlying: false, k: 1 };
+  const age = t - startle - i * 4;
+  const flight = 150 + 9 * i;
+  const turned = (t + i * 23) / 90; // now and then one turns round
+  const way0 = Math.floor(turned) % 2 ? 1 : -1;
+  const rests = way0 * mix(-1, 1, soft(turned % 1, 0, 0.16));
+  if (age < 0 || age > flight) return { x: sx, y: sy, flap: i, look: rests, sits: 1, k: 1 };
   const s = age / flight;
   const ease = s * s * (3 - 2 * s);
   const start = Math.atan2((sy - around.y) / around.ry, (sx - around.x) / around.rx);
@@ -108,5 +112,7 @@ export const pigeonsAt = (t: number, startle: number, seats: Spot[], around: { x
   const far = Math.hypot((sx - around.x) / around.rx, (sy - around.y) / around.ry);
   const out = mix(far, 1 + 0.12 * i, Math.sin(Math.PI * s) ** 0.6);
   const way = -(i % 2 ? -1 : 1) * Math.sin(a);
-  return { x: around.x + around.rx * out * Math.cos(a), y: around.y + around.ry * out * Math.sin(a), flap: age * (s < 0.12 || s > 0.88 ? 1.5 : 1.05) + i, look: way >= 0 ? 1 : -1, isFlying: true, k: 1 };
+  const sits = 1 - soft(age, 0, 9) * (1 - soft(age, flight - 9, flight));
+  const flown = Math.max(-1, Math.min(1, way * 5));
+  return { x: around.x + around.rx * out * Math.cos(a), y: around.y + around.ry * out * Math.sin(a), flap: age * 0.62 + i, look: mix(flown, rests, 1 - soft(age, 0, 14) * (1 - soft(age, flight - 14, flight))), sits, k: 1 };
 });

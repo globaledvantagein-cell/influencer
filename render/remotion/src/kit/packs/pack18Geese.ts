@@ -1,11 +1,12 @@
 import { minJerk } from "../objectStyle";
 import { mix, pick, ramp, range } from "../vfxTools";
+import { settle, soft } from "./packTiming";
 import type { Dot } from "./pack18Shapes";
 
 /**
  * Greylag geese on their way north, in units of pack10Page.ts; a goose is 1 long from bill to tail before it is scaled.
  *  - Size: 85 cm long, 165 cm across, so half a span is 0.97 of its length. Cruising speed 16 m/s, 4.4 wing beats a second;
- *    shown at half speed, 13.6 frames a beat, or thirty pictures a second would tear the beat apart.
+ *    shown in slow motion, 24 ticks a beat, so the eye can follow every wing.
  *  - A wing has an arm and a hand. The hand follows the arm a quarter beat late, and on the way up it folds back at the wrist,
  *    so the wing meets less air. It twists: going down its back edge stands higher, going up lower.
  *  - The body answers the wings: it is pushed up while they go down, by 0.03 of its length.
@@ -13,9 +14,9 @@ import type { Dot } from "./pack18Shapes";
  *    (Portugal and others 2014, ibises): 1.25 m behind at a wave of 3.6 m = 0.35 of a beat. The leader works hardest,
  *    so it falls back after a while and the next one takes over.
  *  - A slack cord hangs in a curve whose sag follows from its length: sag = sqrt(3/8 * w * (length - w)); when it is pulled
- *    tight it hums like a string.
+ *    tight it gives once, softly.
  */
-const BEAT = 13.6;
+const BEAT = 24;
 const LATE = 0.35;
 type Spot3 = readonly [x: number, y: number, z: number];
 type Wing = { upper: { flight: Dot[][]; covert: Dot[][] }; under: { flight: Dot[][]; covert: Dot[][] }; lines: Dot[][] };
@@ -81,15 +82,15 @@ export const carrierAt = (n: 0 | 1, t: number, isWide: boolean): Goose => {
   const rest = n ? [isWide ? 252 : 226, isWide ? -8 : 4] : [isWide ? -44 : -19, isWide ? -16 : 12];
   const start = n ? -6 : 2;
   const [pass, far] = [start + (n ? 24 : 18), TIGHT[n]];
-  const low = n ? [196, 132] : [-6, 138];
-  const x = t < pass ? move(t, start - 14, pass + 8, n ? -150 : -170, low[0]) : mix(move(pass, start - 14, pass + 8, n ? -150 : -170, low[0]), rest[0], minJerk(ramp(t, pass, far)));
-  const y = t < pass ? 128 + 10 * Math.sin(t / 9) : mix(128 + 10 * Math.sin(pass / 9), rest[1], minJerk(ramp(t, pass, far + 4)));
-  const pulled = Math.max(0, t - far);
-  const jolt = 5 * Math.exp(-pulled / 9) * Math.sin(pulled * 0.42) * (t > far ? 1 : 0);
-  const climb = ramp(t, pass, pass + 10) * (1 - ramp(t, far - 6, far + 8));
+  const low = n ? [238, 132] : [-6, 138];
+  // both movements overlap, so it never stands still in between
+  const x = mix(move(t, start - 14, pass + 10, n ? -150 : -170, low[0]), rest[0], minJerk(ramp(t, pass - 6, far)));
+  const y = mix(128 + 10 * Math.sin(t / 16), rest[1], minJerk(ramp(t, pass - 6, far + 6)));
+  const jolt = settle(t - far + 4, 3.4, 52);
+  const climb = soft(t, pass - 4, pass + 16) * (1 - soft(t, far - 14, far + 10));
   const size = isWide ? 78 : 70;
   const turns = t / BEAT + n * 0.45;
-  return { x: x + Math.sin(t / 31 + n * 2) * 2.4, y: y + jolt + Math.sin(t / 23 + n) * 2.2, size, turns, power: mix(0.9, 1.12, climb), tilt: -7 - 20 * climb, pitch: -0.12, seed: n };
+  return { x: x + Math.sin(t / 40 + n * 2) * 2.4, y: y + jolt + Math.sin(t / 32 + n) * 2.2, size, turns, power: mix(0.9, 1.12, climb), tilt: -7 - 20 * climb, pitch: -0.12, seed: n };
 };
 /** End of the plank under the object to which goose `n` is tied, and the length of its cord. */
 export const PLANK = { y: 191, half: 92 };
@@ -97,11 +98,11 @@ export const cordAt = (t: number, from: Dot, to: Dot, long: number, since: numbe
   const wide = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const spare = Math.max(0, long - wide);
   const sag = Math.min(60, Math.sqrt(0.375 * wide * spare));
-  const hum = since > 0 ? 4.5 * Math.exp(-since / 13) * Math.sin(since * 1.15) : 0;
+  const hum = settle(since + 4, 2.4, 36);
   const [nx, ny] = [-(to[1] - from[1]) / wide, (to[0] - from[0]) / wide];
   return range(13).map((i): Dot => {
     const q = i / 12;
-    const bow = hum * Math.sin(Math.PI * q) + Math.sin(t / 17 + q * 5) * 0.5 * Math.sin(Math.PI * q);
+    const bow = hum * Math.sin(Math.PI * q) + Math.sin(t / 26 + q * 5) * 0.5 * Math.sin(Math.PI * q);
     return [mix(from[0], to[0], q) + nx * bow, mix(from[1], to[1], q) + ny * bow + 4 * sag * q * (1 - q)];
   });
 };

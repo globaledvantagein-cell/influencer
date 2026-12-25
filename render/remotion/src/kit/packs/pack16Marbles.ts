@@ -1,5 +1,6 @@
 import { EASE } from "../motion";
 import { mix, ramp, range } from "../vfxTools";
+import { softStart } from "./packTiming";
 
 /**
  * Glass marbles jump over a row of tuned drums. Everything is thrown, falls and bounces by the book:
@@ -109,7 +110,7 @@ const later: Run[] = [];
   const pull = ((5 / 14) * c.g * (c.rail.y0 - c.rail.y1)) / (c.rail.x1 - c.rail.x0); // half of what the slope of the rail adds to the speed
   /** Down the pole: starts from rest, soon as fast as friction allows. `behind` = the pole hides it. */
   const slideAt = (s: number) => {
-    const u = (s < 9 ? (s * s) / 18 : s - 4.5) / (SLIDE - 4.5);
+    const u = softStart(s, 14) / (SLIDE - 7);
     const a = u * c.pole.turns * 2 * Math.PI;
     const top = railY(c.rail.x0);
     return { x: c.pole.x + Math.sin(a) * c.pole.r, y: mix(top, c.out[1], u), isBehind: Math.cos(a) < -0.05 };
@@ -128,13 +129,14 @@ const later: Run[] = [];
       const x = Math.max(slot, c.lift.x - ROLL * since - pull * since * since);
       return { x, y: railY(Math.min(x, c.rail.x1)), roll: x / c.r, layer: "front" };
     }
-    if (t < from + SLIDE) { const p = slideAt(t - from); return { x: p.x, y: p.y, roll: (t - from) * 0.3, layer: p.isBehind ? "behind" : "front" }; }
+    if (t < from + SLIDE) { const p = slideAt(t - from); return { x: p.x, y: p.y, roll: c.rail.x0 / c.r + (t - from) * 0.3, layer: p.isBehind ? "behind" : "front" }; }
     const r = run(n);
+    const rollIn = (at: number) => c.rail.x0 / c.r + SLIDE * 0.3 + (at - from - SLIDE) * 0.12;
     if (t >= r.end) return null;
-    if (r.roll && t >= r.roll.t) { const s = t - r.roll.t; const x = r.roll.x + r.roll.v * s + (c.g * lean * 5 * s * s) / 14; return { x, y: trayY(x), roll: x / c.r, layer: "front" }; }
+    if (r.roll && t >= r.roll.t) { const s = t - r.roll.t; const x = r.roll.x + r.roll.v * s + (c.g * lean * 5 * s * s) / 14; return { x, y: trayY(x), roll: rollIn(r.roll.t) + (x - r.roll.x) / c.r, layer: "front" }; }
     const a = [...r.arcs].reverse().find((q) => q.t <= t)!;
     const s = t - a.t;
-    return { x: a.x + a.vx * s, y: a.y + a.vy * s + (c.g * s * s) / 2, roll: t * 0.12, layer: "front" };
+    return { x: a.x + a.vx * s, y: a.y + a.vy * s + (c.g * s * s) / 2, roll: rollIn(t), layer: "front" };
   };
   /** All hits of a drum before `t`: how long ago the last one was. */
   const sinceHit = (pad: number, t: number) => { let since = 999; for (let n = 0; releaseOf(n) + SLIDE < t; n++) for (const h of run(n).hits) if (h.pad === pad && h.t <= t) since = Math.min(since, t - h.t); return since; };

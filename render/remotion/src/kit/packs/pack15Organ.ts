@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import { type Page, springAt } from "./pack15Page";
+import { inOut, soft } from "./packTiming";
 
 /**
  * A pipe organ that plays by itself.
@@ -18,8 +19,8 @@ export const STOPS = [
   { name: ["Tremu-", "lant"], at: 182 },
   { name: ["Gedackt", "16'"], at: Infinity },
 ] as const;
-/** How far a knob is out: it slides, hits its stop and trembles. */
-export const pulledAt = (i: number, t: number) => springAt(t - STOPS[i].at, 0.42, 0.24);
+/** How far a knob is out: it slides on felt. */
+export const pulledAt = (i: number, t: number) => springAt(t - STOPS[i].at, 0.2);
 
 /* ---------------------------------------------------------------- pipes */
 export type Pipe = { x: number; w: number; foot: number; long: number; rank: 0 | 1; late: number; midi: number };
@@ -58,11 +59,11 @@ export const towerOf = ({ board }: Page) => {
   const half = (board.right - board.left) / 2;
   return { top, inner: half - wide - 3, outer: half };
 };
-/** Share of its length a pipe has: they shoot up out of the wind chest, the long ones slower. */
-export const risenAt = ({ rank, late, long }: Pipe, t: number) => springAt(t - STOPS[rank].at - 4 - late, 0.3 - long * 0.0006, 0.17);
+/** Share of its length a pipe has: they grow up out of the wind chest, the long ones slower. */
+export const risenAt = ({ rank, late, long }: Pipe, t: number) => springAt(t - STOPS[rank].at - 4 - late, 0.18 - long * 0.0003);
 
 /* ---------------------------------------------------------------- music */
-const BEAT = 21;
+const BEAT = 26;
 const FIRST = 62;
 /** Bass, tenor, alto, soprano, and how many beats. */
 const SONG: [number[], number][] = [
@@ -75,39 +76,39 @@ export const chordsAt = (t: number) => {
   if (t < FIRST) return [];
   const round = Math.floor((t - FIRST) / ROUND);
   let at = FIRST + round * ROUND;
-  return [...SONG.map(([notes, beats]) => { const from = at; at += beats * BEAT; return { notes, from, to: at - 3 }; }), { notes: SONG[0][0], from: at, to: at + BEAT - 3 }].filter(({ from, to }) => t >= from && t < to + 14).map((chord) => ({ ...chord, loud: (1 - Math.exp(-(t - chord.from) / 2.6)) * (t > chord.to ? Math.exp(-(t - chord.to) / 3) : 1) }));
+  return [...SONG.map(([notes, beats]) => { const from = at; at += beats * BEAT; return { notes, from, to: at - 3 }; }), { notes: SONG[0][0], from: at, to: at + BEAT - 3 }].filter(({ from, to }) => t >= from && t < to + 16).map((chord) => ({ ...chord, loud: soft(t, chord.from, chord.from + 11) * (1 - soft(t, chord.to, chord.to + 16)) }));
 };
-/** Which keys are down, 0 ... 1. A key has 3 frames of way. */
+/** Which keys are down, 0 ... 1. */
 export const keysAt = (t: number) => {
   const down = new Map<number, number>();
-  for (const { notes, from, to } of chordsAt(t)) for (const note of notes) down.set(note, Math.max(down.get(note) ?? 0, ramp(t, from, from + 3) * (1 - ramp(t, to, to + 4))));
+  for (const { notes, from, to } of chordsAt(t)) for (const note of notes) down.set(note, Math.max(down.get(note) ?? 0, soft(t, from - 1, from + 7) * (1 - soft(t, to - 2, to + 7))));
   return down;
 };
 /** How loud every pipe is. The mixture adds the octave and the twelfth, a real mixture does the same with small pipes. */
 export const loudAt = (pipes: Pipe[], t: number) => {
   const voices = new Map<number, number>();
-  const hasMixture = t > STOPS[1].at + 12;
-  for (const { notes, loud } of chordsAt(t)) for (const note of notes) for (const add of hasMixture ? [0, 12, 19] : [0]) voices.set(note + add, Math.max(voices.get(note + add) ?? 0, loud));
-  const shake = 1 - 0.32 * ramp(t, STOPS[4].at, STOPS[4].at + 12) * (0.5 + 0.5 * Math.sin(t * 0.75));
+  const mixture = soft(t, STOPS[1].at + 12, STOPS[1].at + 40);
+  for (const { notes, loud } of chordsAt(t)) for (const note of notes) for (const add of mixture > 0 ? [0, 12, 19] : [0]) voices.set(note + add, Math.max(voices.get(note + add) ?? 0, add ? loud * mixture : loud));
+  const shake = 1 - 0.28 * soft(t, STOPS[4].at, STOPS[4].at + 40) * (0.5 + 0.5 * Math.sin(t * 0.24)); // the tremulant, slowed down for the eye
   return pipes.map((pipe) => (voices.get(pipe.midi) ?? 0) * ramp(risenAt(pipe, t), 0.92, 0.99) * shake);
 };
 
 /* ---------------------------------------------------------------- wind */
-const STROKE = 74;
+const STROKE = 90;
 /** Opening of the two bellows, 0 ... 1: both are filled first, then they take turns. */
 export const bellowsAt = (t: number, i: 0 | 1) => {
-  const fill = 1 - (1 - ramp(t, 14 + i * 9, 48 + i * 9)) ** 3;
-  const phase = ((t - 60) / STROKE + i * 0.5) % 1;
-  if (t < 60 + (i ? 0 : STROKE / 2)) return fill;
-  // down for two thirds of the time (even speed: the weights), up again in one third (a rope pulls)
-  return phase < 0.64 ? 1 - 0.8 * (phase / 0.64) : 1 - 0.8 * (0.5 + 0.5 * Math.cos((Math.PI * (phase - 0.64)) / 0.36));
+  const from = 62 + (i ? STROKE / 2 : 0);
+  if (t < from) return soft(t, 10 + i * 9, 60 + i * 9);
+  // down for two thirds of the time (the weights), up again in one third (a rope pulls)
+  const phase = ((t - from) / STROKE) % 1;
+  return 1 - 0.8 * soft(phase, 0, 0.62) * (1 - soft(phase, 0.62, 1));
 };
 /** Turn of the star with its bells: the wind wheel starts slowly against its friction. Degrees. */
-export const starTurnAt = (t: number) => { const age = Math.max(0, t - STOPS[3].at - 10); return 5.2 * (age - 26 * (1 - Math.exp(-age / 26))); };
+export const starTurnAt = (t: number) => { const age = Math.max(0, t - STOPS[3].at - 10); return 3 * (age - 26 * (1 - Math.exp(-age / 26))); };
 /** Old dust that the first wind blows out of the pipes; it sinks slowly. */
 export const dustAt = (pipes: Pipe[], t: number) => pipes.flatMap((pipe, n) => range(2).flatMap((i) => {
   const age = t - STOPS[pipe.rank].at - 12 - pipe.late - 5 * pick(n * 2 + i, "dust-late");
-  if (age < 0 || age > 54) return [];
-  const out = 1 - Math.exp(-age / 7);
-  return [{ x: pipe.x + (pick(n * 2 + i, "dust-x") - 0.5) * 22 * out + 1.4 * Math.sin(age / 8 + n), y: BASE - pipe.foot - pipe.long - 7 * out * pick(n + i * 50, "dust-up") + 0.34 * age, r: mix(0.7, 1.7, pick(n * 2 + i, "dust-r")) * (1 - age / 54) }];
+  if (age < 0 || age > 90) return [];
+  const out = 1 - Math.exp(-age / 13);
+  return [{ x: pipe.x + (pick(n * 2 + i, "dust-x") - 0.5) * 22 * out + 1.4 * Math.sin(age / 13 + n), y: BASE - pipe.foot - pipe.long - 9 * out * pick(n + i * 50, "dust-up") + 0.2 * age, r: mix(0.7, 1.7, pick(n * 2 + i, "dust-r")) * inOut(age, 90, 14, 50) }];
 }));

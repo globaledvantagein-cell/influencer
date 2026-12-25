@@ -47,8 +47,8 @@ export const netOf = (plain: Plain): Net => {
   return net;
 };
 export const ridgeAt = ({ from, to, born }: Ridge, t: number): [Spot, Spot] | null => {
-  const s = t <= born ? 0 : Math.sqrt(Math.min(1, (t - born) / 34));
-  if (s <= 0.05) return null;
+  const s = t <= born ? 0 : 1 - (1 - Math.min(1, (t - born) / 64)) ** 2;
+  if (s <= 0) return null;
   const at = (part: number): Spot => [mix(from[0], to[0], part), mix(from[1], to[1], part)];
   return [at(0.5 - s / 2), at(0.5 + s / 2)];
 };
@@ -56,7 +56,7 @@ export const ridgeAt = ({ from, to, born }: Ridge, t: number): [Spot, Spot] | nu
 export const waterAt = (field: Field, t: number) => {
   const s = Math.max(0, Math.min(1, (t - 26) / (field.dries - 26)));
   const rest = pick(Math.round(field.middle[0] * 7 + field.middle[1] * 13), "slw") > 0.36 ? 0.74 : 0;
-  return mix(1, rest, s ** 1.6);
+  return mix(1, rest, soft(s));
 };
 /** How salty the ponds of one band are, 0..1. */
 export const brineAt = (t: number, band: number) => { const s = Math.max(0, Math.min(1, (t - 22 - (BANDS - band) * 9) / 74)); return s * s * (3 - 2 * s); };
@@ -77,7 +77,8 @@ export const cubeFaces = ({ x, y }: Cube, size: number): { faces: Face[]; outlin
     const inset = (k: number, sink: number) => quad.map((q): Spot => [mix(middle[0], q[0], k) - n[0] * sink, mix(middle[1], q[1], k) - n[1] * sink]);
     faces.push({ points: quad, tone: base });
     if (size < 7) return;
-    [0.72, 0.46, 0.22].forEach((k, i) => { const step = inset(k, size * 0.05 * (i + 1)); faces.push({ points: step, tone: Math.max(0, base - 1 - (i % 2 ? 0 : 1) + (i === 2 ? -1 : 0)) }); steps.push(step); });
+    const deep = soft((size - 7) / 6); // the steps open from the middle of the face
+    [0.72, 0.46, 0.22].forEach((k, i) => { const step = inset(k * deep, size * 0.05 * (i + 1)); faces.push({ points: step, tone: Math.max(0, base - 1 - (i % 2 ? 0 : 1) + (i === 2 ? -1 : 0)) }); steps.push(step); });
   });
   return { faces, steps, outline: [top, right, down(right), down(front), down(left), left] };
 };
@@ -86,7 +87,7 @@ export const CUBES: Cube[] = ([
   [22, 187, 27, 0, 0], [-4, 191, 20, 1, 0], [178, 187, 28, 0, 0], [204, 191, 21, 1, 0], [46, 189, 17, 2, 0], [153, 189, 18, 2, 0],
   [8, 199, 15, 2, 1], [32, 201, 11, 3, 1], [190, 199, 16, 2, 1], [167, 201, 11, 3, 1], [-18, 199, 9, 4, 1], [217, 200, 10, 4, 1], [52, 202, 7, 5, 1], [147, 202, 7, 5, 1],
 ] as const).map(([x, y, size, turn, isFront], i) => ({ x, y, size, born: 34 + turn * 13 + pick(i, "slc") * 8, isFront: Boolean(isFront) }));
-export const cubeSize = (cube: Cube, t: number) => (t <= cube.born ? 0 : cube.size * Math.sqrt(Math.min(1, (t - cube.born) / 80)));
+export const cubeSize = (cube: Cube, t: number) => (t <= cube.born ? 0 : cube.size * (1 - (1 - Math.min(1, (t - cube.born) / 90)) ** 2.2));
 
 /* flamingos */
 /** Points of a bird that looks to the right, 100 units high; the ground (or the air under it) is y = 0. */
@@ -103,19 +104,19 @@ const between = (a: Pose, b: Pose, s: number): Pose => {
 const soft = (s: number) => { const c = Math.max(0, Math.min(1, s)); return c * c * (3 - 2 * c); };
 /** Standing birds change between two poses: down for some seconds, then a look round. */
 export const grazeAt = (t: number, i: number): Pose => {
-  const every = 104 + i * 13;
+  const every = 150 + i * 17;
   const s = (t + i * 37) % every;
-  const up = soft((s - every + 40) / 12) * (1 - soft((s - every + 13) / 12));
+  const up = soft((s - every + 76) / 28) * (1 - soft((s - every + 28) / 28));
   const pose = between(POSES.FEED, POSES.STAND, up);
   // while it feeds, the bill goes to and fro in the water
-  const sweep = Math.sin(t / 5 + i) * 2.4 * (1 - up);
+  const sweep = Math.sin(t / 11 + i) * 2.4 * (1 - up);
   return { ...pose, legs: FEED.legs, neck: pose.neck.map(([x, y], n): Spot => [x + sweep * (n / 4), y]) };
 };
 export type Flight = { x: number; y: number; k: number; side: number; pitch: number; pose: Pose; flap: number; isDown: number };
-/** Beats of a wing per frame: about two and a half in a second. */
-const BEAT = (Math.PI * 2) / 12;
-export const LANDS = [112, 126] as const;
-const TAKES_OFF = 44;
+/** Beats of a wing per tick: slow motion, not quite one and a half in a second. */
+const BEAT = (Math.PI * 2) / 22;
+export const LANDS = [136, 154] as const;
+const TAKES_OFF = 42;
 /** One of the two that leave the lake, climb past the words and come down beside the object. */
 export const flightAt = (page: ScenePage, plain: Plain, side: number, t: number): Flight => {
   const lands = side < 0 ? LANDS[0] : LANDS[1];
@@ -124,7 +125,7 @@ export const flightAt = (page: ScenePage, plain: Plain, side: number, t: number)
   const from: Spot = [lane - side * (page.isShort ? 30 : 10), plain.horizon + (plain.low - plain.horizon) * 0.34];
   const to: Spot = [page.x(100 + side * 143), page.y(201)];
   const [small, big] = [page.isShort ? 0.42 : 0.3, 0.84 * page.k];
-  if (t < leaves) return { x: from[0], y: from[1], k: small, side, pitch: 0, pose: between(POSES.STAND, POSES.FLY, 0.25 * soft((t - leaves + 14) / 10) * (1 - soft((t - leaves + 5) / 5))), flap: 0, isDown: 1 };
+  if (t < leaves) return { x: from[0], y: from[1], k: small, side, pitch: 0, pose: between(POSES.STAND, POSES.FLY, 0.25 * soft((t - leaves + 30) / 18) * (1 - soft((t - leaves + 12) / 12))), flap: 0, isDown: 1 };
   const s = Math.min(1, (t - leaves) / (lands - leaves));
   // one curve: out to the free lane, up, and in again; fast in the middle, slow at both ends
   const way = soft(s);
@@ -134,13 +135,13 @@ export const flightAt = (page: ScenePage, plain: Plain, side: number, t: number)
   while (list.length > 1) list = list.slice(1).map((q, i) => lerp(list[i], q, way));
   // it stays small, that is far away, until it is above the words
   const rise = Math.max(0, Math.min(1, (page.words.top + 40 - list[0][1]) / (page.words.top + 40 - to[1] + 40)));
-  const flying = soft((t - leaves) / 8) * (1 - soft((t - lands + 11) / 13));
-  const rest = soft((t - lands - 4) / 14);
+  const flying = soft((t - leaves) / 16) * (1 - soft((t - lands + 20) / 24));
+  const rest = soft((t - lands - 6) / 28);
   // when both are there they bow to each other, again and again
-  const cycle = Math.max(0, t - LANDS[1] - 24) % 116;
-  const bow = t < LANDS[1] + 24 ? 0 : soft(cycle / 13) * (1 - soft((cycle - 34) / 14));
+  const cycle = Math.max(0, t - LANDS[1] - 30) % 150;
+  const bow = soft(cycle / 28) * (1 - soft((cycle - 52) / 30));
   const stand = between(POSES.STAND, POSES.BOW, bow);
   // it touches down on both feet, then draws one up
   const onFeet = { ...stand, legs: between({ ...stand, legs: FEED.legs }, stand, rest).legs };
-  return { x: list[0][0], y: list[0][1], k: mix(small, big, soft(rise)), side, pitch: -56 * soft(s / 0.3) * (1 - soft((s - 0.62) / 0.3)) * flying, pose: between(onFeet, POSES.FLY, flying), flap: Math.sin((t - leaves) * BEAT) * mix(0.55, 1, flying), isDown: t < lands - 3 ? 0 : soft((t - lands + 3) / 6) };
+  return { x: list[0][0], y: list[0][1], k: mix(small, big, soft(rise)), side, pitch: -56 * soft(s / 0.3) * (1 - soft((s - 0.62) / 0.3)) * flying, pose: between(onFeet, POSES.FLY, flying), flap: Math.sin((t - leaves) * BEAT) * mix(0.55, 1, flying), isDown: soft((t - lands + 6) / 18) };
 };

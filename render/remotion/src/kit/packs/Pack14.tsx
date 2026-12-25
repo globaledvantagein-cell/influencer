@@ -5,11 +5,12 @@ import { COLORS, FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
 import { ellipse, type Kitchen, kitchenOf, n1, open, ROOM_ON_LONG, SPARE, swing } from "./pack14Board";
-import { burstAt, dustedAt, flourHopAt, HOP_HIGH, mixerAt, plateLiftAt, POUR, printAt, type Puff, sieveAt, siftAt } from "./pack14Flour";
+import { brake, hump, inOut, settle, soft, softStart } from "./packTiming";
+import { burstAt, dustedAt, flourHopAt, HOP_HIGH, mixerAt, plateLiftAt, POUR, printAt, type Puff, sieveAt, siftAt, streamAt } from "./pack14Flour";
 import { type Art, artAt, BUBBLES, DROPS, jugAt, milkBand, mixedAt, POUR_LONG, PULL_LONG, WHISK_ON, whiskAt } from "./pack14Milk";
 import { boilAt, bubblesAt, FIRST, type Grain, grainsAt, needleAt, panAt, PER_SHAKER, PINCH, pinchAt, READY, shakeAt, sneezeAt, type Spice, SPLASH, THROW } from "./pack14Salt";
-import { drumAt, FORK, forkAt, LETTERS, lettersAt, MEET, NEST, nestAt, nestTopAt, plateAngleAt, PRESS, STRANDS } from "./pack14Noodles";
-import { brownAt, BUTTER_ON, butterAt, crumbsAt, glowAt, GRAVITY, LEVER_DOWN, leverAt, objectHopAt, POP, slotOf, toastAt, toasterHopAt, TOASTS } from "./pack14Toast";
+import { drumAt, forkAt, LETTERS, lettersAt, MEET, NEST, nestAt, nestTopAt, plateAngleAt, PRESS, STRANDS } from "./pack14Noodles";
+import { brownAt, butterAt, butterDropAt, crumbsAt, glowAt, GRAVITY, LEVER_DOWN, leverAt, objectHopAt, POP, slotOf, toastAt, toasterHopAt, TOASTS } from "./pack14Toast";
 
 /**
  * Kitchen. A worktop stands in the free part of the page, machines, springs and gravity do the work.
@@ -24,7 +25,7 @@ const Steam: React.FC<{ t: number; x: number; y: number; high: number; threads?:
     const head = 1 - Math.exp(-age / 24);
     const tail = ramp(age, 26, every) ** 1.4;
     const at = (q: number) => [x + (i - (threads - 1) / 2) * wide + Math.sin(q * 7 - age * 0.09 + i * 2.1) * (1.5 + q * 7), y - q * high] as const;
-    return { i, d: open(range(9).map((n) => at(mix(tail, head, n / 8)))), seen: Math.min(1, age / 8) * (1 - ramp(age, every - 20, every)) };
+    return { i, d: open(range(9).map((n) => at(mix(tail, head, n / 8)))), seen: soft(age, 0, 14) * (1 - soft(age, every - 26, every)) };
   });
   return <g fill="none" opacity={opacity}>{paths.map(({ i, d, seen }) => <g key={i} opacity={seen.toFixed(2)}><path d={d} stroke="#8E97AE" strokeWidth="5.200" /><path d={d} stroke="#fff" strokeWidth="2.600" /></g>)}</g>;
 };
@@ -34,8 +35,8 @@ const Worktop: React.FC<{ kitchen: Kitchen; t: number; children: React.ReactNode
   const [x0, x1] = [left - SPARE, right + SPARE];
   const [back, front] = isShort ? [ground - 9, ground + 6] : [ground - 11, ground + 6];
   const deep = isShort ? 6 : 5;
-  const rise = isShort ? (1 - EASE.out(ramp(t, 0, 20))) * (foot - ground + 40) : 0;
-  const open16 = isShort ? 1 : EASE.out(ramp(t, 0, 22));
+  const rise = isShort ? (1 - EASE.out(ramp(t, 0, 28))) * (foot - ground + 40) : 0;
+  const open16 = isShort ? 1 : EASE.out(ramp(t, 0, 28));
   const doors = isShort ? range(5).map((i) => x0 + ((x1 - x0) * (i + 0.5)) / 5) : [];
   return (
     <>
@@ -110,9 +111,7 @@ const ToasterBack: React.FC<{ id: string; glow: number }> = ({ id, glow }) => (
   </>
 );
 const ToasterFront: React.FC<{ id: string; t: number; lever: number; glow: number }> = ({ id, t, lever, glow }) => {
-  const isOn = t >= LEVER_DOWN && t < POP;
-  const tick = isOn ? ramp(t, LEVER_DOWN, POP) : t < LEVER_DOWN ? 0 : 1;
-  const dial = -130 + 260 * (1 - Math.floor(tick * 20) / 20) * ramp(t, 14, 24);
+  const dial = -130 + 260 * (1 - ramp(t, LEVER_DOWN, POP)) * soft(t, 4, LEVER_DOWN);
   return (
     <>
       <path d="M-60 -8h16v8h-16ZM44 -8h16v8h-16Z" fill="#2A3350" stroke={INK} strokeWidth="2.200" />
@@ -126,7 +125,7 @@ const ToasterFront: React.FC<{ id: string; t: number; lever: number; glow: numbe
       <path d="M66 -76Q70 -66 71 -44L72 -20" fill="none" stroke="#6B7A9C" strokeWidth="3.500" opacity="0.7" />
       {/* red light of the wires on the upper edge */}
       {glow > 0.02 && <path d="M-54 -86H54" stroke="#FF8A2B" strokeWidth="4" opacity={(glow * 0.9).toFixed(2)} />}
-      {/* panel: dial that runs back click by click, lamp, two keys */}
+      {/* panel: dial that runs back, lamp, two keys */}
       <g stroke={INK} strokeWidth="2">
         <circle cx="42" cy="-31" r="14" fill="#F3F6FB" /><path d={range(9).map((i) => { const a = ((-130 + i * 32.5 - 90) * Math.PI) / 180; return `M${n1(42 + Math.cos(a) * 10.500)} ${n1(-31 + Math.sin(a) * 10.500)}L${n1(42 + Math.cos(a) * 12.500)} ${n1(-31 + Math.sin(a) * 12.500)}`; }).join("")} strokeWidth="1.200" />
         <g transform={`translate(42 -31) rotate(${n1(dial)})`}><circle r="8" fill="#33415F" /><path d="M0 -7.500V-1" stroke="#FFD23F" strokeWidth="2.600" /></g>
@@ -189,20 +188,19 @@ const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const away = (b - a) / size; // from place A to place B in their own units
   const homeOf = (i: number) => ({ x: away + RACK.x + i * RACK.dx, y: RACK.y + i * RACK.dy });
   const toasts = range(TOASTS).map((i) => ({ i, ...toastAt(i, t, homeOf(i), isShort ? 1 : 1.250) }));
-  const shake = t > POP - 40 && t < POP ? Math.sin(t * 2.4) * 0.7 * ramp(t, POP - 40, POP) : 0;
-  const body = `translate(${n1(shake)} ${n1(-Math.max(0, lift))}) scale(1 ${(1 + Math.min(0, lift) * 0.02).toFixed(4)})`;
+  const body = `translate(0 ${n1(-Math.max(0, lift))}) scale(1 ${(1 + Math.min(0, lift) * 0.02).toFixed(4)})`;
   const pieceOf = (toast: (typeof toasts)[number]) => <g key={toast.i} transform={`translate(${n1(toast.x)} ${n1(toast.y)}) rotate(${n1(toast.turn)} 0 -23) scale(${(1 + toast.near * 0.22).toFixed(3)})`}><Toast i={toast.i} brown={brown} /></g>;
   const stays = (isFront: boolean) => toasts.filter((q) => !q.isFlying && !q.isHome && slotOf(q.i).isFront === isFront).map(pieceOf);
   const crumbs = t > POP ? crumbsAt(t - POP, isLite ? 14 : 34) : [];
-  const arrive = (from: number) => EASE.outBack(ramp(t, from, from + 14));
+  const arrive = (from: number) => EASE.outBack(ramp(t, from - 4, from + 22));
   // the big slice behind the object: 4.2 times a slice, lower where the brand mark is close
   const high = Math.min(4.250, (192 + room - 14) / 48);
   const tone = breadTones(brown);
   const jump = objectHopAt(t, Math.min(18, room * 0.45));
   const { melt, runs } = butterAt(t);
-  const drip = (x: number, top: number, wide: number, delay: number, far: number) => { const long = runs(delay, far); return long < 1 ? "" : `M${n1(x - wide)} ${n1(top)}Q${n1(x - wide * 0.7)} ${n1(top + long * 0.5)} ${n1(x - wide * 0.8)} ${n1(top + long)}A${n1(wide * 0.8)} ${n1(wide * 0.95)} 0 0 0 ${n1(x + wide * 0.8)} ${n1(top + long)}Q${n1(x + wide * 0.7)} ${n1(top + long * 0.5)} ${n1(x + wide)} ${n1(top)}Z`; };
+  const drip = (x: number, top: number, wide: number, delay: number, far: number) => { const long = runs(delay, far); return long < 0.05 ? "" : `M${n1(x - wide)} ${n1(top)}Q${n1(x - wide * 0.7)} ${n1(top + long * 0.5)} ${n1(x - wide * 0.8)} ${n1(top + long)}A${n1(wide * 0.8)} ${n1(wide * 0.95)} 0 0 0 ${n1(x + wide * 0.8)} ${n1(top + long)}Q${n1(x + wide * 0.7)} ${n1(top + long * 0.5)} ${n1(x + wide)} ${n1(top)}Z`; };
   const pat = Math.sqrt(1 - melt * 0.75) * 15;
-  const drop = EASE.in(ramp(t, BUTTER_ON - 12, BUTTER_ON));
+  const drop = butterDropAt(t);
   const [bx, by] = [181, 36 + melt * 4];
   return (
     <Full opacity={seen}>
@@ -213,8 +211,8 @@ const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       </defs>
       <g transform={kitchen.place}>
         <g transform={`translate(0 ${n1(-jump * 1.250)})`} opacity={ramp(t, 0, 8)}>
-          <Steam t={t} x={34} y={22} high={room + 8} threads={3} wide={13} seed="tst" opacity={ramp(t, POP + 6, POP + 30)} />
-          <g transform={`translate(100 198) scale(${(high * 0.985 * EASE.outBack(ramp(t, 0, 18))).toFixed(4)} ${(high * EASE.outBack(ramp(t, 0, 18))).toFixed(4)})`}>
+          <Steam t={t} x={34} y={22} high={room + 8} threads={3} wide={13} seed="tst" opacity={soft(t, POP + 6, POP + 50)} />
+          <g transform={`translate(100 198) scale(${(high * 0.985 * EASE.outBack(ramp(t, 0, 26))).toFixed(4)} ${(high * EASE.outBack(ramp(t, 0, 26))).toFixed(4)})`}>
             <path d={SLICE} transform="translate(1.800 .7)" fill={tone.side} stroke={INK} strokeWidth=".9" /><path d={SLICE} fill={tone.crust} stroke={INK} strokeWidth=".8" />
             <path d={CRUMB_SLICE} transform="translate(0 -.2) scale(1.050 1.030)" fill={tone.rim} /><path d={CRUMB_SLICE} transform="translate(0 -1.600) scale(.95 .95)" fill={tone.crumb} />
             <path d={BIG_PORES} fill={tone.pore} />
@@ -222,7 +220,7 @@ const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
             <path d={range(6).map((i) => `M${i ? -17.500 : -14} ${n1(-8 - i * 6.200)}q8 ${i % 2 ? 0.6 : -0.6} 17.500 0t${i ? 17.500 : 14} 0`).join("")} fill="none" stroke="#A85F1E" strokeWidth="1.500" opacity={(0.42 * brown).toFixed(3)} />
             <path d="M-26.200 -33Q-25.500 -43 -13 -44.200" fill="none" stroke="#fff" strokeWidth=".8" opacity="0.6" />
           </g>
-          {drop > 0 && <g transform={`translate(0 ${n1((1 - drop) * -(room + 20))})`} opacity={ramp(drop, 0, 0.3)}>
+          {drop > 0 && <g transform={`translate(0 ${n1((1 - drop) * -(room + 20))})`} opacity={soft(drop, 0, 0.5)}>
             {/* butter: a film that spreads, two threads that run down, and the pat that sinks into it */}
             <path d={drip(bx - 7, by + 6, 4.200, 14, 74) + drip(bx + 5, by + 6, 5, 4, 118) + ellipse(bx, by + 5, 12 + melt * 7, 6 + melt * 5)} fill="#C98A12" transform="translate(1.200 1.600)" opacity="0.7" />
             <path d={drip(bx - 7, by + 6, 4.200, 14, 74) + drip(bx + 5, by + 6, 5, 4, 118) + ellipse(bx, by + 5, 12 + melt * 7, 6 + melt * 5)} fill="#FFD75A" />
@@ -243,9 +241,10 @@ const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
             <Shadow x={2} y={1} rx={82 - Math.max(0, lift) * 0.6} ry={6} />
             {/* cord to the edge of the page */}
             <path d="M-70 -12Q-88 2 -128 -1" fill="none" stroke={INK} strokeWidth="5" /><path d="M-70 -12Q-88 2 -128 -1" fill="none" stroke="#46557A" strokeWidth="2" />
-            <g transform={body}><ToasterBack id={id} glow={glow} />{stays(false)}</g>
-            <g transform={body}>{stays(true)}<ToasterFront id={id} t={t} lever={lever} glow={glow} /></g>
-            {glow > 0.02 && t < POP + 8 && <Steam t={t} x={0} y={-110} high={46} threads={3} wide={24} seed="tsm" opacity={ramp(t, LEVER_DOWN + 30, POP)} />}
+            <g transform={body}><ToasterBack id={id} glow={glow} /></g>
+            {stays(false)}{stays(true)}
+            <g transform={body}><ToasterFront id={id} t={t} lever={lever} glow={glow} /></g>
+            {glow > 0.02 && <Steam t={t} x={0} y={-110} high={46} threads={3} wide={24} seed="tsm" opacity={soft(t, LEVER_DOWN + 30, POP) * (1 - soft(t, POP, POP + 30))} />}
           </Place>
           {range(TOASTS).map((i) => (
             <React.Fragment key={i}>
@@ -255,7 +254,7 @@ const ToastBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           ))}
           <Place kitchen={kitchen} at="b" pop={arrive(20)}><g transform="translate(62 5) scale(.8)"><CoffeeCup t={t} /></g></Place>
           <Place kitchen={kitchen} at="a">
-            {toasts.filter(({ isFlying }) => isFlying).map(pieceOf)}
+            {toasts.filter(({ isFlying }) => isFlying).reverse().map(pieceOf)}
             <path d={crumbs.map(({ x, y, r }) => ellipse(x, y, r, r * 0.8)).join("")} fill="#B8702C" stroke={INK} strokeWidth="0.700" />
           </Place>
         </Worktop>
@@ -270,10 +269,10 @@ const ToastFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, .
   if (!isOn) return null;
   const jump = objectHopAt(t, Math.min(18, room * 0.45));
   const age = t - POP;
-  const crumbs = age > 0 && age < 60 ? range(18).map((i) => { const [x, y0] = [mix(4, 196, pick(i, "ofx")), mix(20, 120, pick(i, "ofy"))]; const y = y0 - 2.200 * age + 0.2 * age * age; return y < 196 ? ellipse(x + (x - 100) * 0.006 * age, y, mix(1, 2.600, pick(i, "ofr"))) : ""; }).join("") : "";
+  const crumbs = age > 0 && age < 74 ? range(18).map((i) => { const [x, y0] = [mix(4, 196, pick(i, "ofx")), mix(20, 120, pick(i, "ofy"))]; const y = y0 - 0.9 * age + 0.075 * age * age; const r = mix(1, 2.600, pick(i, "ofr")) * soft(age, 0, 10) * (1 - soft(y, 176, 202)); return r > 0.15 ? ellipse(x + (x - 100) * 0.005 * age, y, r) : ""; }).join("") : "";
   return (
     <>
-      <MoveObject id={id} size={size} y={-jump} turn={swing(age, 2.400, 0.35, 0.12)} />
+      <MoveObject id={id} size={size} y={-jump} turn={settle(age - 16, 2.400, 60)} />
       <OnObject size={size} opacity={seen}>{crumbs && <path d={crumbs} fill="#B8702C" stroke={INK} strokeWidth="0.800" />}</OnObject>
     </>
   );
@@ -282,7 +281,7 @@ const ToastFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, .
 /* ------------------------------------------------------------------ FlourCloud */
 /** A cloud in the flat style: all puffs together in four layers, outline, shade, body and light, so they become one shape. */
 const Cloud: React.FC<{ puffs: Puff[]; opacity?: number }> = ({ puffs, opacity }) => {
-  const all = (grow: number, k: number, dx: number, dy: number) => puffs.filter(({ r }) => r > 2.400).map(({ x, y, r }) => ellipse(x + r * dx, y + r * dy, r * k + grow)).join("");
+  const all = (grow: number, k: number, dx: number, dy: number) => puffs.filter(({ r }) => r > 0.4).map(({ x, y, r }) => ellipse(x + r * dx, y + r * dy, r * k + grow * Math.min(1, r / 5))).join("");
   if (!puffs.length) return null;
   return <g opacity={opacity}><path d={all(1.700, 1, 0, 0)} fill="#57607E" /><path d={all(0, 1, 0, 0)} fill="#DCD2C2" /><path d={all(0, 0.86, -0.12, -0.13)} fill="#F4EDE0" /><path d={all(0, 0.62, -0.24, -0.28)} fill="#FFFFFF" /></g>;
 };
@@ -335,11 +334,11 @@ const LoafStation: React.FC<{ t: number; isLite: boolean }> = ({ t, isLite }) =>
       <path d="M-58 -44C-54 -66 -32 -74 -12 -75" fill="none" stroke="#B97443" strokeWidth="4.500" /><path d="M-56 -26q10 9 26 11M58 -30q-8 10 -22 13M-14 -10q12 3 30 1" fill="none" stroke="#C98B54" strokeWidth="2.400" />
       <path d={range(34).map((i) => { const a = pick(i, "lfa") * 6.300; const r = Math.sqrt(pick(i, "lfr")); return `M${n1(Math.cos(a) * 58 * r)} ${n1(-42 + Math.sin(a) * 30 * r)}h.01`; }).join("")} stroke="#A8673A" strokeWidth="1.900" />
       {/* the mark: flour that fell through the plate, denser with every shake */}
-      <g transform="translate(0 -49) scale(1 .5)" opacity={dust.toFixed(3)}><path d={MARK} fill="#FFFDF6" stroke="#E7D9C4" strokeWidth="1.500" /><path d={HEART} transform="translate(0 -3) scale(.55)" fill="#7A4120" opacity={lift > 0.1 ? 1 : 0} /></g>
+      <g transform="translate(0 -49) scale(1 .5)" opacity={dust.toFixed(3)}><path d={MARK} fill="#FFFDF6" stroke="#E7D9C4" strokeWidth="1.500" /><path d={HEART} transform="translate(0 -3) scale(.55)" fill="#7A4120" opacity={soft(lift, 0.04, 0.2)} /></g>
       {dust > 0.05 && <path d={range(isLite ? 20 : 60).map((i) => { const side = i % 2 ? 1 : -1; return `M${n1(side * mix(48, 63, pick(i, "ldx")))} ${n1(mix(-60, -20, pick(i, "ldy")))}h.01`; }).join("")} stroke="#FFFDF6" strokeWidth="1.700" opacity={dust.toFixed(2)} />}
       <Stencil lift={lift} dust={dust} />
       {/* falling flour, then the sieve that lets it go */}
-      <path d={siftAt(t, isLite ? 50 : 130, 41, plateY < -80 ? 40 : 84, 2.300).map(({ x, y }) => `M${n1(x)} ${n1(-131 + y)}v2.600`).join("")} stroke="#B7AD9B" strokeWidth="2.200" /><path d={siftAt(t, isLite ? 50 : 130, 41, plateY < -80 ? 40 : 84, 2.300).map(({ x, y }) => `M${n1(x)} ${n1(-131 + y)}v2.200`).join("")} stroke="#fff" strokeWidth="1.300" />
+      <path d={siftAt(t, isLite ? 50 : 130, 41, 80, 1.700).map(({ x, y }) => `M${n1(x)} ${n1(-131 + y)}v2.600`).join("")} stroke="#B7AD9B" strokeWidth="2.200" /><path d={siftAt(t, isLite ? 50 : 130, 41, 80, 1.700).map(({ x, y }) => `M${n1(x)} ${n1(-131 + y)}v2.200`).join("")} stroke="#fff" strokeWidth="1.300" />
       <path d={range(5).map((i) => `L${n1(-60 + shake * 0.5 + (i % 2 ? 4 : -4))} ${-174 + i * 5}`).join("").replace("L", "M") + range(5).map((i) => `L${n1(60 + shake * 0.5 + (i % 2 ? 4 : -4))} ${-174 + i * 5}`).join("").replace("L", "M")} fill="none" stroke={INK} strokeWidth="1.800" />
       <g transform={`translate(${n1(shake)} 0)`} stroke={INK} strokeWidth="2.600">
         <path d="M-52 -152V-136Q-52 -127 0 -127T52 -136V-152Z" fill="#E2B26B" /><path d="M30 -128.500Q52 -130 52 -136V-152H38Z" fill="#B47C39" stroke="none" />
@@ -348,19 +347,19 @@ const LoafStation: React.FC<{ t: number; isLite: boolean }> = ({ t, isLite }) =>
       </g>
       {/* cam motor on the right post pushes the sieve */}
       <path d={`M${n1(66 + shake)} -148L${n1(80 + Math.sin(cam) * 5)} ${n1(-148 - Math.cos(cam) * 5)}`} stroke={INK} strokeWidth="4.500" /><circle cx="80" cy="-148" r="10" fill={COLORS.red} stroke={INK} strokeWidth="2.400" /><circle cx={n1(80 + Math.sin(cam) * 5)} cy={n1(-148 - Math.cos(cam) * 5)} r="3" fill="#FFD23F" stroke={INK} strokeWidth="1.600" />
-      <circle cx="-79.500" cy="-112" r="3.200" fill={run > 0.1 ? "#4BD07E" : "#33415F"} stroke={INK} strokeWidth="1.600" />
+      <circle cx="-79.500" cy="-112" r="3.200" fill={interpolateColors(run, [0, 1], ["#33415F", "#4BD07E"])} stroke={INK} strokeWidth="1.600" />
     </>
   );
 };
 /** Glass hopper and a red stand mixer: flour runs down into the bowl, the hook makes dough of it. */
 const MixerStation: React.FC<{ id: string; t: number }> = ({ id, t }) => {
   const { poured, turn, dough, run } = mixerAt(t);
-  const isPouring = t > POUR.from && t < POUR.to + 5;
+
   const level = mix(-180, -142, poured);
   const half = 24 - Math.max(0, level + 158) * 1.050; // the funnel gets narrower
-  const [jx, jy] = [run * Math.sin(t * 1.700) * 0.7, run * Math.cos(t * 2.100) * 0.5];
-  const streamTop = -125 + Math.max(0, t - POUR.to) ** 2 * 2.200;
-  const puffs = range(9).flatMap((i) => { const from = POUR.from + 8 + i * 8; const a = t - from; if (a < 0 || a > 46) return []; const way = Math.sqrt(a / 46); const side = i % 2 ? 1 : -1; return [{ x: -34 + side * (12 + way * mix(14, 40, pick(i, "mpx"))), y: -66 - way * mix(12, 38, pick(i, "mpy")), r: (3 + way * 10) * (1 - ramp(a, 22, 46)) }]; });
+  const { top, end } = streamAt(t, 59);
+  const [streamTop, streamEnd] = [-125 + top, -125 + end];
+  const puffs = range(9).flatMap((i) => { const from = POUR.from + 14 + i * 7; const a = t - from; if (a < 0 || a > 70) return []; const way = Math.sin((a / 70) * Math.PI * 0.5); const side = i % 2 ? 1 : -1; return [{ x: -34 + side * (12 + way * mix(14, 40, pick(i, "mpx"))), y: -66 - way * mix(12, 38, pick(i, "mpy")), r: (3 + way * 10) * inOut(a, 70, 16, 40) }]; });
   return (
     <>
       <Shadow x={0} y={2} rx={82} ry={7} />
@@ -370,16 +369,16 @@ const MixerStation: React.FC<{ id: string; t: number }> = ({ id, t }) => {
         <path d="M-70 -186H-18V-158L-38 -132V-126H-50V-132L-70 -158Z" fill="#E6F0FB" />
         {poured < 0.97 && <path d={`M${n1(-44 - half)} ${n1(level)}Q-52 ${n1(level - 5 + poured * 9)} -44 ${n1(level + poured * 3)}T${n1(-44 + half)} ${n1(level)}${level < -158 ? "L-20 -158" : ""}L-40 -133H-48${level < -158 ? "L-68 -158" : ""}Z`} fill="#FFFDF6" strokeWidth="1.500" />}
         <path d="M-64 -182V-160L-52 -144" fill="none" stroke="#fff" strokeWidth="3.500" /><path d="M-74 -190H-14V-184H-74Z" fill="#FFC53D" />
-        <path d={`M${n1(-54 + ramp(t, POUR.from - 6, POUR.from) * 12 - ramp(t, POUR.to, POUR.to + 4) * 12)} -129h16v5h-16Z`} fill={COLORS.red} strokeWidth="1.800" />
+        <path d={`M${n1(-54 + soft(t, POUR.from - 14, POUR.from + 2) * 12 - soft(t, POUR.to - 8, POUR.to + 8) * 12)} -129h16v5h-16Z`} fill={COLORS.red} strokeWidth="1.800" />
       </g>
       {/* mixer: column and foot */}
-      <g transform={`translate(${n1(jx)} ${n1(jy)})`} stroke={INK} strokeWidth="2.700">
+      <g stroke={INK} strokeWidth="2.700">
         <path d="M-62 0Q-66 -13 -50 -14H30L36 -78H78L82 -12Q83 0 74 0Z" fill={`url(#${id}red)`} /><path d="M58 -76H76L80 -12Q81 -2 74 -2H62Z" fill="#8E1420" stroke="none" />
         {/* hook and planet head */}
         <path d={`M-30 -86V${-58}`} stroke={INK} strokeWidth="9" /><path d="M-30 -86V-58" stroke="#C9D3E6" strokeWidth="4.500" />
         <ellipse cx="-30" cy="-62" rx="41" ry="9" fill="#73809F" />
-        <path d={`M-66 ${n1(-62 - poured * 2)}Q-50 ${n1(-66 - poured * 7 * (1 - dough))} -30 ${n1(-63 - poured * 3)}T6 -62Q-2 -54 -30 -54T-66 -62Z`} fill="#FFFDF6" strokeWidth="1.500" opacity={poured > 0.1 ? 1 : 0} />
-        {dough > 0.02 && <g transform={`translate(-30 -60) scale(${mix(0.5, 1, dough).toFixed(3)})`}><path d={open(range(25).map((i) => { const a = (i / 24) * Math.PI * 2; const r = 1 + 0.1 * Math.sin(a * 3 + turn) + 0.05 * Math.sin(a * 5 - turn * 1.700); return [Math.cos(a) * 30 * r, Math.sin(a) * (Math.sin(a) > 0 ? 6 : 17) * r] as const; }))} fill="#F3DDAE" /><path d={`M${n1(-16 + Math.sin(turn) * 8)} -6q8 -7 18 -2M${n1(4 + Math.sin(turn) * 8)} 1q6 -3 12 0`} fill="none" stroke="#CFA96A" strokeWidth="2.200" /></g>}
+        <path d={`M-66 ${n1(-62 - poured * 2)}Q-50 ${n1(-66 - poured * 7 * (1 - dough))} -30 ${n1(-63 - poured * 3)}T6 -62Q-2 -54 -30 -54T-66 -62Z`} fill="#FFFDF6" strokeWidth="1.500" opacity={soft(poured, 0.06, 0.24).toFixed(3)} />
+        {dough > 0.005 && <g transform={`translate(-30 -60) scale(${mix(0.4, 1, dough).toFixed(3)})`} opacity={soft(dough, 0, 0.12).toFixed(3)}><path d={open(range(25).map((i) => { const a = (i / 24) * Math.PI * 2; const r = 1 + 0.1 * Math.sin(a * 3 + turn) + 0.05 * Math.sin(a * 5 - turn * 1.700); return [Math.cos(a) * 30 * r, Math.sin(a) * (Math.sin(a) > 0 ? 6 : 17) * r] as const; }))} fill="#F3DDAE" /><path d={`M${n1(-16 + Math.sin(turn) * 8)} -6q8 -7 18 -2M${n1(4 + Math.sin(turn) * 8)} 1q6 -3 12 0`} fill="none" stroke="#CFA96A" strokeWidth="2.200" /></g>}
         <g transform={`translate(${n1(-30 + Math.sin(turn) * 9)} -72)`}><path d="M0 -14V0Q0 7 7 7T13 1" fill="none" stroke={INK} strokeWidth="8" /><path d="M0 -14V0Q0 7 7 7T13 1" fill="none" stroke="#DCE4F1" strokeWidth="3.800" /></g>
         {/* steel bowl */}
         <path d="M-71 -62Q-70 -16 -46 -14H-14Q10 -16 11 -62Q8 -52 -30 -52T-71 -62Z" fill={`url(#${id}bowl)`} /><path d="M-62 -48Q-59 -28 -48 -20" fill="none" stroke="#fff" strokeWidth="4" /><path d="M-30 -39q14 0 34 -4" fill="none" stroke="#E0323F" strokeWidth="3" opacity="0.5" />
@@ -387,9 +386,9 @@ const MixerStation: React.FC<{ id: string; t: number }> = ({ id, t }) => {
         {/* head */}
         <path d="M-48 -92Q-50 -114 -28 -116H56Q82 -114 82 -92T60 -74H-28Q-47 -74 -48 -92Z" fill={`url(#${id}red)`} /><path d="M-26 -76H60Q80 -77 80 -92Q66 -82 -44 -84Q-40 -76 -26 -76Z" fill="#8E1420" stroke="none" /><path d="M-38 -104Q-34 -111 -22 -111H30" fill="none" stroke="#FF9C94" strokeWidth="4" />
         <path d="M-49 -99h-7v14h7" fill="#C9D3E6" /><path d="M10 -101H48" stroke="#fff" strokeWidth="3" /><circle cx="64" cy="-94" r="6" fill="#F3F6FB" strokeWidth="2" /><path d={`M64 -94L${n1(64 + Math.sin(run * 2.200) * 4.500)} ${n1(-94 - Math.cos(run * 2.200) * 4.500)}`} strokeWidth="2" />
-        <circle cx="66" cy="-42" r="5" fill={run > 0.1 ? "#4BD07E" : "#F2B632"} strokeWidth="2" />
+        <circle cx="66" cy="-42" r="5" fill={interpolateColors(run, [0, 1], ["#F2B632", "#4BD07E"])} strokeWidth="2" />
       </g>
-      {isPouring && streamTop < -66 && <g><path d={`M-49 ${n1(streamTop)}H-39L${n1(-37 + Math.sin(t) * 0.8)} -66H-52Z`} fill="#FFFDF6" stroke={INK} strokeWidth="1.700" /><path d={range(3).map((i) => `M${-46 + i * 2.600} ${n1(streamTop + ((t * 5 + i * 17) % 40))}v8`).join("")} stroke="#D8CDB9" strokeWidth="1.400" /></g>}
+      {streamEnd - streamTop > 0.5 && <g><path d={`M-49 ${n1(streamTop)}H-39L${n1(mix(-39, -37 + Math.sin(t * 0.3) * 0.8, end / 59))} ${n1(streamEnd)}H${n1(mix(-49, -52, end / 59))}Z`} fill="#FFFDF6" stroke={INK} strokeWidth="1.700" /><path d={range(3).map((i) => { const y = -125 + ((t * 2.4 + i * 17) % 51); const [a, b] = [Math.max(y, streamTop + 2), Math.min(y + 8, streamEnd - 2)]; return b > a ? `M${-46 + i * 2.600} ${n1(a)}V${n1(b)}` : ""; }).join("")} stroke="#D8CDB9" strokeWidth="1.400" /></g>}
       <Cloud puffs={puffs} />
     </>
   );
@@ -403,7 +402,7 @@ const FlourBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const { age, rising, along } = burstAt(t);
   const print = printAt(t);
   const fit = Math.min(1, (198 + kitchen.room - 12) / 206);
-  const wave = 40 + 62 * EASE.out(ramp(age, 0, 26)); // the flour gets to the rim a little later than to the middle
+  const wave = 40 + 64 * EASE.out(ramp(age, 0, 60)); // the flour gets to the rim a little later than to the middle
   return (
     <Full opacity={seen}>
       <defs>
@@ -413,17 +412,17 @@ const FlourBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <clipPath id={`${id}wave`}><circle cx={SLATE.x} cy={SLATE.y} r={n1(wave)} /></clipPath>
       </defs>
       <g transform={kitchen.place}>
-        <g transform={`translate(100 200) scale(${(fit * EASE.outBack(ramp(t, 0, 18))).toFixed(4)}) translate(-100 -200)`}>
+        <g transform={`translate(100 200) scale(${(fit * EASE.outBack(ramp(t, 0, 26))).toFixed(4)}) translate(-100 -200)`}>
           <circle cx={SLATE.x + 3} cy={SLATE.y + 3} r={SLATE.r} fill="#141A2B" stroke={INK} strokeWidth="2.600" /><circle cx={SLATE.x} cy={SLATE.y} r={SLATE.r} fill={`url(#${id}slate)`} stroke={INK} strokeWidth="2.600" />
           <path d={range(9).map((i) => { const a = pick(i, "sla") * 6.300; const r = mix(20, 82, pick(i, "slr")); return `M${n1(SLATE.x + Math.cos(a) * r)} ${n1(SLATE.y + Math.sin(a) * r)}l${n1(mix(8, 24, pick(i, "sll")))} ${n1(mix(-5, 3, pick(i, "slb")))}`; }).join("")} stroke="#5F6F93" strokeWidth="1.200" /><path d="M18 40A100 100 0 0 1 70 4" fill="none" stroke="#8FA0C6" strokeWidth="3" opacity="0.8" />
           {print > 0 && <g clipPath={`url(#${id}wave)`}><path d={FLOUR_RAYS} fill="#fff" opacity={(print * 0.9).toFixed(3)} /><path d={GRAINS[0]} stroke="#fff" strokeWidth="1.500" opacity={print.toFixed(3)} /><path d={GRAINS[1]} stroke="#E6DFD2" strokeWidth="2.600" opacity={print.toFixed(3)} /></g>}
         </g>
         <Worktop kitchen={kitchen} t={t}>
-          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 8, 24))}><MixerStation id={id} t={t} /></Place>
-          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 14, 30))}><LoafStation t={t} isLite={isLite} /></Place>
+          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 6, 32))}><MixerStation id={id} t={t} /></Place>
+          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 12, 38))}><LoafStation t={t} isLite={isLite} /></Place>
         </Worktop>
         {/* heap of flour at the foot, pressed flat by the landing */}
-        <g transform={`translate(100 ${200}) scale(${n1(ramp(t, 2, 20))} 1)`}><path d={`M-92 0Q-70 ${n1(mix(-15, -7, ramp(age, 0, 4)))} -38 ${n1(mix(-13, -4, ramp(age, 0, 4)))}T38 ${n1(mix(-13, -4, ramp(age, 0, 4)))}T92 0Q50 7 0 7T-92 0Z`} fill="#FFFDF6" stroke={INK} strokeWidth="2" /><path d="M-70 1Q-30 5.500 30 4T76 0" fill="none" stroke="#D8CDB9" strokeWidth="2.600" /></g>
+        <g transform={`translate(100 ${200}) scale(${EASE.out(ramp(t, 2, 28)).toFixed(3)} 1)`}><path d={`M-92 0Q-70 ${n1(mix(-15, -7, soft(age, -8, 14)))} -38 ${n1(mix(-13, -4, soft(age, -8, 14)))}T38 ${n1(mix(-13, -4, soft(age, -8, 14)))}T92 0Q50 7 0 7T-92 0Z`} fill="#FFFDF6" stroke={INK} strokeWidth="2" /><path d="M-70 1Q-30 5.500 30 4T76 0" fill="none" stroke="#D8CDB9" strokeWidth="2.600" /></g>
         <Cloud puffs={[...up(rising, 100, 192), ...up(along, 100, 200, kitchen.words.top - 2)]} />
       </g>
     </Full>
@@ -435,15 +434,15 @@ const FlourFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, .
   if (!isOn) return null;
   const { age, front } = burstAt(t);
   // fine flour goes on sinking through the air after the cloud, held up by it: 1 unit per frame
-  const fine = age > 6 ? range(34).flatMap((i) => { const a = age - 6 - pick(i, "ffd") * 50; if (a < 0) return []; const y = mix(-10, 60, pick(i, "ffy")) + a * mix(0.7, 1.200, pick(i, "ffv")); return y < 194 ? [`M${n1(mix(-6, 206, pick(i, "ffx")) + Math.sin(a * 0.07 + i) * 5)} ${n1(y)}h.01`] : []; }).join("") : "";
+  const fine = age > 6 ? range(34).flatMap((i) => { const a = age - 6 - pick(i, "ffd") * 50; if (a < 0) return []; const y = mix(-10, 60, pick(i, "ffy")) + a * mix(0.6, 1, pick(i, "ffv")); const r = 1.15 * soft(a, 0, 24) * (1 - soft(y, 170, 200)); return r > 0.05 ? [{ x: mix(-6, 206, pick(i, "ffx")) + Math.sin(a * 0.05 + i) * 5, y, r }] : []; }) : [];
   return (
     <>
-      <MoveObject id={id} size={size} y={-flourHopAt(t, Math.min(HOP_HIGH, room * 0.45))} turn={swing(age, 1.600, 0.5, 0.14)} />
+      <MoveObject id={id} size={size} y={-flourHopAt(t, Math.min(HOP_HIGH, room * 0.45))} turn={settle(age, 1.600, 60)} />
       <OnObject size={size} opacity={seen}>
         {/* the front lip of the heap */}
-        <g transform={`translate(100 200) scale(${n1(ramp(t, 2, 20))} 1)`}><path d={`M-84 2Q-60 ${n1(mix(-7, -12, ramp(age, 0, 5)))} -30 -1T30 -1T84 2Q40 8 0 8T-84 2Z`} fill="#FFFDF6" stroke={INK} strokeWidth="2" /><path d="M-56 4Q-20 7 46 3" fill="none" stroke="#D8CDB9" strokeWidth="2.200" /></g>
+        <g transform={`translate(100 200) scale(${EASE.out(ramp(t, 2, 28)).toFixed(3)} 1)`}><path d={`M-84 2Q-60 ${n1(mix(-7, -12, soft(age, -8, 16)))} -30 -1T30 -1T84 2Q40 8 0 8T-84 2Z`} fill="#FFFDF6" stroke={INK} strokeWidth="2" /><path d="M-56 4Q-20 7 46 3" fill="none" stroke="#D8CDB9" strokeWidth="2.200" /></g>
         <Cloud puffs={up(front, 100, 200, 210)} />
-        {fine && <><path d={fine} stroke="#7F88A3" strokeWidth="3.600" /><path d={fine} stroke="#fff" strokeWidth="2.200" /></>}
+        {fine.length > 0 && <><path d={fine.map(({ x, y, r }) => ellipse(x, y, r * 1.6)).join("")} fill="#7F88A3" /><path d={fine.map(({ x, y, r }) => ellipse(x, y, r)).join("")} fill="#fff" /></>}
       </OnObject>
     </>
   );
@@ -472,9 +471,9 @@ const ArtCup: React.FC<{ id: string; t: number; art: Art }> = ({ id, t, art }) =
   const level = { ...SURFACE, y: SURFACE.y + (1 - poured) * 7, r: SURFACE.r * mix(0.94, 1, poured) };
   const [px, py] = [level.x + spot[0] * level.r, level.y + spot[1] * level.r * TILT];
   const jx = mix(34, px, near);
-  const jy = -132 + near * 2 + Math.sin(t * 0.5) * 0.3 * near;
-  const front = Math.max(0, age) * 7; // the first milk falls down to the coffee
-  const ring = (age * 0.022) % 0.5;
+  const jy = -132 + near * 2;
+  const front = Math.max(0, age) ** 2 * 0.3; // the first milk falls down to the coffee
+  const ring = (age * 0.016) % 0.5;
   return (
     <>
       <Shadow x={-8} y={3} rx={86} ry={7} />
@@ -493,16 +492,16 @@ const ArtCup: React.FC<{ id: string; t: number; art: Art }> = ({ id, t, art }) =
         <path d={ellipse(level.x, level.y, level.r, level.r * TILT)} fill="#6B3416" /><path d={ellipse(level.x, level.y, level.r * 0.95, level.r * 0.95 * TILT)} fill="#A9622B" /><path d={ellipse(level.x, level.y - 1, level.r * 0.8, level.r * 0.78 * TILT)} fill="#B9713A" />
         <path d={range(24).map((i) => { const a = pick(i, "crm") * 6.300; const r = level.r * mix(0.3, 0.92, pick(i, "crr")); return `M${n1(level.x + Math.cos(a) * r)} ${n1(level.y + Math.sin(a) * r * TILT)}h.01`; }).join("")} stroke="#8A4A1E" strokeWidth="1.900" />
         {shapes.map(({ points, isMilk }, i) => <path key={i} d={inCup(points, level, TILT)} fill={isMilk ? "#FFFAEC" : "#A9622B"} stroke={isMilk ? "#D9A469" : "none"} strokeWidth="1.300" />)}
-        {isPouring && age > 6 && [0, 0.5].map((o) => { const k = (ring + o) % 1; return <path key={o} d={ellipse(px, py, 5 + k * 30, (5 + k * 30) * TILT)} fill="none" stroke="#fff" strokeWidth="1.600" opacity={(0.55 * (1 - k)).toFixed(2)} />; })}
+        {isPouring && age > 12 && [0, 0.5].map((o) => { const k = (ring + o) % 1; return <path key={o} d={ellipse(px, py, 5 + k * 30, (5 + k * 30) * TILT)} fill="none" stroke="#fff" strokeWidth="1.600" opacity={(0.6 * hump(k, 1) * soft(age, 12, 30) * Math.min(1, flow * 2)).toFixed(3)} />; })}
       </g>
       <path d="M-70 -92Q-52 -106 -26 -109.500" fill="none" stroke="#fff" strokeWidth="2.400" />
       {/* the stream: a thread that gets thinner as it falls faster */}
-      {isPouring && (() => { const end = Math.min(py, jy + front); const w = 3.600 * mix(0.62, 1, flow); return <path d={`M${n1(jx - w)} ${n1(jy + 1)}Q${n1(jx - w * 0.5)} ${n1(mix(jy, end, 0.4))} ${n1(px - w * 0.55)} ${n1(end)}A${n1(w * 0.55)} ${n1(w * 0.5)} 0 0 0 ${n1(px + w * 0.55)} ${n1(end)}Q${n1(jx + w * 0.6)} ${n1(mix(jy, end, 0.4))} ${n1(jx + w)} ${n1(jy + 1)}Z`} fill="#FFFDF4" stroke={INK} strokeWidth="1.500" />; })()}
+      {isPouring && (() => { const end = Math.min(py, jy + front); const w = 3.600 * flow ** 0.6; return <path d={`M${n1(jx - w)} ${n1(jy + 1)}Q${n1(jx - w * 0.5)} ${n1(mix(jy, end, 0.4))} ${n1(px - w * 0.55)} ${n1(end)}A${n1(w * 0.55)} ${n1(w * 0.5)} 0 0 0 ${n1(px + w * 0.55)} ${n1(end)}Q${n1(jx + w * 0.6)} ${n1(mix(jy, end, 0.4))} ${n1(jx + w)} ${n1(jy + 1)}Z`} fill="#FFFDF4" stroke={INK} strokeWidth="1.500" />; })()}
       {/* slider: rod down to a pin through the jug's rim */}
       <g stroke={INK}><path d={`M${n1(jx + 16)} -184L${n1(jx + 16)} ${n1(jy - 12)}`} strokeWidth="6" /><path d={`M${n1(jx + 16)} -184L${n1(jx + 16)} ${n1(jy - 12)}`} stroke="#C9D3E6" strokeWidth="2.600" /><path d={`M${n1(jx + 2)} -195h28v18h-28Z`} fill="#FFC53D" strokeWidth="2.200" /><path d={ellipse(jx + 8, -177, 2.800) + ellipse(jx + 24, -177, 2.800)} fill="#33415F" strokeWidth="1.400" /></g>
       <g transform={`translate(${n1(jx)} ${n1(jy)})`}><Jug id={id} lean={lean} /></g>
       <circle cx={n1(jx + 16)} cy={n1(jy - 11)} r="4.500" fill="#FFC53D" stroke={INK} strokeWidth="2" />
-      <Steam t={t} x={SURFACE.x - 26} y={-96} high={44} threads={2} wide={22} seed={`milk${art}`} opacity={ramp(age, POUR_LONG + PULL_LONG + 14, POUR_LONG + PULL_LONG + 34)} />
+      <Steam t={t} x={SURFACE.x - 26} y={-96} high={44} threads={2} wide={22} seed={`milk${art}`} opacity={soft(age, POUR_LONG + PULL_LONG + 14, POUR_LONG + PULL_LONG + 50)} />
     </>
   );
 };
@@ -519,7 +518,7 @@ const MilkBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const drops = range(isLite ? 4 : DROPS.length);
   const bands = drops.map((i) => inCup(milkBand(i, t), CUP_TOP)).join("");
   const turned = (whiskAt(t) * 180) / Math.PI;
-  const out = EASE.inOut(ramp(t, WHISK_ON - 16, WHISK_ON - 2)) * (1 - EASE.inOut(ramp(t, WHISK_ON + 84, WHISK_ON + 108)));
+  const out = soft(t, WHISK_ON - 28, WHISK_ON) * (1 - soft(t, WHISK_ON + 88, WHISK_ON + 124));
   const { x, y, r } = CUP_TOP;
   return (
     <Full opacity={seen}>
@@ -530,7 +529,7 @@ const MilkBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <clipPath id={`${id}big`}><circle cx={x} cy={y} r={r} /></clipPath>
       </defs>
       <g transform={kitchen.place}>
-        <g transform={`translate(100 200) scale(${(fit * EASE.outBack(ramp(t, 0, 18))).toFixed(4)}) translate(-100 -200)`}>
+        <g transform={`translate(100 200) scale(${(fit * EASE.outBack(ramp(t, 0, 26))).toFixed(4)}) translate(-100 -200)`}>
           {/* cup from above: handle, china, wall, coffee */}
           <path d="M190 60Q236 38 240 66T202 104" fill="none" stroke={INK} strokeWidth="19" /><path d="M190 60Q236 38 240 66T202 104" fill="none" stroke="#F7FAFF" strokeWidth="13.500" /><path d="M200 63Q232 50 234 68" fill="none" stroke="#B9C6DC" strokeWidth="3" />
           <circle cx={x + 2} cy={y + 3} r={r + 9} fill="#9FB0CF" stroke={INK} strokeWidth="2.800" /><circle cx={x} cy={y} r={r + 8} fill="#F7FAFF" stroke={INK} strokeWidth="2.600" />
@@ -539,7 +538,7 @@ const MilkBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <g clipPath={`url(#${id}big)`}>
             <path d={bands} fill="none" stroke={interpolateColors(mixed, [0, 1], ["#A2622F", "#BE8450"])} strokeWidth={n1(mix(5, 2.400, ramp(turned, 0, 500)))} />
             <path d={bands} fill={interpolateColors(mixed, [0, 1], ["#FFF6E3", "#FCE6C2"])} />
-            {drops.map((i) => { const a = t - DROPS[i].at; if (a < 0 || a > 34) return null; const [dx, dy] = [x + Math.cos(DROPS[i].angle) * DROPS[i].r * r, y + Math.sin(DROPS[i].angle) * DROPS[i].r * r]; return <path key={i} d={[0, 9].filter((o) => a > o).map((o) => ellipse(dx, dy, 5 + (a - o) * 1.900)).join("")} fill="none" stroke="#E9B27A" strokeWidth={n1(2.600 * (1 - a / 36))} opacity={(1 - a / 34).toFixed(2)} />; })}
+            {drops.map((i) => { const a = t - DROPS[i].at; if (a < 0 || a > 56) return null; const [dx, dy] = [x + Math.cos(DROPS[i].angle) * DROPS[i].r * r, y + Math.sin(DROPS[i].angle) * DROPS[i].r * r]; return <path key={i} d={[0, 14].filter((o) => a > o).map((o) => ellipse(dx, dy, 3 + EASE.out((a - o) / 56) * 52)).join("")} fill="none" stroke="#E9B27A" strokeWidth={n1(2.600 * (1 - a / 60))} opacity={inOut(a, 56, 8, 40).toFixed(3)} />; })}
             <circle cx={x} cy={y} r={r} fill={`url(#${id}deep)`} />
             <path d={`M${x - 88} ${y - 26}A92 92 0 0 1 ${x - 46} ${y - 78}`} fill="none" stroke="#fff" strokeWidth="5" opacity="0.5" /><path d={`M${x + 90} ${y + 22}A92 92 0 0 1 ${x + 72} ${y + 56}`} fill="none" stroke="#fff" strokeWidth="3.500" opacity="0.35" />
             <path d={BUBBLES.map((b) => { const a = b.a + whiskAt(t) * 0.12; return ellipse(x + Math.cos(a) * b.r * r, y + Math.sin(a) * b.r * r, b.size * r + 0.5); }).join("")} fill="#F6DDB8" stroke="#7A431D" strokeWidth="0.900" opacity={ramp(t, 60, 110)} />
@@ -548,10 +547,10 @@ const MilkBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           </g>
         </g>
         {/* falling drops, seen from above: they come from near the eye and get smaller */}
-        {drops.map((i) => { const a = t - DROPS[i].at + 9; if (a < 0 || a > 9) return null; const k = 1 - (a / 9) ** 2; const [dx, dy] = [x + Math.cos(DROPS[i].angle) * DROPS[i].r * r, y + Math.sin(DROPS[i].angle) * DROPS[i].r * r]; return <circle key={i} cx={n1(dx)} cy={n1(dy - k * 24)} r={n1(6 + k * 8)} fill="#FFFDF4" stroke={INK} strokeWidth="2.200" opacity={ramp(a, 0, 3)} />; })}
+        {drops.map((i) => { const a = t - DROPS[i].at + 18; if (a < 0 || a > 24) return null; const k = 1 - Math.min(1, a / 18) ** 2; const [dx, dy] = [x + Math.cos(DROPS[i].angle) * DROPS[i].r * r, y + Math.sin(DROPS[i].angle) * DROPS[i].r * r]; return <circle key={i} cx={n1(dx)} cy={n1(dy - k * 24)} r={n1(6 + k * 8)} fill="#FFFDF4" stroke={INK} strokeWidth="2.200" opacity={(soft(a, 0, 9) * (1 - soft(a, 16, 24))).toFixed(3)} />; })}
         <Worktop kitchen={kitchen} t={t}>
-          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 8, 24))}><ArtCup id={id} t={t} art="leaf" /></Place>
-          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 14, 30))}><ArtCup id={id} t={t} art="heart" /></Place>
+          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 6, 32))}><ArtCup id={id} t={t} art="leaf" /></Place>
+          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 12, 38))}><ArtCup id={id} t={t} art="heart" /></Place>
         </Worktop>
       </g>
     </Full>
@@ -562,8 +561,8 @@ const MilkFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = cleanId(useId());
   const { t, isOn } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const run = ramp(t, WHISK_ON, WHISK_ON + 24) * Math.exp(-Math.max(0, t - WHISK_ON - 68) / 40);
-  return <MoveObject id={id} size={size} y={-1.800 * run * (1 + Math.sin(t * 0.24))} turn={2.200 * run * Math.sin(t * 0.17)} />;
+  const run = soft(t, WHISK_ON, WHISK_ON + 40) * Math.exp(-Math.max(0, t - WHISK_ON - 68) / 40);
+  return <MoveObject id={id} size={size} y={-1.800 * run * (1 + Math.sin(t * 0.13))} turn={2 * run * Math.sin(t * 0.1)} />;
 };
 
 /* ------------------------------------------------------------------ SaltShake */
@@ -605,10 +604,10 @@ const Pot: React.FC<{ id: string; t: number; pinch: ReturnType<typeof pinchAt>[]
   const { x, half, floor, water, rim } = POT;
   const deep = floor - water;
   const bubbles = bubblesAt(t, isLite ? 30 : 70);
-  const wave = (q: number) => water + Math.sin(q * 9 + t * 0.42) * 2.600 * boil + Math.sin(q * 17 - t * 0.63) * 1.900 * boil - boil * 2;
+  const wave = (q: number) => water + Math.sin(q * 9 + t * 0.19) * 2.600 * boil + Math.sin(q * 17 - t * 0.27) * 1.900 * boil - boil * 2;
   const surface = range(25).map((i) => [x - half + 3 + ((half * 2 - 6) * i) / 24, wave(i / 24)] as const);
   // the water rises in the middle and sinks at the wall; what floats in it goes round with it
-  const float = (i: number) => { const speed = 0.011 + boil * 0.055; const a = i * 1.9 + (t < SPLASH ? t * 0.022 : SPLASH * 0.022 + (t - SPLASH) * speed); const side = i % 2 ? 1 : -1; return { x: x + side * (33 + Math.cos(a) * 17), y: water + deep * 0.55 + Math.sin(a) * deep * 0.24, turn: side * a * 24 + Math.sin(t * 0.3 + i) * 7 * boil }; };
+  const float = (i: number) => { const a = i * 1.9 + t * 0.018 + softStart(t - SPLASH, 40) * 0.016; const side = i % 2 ? 1 : -1; return { x: x + side * (33 + Math.cos(a) * 17), y: water + deep * 0.55 + Math.sin(a) * deep * 0.24, turn: side * a * 24 + Math.sin(t * 0.13 + i) * 7 * boil }; };
   const things = [
     <><ellipse rx="19" ry="15" fill="#F2CF72" /><path d="M-8 13Q14 14 18 -2Q14 9 -8 13Z" fill="#C9963A" stroke="none" /><path d="M-9 -7q5 -4 11 -4" stroke="#FFF0B8" strokeWidth="3" fill="none" /><path d="M-4 2h.01M7 -3h.01M2 8h.01" strokeWidth="2.600" stroke="#A87A2C" /></>,
     <><path d="M-20 -5Q-22 -9 -17 -9L19 -3Q22 0 19 3L-17 9Q-22 9 -20 5Z" fill="#F4822B" /><path d="M-16 7L18 2Q8 1 -18 3Z" fill="#C4560F" stroke="none" /><path d="M-11 -8v5M-2 -6v4M7 -4v3" strokeWidth="1.500" stroke="#B84E0C" /></>,
@@ -616,7 +615,7 @@ const Pot: React.FC<{ id: string; t: number; pinch: ReturnType<typeof pinchAt>[]
     <><ellipse rx="11" ry="10.500" fill="#F4822B" /><ellipse rx="6" ry="5.500" fill="#FFB067" strokeWidth="1.300" /><path d="M-3 0h6M0 -3v6" strokeWidth="1.200" stroke="#C4560F" /></>,
     <><path d="M-17 0Q-4 -10 17 0Q-4 10 -17 0Z" fill="#4E9A4B" strokeWidth="2" /><path d="M-15 0H15M-6 0l5 -4M2 0l4 -3M-6 0l5 4M2 0l4 3" strokeWidth="1.200" /></>,
   ];
-  const drops = t > SPLASH - 4 && t < SPLASH + 34 ? range(16).flatMap((i) => { const a = t - SPLASH + 4 - pick(i, "spd") * 9; if (a < 0) return []; const y = water - mix(2.400, 6, pick(i, "spu")) * a + 0.18 * a * a; return y < water ? [ellipse(x + mix(-40, 40, pick(i, "spx")) + mix(-1.300, 1.300, pick(i, "spv")) * a, y, mix(1.300, 2.600, pick(i, "spr")))] : []; }).join("") : "";
+  const drops = t > SPLASH - 4 && t < SPLASH + 90 ? range(16).flatMap((i) => { const a = t - SPLASH + 4 - pick(i, "spd") * 12; if (a < 0) return []; const y = water - mix(1.300, 3.200, pick(i, "spu")) * a + 0.05 * a * a; const r = mix(1.300, 2.600, pick(i, "spr")) * soft(a, 0, 8); return y < water + 3 ? [ellipse(x + mix(-40, 40, pick(i, "spx")) + mix(-0.700, 0.700, pick(i, "spv")) * a, y, r * (1 - soft(y, water - 4, water + 3)))] : []; }).join("") : "";
   const wet = pinch.filter((q): q is NonNullable<typeof q> => q?.where === "water");
   return (
     <>
@@ -633,14 +632,14 @@ const Pot: React.FC<{ id: string; t: number; pinch: ReturnType<typeof pinchAt>[]
       <g clipPath={`url(#${id}pot)`}>
         <path d={`${open(surface)}V${floor + 4}H${x - half}Z`} fill={`url(#${id}water)`} />
         {/* threads of thick salt water sink from every crystal */}
-        <path d={wet.map(({ x: wx, y, age }) => `M${n1(wx)} ${n1(water + 2)}q${n1(Math.sin(age * 0.2) * 5)} ${n1((y - water) / 2)} 0 ${n1(y - water)}`).join("")} fill="none" stroke="#fff" strokeWidth="3" opacity="0.6" />
+        <path d={wet.map(({ x: wx, y, age }) => `M${n1(wx)} ${n1(water + 2)}q${n1(Math.sin(age * 0.13) * 5)} ${n1((y - water) / 2)} 0 ${n1(y - water)}`).join("")} fill="none" stroke="#fff" strokeWidth="3" opacity="0.6" />
         {things.map((thing, i) => { const at = float(i); return <g key={i} transform={`translate(${n1(at.x)} ${n1(at.y)}) rotate(${n1(at.turn)}) scale(${i === 4 ? 1 : 0.94})`} stroke={INK} strokeWidth="2.300">{thing}</g>; })}
         <Crystals list={wet} />
         <path d={bubbles.map((b) => ellipse(x + b.x * (half - 7), floor + 1 - b.way * (deep - 2), b.r)).join("")} fill="#F5FBFF" fillOpacity="0.85" stroke="#2C6BB8" strokeWidth="1.300" />
         <path d={`${open(surface)}`} fill="none" stroke="#2C6BB8" strokeWidth="2.400" /><path d={open(surface.map(([px, py]) => [px, py + 3.500] as const))} fill="none" stroke="#fff" strokeWidth="2" opacity="0.8" />
       </g>
       {/* domes of bubbles that burst on top */}
-      <path d={range(Math.round(3 + boil * 13)).map((i) => { const a = (t * 0.09 + i * 0.37) % 1; const r = mix(1.500, 5.500, a) * (0.6 + 0.4 * pick(i, "dmr")); const px = x + mix(-half + 10, half - 10, pick(i + Math.floor(t * 0.09 + i * 0.37) * 31, "dmx")); return a < 0.86 ? `M${n1(px - r)} ${n1(water)}a${n1(r)} ${n1(r)} 0 0 1 ${n1(r * 2)} 0Z` : ""; }).join("")} fill="#F5FBFF" stroke="#2C6BB8" strokeWidth="1.400" />
+      <path d={range(16).map((i) => { const a = (t * 0.038 + i * 0.37) % 1; const r = mix(1.500, 5.500, a) * (0.6 + 0.4 * pick(i, "dmr")) * inOut(a, 1, 0.25, 0.22) * soft(3 + boil * 13 - i, 0, 1); const px = x + mix(-half + 10, half - 10, pick(i + Math.floor(t * 0.038 + i * 0.37) * 31, "dmx")); return r > 0.1 ? `M${n1(px - r)} ${n1(water)}a${n1(r)} ${n1(r)} 0 0 1 ${n1(r * 2)} 0Z` : ""; }).join("")} fill="#F5FBFF" stroke="#2C6BB8" strokeWidth="1.400" />
       {drops && <path d={drops} fill="#7DB8F2" stroke={INK} strokeWidth="1.300" />}
       <path d={`M${x - half + 9} ${rim + 14}V${floor - 16}`} stroke="#fff" strokeWidth="5" opacity="0.9" /><path d={`M${x + half - 8} ${rim + 30}V${floor - 24}`} stroke="#fff" strokeWidth="3" opacity="0.7" />
       <path d={`M${x - half - 6} ${rim}H${x + half + 6}V${rim + 5}H${x - half - 6}Z`} fill="#C9D3E6" stroke={INK} strokeWidth="2.200" />
@@ -651,9 +650,9 @@ const Pot: React.FC<{ id: string; t: number; pinch: ReturnType<typeof pinchAt>[]
 /** Spring scale with a hopper above; its pan is also a catapult. The dial knows only one weight. */
 const PinchScale: React.FC<{ id: string; t: number; children: React.ReactNode }> = ({ id, t, children }) => {
   const [value, pan] = [needleAt(t), panAt(t)];
-  const isReady = t > READY - 3 && t < THROW + 6;
-  const left = 1 - ramp(t, FIRST, FIRST + 62) * 0.55;
-  const gate = t > FIRST - 3 && t < FIRST + 60 ? 9 + Math.sin(t * 1.430) * 3 : 0;
+  const ready = soft(t, READY - 8, READY + 4) * (1 - soft(t, THROW, THROW + 18));
+  const left = 1 - soft(t, FIRST, FIRST + 66) * 0.55;
+  const gate = 10 * soft(t, FIRST - 14, FIRST) * (1 - soft(t, FIRST + 58, FIRST + 74));
   const mark = (q: number, from: number, to: number) => { const a = ((-150 + q * 90) * Math.PI) / 180; return `M${n1(Math.cos(a) * from)} ${n1(-24 + Math.sin(a) * from)}L${n1(Math.cos(a) * to)} ${n1(-24 + Math.sin(a) * to)}`; };
   return (
     <>
@@ -670,9 +669,9 @@ const PinchScale: React.FC<{ id: string; t: number; children: React.ReactNode }>
         {/* dial: a sector with the one mark that counts */}
         <path d="M-46 -9Q-52 -9 -51 -15Q-46 -57 0 -58T51 -15Q52 -9 46 -9Z" fill="#FFFDF4" />
         <path d={mark(1, 30, 41)} stroke={COLORS.green} strokeWidth="6" /><path d={[0, 0.2, 0.4, 0.6, 0.8, 1.2, 1.333].map((q) => mark(q, q === 0 ? 31 : 35, 41)).join("")} strokeWidth="1.800" />
-        <text x="27" y="-14" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="12" fill={isReady ? COLORS.green : INK} stroke="none">1 PINCH</text>
+        <text x="27" y="-14" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="12" fill={interpolateColors(ready, [0, 1], [INK, COLORS.green])} stroke="none">1 PINCH</text>
         <g transform={`rotate(${n1(-60 + value * 90)} 0 -24)`}><path d="M0 -20V-60" strokeWidth="4.500" stroke={INK} transform="translate(0 2) scale(1 1)" /><path d="M0 -24V-57" stroke={COLORS.red} strokeWidth="2.200" /></g><circle cx="0" cy="-24" r="5" fill="#33415F" strokeWidth="2" />
-        <circle cx="-34" cy="-16" r="4" fill={isReady ? "#4BD07E" : "#7C8AA8"} strokeWidth="1.800" />{isReady && <circle cx="-34" cy="-16" r="8.500" fill="#4BD07E" stroke="none" opacity="0.35" />}
+        <circle cx="-34" cy="-16" r="4" fill={interpolateColors(ready, [0, 1], ["#7C8AA8", "#4BD07E"])} strokeWidth="1.800" />{ready > 0 && <circle cx="-34" cy="-16" r="8.500" fill="#4BD07E" stroke="none" opacity={(0.35 * ready).toFixed(3)} />}
         {/* pan, a lever with its hinge on the right */}
         <path d="M44 -64V-80" strokeWidth="6" /><path d={`M30 -66${range(5).map((i) => `L${i % 2 ? 24 : 34} ${n1(-68 - (i * (12 + pan * 0.4)) / 5)}`).join("")}`} fill="none" strokeWidth="2.200" stroke="#5A6B91" />
         <g transform={`rotate(${n1(pan)} 46 -80)`}>
@@ -713,8 +712,8 @@ const SaltBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       </defs>
       <g transform={kitchen.place}>
         <Worktop kitchen={kitchen} t={t}>
-          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 8, 24))}><Pot id={id} t={t} isLite={isLite} pinch={pinch.map((q) => q && { ...q, x: q.x - away })} /></Place>
-          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 12, 28))}><PinchScale id={id} t={t}><Crystals list={at("pan")} /></PinchScale><Crystals list={at("falls")} /></Place>
+          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 6, 32))}><Pot id={id} t={t} isLite={isLite} pinch={pinch.map((q) => q && { ...q, x: q.x - away })} /></Place>
+          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 12, 38))}><PinchScale id={id} t={t}><Crystals list={pinch.filter((q): q is NonNullable<typeof q> => q?.where === "pan" || q?.where === "falls")} /></PinchScale></Place>
           <Place kitchen={kitchen} at="b"><Crystals list={at("flies")} /></Place>
         </Worktop>
         {/* the shakers come in on arms from the sides */}
@@ -745,7 +744,7 @@ const SaltFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const { turn, y, age } = sneezeAt(t);
-  const puffs = range(14).flatMap((i) => { const a = age - 2 - (i % 4); const life = mix(26, 44, pick(i, "snl")); if (a <= 0 || a > life) return []; const side = i % 2 ? 1 : -1; const way = 1 - Math.exp(-a / 9); return [{ x: 100 + side * (58 + way * mix(14, 66, pick(i, "snf"))), y: 188 - way * mix(2, 30, pick(i, "snu")), r: (4 + way * mix(5, 11, pick(i, "snr"))) * (1 - ramp(a, life * 0.5, life)) }]; });
+  const puffs = range(14).flatMap((i) => { const a = age - 2 - (i % 4) * 2; const life = mix(50, 84, pick(i, "snl")); if (a <= 0 || a > life) return []; const side = i % 2 ? 1 : -1; const way = 1 - Math.exp(-softStart(a, 10) / 17); return [{ x: 100 + side * (58 + way * mix(14, 66, pick(i, "snf"))), y: 188 - way * mix(2, 30, pick(i, "snu")), r: (4 + way * mix(5, 11, pick(i, "snr"))) * inOut(a, life, 12, life * 0.5) }]; });
   return (
     <>
       <MoveObject id={id} size={size} y={-y} turn={turn} />
@@ -774,8 +773,9 @@ const ForkOnMotor: React.FC<{ angle: number; wound: number; t: number }> = ({ an
   const [rx, h] = [7 + wound * 23, 16 + wound * 27];
   const body = `M0 ${n1(-h - 4)}C${n1(rx * 0.9)} ${n1(-h - 2)} ${n1(rx * 1.150)} ${n1(-h * 0.55)} ${n1(rx)} ${n1(-h * 0.36)}Q${n1(rx * 0.7)} 2 0 4Q${n1(-rx * 0.7)} 2 ${n1(-rx)} ${n1(-h * 0.36)}C${n1(-rx * 1.150)} ${n1(-h * 0.55)} ${n1(-rx * 0.9)} ${n1(-h - 2)} 0 ${n1(-h - 4)}Z`;
   const edgeAt = (y: number) => { const v = (y + h + 4) / (h + 8); return rx * 0.93 * Math.sqrt(Math.max(0, Math.sin(Math.PI * Math.min(1, v ** 0.8)))); };
-  const count = 5 + Math.round(wound * 5);
+  const count = 8;
   const wraps = range(count).map((i) => { const v = ((i + (angle / (Math.PI * 2)) * 1) % count) / count; const y = -h - 2 + v * (h + 4); const e = edgeAt(y); return e < 3 ? "" : `M${n1(-e)} ${n1(y - 2)}Q0 ${n1(y + 6)} ${n1(e)} ${n1(y + 3 - 2)}`; }).join("");
+  const loose = (isFront: boolean) => [0, 2.600].map((o) => { const c = Math.cos(angle * 0.98 + o); const s = Math.sin(angle * 0.98 + o); return s > 0 === isFront ? `M${n1(c * rx)} ${n1(-h * 0.4)}q${n1(c * 9)} ${n1(5 + s * 3)} ${n1(c * 10 - 2)} ${n1(17 + Math.sin(t * 0.12 + o) * 3)}` : ""; }).join("");
   return (
     <g>
       <g stroke={INK}>
@@ -783,22 +783,22 @@ const ForkOnMotor: React.FC<{ angle: number; wound: number; t: number }> = ({ an
         <path d={`M${n1(-w - 1)} -34Q${n1(-w)} -50 -3 -56V-96H3V-56Q${n1(w)} -50 ${n1(w + 1)} -34Z`} fill="#C9D3E6" strokeWidth="2.200" /><path d={`M${n1(-w * 0.5)} -38Q${n1(-w * 0.4)} -48 -1 -54V-92`} fill="none" stroke="#fff" strokeWidth="1.800" />
       </g>
       {wound > 0.03 && <>
+        <Strings wide={3.400} d={loose(false)} />
         <path d={body} fill={PASTA.dark} stroke={INK} strokeWidth="2.400" /><path d={body} fill={PASTA.body} transform="translate(-1.500 -1) scale(.9 .93)" />
         <path d={wraps} fill="none" stroke={PASTA.edge} strokeWidth="1.700" /><path d={wraps} fill="none" stroke={PASTA.light} strokeWidth="1.600" transform="translate(0 -2.300)" />
         {/* two loose ends swing round with it */}
-        <Strings wide={3.400} d={[0, 2.600].map((o) => { const c = Math.cos(angle * 0.98 + o); const s = Math.sin(angle * 0.98 + o); return s > -0.2 ? `M${n1(c * rx)} ${n1(-h * 0.4)}q${n1(c * 9)} ${n1(5 + s * 3)} ${n1(c * 10 - 2)} ${n1(17 + Math.sin(t * 0.2 + o) * 3)}` : ""; }).join("")} />
+        <Strings wide={3.400} d={loose(true)} />
       </>}
     </g>
   );
 };
 const SpaghettiPlate: React.FC<{ t: number }> = ({ t }) => {
-  const { angle, wound, y, lift, sway } = forkAt(t);
+  const { angle, wound, y, lift, stirs, sway } = forkAt(t);
   const heap = 1 - wound * 0.42;
-  const isTurning = t > FORK.on && t < FORK.off + 20;
-  const stir = isTurning ? Math.sin(angle) * 1.800 : 0;
+  const stir = Math.sin(angle) * 1.800 * stirs;
   const forkY = -96 + y; // tip of the teeth
-  const pulled = isTurning ? range(6).map((i) => { const a = angle * 0.9 + (i * Math.PI) / 3; const far = 34 + 9 * Math.sin(i * 2.1); return { front: Math.sin(a) > 0, d: `M${n1(Math.cos(a) * far)} ${n1(-15 + Math.sin(a) * 7)}Q${n1(Math.cos(a + 0.7) * far * 0.6)} ${n1(-27 + Math.sin(a) * 4)} ${n1(Math.cos(a + 1.2) * (8 + wound * 14))} ${n1(-31 - (i % 3) * 5)}` }; }) : [];
-  const hanging = lift > 0 ? range(4).map((i) => { const x = -13 + i * 8.500; const long = 12 + ((i * 7) % 11); return `M${x} ${n1(forkY + 1)}q${n1(sway * 1.500 + 2)} ${n1(long * 0.6)} ${n1(sway * 2.500)} ${n1(long)}`; }).join("") : "";
+  const pulled = stirs > 0 ? range(6).map((i) => { const a = angle * 0.9 + (i * Math.PI) / 3; const far = 34 + 9 * Math.sin(i * 2.1); return { front: Math.sin(a) > 0, d: `M${n1(Math.cos(a) * far)} ${n1(-15 + Math.sin(a) * 7)}Q${n1(Math.cos(a + 0.7) * far * 0.6)} ${n1(-27 + Math.sin(a) * 4)} ${n1(Math.cos(a + 1.2) * (8 + wound * 14))} ${n1(-31 - (i % 3) * 5)}` }; }) : [];
+  const hanging = lift > 0 ? range(4).map((i) => { const x = -13 + i * 8.500; const long = (12 + ((i * 7) % 11)) * soft(lift, 0, 0.5); return `M${x} ${n1(forkY + 1)}q${n1(sway * 1.500 + 2)} ${n1(long * 0.6)} ${n1(sway * 2.500)} ${n1(long)}`; }).join("") : "";
   return (
     <>
       <Shadow x={0} y={3} rx={86} ry={7} />
@@ -816,13 +816,13 @@ const SpaghettiPlate: React.FC<{ t: number }> = ({ t }) => {
         <g transform={`translate(0 ${n1(wound * 6)})`}><Strings d={LOOPS[2]} wide={3.800} /></g>
       </g>
       <g transform="translate(47 -24) rotate(14)" stroke={INK} strokeWidth="1.800"><path d="M0 0Q4 -14 19 -12Q18 2 0 0Z" fill="#3F9A48" /><path d="M0 0Q-13 -8 -8 -18Q4 -13 0 0Z" fill="#58B45D" /><path d="M2 -1.500L14 -9M-1 -3L-6 -13" strokeWidth="1" /></g>
-      <Strings d={pulled.filter((q) => !q.front).map((q) => q.d).join("")} wide={3.200} />
+      <g opacity={stirs.toFixed(3)}><Strings d={pulled.filter((q) => !q.front).map((q) => q.d).join("")} wide={3.200} /></g>
       {forkY > -88 && <g transform={`translate(${n1(sway)} 0)`}><path d={`M0 -183V${n1(forkY - 92)}`} stroke={INK} strokeWidth="6" /><path d={`M0 -183V${n1(forkY - 92)}`} stroke="#8FA0C2" strokeWidth="2.600" /></g>}
       {hanging && <Strings d={hanging} wide={3.400} />}
       <g transform={`translate(${n1(sway)} ${n1(forkY)})`}><ForkOnMotor angle={angle} wound={wound} t={t} /></g>
-      <Strings d={pulled.filter((q) => q.front).map((q) => q.d).join("")} wide={3.200} />
+      <g opacity={stirs.toFixed(3)}><Strings d={pulled.filter((q) => q.front).map((q) => q.d).join("")} wide={3.200} /></g>
       {/* motor on its slider, drawn last: the rod goes into it */}
-      <g stroke={INK} strokeWidth="2.200" transform="translate(0 -186)"><path d="M-17 -6H17V11H-17Z" fill="#FFC53D" /><path d="M-9 11H9L6 17H-6Z" fill="#5A6B91" /><circle cx="-8" cy="2" r="2.800" fill={isTurning ? "#4BD07E" : "#33415F"} strokeWidth="1.400" /><path d={`M8 2L${n1(8 + Math.cos(angle) * 5)} ${n1(2 + Math.sin(angle) * 5)}`} strokeWidth="2.400" /></g>
+      <g stroke={INK} strokeWidth="2.200" transform="translate(0 -186)"><path d="M-17 -6H17V11H-17Z" fill="#FFC53D" /><path d="M-9 11H9L6 17H-6Z" fill="#5A6B91" /><circle cx="-8" cy="2" r="2.800" fill={interpolateColors(stirs, [0, 1], ["#33415F", "#4BD07E"])} strokeWidth="1.400" /><path d={`M8 2L${n1(8 + Math.cos(angle) * 5)} ${n1(2 + Math.sin(angle) * 5)}`} strokeWidth="2.400" /></g>
       <Steam t={t} x={-46} y={-44} high={44} threads={2} wide={16} seed="spg" opacity={0.9} />
     </>
   );
@@ -835,13 +835,13 @@ const LetterSoup: React.FC<{ id: string; t: number }> = ({ id, t }) => {
   const drum = drumAt(t);
   const eyes = range(13).map((i) => { const far = mix(0.3, 0.9, pick(i, "eyr")); const a = pick(i, "eya") * 6.300 + t * 0.012 / far; return ellipse(x + Math.cos(a) * far * r, y + Math.sin(a) * far * r * flat, mix(2, 6.500, pick(i, "eys")), mix(2, 6.500, pick(i, "eys")) * flat); }).join("");
   const greens = range(16).map((i) => { const far = mix(0.35, 0.92, pick(i, "grr")); const a = pick(i, "gra") * 6.300 + t * 0.012 / far; return `M${n1(x + Math.cos(a) * far * r)} ${n1(y + Math.sin(a) * far * r * flat)}l${n1(mix(-4, 4, pick(i, "grx")))} ${n1(mix(-2, 2, pick(i, "gry")))}`; }).join("");
-  const isRight = t > MEET.to + 12;
-  const glyph = ({ letter, i, x: lx, y: ly, turn, drop, k }: (typeof letters)[number]) => {
+  const isRight = t > MEET.to + 22;
+  const glyph = ({ letter, i, x: lx, y: ly, turn, drop, k, grown }: (typeof letters)[number]) => {
     const [px, py] = [x + lx * r * 0.93, y + ly * r * 0.93 * flat];
-    const s = 1.120 + k * 0.38;
+    const s = (1.120 + k * 0.38) * grown;
     return (
       <g key={i} transform={`translate(${n1(mix(px, 0, drop * 0.9))} ${n1(mix(py, -147, drop))}) scale(${s.toFixed(3)} ${n1(s * mix(0.74, 1, drop))}) rotate(${n1(turn + drop * 200)})`} fill="none">
-        {drop <= 0 && <path d={LETTERS[letter]} stroke="#A7601A" strokeWidth="6" transform="translate(0 2)" opacity="0.6" />}
+        {drop < 0.2 && <path d={LETTERS[letter]} stroke="#A7601A" strokeWidth="6" transform="translate(0 2)" opacity={(0.6 * (1 - drop * 5)).toFixed(2)} />}
         <path d={LETTERS[letter]} stroke={INK} strokeWidth="6.200" /><path d={LETTERS[letter]} stroke={PASTA.body} strokeWidth="3.600" /><path d={LETTERS[letter]} stroke={PASTA.light} strokeWidth="1.200" transform="translate(-.5 -.7)" />
       </g>
     );
@@ -867,12 +867,12 @@ const LetterSoup: React.FC<{ id: string; t: number }> = ({ id, t }) => {
         {/* the turning: arcs that go round slower outside */}
         <path d={range(9).map((i) => { const far = 0.24 + i * 0.082; const a = i * 2.200 + t * 0.02 / far; return open(range(7).map((n) => { const q = a + n * 0.16; return [x + Math.cos(q) * far * r, y + Math.sin(q) * far * r * flat] as const; })); }).join("")} fill="none" stroke="#FFD98A" strokeWidth="2.200" opacity="0.85" />
         <path d={eyes} fill="#FFE08A" stroke="#C9801A" strokeWidth="1.200" /><path d={greens} stroke="#2F8F46" strokeWidth="2.800" />
-        {letters.map(({ i, ring, x: lx, y: ly }) => ring > 0 && ring < 26 && <path key={i} d={ellipse(x + lx * r * 0.93, y + ly * r * 0.93 * flat, 8 + ring * 1.100, (8 + ring * 1.100) * flat)} fill="none" stroke="#FFF0C4" strokeWidth={n1(2.600 * (1 - ring / 26))} />)}
+        {letters.map(({ i, ring, x: lx, y: ly }) => ring > 0 && ring < 48 && <path key={i} d={ellipse(x + lx * r * 0.93, y + ly * r * 0.93 * flat, 6 + EASE.out(ring / 48) * 30, (6 + EASE.out(ring / 48) * 30) * flat)} fill="none" stroke="#FFF0C4" strokeWidth="2.200" opacity={inOut(ring, 48, 8, 36).toFixed(3)} />)}
         {letters.filter(({ drop, isWord }) => drop <= 0 && !isWord).map(glyph)}{letters.filter(({ drop, isWord }) => drop <= 0 && isWord).map(glyph)}
       </g>
       {letters.filter(({ drop }) => drop > 0).map(glyph)}
       <path d="M-70 -72Q-46 -88 -14 -91" fill="none" stroke="#fff" strokeWidth="2.600" />
-      {isRight && <path d={range(7).map((i) => { const a = mix(-2.700, -0.440, i / 6); const [from, to] = [1.120, 1.120 + 0.13 * EASE.out(ramp(t, MEET.to + 12, MEET.to + 24))]; return `M${n1(x + Math.cos(a) * r * from * 1.080)} ${n1(y + Math.sin(a) * r * from * 0.7)}L${n1(x + Math.cos(a) * r * to * 1.080)} ${n1(y + Math.sin(a) * r * to * 0.7)}`; }).join("")} stroke="#F2992A" strokeWidth="4" opacity={(1 - ramp(t, MEET.to + 26, MEET.to + 44)).toFixed(2)} />}
+      {isRight && <path d={range(7).map((i) => { const a = mix(-2.700, -0.440, i / 6); const [from, to] = [1.120, 1.120 + 0.13 * EASE.out(ramp(t, MEET.to + 22, MEET.to + 48))]; return `M${n1(x + Math.cos(a) * r * from * 1.080)} ${n1(y + Math.sin(a) * r * from * 0.7)}L${n1(x + Math.cos(a) * r * to * 1.080)} ${n1(y + Math.sin(a) * r * to * 0.7)}`; }).join("")} stroke="#F2992A" strokeWidth="4" opacity={inOut(t - MEET.to - 22, 66, 14, 30).toFixed(3)} />}
       <Steam t={t} x={34} y={-94} high={48} threads={2} wide={20} seed="lts" opacity={0.9} />
     </>
   );
@@ -886,25 +886,25 @@ const NoodleBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   if (!isOn) return null;
   const kitchen = kitchenOf(zone, W, H);
   const turn = plateAngleAt(t);
-  const isRunning = t > PRESS.from - 10 && t < PRESS.to;
+
   const top = nestTopAt(t);
-  const come = EASE.outBack(ramp(t, 6, 22)) * (1 - EASE.in(ramp(t, PRESS.to + 14, PRESS.to + 34)));
+  const come = EASE.outBack(ramp(t, 2, 26)) * (1 - soft(t, PRESS.to + 14, PRESS.to + 54));
   const px = PRESS_AT.x - (1 - come) * 90;
-  const out = ramp(t, PRESS.from - 10, PRESS.from + 2); // the first ends fall down to the plate
-  const cut = ramp(t, PRESS.to, PRESS.to + 14) ** 2;
+  const out = ramp(t, PRESS.from - 16, PRESS.from + 4) ** 2; // the first ends fall down to the plate
+  const cut = ramp(t, PRESS.to, PRESS.to + 22) ** 2;
   const feed = out > 0 && cut < 1 ? range(STRANDS).map((i) => {
     const [x0, y0] = [px + 9 + i * 7, PRESS_AT.y + 3];
     const [x1, y1] = [100 - NEST.rx + 1 + i * 4, NEST_FOOT - top - i * 1.500];
     const from = mix(0, 1, cut);
-    const at = (q: number) => { const s = q * q * (3 - 2 * q); return [mix(x0, x1, s) + Math.sin(q * 5 + t * 0.35 + i) * 1.600 * (1 - q), mix(y0, y1, q ** 0.86)] as const; };
+    const at = (q: number) => { const s = q * q * (3 - 2 * q); return [mix(x0, x1, s) + Math.sin(q * 5 + t * 0.18 + i) * 1.600 * (1 - q), mix(y0, y1, q ** 0.86)] as const; };
     return open(range(10).map((n) => at(mix(from, Math.min(1, out), n / 9))));
   }).join("") : "";
   const marks = range(16).map((i) => { const a = Math.PI + turn + (i * Math.PI) / 8; const [c, s] = [Math.cos(a), -Math.sin(a)]; return ellipse(PLATE_AT.x + c * (PLATE_AT.rx - 5), PLATE_AT.y + s * (PLATE_AT.rx - 5) * NEST.flat, 3, 1.300); }).join("");
   const seenPress = kitchen.isShort ? 1 : ramp(come, 0.1, 0.6);
-  const gear = (t > PRESS.from - 10 ? Math.min(t, PRESS.to) - PRESS.from + 10 : 0) * 5;
+  const gear = plateAngleAt(t) * 16;
   const cog = `${range(20).map((i) => { const a = (i * Math.PI) / 10 + (i % 2 ? 0.05 : -0.05); const rr = i % 2 ? 9.500 : 13; return `${i ? "L" : "M"}${n1(Math.cos(a - 0.09) * rr)} ${n1(Math.sin(a - 0.09) * rr)}L${n1(Math.cos(a + 0.09) * rr)} ${n1(Math.sin(a + 0.09) * rr)}`; }).join("")}Z`;
   const plate = (
-    <g transform={`translate(100 ${PLATE_AT.y}) scale(${EASE.outBack(ramp(t, 0, 16)).toFixed(3)}) translate(-100 ${-PLATE_AT.y})`}>
+    <g transform={`translate(100 ${PLATE_AT.y}) scale(${EASE.outBack(ramp(t, 0, 26)).toFixed(3)}) translate(-100 ${-PLATE_AT.y})`}>
       <path d={ellipse(PLATE_AT.x, PLATE_AT.y + 3, PLATE_AT.rx, PLATE_AT.rx * NEST.flat)} fill="#8FA3C8" stroke={INK} strokeWidth="2.600" transform={`translate(0 -${kitchen.isShort ? 5 : 3})`} />
       <g transform={`translate(0 -${kitchen.isShort ? 7 : 5})`}><path d={ellipse(PLATE_AT.x, PLATE_AT.y, PLATE_AT.rx, PLATE_AT.rx * NEST.flat)} fill="#F7FAFF" stroke={INK} strokeWidth="2.400" /><path d={marks} fill={COLORS.blue} /><path d={ellipse(PLATE_AT.x, PLATE_AT.y, PLATE_AT.rx - 14, (PLATE_AT.rx - 14) * NEST.flat)} fill="#DCE6F5" stroke="#A9B8D4" strokeWidth="1.500" /></g>
     </g>
@@ -918,13 +918,13 @@ const NoodleBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       <g transform={kitchen.place}>
         {kitchen.isShort && plate}
         <Worktop kitchen={kitchen} t={t}>
-          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 8, 24))}><LetterSoup id={id} t={t} /></Place>
-          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 14, 30))}><SpaghettiPlate t={t} /></Place>
+          <Place kitchen={kitchen} at="a" pop={EASE.outBack(ramp(t, 6, 32))}><LetterSoup id={id} t={t} /></Place>
+          <Place kitchen={kitchen} at="b" pop={EASE.outBack(ramp(t, 12, 38))}><SpaghettiPlate t={t} /></Place>
         </Worktop>
         {!kitchen.isShort && plate}
         {nestAt(t).map(({ ring, back }) => <Strings key={ring} d={nestPath(back)} />)}
         <Strings d={feed} />
-        {come > 0.02 && <g transform={`translate(${n1(px + (isRunning ? Math.sin(t * 1.900) * 0.5 : 0))} ${PRESS_AT.y})`} stroke={INK} strokeWidth="2.500" opacity={seenPress.toFixed(2)}>
+        {come > 0.02 && <g transform={`translate(${n1(px)} ${PRESS_AT.y})`} stroke={INK} strokeWidth="2.500" opacity={seenPress.toFixed(2)}>
           {kitchen.isShort && <><path d="M-60 -44H-10" strokeWidth="9" /><path d="M-60 -44H-10" stroke="#C9D3E6" strokeWidth="4" /></>}
           <path d="M-4 -92H36L30 -72H2Z" fill="#E6F0FB" /><path d={`M1 ${n1(mix(-87, -77, ramp(t, PRESS.from, PRESS.to)))}Q16 ${n1(mix(-94, -76, ramp(t, PRESS.from, PRESS.to)))} 32 ${n1(mix(-87, -77, ramp(t, PRESS.from, PRESS.to)))}L29 -73H3Z`} fill="#F7E2B0" strokeWidth="1.400" />
           <path d="M-7 -72H39V-18H-7Z" fill={COLORS.red} /><path d="M28 -70.500H37.500V-19.500H28Z" fill="#8E1420" stroke="none" /><path d="M-1 -64V-28" stroke="#FF9C94" strokeWidth="3.500" />
@@ -945,14 +945,18 @@ const NoodleFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
     if (a < 0) return "";
     const front = Math.abs(pick(i, "chx") * 2 - 1);
     const floor = mix(186, 176, pick(i, "chf")) + (1 - front) * 10;
-    const v = 3.600; // a flake falls at one speed after a moment, it is all air resistance
-    const y = Math.min(floor, -room * 0.3 + v * (a - 5 * (1 - Math.exp(-a / 5))));
-    const lies = y >= floor;
-    const turn = (lies ? i : a * 0.22 + i) * 1.300;
-    return `M${n1(mix(14, 186, pick(i, "chx")) + (lies ? 0 : Math.sin(a * 0.2 + i) * 4))} ${n1(y)}l${n1(Math.cos(turn) * 6)} ${n1(Math.sin(turn) * (lies ? 2 : 5))}`;
+    const v = 2.200; // a flake falls at one speed after a moment, it is all air resistance
+    const whole = (floor + room * 0.3) / v + 9;
+    const b = brake(a, whole, 5);
+    const y = -room * 0.3 + v * (b - 9 * (1 - Math.exp(-b / 9)));
+    const lies = soft(b, whole - 9, whole);
+    const turn = (b * 0.13 + i) * 1.300;
+    const [half, flat] = [3 * soft(a, 0, 10), mix(2.5, 1, lies)];
+    const x = mix(14, 186, pick(i, "chx")) + 3 + Math.sin(b * 0.13 + i) * 4;
+    return `M${n1(x - Math.cos(turn) * half)} ${n1(y - Math.sin(turn) * flat)}L${n1(x + Math.cos(turn) * half)} ${n1(y + Math.sin(turn) * flat)}`;
   }).join("") : "";
-  const leaf = ramp(t, CHEESE_ON + 20, CHEESE_ON + 62);
-  const q = 1 - (1 - leaf) ** 1.200;
+  const leaf = ramp(t, CHEESE_ON + 12, CHEESE_ON + 92);
+  const q = 1 - (1 - leaf) ** 1.600;
   return (
     <OnObject size={size} opacity={seen}>
       {nestAt(t).map(({ ring, front }) => <Strings key={ring} d={nestPath(front)} />)}

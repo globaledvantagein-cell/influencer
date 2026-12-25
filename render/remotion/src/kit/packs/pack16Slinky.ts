@@ -1,4 +1,5 @@
 import { mix, ramp, range } from "../vfxTools";
+import { hump, settle, soft } from "./packTiming";
 
 /**
  * A walking spring ("Slinky"). It has two ends and N turns; one end stands on a spot while the other flies over it to the
@@ -31,13 +32,14 @@ const onArch = (p: P[], s: number) => {
 };
 const hermite = (a: number, va: number, b: number, vb: number, s: number) => { const [s2, s3] = [s * s, s * s * s]; return (2 * s3 - 3 * s2 + 1) * a + (s3 - 2 * s2 + s) * va + (3 * s2 - 2 * s3) * b + (s3 - s2) * vb; };
 
+/** Part of a flight, 0 to 1: it starts and lands softly, in between it goes on evenly. */
+const glide = (t: number, from: number, to: number) => mix(ramp(t, from, to), soft(t, from, to), 0.85);
 /** Number of the flight that is under way or was the last one. */
 export const flightNo = (w: Walk, t: number) => { let j = 0; while (t >= w.take(j + 1)) j++; return j; };
 
 /** The free end during flight `j`; `top` = upper end of the stack it flies over. */
 const endAt = (w: Walk, j: number, t: number, foot: P): P => {
-  const [a, b] = [w.take(j), w.land(j)];
-  const u = ramp(t, a, b);
+  const u = glide(t, w.take(j), w.land(j));
   const to = w.spot(j, t);
   const m = j === 1 ? 0 : w.mid(j);
   const over: P = [foot[0], foot[1] - w.gap * TURNS - (j === 1 ? 0 : w.r * 0.85)];
@@ -61,17 +63,18 @@ export const springAt = (w: Walk, t: number, per = 14): Bit[] => {
   const old = w.spot(Math.max(0, j - 1), t);
   const since = t - w.land(j);
   // a landing presses the turns together for a moment and the arch rocks
-  const press = j > 0 && !isFlying ? Math.exp(-since / 5) * Math.cos(since * 0.9) : 0;
-  const rock = j > 0 ? (isFlying ? 0 : 1) * w.r * 0.13 * Math.exp(-since / 7) * Math.sin(since * 0.75) : 0;
+  const rest = w.take(j + 1) - w.land(j);
+  const press = j > 0 && !isFlying ? hump(since, rest) : 0;
+  const rock = j > 0 && !isFlying ? w.r * 0.12 * hump(since, rest) : 0;
   const last = j > 1 ? t - w.land(j - 1) : 99;
-  const sway = w.r * 0.1 * Math.exp(-last / 9) * Math.sin(last * 0.6);
+  const sway = settle(last, w.r * 0.1, 44);
   let [stay, arch, come] = [TURNS, 0, 0];
   let curve: P[] = [];
   if (j > 0) {
     const next = w.spot(j, t);
-    const u = ramp(t, w.take(j), w.land(j));
+    const u = glide(t, w.take(j), w.land(j));
     const m = j === 1 ? 0 : w.mid(j);
-    const flow = isFlying ? 0 : ramp(t, w.land(j), w.take(j + 1)) ** 1.7;
+    const flow = isFlying ? 0 : soft(ramp(t, w.land(j), w.take(j + 1)) ** 1.2, 0, 1);
     arch = 10;
     for (let k = 0; k < 6; k++) {
       come = flow * Math.max(0, TURNS - arch);
