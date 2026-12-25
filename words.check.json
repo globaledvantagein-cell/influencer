@@ -1,0 +1,20 @@
+{
+ "ratio": 0.9231,
+ "misheard": [
+  {
+   "said": "k\u00fcndigung",
+   "heard": "kundigung",
+   "at": 7.16
+  },
+  {
+   "said": "gesetze im internet dot de",
+   "heard": "jessetsieiminternet da",
+   "at": 33.66
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 39.2
+  }
+ ]
+}
