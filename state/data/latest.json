@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-24T16:36:30+00:00",
+ "generated_at": "2026-12-25T11:27:43+00:00",
  "window_days": 7,
  "source": "englishjobsgermany.com database (public job-ad fields only)",
- "jobs_active_total": 18363,
- "jobs_new_window": 14029,
- "jobs_remote_total": 903,
+ "jobs_active_total": 18351,
+ "jobs_new_window": 13688,
+ "jobs_remote_total": 902,
  "jobs_visa_sponsorship_total": 307,
- "jobs_relocation_total": 663,
+ "jobs_relocation_total": 665,
  "jobs_entry_level_total": 1466,
- "jobs_visa_sponsorship_new": 38,
+ "jobs_visa_sponsorship_new": 16,
  "top_cities": [
   [
    "Berlin, Germany",
@@ -16,7 +16,7 @@
   ],
   [
    "Munich, Germany",
-   1248
+   1245
   ],
   [
    "Hamburg, Germany",
@@ -24,11 +24,11 @@
   ],
   [
    "München, Germany",
-   682
+   680
   ],
   [
    "Germany",
-   493
+   492
   ],
   [
    "Frankfurt Am Main, Germany",
@@ -40,7 +40,7 @@
   ],
   [
    "Stuttgart, Germany",
-   331
+   330
   ],
   [
    "Dresden, Germany",
@@ -54,56 +54,103 @@
  "top_cities_new": [
   [
    "Berlin, Germany",
-   1114
+   1055
   ],
   [
    "Hamburg, Germany",
-   599
+   575
   ],
   [
    "Munich, Germany",
-   532
+   498
   ],
   [
    "München, Germany",
-   388
-  ],
-  [
-   "Germany",
-   295
+   375
   ],
   [
    "Stuttgart, Germany",
-   274
+   268
+  ],
+  [
+   "Germany",
+   258
   ],
   [
    "Frankfurt Am Main, Germany",
-   265
+   248
   ],
   [
    "Düsseldorf, Germany",
-   231
+   227
   ],
   [
    "Dresden, Germany",
-   218
+   214
   ],
   [
    "Köln, Germany",
-   203
+   199
   ]
  ],
  "top_categories": [
   [
    "Technical",
-   10313
+   10304
   ],
   [
    "Non-Technical",
-   8050
+   8047
   ]
  ],
  "jobs_new_sample": [
+  {
+   "slug": "6b2d52b3e2873e948735ee69",
+   "title": "Initiativbewerbung",
+   "company": "Sanimed GmbH",
+   "city": "Ibbenbüren, Germany",
+   "category": "Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "german_required": false,
+   "posted": "2026-03-05T14:08:48.486000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossenes Studium oder Ausbildung im Bereich Wirtschaft, Gesundheitswesen oder einem verwandten Gebiet",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
+   "created": "2026-12-24T17:13:23.217000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d52b3e2873e948735ee69"
+  },
+  {
+   "slug": "6b2d51ffe2873e948735ee40",
+   "title": "Haustechniker (w/m/d)",
+   "company": "Agaplesion Bethanien Diakonie gGmbH",
+   "city": "Berlin, Germany",
+   "category": "Non-Technical",
+   "subcategory": "Other",
+   "remote": false,
+   "workplace": "Unspecified",
+   "entry_level": false,
+   "experience": "Mid",
+   "salary_min": 2850,
+   "salary_max": 3050,
+   "salary_currency": "EUR",
+   "salary_interval": "per-month-salary",
+   "german_required": false,
+   "posted": "2026-12-01T09:00:34.937000",
+   "created": "2026-12-24T17:10:23.333000+00:00",
+   "url": "https://englishjobsgermany.com/jobs/6b2d51ffe2873e948735ee40"
+  },
   {
    "slug": "6b2d3164e2873e948735e918",
    "title": "Monteur Kabelmontage Kupfer und LWL (w/m/d)",
@@ -117,6 +164,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-28T14:04:45.811000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Telekommunikationstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im Bereich der Telekommunikationstechnik, Elektrotechnik oder eine vergleichbare Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:51:16.054000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3164e2873e948735e918"
   },
@@ -133,6 +199,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-14T08:40:26.614000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Pneumatik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Mechatronik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im elektrotechnischen Bereich (z.B. Elektroniker für Betriebstechnik, Automatisierungstechnik, Mechatroniker, Elektriker oder Industrieelektriker)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:47:13.338000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3071e2873e948735e677"
   },
@@ -149,6 +238,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-18T14:04:57.447000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Niederspannungsanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Technische Systemintegration",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrische Energieversorgung",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene elektrotechnische Berufsausbildung (z.B. Elektroniker) und Weiterbildung zum staatlich geprüften Techniker oder Meister im Bereich Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:35.497000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d300fe2873e948735e66d"
   },
@@ -181,6 +297,44 @@
    "experience": "Executive",
    "german_required": false,
    "posted": "2026-12-20T14:14:45.148000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SAP Consulting",
+     "category": "Domain"
+    },
+    {
+     "name": "Customer Service",
+     "category": "Domain"
+    },
+    {
+     "name": "Field Service",
+     "category": "Domain"
+    },
+    {
+     "name": "Instandhaltung",
+     "category": "Domain"
+    },
+    {
+     "name": "SAP PM",
+     "category": "Domain"
+    },
+    {
+     "name": "SAP CS",
+     "category": "Domain"
+    },
+    {
+     "name": "S/4HANA Service",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Development",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:30.234000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e66b"
   },
@@ -197,6 +351,33 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-20T14:14:46.442000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "IEC62443",
+     "category": "Domain"
+    },
+    {
+     "name": "OT Security",
+     "category": "Domain"
+    },
+    {
+     "name": "Product Development",
+     "category": "Domain"
+    },
+    {
+     "name": "Automation Technology",
+     "category": "Domain"
+    },
+    {
+     "name": "Embedded Systems",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium oder eine vergleichbare Ausbildung in Elektrotechnik, Automatisierungstechnik, Mechatronik, technischer Informatik, Embedded Systems oder einem verwandten Bereich",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:30.231000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e669"
   },
@@ -213,6 +394,45 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-20T14:14:42.573000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SAP S/4HANA Service",
+     "category": "Domain"
+    },
+    {
+     "name": "SAP CX",
+     "category": "Domain"
+    },
+    {
+     "name": "Project Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Agile Project Management",
+     "category": "Domain"
+    },
+    {
+     "name": "SAP CRM",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Processes",
+     "category": "Domain"
+    },
+    {
+     "name": "German",
+     "category": "Language"
+    },
+    {
+     "name": "English",
+     "category": "Language"
+    }
+   ],
+   "education": "Studium in Informatik, Wirtschaftsinformatik, Wirtschaftsingenieurwesen oder vergleichbar, oder IT-Ausbildung",
+   "german_level": "very good German required",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:30.222000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e66a"
   },
@@ -229,6 +449,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T07:55:50.201000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN VDE 1000-10",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN VDE 0105-100",
+     "category": "Domain"
+    },
+    {
+     "name": "DGUV Vorschrift 1",
+     "category": "Domain"
+    },
+    {
+     "name": "DGUV Vorschrift 3",
+     "category": "Domain"
+    },
+    {
+     "name": "Betriebssicherheitsverordnung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes elektrotechnisches Studium oder Qualifikation als staatlich geprüfte:r Techniker:in, Industrie- oder Handwerksmeister:in auf dem Arbeitsgebiet der Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:30.184000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d300ae2873e948735e668"
   },
@@ -245,6 +496,11 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-21T08:05:58.825000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Schüler oder Student",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:28.484000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3008e2873e948735e667"
   },
@@ -261,6 +517,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T09:28:06.762000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Schaltschrankbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Verdrahtung",
+     "category": "Other"
+    },
+    {
+     "name": "Fehleranalyse",
+     "category": "Other"
+    },
+    {
+     "name": "Elektrische Prüfungen und Messungen",
+     "category": "Other"
+    }
+   ],
+   "education": "Erfolgreich abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik (m/w/d), Elektroniker für Automatisierungstechnik oder vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:28.430000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3008e2873e948735e666"
   },
@@ -277,6 +556,21 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-21T10:09:20.381000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Prozessmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Digitalisierung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Ingenieurwesen, Wirtschaftsinformatik, Betriebswirtschaft oder einer vergleichbaren Fachrichtung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:28.420000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3008e2873e948735e665"
   },
@@ -293,6 +587,11 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T12:53:57.709000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Abgeschlossenes Studium im Bereich Elektrotechnik mit dem Schwerpunkt Energietechnik oder eine abgeschlossene Weiterbildung zum Techniker / Meister im Bereich Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:26.672000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e663"
   },
@@ -309,6 +608,45 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:27:42.745000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Schaltplanerstellung",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrokonstruktion",
+     "category": "Domain"
+    },
+    {
+     "name": "EPLAN P8",
+     "category": "Tool"
+    },
+    {
+     "name": "Ruplan/EVU",
+     "category": "Tool"
+    },
+    {
+     "name": "Engineering Base",
+     "category": "Tool"
+    },
+    {
+     "name": "CAD",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossene elektrotechnische Ausbildung und Weiterbildung zum Techniker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:26.644000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e662"
   },
@@ -325,6 +663,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:27:25.940000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SPS-Programmierung",
+     "category": "Domain"
+    },
+    {
+     "name": "Siemens",
+     "category": "Tool"
+    },
+    {
+     "name": "Codesys",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik, Automatisierungstechnik, Energie- und Gebäudetechnik oder vergleichbares",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:26.561000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e661"
   },
@@ -341,6 +698,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:34:33.796000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "SPS-Programmierung (Siemens)",
+     "category": "Other"
+    },
+    {
+     "name": "SPS-Programmierung (Codesys)",
+     "category": "Other"
+    },
+    {
+     "name": "E-PLAN P8",
+     "category": "Tool"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im elektrotechnischen Bereich mit Weiterbildung (Techniker/Meister)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:26.486000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3006e2873e948735e660"
   },
@@ -357,6 +741,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:52:42.516000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "PKW-Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektrotechnik / Energietechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:24.639000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65e"
   },
@@ -373,6 +776,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:53:48.130000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Niederspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Mittelspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Industriemontage",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne lesen",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik / Elektroanlagenmonteur:in / Elektroinstallateur:in",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:24.625000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65f"
   },
@@ -389,6 +819,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:54:42.855000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Schaltplanerstellung",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrokonstruktion",
+     "category": "Domain"
+    },
+    {
+     "name": "EPLAN P8",
+     "category": "Tool"
+    },
+    {
+     "name": "Ruplan/EVU",
+     "category": "Tool"
+    },
+    {
+     "name": "Engineering Base",
+     "category": "Tool"
+    }
+   ],
+   "education": "Technisches Studium der Elektrotechnik / Energietechnik oder eine elektrotechnische Berufsausbildung mit Weiterbildung (Techniker:in/Meister:in)",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:24.519000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65d"
   },
@@ -405,6 +870,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:03:18.033000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Schaltplanerstellung",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrokonstruktion",
+     "category": "Domain"
+    },
+    {
+     "name": "EPLAN P8",
+     "category": "Tool"
+    },
+    {
+     "name": "Ruplan/EVU",
+     "category": "Tool"
+    },
+    {
+     "name": "Engineering Base",
+     "category": "Tool"
+    }
+   ],
+   "education": "abgeschlossene elektrotechnische Ausbildung und Weiterbildung zum Techniker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:24.279000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65c"
   },
@@ -421,6 +917,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:08:48.429000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Betriebstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:24.188000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65a"
   },
@@ -437,6 +960,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:02:41.901000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:24.185000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e65b"
   },
@@ -453,6 +995,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:00:52.609000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Teilentladungsmessungen",
+     "category": "Domain"
+    },
+    {
+     "name": "Erdimpedanz Messungen",
+     "category": "Domain"
+    },
+    {
+     "name": "Strom- und Spannungswandler Prüfungen",
+     "category": "Domain"
+    },
+    {
+     "name": "Montage von Mittelspannungsschaltanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "PKW-Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im elektrotechnischen Bereich (Elektroniker:in für Betriebstechnik, Automatisierungstechnik etc.)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:24.181000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3004e2873e948735e659"
   },
@@ -501,6 +1070,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:23:18.574000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektroniker für Betriebstechnik / Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    },
+    {
+     "name": "Reisebereitschaft",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:21.976000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e656"
   },
@@ -517,6 +1113,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:15:56.691000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrische Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "PKW-Führerschein",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:21.960000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e655"
   },
@@ -533,6 +1152,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:22:27.837000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:21.949000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e654"
   },
@@ -549,6 +1191,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:24:41.402000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrische Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "PKW-Führerschein",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:21.907000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e653"
   },
@@ -565,6 +1230,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:19:45.720000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Berufsausbildung als Elektroniker:in für Betriebstechnik / Automatisierungstechnik oder vergleichbare Qualifikation",
+   "german_level": "required",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:21.852000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e652"
   },
@@ -581,6 +1261,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:17:21.932000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "PKW-Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektrotechnik / Energietechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:21.847000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e650"
   },
@@ -613,6 +1312,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:18:29.055000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Lesen von Stromlauf- und Verdrahtungsplänen",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektroinstallationen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Elektriker:in, Elektroniker:in für Betriebstechnik, Elektroniker:in für Energie- und Gebäudetechnik, Industrieelektroniker:in, Elektroanlagenmonteur:in oder in einem anderen elektronischen Beruf",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:21.810000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e64f"
   },
@@ -629,6 +1351,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:25:07.283000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Niederspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Mittelspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Elektriker:in, Elektroniker:in für Betriebstechnik, Elektroniker:in für Energie- und Gebäudetechnik, Industrieelektroniker:in, Elektroanlagenmonteur:in oder in einem anderen elektronischen Beruf",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:21.806000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3002e2873e948735e64e"
   },
@@ -645,6 +1394,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T15:32:22.643000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Telekommunikationsinfrastruktur",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektroinstallationen",
+     "category": "Domain"
+    },
+    {
+     "name": "LWL",
+     "category": "Domain"
+    },
+    {
+     "name": "Kupfer-Basis",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromversorgungssysteme",
+     "category": "Domain"
+    },
+    {
+     "name": "USV",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene handwerkliche Ausbildung als Kommunikationselektroniker, IT-Systemelektroniker, Energieanlagenelektroniker, Elektroniker für Betriebstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:19.876000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d3000e2873e948735e64d"
   },
@@ -661,6 +1445,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:01:16.920000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Lüftungs- und Klimatechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Montagekoordination",
+     "category": "Domain"
+    },
+    {
+     "name": "Inbetriebnahme technischer Anlagen",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Anlagenmechaniker:in bzw. im Bereich SHK, Klima-, Kälte- oder Lüftungstechnik, Elektrotechnik, Automatisierungstechnik, MSR-Technik oder Maschinenbau / Maschinentechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:19.576000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e64c"
   },
@@ -677,6 +1484,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:03:06.328000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Windows",
+     "category": "Other"
+    },
+    {
+     "name": "Netzwerktechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Android",
+     "category": "Other"
+    },
+    {
+     "name": "Apple",
+     "category": "Other"
+    },
+    {
+     "name": "DGUV V3",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene technische Berufsausbildung, z. B. als IT-Systemelektroniker, Fachinformatiker für Systemintegration, Elektroniker für Geräte und Systeme, Informationselektroniker oder IT-Service-Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:19.471000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e64a"
   },
@@ -697,6 +1535,41 @@
    "salary_interval": "per-month-salary",
    "german_required": false,
    "posted": "2026-12-22T12:01:10.364000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Siemens Step 7",
+     "category": "Framework"
+    },
+    {
+     "name": "TIA Portal",
+     "category": "Framework"
+    },
+    {
+     "name": "Siemens S7-300",
+     "category": "Other"
+    },
+    {
+     "name": "Siemens S7-1500",
+     "category": "Other"
+    },
+    {
+     "name": "S7-Safety",
+     "category": "Other"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im Bereich Elektro- oder Automatisierungstechnik (z.B. Elektroniker für Betriebstechnik / Automatisierungstechnik oder Mechatroniker); idealerweise Techniker, Studium Elektrotechnik oder SPS-Fachkraft.",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:19.388000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e649"
   },
@@ -713,6 +1586,52 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T13:19:17.892000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Enterprise Networking",
+     "category": "Domain"
+    },
+    {
+     "name": "Wireless LAN",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Center",
+     "category": "Domain"
+    },
+    {
+     "name": "Security",
+     "category": "Domain"
+    },
+    {
+     "name": "Collaboration",
+     "category": "Domain"
+    },
+    {
+     "name": "Cisco Systems",
+     "category": "Domain"
+    },
+    {
+     "name": "Juniper",
+     "category": "Domain"
+    },
+    {
+     "name": "HPE (Aruba)",
+     "category": "Domain"
+    },
+    {
+     "name": "Fortinet",
+     "category": "Domain"
+    },
+    {
+     "name": "Strategic Sales Methods",
+     "category": "Domain"
+    }
+   ],
+   "german_level": "Verhandlungssicher required",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:19.355000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e64b"
   },
@@ -733,6 +1652,29 @@
    "salary_interval": "per-month-salary",
    "german_required": false,
    "posted": "2026-12-22T11:59:49.056000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "EPLAN P8",
+     "category": "Tool"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektrotechnik oder Weiterbildung zum staatlich geprüften Techniker im Bereich Elektro- bzw. Automatisierungstechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:19.352000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fffe2873e948735e648"
   },
@@ -749,6 +1691,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:04:43.596000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "elektronisches Fachwissen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Tool"
+    }
+   ],
+   "education": "Meister- oder Technikerausbildung (m/w/d) oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:16.728000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ffde2873e948735e647"
   },
@@ -765,6 +1722,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:33:39.522000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Nieder-, Mittel- und Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektromontage",
+     "category": "Domain"
+    },
+    {
+     "name": "Inbetriebnahme",
+     "category": "Domain"
+    },
+    {
+     "name": "USV- und Batterieanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führungserfahrung",
+     "category": "Other"
+    }
+   ],
+   "education": "Ausbildung als Elektriker, Elektroniker für Betriebstechnik, Elektroniker für Energie- und Gebäudetechnik, Industrieelektroniker, Elektroanlagenmonteur oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:15.759000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ffbe2873e948735e646"
   },
@@ -781,6 +1765,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:32:38.226000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Meister/Techniker Qualifikation",
+     "category": "Other"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Berufsausbildung im elektrotechnischen Bereich mit Weiterqualifikation zum Meister/Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:15.718000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ffbe2873e948735e644"
   },
@@ -797,6 +1804,30 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:23:50.604000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Schaltbefähigung bis 110kV",
+     "category": "Other"
+    },
+    {
+     "name": "Arbeiten unter Spannung (AuS) bis 1kV",
+     "category": "Other"
+    },
+    {
+     "name": "Fehler/Störungssuche",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Abgeschlossene Ausbildung als Elektriker:in, Elektroniker:in für Betriebstechnik, Elektroniker:in für Energie- und Gebäudetechnik, Industrieelektroniker:in, Elektroanlagenmonteur:in oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:15.716000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ffbe2873e948735e645"
   },
@@ -813,6 +1844,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:34:06.069000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Nieder-, Mittel- und Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannungs-Primärgeräte",
+     "category": "Domain"
+    },
+    {
+     "name": "Leistungs- und Steuerkabel",
+     "category": "Domain"
+    },
+    {
+     "name": "AC/DC-Verteilungen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Elektriker:in, Elektroniker:in für Betriebstechnik, Elektroniker:in für Energie- und Gebäudetechnik, Industrieelektroniker:in, Elektroanlagenmonteur:in oder in einem vergleichbaren elektrotechnischen Beruf",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:13.953000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ffae2873e948735e643"
   },
@@ -829,6 +1887,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:39:53.124000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Fahrerlaubnis Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "elektrotechnische Ausbildung (z.B. Elektroniker:in für Betriebstechnik, Elektroniker:in für Energie- und Gebäudetechnik, Industrieelektriker:in oder vergleichbar)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:13.707000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e642"
   },
@@ -845,6 +1922,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:42:19.964000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder- und Mittelspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Inbetriebnahme",
+     "category": "Domain"
+    },
+    {
+     "name": "Verkabelung",
+     "category": "Other"
+    }
+   ],
+   "education": "Berufsausbildung im elektrotechnischen Bereich (z.B. Elektroniker, Elektroinstallateur, Elektromonteur, Industrieelektroniker)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:13.668000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e641"
   },
@@ -861,6 +1965,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:03:05.442000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder-, Mittel- und Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelverlegearbeiten",
+     "category": "Domain"
+    },
+    {
+     "name": "Schutz- und Steuerschränke",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN/VDE Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung zum Elektroniker:in, Elektriker:in, Industrieelektroniker:in, Elektroanlagenmonteur:in oder eine vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:13.632000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e63f"
   },
@@ -877,6 +2012,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:57:53.594000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Inbetriebnahme",
+     "category": "Domain"
+    },
+    {
+     "name": "Qualitätssicherung",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Ausbildung zum Elektroniker, Elektroanlagenmonteur oder vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:13.627000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e640"
   },
@@ -893,6 +2051,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:01:21.243000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder-, Mittel- und Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelverlegearbeiten",
+     "category": "Domain"
+    },
+    {
+     "name": "Schutz- und Steuerschränke",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN/VDE Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung zum Elektroniker:in, Elektriker:in, Industrieelektroniker:in, Elektroanlagenmonteur:in oder eine vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:13.600000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff9e2873e948735e63e"
   },
@@ -909,6 +2098,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:30:51.171000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "EMSR (Mess-, Steuer und Regeltechnik)",
+     "category": "Domain"
+    },
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium der Elektro- und Automatisierungstechnik oder staatlich geprüfter Techniker Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:11.770000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63b"
   },
@@ -925,6 +2137,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:07:27.368000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Nieder-, Mittel- und Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelverlegearbeiten",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "VDE Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerscheinklasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Ausbildung zum Elektroniker, Elektriker, Industrieelektroniker, Elektroanlagenmonteur oder vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:11.762000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63c"
   },
@@ -941,6 +2180,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:04:07.160000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder-, Mittel- und Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelverlegearbeiten",
+     "category": "Domain"
+    },
+    {
+     "name": "Schutz- und Steuerschränke",
+     "category": "Domain"
+    },
+    {
+     "name": "Leittechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN/VDE Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung zum Elektroniker:in, Elektriker:in, Industrieelektroniker:in, Elektroanlagenmonteur:in oder eine vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:11.758000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63d"
   },
@@ -957,6 +2231,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:06:32.150000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder-, Mittel- und Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN/VDE Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung zum Elektroniker:in, Elektriker:in, Industrieelektroniker:in, Elektroanlagenmonteur:in oder eine vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:45:11.726000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e63a"
   },
@@ -973,6 +2270,34 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T17:10:55.544000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Procurement",
+     "category": "Domain"
+    },
+    {
+     "name": "Contract Negotiation",
+     "category": "Domain"
+    },
+    {
+     "name": "Plant Engineering",
+     "category": "Domain"
+    },
+    {
+     "name": "SAP R/3",
+     "category": "Tool"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 5,
+   "education": "kaufmännische Ausbildung or comparable qualification (e.g. Wirtschaftsingenieur, Technischer Betriebswirt, Techniker)",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:11.705000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e639"
   },
@@ -989,6 +2314,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:33:10.971000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "MSR-Technik",
+     "category": "Domain"
+    },
+    {
+     "name": "Industrielle IT",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektro- und Automatisierungstechnik, Energietechnik oder eine vergleichbare weiterführende berufliche Qualifikation (z. B. Techniker Elektrotechnik)",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:11.369000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e638"
   },
@@ -1005,6 +2361,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:42:51.316000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektro- und Automatisierungstechnik, Energietechnik oder eine vergleichbare weiterführende berufliche Qualifikation (z. B. Techniker Elektrotechnik)",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T14:45:10.369000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e636"
   },
@@ -1021,6 +2404,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:39:32.510000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "QA/QC",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnische Industriemontage",
+     "category": "Domain"
+    },
+    {
+     "name": "MSR-Geräte",
+     "category": "Domain"
+    },
+    {
+     "name": "VDE-Norm",
+     "category": "Domain"
+    }
+   ],
+   "education": "Berufsausbildung als Elektriker, Mechatroniker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:10.366000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff7e2873e948735e637"
   },
@@ -1037,6 +2443,48 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:36:13.638000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Projektmanagement-Methoden",
+     "category": "Domain"
+    },
+    {
+     "name": "PMI",
+     "category": "Domain"
+    },
+    {
+     "name": "PRINCE2",
+     "category": "Domain"
+    },
+    {
+     "name": "SCRUM",
+     "category": "Domain"
+    },
+    {
+     "name": "Risikomanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "ERP",
+     "category": "Domain"
+    },
+    {
+     "name": "SAP",
+     "category": "Domain"
+    },
+    {
+     "name": "Deutsch",
+     "category": "Other"
+    },
+    {
+     "name": "Englisch",
+     "category": "Other"
+    }
+   ],
+   "german_level": "Sehr gut required",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:45:09.366000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2ff6e2873e948735e635"
   },
@@ -1053,6 +2501,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:52:04.270000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "MSR-Technik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Energie- und Gebäudetechnik, Elektroniker für Betriebstechnik, Industrieelektriker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:44:13.781000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5f2"
   },
@@ -1069,6 +2536,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T09:50:56.916000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im Bereich Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:44:13.765000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5f1"
   },
@@ -1101,6 +2579,11 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:05:29.964000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Abgeschlossene Weiterbildung zum Techniker oder Meister oder abgeschlossenes Studium der Elektrotechnik bzw. eine vergleichbare elektrotechnische Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:44:13.368000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ee"
   },
@@ -1117,6 +2600,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:00:43.405000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrische Energieverteilung",
+     "category": "Domain"
+    },
+    {
+     "name": "NS- und MS-Schaltanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Transformatoren",
+     "category": "Domain"
+    },
+    {
+     "name": "Schutz- und Steuerungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik, Elektroniker für Energie- und Gebäudetechnik, Industrieelektriker oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:44:13.335000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ed"
   },
@@ -1133,6 +2643,11 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:11:45.610000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Energie- und Gebäudetechnik, Elektroniker für Betriebstechnik, Industrieelektriker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:44:13.283000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5ec"
   },
@@ -1149,6 +2664,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:05:55.106000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "LWL- & Datennetze",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Informationselektroniker, Elektroniker für Informations- und Systemtechnik oder vergleichbarer Abschluss im Bereich Kommunikations- oder Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:44:13.236000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbde2873e948735e5eb"
   },
@@ -1181,6 +2711,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:19:19.545000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Mess-, Steuerungs- und Regelungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Gebäudeautomatisierung",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Energie- und Gebäudetechnik, Elektroniker für Betriebstechnik, Industrieelektriker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:44:11.495000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbbe2873e948735e5e9"
   },
@@ -1197,6 +2746,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:32:32.131000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektromontage",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelanschlussarbeiten bis 35 kV",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Erfolgreich abgeschlossene Ausbildung im Bereich Elektrotechnik, z. B. als Elektriker, Elektroniker, Techniker oder Meister",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T14:44:11.279000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbbe2873e948735e5e8"
   },
@@ -1213,6 +2789,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T10:18:42.310000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektroniker für Energie- und Gebäudetechnik",
+     "category": "Other"
+    },
+    {
+     "name": "Elektroniker für Betriebstechnik",
+     "category": "Other"
+    },
+    {
+     "name": "Industrieelektriker",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Energie- und Gebäudetechnik, Elektroniker für Betriebstechnik, Industrieelektriker oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T14:44:11.140000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d2fbbe2873e948735e5e7"
   },
@@ -1229,6 +2828,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-29T14:08:06.879000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "OTA",
+     "category": "Domain"
+    },
+    {
+     "name": "Gesundheits- und Krankenpfleger:in mit OP-Erfahrung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Fachweiterbildung im OP-Bereich, als OTA oder als Gesundheits- und Krankenpfleger:in mit OP-Erfahrung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T11:49:19.014000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d06bfe2873e948735dd7e"
   },
@@ -1245,6 +2859,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-23T14:05:47.692000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Ergotherapie",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Ergotherapeut:in",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T11:49:18.973000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d06bfe2873e948735dd7d"
   },
@@ -1265,6 +2890,21 @@
    "salary_interval": "per-month-salary",
    "german_required": false,
    "posted": "2026-12-01T09:00:32.650000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Handwerkliche Ausbildung (z.B. Gas- und Wasserinstallateur, Elektriker, Maler)",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Erfolgreich abgeschlossene Ausbildung im (technischen) Handwerk",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T11:42:20.179000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d051ce2873e948735dd69"
   },
@@ -1297,6 +2937,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T14:04:25.106000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Nursing",
+     "category": "Domain"
+    }
+   ],
+   "education": "Pflegefachfrau / Pflegefachmann, Gesundheits- und Krankenpfleger, Krankenschwester oder Altenpfleger",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T11:24:06.399000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d00d6e2873e948735d921"
   },
@@ -1313,6 +2964,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T14:09:46.803000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Rehasportlizenz Orthopädie",
+     "category": "Domain"
+    }
+   ],
+   "education": "Übungsleiter mit gültiger Rehasportlizenz für den Bereich Orthopädie",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T11:24:06.321000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2d00d6e2873e948735d91f"
   },
@@ -1329,6 +2991,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T14:07:38.222000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Wundversorgung",
+     "category": "Domain"
+    },
+    {
+     "name": "Diabetes-Therapie",
+     "category": "Domain"
+    },
+    {
+     "name": "Aktivitas-Pflegekonzept",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Pflegefachfrau / Pflegefachmann (m/w/d), Gesundheits- und Krankenpfleger (m/w/d), Krankenschwester (m/w/d) oder Altenpfleger (m/w/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T11:19:06.781000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cffaae2873e948735d3da"
   },
@@ -1345,6 +3026,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-23T14:10:42.743000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Grundpflege",
+     "category": "Domain"
+    },
+    {
+     "name": "Mobilisation",
+     "category": "Domain"
+    },
+    {
+     "name": "Blutdruckmessung",
+     "category": "Domain"
+    },
+    {
+     "name": "Pflegedokumentation",
+     "category": "Domain"
+    }
+   ],
+   "education": "Ausbildung in der Alten- oder Krankenpflege (Einjährige Ausbildung oder 6-Wochenkurs) oder langjährige Pflegeerfahrung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T11:13:02.057000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cfe3ee2873e948735d186"
   },
@@ -1361,6 +3065,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-27T14:02:09.622000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Grundpflege",
+     "category": "Domain"
+    },
+    {
+     "name": "Pflegeprozess",
+     "category": "Domain"
+    },
+    {
+     "name": "PC-Anwendungen",
+     "category": "Other"
+    },
+    {
+     "name": "Masernimpfung",
+     "category": "Other"
+    }
+   ],
+   "education": "Qualifizierung zur Pflegehilfskraft",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T10:40:46.141000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cf6aee2873e948735d115"
   },
@@ -1377,6 +3104,11 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-30T14:01:29.447000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Vollzeitschulpflicht erfüllt",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T10:40:46.039000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cf6aee2873e948735d114"
   },
@@ -1393,6 +3125,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-24T11:06:02.684000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Ergotherapie",
+     "category": "Domain"
+    },
+    {
+     "name": "Geriatrie",
+     "category": "Domain"
+    },
+    {
+     "name": "Klientenzentrierte Behandlung",
+     "category": "Domain"
+    },
+    {
+     "name": "Betätigungsorientierte Behandlung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung oder ein abgeschlossenes Studium (Bachelor) als Ergotherapeut (m/w/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T10:32:40.640000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cf4c8e2873e948735d0f6"
   },
@@ -1409,6 +3164,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T12:17:52.573000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Schaltanlagenbau (0,4 kV - 110 kV)",
+     "category": "Domain"
+    },
+    {
+     "name": "AC/DC Verteilungen",
+     "category": "Domain"
+    },
+    {
+     "name": "Schutz- und Steuerschränke",
+     "category": "Domain"
+    },
+    {
+     "name": "Leittechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Fahrerlaubnis Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene elektrotechnische Ausbildung (z.B. als Elektroniker:in für Betriebstechnik, Elektroniker:in für Energie- und Gebäudetechnik, Industrieelektriker:in oder vergleichbar)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T08:05:32.333000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cd24ce2873e948735cca8"
   },
@@ -1425,6 +3211,26 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2025-09-29T13:08:29",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Media industry",
+     "category": "Domain"
+    },
+    {
+     "name": "Dubbing industry",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Bachelor’s Degree or equivalent experience",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T07:51:24.513000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccefce2873e948735cb34"
   },
@@ -1441,6 +3247,10 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-09-21T20:09:34",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T07:51:24.509000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccefce2873e948735cb33"
   },
@@ -1457,6 +3267,18 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-17T14:49:17",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Sales",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Bachelor’s Degree or equivalent experience",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T07:51:22.345000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccefae2873e948735cb32"
   },
@@ -1473,6 +3295,50 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-16T13:27:19",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "AI",
+     "category": "Domain"
+    },
+    {
+     "name": "API",
+     "category": "Other"
+    },
+    {
+     "name": "SaaS",
+     "category": "Other"
+    },
+    {
+     "name": "App development",
+     "category": "Other"
+    },
+    {
+     "name": "Web Services",
+     "category": "Other"
+    },
+    {
+     "name": "Java",
+     "category": "Language"
+    },
+    {
+     "name": "Localization and translation industry",
+     "category": "Domain"
+    },
+    {
+     "name": "Presales/software sales support",
+     "category": "Domain"
+    },
+    {
+     "name": "Process development",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Minimum Bachelor’s Degree from a 4-year college or university",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T07:51:22.328000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccefae2873e948735cb31"
   },
@@ -1492,6 +3358,22 @@
    "salary_currency": "EUR",
    "german_required": false,
    "posted": "2026-12-15T09:38:27",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "tech/SaaS sales",
+     "category": "Domain"
+    },
+    {
+     "name": "360 sales experience",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 3,
+   "education": "Bachelor’s Degree or equivalent experience",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T07:51:20.350000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccef8e2873e948735cb2f"
   },
@@ -1508,6 +3390,41 @@
    "experience": "Executive",
    "german_required": false,
    "posted": "2026-12-04T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Strategic HR leadership",
+     "category": "Domain"
+    },
+    {
+     "name": "Organization design",
+     "category": "Domain"
+    },
+    {
+     "name": "Change management",
+     "category": "Domain"
+    },
+    {
+     "name": "Talent management",
+     "category": "Domain"
+    },
+    {
+     "name": "Workforce planning",
+     "category": "Domain"
+    },
+    {
+     "name": "HR analytics",
+     "category": "Domain"
+    }
+   ],
+   "education": "Bachelor’s degree in Human Resources, Business, Psychology, or related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T07:46:22.875000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccdcfe2873e948735cb1b"
   },
@@ -1528,6 +3445,25 @@
    "salary_interval": "per-year-salary",
    "german_required": false,
    "posted": "2026-09-01T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English proficiency",
+     "category": "Language"
+    },
+    {
+     "name": "POS operation",
+     "category": "Tool"
+    },
+    {
+     "name": "Computer proficiency",
+     "category": "Other"
+    }
+   ],
+   "experience_years": 1,
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:46:20.234000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2ccdcce2873e948735cb1a"
   },
@@ -1544,6 +3480,25 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-11-19T08:40:59",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Arbeitsmedizin",
+     "category": "Domain"
+    },
+    {
+     "name": "ASiG",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Facharztanerkennung für Arbeitsmedizin",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:32:15.559000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cca7fe2873e948735ca10"
   },
@@ -1560,6 +3515,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-28T14:04:45.981000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Telekommunikationstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im Bereich der Telekommunikationstechnik, Elektrotechnik oder eine vergleichbare Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:21:13.304000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc7e9e2873e948735c533"
   },
@@ -1576,6 +3550,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-28T14:04:45.981000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Telekommunikationstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im Bereich der Telekommunikationstechnik, Elektrotechnik oder eine vergleichbare Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:06:04.518000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc45ce2873e948735c181"
   },
@@ -1592,6 +3585,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-29T14:15:37.149000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Telekommunikationstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im Bereich der Telekommunikationstechnik, Elektrotechnik oder eine vergleichbare Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:06:01.198000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc459e2873e948735c179"
   },
@@ -1608,6 +3620,28 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-16T09:37:36.672000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Montage von Glasfaserkabeln",
+     "category": "Domain"
+    },
+    {
+     "name": "LWL-Messtechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Fehlersuche und -behebung an LWL-Anlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:05:03.495000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc41fe2873e948735c10c"
   },
@@ -1624,6 +3658,10 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-16T14:07:07.223000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T07:03:09.378000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc3ade2873e948735c058"
   },
@@ -1640,6 +3678,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-14T08:40:25.431000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Mechatronik",
+     "category": "Domain"
+    },
+    {
+     "name": "Pneumatik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im elektrotechnischen Bereich (z.B. Elektroniker für Betriebstechnik, Automatisierungstechnik, Mechatroniker, Elektriker oder Industrieelektriker)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T07:00:56.398000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc328e2873e948735bf75"
   },
@@ -1656,6 +3717,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-23T14:10:43.241000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Grundpflege",
+     "category": "Domain"
+    },
+    {
+     "name": "Mobilisation",
+     "category": "Domain"
+    },
+    {
+     "name": "Blutdruckmessung",
+     "category": "Domain"
+    },
+    {
+     "name": "Dokumentation",
+     "category": "Domain"
+    }
+   ],
+   "education": "Ausbildung in der Alten- oder Krankenpflege (Einjährige Ausbildung oder 6-Wochenkurs) alternativ langjährige Pflegeerfahrung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:59:55.799000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc2ebe2873e948735bf59"
   },
@@ -1672,6 +3756,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-05T14:13:00.115000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Pflegefachfrau/-mann",
+     "category": "Domain"
+    },
+    {
+     "name": "Pflegedienstleitung (PDL)",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Pflegefachfrau/-mann (m/w/d) bzw. eine gleichwertige Qualifikation sowie eine abgeschlossene Weiterbildung zur Pflegedienstleitung (PDL)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:58:58.321000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc2b2e2873e948735bf49"
   },
@@ -1692,6 +3791,25 @@
    "salary_interval": "per-month-salary",
    "german_required": false,
    "posted": "2026-12-19T14:07:55.647000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Grundpflege",
+     "category": "Domain"
+    },
+    {
+     "name": "Behandlungspflege",
+     "category": "Domain"
+    },
+    {
+     "name": "Pflegedokumentation",
+     "category": "Domain"
+    }
+   ],
+   "education": "Ausbildung als Pflegefachfrau/-mann (generalistisch), Altenpfleger*in oder Gesundheits- und Krankenpfleger*in",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:58:53.638000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc2ade2873e948735bf47"
   },
@@ -1708,6 +3826,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-28T14:03:10.332000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauingenieurwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Technische Gebäudeausrüstung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kalkulation von Bauprojekten",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes Studium im Bauingenieurwesen, der Technischen Gebäudeausrüstung oder in vergleichbaren Studiengängen",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:57:55.387000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc273e2873e948735bf34"
   },
@@ -1724,6 +3861,11 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-28T14:03:10.557000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Abgeschlossenes Studium als Bauingenieur:in oder Architekt:in, staatlich geprüfte:r Bautechniker:in",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:57:55.356000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc273e2873e948735bf33"
   },
@@ -1740,6 +3882,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-15T14:04:11.025000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "VOB",
+     "category": "Domain"
+    },
+    {
+     "name": "Baurecht",
+     "category": "Domain"
+    },
+    {
+     "name": "Qualitätsmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene technische Ausbildung oder Studium im Bauwesen",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:56:54.295000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc236e2873e948735bf2c"
   },
@@ -1756,6 +3925,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-20T14:13:30.867000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Ergotherapie",
+     "category": "Domain"
+    },
+    {
+     "name": "EDV-Grundkenntnisse",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung zum staatlich anerkannten Ergotherapeuten (m/w/d) oder ein Bachelorabschluss",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:54:10.562000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc192e2873e948735bf07"
   },
@@ -1772,6 +3956,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-01T14:02:16.561000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Zahnmedizinische Fachangestellte",
+     "category": "Domain"
+    }
+   ],
+   "education": "abgeschlossene Ausbildung als ZFA",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:53:59.853000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc188e2873e948735bf02"
   },
@@ -1788,6 +3983,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-05T14:03:30.384000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "ZFA Ausbildung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als ZFA",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:53:53.388000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc181e2873e948735beff"
   },
@@ -1804,6 +4010,45 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-11T08:12:01.478000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "DIN EN ISO 9001",
+     "category": "Domain"
+    },
+    {
+     "name": "EN ISO 19011",
+     "category": "Domain"
+    },
+    {
+     "name": "Qualitätsmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Hygiene",
+     "category": "Domain"
+    },
+    {
+     "name": "Arbeitsschutz",
+     "category": "Domain"
+    },
+    {
+     "name": "Strahlenschutz",
+     "category": "Domain"
+    },
+    {
+     "name": "Dokumentenlenkung",
+     "category": "Domain"
+    },
+    {
+     "name": "QM-Tools",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung oder Studium im Gesundheitswesen",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T06:53:06.944000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc153e2873e948735befe"
   },
@@ -1836,6 +4081,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-24T11:06:01.536000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Ergotherapie",
+     "category": "Domain"
+    },
+    {
+     "name": "Geriatrie",
+     "category": "Domain"
+    },
+    {
+     "name": "Klientenzentriertes Behandlungsverständnis",
+     "category": "Domain"
+    },
+    {
+     "name": "Betätigungsorientiertes Behandlungsverständnis",
+     "category": "Domain"
+    },
+    {
+     "name": "Ergotherapeutische Modelle",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung oder ein abgeschlossenes Studium (Bachelor) als Ergotherapeut (m/w/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:52:52.325000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc144e2873e948735befc"
   },
@@ -1852,6 +4124,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-04T14:04:25.107000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Pflege",
+     "category": "Domain"
+    }
+   ],
+   "education": "Pflegefachfrau / Pflegefachmann, Gesundheits- und Krankenpfleger, Krankenschwester oder Altenpfleger",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:51:51.324000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc107e2873e948735befb"
   },
@@ -1868,6 +4151,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T14:09:46.845000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Rehasportlizenz für den Bereich Orthopädie",
+     "category": "Domain"
+    }
+   ],
+   "education": "Übungsleiter mit gültiger Rehasportlizenz für den Bereich Orthopädie",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:51:40.980000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc0fde2873e948735befa"
   },
@@ -1884,6 +4178,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T14:07:38.313000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Grundpflege",
+     "category": "Domain"
+    },
+    {
+     "name": "Aktivitas-Pflegekonzept",
+     "category": "Domain"
+    },
+    {
+     "name": "Wundversorgung",
+     "category": "Domain"
+    },
+    {
+     "name": "Diabetes-Therapie",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Pflegefachfrau / Pflegefachmann, Gesundheits- und Krankenpfleger, Krankenschwester oder Altenpfleger",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:51:36.122000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc0f8e2873e948735bef9"
   },
@@ -1900,6 +4217,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T14:48:19.761000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Verkauf",
+     "category": "Domain"
+    },
+    {
+     "name": "Sanitär",
+     "category": "Domain"
+    }
+   ],
+   "education": "Idealerweise gelernter Handwerker (Heizungsbauer, Sanitärfachmann, etc.)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:50:25.890000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cc0b2e2873e948735beee"
   },
@@ -1932,6 +4264,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-24T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "HR Process Management",
+     "category": "Domain"
+    },
+    {
+     "name": "HR Operations",
+     "category": "Domain"
+    },
+    {
+     "name": "HR Transformation",
+     "category": "Domain"
+    },
+    {
+     "name": "End-to-End Process Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Continuous Process Improvement",
+     "category": "Domain"
+    },
+    {
+     "name": "Artificial Intelligence",
+     "category": "Domain"
+    },
+    {
+     "name": "Data Quality",
+     "category": "Other"
+    }
+   ],
+   "education": "Master oder vergleichbare Qualifikation in Wirtschaftswissenschaften, Personalmanagement, Wirtschaftsinformatik oder einer vergleichbaren Fachrichtung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:38:44.745000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cbdf4e2873e948735bea5"
   },
@@ -1948,6 +4315,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T08:38:44.861000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Linux",
+     "category": "Other"
+    },
+    {
+     "name": "Networking",
+     "category": "Other"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Bash",
+     "category": "Language"
+    },
+    {
+     "name": "Systematic fault finding",
+     "category": "Domain"
+    },
+    {
+     "name": "Docker",
+     "category": "DevOps"
+    }
+   ],
+   "education": "Degree or equivalent experience in robotics, mechatronics, electrical engineering, computer science or a comparable field",
+   "german_level": "nice to have",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:30:40.681000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cbc10e2873e948735be7d"
   },
@@ -1964,6 +4362,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-23T08:36:51.150000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Linux",
+     "category": "DevOps"
+    },
+    {
+     "name": "Networking",
+     "category": "Other"
+    },
+    {
+     "name": "Python",
+     "category": "Language"
+    },
+    {
+     "name": "Bash",
+     "category": "Language"
+    },
+    {
+     "name": "Systematic fault finding",
+     "category": "Domain"
+    }
+   ],
+   "education": "Degree or equivalent experience in robotics, mechatronics, electrical engineering, computer science or a comparable field",
+   "german_level": "nice to have",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:30:40.517000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cbc10e2873e948735be7c"
   },
@@ -1980,6 +4405,54 @@
    "experience": "Executive",
    "german_required": false,
    "posted": "2026-12-23T17:08:19.572000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Supply Chain Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Logistics",
+     "category": "Domain"
+    },
+    {
+     "name": "Operations Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Inventory Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Demand Forecasting",
+     "category": "Domain"
+    },
+    {
+     "name": "Global Procurement",
+     "category": "Domain"
+    },
+    {
+     "name": "International Logistics",
+     "category": "Domain"
+    },
+    {
+     "name": "ERP systems",
+     "category": "Tool"
+    },
+    {
+     "name": "SCM tools",
+     "category": "Tool"
+    },
+    {
+     "name": "Excel",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 6,
+   "education": "Bachelor’s degree in Supply Chain Management, Operations, Business Administration, or a related field",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T06:23:39.999000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cba6ce2873e948735be4d"
   },
@@ -1996,6 +4469,29 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-23T17:07:57.791000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "English",
+     "category": "Language"
+    },
+    {
+     "name": "Copywriting",
+     "category": "Domain"
+    },
+    {
+     "name": "Concept Development",
+     "category": "Domain"
+    },
+    {
+     "name": "Campaign Performance Analysis",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T06:23:39.573000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cba6be2873e948735be4c"
   },
@@ -2012,6 +4508,25 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-11-30T09:48:42.328000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Full-cycle recruiting",
+     "category": "Domain"
+    },
+    {
+     "name": "Executive compensation and equity negotiation",
+     "category": "Domain"
+    },
+    {
+     "name": "AI tools and automation",
+     "category": "Tool"
+    }
+   ],
+   "experience_years": 6,
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T06:21:14.799000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb9dbe2873e948735be07"
   },
@@ -2044,6 +4559,46 @@
    "experience": "Senior",
    "german_required": false,
    "posted": "2026-12-23T00:00:00",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Product Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Product Marketing",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Development",
+     "category": "Domain"
+    },
+    {
+     "name": "Sales",
+     "category": "Domain"
+    },
+    {
+     "name": "Product Lifecycle Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Market Analysis",
+     "category": "Domain"
+    },
+    {
+     "name": "Business Case Development",
+     "category": "Domain"
+    },
+    {
+     "name": "New Product Introduction (NPI)",
+     "category": "Domain"
+    }
+   ],
+   "experience_years": 5,
+   "education": "University degree in a technical discipline",
+   "german_level": "nice to have",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:20:34.596000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb9b2e2873e948735be00"
   },
@@ -2060,9 +4615,23 @@
    "experience": "Mid",
    "salary_max": 3000,
    "salary_currency": "EUR",
-   "salary_interval": "per-month-salary",
+   "salary_interval": "monthly",
    "german_required": false,
    "posted": "2026-12-22T00:00:00",
+   "visa_sponsorship": "available",
+   "relocation_support": "available",
+   "skills": [
+    {
+     "name": "EU Category CE driver’s license with Code 95",
+     "category": "Other"
+    },
+    {
+     "name": "Driver card",
+     "category": "Other"
+    }
+   ],
+   "german_level": "Basic German or English required",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:17:33.964000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb8fee2873e948735bdea"
   },
@@ -2142,6 +4711,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-11-24T09:13:24.685000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Excel",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossenes betriebswirtschaftliches Studium (Schwerpunkt Rechnungswesen/Controlling/Finanzen) oder kaufmännische Ausbildung mit Weiterbildung zum Controller",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:54.508000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb516e2873e948735bd68"
   },
@@ -2456,6 +5036,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-01T06:54:30.105000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Planungskoordination",
+     "category": "Domain"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abschlussstudium im Bereich Bauingenieurwesen, Architektur, Versorgungstechnik, Gebäudetechnik oder vergleichbar oder bautechnische Ausbildung auf Meister- oder Technikerebene",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:52.750000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb514e2873e948735bd5b"
   },
@@ -2472,6 +5067,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-02T14:04:47.244000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Planungskoordination",
+     "category": "Domain"
+    },
+    {
+     "name": "Arriba",
+     "category": "Tool"
+    },
+    {
+     "name": "iTWO",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossenes Studium im Bereich Architektur oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:52.749000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb514e2873e948735bd5c"
   },
@@ -2488,6 +5102,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-02T14:04:50.672000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Arriba",
+     "category": "Tool"
+    },
+    {
+     "name": "iTWO",
+     "category": "Tool"
+    },
+    {
+     "name": "Bauwesen",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium in den Bereichen Bauingenieurswesen, Architektur oder vergleichbar oder bautechnische Ausbildung mit Weiterbildung zum Meister/Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:52.748000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb514e2873e948735bd5d"
   },
@@ -2504,6 +5137,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T09:13:45.781000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Kreditorenbuchhaltung",
+     "category": "Domain"
+    },
+    {
+     "name": "Finanzbuchhaltung",
+     "category": "Domain"
+    },
+    {
+     "name": "kaufmännische Berufsausbildung",
+     "category": "Other"
+    }
+   ],
+   "education": "abgeschlossene kaufmännische Berufsausbildung oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:52.746000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb514e2873e948735bd5e"
   },
@@ -2632,6 +5284,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T14:04:12.399000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Hochbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Schlüsselfertigbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Ausbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Arbeitssicherheit",
+     "category": "Domain"
+    },
+    {
+     "name": "Umweltschutz",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Facharbeiterausbildung mit Weiterbildung zum Techniker / Meister",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:00:50.149000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb512e2873e948735bd58"
   },
@@ -2727,6 +5406,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T14:04:12.031000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Rohbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Schlüsselfertigbau",
+     "category": "Domain"
+    }
+   ],
+   "education": "Facharbeiterausbildung mit Weiterbildung zum Techniker / Meister",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:00:49.985000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb512e2873e948735bd53"
   },
@@ -2902,6 +5600,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-08T14:02:30.336000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauingenieurwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Architektur",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes Studium im Bereich Bauingenieurwesen, Architektur oder einen vergleichbaren Studienabschluss",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:44.524000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb50ce2873e948735bd4f"
   },
@@ -2957,6 +5670,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-08T14:02:25.781000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Ausschreibung und Vergabe",
+     "category": "Domain"
+    },
+    {
+     "name": "Massenermittlung",
+     "category": "Domain"
+    },
+    {
+     "name": "Erstellung von Leistungsverzeichnissen",
+     "category": "Domain"
+    },
+    {
+     "name": "Arriba",
+     "category": "Tool"
+    },
+    {
+     "name": "iTwo",
+     "category": "Tool"
+    }
+   ],
+   "education": "Studium im Bereich Architektur, Bauingenieurwesen oder vergleichbar oder bautechnische Ausbildung auf Meister- oder Technikerebene",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:44.357000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb50ce2873e948735bd4b"
   },
@@ -3238,6 +5978,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-09T14:04:11.276000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Projektcontrolling",
+     "category": "Domain"
+    },
+    {
+     "name": "Soll-Ist-Vergleiche",
+     "category": "Domain"
+    },
+    {
+     "name": "Baugewerbe",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes kaufmännisches Studium (BWL, Controlling) oder kaufmännische Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:42.867000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb50be2873e948735bd46"
   },
@@ -3344,6 +6103,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-09T14:04:15.200000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Architektur",
+     "category": "Domain"
+    },
+    {
+     "name": "Planungskoordination",
+     "category": "Domain"
+    },
+    {
+     "name": "Arriba",
+     "category": "Tool"
+    },
+    {
+     "name": "iTwo",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossenes Studium im Bereich Architektur oder vergleichbar",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:40.704000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb508e2873e948735bd42"
   },
@@ -3438,6 +6220,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-09T14:04:16.442000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauingenieurwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Architektur",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Projektleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Großprojekte",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Bauingenieurwesen, Architektur oder vergleichbar oder bautechnische Ausbildung mit Weiterbildung zum Techniker/Meister",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:00:39.243000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb507e2873e948735bd3e"
   },
@@ -3454,6 +6263,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-09T14:04:16.752000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Fassadentechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauausführung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kalkulation",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Bauingenieurwesen, Architektur, Fassadentechnik oder vergleichbar; alternativ technische Ausbildung mit Weiterbildung zum Techniker / Meister",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:39.227000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb507e2873e948735bd3d"
   },
@@ -3591,6 +6419,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-11T14:02:05.741000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauausführung",
+     "category": "Domain"
+    },
+    {
+     "name": "Lean Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Vertragsmanagement",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Bauingenieurwesen, Architektur oder ein vergleichbarer Studienabschluss",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:00:39.109000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb507e2873e948735bd39"
   },
@@ -3607,6 +6454,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-11T10:04:38.499000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Versorgungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "HLSK",
+     "category": "Domain"
+    },
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Schlüsselfertigbau",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektrotechnik, Versorgungstechnik oder vergleichbar, oder Meister/Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:39.081000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb507e2873e948735bd37"
   },
@@ -3678,6 +6552,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T08:57:47.332000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "HLSK",
+     "category": "Domain"
+    },
+    {
+     "name": "TGA",
+     "category": "Domain"
+    },
+    {
+     "name": "Schlüsselfertigbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Versorgungstechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes Studium der Elektrotechnik, Versorgungstechnik oder vergleichbar, oder Meister/Techniker der Versorgungs- oder Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:39.058000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb507e2873e948735bd35"
   },
@@ -3768,6 +6669,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-15T11:52:12.983000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Technical Facility Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Real Estate Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Subcontractor Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Budget Management",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Facility Management oder in der Immobilienwirtschaft, oder kaufmännische/technische Ausbildung mit Bezug zum Facility Management/Immobilienwirtschaft",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T06:00:37.228000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb505e2873e948735bd32"
   },
@@ -3784,6 +6708,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-16T14:02:45.879000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauingenieurwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Architektur",
+     "category": "Domain"
+    },
+    {
+     "name": "Schlüsselfertigbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Bauingenieurwesen, Architektur, oder Abschluss als Meister/Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:36.248000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb504e2873e948735bd31"
   },
@@ -3800,6 +6747,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-16T14:02:46.171000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauingenieurwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Architektur",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauausführung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich des Baugewerbes (z.B. Bauingenieurwesen oder Architektur) oder bautechnische Ausbildung mit Weiterbildung zum Meister/Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:36.207000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb504e2873e948735bd30"
   },
@@ -3879,6 +6845,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-16T14:02:46.197000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Bauwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Rohbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Ausbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Arriba",
+     "category": "Tool"
+    },
+    {
+     "name": "iTwo",
+     "category": "Tool"
+    }
+   ],
+   "education": "Studium in den Bereichen Bauingenieurswesen, Architektur oder vergleichbar; alternativ bautechnische Ausbildung mit Weiterbildung zum Meister/Techniker",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:36.097000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb504e2873e948735bd2e"
   },
@@ -3895,6 +6888,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T07:45:35.980000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Schlüsselfertiger Hochbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Rohbau",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Bauingenieurwesen oder Architektur oder eine vergleichbare Qualifikation im Bauwesen",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:36.015000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb504e2873e948735bd2d"
   },
@@ -3954,6 +6962,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-20T14:04:17.704000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Schlüsselfertigbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauingenieurwesen",
+     "category": "Domain"
+    },
+    {
+     "name": "Architektur",
+     "category": "Domain"
+    },
+    {
+     "name": "Planung und Bauausführung",
+     "category": "Domain"
+    },
+    {
+     "name": "Lean Management",
+     "category": "Domain"
+    },
+    {
+     "name": "Vertragsmanagement",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossenes Studium im Bereich Bauingenieurwesen oder Architektur",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T06:00:35.817000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb503e2873e948735bd2a"
   },
@@ -4036,6 +7075,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T14:03:10.830000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Einkauf",
+     "category": "Domain"
+    },
+    {
+     "name": "Ausschreibung und Vergabe",
+     "category": "Domain"
+    },
+    {
+     "name": "Vertragswesen",
+     "category": "Domain"
+    }
+   ],
+   "education": "kaufmännisches oder technisches Studium oder Berufsausbildung mit entsprechender Weiterbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:35.613000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb503e2873e948735bd26"
   },
@@ -4108,6 +7166,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:01:51.221000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Lean Construction",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauabläufe",
+     "category": "Domain"
+    },
+    {
+     "name": "Terminplanungssoftware",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossenes Studium im Baubereich",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T06:00:33.760000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb501e2873e948735bd24"
   },
@@ -4300,6 +7381,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T10:05:15.728000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Fahrzeugverkauf",
+     "category": "Domain"
+    }
+   ],
+   "education": "Berufsausbildung zum Automobilkaufmann bzw. zur Automobilkauffrau (m/w/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:59:34.934000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb4c7e2873e948735bd11"
   },
@@ -4316,6 +7408,17 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-12T14:09:49.300000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Fahrzeugverkauf",
+     "category": "Domain"
+    }
+   ],
+   "education": "Berufsausbildung zum Automobilkaufmann bzw. zur Automobilkauffrau (m/w/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:59:34.893000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb4c7e2873e948735bd10"
   },
@@ -4415,6 +7518,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T14:03:35.656000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "MS-Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Logistik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung im Bereich Logistik (z. B. Fachkraft für Lagerlogistik) oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:58:32.753000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb488e2873e948735bd02"
   },
@@ -4431,6 +7549,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-03T14:03:32.933000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "education": "Studium im Bereich Elektro-, Energie-, Automatisierungstechnik oder vergleichbar oder ein Techniker / Meister in Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:58:32.655000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb488e2873e948735bd01"
   },
@@ -4486,6 +7623,21 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-13T14:02:15.123000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    }
+   ],
+   "education": "Studium im Bereich Elektro-, Energie-, Automatisierungstechnik oder vergleichbar oder Techniker / Meister in Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:58:06.911000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb46fe2873e948735bcf1"
   },
@@ -4611,6 +7763,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-05T14:05:45.120000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Gastronomische Ausbildung",
+     "category": "Domain"
+    },
+    {
+     "name": "Gemeinschaftsverpflegung",
+     "category": "Domain"
+    },
+    {
+     "name": "Großküche",
+     "category": "Domain"
+    },
+    {
+     "name": "Produktionsprozesse",
+     "category": "Domain"
+    },
+    {
+     "name": "Logistik",
+     "category": "Domain"
+    },
+    {
+     "name": "Wirtschaftliche Zusammenhänge",
+     "category": "Domain"
+    }
+   ],
+   "education": "abgeschlossene gastronomische Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:58:04.424000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb46ce2873e948735bcec"
   },
@@ -4627,6 +7810,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-05T14:05:45.349000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "HACCP",
+     "category": "Domain"
+    },
+    {
+     "name": "Ernährungsberatung",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung als Diätassistent (w/m/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:58:02.645000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb46ae2873e948735bceb"
   },
@@ -4742,6 +7940,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-15T14:04:03.281000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Dietetics",
+     "category": "Domain"
+    },
+    {
+     "name": "HACCP",
+     "category": "Domain"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "education": "Ausbildung als Diätassistent oder Diätkoch",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:58:02.135000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb46ae2873e948735bce7"
   },
@@ -4797,6 +8014,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T14:38:45.613000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannungsschaltanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "AutoCAD 2D",
+     "category": "Tool"
+    },
+    {
+     "name": "AutoCAD 3D",
+     "category": "Tool"
+    },
+    {
+     "name": "CAD Ruplan",
+     "category": "Tool"
+    },
+    {
+     "name": "Engineering Base",
+     "category": "Tool"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im Bereich Elektrotechnik (z. B. Elektroniker:in, Elektroanlagenmonteur:in) sowie ein Studium oder eine Weiterbildung zum Techniker oder Meister im Bereich der Elektrotechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:58.508000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb466e2873e948735bce5"
   },
@@ -4813,6 +8065,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T15:09:22.594000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnische Ausbildung",
+     "category": "Domain"
+    },
+    {
+     "name": "Montage, Inbetriebnahme oder Installation",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder-, Mittel- oder Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene elektrotechnische Ausbildung wie z. B. Elektroniker:in für Betriebstechnik, Elektroinstallateur:in, Elektrotechniker:in oder Elektroanlagenmonteur:in",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:58.344000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb466e2873e948735bce4"
   },
@@ -4829,6 +8104,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T15:11:22.531000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im Bereich Elektrotechnik (z. B. Elektroniker:in, Elektroanlagenmonteur:in, Mechatroniker:in, Schlosser:in, Metallbauer:in, KFZ-Mechaniker:in oder vergleichbar)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:58.314000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb466e2873e948735bce3"
   },
@@ -4845,6 +8135,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T15:16:31.415000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder-, Mittel- und Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "DGUV1 Koordination",
+     "category": "Domain"
+    },
+    {
+     "name": "EuP (elektrotechnisch unterwiesene Person)",
+     "category": "Domain"
+    },
+    {
+     "name": "Fahrerlaubnis Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "abgeschlossene elektrotechnische oder vergleichbare Ausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:57.928000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb466e2873e948735bce2"
   },
@@ -4861,6 +8178,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T15:19:09.638000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Bauleitung",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene elektrotechnische Ausbildung (z.B. Elektroniker:in für Betriebstechnik, Energie- und Gebäudetechnik, Elektroanlagenmonteur:in, Elektroinstallateur:in oder vergleichbar)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:57.847000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb466e2873e948735bce1"
   },
@@ -4877,6 +8213,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-14T10:51:42.489000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Lüftungs- und Anlagentechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Wartung",
+     "category": "Domain"
+    },
+    {
+     "name": "Technische Dokumentation",
+     "category": "Other"
+    }
+   ],
+   "education": "Technische oder handwerkliche Ausbildung (z. B. Anlagenmechaniker im SHK-Bereich, Metallbauer, Mechatroniker)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:57.780000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb465e2873e948735bcdf"
   },
@@ -4893,6 +8248,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-10T15:18:19.526000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnisches Fachwissen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Ausbildung als Elektriker, Elektroniker, Elektroanlagenmonteur oder vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:57.765000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb466e2873e948735bce0"
   },
@@ -4909,6 +8279,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-16T12:40:47.562000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Klima- und Lüftungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "SHK-Anlagenmechanik",
+     "category": "Domain"
+    },
+    {
+     "name": "Inbetriebnahme",
+     "category": "Domain"
+    },
+    {
+     "name": "Wartung und Service",
+     "category": "Domain"
+    }
+   ],
+   "education": "Fachausbildung als SHK-Anlagenmechaniker:in oder Elektroniker:in",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:55.836000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb464e2873e948735bcdd"
   },
@@ -4925,6 +8318,45 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T12:11:38.345000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Erneuerbare Energien",
+     "category": "Domain"
+    },
+    {
+     "name": "Anlagenbau",
+     "category": "Domain"
+    },
+    {
+     "name": "Mittelspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Projektmanagement",
+     "category": "Domain"
+    },
+    {
+     "name": "PKW-Führerschein",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossenes Studium in Elektrotechnik, Energietechnik, Erneuerbare Energien, Wirtschaftsingenieurwesen mit Schwerpunkt Elektrotechnik oder eine vergleichbare Qualifikation als Techniker:in",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T05:57:55.500000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb463e2873e948735bcdc"
   },
@@ -4941,6 +8373,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T12:17:09.979000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Kabelverlegung und Anschlussarbeiten",
+     "category": "Domain"
+    },
+    {
+     "name": "Montage von Muffen und Endverschlüssen",
+     "category": "Domain"
+    },
+    {
+     "name": "Errichtung von Spannungsanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Technische Berufsausbildung (z.B. Kabelmonteur, Elektroniker für Betriebstechnik, Elektriker oder Elektroanlagenmonteur)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:55.136000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb463e2873e948735bcd8"
   },
@@ -5000,6 +8455,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T12:26:53.161000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Berechnung und Dimensionierung von Hochspannungsschaltanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "AutoCAD 2D",
+     "category": "Tool"
+    },
+    {
+     "name": "AutoCAD 3D",
+     "category": "Tool"
+    },
+    {
+     "name": "CAD Ruplan",
+     "category": "Tool"
+    },
+    {
+     "name": "Engineering Base",
+     "category": "Tool"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    }
+   ],
+   "education": "Techniker, Hochschulabschluss im Bereich Elektrotechnik, elektrische Energieanlagen, Energietechnik, Erneuerbare Energien, Ingenieurwesen mit Schwerpunkt Elektrotechnik oder vergleichbare technische Ausbildung (z.B. Elektroniker:in)",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T05:57:55.134000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb463e2873e948735bcd7"
   },
@@ -5047,6 +8533,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-17T12:16:10.061000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Mechatronik",
+     "category": "Domain"
+    },
+    {
+     "name": "Industriemechanik",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelmontage",
+     "category": "Domain"
+    },
+    {
+     "name": "Schweißen",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene technische Berufsausbildung (z. B. Schlosser, Mechatroniker, Industriemechaniker, Kabelmonteur, Schweißer, Elektroniker für Betriebstechnik, Elektriker oder verwandter handwerklicher Beruf)",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:55.045000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb463e2873e948735bcd5"
   },
@@ -5168,6 +8685,11 @@
    "experience": "Entry",
    "german_required": false,
    "posted": "2026-12-21T08:05:54.646000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "education": "Schüler:in oder Student:in",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:53.145000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb461e2873e948735bcd2"
   },
@@ -5313,6 +8835,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:26:37.784000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Montage von Niederspannungsschaltanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Lesen technischer Unterlagen und Schaltpläne",
+     "category": "Other"
+    },
+    {
+     "name": "Führung und Koordination von Montageteams",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im Bereich Elektrotechnik, beispielsweise Elektroniker:in für Betriebstechnik, Energie- und Gebäudetechnik oder vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:52.622000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb460e2873e948735bcce"
   },
@@ -5372,6 +8921,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:59:04.179000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Schutz- und Leittechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Hoch-, Mittel- oder Niederspannungsanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Inbetriebnahme von Energieversorgungsanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "IEC 61850",
+     "category": "Domain"
+    },
+    {
+     "name": "Siemens SIPROTEC",
+     "category": "Tool"
+    },
+    {
+     "name": "Schneider Electric MiCOM / Easergy",
+     "category": "Tool"
+    }
+   ],
+   "education": "Studium der Elektrotechnik, Energietechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:50.071000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ee2873e948735bcca"
   },
@@ -5388,6 +8968,41 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:56:40.602000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "EPLAN Electric P8",
+     "category": "Tool"
+    },
+    {
+     "name": "Stromlaufpläne",
+     "category": "Domain"
+    },
+    {
+     "name": "VDE-Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "IEC-Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN-Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrokonstruktion",
+     "category": "Domain"
+    },
+    {
+     "name": "Schaltschrank- und Schaltanlagenbau",
+     "category": "Domain"
+    }
+   ],
+   "education": "Abgeschlossene elektrotechnische Ausbildung mit Weiterbildung (Techniker:in/Meister:in) oder einer vergleichbaren Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "hybrid",
    "created": "2026-12-24T05:57:50.062000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ee2873e948735bccc"
   },
@@ -5404,6 +9019,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:53:33.393000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Niederspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Mittelspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Industriemontage",
+     "category": "Domain"
+    },
+    {
+     "name": "Lesen von Stromlauf- und Verdrahtungsplänen",
+     "category": "Other"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik / Elektroanlagenmonteur:in / Elektroinstallateur:in",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:50.044000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ee2873e948735bccb"
   },
@@ -5420,6 +9062,25 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:52:34.269000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "PKW-Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Studium der Elektrotechnik / Energietechnik",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:50.014000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ee2873e948735bcc8"
   },
@@ -5471,6 +9132,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T13:55:17.348000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Niederspannungs-/ Mittelspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Industriemontage",
+     "category": "Domain"
+    },
+    {
+     "name": "Lesen von Stromlauf- und Verdrahtungsplänen",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik, Elektroanlagenmonteur:in, Elektroinstallateur:in",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:49.979000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ee2873e948735bcc6"
   },
@@ -5663,6 +9351,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:06:40.596000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektroniker:in für Betriebstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Automatisierungstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Other"
+    },
+    {
+     "name": "MS Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker:in für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:48.039000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ce2873e948735bcc2"
   },
@@ -5883,6 +9598,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:12:23.627000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Nieder- und Mittelspannungsanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "USV- und Batterieanlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein",
+     "category": "Other"
+    }
+   ],
+   "education": "Berufsausbildung als Elektroniker:in für Betriebstechnik / Automatisierungstechnik oder vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:46.256000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb45ae2873e948735bcbb"
   },
@@ -6173,6 +9915,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-21T14:24:36.190000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrische Energietechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Stromlauf- und Verdrahtungspläne",
+     "category": "Domain"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "PKW-Führerschein",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung als Elektroniker für Betriebstechnik / Automatisierungstechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:44.220000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb458e2873e948735bcb3"
   },
@@ -6677,6 +10442,29 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T14:43:23.332000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnische Ausbildung (Elektroniker, Elektroinstallateur, Industrieelektroniker)",
+     "category": "Domain"
+    },
+    {
+     "name": "Meister/Techniker",
+     "category": "Other"
+    },
+    {
+     "name": "Microsoft Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Berufsausbildung im elektrotechnischen Bereich als Elektroniker:in, Elektroinstallateur:in, Industrieelektroniker:in mit Weiterqualifikation zum Meister/Techniker (m/w/d)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:41.251000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb455e2873e948735bca5"
   },
@@ -6845,6 +10633,33 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:01:21.231000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Nieder-, Mittel- und Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelverlegearbeiten",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "VDE",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Ausbildung zum Elektroniker, Elektriker, Industrieelektroniker, Elektroanlagenmonteur oder vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:37.786000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb451e2873e948735bca0"
   },
@@ -6990,6 +10805,53 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-22T15:07:27.367000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Elektrotechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Niederspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Mittelspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Hochspannung",
+     "category": "Domain"
+    },
+    {
+     "name": "Kabelverlegung",
+     "category": "Domain"
+    },
+    {
+     "name": "DIN Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "VDE Normen",
+     "category": "Domain"
+    },
+    {
+     "name": "Elektrische Anlagen",
+     "category": "Domain"
+    },
+    {
+     "name": "Betriebstechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene Ausbildung zum Elektroniker:in, Elektriker:in, Industrieelektroniker:in, Elektroanlagenmonteur:in oder eine vergleichbare elektrotechnische Berufsausbildung",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:37.673000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb451e2873e948735bc9c"
   },
@@ -7291,6 +11153,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-01T12:08:43.983000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Führerschein der Klasse 3/B",
+     "category": "Other"
+    },
+    {
+     "name": "Technische Ausbildung (Sprinklertechniker, Mechatroniker, Gasinstallateur, Wasserinstallateur, Anlagenmechaniker SHK oder vergleichbar)",
+     "category": "Other"
+    }
+   ],
+   "education": "Erfolgreich abgeschlossene technische Ausbildung, beispielsweise als Sprinklertechniker:in (IHK), Mechatroniker:in, Gasinstallateur:in, Wasserinstallateur:in, Anlagenmechaniker:in für Sanitär-, Heizungs- und Klimatechnik oder eine vergleichbare Qualifikation",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:34.217000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb44ee2873e948735bc94"
   },
@@ -7354,6 +11231,37 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-01T09:16:13.693000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "Sprinklertechniker (IHK)",
+     "category": "Domain"
+    },
+    {
+     "name": "Mechatroniker",
+     "category": "Domain"
+    },
+    {
+     "name": "Gasinstallateur",
+     "category": "Domain"
+    },
+    {
+     "name": "Wasserinstallateur",
+     "category": "Domain"
+    },
+    {
+     "name": "Anlagenmechaniker für Sanitär-, Heizungs- und Klimatechnik",
+     "category": "Domain"
+    },
+    {
+     "name": "Führerschein Klasse 3/B",
+     "category": "Other"
+    }
+   ],
+   "education": "Abgeschlossene technische Ausbildung (z.B. Sprinklertechniker, Mechatroniker, Gasinstallateur, Wasserinstallateur, Anlagenmechaniker SHK)",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:34.118000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb44ee2873e948735bc92"
   },
@@ -7417,6 +11325,21 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-05T14:02:55.797000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "MS-Office",
+     "category": "Tool"
+    },
+    {
+     "name": "Führerschein Klasse 3 / B",
+     "category": "Other"
+    }
+   ],
+   "education": "Technische Ausbildung als Meister, Mechatroniker, Mechaniker, Rohrleitungsbauer",
+   "german_level": "not mentioned",
+   "remote_detail": "on_site",
    "created": "2026-12-24T05:57:34.005000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb44ee2873e948735bc90"
   },
@@ -7433,6 +11356,45 @@
    "experience": "Mid",
    "german_required": false,
    "posted": "2026-12-20T14:03:31.959000",
+   "visa_sponsorship": "not_mentioned",
+   "relocation_support": "not_mentioned",
+   "skills": [
+    {
+     "name": "CAD",
+     "category": "Tool"
+    },
+    {
+     "name": "Autocad",
+     "category": "Tool"
+    },
+    {
+     "name": "Microstation",
+     "category": "Tool"
+    },
+    {
+     "name": "Tricad",
+     "category": "Tool"
+    },
+    {
+     "name": "VdS CEA 4001",
+     "category": "Domain"
+    },
+    {
+     "name": "FM Global",
+     "category": "Domain"
+    },
+    {
+     "name": "NPFA",
+     "category": "Domain"
+    },
+    {
+     "name": "Brandschutz",
+     "category": "Domain"
+    }
+   ],
+   "education": "Ausbildung zum Technischen Systemplaner/Technischen Zeichner",
+   "german_level": "not mentioned",
+   "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:33.849000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb44ee2873e948735bc8f"
   },
@@ -7485,100 +11447,6 @@
    "remote_detail": "not_mentioned",
    "created": "2026-12-24T05:57:33.830000+00:00",
    "url": "https://englishjobsgermany.com/jobs/6b2cb44ee2873e948735bc8e"
-  },
-  {
-   "slug": "6b2cb44de2873e948735bc8d",
-   "title": "Projektleiter Anlagenbau (m/w/d)",
-   "company": "Renke Brandschutztechnik GmbH",
-   "city": "Hamburg, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-20T14:03:32.225000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "VdS CEA 4001",
-     "category": "Domain"
-    },
-    {
-     "name": "FM Global",
-     "category": "Domain"
-    },
-    {
-     "name": "NFPA",
-     "category": "Domain"
-    },
-    {
-     "name": "Technische Gebäudeausrüstung",
-     "category": "Domain"
-    },
-    {
-     "name": "Anlagentechnischer Brandschutz",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Techniker (m/w/d), Meister (m/w/d) oder technischer Studienabschluss (Schwerpunkt Versorgungstechnik oder Brandschutztechnik)",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T05:57:33.798000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb44de2873e948735bc8d"
-  },
-  {
-   "slug": "6b2cb44de2873e948735bc8c",
-   "title": "Projektleiter Service (w/m/d)",
-   "company": "Renke Brandschutztechnik GmbH",
-   "city": "Hamburg, Germany",
-   "category": "Technical",
-   "subcategory": "Other",
-   "remote": false,
-   "workplace": "Unspecified",
-   "entry_level": false,
-   "experience": "Mid",
-   "german_required": false,
-   "posted": "2026-12-23T07:16:48.677000",
-   "visa_sponsorship": "not_mentioned",
-   "relocation_support": "not_mentioned",
-   "skills": [
-    {
-     "name": "Brandschutztechnik",
-     "category": "Domain"
-    },
-    {
-     "name": "VOB",
-     "category": "Domain"
-    },
-    {
-     "name": "VdS",
-     "category": "Domain"
-    },
-    {
-     "name": "FM Global",
-     "category": "Domain"
-    },
-    {
-     "name": "NFPA",
-     "category": "Domain"
-    },
-    {
-     "name": "Führerschein Klasse B",
-     "category": "Other"
-    }
-   ],
-   "education": "Studium im Bereich der Versorgungstechnik, Gebäudetechnik oder einer vergleichbaren Fachrichtung bzw. eine Weiterbildung als Meister:in oder Techniker:in",
-   "german_level": "not mentioned",
-   "remote_detail": "not_mentioned",
-   "created": "2026-12-24T05:57:33.739000+00:00",
-   "url": "https://englishjobsgermany.com/jobs/6b2cb44de2873e948735bc8c"
   }
  ],
  "services_total": 2,
