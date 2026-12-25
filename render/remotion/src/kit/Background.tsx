@@ -1,6 +1,7 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import { noise2D } from "@remotion/noise";
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { COLORS } from "./theme";
 
 /**
@@ -16,8 +17,8 @@ const GLOWS = [
 ];
 
 export const Background: React.FC<{ accent?: number }> = ({ accent = 0 }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width, height } = useKitConfig();
   const t = frame / 140;
   const big = Math.max(width, height);
   const layers = GLOWS.map((g, i) => {

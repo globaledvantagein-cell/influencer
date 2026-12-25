@@ -1,6 +1,7 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SPRING, clamp } from "./motion";
+import { interpolate, spring } from "remotion";
+import { EASE, SPRING, clamp } from "./motion";
 import { Counter } from "./Text";
 import { COLORS, FONT } from "./theme";
 
@@ -22,14 +23,14 @@ export const SalaryRange: React.FC<{
   markerColor?: string; // default red (a threshold); use ink for a median
 }> = ({ min, max, axisMin, axisMax, marker, start = 0, width = 900, unit = "", labels = ["FROM", "UP TO"], markerColor }) => {
   const mc = markerColor ?? COLORS.red;
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const lo = axisMin ?? Math.floor((Math.min(min, marker?.value ?? min) * 0.8) / 5000) * 5000;
   const hi = axisMax ?? Math.ceil((Math.max(max, marker?.value ?? max) * 1.1) / 5000) * 5000;
   const pos = (v: number) => ((v - lo) / (hi - lo)) * width;
-  const grow = spring({ frame: frame - start, fps, config: SPRING.soft, durationInFrames: 30 });
-  const flag = spring({ frame: frame - start - 18, fps, config: SPRING.bouncy });
-  const axis = interpolate(frame, [start - 4, start + 14], [0, 1], clamp);
+  const grow = spring({ frame: frame - start, fps, config: SPRING.soft });
+  const flag = spring({ frame: frame - start - 14, fps, config: SPRING.bouncy });
+  const axis = interpolate(frame, [start - 4, start + 16], [0, 1], { ...clamp, easing: EASE.out });
   const barH = 96;
   const fmt = (v: number) => `€${Math.round(v / 1000)}k`;
   const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);

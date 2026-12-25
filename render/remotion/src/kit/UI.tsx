@@ -1,3 +1,4 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import {
   ArrowRight,
   Briefcase,
@@ -27,9 +28,9 @@ import {
   Rocket,
 } from "lucide-react";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring } from "remotion";
 import { Ripple } from "./FX";
-import { EASE, SPRING, clamp } from "./motion";
+import { EASE, SPRING, swell, TIME, clamp } from "./motion";
 import { COLORS, EDGE, FONT, RADIUS } from "./theme";
 
 /** Icon names usable in cues.json. Lucide icons (ISC licence). */
@@ -63,7 +64,7 @@ export const ICONS: Record<string, LucideIcon> = {
 /**
  * Pictogram sign, like the ones in a station or airport: a flat square with an ink outline, a hard offset
  * shadow and a heavy icon. Yellow with a black pictogram by default; any other `bg` gets a white pictogram.
- * It stamps in (overshoots, settles) with a quarter-turn, like a sign being hung.
+ * It grows into place with a small turn, like a sign being hung, and does not swing.
  * (For a big illustrated object instead of a sign, use `SceneObject` from Objects.tsx.)
  */
 export const IconBadge: React.FC<{ name: string; start?: number; size?: number; bg?: string; fg?: string; hasRing?: boolean; isIdle?: boolean }> = ({
@@ -73,8 +74,8 @@ export const IconBadge: React.FC<{ name: string; start?: number; size?: number; 
   bg = COLORS.yellow,
   fg,
 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const s = spring({ frame: frame - start, fps, config: SPRING.bouncy });
   const Icon = ICONS[name] ?? Sparkles;
   const ink = fg ?? (bg === COLORS.yellow ? COLORS.ink : "#fff");
@@ -93,7 +94,7 @@ export const IconBadge: React.FC<{ name: string; start?: number; size?: number; 
           alignItems: "center",
           justifyContent: "center",
           scale: String(s),
-          rotate: `${(1 - s) * -90}deg`,
+          rotate: `${(1 - s) * -24}deg`,
           boxSizing: "border-box",
         }}
       >
@@ -105,7 +106,7 @@ export const IconBadge: React.FC<{ name: string; start?: number; size?: number; 
 
 /**
  * Label tag, like a printed sticker on a sign: flat, squared-off corners, heavy type.
- * variant: outline (white, ink edge) · blue · yellow · green · dark. It slides in with a quick fade.
+ * variant: outline (white, ink edge) · blue · yellow · green · dark. It slides in with a soft fade.
  */
 export const Chip: React.FC<{
   label: string;
@@ -115,8 +116,8 @@ export const Chip: React.FC<{
   icon?: string;
   dot?: string;
 }> = ({ label, start = 0, size = 40, variant = "outline", icon, dot }) => {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [start, start + 10], [0, 1], { ...clamp, easing: EASE.out });
+  const frame = useKitFrame();
+  const p = interpolate(frame, [start, start + TIME.piece], [0, 1], { ...clamp, easing: EASE.out });
   const styles: Record<string, [string, string, string]> = {
     outline: ["#FFFFFF", COLORS.ink, COLORS.ink],
     blue: [COLORS.blue, "#fff", COLORS.blue],
@@ -156,8 +157,8 @@ export const Chip: React.FC<{
 
 /** "Live" dot: a flat dot like a status lamp, with one ring leaving it. */
 export const LiveDot: React.FC<{ color?: string; size?: number }> = ({ color = COLORS.green, size = 16 }) => {
-  const frame = useCurrentFrame();
-  const p = (frame % 36) / 36;
+  const frame = useKitFrame();
+  const p = (frame % 60) / 60;
   return (
     <span style={{ position: "relative", width: size, height: size, display: "inline-block", flexShrink: 0 }}>
       <span style={{ position: "absolute", inset: 0, borderRadius: size, border: `2px solid ${color}`, opacity: 1 - p, scale: String(1 + p * 1.4) }} />
@@ -181,8 +182,8 @@ export const Card: React.FC<{
   seed?: number;
   style?: React.CSSProperties;
 }> = ({ children, start = 0, from = "bottom", width, padding = 40, isActive = false, style }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const s = spring({ frame: frame - start, fps, config: SPRING.snappy });
   const off = (1 - s) * 44; // short travel: a panel never leaves the safe area on its way in
   const tr = from === "left" ? `${-off}px 0px` : from === "right" ? `${off}px 0px` : `0px ${off}px`;
@@ -224,10 +225,10 @@ export const JobCard: React.FC<{
   seed?: number;
   scale?: number;
 }> = ({ role, company, city, salary, tags = [], start = 0, isActive, scale = 1 }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const k = scale;
   const mono = (company || role).replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "EJ";
-  const reveal = (d: number) => interpolate(frame, [start + d, start + d + 10], [0, 1], { ...clamp, easing: EASE.out });
+  const reveal = (d: number) => interpolate(frame, [start + d, start + d + TIME.piece], [0, 1], { ...clamp, easing: EASE.out });
   const meta = (Icon: LucideIcon, text: string, d: number) => (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 8 * k, minWidth: 0, opacity: reveal(d), translate: `${(1 - reveal(d)) * 14}px 0px` }}>
       <Icon size={30 * k} strokeWidth={2.4} style={{ flexShrink: 0 }} />
@@ -296,15 +297,15 @@ export const SearchBar: React.FC<{ text: string; start?: number; width?: number;
   pressAt,
   size = 46,
 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const s = spring({ frame: frame - start, fps, config: SPRING.snappy });
-  const typeStart = start + 8;
+  const typeStart = start + 10;
   const typed = Math.floor(interpolate(frame, [typeStart, typeStart + text.length * perChar], [0, text.length], clamp));
   const isTyping = typed > 0 && typed < text.length;
-  const caret = Math.floor(frame / 8) % 2 === 0 || isTyping;
-  const down = pressAt !== undefined ? interpolate(frame, [pressAt, pressAt + 3, pressAt + 9], [0, 1, 0], clamp) : 0;
-  const load = pressAt !== undefined ? interpolate(frame, [pressAt + 4, pressAt + 30], [0, 1], { ...clamp, easing: EASE.inOut }) : 0;
+  const caret = isTyping ? 1 : 0.5 + 0.5 * Math.cos((frame / 36) * Math.PI * 2); // breathes, never blinks
+  const down = pressAt !== undefined ? swell((frame - pressAt) / 18) : 0;
+  const load = pressAt !== undefined ? interpolate(frame, [pressAt + 6, pressAt + 42], [0, 1], { ...clamp, easing: EASE.inOut }) : 0;
   const Lead = /\w\.\w/.test(text) ? Lock : Search;
   return (
     <div
@@ -328,7 +329,7 @@ export const SearchBar: React.FC<{ text: string; start?: number; width?: number;
       <Lead size={size * 0.95} color={COLORS.ink} strokeWidth={2.6} style={{ flexShrink: 0 }} />
       <div style={{ flex: 1, fontFamily: FONT.body, fontWeight: 700, fontSize: size, color: COLORS.ink, whiteSpace: "nowrap", overflow: "hidden", letterSpacing: "-0.02em" }}>
         {text.slice(0, typed)}
-        <span style={{ display: "inline-block", width: size * 0.42, height: size * 1.0, marginLeft: 3, verticalAlign: "-0.16em", background: COLORS.yellow, opacity: caret ? 1 : 0 }} />
+        <span style={{ display: "inline-block", width: size * 0.42, height: size * 1.0, marginLeft: 3, verticalAlign: "-0.16em", background: COLORS.yellow, opacity: caret }} />
       </div>
       <div
         style={{
@@ -367,15 +368,15 @@ export const Cursor: React.FC<{ from: [number, number]; to: [number, number]; st
   clickAt,
   size = 70,
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const p = interpolate(frame, [start, clickAt - 4], [0, 1], { ...clamp, easing: EASE.inOut });
   // quadratic bezier with a lifted control point → natural hand movement
   const cx = (from[0] + to[0]) / 2 + 120;
   const cy = Math.min(from[1], to[1]) - 160;
   const x = (1 - p) ** 2 * from[0] + 2 * (1 - p) * p * cx + p ** 2 * to[0];
   const y = (1 - p) ** 2 * from[1] + 2 * (1 - p) * p * cy + p ** 2 * to[1];
-  const press = interpolate(frame, [clickAt - 2, clickAt + 1, clickAt + 6], [1, 0.82, 1], clamp);
-  const appear = interpolate(frame, [start - 6, start], [0, 1], clamp);
+  const press = 1 - 0.14 * swell((frame - clickAt + 6) / 18);
+  const appear = interpolate(frame, [start - 12, start], [0, 1], { ...clamp, easing: EASE.camera });
   return (
     <div style={{ position: "absolute", left: x, top: y, opacity: appear, scale: String(press), transformOrigin: "10% 10%", zIndex: 50 }}>
       <svg width={size} height={size} viewBox="0 0 24 24" style={{ overflow: "visible" }}>

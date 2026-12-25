@@ -1,8 +1,9 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import { CameraMotionBlur, Trail } from "@remotion/motion-blur";
 import { noise2D, noise3D } from "@remotion/noise";
 import React, { createContext, useContext, useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
-import { clamp, EASE } from "./motion";
+import { AbsoluteFill, interpolate, random } from "remotion";
+import { clamp, EASE, swell } from "./motion";
 import { MORE_DRAWERS, type MoreParticles } from "./particleDrawings";
 import { flight, type ParticleScene } from "./particleTools";
 import { COLORS } from "./theme";
@@ -41,12 +42,12 @@ const centred = (width: number, height: number): React.CSSProperties => ({ posit
 /**
  * Motion blur for ONE fast object (never text). `blur` = what a camera with a 180° shutter records; `trail` = older
  * positions stay behind it, the comic way of showing speed. The object inside has to read the frame itself
- * (`useCurrentFrame`), or every copy shows the same moment. It is drawn `samples` + 1 times, so it only works between
+ * (`useKitFrame`), or every copy shows the same moment. It is drawn `samples` + 1 times, so it only works between
  * `start` and `start + duration`: choose both at moments when the object stands still. `lite` draws it once.
  */
 export const MotionTrail: React.FC<VfxProps & { duration?: number; samples?: number; kind?: "blur" | "trail"; width: number; height: number; children: React.ReactNode }> = ({
   start = 0,
-  duration = 12,
+  duration = 24,
   samples = 5,
   kind = "blur",
   intensity = 1,
@@ -55,7 +56,7 @@ export const MotionTrail: React.FC<VfxProps & { duration?: number; samples?: num
   height,
   children,
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const isLite = useLite(lite);
   const isOn = !isLite && intensity > 0 && frame >= start && frame < start + duration;
   return (
@@ -63,7 +64,7 @@ export const MotionTrail: React.FC<VfxProps & { duration?: number; samples?: num
       {!isOn ? (
         <AbsoluteFill>{children}</AbsoluteFill>
       ) : kind === "blur" ? (
-        <CameraMotionBlur samples={samples} shutterAngle={Math.min(360, 180 * intensity)}>
+        <CameraMotionBlur samples={samples} shutterAngle={Math.min(360, 324 * intensity)}>
           <AbsoluteFill>{children}</AbsoluteFill>
         </CameraMotionBlur>
       ) : (
@@ -84,7 +85,7 @@ type Body = {
 };
 /** Speeds are px per frame on a 1080 px wide picture; the physics behind them is written at each drawing below. */
 const BODIES: Record<ParticlePreset, Body> = {
-  coins: { count: 16, life: 58 },
+  coins: { count: 16, life: 84 },
   confetti: { count: 70, life: 90 },
   paper: { count: 9, life: 90 },
   rain: { count: 80, life: 90, isLoop: true },
@@ -112,8 +113,8 @@ type ParticlesProps = VfxProps & {
   origin?: { x: number; y: number };
 };
 export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duration, count, seed = "fx", origin = { x: 0.5, y: 0.42 }, intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
-  const { width: W, height: H } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width: W, height: H } = useKitConfig();
   const isLite = useLite(lite);
   const body = BODIES[preset];
   const lasts = duration ?? body.life;
@@ -124,7 +125,7 @@ export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duratio
   const n = Math.round((count ?? body.count * (body.isLoop ? wide : 1)) * Math.min(2, intensity) * (isLite ? 0.5 : 1));
   const pick = (i: number, what: string) => random(`${seed}-${preset}-${i}-${what}`);
   // everything fades over the last quarter, so nothing disappears at once
-  const gone = interpolate(t, [lasts * 0.75, lasts], [1, 0], clamp) * (body.isLoop ? interpolate(t, [0, 10], [0, 1], clamp) : 1);
+  const gone = interpolate(t, [lasts * 0.62, lasts], [1, 0], { ...clamp, easing: EASE.camera }) * interpolate(t, [0, body.isLoop ? 30 : 8], [0, 1], { ...clamp, easing: EASE.camera });
   const draw = DRAWERS[preset];
   return (
     <AbsoluteFill style={cover}>
@@ -136,11 +137,12 @@ export const Particles: React.FC<ParticlesProps> = ({ preset, start = 0, duratio
 };
 const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
   ...MORE_DRAWERS,
-  // Coins are heavy: free fall, two bounces on the floor (half the speed is lost each time), then they lie flat.
+  // Coins are heavy: free fall, one low hop on the floor, then they lie flat.
+  // Shown at 0.7 of real time, so the eye can follow each of them.
   coins: ({ n, t, u, W, H, pick, x0, y0 }) => {
     const floor = Math.min(H * 0.97, y0 + H * 0.34);
     return range(n).map((i) => {
-      const age = t - pick(i, "born") * 9;
+      const age = (t - pick(i, "born") * 14) * 0.7;
       if (age < 0) return null;
       const size = mix(29, 44, pick(i, "size")) * u;
       const up = -mix(26, 44, pick(i, "up")) * u;
@@ -149,16 +151,16 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
       const g = GRAVITY * u;
       let [x, y, vy, vx, left, hits] = [x0 + (pick(i, "x") - 0.5) * 60 * u, y0, up, side, age, 0];
       // from bounce to bounce in closed form
-      for (; hits < 3; hits++) {
+      for (; hits < 2; hits++) {
         const land = (-vy + Math.sqrt(vy * vy + 2 * g * Math.max(0, floor - y))) / g;
         if (left < land) break;
         x += vx * land;
         y = floor;
-        vy = -(vy + g * land) * 0.5;
+        vy = -(vy + g * land) * 0.22;
         vx *= 0.7;
         left -= land;
       }
-      const isLying = hits === 3;
+      const isLying = hits === 2;
       if (!isLying) {
         x += vx * left;
         y += vy * left + (g * left * left) / 2;
@@ -267,11 +269,11 @@ const DRAWERS: Record<ParticlePreset, (s: ParticleScene) => React.ReactNode> = {
 /* ------------------------------------------------------------------ light */
 /** A soft bloom behind a hero object: put it before the object inside the same box. */
 export const Glow: React.FC<VfxProps & { size?: number; color?: string }> = ({ start = 0, size = 600, color = COLORS.yellow, intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const isLite = useLite(lite);
   if (frame < start || intensity <= 0) return null;
-  const grow = interpolate(frame, [start, start + 10], [0, 1], { ...clamp, easing: EASE.out });
-  const breath = isLite ? 1 : 1 + Math.sin(((frame - start) / 60) * Math.PI * 2) * 0.05;
+  const grow = interpolate(frame, [start, start + 45], [0, 1], { ...clamp, easing: EASE.out });
+  const breath = isLite ? 1 : 1 + Math.sin(((frame - start) / 105) * Math.PI * 2) * 0.04;
   const a = Math.min(0.7, 0.45 * intensity) * grow;
   // the fall-off of light: a bell curve, so there is no edge to see
   return <div style={{ ...centred(size, size), zIndex: -1, scale: String((0.7 + 0.3 * grow) * breath), background: `radial-gradient(closest-side, ${rgba(color, a)} 0%, ${rgba(color, a * 0.75)} 25%, ${rgba(color, a * 0.32)} 50%, ${rgba(color, a * 0.08)} 75%, ${rgba(color, 0)} 100%)` }} />;
@@ -279,12 +281,13 @@ export const Glow: React.FC<VfxProps & { size?: number; color?: string }> = ({ s
 
 /** The thin horizontal flare of a cinema lens, once, when something is revealed. Behind the object, like Glow. */
 export const LensStreak: React.FC<VfxProps & { width?: number; color?: string }> = ({ start = 0, width = 1000, color = COLORS.blueLight, intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const isLite = useLite(lite);
   const t = frame - start;
-  if (t < 0 || t > 16 || intensity <= 0) return null;
-  const long = interpolate(t, [0, 5], [0.1, 1], { ...clamp, easing: EASE.out });
-  const a = interpolate(t, [0, 2, 6, 16], [0, 1, 1, 0], clamp) * Math.min(1, intensity);
+  const lasts = 54;
+  if (t < 0 || t > lasts || intensity <= 0) return null;
+  const long = interpolate(t, [0, lasts], [0.35, 1], { ...clamp, easing: EASE.out });
+  const a = swell(t / lasts) * Math.min(1, intensity);
   const bar = (w: number, h: number, alpha: number) => <div style={{ ...centred(w, h), borderRadius: "50%", background: `radial-gradient(closest-side, ${rgba(color, alpha * a)}, ${rgba(color, 0)})`, scale: `${long} 1` }} />;
   return (
     <div style={{ ...centred(0, 0), zIndex: -1 }}>
@@ -298,11 +301,11 @@ export const LensStreak: React.FC<VfxProps & { width?: number; color?: string }>
 /** At this strength white over ink text still has a contrast of 4.8 : 1, so words stay readable while it passes. */
 const SHINE_MAX = 0.4;
 /** A glint that crosses a card or badge. Put it last inside the card; `radius` = the card's corner radius. */
-export const Shine: React.FC<VfxProps & { duration?: number; repeatEvery?: number; radius?: number; color?: string }> = ({ start = 0, duration = 16, repeatEvery, radius = 0, color = "#FFFFFF", intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
+export const Shine: React.FC<VfxProps & { duration?: number; repeatEvery?: number; radius?: number; color?: string }> = ({ start = 0, duration = 48, repeatEvery, radius = 0, color = "#FFFFFF", intensity = 1, lite }) => {
+  const frame = useKitFrame();
   const isLite = useLite(lite);
-  // never more than one glint in three seconds
-  const t = repeatEvery ? (frame - start) % Math.max(90, repeatEvery) : frame - start;
+  // never more than one glint in four seconds
+  const t = repeatEvery ? (frame - start) % Math.max(120, repeatEvery) : frame - start;
   if (frame < start || t > duration || intensity <= 0) return null;
   const x = mix(-22, 122, EASE.inOut(t / duration));
   const a = Math.min(SHINE_MAX, 0.36 * intensity);
@@ -311,37 +314,38 @@ export const Shine: React.FC<VfxProps & { duration?: number; repeatEvery?: numbe
 };
 
 /* ------------------------------------------------------------------ camera */
-const SHAKE_FRAMES = 12;
+const SHAKE_FRAMES = 30;
 /**
- * Offset of a camera that was just hit: the first swing goes with the blow, 7.5 swings a second, gone after 12 frames.
+ * Offset of a camera when something heavy lands: one soft nod in the direction of the weight and back, a second long. It
+ * does not swing or tremble, so words stay readable all the time.
  * `direction` = where the blow comes to rest, in degrees (90 = downwards, a stamp).
  */
 export const getShake = (t: number, amplitude: number, direction = 90) => {
   if (t < 0 || t >= SHAKE_FRAMES) return { x: 0, y: 0, turn: 0 };
-  const fade = Math.exp(-t / 3.5) * (1 - t / SHAKE_FRAMES);
-  const swing = Math.sin(((t + 0.5) / 4) * Math.PI * 2) * amplitude * fade * 1.25;
-  const across = Math.sin(((t + 0.5) / 3.1) * Math.PI * 2) * amplitude * fade * 0.4;
+  // down in a third of the time, back in the rest
+  const k = t / SHAKE_FRAMES;
+  const swing = swell(k ** 0.7) * amplitude;
   const a = (direction * Math.PI) / 180;
-  return { x: Math.cos(a) * swing - Math.sin(a) * across, y: Math.sin(a) * swing + Math.cos(a) * across, turn: (swing / Math.max(1, amplitude)) * 0.25 };
+  return { x: Math.cos(a) * swing, y: Math.sin(a) * swing, turn: 0.08 * swell(k ** 0.7) };
 };
-/** A short shake of everything inside when something heavy lands at `start`. Sharp: nothing is blurred. */
+/** Everything inside gives way softly when something heavy lands at `start`. Sharp: nothing is blurred. */
 export const CameraShake: React.FC<VfxProps & { direction?: number; children: React.ReactNode }> = ({ start = 0, direction = 90, intensity = 1, lite, children }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width, height } = useKitConfig();
   const isLite = useLite(lite);
   const s = getShake(frame - start, Math.min(width, height) * 0.006 * Math.min(2, intensity) * (isLite ? 0.5 : 1), direction);
   const isStill = s.x === 0 && s.y === 0;
-  return <AbsoluteFill style={isStill ? undefined : { transform: `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px) rotate(${isLite ? 0 : s.turn.toFixed(3)}deg)` }}>{children}</AbsoluteFill>;
+  return <AbsoluteFill style={isStill ? undefined : { transform: `translate(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px) rotate(${isLite ? 0 : s.turn.toFixed(4)}deg)` }}>{children}</AbsoluteFill>;
 };
 
-/** A camera held by hand: slow sway, some breathing, a trace of muscle tremor. Instead of `Camera`'s own drift. */
+/** A camera held by a calm hand: slow sway and some breathing, no tremor. Instead of `Camera`'s own drift. */
 export const HandheldDrift: React.FC<VfxProps & { seed?: string; children: React.ReactNode }> = ({ start = 0, seed = "hand", intensity = 1, lite, children }) => {
-  const frame = useCurrentFrame();
-  const { width, height, fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width, height, fps } = useKitConfig();
   const isLite = useLite(lite);
   const u = (Math.min(width, height) / 1080) * intensity * interpolate(frame - start, [0, 40], [0, 1], { ...clamp, easing: EASE.inOut });
   // the faster a movement of the hand, the smaller it is
-  const sway = (axis: string) => [[0.3, 8], [1.2, 2.2], ...(isLite ? [] : [[4, 0.4]])].reduce((sum, [hz, px], i) => sum + noise2D(`${seed}${axis}${i}`, (frame * hz) / fps, i) * px, 0) * u;
+  const sway = (axis: string) => [[0.22, 9], ...(isLite ? [] : [[0.7, 2]])].reduce((sum, [hz, px], i) => sum + noise2D(`${seed}${axis}${i}`, (frame * hz) / fps, i) * px, 0) * u;
   return <AbsoluteFill style={u > 0 ? { transform: `translate(${sway("x").toFixed(2)}px, ${sway("y").toFixed(2)}px) rotate(${(noise2D(`${seed}r`, (frame * 0.3) / fps, 9) * 0.16 * u).toFixed(3)}deg)` } : undefined}>{children}</AbsoluteFill>;
 };
 
@@ -350,10 +354,10 @@ export const HandheldDrift: React.FC<VfxProps & { seed?: string; children: React
  * over it stays readable. Only for layers without text of their own. `lite` only pales it.
  */
 export const DepthBlur: React.FC<VfxProps & { children: React.ReactNode }> = ({ start = 0, intensity = 1, lite, children }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width, height } = useKitConfig();
   const isLite = useLite(lite);
-  const off = interpolate(frame, [start, start + 12], [0, 1], { ...clamp, easing: EASE.inOut }) * intensity;
+  const off = interpolate(frame, [start, start + 45], [0, 1], { ...clamp, easing: EASE.camera }) * intensity;
   // 6 px at 1080: about a 50 mm lens at f/2.8 focused at 1.5 m, with the back 8 m away
   const px = Math.min(8, 6 * off) * (Math.min(width, height) / 1080);
   return <AbsoluteFill style={off > 0.02 ? { filter: isLite ? undefined : `blur(${px.toFixed(2)}px)`, opacity: 1 - 0.74 * Math.min(1, off), scale: String(1 + 0.02 * off) } : undefined}>{children}</AbsoluteFill>;
@@ -387,8 +391,8 @@ const getGrainTile = () => {
  * clean edges. Moving grain cannot be compressed well and makes the video file larger; `lite` keeps it still.
  */
 export const Grain: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
-  const { width, height } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width, height } = useKitConfig();
   const isLite = useLite(lite);
   const ref = useRef<HTMLCanvasElement>(null);
   const [w, h] = [Math.ceil(width / GRAIN_PX) + TILE, Math.ceil(height / GRAIN_PX) + TILE];
@@ -404,7 +408,7 @@ export const Grain: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite }) =>
     paint.fillRect(0, 0, w, h);
   }, [w, h, isOn]);
   if (!isOn) return null;
-  const step = isLite ? 0 : Math.floor((frame - start) / 3);
+  const step = isLite ? 0 : Math.floor((frame - start) / 3 + 1e-6);
   const jump = (axis: string) => -Math.floor(random(`grain${axis}${step}`) * TILE) * GRAIN_PX;
   return (
     <AbsoluteFill style={{ ...cover, overflow: "hidden", opacity: Math.min(0.12, 0.035 * intensity) }}>
@@ -415,7 +419,7 @@ export const Grain: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite }) =>
 
 /** The corners get a little darker, as behind an 85 mm lens. Under the content, like Grain. */
 export const Vignette: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const isLite = useLite(lite);
   if (frame < start || intensity <= 0) return null;
   const a = Math.min(0.12, 0.06 * intensity) * (isLite ? 0.7 : 1);
@@ -424,19 +428,19 @@ export const Vignette: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite })
 
 /* ------------------------------------------------------------------ impact */
 /**
- * A ring that races away and slows down like a blast (R ~ t^0.4). With `children` (the object that landed, never text)
+ * A ring that swells away from where something landed: a soft start, then slower and slower. With `children` (the object that landed, never text)
  * the air in the ring bends the picture: a slightly larger copy shows inside it. Place it in the object's box.
  */
 export const Shockwave: React.FC<VfxProps & { size?: number; color?: string; children?: React.ReactNode }> = ({ start = 0, size = 900, color = COLORS.blueLight, intensity = 1, lite, children }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const isLite = useLite(lite);
   const t = frame - start;
-  const lasts = 14;
+  const lasts = 48;
   if (t < 0 || t >= lasts || intensity <= 0) return null;
-  const r = (size / 2) * ((t + 0.4) / lasts) ** 0.4;
-  const left = 1 - t / lasts;
+  const r = (size / 2) * EASE.out(t / lasts);
+  const left = swell(0.18 + 0.82 * (t / lasts)) * Math.min(1, t / 8);
   const thick = mix(4, 30, left) * (size / 900);
-  const isBending = !isLite && children !== undefined && t < 10;
+  const isBending = !isLite && children !== undefined && t < lasts * 0.6;
   return (
     <>
       <svg width={size} height={size} viewBox={`${-size / 2} ${-size / 2} ${size} ${size}`} style={{ ...centred(size, size), overflow: "visible", zIndex: -1 }}>
@@ -454,11 +458,11 @@ export const Shockwave: React.FC<VfxProps & { size?: number; color?: string; chi
 
 /** 20 % is a hard limit: it changes the brightness by less than 10 %, which does not count as a flash (WCAG 2.3.1). */
 const FLASH_MAX = 0.2;
-/** One soft flash when something hits. Fades within 5 frames and never repeats by itself. Before the text in the page. */
+/** One soft light that swells and dies away in a second and a half when something lands. Never repeats by itself. Before the text in the page. */
 export const ImpactFlash: React.FC<VfxProps & { color?: string }> = ({ start = 0, color = "#FFFFFF", intensity = 1, lite }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const isLite = useLite(lite);
   const t = frame - start;
-  if (t < 0 || t > 4) return null;
-  return <AbsoluteFill style={{ ...cover, background: color, opacity: Math.min(FLASH_MAX, FLASH_MAX * intensity) * (isLite ? 0.6 : 1) * [1, 0.65, 0.4, 0.2, 0.08][t] }} />;
+  if (t < 0 || t > 45) return null;
+  return <AbsoluteFill style={{ ...cover, background: color, opacity: Math.min(FLASH_MAX, FLASH_MAX * intensity) * (isLite ? 0.6 : 1) * swell((t / 45) ** 0.8) }} />;
 };

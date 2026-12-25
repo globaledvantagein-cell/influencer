@@ -1,5 +1,6 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring } from "remotion";
 import type { CaptionPage } from "../types";
 import { SPRING, clamp } from "./motion";
 import { COLORS, FONT } from "./theme";
@@ -11,13 +12,13 @@ import { COLORS, FONT } from "./theme";
  * through the phrase the voice is. Long words never overflow: the page wraps inside a max width.
  */
 export const Captions: React.FC<{ pages: CaptionPage[]; bottom: number; size: number; maxWidth: number }> = ({ pages, bottom, size, maxWidth }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const ms = (frame / fps) * 1000;
   const page = pages.find((p, i) => ms >= p.startMs - 60 && ms < Math.min(pages[i + 1]?.startMs ?? Infinity, p.endMs + 500));
   if (!page) return null;
   const pageStart = (page.startMs / 1000) * fps;
-  const pop = spring({ frame: frame - pageStart, fps, config: SPRING.snappy, durationInFrames: 10 });
+  const pop = spring({ frame: frame - pageStart, fps, config: SPRING.snappy, durationInFrames: 14 });
   const first = page.tokens[0]?.fromMs ?? page.startMs;
   const last = page.tokens[page.tokens.length - 1]?.toMs ?? page.endMs;
   const progress = interpolate(ms, [first, last], [0, 1], clamp);
@@ -47,7 +48,7 @@ export const Captions: React.FC<{ pages: CaptionPage[]; bottom: number; size: nu
           const isActive = ms >= t.fromMs && ms < t.toMs;
           const isSpoken = ms >= t.toMs;
           const tf = (t.fromMs / 1000) * fps;
-          const b = spring({ frame: frame - tf, fps, config: SPRING.bouncy, durationInFrames: 12 });
+          const b = spring({ frame: frame - tf, fps, config: SPRING.bouncy, durationInFrames: 14 });
           return (
             <span
               key={i}

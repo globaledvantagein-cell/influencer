@@ -1,5 +1,6 @@
+import { useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { interpolate } from "remotion";
 import { EASE, clamp } from "./motion";
 import { COLORS } from "./theme";
 
@@ -60,7 +61,7 @@ const rad = (deg: number) => (deg * Math.PI) / 180;
 const toVec = ([lon, lat]: LonLat): [number, number, number] => [Math.cos(rad(lat)) * Math.sin(rad(lon)), Math.sin(rad(lat)), Math.cos(rad(lat)) * Math.cos(rad(lon))];
 
 export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 78 }) => {
-  useCurrentFrame(); // re-render every frame
+  useKitFrame(); // re-render every frame
   const lon0 = interpolate(t, [0, 60], [70, 22], { ...clamp, easing: EASE.inOut }) - Math.max(0, t - 60) * 0.12;
   const lat0 = 28;
   const cosL = Math.cos(rad(lat0));

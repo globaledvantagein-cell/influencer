@@ -1,11 +1,12 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { EASE, SPRING, clamp } from "./motion";
+import { interpolate, spring } from "remotion";
+import { blurOf, EASE, SPRING, TIME, clamp } from "./motion";
 import { COLORS, FONT } from "./theme";
 
 /**
- * Kinetic headline. Words rise into place one by one (fade + blur → sharp, with a small overshoot and tilt),
- * like a title sequence. Nothing is clipped: every letter is whole at every frame. Mark words with *stars* to
+ * Kinetic headline. Words rise softly into place one by one (fade + blur → sharp),
+ * like a title sequence, and all of them stand still 0.9 s after `start`, however long the text is. Nothing is clipped: every letter is whole at every frame. Mark words with *stars* to
  * emphasise them: a solid yellow highlighter block wipes in behind the word (ink text on yellow, the way a
  * sign marks what matters). Numbers turn blue automatically.
  */
@@ -22,10 +23,11 @@ export const Kinetic: React.FC<{
   lineHeight?: number;
   emphasis?: string; // colour for *words*
 }> = ({ text, start = 0, size = 120, weight = 700, color, font = "display", stagger = 3, align = "center", maxWidth, lineHeight = 1.02, emphasis }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const ink = color ?? COLORS.ink;
   const accent = emphasis ?? COLORS.blue;
   const words = text.split(/\s+/).filter(Boolean);
+  const step = Math.min(stagger, TIME.spread / Math.max(1, words.length - 1));
   return (
     <div
       style={{
@@ -47,22 +49,20 @@ export const Kinetic: React.FC<{
         const isMarked = /^\*.*\*[.,!?:]*$/.test(raw);
         const isEmphasis = isMarked || /\d/.test(raw);
         const w = raw.replace(/\*/g, "");
-        const d = start + i * stagger;
-        const p = interpolate(frame, [d, d + 14], [0, 1], { ...clamp, easing: EASE.out });
-        const settle = interpolate(frame, [d, d + 9, d + 16], [0, 1.045, 1], { ...clamp, easing: EASE.out }); // tiny overshoot
-        const marker = interpolate(frame, [d + 4, d + 14], [0, 1], { ...clamp, easing: EASE.inOut });
+        const d = start + i * step;
+        const p = interpolate(frame, [d, d + TIME.text], [0, 1], { ...clamp, easing: EASE.out });
+        const marker = interpolate(frame, [d + 2, d + TIME.text], [0, 1], { ...clamp, easing: EASE.inOut });
         return (
           <span key={i} style={{ display: "inline-block" }}>
             <span
               style={{
                 display: "inline-block",
                 position: "relative",
-                translate: `0px ${(1 - p) * size * 0.45}px`,
-                rotate: `${(1 - p) * 4}deg`,
-                scale: String(p > 0 ? settle : 1),
+                translate: `0px ${(1 - p) * size * 0.34}px`,
+                scale: String(0.96 + 0.04 * p),
                 transformOrigin: "0% 100%",
-                opacity: interpolate(p, [0, 0.6], [0, 1], clamp),
-                filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined,
+                opacity: interpolate(p, [0, 0.7], [0, 1], clamp),
+                filter: blurOf((1 - p) * 9),
                 color: isMarked ? COLORS.ink : isEmphasis ? accent : ink,
               }}
             >
@@ -109,12 +109,11 @@ export const Counter: React.FC<{
   duration?: number;
   size?: number;
   color?: string;
-}> = ({ value, start = 0, duration = 28, size = 300, color }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+}> = ({ value, start = 0, duration = TIME.object, size = 300, color }) => {
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const ink = color ?? COLORS.ink;
   const m = value.match(/^(\D*?)(\d[\d,.]*)(.*)$/);
-  const pop = spring({ frame: frame - start - duration + 2, fps, config: SPRING.bouncy });
   const enter = spring({ frame: frame - start, fps, config: SPRING.snappy });
   let body: React.ReactNode = value;
   if (m) {
@@ -160,9 +159,9 @@ export const Counter: React.FC<{
         color: ink,
         fontVariantNumeric: "tabular-nums",
         whiteSpace: "nowrap",
-        scale: String(0.7 + 0.3 * enter + 0.04 * Math.sin(pop * Math.PI)),
+        scale: String(0.9 + 0.1 * enter),
         opacity: enter,
-        filter: enter < 1 ? `blur(${(1 - enter) * 12}px)` : undefined,
+        filter: blurOf((1 - enter) * 10),
         letterSpacing: "-0.02em",
       }}
     >
@@ -185,9 +184,9 @@ export const Line: React.FC<{
   maxWidth?: number;
   hasBand?: boolean;
 }> = ({ text, start = 0, size = 48, color, weight = 500, font = "body", maxWidth, hasBand = false }) => {
-  const frame = useCurrentFrame();
-  const p = interpolate(frame, [start, start + 16], [0, 1], { ...clamp, easing: EASE.out });
-  const band = interpolate(frame, [start - 4, start + 10], [0, 1], { ...clamp, easing: EASE.inOut });
+  const frame = useKitFrame();
+  const p = interpolate(frame, [start, start + TIME.text], [0, 1], { ...clamp, easing: EASE.out });
+  const band = interpolate(frame, [start - 3, start + TIME.text - 3], [0, 1], { ...clamp, easing: EASE.inOut });
   return (
     <div style={{ position: "relative", maxWidth, padding: hasBand ? `${size * 0.22}px ${size * 0.55}px` : undefined }}>
       {hasBand && (

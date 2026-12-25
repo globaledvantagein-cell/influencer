@@ -1,7 +1,8 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring } from "remotion";
 import { Counter } from "./Text";
-import { EASE, SPRING, clamp } from "./motion";
+import { EASE, SPRING, TIME, clamp } from "./motion";
 import { COLORS, FONT } from "./theme";
 
 export type Bar = { label: string; value: number; display?: string; highlight?: boolean; at: number };
@@ -12,8 +13,8 @@ export type Bar = { label: string; value: number; display?: string; highlight?: 
  * with a yellow end cap; the bar being drawn flashes its row yellow. Bars grow on their spoken word.
  */
 export const Bars: React.FC<{ bars: Bar[]; width: number; unit?: string; size?: number }> = ({ bars, width, unit = "", size = 44 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const max = Math.max(...bars.map((b) => b.value), 1);
   const barH = size * 1.2;
   const valueW = size * 4.2;
@@ -21,15 +22,15 @@ export const Bars: React.FC<{ bars: Bar[]; width: number; unit?: string; size?: 
   return (
     <div style={{ width, display: "flex", flexDirection: "column", gap: size * 0.7 }}>
       {bars.map((b, i) => {
-        const g = spring({ frame: frame - b.at, fps, config: SPRING.soft, durationInFrames: 26 });
+        const g = spring({ frame: frame - b.at, fps, config: SPRING.soft });
         const full = Math.max(0.06, b.value / max);
         const color = b.highlight ? COLORS.blue : COLORS.ink;
-        const labelIn = interpolate(frame, [b.at - 4, b.at + 8], [0, 1], { ...clamp, easing: EASE.out });
+        const labelIn = interpolate(frame, [b.at - 4, b.at - 4 + TIME.piece], [0, 1], { ...clamp, easing: EASE.out });
         return (
           <div key={i}>
             <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", opacity: labelIn, translate: `0px ${(1 - labelIn) * 14}px` }}>
               <span style={{ fontFamily: FONT.body, fontWeight: 700, fontSize: size, color: COLORS.ink, letterSpacing: "-0.02em" }}>{b.label}</span>
-              <Counter value={`${b.display ?? b.value}${unit}`} start={b.at} duration={22} size={size * 1.7} color={color} />
+              <Counter value={`${b.display ?? b.value}${unit}`} start={b.at} duration={26} size={size * 1.7} color={color} />
             </div>
             <div style={{ position: "relative", height: barH + 16, marginTop: size * 0.18 }}>
               <div style={{ position: "absolute", left: 0, top: 0, height: barH, width: (trackW + valueW) * full * g, background: color }} />
@@ -55,9 +56,9 @@ export const Ring: React.FC<{ pct: number; start?: number; size?: number; color?
   color = COLORS.blue,
   children,
 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const g = spring({ frame: frame - start, fps, config: SPRING.soft, durationInFrames: 40 });
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
+  const g = spring({ frame: frame - start, fps, config: SPRING.soft });
   const sw = size * 0.07;
   const r = (size - sw) / 2;
   return (

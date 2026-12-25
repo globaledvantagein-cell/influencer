@@ -1,21 +1,14 @@
-import { PACK_OBJECT_FX, PACK_SCENE_FX } from "../kit/packs/registry";
+import { useKitConfig, useKitFrame } from "../kit/clock";
+import { isFast, OBJECT_FX, SCENE_FX } from "../kit/fxLists";
 import React from "react";
-import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Img, interpolate, spring, staticFile } from "remotion";
 import {
-  Alps,
-  Autobahn,
   Bars,
-  Blueprint,
-  Bunting,
   CameraShake,
   Card,
   Chip,
-  Chladni,
-  ChristmasMarket,
   clamp,
-  ClockSpin,
   COLORS,
-  ComicBurst,
   Counter,
   Cursor,
   DepartureBoard,
@@ -24,85 +17,48 @@ import {
   DrawMark,
   EASE,
   EDGE,
-  FairyLights,
-  Fireworks,
   FitBox,
   fitFlapSize,
   FlagStripe,
-  Flames,
-  Fog,
   FONT,
-  Forest,
-  Frost,
-  GearWorks,
   GlassShatter,
   Glow,
-  GodRays,
   Grain,
-  GrinderFloor,
-  GrinderSparks,
-  GrowArrow,
   HandheldDrift,
-  Harbour,
   ImpactFlash,
-  InkSplash,
-  InkWater,
-  IronFilings,
   JobCard,
   Kinetic,
   LensStreak,
-  Lightning,
   Line,
   LogoReveal,
-  MarkerArrows,
-  MarkerCircle,
-  MarkerRays,
   MotionTrail,
-  NewSticker,
-  NotificationPop,
-  Orbit,
-  PaperAsh,
-  PaperBurn,
-  PaperCrumple,
-  PaperOpen,
   ParticleForm,
   type ParticlePreset,
   Particles,
   Prism,
-  QuestionMarks,
-  Radar,
   RADIUS,
-  Ripples,
   Reflection,
   Ruler,
   SalaryRange,
-  Scan,
   SceneObject,
   SearchBar,
-  ShieldDome,
   Shine,
   Shockwave,
+  Shutter,
   SilkReveal,
-  Sky,
-  Skyline,
-  SmokePuff,
-  SmokeRing,
-  SpeedLines,
+  SPRING,
   SplitFlap,
-  Spotlight,
-  Steam,
-  TrainView,
-  Viewfinder,
+  storyAt,
+  TIME,
   Vignette,
   WaveBreak,
-  Whirlwind,
-  WindGust,
+  whenStory,
 } from "../kit";
 import { TOUCH as ANMELDUNG_TOUCH } from "../kit/anmeldungMotion";
 import type { SceneBase } from "../types";
 
 /**
- * One component per cues.json scene type. Every scene:
+ * One component per cues.json scene type. All times are ticks of 1/30 s (see kit/clock.tsx). Every scene:
  *  - starts its own animations at `enter` (after the transition in), and items at `items[i]` (on their word)
  *  - lays out on one vertical centre line inside the safe area
  *  - scales for 16:9 through `k`
@@ -113,12 +69,6 @@ const arr = <T,>(v: unknown) => (Array.isArray(v) ? (v as T[]) : []);
 
 /** Effects a scene can ask for in cues.json (`"vfx": "confetti"`); "none" switches off the ones it has by itself. */
 export type VfxName = ParticlePreset | "glow" | "streak" | "shine" | "shake" | "handheld" | "depthBlur" | "shockwave" | "flash" | "motionBlur" | "trail" | "grain" | "vignette" | keyof typeof SCENE_FX | keyof typeof OBJECT_FX | keyof typeof PLAY_FX | "reflection" | "none";
-/**
- * Effects behind a whole scene, and effects around its hero object; the number = frames after the object appears.
- * A name in both lists has two parts: what happens at the object, and what happens in the rest of the picture.
- */
-const SCENE_FX = { speedLines: SpeedLines, fireworks: Fireworks, godRays: GodRays, spotlight: Spotlight, windGust: WindGust, fog: Fog, skyline: Skyline, trainView: TrainView, autobahn: Autobahn, harbour: Harbour, alps: Alps, christmasMarket: ChristmasMarket, forest: Forest, sky: Sky, bunting: Bunting, fairyLights: FairyLights, inkWater: InkWater, frost: Frost, chladni: Chladni, whirlwind: Whirlwind, ripples: Ripples, paperBurn: PaperAsh, grinderSparks: GrinderFloor, ...PACK_SCENE_FX };
-const OBJECT_FX = { comicBurst: [ComicBurst, 2], radar: [Radar, 0], inkSplash: [InkSplash, 3], flames: [Flames, 6], smokePuff: [SmokePuff, 5], lightning: [Lightning, 14], orbit: [Orbit, 10], scan: [Scan, 14], viewfinder: [Viewfinder, 12], markerCircle: [MarkerCircle, 22], markerArrows: [MarkerArrows, 16], markerRays: [MarkerRays, 12], clockSpin: [ClockSpin, 0], gearWorks: [GearWorks, 2], blueprint: [Blueprint, 0], growArrow: [GrowArrow, 2], shieldDome: [ShieldDome, 14], questionMarks: [QuestionMarks, 10], notificationPop: [NotificationPop, 14], steam: [Steam, 16], newSticker: [NewSticker, 22], paperBurn: [PaperBurn, 2], paperCrumple: [PaperCrumple, 0], paperOpen: [PaperOpen, 0], grinderSparks: [GrinderSparks, 4], ironFilings: [IronFilings, 0], smokeRing: [SmokeRing, 6], ...PACK_OBJECT_FX } as const;
 /** Effects the object takes part in: they get it as their child. The number = frames the object appears after the effect starts. */
 const PLAY_FX = { silkReveal: [SilkReveal, 14], glassShatter: [GlassShatter, 0], particleForm: [ParticleForm, 6], prism: [Prism, -20], waveBreak: [WaveBreak, -20] } as const;
 const isKeyOf = <T extends object>(map: T, key: unknown): key is keyof T => typeof key === "string" && key in map;
@@ -142,12 +92,13 @@ const roomOf = (s: SceneBase, format: "short" | "long") => { const { y, size } =
 
 /** Layers behind the content of a scene; nothing here can lie over text. */
 const SceneBack: React.FC<{ s: SceneBase; at: number; objectStart?: number; format: "short" | "long" }> = ({ s, at, objectStart, format }) => {
+  const frame = useKitFrame();
   if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
   if (isKeyOf(SCENE_FX, s.vfx)) {
     const Effect = SCENE_FX[s.vfx];
     // a two-part effect keeps the time of its object
     const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
-    return <Effect start={start} zone={zoneOf(s, format)} />;
+    return <Shutter isOn={isFast("behind", s.vfx, frame - start)}><Effect start={start} zone={zoneOf(s, format)} /></Shutter>;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
@@ -196,9 +147,9 @@ const Stage: React.FC<{ format: "short" | "long"; children: React.ReactNode; gap
 };
 
 /** Flies in from the left and stands still after `FLIGHT` frames. Reads the frame itself, so motion blur can sample it. */
-const FLIGHT = 14;
+const FLIGHT = 24;
 const FlyIn: React.FC<{ start: number; children: React.ReactNode }> = ({ start, children }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const p = interpolate(frame, [start, start + FLIGHT], [0, 1], { ...clamp, easing: EASE.out });
   return <AbsoluteFill style={{ translate: `${((1 - p) * -900).toFixed(1)}px 0px`, rotate: `${((1 - p) * -7).toFixed(2)}deg` }}>{children}</AbsoluteFill>;
 };
@@ -208,8 +159,9 @@ const storyOf = (s: SceneBase): Story => ({
   from: typeof s.icon_from === "number" ? Math.max(0, s.icon_from) : undefined,
   speed: typeof s.icon_speed === "number" ? Math.min(3, Math.max(0.25, s.icon_speed)) : undefined,
 });
+type HeroProps = { name: string; start: number; size: number; vfx?: string; story: Story; room?: number };
 /** The hero object of a scene, with the effect that belongs to an object if the scene asks for one. */
-const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; story: Story; room?: number }> = ({ name, start, size, vfx, story, room }) => {
+const HeroParts: React.FC<HeroProps> = ({ name, start, size, vfx, story, room }) => {
   const hero = <SceneObject name={name} start={start} size={size} {...story} />;
   const box = { width: size, height: size * 1.04 };
   if (vfx === "motionBlur" || vfx === "trail") return (
@@ -247,18 +199,27 @@ const Hero: React.FC<{ name: string; start: number; size: number; vfx?: string; 
   return (
     <div style={{ position: "relative", isolation: "isolate", ...box }}>
       {vfx === "glow" && <Glow start={start} size={size * 1.8} />}
-      {vfx === "streak" && <LensStreak start={start + 6} width={size * 2} />}
+      {vfx === "streak" && <LensStreak start={start + 10} width={size * 2} />}
       {hero}
-      {vfx === "shockwave" && <Shockwave start={start + 12} size={size * 2.2}>{hero}</Shockwave>}
+      {vfx === "shockwave" && <Shockwave start={start + 18} size={size * 2.2}>{hero}</Shockwave>}
     </div>
   );
+};
+/** The same as a camera sees it: while the object or its effect is fast, the shutter smears it; standing still it is sharp. */
+const Hero: React.FC<HeroProps> = (p) => {
+  const t = useKitFrame() - p.start;
+  const { from = 0, speed } = p.story;
+  const late = isKeyOf(OBJECT_FX, p.vfx) ? OBJECT_FX[p.vfx][1] : 0;
+  const isOn = t > 0 && (isFast("object", p.name, from + storyAt(t, speed)) || isFast("around", p.vfx, t - late));
+  return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}><Shutter isOn={isOn}><HeroParts {...p} /></Shutter></div>;
 };
 /** When the picture shakes: on request, or by itself when the scene's object stamps something. */
 const shakeOf = (s: SceneBase, objectStart: number): number | undefined => {
   if (s.vfx === "none") return undefined;
-  if (s.vfx === "shake") return objectStart + 12;
+  if (s.vfx === "shake") return objectStart + 20;
   const lands = LANDS_AT[str(s.icon)];
-  return lands === undefined ? undefined : objectStart + lands;
+  const { from = 0, speed } = storyOf(s);
+  return lands === undefined ? undefined : objectStart + whenStory(lands - from, speed);
 };
 
 // 16:9 scenes are the Shorts scenes scaled down; 0.82 keeps type readable on a TV or laptop (FitBox still guards the frame)
@@ -277,7 +238,7 @@ const heroSize = (format: "short" | "long", textLength: number, { min, max, long
 
 // In the opening scene the object is already this far into its story at frame 0: the picture is complete for the
 // thumbnail, and its main action (the coin spins, the stamp lands) plays in the first second.
-const OBJECT_HEAD_START = -26;
+const OBJECT_HEAD_START = -40;
 
 /* ---------------------------------------------------------------- hook */
 export const Hook: React.FC<Props> = ({ s, format }) => {
@@ -295,8 +256,8 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
     <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={Math.max(0, e + 10)} objectStart={isOpening ? OBJECT_HEAD_START : e} />} shakeAt={shakeOf(s, isOpening ? OBJECT_HEAD_START : e)} isHandheld={s.vfx === "handheld"}>
       {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={isOpening ? OBJECT_HEAD_START : e} size={heroSize(format, str(s.headline).length, { min: 300, max: flap ? 300 : 600, longText: 60 })} />}
       {kicker && !flap && <Chip label={kicker.toUpperCase()} start={e + 4} size={36 * k} variant="dark" dot={COLORS.green} />}
-      <Kinetic text={str(s.headline)} start={e + 6} size={(flap ? 126 : 150) * k} maxWidth={W} />
-      <FlagStripe start={e + 18} width={200 * k} height={14 * k} isSettled={isOpening} />
+      <Kinetic text={str(s.headline)} start={e + 4} size={(flap ? 126 : 150) * k} maxWidth={W} />
+      <FlagStripe start={e + 12} width={200 * k} height={14 * k} isSettled={isOpening} />
       {flap && (
         <DepartureBoard
           word={flap}
@@ -306,12 +267,10 @@ export const Hook: React.FC<Props> = ({ s, format }) => {
           start={flapStart}
           isVisible={isOpening}
           // land every tile by ~45 % of the scene, however fast the voice is
-          cycle={2}
-          stagger={2}
-          flips={Math.max(2, Math.min(6, Math.floor(((s.dur - s.enter) * 0.45 - 8 - flap.length * 2) / 2) - 2))}
+          flips={Math.max(2, Math.min(4, Math.floor(((s.dur - s.enter) * 0.45 - 8 - flap.length * 1.5) / 6)))}
         />
       )}
-      {str(s.sub) && <Line text={str(s.sub)} start={e + 26} size={50 * k} font="display" weight={600} hasBand />}
+      {str(s.sub) && <Line text={str(s.sub)} start={e + 16} size={50 * k} font="display" weight={600} hasBand />}
     </Stage>
   );
 };
@@ -336,13 +295,13 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
       {str(s.icon) && <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon)} start={e} size={heroSize(format, str(s.label).length + str(s.sub).length * 0.5, { min: 340, max: 520, longText: 80 })} />}
       {/\d/.test(value) ? (
         // a number lands on the departure board's own tiles: every digit flips through digits to its value
-        <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={7} cycle={2} stagger={3} />
+        <SplitFlap word={value} isNumeric start={e + 4} size={fitFlapSize(value, W, format === "short" ? 250 : 200)} flips={3} cycle={5} stagger={9 / Math.max(1, value.length)} />
       ) : (
         <Counter value={value} start={e + 4} size={numSize} color={isWarn ? COLORS.red : undefined} />
       )}
       <Ruler start={e + 10} width={Math.min(W, 760 * k)} color={isWarn ? COLORS.red : COLORS.ink} />
-      {str(s.label) && <Kinetic text={str(s.label)} start={e + 16} size={84 * k} weight={700} maxWidth={W} />}
-      {str(s.sub) && <Line text={str(s.sub)} start={e + 28} size={44 * k} maxWidth={W} />}
+      {str(s.label) && <Kinetic text={str(s.label)} start={e + 10} size={84 * k} weight={700} maxWidth={W} />}
+      {str(s.sub) && <Line text={str(s.sub)} start={e + 16} size={44 * k} maxWidth={W} />}
     </Stage>
   );
 };
@@ -351,10 +310,10 @@ export const Stat: React.FC<Props> = ({ s, format }) => {
 type Item = { text: string; icon?: string };
 /**
  * Lists and steps are lines on a board, not floating cards: ink rules that draw across, a big index number
- * (steps) or a ✓/✕ block (lists), and the text. The line being spoken flashes yellow as it arrives.
+ * (steps) or a ✓/✕ block (lists), and the text. The line being spoken glows yellow as it arrives.
  */
 const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const k = kOf(format);
   const e = s.enter;
   const items = arr<Item>(s.items_data);
@@ -366,10 +325,10 @@ const ListBase: React.FC<Props & { numbered: boolean }> = ({ s, format, numbered
         {items.map((it, i) => {
           const at = s.items[i] ?? e + 8 + i * 10;
           const isCross = it.icon === "cross";
-          const rule = interpolate(frame, [at - 6, at + 8], [0, 1], { ...clamp, easing: EASE.inOut });
-          const show = interpolate(frame, [at, at + 12], [0, 1], { ...clamp, easing: EASE.out });
-          const flash = interpolate(frame, [at, at + 5, at + 26], [0, 1, 0], clamp);
-          const stamp = interpolate(frame, [at + 2, at + 9, at + 14], [0.3, 1.14, 1], { ...clamp, easing: EASE.out });
+          const rule = interpolate(frame, [at - 8, at + 12], [0, 1], { ...clamp, easing: EASE.inOut });
+          const show = interpolate(frame, [at - 2, at + TIME.piece], [0, 1], { ...clamp, easing: EASE.out });
+          const flash = interpolate(frame, [at - 2, at + 14, at + 48], [0, 0.8, 0], { ...clamp, easing: EASE.camera }); // it glows up and away, never blinks
+          const stamp = interpolate(frame, [at, at + TIME.piece], [0.8, 1], { ...clamp, easing: EASE.out });
           return (
             <div key={i} style={{ position: "relative" }}>
               <div style={{ height: 4, background: COLORS.ink, scale: `${rule} 1`, transformOrigin: "0% 50%" }} />
@@ -419,8 +378,8 @@ type Job = { role: string; company?: string; city?: string; salary?: string; tag
  * wheel one place with a spring. Two ink markers point at the reading line.
  */
 export const Jobs: React.FC<Props> = ({ s, format }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const k = kOf(format);
   const e = s.enter;
   const jobs = arr<Job>(s.jobs).slice(0, 4);
@@ -428,7 +387,7 @@ export const Jobs: React.FC<Props> = ({ s, format }) => {
   const cardScale = format === "short" ? 1 : 0.8;
   const pitch = 232 * cardScale; // distance between two places on the wheel
   // wheel position: 0 = first job in the middle; each later job adds 1 as its word is spoken
-  const pos = jobs.slice(1).reduce((acc, _, i) => acc + spring({ frame: frame - (s.items[i + 1] ?? e + 40 + i * 40), fps, config: { damping: 18, stiffness: 120, mass: 0.9 } }), 0);
+  const pos = jobs.slice(1).reduce((acc, _, i) => acc + spring({ frame: frame - (s.items[i + 1] ?? e + 40 + i * 40), fps, config: SPRING.soft }), 0);
   const active = Math.round(pos);
   return (
     <Stage format={format} gap={34}>
@@ -471,7 +430,7 @@ export const Jobs: React.FC<Props> = ({ s, format }) => {
               borderTop: `${18 * k}px solid transparent`,
               borderBottom: `${18 * k}px solid transparent`,
               [side === "left" ? "borderLeft" : "borderRight"]: `${24 * k}px solid ${COLORS.ink}`,
-              translate: `${(side === "left" ? -1 : 1) * Math.sin(frame / 8) * 4}px 0px`,
+              translate: `${(side === "left" ? -1 : 1) * Math.sin(frame / 14) * 4}px 0px`,
             }}
           />
         ))}
@@ -483,12 +442,12 @@ export const Jobs: React.FC<Props> = ({ s, format }) => {
 /* ---------------------------------------------------------------- compare */
 type Side = { label: string; value: string; note?: string };
 export const Compare: React.FC<Props> = ({ s, format }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const k = kOf(format);
   const e = s.enter;
   const L = (s.left ?? { label: "", value: "" }) as Side;
   const R = (s.right ?? { label: "", value: "" }) as Side;
-  const vs = interpolate(frame, [e + 14, e + 24], [0, 1], { ...clamp, easing: EASE.outBack });
+  const vs = interpolate(frame, [e + 12, e + 12 + TIME.piece], [0, 1], { ...clamp, easing: EASE.outBack });
   const colW = format === "short" ? 430 : 520;
   const col = (side: Side, isGood: boolean, start: number) => (
     <Card start={start} from={isGood ? "right" : "left"} padding={36 * k} width={colW} style={isGood ? { background: COLORS.ink } : undefined}>
@@ -529,7 +488,7 @@ export const Compare: React.FC<Props> = ({ s, format }) => {
             alignItems: "center",
             justifyContent: "center",
             scale: String(vs),
-            rotate: `${-8 + (1 - vs) * -60}deg`,
+            rotate: `${-8 + (1 - vs) * -20}deg`,
             zIndex: 3,
             boxSizing: "border-box",
           }}
@@ -558,7 +517,7 @@ export const BarsScene: React.FC<Props> = ({ s, format }) => {
 /* ---------------------------------------------------------------- salary (What It Pays) */
 type Marker = { value: number; label: string; color?: "ink" | "red" | "blue" | "green" };
 export const SalaryScene: React.FC<Props> = ({ s, format }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const k = kOf(format);
   const e = s.enter;
   const W = format === "short" ? 920 : 1300;
@@ -569,7 +528,7 @@ export const SalaryScene: React.FC<Props> = ({ s, format }) => {
     <Stage format={format} gap={44} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />}>
       {str(s.kicker) && <Chip label={str(s.kicker)} variant="dark" size={40 * k} icon="euro" start={e} />}
       {str(s.title) && <Kinetic text={str(s.title)} start={e + 4} size={96 * k} maxWidth={W} />}
-      <div style={{ width: W, opacity: interpolate(frame, [e + 8, e + 18], [0, 1], clamp) }}>
+      <div style={{ width: W, opacity: interpolate(frame, [e + 6, e + 6 + TIME.piece], [0, 1], { ...clamp, easing: EASE.out }) }}>
         <SalaryRange
           min={num(s.min)}
           max={num(s.max)}
@@ -583,19 +542,19 @@ export const SalaryScene: React.FC<Props> = ({ s, format }) => {
           markerColor={m?.color ? COLORS[m.color] : undefined}
         />
       </div>
-      {str(s.note) && <Line text={str(s.note)} start={e + 30} size={40 * k} maxWidth={W} />}
+      {str(s.note) && <Line text={str(s.note)} start={e + 18} size={40 * k} maxWidth={W} />}
     </Stage>
   );
 };
 
 /* ---------------------------------------------------------------- image */
 export const ImageScene: React.FC<Props> = ({ s, format }) => {
-  const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const frame = useKitFrame();
+  const { durationInFrames } = useKitConfig();
   const k = kOf(format);
   const e = s.enter;
-  const p = interpolate(frame, [e, e + 18], [0, 1], { ...clamp, easing: EASE.out });
-  const kb = interpolate(frame, [0, durationInFrames], [1.0, 1.08], clamp);
+  const p = interpolate(frame, [e, e + TIME.object], [0, 1], { ...clamp, easing: EASE.out });
+  const kb = interpolate(frame, [0, durationInFrames], [1.0, 1.08], { ...clamp, easing: EASE.camera });
   return (
     <Stage format={format} gap={36}>
       <div
@@ -622,17 +581,17 @@ export const ImageScene: React.FC<Props> = ({ s, format }) => {
 
 /* ---------------------------------------------------------------- quote / question */
 export const Quote: React.FC<Props> = ({ s, format }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const k = kOf(format);
   const e = s.enter;
-  const dots = Math.floor((frame - e) / 6) % 4;
+  const dots = Math.floor((frame - e) / 15) % 4;
   return (
     <Stage format={format} gap={36} back={<SceneBack s={s} format={format} at={e + 10} objectStart={e} />} shakeAt={shakeOf(s, e)} isHandheld={s.vfx === "handheld"}>
       <Hero vfx={s.vfx} room={roomOf(s, format)} story={storyOf(s)} name={str(s.icon, "chat")} start={e} size={heroSize(format, str(s.text).length, { min: 360, max: 600, longText: 72 })} />
       <Kinetic text={str(s.text)} start={e + 6} size={128 * k} maxWidth={format === "short" ? 920 : 1500} />
       {str(s.by) && (
         <div style={{ position: "relative" }}>
-          <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 22} size={40 * k} variant="yellow" icon="chat" />
+          <Chip label={`${str(s.by)}${".".repeat(Math.max(0, dots))}`} start={e + 14} size={40 * k} variant="yellow" icon="chat" />
           {s.vfx === "shine" && <Shine start={e + 40} repeatEvery={90} radius={8} />}
         </div>
       )}
@@ -649,16 +608,16 @@ export const Cta: React.FC<Props> = ({ s, format }) => {
   const url = str(s.url, "englishjobsgermany.com");
   const room = Math.max(24, (s.dur - e) * 0.55 - 30); // frames available for typing
   const perChar = Math.min(1.6, room / url.length);
-  const clickAt = e + 16 + 8 + Math.ceil(url.length * perChar) + 6; // click only after the URL is typed
+  const clickAt = e + 12 + 10 + url.length * perChar + 14; // click only after the URL is typed
   return (
     <Stage format={format} gap={44}>
       <LogoReveal start={e} size={250 * k} />
       {str(s.line) && <Kinetic text={str(s.line)} start={e + 8} size={104 * k} maxWidth={940} />}
       <div style={{ position: "relative" }}>
-        <SearchBar text={url} perChar={perChar} start={e + 16} width={barW * (isShort ? 1 : 0.8)} button="Go" pressAt={clickAt} size={44 * k} />
-        <Cursor from={[barW * 0.2, 340 * k]} to={[barW * (isShort ? 0.93 : 0.74), 40 * k]} start={clickAt - 20} clickAt={clickAt} size={76 * k} />
+        <SearchBar text={url} perChar={perChar} start={e + 12} width={barW * (isShort ? 1 : 0.8)} button="Go" pressAt={clickAt} size={44 * k} />
+        <Cursor from={[barW * 0.2, 340 * k]} to={[barW * (isShort ? 0.93 : 0.74), 40 * k]} start={clickAt - 34} clickAt={clickAt} size={76 * k} />
       </div>
-      {str(s.sub) && <Line text={str(s.sub)} start={e + 40} size={46 * k} font="display" weight={600} />}
+      {str(s.sub) && <Line text={str(s.sub)} start={e + 18} size={46 * k} font="display" weight={600} />}
     </Stage>
   );
 };

@@ -1,6 +1,8 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { SPRING, clamp } from "./motion";
+import { interpolate, random, spring } from "remotion";
+import { minJerk } from "./objectStyle";
+import { EASE, SPRING, clamp } from "./motion";
 import { COLORS, FONT, RADIUS } from "./theme";
 
 /**
@@ -8,7 +10,7 @@ import { COLORS, FONT, RADIUS } from "./theme";
  * Each tile flips through random letters (real two-half flap: the top half folds down, then the
  * bottom half of the new letter folds into place) and lands on its letter, tile by tile, left to right.
  * Tile details: moulded edges, a recessed hinge with two pins, the stack of waiting flaps under the tile,
- * a shadow the falling flap throws on the card below, and a glint when the tile lands.
+ * a shadow the falling flap throws on the card below, and a soft light when the tile lands.
  *
  * <SplitFlap word="GERMANY" start={10} size={150} />
  */
@@ -24,7 +26,7 @@ export const SplitFlap: React.FC<{
   gap?: number;
   isVisible?: boolean; // tiles already on screen (blank) before they flip — for frame 1 of a Short
   isNumeric?: boolean; // a number: digits flip through digits only, and signs (€ , . % +) sit on narrow fixed tiles
-}> = ({ word, start = 0, size = 150, flips = 6, stagger = 2, cycle = 3, gap, isVisible = false, isNumeric = false }) => {
+}> = ({ word, start = 0, size = 150, flips = 3, stagger = 1.5, cycle = 6, gap, isVisible = false, isNumeric = false }) => {
   const letters = (isNumeric ? word : word.toUpperCase()).split("");
   const w = Math.round(size * 0.74);
   return (
@@ -39,7 +41,7 @@ export const SplitFlap: React.FC<{
             start={start + i * stagger}
             w={isSign && ch !== "%" ? Math.round(w * (/[,.]/.test(ch) ? 0.42 : 0.7)) : w} // "%" is as wide as a digit
             h={size}
-            flips={ch === " " || isSign ? 0 : flips + (i % 3)}
+            flips={ch === " " || isSign ? 0 : flips}
             cycle={cycle}
             isVisible={isVisible}
             chars={isNumeric ? "0123456789" : CHARS}
@@ -67,7 +69,7 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
   isVisible,
   chars,
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useKitFrame();
   const local = frame - start;
   const charAt = (n: number) => {
     if (n < 0) return " ";
@@ -76,15 +78,14 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
   };
   const n = local < 0 ? -1 : Math.min(flips, Math.floor(local / cycle));
   const isSettled = n >= flips;
-  const phase = isSettled || local < 0 ? 1 : (local % cycle) / cycle + 1 / (cycle * 2);
+  // a flap starts to fall slowly and is laid down, not dropped
+  const phase = isSettled || local < 0 ? 1 : minJerk((local % cycle) / cycle);
   const cur = charAt(n);
   const prev = charAt(n - 1);
   const landAt = flips * cycle;
-  // landing bounce on the last flip
-  const land = interpolate(local, [landAt, landAt + 4, landAt + 9], [0, -h * 0.05, 0], clamp);
-  const appear = isVisible ? 1 : interpolate(local, [-6, 0], [0, 1], clamp);
-  // a soft flash of light as the tile lands on its letter, then a slow passing sheen every few seconds
-  const flash = interpolate(local, [landAt, landAt + 3, landAt + 14], [0, 0.34, 0], clamp);
+  const appear = isVisible ? 1 : interpolate(local, [-12, 2], [0, 1], { ...clamp, easing: EASE.camera });
+  // a soft light as the tile lands on its letter, then a slow passing sheen every few seconds
+  const flash = interpolate(local, [landAt - 4, landAt + 8, landAt + 30], [0, 0.14, 0], { ...clamp, easing: EASE.camera });
   const sheenT = ((frame + index * 5) % 150) / 150;
   const sheen = isSettled ? interpolate(sheenT, [0, 0.12, 0.24], [0, 0.1, 0], clamp) : 0;
   const r = RADIUS.tile * (h / 150);
@@ -152,7 +153,6 @@ const Tile: React.FC<{ target: string; index: number; start: number; w: number; 
         perspective: h * 4,
         borderRadius: r,
         opacity: appear,
-        translate: `0px ${land}px`,
         boxShadow: `0 ${h * 0.025}px 0 #0A1426, 0 ${h * 0.05}px 0 #070E1C, 0 ${h * 0.072}px 0 #050A14, 0 ${h * 0.16}px ${h * 0.2}px -${h * 0.05}px rgba(5, 10, 20, 0.55)`,
       }}
     >
@@ -216,14 +216,14 @@ export const DepartureBoard: React.FC<{
   cycle?: number;
   stagger?: number;
   isVisible?: boolean; // already on screen at frame 0 (first frame of a Short = its thumbnail)
-}> = ({ word, label, width, start = 0, maxSize = 150, flips = 6, cycle = 2, stagger = 2, isVisible = false }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+}> = ({ word, label, width, start = 0, maxSize = 150, flips = 3, cycle = 6, stagger = 1.5, isVisible = false }) => {
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const k = Math.min(1, width / 920);
   const pad = Math.round(30 * k);
   const size = fitFlapSize(word, width - pad * 2 - 8, maxSize);
-  const enter = isVisible ? 1 : spring({ frame: frame - start + 8, fps, config: SPRING.snappy });
-  const blink = Math.floor(frame / 12) % 2 === 0;
+  const enter = isVisible ? 1 : spring({ frame: frame - start + 14, fps, config: SPRING.snappy });
+  const breath = 0.5 + 0.5 * Math.sin((frame / 60) * Math.PI * 2);
   const head = Math.round(46 * k);
   const screw = (pos: React.CSSProperties) => (
     <div
@@ -240,16 +240,18 @@ export const DepartureBoard: React.FC<{
       <div style={{ position: "absolute", left: "20%", right: "20%", top: "44%", height: "12%", background: "rgba(0,0,0,0.55)", rotate: "35deg" }} />
     </div>
   );
-  const light = (color: string, isOn: boolean) => (
+  const light = (color: string, on: number) => (
     <div
       style={{
         width: 14 * k,
         height: 14 * k,
         borderRadius: 14,
-        background: isOn ? `radial-gradient(circle at 35% 30%, #fff, ${color} 55%)` : "#1B2740",
-        boxShadow: isOn ? `0 0 ${12 * k}px ${color}, 0 0 ${3 * k}px ${color}` : "inset 0 1px 2px rgba(0,0,0,0.7)",
+        background: "#1B2740",
+        boxShadow: "inset 0 1px 2px rgba(0,0,0,0.7)",
       }}
-    />
+    >
+      {on > 0 && <div style={{ width: "100%", height: "100%", borderRadius: 14, opacity: on, background: `radial-gradient(circle at 35% 30%, #fff, ${color} 55%)`, boxShadow: `0 0 ${12 * k}px ${color}, 0 0 ${3 * k}px ${color}` }} />}
+    </div>
   );
   return (
     <div
@@ -272,9 +274,9 @@ export const DepartureBoard: React.FC<{
       {/* header: status lights, LED label, small tricolour */}
       <div style={{ height: head, display: "flex", alignItems: "center", justifyContent: "space-between", padding: `0 ${26 * k}px`, marginBottom: Math.round(14 * k) }}>
         <div style={{ display: "flex", gap: 9 * k, alignItems: "center" }}>
-          {light("#25BE6B", true)}
-          {light(COLORS.led, blink)}
-          {light(COLORS.flagRed, false)}
+          {light("#25BE6B", 1)}
+          {light(COLORS.led, breath)}
+          {light(COLORS.flagRed, 0)}
         </div>
         {label && (
           <div

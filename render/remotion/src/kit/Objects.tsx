@@ -1,6 +1,7 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { EASE, SPRING, clamp } from "./motion";
+import { interpolate, spring } from "remotion";
+import { blurOf, EASE, SPRING, clamp } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, Block, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, iso, none, o } from "./objectStyle";
 import { CITY_OBJECTS } from "./ObjectsCities";
 import { CORE_OBJECTS } from "./ObjectsCore";
@@ -918,18 +919,25 @@ export const OBJECTS: Record<string, Draw> = {
 };
 
 /**
- * A scene's hero object. It drops in with a spring and a small turn, casts a flat ground shadow, then plays its
+ * A scene's hero object. It grows softly into its place with a small turn, casts a flat ground shadow, then plays its
  * own animation and keeps a slow idle sway. Names without an illustrated object get the pictogram sign instead.
  */
-/** `from` and `speed`: which part of a long story (snow globe, flock, splash) is shown, and how fast; it still pops in. */
+/** Object stories run a little slower than they are written: calm, and the eye can follow every part. */
+export const STORY_TEMPO = 0.8;
+const WAKE = 14; // ticks an object takes to come up to its own speed, so its story starts softly
+/** The moment of an object's story `t` ticks after it appeared, and the other way round (for what has to happen together with it). */
+export const storyAt = (t: number, speed = 1) => STORY_TEMPO * speed * (t <= 0 ? 0 : t < WAKE ? (t * t) / (2 * WAKE) : t - WAKE / 2);
+export const whenStory = (moment: number, speed = 1) => { const run = Math.max(0, moment) / (STORY_TEMPO * speed); return run < WAKE / 2 ? Math.sqrt(2 * WAKE * run) : run + WAKE / 2; };
+
+/** `from` and `speed`: which part of a long story (snow globe, flock, splash) is shown, and how fast; it still arrives the same way. */
 export const SceneObject: React.FC<{ name: string; start?: number; size?: number; from?: number; speed?: number }> = ({ name, start = 0, size = 300, from = 0, speed = 1 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const Draw = OBJECTS[name];
   if (!Draw) return <IconBadge name={name} start={start} size={size * 0.6} />;
   const t = frame - start;
   const s = spring({ frame: t, fps, config: SPRING.bouncy });
-  const sway = Math.sin(t / 22) * 1.6;
+  const sway = Math.sin(t / 34) * 1.4 * Math.min(1, Math.max(0, t) / 40);
   return (
     // the mark lets the matchMorph transition find the hero object
     <div data-scene-object={name} style={{ position: "relative", width: size, height: size * 1.04 }}>
@@ -938,9 +946,9 @@ export const SceneObject: React.FC<{ name: string; start?: number; size?: number
         width={size}
         height={size}
         viewBox="0 0 200 200"
-        style={{ position: "absolute", left: 0, top: 0, overflow: "visible", scale: String(s), rotate: `${(1 - s) * -14 + sway}deg`, transformOrigin: "50% 90%", opacity: Math.min(1, s * 2) }}
+        style={{ position: "absolute", left: 0, top: 0, overflow: "visible", scale: String(0.72 + 0.28 * s), translate: `0px ${((1 - s) * size * 0.05).toFixed(2)}px`, rotate: `${((1 - s) * -5 + sway).toFixed(3)}deg`, transformOrigin: "50% 90%", opacity: Math.min(1, s * 1.6), filter: blurOf((1 - s) * size * 0.014) }}
       >
-        <Draw t={from + Math.max(0, t) * speed} />
+        <Draw t={from + storyAt(t, speed)} />
       </svg>
     </div>
   );

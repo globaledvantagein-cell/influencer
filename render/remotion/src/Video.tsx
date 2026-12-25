@@ -2,7 +2,7 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import { Background, Camera, Captions, getPresentation, Grain, isTransitionName, SEAMLESS, SEAMLESS_LEAD, type TransitionName, VfxLite, Vignette, Watermark } from "./kit";
+import { Background, Camera, Captions, getPresentation, Grain, isTransitionName, SCENE_LEAD, SEAMLESS, SEAMLESS_LEAD, type TransitionName, toTicks, VfxLite, Vignette, Watermark } from "./kit";
 import "./kit/fonts"; // loads the brand fonts before the first frame
 import { SCENES } from "./scenes";
 import type { SceneBase, VideoProps } from "./types";
@@ -33,9 +33,15 @@ const pickTransitions = (scenes: SceneBase[]): TransitionName[] => {
   return names;
 };
 
-/** Under a hidden cut the next scene is seen from the middle on, so its content starts earlier and is standing by then. */
-const withLead = (scene: SceneBase, name: TransitionName, i: number): SceneBase =>
-  i > 0 && name in SEAMLESS ? { ...scene, enter: scene.enter - SEAMLESS_LEAD } : scene;
+/**
+ * What a scene component gets: all its times in ticks of 1/30 s (the pipeline counts in frames of the video). Its content
+ * starts before the transition is over, so no frame is empty: under a hidden cut the next scene is seen from the middle on
+ * and has to be standing by then; in the other transitions its words arrive while it comes in.
+ */
+const toScene = (scene: SceneBase, name: TransitionName, i: number, fps: number): SceneBase => {
+  const lead = i === 0 ? 0 : name in SEAMLESS ? SEAMLESS_LEAD : SCENE_LEAD;
+  return { ...scene, from: toTicks(scene.from, fps), dur: toTicks(scene.dur, fps), items: scene.items.map((at) => toTicks(at, fps)), enter: toTicks(scene.enter, fps) - lead };
+};
 
 /** Background mood follows the active scene. */
 const LiveBackground: React.FC<{ scenes: SceneBase[] }> = ({ scenes }) => {
@@ -79,7 +85,7 @@ export const Video: React.FC<VideoProps> = (p) => {
               {/* the first scene has no landing move: frame 0 is the thumbnail and must be at rest */}
               <Camera seed={`c${i}`} push={sc.type === "stat" ? 0.05 : 0.03} hasLanding={i > 0}>
                 <VfxLite.Provider value={vfx === "lite"}>
-                  <Scene s={vfx === "off" ? { ...withLead(sc, transitions[i], i), vfx: "none" } : withLead(sc, transitions[i], i)} format={p.format} />
+                  <Scene s={{ ...toScene(sc, transitions[i], i, p.fps), ...(vfx === "off" ? { vfx: "none" } : {}) }} format={p.format} />
                 </VfxLite.Provider>
               </Camera>
             </TransitionSeries.Sequence>,

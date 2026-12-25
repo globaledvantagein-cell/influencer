@@ -1,4 +1,5 @@
-import { useVideoConfig } from "remotion";
+
+import { useKitConfig } from "../clock";
 import { deriveZone } from "../textZone";
 import type { SceneFx } from "../vfxTools";
 
@@ -20,7 +21,7 @@ const BRAND_FOOT = { short: 268, long: 118 }; // px, lower edge of the brand lin
 const FLOOR_WIDE = { short: 360, long: 880 };
 
 export const usePage = (zone: SceneFx["zone"]): Page => {
-  const { width: W, height: H } = useVideoConfig();
+  const { width: W, height: H } = useKitConfig();
   const isShort = H > W;
   const { text, object } = zone ?? deriveZone(isShort ? "short" : "long", null);
   const k = object.size / 200;

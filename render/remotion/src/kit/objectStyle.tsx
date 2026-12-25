@@ -8,7 +8,7 @@ import { COLORS } from "./theme";
  * the whole library looks like one illustrator made it:
  *  - 200×200 artboard; `o` = 5 px ink outline with round joins, `d` = 3 px detail line, `none` = no stroke
  *  - three tones per surface: the fill, its _D shade (right / underside), its _L highlight (top-left)
- *  - `ease` / `back` turn frames into 0→1 progress (back overshoots); `t` = frames since the object appeared
+ *  - `ease` / `back` turn ticks into 0→1 progress; neither overshoots; `t` = frames since the object appeared
  *  - `iso()` + `Block` draw isometric 3-D boxes
  */
 export const INK = COLORS.ink;

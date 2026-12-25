@@ -1,6 +1,7 @@
+import { SHUTTER, useKitConfig } from "./clock";
 import type { TransitionPresentation, TransitionPresentationComponentProps } from "@remotion/transitions";
 import React, { useId } from "react";
-import { AbsoluteFill, interpolate, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate } from "remotion";
 import { clamp, EASE } from "./motion";
 
 /** What the seamless transitions share (transitions-seamless.tsx, transitions-world.tsx): sizes, camera moves, blur. */
@@ -9,7 +10,7 @@ export type Point = [number, number];
 
 export const INK = "#0C1628";
 export const PAPER = "#FFFFFF";
-export const SHUTTER = 0.5; // 180°: the shutter is open for half of every frame
+export { SHUTTER };
 export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 export const ramp = (p: number, from: number, to: number) => interpolate(p, [from, to], [0, 1], clamp);
@@ -21,7 +22,7 @@ export const pick = (i: number, salt = 0) => {
 export const toPath = (points: Point[]) => `M${points.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}Z`;
 /** Lines are drawn for a 1080 px wide phone frame; `u` keeps them the same on 16:9. */
 export const useFrameSize = () => {
-  const { width: W, height: H } = useVideoConfig();
+  const { width: W, height: H } = useKitConfig();
   return { W, H, u: Math.min(W, H) / 1080, whole: `M0 0H${W}V${H}H0Z` };
 };
 

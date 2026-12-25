@@ -1,5 +1,6 @@
+import { useKitConfig } from "./clock";
 import React, { useId } from "react";
-import { AbsoluteFill, random, useVideoConfig } from "remotion";
+import { AbsoluteFill, random } from "remotion";
 import { EASE } from "./motion";
 import { COLORS } from "./theme";
 import { Full, INK, mix, pick, ramp, range, type SceneFx, useFx } from "./vfxTools";
@@ -21,7 +22,7 @@ const line = { stroke: INK, strokeWidth: 3.6 } as const;
 
 /** The strip at the lower edge. `children` get its width in units; it comes up softly in the first 18 frames. */
 const Strip: React.FC<{ fx: ReturnType<typeof useFx>; children: (wide: number) => React.ReactNode }> = ({ fx, children }) => {
-  const { width, height } = useVideoConfig();
+  const { width, height } = useKitConfig();
   const isWide = width > height;
   const tall = height * (isWide ? 0.21 : 0.27); // ends below the text on both formats
   const come = EASE.out(ramp(fx.t, 0, 18));

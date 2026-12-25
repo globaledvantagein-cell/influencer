@@ -1,4 +1,5 @@
-/** Props written by render/pipeline/remotion_props.py from cues.json + words.json. All times in frames. */
+/** Props written by render/pipeline/remotion_props.py from cues.json + words.json. All times in frames of `fps`; Video.tsx turns
+    those of a scene into ticks of 1/30 s before a scene component sees them. */
 
 import type { MaskShape } from "./kit/transitions-seamless";
 

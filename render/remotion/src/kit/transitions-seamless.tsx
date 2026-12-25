@@ -1,6 +1,7 @@
+import { useKitConfig } from "./clock";
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AbsoluteFill, continueRender, delayRender, useVideoConfig } from "remotion";
+import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { fontsReady } from "./fonts";
 import { EASE } from "./motion";
 import { COVERED, DirectionalBlur, inFront, INK, make, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, Smear, SMEAR_COPIES, smearOf, toPath, toSigma, useFrameSize, whileMoving, whip } from "./seamlessTools";
@@ -49,7 +50,7 @@ const HERO_CSS = `
 
 /** Middle and size of the hero object of both scenes, in frame pixels; null = that scene has none. */
 const useHeroBoxes = (root: React.RefObject<HTMLDivElement | null>) => {
-  const { width } = useVideoConfig();
+  const { width } = useKitConfig();
   const [boxes, setBoxes] = useState<{ from: Box | null; to: Box | null }>({ from: null, to: null });
   const [handle] = useState(() => delayRender("matchMorph: finding the hero objects"));
   const measure = useCallback(() => {
@@ -818,8 +819,10 @@ export const SEAMLESS = {
 } as const;
 
 /**
- * Frames by which the content of the next scene starts earlier under a seamless transition. The normal scenes appear
+ * Ticks by which the content of the next scene starts earlier under a seamless transition. The normal scenes appear
  * half-way through their transition; here the next scene is already seen then, so it has to be standing. As much as the
  * opening scene of a video gets: its object is complete and still has its main action ahead.
  */
-export const SEAMLESS_LEAD = 26;
+export const SEAMLESS_LEAD = 34;
+/** The same for the other transitions: words and object arrive together with their scene. */
+export const SCENE_LEAD = 10;
