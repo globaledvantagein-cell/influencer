@@ -15,6 +15,7 @@ export type SceneBase = {
   transition_shape?: MaskShape; // the opening of `maskReveal`
   icon_from?: number; // starts the object's story at this frame, e.g. 165 = the flock forms its pin
   icon_speed?: number; // story frames per film frame, 0.25 to 3
+  leave?: [number, number]; // set by Video.tsx: from when to when the scenery melts away before the whole scene moves off
   vfx?: string; // asks for one effect by name (see VfxName in scenes/Scenes.tsx)
   camera?: string; // asks for one camera shot by name (CAMERAS in kit/cameraShots.tsx); "none" ends a oneTake
   speed?: string; // how time runs for the object and its effect (SPEEDS in kit/speedTools.ts)

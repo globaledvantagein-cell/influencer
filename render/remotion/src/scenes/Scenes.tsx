@@ -116,8 +116,17 @@ export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
 /** Free units of the object's artboard between the brand mark and the object. On 16:9 the mark is not above it. */
 const roomOf = (s: SceneBase, format: "short" | "long") => { const { y, size } = zoneOf(s, format).object; return format === "long" ? undefined : Math.max(6, (y - 268) / (size / 200)); };
 
+type BackProps = { s: SceneBase; at: number; objectStart?: number; format: "short" | "long" };
 /** Layers behind the content of a scene; nothing here can lie over text. */
-const SceneBack: React.FC<{ s: SceneBase; at: number; objectStart?: number; format: "short" | "long" }> = ({ s, at, objectStart, format }) => {
+const SceneBack: React.FC<BackProps> = (props) => {
+  const frame = useKitFrame();
+  const { leave } = props.s;
+  if (!leave) return <BackLayers {...props} />;
+  // scenery reaches to the edges of the picture: moved with the scene it would show where it is cut off
+  const here = 1 - EASE.inOut(interpolate(frame, leave, [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  return here > 0 ? <AbsoluteFill style={{ opacity: here }}><BackLayers {...props} /></AbsoluteFill> : null;
+};
+const BackLayers: React.FC<BackProps> = ({ s, at, objectStart, format }) => {
   const frame = useKitFrame();
   if (isParticles(s.vfx)) return <Particles preset={s.vfx} start={at} duration={ENDLESS.includes(s.vfx) ? Math.max(40, s.dur - at) : undefined} seed={`v${s.from}`} />;
   if (isKeyOf(SCENE_FX, s.vfx)) {

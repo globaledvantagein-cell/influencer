@@ -38,14 +38,20 @@ const pickTransitions = (scenes: SceneBase[], cameras: ReturnType<typeof pickCam
   return names;
 };
 
+/** The whole old scene moves off with nothing under or in front of it: its scenery has to be gone by then. */
+const MOVES_FREELY: TransitionName[] = ["lift", "push", "slide", "zoom", "smashCut", "zoomThrough", "whipPan", "whipTilt", "cameraRoll"];
+
 /**
  * What a scene component gets: all its times in ticks of 1/30 s (the pipeline counts in frames of the video). Its content
  * starts before the transition is over, so no frame is empty: under a hidden cut the next scene is seen from the middle on
  * and has to be standing by then; in the other transitions its words arrive while it comes in.
  */
-const toScene = (scene: SceneBase, name: TransitionName, i: number, fps: number): SceneBase => {
+const toScene = (scene: SceneBase, name: TransitionName, next: TransitionName | undefined, i: number, { fps, transition }: VideoProps): SceneBase => {
+  const length = toTicks(transition, fps);
+  const end = toTicks(scene.dur, fps) - length;
+  const leave: SceneBase["leave"] = next && MOVES_FREELY.includes(next) ? [end - 0.25 * length, end + 0.3 * length] : undefined;
   const lead = i === 0 ? 0 : name in SEAMLESS ? SEAMLESS_LEAD : SCENE_LEAD;
-  return { ...scene, from: toTicks(scene.from, fps), dur: toTicks(scene.dur, fps), items: scene.items.map((at) => toTicks(at, fps)), enter: toTicks(scene.enter, fps) - lead };
+  return { ...scene, leave, from: toTicks(scene.from, fps), dur: toTicks(scene.dur, fps), items: scene.items.map((at) => toTicks(at, fps)), enter: toTicks(scene.enter, fps) - lead };
 };
 
 /** Background mood follows the active scene. */
@@ -77,7 +83,7 @@ export const Video: React.FC<VideoProps> = (p) => {
       <TransitionSeries style={hasHiddenCut ? { isolation: "isolate" } : undefined}>
         {p.scenes.flatMap((sc, i) => {
           const Scene = SCENES[sc.type];
-          const s: SceneBase = { ...toScene(sc, transitions[i], i, p.fps), ...(vfx === "off" ? { vfx: "none", look: undefined } : {}) };
+          const s: SceneBase = { ...toScene(sc, transitions[i], transitions[i + 1], i, p), ...(vfx === "off" ? { vfx: "none", look: undefined } : {}) };
           const film = deriveFilm(s, cameras[i], p.format, placeOf(s, p.format));
           const isFilmed = film?.shot !== undefined; // then the camera moves the object and the depth behind it, not the words
           const parts = [];
