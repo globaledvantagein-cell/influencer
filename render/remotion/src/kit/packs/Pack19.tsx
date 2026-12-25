@@ -327,14 +327,15 @@ const DrumFan: React.FC<{ id: string; t: number; lean: number }> = ({ id, t, lea
 const PayBox: React.FC<{ t: number }> = ({ t }) => {
   const gone = range(NOTES).filter((i) => t >= startOf(i)).length;
   const left = NOTES - gone;
+  const next = ease(t, startOf(gone) - 8, startOf(gone)); // the top note straightens before the wind takes it
   const lid = Math.max(0.02, 1 - EASE.inOut(ramp(t, startOf(NOTES - 1) + 20, startOf(NOTES - 1) + 42)));
   return (
     <g stroke={INK} strokeWidth="2.300">
       <path d={`M-34 -38L${n1(-34 - 5 * lid)} ${n1(-38 - 36 * lid)}Q0 ${n1(-44 - 38 * lid)} ${n1(34 + 5 * lid)} ${n1(-38 - 36 * lid)}L34 -38Z`} fill={interpolateColors(lid, [0.06, 0.4], ["#E5383B", "#A92431"])} />
       {lid > 0.1 && <path opacity={ease(lid, 0.1, 0.45).toFixed(3)} d={`M-29 -42L${n1(-30 - 3 * lid)} ${n1(-40 - 28 * lid)}Q0 ${n1(-45 - 30 * lid)} ${n1(30 + 3 * lid)} ${n1(-40 - 28 * lid)}L29 -42Z`} fill="#7E1420" strokeWidth="1.500" />}
       <path d="M-34 -38H34V-32H-34Z" fill="#5E0F18" />
-      {range(left).map((k) => <path key={k} d={`M${n1(-23.500 + (k % 3) * 1.200)} ${n1(-34 - k * 2)}h43l1.500 -4.500h-43Z`} fill={NOTE_TONES[(NOTES - 1 - k) % 3].front} strokeWidth="1.300" />)}
-      {left > 0 && <path d={ellipse(1, -36.300 - (left - 1) * 2, 6, 1.500)} fill="none" stroke={NOTE_TONES[(NOTES - left) % 3].dark} strokeWidth="1.300" />}
+      {range(left).map((k) => <path key={k} d={`M${n1(-23.500 + (k % 3) * 1.200)} ${n1(-34 - k * 2)}h43l${n1(k === left - 1 ? 1.500 * (1 - next) : 1.500)} ${n1(k === left - 1 ? -4.500 - 1.460 * next : -4.500)}h-43Z`} fill={NOTE_TONES[(NOTES - 1 - k) % 3].front} strokeWidth={k === left - 1 ? mix(1.3, 1.9, next).toFixed(2) : 1.3} />)}
+      {left > 0 && next < 1 && <path opacity={(1 - next).toFixed(3)} d={ellipse(1, -36.300 - (left - 1) * 2, 6, 1.500)} fill="none" stroke={NOTE_TONES[(NOTES - left) % 3].dark} strokeWidth="1.300" />}
       <path d="M-36 -34H36L33 0H-33Z" fill="#E5383B" /><path d="M20 -34H36L33 0H20Z" fill="#A92431" stroke="none" /><path d="M-30 -28L-28 -6" stroke="#FF9C94" strokeWidth="3" /><path d="M-36 -34H36L33 0H-33Z" fill="none" />
       <path d="M-15 -25h30v18h-30Z" fill="#FFF6E2" strokeWidth="1.700" /><path d="M-8 -18h16v8h-16ZM-3 -18v-3h6v3M-8 -14.500h16" fill="#8A5A3B" strokeWidth="1.300" />
       <path d="M-4 -36.500h8v5h-8Z" fill="#F2B632" strokeWidth="1.500" />
@@ -621,6 +622,7 @@ const Edges: React.FC<{ pieces: readonly { x: number; y: number }[]; tone: CoinT
 const STEP_SIGNS = [GOALS.key, "M-7 8H7M0 8V-2M-7 -2L-4 -9H4L7 -2Z", "M-10 7V-1Q-10 -4 -7 -4V-7H7V-4Q10 -4 10 -1V7M-7 -4V2H7V-4M-7 7v2M7 7v2", "M-5 8H5L6 2H-6ZM0 2V-4M0 -4Q-7 -3 -7 -9Q-1 -10 0 -4Q1 -11 7 -10Q7 -4 0 -4", GOALS.home];
 const STEP_TONES = ["#E5383B", "#F2B632", "#2F9E68", "#3B7DF0", "#7A4FC0"];
 const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
+  const id = cleanId(useId());
   const { COUNTS, TOWER_X, BASE, RAIL_Y, OUTLET, HIGH, R, FACE, DONE, FLAG } = towers;
   const pieces = towers.piecesAt(t);
   const { x: cx, lean } = towers.carriageAt(t);
@@ -654,7 +656,8 @@ const TowerMachine: React.FC<{ t: number }> = ({ t }) => {
       <g transform={`translate(${n1(cx)} ${RAIL_Y})`} stroke={INK} strokeWidth="2.200">
         <g transform={`rotate(${n1(lean)})`}>
           <path d="M-6 6h12v8h-12Z" fill="#8FA0C2" strokeWidth="1.800" />
-          <Edges pieces={range(left).map((i) => ({ x: 0, y: OUTLET - RAIL_Y - 13 - i * HIGH - (1 - ease(drop, 0, 4)) * HIGH })).filter(({ y }) => y > 14)} tone={TONES.gold} r={R - 1} flat={4} />
+          <clipPath id={`${id}tube`}><path d={`M-40 13H40V${OUTLET - RAIL_Y + 6}H-40Z`} /></clipPath>
+          <g clipPath={`url(#${id}tube)`}><Edges pieces={range(left).map((i) => ({ x: 0, y: OUTLET - RAIL_Y - 13 - i * HIGH - (1 - ease(drop, 0, 4)) * HIGH })).filter(({ y }) => y > 1)} tone={TONES.gold} r={R - 1} flat={4} /></g>
           <path d={`M-26 16V${OUTLET - RAIL_Y - 10}`} stroke="#fff" strokeWidth="3" /><path d={`M-31 12H31V${OUTLET - RAIL_Y - 5}H-31Z`} fill="none" />
           <path d="M-34 9H34V15H-34Z" fill="#E5383B" /><path d={`M-35 ${OUTLET - RAIL_Y - 6}h12v7h-12Z`} fill="#E5383B" transform={`translate(${n1(-gate * 5)} 0)`} /><path d={`M23 ${OUTLET - RAIL_Y - 6}h12v7h-12Z`} fill="#E5383B" transform={`translate(${n1(gate * 5)} 0)`} />
         </g>
@@ -742,15 +745,15 @@ const TowerFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t: now, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const t = now * towers.PACE;
-  const { y, turn, land } = towers.hopAt(t);
+  const { y, turn, land, dust } = towers.hopAt(t);
   return (
     <>
       <MoveObject id={id} size={size} y={-y} turn={turn} />
       <OnObject size={size} opacity={seen}>
-        {land < 14 && <>
+        {land < 14 && <g opacity={dust.toFixed(3)}>
           <path d={range(6).map((i) => { const side = i % 2 ? 1 : -1; const far = 84 + (i >> 1) * 7 + 20 * (1 - Math.exp(-land / 5)); return ellipse(100 + side * far, 192 - y - (i >> 1) * 3 - land * 0.35, (3 + (i % 3) * 1.6) * hump(Math.sqrt(land / 14), 1)); }).join("")} fill="#fff" stroke={INK} strokeWidth="1.700" />
           <path d={range(4).map((i) => { const side = i % 2 ? 1 : -1; const from = 96 + land * 1.7; const long = 13 * hump(Math.sqrt(land / 14), 1); const up = i > 1 ? 0.55 : 0.08; return `M${n1(100 + side * from)} ${n1(184 - y - (i > 1 ? 10 : 0))}l${n1(side * long)} ${n1(-long * up)}`; }).join("")} stroke={INK} strokeWidth="2.600" />
-        </>}
+        </g>}
       </OnObject>
     </>
   );

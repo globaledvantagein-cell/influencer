@@ -66,7 +66,10 @@ export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) =>
   const fly = landOf(tower, n) - startOf[tower] - n * EVERY;
   const base = { key: `${tower}-${n}`, tower, n, isCopper: (n * 5 + tower * 3) % 7 === 3 };
   const seat = (pick(n + tower * 20, "twx") - 0.5) * 3.6;
-  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET - HIDDEN + PUSH * a + (GRAVITY * a * a) / 2, face: mix(0.15, FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), soft(a, 0, fly * 0.7)), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly) * soft(a, 0, 6), isTop: true, isFlying: true, covered: 0 }];
+  // in the tube it still hangs with the tube, then it goes its own way
+  const [car, hangs] = a < 8 ? [carriageAt(t), 1 - soft(a, 0, 8)] : [{ x: 0, lean: 0 }, 0];
+  const inTube = car.x - Math.sin((car.lean * Math.PI) / 180) * (OUTLET - HIDDEN - RAIL_Y);
+  if (a < fly) return [{ ...base, x: mix(TOWER_X[tower] + seat * (a / fly), inTube, hangs), y: OUTLET - HIDDEN + PUSH * a + (GRAVITY * a * a) / 2, face: mix(0.15, FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), soft(a, 0, fly * 0.7)), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly) * soft(a, 0, 6) + car.lean * hangs, isTop: true, isFlying: true, covered: 0 }];
   const lies = n + 1 < count && t >= landOf(tower, n + 1);
   return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y, face: FACE, turn: 0, isTop: !lies, isFlying: false, covered: n + 1 < count ? t - landOf(tower, n + 1) : 0 }];
 }));
@@ -87,11 +90,11 @@ const SOLE = 192; // where the feet of most objects are on their board
 const liftOf = (k: number) => Math.max(0, BIG.foot - SOLE < k * BIG.high ? k * BIG.high - (BIG.foot - SOLE) + 1.5 : 0);
 export const hopAt = (t: number) => {
   const k = DONE.filter((_, i) => t >= stepOf(i)).length;
-  if (!k) return { y: 0, turn: 0, land: 99 };
+  if (!k) return { y: 0, turn: 0, land: 99, dust: 0 };
   const [from, to] = [liftOf(k - 1), liftOf(k)];
   const a = t - stepOf(k - 1);
   const side = k % 2 ? 1 : -1;
-  return { y: mix(from, to, minJerk(ramp(a, 0, HOP_LONG))) + HOP * hump(a, HOP_LONG), turn: side * 2.4 * hump(a, HOP_LONG), land: a < HOP_LONG ? 99 : a - HOP_LONG };
+  return { y: mix(from, to, minJerk(ramp(a, 0, HOP_LONG))) + HOP * hump(a, HOP_LONG), turn: side * 2.4 * hump(a, HOP_LONG), land: a < HOP_LONG ? 99 : a - HOP_LONG, dust: k < DONE.length ? 1 - soft(t, stepOf(k) - 9, stepOf(k)) : 1 };
 };
 /** Big coin number k: it comes from the edge of the page, alternately from both sides, and stops under the object. */
 const SLIDE = 24;

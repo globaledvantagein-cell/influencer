@@ -200,10 +200,10 @@ const Lizard: React.FC<{ x: number; groundAt: (x: number) => number; t: number }
   const runs = Math.max(0, t - HITS[1] - 4) * 0.6;
   // it darts off, and looks round the corner again when all is quiet
   const back = t - 196;
-  if (runs > 46 && back < 0) return null;
+  if (runs > 78 && back < 0) return null;
   const isBack = back >= 0;
   const darts = [0, 26, 44].reduce((sum, at) => sum + soft(back, at, at + 22) / 3, 0);
-  const go = isBack ? -90 + 90 * darts : runs * 0.35 * Math.min(runs, 9);
+  const go = isBack ? -90 + 90 * darts : runs * 0.5 * Math.min(runs, 9);
   if (isBack) return <LizardBody x={x + go} y={groundAt(x + go)} runs={darts * 14} isRunning={hump(back % 24, 24)} />;
   return <LizardBody x={x + go} y={groundAt(x + go)} runs={runs} isRunning={soft(runs, 0, 6)} />;
 };
