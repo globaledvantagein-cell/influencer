@@ -113,7 +113,7 @@ export const printOf = (way: Way, upTo: number, isFront: boolean, k: number) => 
   const spots: Spot[] = [];
   for (let i = 0; i <= upTo; i += Math.abs(way[Math.min(way.length - 1, i)].bend) > 0.002 ? 2 : 4) spots.push(wheelAt(way[Math.min(way.length - 1, i)], isFront, side, k));
   if (upTo > 0) { const i = Math.min(way.length - 1, upTo); const [a, b] = [way[Math.floor(i)], way[Math.ceil(i)]]; const p = i - Math.floor(i); spots.push(wheelAt({ x: mix(a.x, b.x, p), y: mix(a.y, b.y, p), angle: mix(a.angle, b.angle, p) }, isFront, side, k)); }
-  return `M${spots.map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}`;
+  return `M${spots.map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L")}`;
 }).join("");
 /** Snow thrown outwards in a bend: it leaves the wheel with a part of its speed and is stopped by the air within a third of a second. */
 export const sprayAt = (drive: Drive, t: number, k: number) => range(26).flatMap((age) => {

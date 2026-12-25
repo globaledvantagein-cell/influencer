@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { Dot } from "./pack08Lily";
+import { rollOn, soft } from "./softMotion";
 
 /**
  * A tree that grows round the object, turns and lets its leaves go. Lengths in units of the object's board, time in frames.
@@ -17,7 +18,7 @@ export type Spray = { x: number; y: number; angle: number; size: number; born: n
 export type Tree = { nodes: Node[]; leaves: Spray[]; puffs: { x: number; y: number; r: number; born: number; hue: number }[]; root: Dot };
 
 const STEP = 7;
-const SPEED = 0.072; // frames for one unit of growth: about 14 units a frame
+const SPEED = 0.088; // ticks for one unit of growth: about 11 units a tick
 const smooth = (points: Dot[]): Dot[] => {
   const fine = points.slice(0, -1).flatMap((b, i) => {
     const [a, c, d] = [points[Math.max(0, i - 1)], points[i + 1], points[Math.min(points.length - 1, i + 2)]];
@@ -114,12 +115,12 @@ export const treeOf = (site: Site): Tree => {
   return tree;
 };
 /** How thick a branch is now: like the root of its age, full after 70 frames. */
-export const halfAt = ({ born, half }: Node, t: number) => half * Math.sqrt(ramp(t, born, born + 70)) * (t > born ? 1 : 0);
+export const halfAt = ({ born, half }: Node, t: number) => half * soft(t, born - 6, born + 84) ** 0.6 * (t > born ? 1 : 0);
 
 /** How far a leaf has turned, 0 = green, 1 = yellow, 2 = its last colour. */
 export const turnedAt = (t: number, sun: number) => 2 * ramp(t, 84 + sun * 34, 134 + sun * 40);
 export const FALL = { from: 112, every: 5 };
-export type Falling = { x: number; y: number; turn: number; face: number; size: number; hue: number; isResting: boolean; isAtObject: boolean; seed: number };
+export type Falling = { x: number; y: number; turn: number; face: number; size: number; hue: number; isAtObject: boolean; seed: number; loose: number; turned: number; seen: number };
 /** Leaves on their way: over the middle they come down on the limb at the object, beside the words
  * (farther than `clear` from the middle) on the ground. */
 export const fallingAt = (t: number, { leaves }: Tree, floorAt: (x: number) => number, heap: { x: number; wide: number }, { isShort, wordsEnd, clear }: { isShort: boolean; wordsEnd: number; clear: number }): { gone: Set<number>; falling: Falling[] } => {
@@ -138,25 +139,32 @@ export const fallingAt = (t: number, { leaves }: Tree, floorAt: (x: number) => n
     const lands = !isOut && Math.abs(leaf.x - 100) < 112;
     if (!isOut && !lands) continue;
     if (lands && ++onLimb > 11) continue;
-    const swing = mix(7, 13, pick(j, "fall-swing"));
-    const beat = mix(0.1, 0.14, pick(j, "fall-beat"));
-    const sinks = mix(2.1, 2.9, pick(j, "fall-v"));
+    const swing = mix(8, 15, pick(j, "fall-swing"));
+    const beat = mix(0.068, 0.096, pick(j, "fall-beat"));
+    const sinks = mix(1.5, 2.1, pick(j, "fall-v"));
     const side = Math.sign(leaf.x - 100);
     // on a Short the air under the words draws them in to the heap
     const aim = !lands && isShort ? heap.x + (pick(j, "fall-aim") * 2 - 1) * heap.wide * 0.8 : leaf.x;
     const floor = lands ? 188.5 : floorAt(aim);
     // the ground is reached when the sinking has eaten up the height; the swings add nothing in the mean
     const lasts = (floor - leaf.y) / sinks;
-    const a = Math.min(age, lasts);
-    if (!lands && age > lasts + 130) continue;
+    // it lets go softly and comes down softly: the time of its fall starts and stops without a jolt
+    const [frees, rests] = [10, 9];
+    const run = rollOn(age, frees);
+    const over = run - (lasts - rests);
+    const a = over <= 0 ? run : over >= rests * 2 ? lasts : run - (over * over) / (rests * 4);
+    if (!lands && age > lasts + 170) continue;
+    const loose = soft(age, 0, 30);
     const phase = a * beat + j;
     const calm = lands ? 0.55 : 1;
     const drawn = aim === leaf.x ? 0 : ramp(leaf.y + sinks * a, wordsEnd + 4, Math.max(floor, wordsEnd + 24));
     falling.push({
-      seed: j, hue: leaf.hue, size: leaf.size * mix(1.25, 1.6, pick(j, "fall-size")), isResting: age >= lasts, isAtObject: lands,
+      seed: j, hue: leaf.hue, size: leaf.size * mix(1, mix(1.25, 1.6, pick(j, "fall-size")), soft(age, 0, 50)), isAtObject: lands, loose,
+      turned: mix(turnedAt(FALL.from + j * FALL.every, leaf.sun > 0.55 ? 0.85 : 0.2), 2, soft(age, 0, 60)), seen: lands ? 1 : 1 - soft(age, lasts + 120, lasts + 168),
       x: leaf.x + swing * calm * (Math.sin(phase) - Math.sin(j)) + (lands ? 0 : side * 5 * ramp(a, 0, 40) + (aim - leaf.x) * drawn * drawn * (3 - 2 * drawn)),
       y: Math.min(floor, leaf.y + sinks * a + (swing * 0.28) * (Math.cos(2 * phase) - Math.cos(2 * j)) * (1 - ramp(a, lasts - 14, lasts)) * ramp(a, 0, 8)),
-      turn: Math.cos(phase) * 46 + pick(j, "fall-turn") * 360, face: age >= lasts ? 0.42 : mix(0.42, 1, Math.abs(Math.cos(phase * 0.8))),
+      turn: (leaf.angle * 180) / Math.PI + ((Math.cos(phase) - Math.cos(j)) * 46 + (pick(j, "fall-turn") - 0.5) * 150 * soft(a, 0, lasts)) * loose,
+      face: mix(1, mix(mix(0.42, 1, Math.cos(phase * 0.8) ** 2), 0.42, soft(a, lasts - 26, lasts)), loose),
     });
   }
   return { gone, falling };
@@ -167,6 +175,6 @@ export const HEAP = range(108).map((i) => { const s = pick(i, "heap-x") * 2 - 1;
 export const hedgehogAt = (t: number) => {
   const age = t - 206;
   const round = ((age % 210) + 210) % 210;
-  const ease = (k: number) => k * k * (3 - 2 * k);
-  return { out: age < 0 ? 0 : ease(ramp(round, 0, 34)) - ease(ramp(round, 168, 200)), sniff: Math.sin(t * 0.9) * (round > 40 && round < 160 ? 1 : 0.2) };
+  const out = age < 0 ? 0 : soft(round, 0, 48) - soft(round, 158, 204);
+  return { out, walks: Math.min(1, 4 * out * (1 - out)), sniff: Math.sin(t * 0.3) * (0.2 + 0.8 * (soft(round, 44, 64) - soft(round, 140, 160))) };
 };

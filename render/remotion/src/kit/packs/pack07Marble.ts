@@ -1,4 +1,5 @@
 import { mix, pick, ramp, range } from "../vfxTools";
+import { soft } from "./softMotion";
 
 /**
  * Marbled paint: drops of paint float on a bath of thick size, seen from above, and are drawn into patterns with a stylus and a
@@ -22,29 +23,36 @@ export type Bath = {
 };
 export const PALETTE = ["#1F6FEB", "#FFC53D", "#FFF9EC", "#E23B32", "#17305E", "#8CC4FF", "#FFF9EC", "#22A06B"];
 
-/** How far a drop has spread: fast at first, then slower and slower. */
-const spread = (drop: Drop, t: number) => (t <= drop.born ? 0 : drop.r * Math.sqrt(1 - Math.exp(-(t - drop.born) / 7)));
-export const FALLS = 9; // frames a drop is seen before it touches the bath
+/** How far a drop has spread: it opens softly, then runs, then slower and slower. */
+const spread = (drop: Drop, t: number) => { const age = t - drop.born; return age <= 0 ? 0 : drop.r * Math.sqrt(1 - Math.exp(-(age * age) / (age + 9) / 12)); };
+export const FALLS = 24; // ticks a drop is seen before it touches the bath
+export const LANDS = 6; // and fades into the spot it makes
 
 const PETALS = 9;
-const PULL = { first: 118, every: 7, lasts: 17, out: 30, wide: 9 };
+const PULL = { first: 104, every: 9.5, lasts: 20, out: 30, wide: 9 };
 export const COMBING = { first: 150, lasts: 58, rest: 16, tooth: 23, drags: 27 };
 const smooth = (k: number) => { const u = Math.min(1, Math.max(0, k)); return u * u * (3 - 2 * u); };
-/** The stylus draws lines from the middle out and, between them, from the rim in: a flower. Petals towards the words stay short. */
-const strokeOf = (n: number, t: number, { r, up, down }: Bath["flower"]) => {
-  const k = ramp(t, PULL.first + n * PULL.every, PULL.first + n * PULL.every + PULL.lasts);
-  const isOut = n % 2 === 0;
-  const angle = ((n * (PETALS * 2 - 5)) / (PETALS * 2)) * Math.PI * 2 - Math.PI / 2;
+/** Way of the stylus: `n` counts its strokes. It goes round once and swings out and in, one soft line that never stops. */
+const wayOf = (n: number, { r, up, down }: Bath["flower"]) => {
+  const angle = (n / (PETALS * 2)) * Math.PI * 2 - Math.PI / 2;
   const [c, s] = [Math.cos(angle), Math.sin(angle)];
-  const most = Math.abs(s) < 0.2 ? r * 1.3 : Math.min(r * 1.3, (s < 0 ? up : down) / Math.abs(s));
+  const most = Math.min(r * 1.3, (s < 0 ? up : down) / Math.max(0.05, Math.abs(s)));
+  return { c, s, most, at: mix(r * 0.44, most, 0.5 - 0.5 * Math.cos(Math.max(0, n) * Math.PI)) };
+};
+/** The stylus draws lines from the middle out and, between them, from the rim in: a flower. Petals towards the words stay short. */
+const strokeOf = (n: number, t: number, flower: Bath["flower"]) => {
+  const k = ramp(t, PULL.first + n * PULL.every - 2, PULL.first + n * PULL.every + PULL.lasts - 2);
+  const isOut = n % 2 === 0;
+  const { c, s, most } = wayOf(n + 0.5, flower);
+  const { r } = flower;
   return { k, isOut, c, s, drags: isOut ? Math.min(PULL.out, most - r) : -PULL.out * 0.85, at: isOut ? mix(r * 0.42, most, smooth(k)) : mix(most, r * 0.52, smooth(k)) };
 };
 export const stylusAt = ({ flower }: Bath, t: number) => {
-  for (let n = PETALS * 2 - 1; n >= 0; n--) {
-    const { k, c, s, at } = strokeOf(n, t, flower);
-    if (k > 0 && k < 1) return { x: flower.x + c * at, y: flower.y + s * at, isAbove: s < -0.4, lift: Math.max(0, 1 - Math.min(k, 1 - k) * 7) };
-  }
-  return null;
+  const n = (t - PULL.first) / PULL.every;
+  const last = PETALS * 2;
+  if (n < -2.5 || n > last + 2.5) return null;
+  const { c, s, at } = wayOf(Math.min(last, Math.max(0, n)), flower);
+  return { x: flower.x + c * at, y: flower.y + s * at, above: 1 - smooth((s + 0.75) / 0.7), lift: Math.max(1 - soft(n, -2.5, 0), soft(n, last, last + 2.5)) };
 };
 /** Where the comb is: there and back once; `lift` = 1 out of the bath. */
 export const combAt = (comb: Comb, t: number) => {
@@ -53,7 +61,7 @@ export const combAt = (comb: Comb, t: number) => {
   const [go, back] = [smooth(ramp(age, 0, lasts)), smooth(ramp(age, lasts + rest, lasts * 2 + rest))];
   const isBack = age > lasts + rest * 0.5;
   const reach = comb.half + 26;
-  return { go: comb.x - reach + go * reach * 2, back: comb.x + reach - back * reach * 2, isBack, isThere: age > -10 && age < lasts * 2 + rest + 12, x: isBack ? comb.x + reach - back * reach * 2 : comb.x - reach + go * reach * 2, lift: Math.max(ramp(-age, 0, 10), ramp(age, lasts * 2 + rest, lasts * 2 + rest + 12)) };
+  return { go: comb.x - reach + go * reach * 2, back: comb.x + reach - back * reach * 2, isBack, isThere: age > -20 && age < lasts * 2 + rest + 24, x: isBack ? comb.x + reach - back * reach * 2 : comb.x - reach + go * reach * 2, lift: Math.max(soft(-age, 0, 20), soft(age, lasts * 2 + rest, lasts * 2 + rest + 24)) };
 };
 
 const pushed = (x: number, y: number, { x: cx, y: cy, a, b }: Oval): Point => {

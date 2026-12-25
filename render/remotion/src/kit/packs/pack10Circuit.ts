@@ -29,7 +29,7 @@ const traceOf = (points: Point[], born: number, live: number, runs: number, corn
   }
   line.push(points[points.length - 1]);
   const long = line.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0);
-  return { d: `M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`, long, born, live, runs, end: line[line.length - 1] };
+  return { d: `M${line.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`, long, born, live, runs, end: line[line.length - 1] };
 };
 /** Length of a trace that is there, and length of it under current. */
 export const grownAt = (trace: Trace, t: number) => EASE.inOut(ramp(t, trace.born, trace.born + Math.max(10, trace.long / GROWS))) * trace.long;

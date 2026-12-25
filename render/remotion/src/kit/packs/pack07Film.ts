@@ -1,5 +1,6 @@
 import { mix, pick, range } from "../vfxTools";
 import type { Bead } from "./pack07Field";
+import { fallTimeOf, soft } from "./softMotion";
 
 /**
  * A film of oil on a puddle. Lengths in units of the object's board, thickness in nanometres, time in frames.
@@ -36,9 +37,9 @@ export type Puddle = { x: number; y: number; wide: number; deep: number; seed: n
 /** The puddle fills hollows between the stones: overlapping round pools that grow until the rain stops. */
 export const shoreOf = ({ wide, deep, seed, grows }: Puddle, t: number): Bead[][] => range(9).flatMap((i): Bead[][] => {
   const age = t - grows - 34 * pick(i + seed, "pool-born") * (i === 4 ? 0 : 1);
-  if (age <= 0) return [];
+  if (age <= 0.5) return [];
   const k = (i - 4) / 4;
-  const r = deep * mix(0.56, 0.74, pick(i + seed, "pool-r")) * (1 - 0.35 * k * k) * (1 - Math.exp(-age / 26));
+  const r = deep * mix(0.56, 0.74, pick(i + seed, "pool-r")) * (1 - 0.35 * k * k) * (1 - Math.exp((-age * age) / (age + 16) / 26));
   const reach = Math.max(0, wide - r * 1.42 - 2);
   return [[[k * reach - r * 0.4, (pick(i + seed, "pool-y") - 0.5) * deep * 0.6, r], [k * reach + r * 0.4, (pick(i + seed, "pool-z") - 0.5) * deep * 0.6, r * 0.9]]];
 });
@@ -48,15 +49,16 @@ export type Hit = { x: number; y: number; at: number; oil: number };
 const SPREADS = 95; // frames until a spot has its full size
 const spotAt = ({ x, at, oil }: Hit, t: number) => {
   const age = Math.max(0, t - at);
-  const r = oil * (0.12 + 0.88 * Math.min(1.25, age / SPREADS) ** 0.75);
+  const r = oil * (0.02 + 0.1 * soft(age, 0, 12) + 0.88 * Math.min(1.25, age / SPREADS) ** 0.75);
   // the water carries the spot from the rim towards the middle
-  return { r, x: x * (1 - 0.42 * (1 - Math.exp(-age / 55))), peak: Math.min(1050, 430 / (r / oil) ** 2) * Math.exp(-Math.max(0, age - 170) / 70) };
+  return { r, x: x * (1 - 0.42 * (1 - Math.exp(-age / 55))), peak: Math.min(1050, 430 / (r / oil) ** 2) * soft(age, 0, 12) * Math.exp(-Math.max(0, age - 170) / 70) };
 };
-const RING_SPEED = 2.1;
+export const RING_SPEED = 1.35;
+export const RING_LASTS = 64;
 /** Thickness of the film at a point of the puddle. */
 export const filmOn = (puddle: Puddle, hits: readonly Hit[], t: number) => {
   const oils = hits.filter(({ oil, at }) => oil > 0 && t > at && t - at < 430).map((hit) => ({ ...hit, ...spotAt(hit, t) }));
-  const waves = hits.filter(({ at }) => t > at && t - at < 44).map(({ x, y, at, oil }) => ({ x, y, front: (t - at) * RING_SPEED, force: (oil ? 0.34 : 0.2) * Math.exp(-(t - at) / 15) }));
+  const waves = hits.filter(({ at }) => t > at && t - at < RING_LASTS).map(({ x, y, at, oil }) => ({ x, y, front: (t - at) * RING_SPEED, force: (oil ? 0.34 : 0.2) * soft(t - at, 0, 6) * Math.exp(-(t - at) / 24) }));
   const whirls = range(3).map((i) => ({ x: (i - 1) * puddle.wide * 0.52, y: (i % 2 ? -0.25 : 0.3) * puddle.deep, turn: (i % 2 ? -1 : 1) * 0.95 * Math.log(1 + t / 90), size: puddle.deep * 0.75 }));
   return (px: number, py: number) => {
     let [x, y] = [px, py];
@@ -82,17 +84,16 @@ export const filmOn = (puddle: Puddle, hits: readonly Hit[], t: number) => {
   };
 };
 /** The rings of a hit on the open water: radius and strength. */
-export const ringsAt = ({ at, oil }: Hit, t: number) => (t <= at || t - at > 40 ? [] : range(2).map((i) => ({ r: (t - at - i * 5) * RING_SPEED, strength: Math.exp(-(t - at) / 16) * (oil ? 1 : 0.8) * (1 - i * 0.35) })).filter(({ r, strength }) => r > 1.5 && strength > 0.12));
+export const ringsAt = ({ at, oil }: Hit, t: number) => (t <= at || t - at > RING_LASTS ? [] : range(2).map((i) => { const age = t - at - i * 8; return { r: age * RING_SPEED, strength: soft(age, 0, 9) * Math.exp(-age / 34) * (1 - soft(age, RING_LASTS * 0.4, RING_LASTS - i * 8)) * (oil ? 1 : 0.8) * (1 - i * 0.35) }; }).filter(({ r, strength }) => r > 0 && strength > 0.01));
 
-const GRAVITY = 0.25;
-export const fallTime = (down: number) => Math.sqrt((2 * Math.max(0, down)) / GRAVITY);
+export const fallTime = (down: number) => fallTimeOf(down);
 /** Rain on a puddle: it pours at first, gets thin and stops; a few late drops keep coming for ever. */
 export const rainOn = (puddle: Puddle, t: number): Hit[] => {
   const hits: Hit[] = [];
   const add = (n: number, at: number) => { const a = pick(n + puddle.seed * 70, "rain-a") * Math.PI * 2; const r = Math.sqrt(pick(n + puddle.seed * 70, "rain-r")) * 0.78; hits.push({ x: Math.cos(a) * r * puddle.wide, y: Math.sin(a) * r * puddle.deep, at, oil: 0 }); };
-  for (let n = 0; n < 46; n++) add(n, 4 + 134 * (n / 46) ** 1.3);
-  for (let n = Math.max(0, Math.floor((t - 200) / 37)); 150 + n * 37 < t + 30; n++) add(n + 50, 150 + n * 37 + 14 * pick(n, "rain-late"));
-  return hits.filter(({ at }) => at > t - 45 && at < t + 40);
+  for (let n = 0; n < 46; n++) add(n, 10 + 140 * (n / 46) ** 1.3);
+  for (let n = Math.max(0, Math.floor((t - 260) / 37)); 150 + n * 37 < t + 80; n++) add(n + 50, 150 + n * 37 + 14 * pick(n, "rain-late"));
+  return hits.filter(({ at }) => at > t - RING_LASTS - 1 && at < t + 90);
 };
 
 export type Stone = { x: number; y: number; wide: number; high: number; tone: number; seed: number; slope: number };

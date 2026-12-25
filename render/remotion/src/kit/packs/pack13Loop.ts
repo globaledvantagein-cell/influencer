@@ -71,7 +71,7 @@ export const smokeAt = (flight: Flight, t: number, k: number, pieces: number): S
     const wide = (GAP * k * (0.55 + 0.45 * ramp(age, 0, 14)) * (1 + 0.45 * round)) / 2;
     const off = side * wide * (1 + grown * Math.cos(phase)) * (1 - 0.12 * round);
     const air = ramp(age, 20, 220) * 5; // the breeze carries it a little
-    return `${(w.x - Math.sin(w.angle) * off + air * (0.6 + 0.4 * Math.sin(i * 0.02))).toFixed(1)} ${(w.y + Math.cos(w.angle) * off - air * 0.5).toFixed(1)}`;
+    return `${(w.x - Math.sin(w.angle) * off + air * (0.6 + 0.4 * Math.sin(i * 0.02))).toFixed(2)} ${(w.y + Math.cos(w.angle) * off - air * 0.5).toFixed(2)}`;
   };
   const cuts = range(pieces + 1).map((q) => Math.round(mix(smokeFrom, until, q / pieces)));
   return range(pieces).flatMap((q) => {

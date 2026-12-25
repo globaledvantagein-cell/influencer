@@ -85,7 +85,7 @@ export const scrapsAt = (world: number, view: number, field: Field, share = 1): 
     const a: Vec = turnY([Math.cos(spin), Math.sin(spin) * 0.8, Math.sin(spin) * 0.6], view * open);
     const b0: Vec = [-Math.sin(spin) * Math.cos(roll), Math.cos(spin) * Math.cos(roll), Math.sin(roll)];
     const b = turnY(b0, view * open);
-    const dot = (u: number, v: number, w = 0): string => `${(x + (a[0] * u + b[0] * v) * k).toFixed(1)} ${(y + (a[1] * u + b[1] * v + w) * k).toFixed(1)}`;
+    const dot = (u: number, v: number, w = 0): string => `${(x + (a[0] * u + b[0] * v) * k).toFixed(2)} ${(y + (a[1] * u + b[1] * v + w) * k).toFixed(2)}`;
     const facing = a[0] * b[1] - a[1] * b[0];
     const lit = 0.55 * facing + 0.45 * (a[1] * b[2] - a[2] * b[1]);
     const shade = lit > 0.28 ? 0 : lit > -0.2 ? 1 : 2;

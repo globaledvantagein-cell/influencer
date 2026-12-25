@@ -26,7 +26,7 @@ const JOB = [[1, 3, 3, 3], [3, 3, 3], [3, 1, 1, 1]];
 const signs = JOB.flatMap((letter, l) => letter.flatMap((sign, i) => [sign, i < letter.length - 1 ? 1 : l < JOB.length - 1 ? 3 : 0])).slice(0, -1).reverse().map((n) => n * DOT);
 const TRAIN = signs.reduce((a, b) => a + b, 0);
 /** The dash pattern of the message, and where it stands on a stretch of the line that begins `start` frames after the village. */
-export const morseOf = (speed: number) => [...signs, EVERY - TRAIN].map((n) => (n * speed).toFixed(1)).join(" ");
+export const morseOf = (speed: number) => [...signs, EVERY - TRAIN].map((n) => (n * speed).toFixed(2)).join(" ");
 export const offsetAt = (t: number, start: number, speed: number) => (start + TRAIN - (t - START)) * speed;
 /** Places on the line are counted in frames the message needs to get there. This: frames since its head came by, negative = none has come yet. */
 export const sincePassed = (t: number, at: number) => { const age = t - START - at; return age < 0 ? age : age % EVERY; };

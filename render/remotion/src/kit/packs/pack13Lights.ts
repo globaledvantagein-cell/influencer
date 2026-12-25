@@ -18,7 +18,7 @@ export const RIDES = [
 ] as const;
 const BIKE = { base: 40, wheel: 13.5, reflector: 10.6, crank: 6.8, gear: 2.5 };
 export type Trail = { white: string; red: string; front: string; rear: string; pedals: string; lamp: { x: number; y: number } | null; tail: { x: number; y: number } | null; way: number; spoke: string; second: string; whole: number };
-const line = (points: [number, number][]) => `M${points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}`;
+const line = (points: [number, number][]) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}`;
 /** Everything one ride has drawn until now. `ground` = where the wheels run, `k` = size. */
 export const trailAt = (t: number, ride: (typeof RIDES)[number], left: number, right: number, ground: number, k: number): Trail | null => {
   const age = t - ride.at;

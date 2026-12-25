@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
-import { type Dot, springTo } from "./pack08Lily";
+import type { Dot } from "./pack08Lily";
+import { soft } from "./softMotion";
 
 /**
  * Two shoots of a morning glory climb round the object.
@@ -12,8 +13,8 @@ import { type Dot, springTo } from "./pack08Lily";
  *  - A bud is rolled up like an umbrella; it opens by untwisting.
  * Lengths in units of the object's board, time in frames.
  */
-export const SPROUT = 26; // the frame in which the shoots come out of the soil
-const GROWS = 128;
+export const SPROUT = 40; // the moment in which the shoots come out of the soil
+const GROWS = 126;
 const STEP = 3;
 /** One sample of a shoot: place, whether it is in front of the object, and how much of a leaf has room there. */
 export type Knot = { x: number; y: number; isFront: boolean; leaf: number };
@@ -90,12 +91,18 @@ export const stemAt = (shoot: Shoot, t: number) => {
   if (grown <= from) return [];
   const last = ((grown - from) / (to - from)) * (path.length - 1);
   const stops = 0.35 + 0.65 * (1 - ramp(t, SPROUT + GROWS, SPROUT + GROWS + 50));
-  return path.slice(0, Math.floor(last) + 1).map((q, i) => {
+  // up to the last whole sample and the piece that is growing now
+  const whole = Math.floor(last);
+  const samples = range(whole + 1).concat(last > whole ? [last] : []);
+  return samples.map((i) => {
+    const [n, k] = [Math.floor(i), i % 1];
+    const [here, after] = [path[n], path[Math.min(path.length - 1, n + 1)]];
+    const q = k > 0 ? { ...after, x: mix(here.x, after.x, k), y: mix(here.y, after.y, k) } : here;
     const free = Math.exp(-(last - i) / 5);
-    const next = path[Math.min(path.length - 1, i + 1)];
-    const before = path[Math.max(0, i - 1)];
-    const angle = Math.atan2(next.y - before.y, next.x - before.x);
-    const swing = 9 * stops * free * Math.sin(t * 0.21 + way);
+    const way0 = (m: number) => { const [next, before] = [path[Math.min(path.length - 1, m + 1)], path[Math.max(0, m - 1)]]; return Math.atan2(next.y - before.y, next.x - before.x); };
+    const turn = k > 0 ? way0(n + 1) - way0(n) : 0;
+    const angle = way0(n) + (turn - Math.round(turn / (Math.PI * 2)) * Math.PI * 2) * k;
+    const swing = 8 * stops * free * Math.sin(t * 0.11 + way);
     return { ...q, x: q.x - Math.sin(angle) * swing, y: q.y + Math.cos(angle) * swing, angle, half: 0.3 + 0.5 * Math.min(1, (last - i) / 4) + 1.9 * Math.sqrt(Math.max(0, grown - placeOf(shoot, i))) };
   });
 };
@@ -108,18 +115,18 @@ export const leavesAt = (shoot: Shoot, t: number): Leaf[] => {
   const tip = stem[stem.length - 1];
   const isGrowing = to === 1 || grownAt(t) < to;
   // the youngest pair of leaves is still folded round the growing point
-  const young = (isGrowing ? [-1, 1] : []).map((side): Leaf => ({ ...tip, angle: tip.angle + side * 0.35, size: 0.34 * ramp(t, SPROUT, SPROUT + 8), open: 0.45, side, i: side + 1 }));
+  const young = (isGrowing ? [-1, 1] : []).map((side): Leaf => ({ ...tip, angle: tip.angle + side * 0.35, size: 0.34 * soft(t, SPROUT, SPROUT + 24), open: 0.45, side, i: side + 1 }));
   return young.concat(range(Math.floor(path.length / EVERY)).flatMap((n) => {
     const i = 5 + n * EVERY;
     const q = stem[i];
     if (!q) return [];
     const age = t - passedAt(placeOf(shoot, i));
-    const open = 1 / (1 + Math.exp(-(age - 17) / 5.5)) - 0.043;
-    if (open <= 0.02) return [];
+    const open = soft(age, 0, 52);
+    if (open <= 0.001) return [];
     const side = n % 2 ? 1 : -1;
     const seed = n + (way > 0 ? 500 : 0);
     const last = to === 1 ? mix(0.4, 1, Math.min(1, (path.length - i) / 45)) : 1;
-    const wind = Math.sin(t / 17 + q.x / 40 + q.y / 60) * 0.06 + Math.sin(t / 7.3 + seed) * 0.02;
+    const wind = Math.sin(t / 17 + q.x / 40 + q.y / 60) * 0.06 + Math.sin(t / 12 + seed) * 0.02;
     const spread = mix(0.25, mix(0.85, 1.25, pick(seed, "leaf-turn")), open);
     // it turns towards the light, up
     const turned = q.angle + side * spread;
@@ -133,16 +140,13 @@ export const FLOWERS = {
   long: [[0, 0.13, 1, 0, 1], [1, 0.11, 1, 1, -1], [0, 0.265, 1.2, 1, 1], [1, 0.255, 1.2, 0, -1], [0, 0.4, 1.05, 0, -1], [1, 0.41, 1.05, 1, 1], [0, 0.545, 1, 1, -1], [1, 0.55, 1, 0, 1], [0, 0.79, 1, 0, 1], [1, 0.8, 0.95, 1, -1]],
 } as const;
 
-/** The can: stands, is lifted and tipped, pours, is put down again. `pours` = the water is on; `up` 0 to 1. */
-export const POUR = { from: 8, to: 27 };
-export const canAt = (t: number) => {
-  const up = springTo(t - 1, 0.24, 0.8) - springTo(t - POUR.to - 1, 0.2, 0.7);
-  return { up, tilt: springTo(t - 5, 0.26, 0.75) - springTo(t - POUR.to + 2, 0.22, 0.7) };
-};
+/** The can: stands, is lifted and tipped, pours, is put down again. Between `from` and `to` the water is on; `up` 0 to 1. */
+export const POUR = { from: 27, to: 58 };
+export const canAt = (t: number) => ({ up: soft(t, 2, 30) - soft(t, POUR.to + 2, POUR.to + 40), tilt: soft(t, 10, 36) - soft(t, POUR.to - 6, POUR.to + 26) });
 /** The ladybird walks up the right shoot and rests now and then; samples from the foot. */
 export const beetleAt = (t: number) => {
   const age = t - 74;
   if (age < 0) return null;
   const round = Math.floor(age / 70);
-  return { at: 6 + round * 15 + 15 * Math.min(1, (age - round * 70) / 44), isWalking: age - round * 70 < 44 };
+  return { at: 6 + round * 15 + 15 * soft(age, round * 70, round * 70 + 56), walks: Math.sin(Math.PI * Math.min(1, (age - round * 70) / 56)) ** 2, seen: soft(age, 0, 20) };
 };

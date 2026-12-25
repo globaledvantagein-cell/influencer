@@ -50,7 +50,7 @@ type Track = { spots: { x: number; y: number }[]; ways: number[]; free: number }
 let track: { key: string; line: Track } | undefined;
 /** The way of the smoke: up beside the words, a bend towards the object, round it. `free` = way up to the end of the words. */
 const trackOf = (air: Air): Track => {
-  const key = Object.values(air).map((v) => v.toFixed(1)).join();
+  const key = Object.values(air).map((v) => v.toFixed(2)).join();
   if (track?.key === key) return track.line;
   const x0 = air.stopX + LOCO.chimney.x * air.k;
   const onEddy = (a: number) => ({ x: SMOKE.middle[0] + Math.cos(a) * SMOKE.wide, y: SMOKE.middle[1] + Math.sin(a) * SMOKE.high });
