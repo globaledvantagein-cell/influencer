@@ -6,7 +6,7 @@ import { deriveZone, type SceneZone } from "../textZone";
 import { FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx } from "../vfxTools";
 import type { Pack } from "./pack";
-import { BOOK, type Desk, FLIGHTS, FLYERS, gateOf, JOINED, landedAt, lineAt, NORTH, onNorth, onPage, onWinter, OPEN, RING, RISE, riseAt, settleAt, type Star, turningPage, turnsAt, WINTER } from "./pack06Atlas";
+import { BOOK, type Desk, FLIGHTS, FLYERS, gateOf, JOINED, LANDED, landedAt, lineAt, NORTH, onNorth, onPage, onWinter, OPEN, RING, RISE, riseAt, settleAt, type Star, turningPage, turnsAt, WINTER } from "./pack06Atlas";
 import { beadsAt, birdAt, CONTACT, CORONA, coronaAt, crescentPath, darkAt, diamondAt, freeAt, LOOPS, MOON, MOON_SHAPE, moonAt, type Ray, STREAMERS, SUN } from "./pack06Eclipse";
 import { BOLIDE, COASTS, cometAt, dustTail, FRAMES_OF_LIGHT, gasRay, GERMANY, type Globe, lightsOf, onGlobe, stoneAt, STONES, type Track, tracksOf, windAt } from "./pack06Meteors";
 import { BANDS, BREAK, BREAK_AT, GAP, gapEdge, geyserAt, HITS, kepler, moonAt as fallingMoonAt, onRing, PIECES, piecesAt, PLANET, RING_SPACE, ROCHE, spreadAt } from "./pack06Rings";
@@ -950,6 +950,12 @@ export const AtlasTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const edge = (side: number, grow: number, dy: number) => { const c = (u: number, v: number) => { const [px, py] = onPage(desk, side, u, v); return [px + (u > 0.5 ? side * grow * across : 0), py + (v > 0.5 ? grow + dy : -grow + dy) * k] as const; }; return `M${joined([c(0, 0), c(0.5, 0), c(1, 0), c(1, 1), c(0.5, 1), c(0, 1)])}Z`; };
   const block = (side: number, n: number) => `M${joined(range(9).map((i) => { const [px, py] = onPage(desk, side, i / 8, 1); return [px, py + n * 1.7 * k] as const; }))}`;
   const cover = turningPage({ ...desk, y: y - 2 }, turns[0]);
+  // the cover bends: the part near the spine shows its inside first, the outer edge comes last
+  const firstOutside = range(10).find((i) => cover.upper[i + 1][0] > cover.upper[i][0]) ?? 10;
+  const outside = firstOutside < 10 ? `M${joined(cover.upper.slice(firstOutside))}L${joined(cover.lower.slice(firstOutside).reverse())}Z` : "";
+  const leaves = [1, 2, 3].map((i) => { const { upper, lower } = turningPage(desk, turns[i]); return { i, upper, lower, isLeft: upper[10][0] < x }; });
+  const pile = [...leaves.filter(({ isLeft }) => isLeft), ...leaves.filter(({ isLeft }) => !isLeft).reverse()];
+  const left = soft(t, OPEN.to, 14); // the left half of the book comes up softly out of the inside of the cover
   const onCover = (u: number, v: number) => { const low = Math.min(9, Math.floor(u * 10)); const up = u * 10 - low; const c = (axis: 0 | 1) => mix(mix(cover.upper[low][axis], cover.upper[low + 1][axis], up), mix(cover.lower[low][axis], cover.lower[low + 1][axis], up), v); return [c(0), c(1)] as const; };
   const goldStar = (long: number, waist: number) => `M${joined(range(8).map((i) => { const a = (i / 8) * Math.PI * 2; const r = i % 2 ? waist * 1.4 : long; return onCover(0.5 + Math.sin(a) * r, 0.5 - Math.cos(a) * r * 1.25); }))}Z`;
   const flights = FLIGHTS.map((f) => {
@@ -974,22 +980,26 @@ export const AtlasTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <g transform={`translate(${n1(slide)} ${n1(rise)})`}>
           <path d={ellipse(x + (1 - turns[0]) * BOOK.wide * 0.5 * across, y + (BOOK.deep + 9) * k, BOOK.wide * across * (0.58 + 0.5 * turns[0]), 12 * k)} fill="#1B2A5C" opacity="0.3" />
           {/* cover, block of pages, ribbon */}
-          <path d={edge(1, 6, 7)} fill="#16245F" stroke={INK} strokeWidth="2.4" />{isOpen && <path d={edge(-1, 6, 7)} fill="#1D2F78" stroke={INK} strokeWidth="2.4" />}
-          {(isOpen ? [-1, 1] : [1]).map((side) => <g key={side}><path d={`${block(side, 4)}L${joined([...range(9).map((i) => onPage(desk, side, 1 - i / 8, 1))])}Z`} fill="#F1DDB4" stroke={INK} strokeWidth="1.6" /><path d={[1, 2, 3].map((n) => block(side, n)).join("")} fill="none" stroke="#B79A6B" strokeWidth="0.8" /></g>)}
-          <ChartPage desk={desk} side={1} t={t} id={id} />
-          {isOpen && <ChartPage desk={desk} side={-1} t={t} id={id} print={soft(t, OPEN.to + 24, 20)} />}
-          {isOpen && <path d={`M${n1(x)} ${n1(y + 6 * k)}Q${n1(x + 9)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + wind)} ${n1(y + (BOOK.deep + 16) * k)} ${n1(x + 10 + wind * 2)} ${n1(y + (BOOK.deep + 27) * k)}L${n1(x + 14 + wind * 2)} ${n1(y + (BOOK.deep + 21) * k)}L${n1(x + 19 + wind * 2)} ${n1(y + (BOOK.deep + 24) * k)}Q${n1(x + 8 + wind)} ${n1(y + (BOOK.deep + 12) * k)} ${n1(x + 9)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + 14)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + 6 * k)}Z`} fill="#DD1F26" stroke={INK} strokeWidth="1.5" />}
-          {/* the pages turn first, the cover before them all */}
-          {[3, 2, 1].map((i) => { const { upper, lower } = turningPage(desk, turns[i]); return turns[i] < 1 && turns[0] > 0.02 && (
+          <path d={edge(1, 6, 7)} fill="#16245F" stroke={INK} strokeWidth="2.4" />
+          {isOpen && left < 1 && <path d={`M${joined(cover.upper)}L${joined([...cover.lower].reverse())}Z`} fill="#E9D5AE" stroke={INK} strokeWidth="2.8" />}
+          {(isOpen ? [1, -1] : [1]).map((side) => <g key={side} opacity={side < 0 ? left : 1}>{side < 0 && <path d={edge(-1, 6, 7)} fill="#1D2F78" stroke={INK} strokeWidth="2.4" />}<path d={`${block(side, 4)}L${joined([...range(9).map((i) => onPage(desk, side, 1 - i / 8, 1))])}Z`} fill="#F1DDB4" stroke={INK} strokeWidth="1.6" /><path d={[1, 2, 3].map((n) => block(side, n)).join("")} fill="none" stroke="#B79A6B" strokeWidth="0.8" />
+            {side > 0 ? <ChartPage desk={desk} side={1} t={t} id={id} /> : <ChartPage desk={desk} side={-1} t={t} id={id} print={soft(t, OPEN.to + 14, 10)} />}
+          </g>)}
+          {isOpen && <path d={`M${n1(x)} ${n1(y + 6 * k)}Q${n1(x + 9)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + wind)} ${n1(y + (BOOK.deep + 16) * k)} ${n1(x + 10 + wind * 2)} ${n1(y + (BOOK.deep + 27) * k)}L${n1(x + 14 + wind * 2)} ${n1(y + (BOOK.deep + 21) * k)}L${n1(x + 19 + wind * 2)} ${n1(y + (BOOK.deep + 24) * k)}Q${n1(x + 8 + wind)} ${n1(y + (BOOK.deep + 12) * k)} ${n1(x + 9)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + 14)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + 6 * k)}Z`} fill="#DD1F26" stroke={INK} strokeWidth="1.5" opacity={left} />}
+          {/* the pages turn first, the cover before them all; once they lie, the chart comes through */}
+          {turns[0] > 0.02 && t < LANDED + 14 && <g opacity={1 - soft(t, LANDED, 14)}>{pile.map(({ i, upper, lower }) => (
             <g key={i}><path d={`M${joined(upper)}L${joined([...lower].reverse())}Z`} fill={blend(Math.sin(Math.PI * turns[i]), "#FFF6DF", "#EBD6AC")} stroke={INK} strokeWidth="1.7" /><path d={range(7).map((q) => `M${joined(range(7).map((n) => { const u = 2 + n; const v = 0.14 + q * 0.12; return [mix(upper[u][0], lower[u][0], v), mix(upper[u][1], lower[u][1], v)] as const; }))}`).join("")} fill="none" stroke="#C9AE80" strokeWidth={1.5 * k} strokeDasharray={`${11 * k} ${4 * k}`} /></g>
-          ); })}
+          ))}</g>}
           {turns[0] < 1 && <g>
-            <path d={`M${joined(cover.upper)}L${joined([...cover.lower].reverse())}Z`} fill={turns[0] < 0.5 ? `url(#${id}c)` : "#E9D5AE"} stroke={INK} strokeWidth="2.8" />
-            {turns[0] < 0.5 && <>
+            <path d={`M${joined(cover.upper)}L${joined([...cover.lower].reverse())}Z`} fill="#E9D5AE" stroke={INK} strokeWidth="2.8" />
+            {outside && <g clipPath={`url(#${id}o)`}>
+              <clipPath id={`${id}o`}><path d={outside} /></clipPath>
+              <path d={outside} fill={`url(#${id}c)`} />
               <path d={`M${joined([onCover(0.07, 0), onCover(0.07, 1)])}`} stroke="#0F1A4A" strokeWidth="3" />
               <path d={[0, 1].map((v) => `M${joined([onCover(1, v), onCover(0.83, v), onCover(1, v ? 0.83 : 0.17)])}Z`).join("") + goldStar(0.22, 0.045)} fill="#F2B632" stroke={INK} strokeWidth="1.5" /><path d={goldStar(0.12, 0.03)} fill="#FFF1B8" />
               <path d={[0.25, 0.285].map((r) => `M${joined(range(33).map((i) => { const a = (i / 32) * Math.PI * 2; return onCover(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r * 1.25); }))}Z`).join("")} fill="none" stroke="#FFC53D" strokeWidth={1.9 * k} />
-            </>}
+            </g>}
+            {outside && <path d={outside} fill="none" stroke={INK} strokeWidth="2.8" />}
           </g>}
           {t > OPEN.to + 28 && <Dividers desk={desk} t={t} />}
         </g>

@@ -801,9 +801,16 @@ const HoloFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const written = writtenAt(t);
   const solid = solidAt(t);
   const px = (v: number) => ((v * size) / 200).toFixed(2);
+  // a filter works on whole pixels only: the stripes are drawn on two neighbouring rows and blended, so that they glide;
+  // one bar is doubled six times, because a tile changes its height by a pixel while the object moves
+  const pitch = Math.max(3, Math.round((5 * size) / 200));
+  const glide = ((t * 0.35 * size) / 200) % pitch;
+  const row = Math.round((-60 * size) / 200);
+  const next = glide % 1;
   const [head, real] = [scanY(written), mix(SCAN.top, SCAN.foot + 8, solid)];
   const slips = slipsAt(t);
   const area = { x: px(-60), width: px(320) };
+  const bars = (count: number) => ({ ...area, y: row, height: pitch * (count + 1) + 1 }); // room for so many bars
   const from = Math.max(SCAN.top - 40, written >= 1 ? SCAN.top - 40 : head);
   const holoTop = t < SOLID.from ? from : Math.max(from, real);
   const bands = slips ? slips.map((dx, i) => ({ dx, y: mix(holoTop, 216, i / 5), high: (216 - holoTop) / 5 })) : [{ dx: 0, y: holoTop, high: Math.max(0.5, 216 - holoTop) }];
@@ -824,10 +831,14 @@ const HoloFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <defs>
           <filter id={`${id}holo`} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" {...area} y={px(-60)} height={px(290)} colorInterpolationFilters="sRGB">
             <feColorMatrix in="SourceGraphic" values="0.25 0.5 0.1 0 -0.02  0.17 0.38 0.08 0 0.34  0.05 0.12 0.03 0 0.8  0 0 0 0.92 0" result="blue" />
-            <feFlood {...area} y={px(-60 + ((t * 0.35) % 5))} height={px(1.7)} floodColor="#EFFFFF" floodOpacity="0.62" result="bar" />
-            <feOffset in="bar" {...area} y={px(-60 + ((t * 0.35) % 5))} height={px(5)} result="step" />
-            <feTile in="step" result="bars" />
-            <feComposite in="bars" in2="SourceAlpha" operator="in" result="stripes" />
+            <feFlood {...area} y={row} height={Math.max(1, Math.round(pitch * 0.34))} floodColor="#EFFFFF" floodOpacity="0.62" result="bar" />
+            <feOffset in="bar" dy={Math.floor(glide)} {...bars(1)} result="upper" /><feOffset in="bar" dy={Math.floor(glide) + 1} {...bars(1)} result="lower" />
+            <feComposite in="upper" in2="lower" operator="arithmetic" k1="0" k2={(1 - next).toFixed(3)} k3={next.toFixed(3)} k4="0" {...bars(1)} result="rows0" />
+            {range(6).flatMap((i) => [
+              <feOffset key={`copy${i}`} in={`rows${i}`} dy={pitch * 2 ** i} {...bars(2 ** (i + 1))} result={`copy${i}`} />,
+              <feMerge key={`rows${i}`} {...bars(2 ** (i + 1))} result={`rows${i + 1}`}><feMergeNode in={`rows${i}`} /><feMergeNode in={`copy${i}`} /></feMerge>,
+            ])}
+            <feComposite in="rows6" in2="SourceAlpha" operator="in" result="stripes" />
             <feMorphology in="SourceAlpha" operator="dilate" radius={px(1.300)} result="wide" />
             <feFlood floodOpacity="0" result="none" /><feFlood floodColor="#18B4F2" result="cyan" /><feComposite in="cyan" in2="wide" operator="in" result="rim" />
             <feMerge result="light"><feMergeNode in="rim" /><feMergeNode in="blue" /><feMergeNode in="stripes" /></feMerge>

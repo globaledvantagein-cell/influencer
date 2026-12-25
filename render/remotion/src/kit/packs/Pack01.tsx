@@ -7,7 +7,7 @@ import type { Pack } from "./pack";
 import { type Drop, dropsOf, FLAT, fallTime, type Finger, fingersOf, flightOf, GRAVITY, jetAt, type Point, RING_SPEED, ringsAt, tipAt, wallAt } from "./pack01Crown";
 import { bigAt, type Bubble, bubblesAt, openAt, wayOf } from "./pack01Bubbles";
 import { ageAt, type Fall, foamOf, LEAP, leapAt, LEAVES, LIP, type Lump, outlineOfFall, RUNS, SHELF, sprayOf, threadsOf } from "./pack01Fall";
-import { BANK_AT, BUBBLES, chipsAt, CRACKS, FREEZE, GROUND, grownAt, iceAt, pieceAt, runnersAt, SNOWDROPS, type Spot } from "./pack01Ice";
+import { BANK_AT, BUBBLES, chipsAt, CRACKS, FREEZE, GROUND, grownAt, iceAt, partingAt, pieceAt, runnersAt, SNOWDROPS, type Spot } from "./pack01Ice";
 import { type Bead, edgeAt, type Glass, partOf, rainOn, strokeAt, strokesOf } from "./pack01Window";
 
 /**
@@ -429,6 +429,10 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const room = roomOf(size, W, H);
   const { outline, water, pieces } = iceAt(t);
   const isThere = outline.length > 0;
+  // a crack goes through softly: the whole block melts over into the block and its loose corner
+  const parting = partingAt(t);
+  const whole = parting ? (1 - parting.apart) ** 0.6 : 0;
+  const apart = parting ? parting.apart ** 0.6 : 1;
   const stands = grow(t, 0, FREEZE);
   const shrinks = Math.sqrt(Math.max(0, 1 - water));
   const rise = `translate(100 ${GROUND}) scale(${(0.7 + 0.3 * stands).toFixed(3)} ${(0.05 + 0.95 * stands).toFixed(3)}) translate(-100 ${-GROUND})`;
@@ -445,7 +449,7 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   // on a Short they fall just outside the page, clear of the words, and slide back in on the wet floor
   const side = (way: number) => 100 + way * (room.isShort ? room.half + 78 : 150);
   const broken = pieces.filter(({ at }) => t >= at).map((piece) => ({ piece, ...pieceAt(piece, t - piece.at, low, side(piece.way), room.isShort ? 1 : -1) }));
-  const chips = pieces.flatMap((piece) => chipsAt(piece, t - piece.at)).map(closed).join("");
+  const chips = pieces.map((piece) => ({ at: piece.at, d: chipsAt(piece, t - piece.at).map(closed).join("") })).filter(({ d }) => d);
   // every piece leaves a wet track on the floor and slowly turns into a pool of its own
   const lower: Blob[] = broken.filter(({ down }) => down > 0).flatMap(({ piece, x, down }) => {
     const [from, to] = [Math.min(x, side(piece.way)), Math.max(x, side(piece.way))];
@@ -462,6 +466,29 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   ];
   const [left, top] = isThere ? [Math.min(...outline.map(([x]) => x)), Math.min(...outline.map(([, y]) => y))] : [0, 0];
   const [wide, high] = [(100 - left) * 2, GROUND - top];
+  const inside = isThere && (
+    <>
+    <path d={BUBBLES.map(({ x, y, dx, dy, long }) => `M${n1(x)} ${n1(y)}l${n1(dx * long)} ${n1(dy * long)}`).join("")} stroke="#fff" strokeWidth="2.6" opacity="0.85" />
+    <path d={BUBBLES.filter(({ long }) => long < 3).map(({ x, y, r }) => ellipse(x, y, r + 1, r + 1)).join("")} fill="none" stroke={ICE.deep} strokeWidth="0.9" opacity="0.6" />
+    {CRACKS.filter(({ at }) => t > at).map(({ at, line }) => { // two cracks may start together
+      const far = (line.length - 1) * soft(t, at, 18);
+      const n = Math.min(line.length - 2, Math.floor(far));
+      const shown: Spot[] = [...line.slice(0, n + 1), [mix(line[n][0], line[n + 1][0], far - n), mix(line[n][1], line[n + 1][1], far - n)]];
+      const d = `M${shown.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`;
+      return (
+        <g key={`${at}-${line[0][0]}`} fill="none">
+          <path d={`${d}L${[...shown].reverse().map(([x, y]) => `${n1(x + 7)} ${n1(y + 5)}`).join("L")}Z`} fill="#fff" opacity="0.32" />
+          <path d={d} stroke={ICE.deep} strokeWidth="2.6" transform="translate(1 1.2)" opacity="0.8" /><path d={d} stroke="#fff" strokeWidth="1.8" />
+        </g>
+      );
+    })}
+    {frost > 0 && <rect x={n1(left)} y={n1(top)} width={n1(wide)} height={n1(high)} fill={`url(#${id}f)`} opacity={(0.8 * frost).toFixed(2)} />}
+    {/* two streaks of the sky on the smooth front */}
+    <path d={`M${n1(left + wide * 0.14)} ${n1(top + high * 0.44)}L${n1(left + wide * 0.36)} ${n1(top + high * 0.1)}h${n1(wide * 0.09)}L${n1(left + wide * 0.17)} ${n1(top + high * 0.53)}ZM${n1(left + wide * 0.18)} ${n1(top + high * 0.6)}L${n1(left + wide * 0.5)} ${n1(top + high * 0.1)}h${n1(wide * 0.03)}L${n1(left + wide * 0.19)} ${n1(top + high * 0.64)}Z`} fill="#fff" opacity={(0.62 * (1 - 0.5 * frost)).toFixed(2)} />
+    <path d={runners.map(({ path }) => `M${path.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`).join("")} fill="none" stroke="#fff" strokeWidth="2.8" opacity="0.7" />
+    <Drops marks={dropMarks(runners.filter(({ isDown }) => !isDown).map(({ x, y, r, age }) => ({ x, y, r, age: 60, speed: 5 + age * 0.05 })))} line={1.3} />
+    </>
+  );
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
@@ -469,8 +496,8 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <Pool id={`${id}u`} t={t} blobs={upper} thick={4.5}><ellipse cx="104" cy={FLOOR + 4} rx={n1(74 * wet + 20)} ry="10" fill={WATER.deep} opacity="0.4" /></Pool>
         {isThere && (
           <g transform={rise} opacity={soft(t, 0, 14)}>
-            <IceDepth outline={outline} depth={13 * shrinks} line={3.4} />
-            <path d={closed(outline)} fill={ICE.light} />
+            {parting && <g opacity={whole.toFixed(3)}><IceDepth outline={parting.before} depth={13 * shrinks} line={3.4} /><path d={closed(parting.before)} fill={ICE.light} /></g>}
+            <g opacity={apart.toFixed(3)}><IceDepth outline={outline} depth={13 * shrinks} line={3.4} /><path d={closed(outline)} fill={ICE.light} /></g>
           </g>
         )}
         {lower.length > 0 && <Pool id={`${id}l`} t={t} blobs={lower} thick={room.isShort ? 5.5 : 4}><Rings rings={rings} flat={flat} /></Pool>}
@@ -480,27 +507,8 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <defs><radialGradient id={`${id}f`}><stop offset="0.35" stopColor="#fff" stopOpacity="0.3" /><stop offset="1" stopColor="#fff" stopOpacity="0.95" /></radialGradient></defs>
         {isThere && (
           <g transform={rise} opacity={soft(t, 0, 14)}>
-            <Ice id={`${id}b`} outline={outline} bevel={mix(3, 12, shrinks)} line={3.4}>
-              <path d={BUBBLES.map(({ x, y, dx, dy, long }) => `M${n1(x)} ${n1(y)}l${n1(dx * long)} ${n1(dy * long)}`).join("")} stroke="#fff" strokeWidth="2.6" opacity="0.85" />
-              <path d={BUBBLES.filter(({ long }) => long < 3).map(({ x, y, r }) => ellipse(x, y, r + 1, r + 1)).join("")} fill="none" stroke={ICE.deep} strokeWidth="0.9" opacity="0.6" />
-              {CRACKS.filter(({ at }) => t > at).map(({ at, line }) => { // two cracks may start together
-                const far = (line.length - 1) * soft(t, at, 18);
-                const n = Math.min(line.length - 2, Math.floor(far));
-                const shown: Spot[] = [...line.slice(0, n + 1), [mix(line[n][0], line[n + 1][0], far - n), mix(line[n][1], line[n + 1][1], far - n)]];
-                const d = `M${shown.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`;
-                return (
-                  <g key={`${at}-${line[0][0]}`} fill="none">
-                    <path d={`${d}L${[...shown].reverse().map(([x, y]) => `${n1(x + 7)} ${n1(y + 5)}`).join("L")}Z`} fill="#fff" opacity="0.32" />
-                    <path d={d} stroke={ICE.deep} strokeWidth="2.6" transform="translate(1 1.2)" opacity="0.8" /><path d={d} stroke="#fff" strokeWidth="1.8" />
-                  </g>
-                );
-              })}
-              {frost > 0 && <rect x={n1(left)} y={n1(top)} width={n1(wide)} height={n1(high)} fill={`url(#${id}f)`} opacity={(0.8 * frost).toFixed(2)} />}
-              {/* two streaks of the sky on the smooth front */}
-              <path d={`M${n1(left + wide * 0.14)} ${n1(top + high * 0.44)}L${n1(left + wide * 0.36)} ${n1(top + high * 0.1)}h${n1(wide * 0.09)}L${n1(left + wide * 0.17)} ${n1(top + high * 0.53)}ZM${n1(left + wide * 0.18)} ${n1(top + high * 0.6)}L${n1(left + wide * 0.5)} ${n1(top + high * 0.1)}h${n1(wide * 0.03)}L${n1(left + wide * 0.19)} ${n1(top + high * 0.64)}Z`} fill="#fff" opacity={(0.62 * (1 - 0.5 * frost)).toFixed(2)} />
-              <path d={runners.map(({ path }) => `M${path.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`).join("")} fill="none" stroke="#fff" strokeWidth="2.8" opacity="0.7" />
-              <Drops marks={dropMarks(runners.filter(({ isDown }) => !isDown).map(({ x, y, r, age }) => ({ x, y, r, age: 60, speed: 5 + age * 0.05 })))} line={1.3} />
-            </Ice>
+            {parting && <g opacity={whole.toFixed(3)}><Ice id={`${id}w`} outline={parting.before} bevel={mix(3, 12, shrinks)} line={3.4}>{inside}</Ice></g>}
+            <g opacity={apart.toFixed(3)}><Ice id={`${id}b`} outline={outline} bevel={mix(3, 12, shrinks)} line={3.4}>{inside}</Ice></g>
             {range(4).map((i) => {
               const on = Math.max(0, Math.sin(t / 26 + i * 1.7)) ** 2 * stands;
               const [x, y] = outline[Math.floor(pick(i, "ice-glint") * outline.length)];
@@ -509,11 +517,11 @@ export const MeltingIce: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             })}
           </g>
         )}
-        {chips && <path d={chips} fill={ICE.pale} stroke={INK} strokeWidth="1.6" />}
+        {chips.map(({ at, d }) => <path key={at} d={d} fill={ICE.pale} stroke={INK} strokeWidth="1.6" opacity={parting?.at === at ? apart.toFixed(3) : 1} />)}
         {broken.map(({ piece, x, y, shape }, i) => {
           const outline = shape.map(([px, py]): Spot => [x + px, y + py]);
           return (
-            <g key={i}>
+            <g key={i} opacity={parting?.at === piece.at ? apart.toFixed(3) : 1}>
               <IceDepth outline={outline} depth={piece.size * 0.2} line={2.8} />
               <path d={closed(outline)} fill={ICE.mid} />
               <Ice id={`${id}p${i}`} outline={outline} bevel={piece.size * 0.14} line={2.8}><path d={`M${n1(x - piece.size * 0.32)} ${n1(y + piece.size * 0.12)}l${n1(piece.size * 0.34)} ${n1(-piece.size * 0.4)}`} stroke="#fff" strokeWidth="3.6" opacity="0.8" /></Ice>

@@ -66,7 +66,10 @@ export const turningPage = ({ x, y, k, across }: Desk, turn: number) => {
 };
 const smooth = (k: number) => k * k * (3 - 2 * k);
 /** The cover first, then three pages after it. */
-export const turnsAt = (t: number) => [0, 1, 2, 3].map((i) => smooth(ramp(t, OPEN.from + (i ? 10 + i * 7 : 0), OPEN.to + (i ? i * 7 + 8 : 0))));
+export const turnsAt = (t: number) => [0, 1, 2, 3].map((i) => smooth(ramp(t, OPEN.from + (i ? 6 + i * 6 : 0), OPEN.to + (i ? i * 6 + 6 : 0))));
+
+/** When the last of the turning pages lies on the left. */
+export const LANDED = OPEN.to + 24;
 
 /* ---- the stars that fly */
 /** Which stars leave: [page, figure, star]. */
