@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useId } from "react";
 import { AbsoluteFill } from "remotion";
-import { EASE } from "./motion";
-import { COVERED, DirectionalBlur, inFront, INK, mix, PAPER, pick, plain, type Point, type Props, ramp, range, SHUTTER, smearOf, toPath, toSigma, useFrameSize } from "./seamlessTools";
+import { EASE, swell } from "./motion";
+import { ChangeBehind, COVERED, DirectionalBlur, GroundShade, inFront, INK, mix, PAPER, pick, plain, type Point, type Props, ramp, range, smearOf, solidAt, toPath, toSigma, useFrameSize } from "./seamlessTools";
 import { COLORS } from "./theme";
 
 /**
@@ -12,12 +12,12 @@ import { COLORS } from "./theme";
  *  scissorCut   — scissors cut A in two, the lower half falls
  *  dominoes     — A stands on a row of dominoes that knock each other over
  *  curtain      — a stage curtain closes over A and opens on B
- *  coinRoll     — a giant coin rolls through the picture and leaves B behind it
+ *  coinRoll     — a big coin rolls through the picture, the scenes change behind it
  *  gearRoll     — the same with a gear wheel
  *  carWiper     — rain runs over A, one sweep of the wiper and we see B
  *  wallpaper    — B is rolled down the wall strip by strip
  *  coinFlood    — coins pour past the camera
- *  luggageBelt  — suitcases go by on the belt of an airport
+ *  luggageBelt  — suitcases go by on the belt of an airport, the scenes change behind them
  */
 const STEEL = "#C3CBD8";
 const STEEL_L = "#E6EBF2";
@@ -37,19 +37,19 @@ const Drawing: React.FC<{ children: React.ReactNode; opacity?: number }> = ({ ch
 };
 /** Scene B behind something that carries A: hidden until that is solid, then it settles into place. */
 const Behind: React.FC<{ p: number; from?: number; small?: number; children: React.ReactNode }> = ({ p, from = 0.2, small = 0.94, children }) => (
-  <AbsoluteFill style={{ opacity: p < COVERED ? 0 : 1, scale: String(small + (1 - small) * EASE.out(ramp(p, from, 1))), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>
+  <AbsoluteFill style={{ opacity: p < COVERED ? 0 : 1, scale: String(small + (1 - small) * EASE.camera(ramp(p, from, 1))), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>
 );
 
 /* ------------------------------------------------------------------ calendarFlip */
-const LEAVES = 4;
+const LEAVES = 3;
 const CalendarFlip: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
-  const solid = Math.min(ramp(p, 0, COVERED), 1 - ramp(p, 0.88, 1));
+  const solid = Math.min(solidAt(p), solidAt(1 - p));
   const back = 1 - 0.1 * Math.min(EASE.inOut(ramp(p, 0, 0.24)), 1 - EASE.inOut(ramp(p, 0.76, 1)));
   const bar = 62 * u;
   /** Page i turns up over the rings; the first one is A, the ones after it are days going by. */
-  const turned = (i: number) => EASE.camera(ramp(p, 0.1 + i * 0.13, 0.1 + i * 0.13 + 0.34)) * 180;
+  const turned = (i: number) => EASE.camera(ramp(p, 0.08 + i * 0.17, 0.08 + i * 0.17 + 0.52)) * 180;
   const page = (i: number, content: React.ReactNode) => {
     const a = turned(i);
     if (a >= 89.5) return null;
@@ -101,9 +101,9 @@ const CalendarFlip: React.FC<Props> = ({ children, presentationDirection, presen
 const WindowOpen: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   if (presentationDirection === "entering") return <Behind p={p} small={0.88}>{children}</Behind>;
-  const solid = ramp(p, 0, COVERED);
-  const handle = EASE.inOut(ramp(p, 0.04, 0.2)) * 90; // first the handles, then the wings
-  const open = 104 * EASE.camera(ramp(p, 0.16, 0.92));
+  const solid = solidAt(p);
+  const handle = EASE.inOut(ramp(p, 0.02, 0.24)) * 90; // first the handles, then the wings
+  const open = 104 * EASE.camera(ramp(p, 0.17, 0.96));
   const bar = 58 * u;
   const gone = 1 - ramp(p, 0.84, 1);
   return (
@@ -140,11 +140,11 @@ const WindowOpen: React.FC<Props> = ({ children, presentationDirection, presenta
 /* ------------------------------------------------------------------ newsSpin */
 const NewsSpin: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
   const { W, H, u } = useFrameSize();
-  const e = mix(ramp(p, 0, 0.78), EASE.camera(ramp(p, 0, 0.78)), 0.6);
-  const near = 0.07 * 12 ** e; // it flies towards us at a steady speed and brakes
-  const spinAt = (q: number) => -540 * (1 - EASE.camera(ramp(q, -0.1, 0.8)));
+  const e = EASE.camera(ramp(p, 0, 0.82));
+  const near = 0.07 * ramp(p, 0, 0.12) * 12 ** e; // it flies towards us at a steady speed and brakes
+  const spinAt = (q: number) => -540 * (1 - EASE.camera(ramp(q, 0, 0.84)));
   const turn = spinAt(p);
-  if (presentationDirection === "exiting") return <AbsoluteFill style={{ opacity: 1 - ramp(p, 0.7, 0.78), scale: String(1 - 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
+  if (presentationDirection === "exiting") return <AbsoluteFill style={{ opacity: 1 - ramp(p, 0.66, 0.78), scale: String(1 - 0.06 * e), transformOrigin: "50% 44%" }}>{children}</AbsoluteFill>;
   const full = EASE.inOut(ramp(p, 0.7, 1));
   const k = mix(near, 1, full);
   const solid = 1 - ramp(p, 0.86, 1);
@@ -174,19 +174,19 @@ const NewsSpin: React.FC<Props> = ({ children, presentationDirection, presentati
 const ScissorCut: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   if (presentationDirection === "entering") return <Behind p={p} from={0.36}>{children}</Behind>;
-  const solid = ramp(p, 0, COVERED);
+  const solid = solidAt(p);
   const y0 = H * 0.52;
   // the blades close three times on their way across
-  const way = mix(-0.12, 1.3, EASE.inOut(ramp(p, 0.04, 0.6)) * 0.4 + ramp(p, 0.04, 0.6) * 0.6);
+  const way = mix(-0.12, 1.3, EASE.camera(ramp(p, 0.02, 0.64)));
   const tip = W * way;
-  const bite = 6 + 17 * Math.abs(Math.cos(way * Math.PI * 2.6));
+  const bite = 14.5 + 8.5 * Math.cos(way * Math.PI * 5.2);
   const cutLine = (x: number) => y0 + Math.sin((x / W) * 5) * 9 * u;
   const xs = range(25).map((i) => (W * 1.04 * i) / 24 - W * 0.02);
   const edge = xs.map((x): Point => [x, cutLine(x)]);
   // what is already cut hangs down; when the cut is through the lower half drops
-  const hang = 5 * ramp(p, 0.14, 0.56) ** 1.4;
-  const fall = ramp(p, 0.5, 1);
-  const up = ramp(p, 0.54, 1) ** 1.8;
+  const hang = 5 * EASE.camera(ramp(p, 0.14, 0.6));
+  const fall = EASE.camera(ramp(p, 0.48, 1.04));
+  const up = EASE.camera(ramp(p, 0.52, 1));
   const top = toPath([[-30, -30], [W + 30, -30], ...edge.slice().reverse()]);
   const low = toPath([...edge, [W + 30, H + 30], [-30, H + 30]]);
   const half = (d: string, transform: string, origin: string) => (
@@ -209,8 +209,8 @@ const ScissorCut: React.FC<Props> = ({ children, presentationDirection, presenta
   return (
     <AbsoluteFill>
       {half(top, `translate(0px, ${(-H * 0.72 * up).toFixed(1)}px) rotate(${(3 * up).toFixed(2)}deg)`, "100% 0%")}
-      {half(low, `translate(${(-W * 0.06 * fall).toFixed(1)}px, ${(H * 0.92 * fall ** 2).toFixed(1)}px) rotate(${(-hang - 16 * fall ** 2).toFixed(2)}deg)`, `${W}px ${y0}px`)}
-      <Drawing opacity={solid * (1 - ramp(p, 0.6, 0.72))}>
+      {half(low, `translate(${(-W * 0.06 * fall).toFixed(1)}px, ${(H * 0.98 * fall).toFixed(1)}px) rotate(${(-hang - 16 * fall).toFixed(2)}deg)`, `${W}px ${y0}px`)}
+      <Drawing opacity={solid * (1 - EASE.camera(ramp(p, 0.56, 0.74)))}>
         {/* the line still to be cut */}
         <path d={`M${xs.filter((x) => x > tip + 60 * u).map((x) => `${x.toFixed(1)} ${cutLine(x).toFixed(1)}`).join("L") || `${W * 2} 0`}`} fill="none" stroke={COLORS.flagRed} strokeWidth={9 * u} strokeDasharray={`${30 * u} ${26 * u}`} />
         <g transform={`translate(${tip - 210 * u * 1.35} ${cutLine(tip)}) scale(${u * 1.35})`}>
@@ -228,17 +228,17 @@ const TILES = 6;
 const Dominoes: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   if (presentationDirection === "entering") return <Behind p={p} from={0.3}>{children}</Behind>;
-  const solid = ramp(p, 0, COVERED);
+  const solid = solidAt(p);
   const w = W / TILES;
   return (
     <AbsoluteFill>
       {range(TILES).slice().reverse().map((i) => {
-        // each one tips when the one before leans on it: first slowly, then as fast as it falls
-        const k = ramp(p, 0.12 + i * 0.09, 0.12 + i * 0.09 + 0.42);
-        const angle = 96 * k ** 2.4;
-        const slide = k > 0.72 ? ((k - 0.72) / 0.28) ** 1.6 : 0;
+        // each one tips when the one before leans on it
+        const k = ramp(p, 0.1 + i * 0.07, 0.1 + i * 0.07 + 0.55);
+        const angle = 100 * EASE.camera(k) ** 1.35;
+        const slide = EASE.camera(ramp(k, 0.4, 1)); // it lies down and goes out of the picture in one move
         return (
-          <AbsoluteFill key={i} style={{ transformOrigin: `${(i + 1) * w}px ${H}px`, transform: `translate(${(slide * W * 0.35).toFixed(1)}px, ${(slide * H * 0.5).toFixed(1)}px) rotate(${angle.toFixed(2)}deg)` }}>
+          <AbsoluteFill key={i} style={{ transformOrigin: `${(i + 1) * w}px ${H}px`, transform: `translate(${(slide * W * 0.45).toFixed(1)}px, ${(slide * H * 0.56).toFixed(1)}px) rotate(${angle.toFixed(2)}deg)` }}>
             <Drawing opacity={solid}>
               <rect x={i * w - 20 * u} y={12 * u} width={w} height={H} rx={18 * u} fill={WOOD_D} stroke={INK} strokeWidth={7 * u} />
               <rect x={i * w} y={4 * u} width={w} height={H - 8 * u} rx={18 * u} fill={SHEET} stroke={INK} strokeWidth={8 * u} />
@@ -258,11 +258,11 @@ const Dominoes: React.FC<Props> = ({ children, presentationDirection, presentati
 const Curtain: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { W, H, u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
-  const shut = p < 0.5 ? EASE.camera(ramp(p, 0, 0.47)) : 1 - EASE.camera(ramp(p, 0.52, 1));
+  const shut = p < 0.5 ? EASE.camera(ramp(p, 0, 0.49)) : 1 - EASE.camera(ramp(p, 0.51, 1));
   const half = (W / 2 + 20 * u) * shut;
   const isSeen = isExiting ? p < 0.5 : p >= 0.5;
   const folds = W > H ? 9 : 6;
-  const sway = Math.sin(p * 16) * 14 * u;
+  const sway = Math.sin(p * 8) * 13 * u * Math.min(1, swell(p) * 1.4);
   const cloth = (s: -1 | 1) => (
     <g transform={s > 0 ? `translate(${W} 0) scale(-1 1)` : undefined} stroke={INK}>
       <path d={`M${-20 * u} -20 H${half} ${range(9).map((i) => `Q${half + (i % 2 ? 16 : -14) * u + (sway * i) / 9} ${(H * (i + 0.5)) / 9} ${half + (sway * (i + 1)) / 9} ${(H * (i + 1)) / 9}`).join(" ")} V${H + 20} H${-20 * u} Z`} fill="#E5484F" strokeWidth={10 * u} />
@@ -282,7 +282,7 @@ const Curtain: React.FC<Props> = ({ children, presentationDirection, presentatio
       {range(folds * 4).map((i) => <path key={i} d={`M${(half * (i + 0.5)) / (folds * 4)} ${H * 0.97} v${H * 0.03}`} stroke={GOLD_D} strokeWidth={Math.max(3 * u, (half / (folds * 4)) * 0.4)} />)}
     </g>
   );
-  const rail = Math.min(ramp(p, 0, 0.12), 1 - ramp(p, 0.88, 1));
+  const rail = Math.min(solidAt(p), solidAt(1 - p));
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: isSeen ? 1 : 0, clipPath: `inset(0 ${Math.min(W / 2, half).toFixed(1)}px)` }}>{children}</AbsoluteFill>
@@ -332,22 +332,26 @@ const Gear: React.FC<{ turn: number }> = ({ turn }) => {
     </g>
   );
 };
-/** A wheel higher than the picture rolls from left to right; the cut runs down its middle. */
+/** A whole wheel, 40 % of the picture high, rolls from left to right; the scenes change behind its middle. */
 const roll = (Wheel: React.FC<{ turn: number }>): React.FC<Props> => {
   const Roll: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
-    const { W, H } = useFrameSize();
-    const r = Math.max(H * 0.62, W * 0.4);
-    const way = W + r * 2.06;
-    const x = -r * 1.03 + way * mix(p, EASE.camera(p), 0.35);
-    const cut = Math.min(W, Math.max(0, x));
-    if (presentationDirection === "exiting") return <AbsoluteFill style={{ clipPath: `inset(0 0 0 ${cut.toFixed(1)}px)` }}>{children}</AbsoluteFill>;
+    const { W, H, u } = useFrameSize();
+    const isExiting = presentationDirection === "exiting";
+    const r = H * (W > H ? 0.29 : 0.205);
+    const ground = H * (W > H ? 0.92 : 0.75);
+    const start = -r - 30 * u;
+    const way = W + 2 * (r + 30 * u);
+    const x = start + way * EASE.glide(p);
+    const scene = <ChangeBehind isExiting={isExiting} p={p} frames={frames} x={x} way={1}>{children}</ChangeBehind>;
+    if (isExiting) return scene;
     // it rolls and does not slip: the turn follows from the way
-    const turn = (((x + r) / r) * 180) / Math.PI;
+    const turn = ((x - W / 2) / r) * (180 / Math.PI);
     return (
       <AbsoluteFill>
-        <AbsoluteFill style={{ clipPath: `inset(0 ${(W - cut).toFixed(1)}px 0 0)` }}>{children}</AbsoluteFill>
-        <DirectionalBlur x={toSigma((way * SHUTTER) / frames) * 0.35}>
-          <Drawing><g transform={`translate(${x.toFixed(1)} ${(H - r * 0.98).toFixed(1)}) scale(${r.toFixed(1)})`}><Wheel turn={turn} /></g></Drawing>
+        {scene}
+        <Drawing><GroundShade x={x} y={ground} wide={r * 1.9} high={r * 0.16} dark={0.42} /></Drawing>
+        <DirectionalBlur x={toSigma(smearOf(EASE.glide, p, frames) * way) * 0.35}>
+          <Drawing><g transform={`translate(${x.toFixed(1)} ${(ground - r).toFixed(1)}) scale(${r.toFixed(1)})`}><Wheel turn={turn} /></g></Drawing>
         </DirectionalBlur>
       </AbsoluteFill>
     );
@@ -361,12 +365,12 @@ const CarWiper: React.FC<Props> = ({ children, presentationDirection, presentati
   const [px, py] = [W / 2, H * 1.5]; // the joint lies far below the picture, so the blade crosses it at a speed one can follow
   const long = Math.hypot(W / 2, H * 1.5) + 60 * u;
   const from = -Math.atan2(W / 2 + 130 * u, H * 0.5) * (180 / Math.PI);
-  const angle = mix(from, -from, mix(ramp(p, 0.24, 1), EASE.camera(ramp(p, 0.24, 1)), 0.4));
+  const angle = mix(from, -from, EASE.camera(ramp(p, 0.2, 1)));
   const at = (deg: number, r: number): Point => [px + Math.sin((deg * Math.PI) / 180) * r, py - Math.cos((deg * Math.PI) / 180) * r];
   // the part that is already wiped, as a slice of pie
   const wiped = toPath([[px, py], ...range(25).map((i) => at(mix(from - 6, angle, i / 24), long * 1.3))]);
-  const isWiping = p > 0.24;
-  const wet = ramp(p, 0, 0.24);
+  const isWiping = p > 0.2;
+  const wet = EASE.camera(ramp(p, 0, 0.3));
   if (presentationDirection === "exiting") return (
     <AbsoluteFill style={{ clipPath: isWiping ? `path(evenodd, "${whole}${wiped}")` : undefined }}>
       <AbsoluteFill style={{ filter: wet > 0.05 ? `blur(${(wet * 5 * u).toFixed(1)}px)` : undefined }}>{children}</AbsoluteFill>
@@ -374,11 +378,11 @@ const CarWiper: React.FC<Props> = ({ children, presentationDirection, presentati
       <Drawing>
         {range(W > H ? 64 : 46).map((i) => {
           const hit = pick(i, 1) * 0.2;
-          const k = ramp(p, hit, hit + 0.05);
+          const k = EASE.out(ramp(p, hit, hit + 0.16));
           if (k <= 0) return null;
           const r = (16 + pick(i, 2) ** 2 * 46) * u;
           const x = pick(i, 3) * W;
-          const run = Math.max(0, p - hit - 0.08) * H * (0.1 + pick(i, 4) * 0.45) * (r > 30 * u ? 1 : 0);
+          const run = Math.max(0, p - hit - 0.08) ** 1.6 * H * (0.1 + pick(i, 4) * 0.45) * (r > 30 * u ? 1 : 0);
           const y = pick(i, 5) * H * 1.05 - H * 0.03 + run;
           return (
             <g key={i} transform={`translate(${x} ${y}) scale(${k})`}>
@@ -419,7 +423,7 @@ const Wallpaper: React.FC<Props> = ({ children, presentationDirection, presentat
   const strips = W > H ? 5 : 3;
   const w = W / strips;
   const thick = 120 * u;
-  const done = range(strips).map((i) => mix(-thick, H + thick * 1.4, EASE.inOut(ramp(p, 0.02 + i * (0.42 / (strips - 1)), 0.02 + i * (0.42 / (strips - 1)) + 0.52)) * 0.6 + ramp(p, 0.02 + i * (0.42 / (strips - 1)), 0.02 + i * (0.42 / (strips - 1)) + 0.52) * 0.4));
+  const done = range(strips).map((i) => { const from = 0.02 + i * (0.36 / (strips - 1)); return mix(-thick, H + thick * 1.4, EASE.camera(ramp(p, from, from + 0.6))); });
   const hung = done.map((y, i) => (y > 0 ? `M${i * w} 0H${(i + 1) * w}V${y.toFixed(1)}H${i * w}Z` : "")).join("");
   if (presentationDirection === "exiting") return <AbsoluteFill style={{ clipPath: hung ? `path(evenodd, "${whole}${hung}")` : undefined }}>{children}</AbsoluteFill>;
   const card = 1 - ramp(p, 0.82, 1);
@@ -457,13 +461,14 @@ const CoinFlood: React.FC<Props> = ({ children, presentationDirection, presentat
   const isSeen = isExiting ? p < 0.5 : p >= 0.5;
   const r = Math.max(W / 5.4, H / 9);
   const [cols, rows] = [Math.ceil(W / (r * 1.12)) + 1, Math.ceil(H / (r * 1.1)) + 1];
-  const speed = H * 1.3 + r * 2;
-  const fall = (p - 0.5) * 2 * mix(1, 0.88, Math.sin(Math.PI * p));
+  const speed = H * 1.12 + r * 1.6;
+  const pour = (q: number) => EASE.glide(q) * 2 - 1; // it swells and dies down
+  const fall = pour(p);
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ opacity: isSeen ? 1 : 0 }}>{children}</AbsoluteFill>
       {!isExiting && (
-        <DirectionalBlur y={toSigma((speed * 2 * SHUTTER) / frames) * 0.26}>
+        <DirectionalBlur y={toSigma(smearOf(pour, p, frames) * speed) * 0.26}>
           <Drawing>
             {range(cols * rows).map((n) => {
               const i = (n * 13) % (cols * rows);
@@ -482,7 +487,7 @@ const CoinFlood: React.FC<Props> = ({ children, presentationDirection, presentat
               </g>;
             })}
             {/* one last look at the light: small sparks on the edges */}
-            {range(6).map((i) => { const k = ramp(p, 0.3 + i * 0.05, 0.44 + i * 0.05); return k > 0 && k < 1 ? <path key={i} d="M0 -1 L0.16 -0.16 L1 0 L0.16 0.16 L0 1 L-0.16 0.16 L-1 0 L-0.16 -0.16 Z" fill={PAPER} stroke={INK} strokeWidth="0.08" transform={`translate(${W * pick(i, 7)} ${H * pick(i, 8)}) scale(${Math.sin(Math.PI * k) * 70 * u})`} /> : null; })}
+            {range(6).map((i) => { const k = ramp(p, 0.24 + i * 0.05, 0.5 + i * 0.05); return k > 0 && k < 1 ? <path key={i} d="M0 -1 L0.16 -0.16 L1 0 L0.16 0.16 L0 1 L-0.16 0.16 L-1 0 L-0.16 -0.16 Z" fill={PAPER} stroke={INK} strokeWidth="0.08" transform={`translate(${W * pick(i, 7)} ${H * pick(i, 8)}) scale(${swell(k) * 70 * u})`} /> : null; })}
           </Drawing>
         </DirectionalBlur>
       )}
@@ -525,26 +530,38 @@ const Suitcase: React.FC<{ i: number; w: number }> = ({ i, w }) => {
   );
 };
 const LuggageBelt: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p, presentationDurationInFrames: frames }) => {
-  const { W, H } = useFrameSize();
+  const { W, H, u } = useFrameSize();
+  const id = `belt-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const isExiting = presentationDirection === "exiting";
   const one = 560;
-  const n = Math.ceil(((W * 1.12 + H * 0.3) / H) * (1000 / one));
-  const long = (n * one * H) / 1000;
-  const start = W + H * 0.06;
-  const nose = start - p * (start + long + H * 0.06);
-  if (presentationDirection === "exiting") return <AbsoluteFill style={{ clipPath: `inset(0 ${Math.max(0, W - nose - H * 0.05).toFixed(1)}px 0 0)` }}>{children}</AbsoluteFill>;
+  const n = W > H ? 4 : 3;
+  const k = (H * (W > H ? 0.54 : 0.37)) / 1000;
+  const long = n * one * k;
+  const start = W + 30 * u;
+  const way = start + long + 30 * u;
+  const nose = start - EASE.glide(p) * way;
+  const scene = <ChangeBehind isExiting={isExiting} p={p} frames={frames} x={nose + long / 2} way={-1}>{children}</ChangeBehind>;
+  if (isExiting) return scene;
+  const [from, to] = [-620, n * one + 620];
+  const seen = Math.min(EASE.camera(ramp(p, 0, 0.2)), 1 - EASE.camera(ramp(p, 0.8, 1)));
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ clipPath: `inset(0 0 0 ${Math.min(W, Math.max(0, nose + long - H * 0.05)).toFixed(1)}px)` }}>{children}</AbsoluteFill>
-      <DirectionalBlur x={toSigma(((start + long) / frames) * SHUTTER) * 0.45}>
-        <svg width={long} height={H} viewBox={`0 0 ${n * one} 1000`} style={{ position: "absolute", left: nose, top: 0, overflow: "visible" }}>
-          {/* a light wall of the hall closes the gaps between the cases; the brand mark stands in front of it */}
-          <path d={`M10 -20 H${n * one - 10} V1000 H10 Z`} fill="#EEF2FA" stroke={INK} strokeWidth="11" />
-          <path d={`M10 150 H${n * one - 10}`} stroke={COLORS.yellow} strokeWidth="26" />
-          <path d={`M10 132 H${n * one - 10} M10 168 H${n * one - 10}`} stroke={INK} strokeWidth="7" />
-          {range(n).map((i) => <g key={i} transform={`translate(${i * one + 14} ${200 + pick(i, 3) * 26}) scale(1 ${0.79 - pick(i, 3) * 0.028})`}><Suitcase i={i} w={one - 28} /></g>)}
-          <path d={`M-10 925 H${n * one + 10} V1020 H-10 Z`} fill="#33405C" stroke={INK} strokeWidth="11" />
-          {range(n * 5).map((i) => <path key={i} d={`M${i * (one / 5) + 20} 940 l-26 66`} stroke="#5B6B8C" strokeWidth="11" strokeLinecap="round" />)}
-        </svg>
+      {scene}
+      <DirectionalBlur x={toSigma(smearOf(EASE.glide, p, frames) * way) * 0.32}>
+        <Drawing>
+          <g transform={`translate(${nose.toFixed(1)} ${(H * (W > H ? 0.95 : 0.765) - 1020 * k).toFixed(1)}) scale(${k.toFixed(4)})`}>
+            {/* the belt is there only around the cases and fades out ahead of and behind them */}
+            <linearGradient id={`${id}near`} gradientUnits="userSpaceOnUse" x1={from} x2={to} y1="0" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset="0.24" stopColor="#fff" /><stop offset="0.76" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <mask id={id} maskUnits="userSpaceOnUse" x={from} y="880" width={to - from} height="180"><rect x={from} y="880" width={to - from} height="180" fill={`url(#${id}near)`} /></mask>
+            <g mask={`url(#${id})`} opacity={seen}>
+              <path d={`M${from - 20} 925 H${to + 20} V1020 H${from - 20} Z`} fill="#33405C" stroke={INK} strokeWidth="11" />
+              {range(Math.ceil((to - from) / 112)).map((i) => <path key={i} d={`M${from + i * 112} 940 l-26 66`} stroke="#5B6B8C" strokeWidth="11" strokeLinecap="round" />)}
+            </g>
+            {range(n).map((i) => <g key={i} transform={`translate(${i * one + 14} ${200 + pick(i, 3) * 26}) scale(1 ${0.79 - pick(i, 3) * 0.028})`}><Suitcase i={i} w={one - 28} /></g>)}
+          </g>
+        </Drawing>
       </DirectionalBlur>
     </AbsoluteFill>
   );
