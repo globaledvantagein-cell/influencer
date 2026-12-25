@@ -22,7 +22,7 @@ type Look = { fur: string; band: string; base: string };
 const WORKER: Look = { fur: "#B07A33", band: "#E3AE4C", base: "#6E4218" };
 const YOUNG: Look = { fur: "#CFC3A6", band: "#EAD7A6", base: "#93734A" };
 /** So many pictures of one stride: enough that the legs glide from one to the next. */
-const POSES = 18;
+const POSES = 30; // so many that the small bees take a new one in every frame at 60 fps
 const Legs = ({ k }: { k: number }) => { // three legs are on the comb while the other three go forward
   const swing = 2 * Math.sin((k / POSES) * TAU);
   return <path d={[-1, 1].map((s) => { const w = swing * s; return `M${s * 3} -2.4L${s * 6.4} ${f(-4.6 + w)}L${s * 7.6} ${f(-8.4 + w)}M${s * 3.8} 0.4L${s * 8.2} ${f(0.8 - w)}L${s * 10} ${f(4 - w)}M${s * 3.2} 3L${s * 7.2} ${f(6.6 + w)}L${s * 7.8} ${f(11.6 + w)}`; }).join("")} fill="none" {...line} strokeWidth="1.25" />;
@@ -167,7 +167,7 @@ const Dancer: React.FC<{ t: number }> = ({ t }) => {
   return (
     <g transform={`translate(${dance.x.toFixed(3)} ${dance.y.toFixed(3)}) rotate(${f3(dance.way)}) scale(0.2)`}>
       {dance.wag > 0.02 && [0, 1].map((n) => { const q = wrap(t + n * 10, 20) / 20; return <path key={n} d={[-1, 1].map((s) => `M${f(s * (10 + q * 8))} ${f(-2 - q * 4)}Q${f(s * (13 + q * 9))} 5 ${f(s * (10 + q * 8))} ${f(13 + q * 5)}`).join("")} fill="none" stroke="#FFF6D8" strokeWidth="1.1" strokeLinecap="round" opacity={f(0.75 * dance.wag * Math.sin(q * Math.PI))} />; })}
-      <Legs k={gait(t)} />{dance.wag > 0.02 && [-1, 1].map((s) => <g key={s} transform={`rotate(${f3(s * swing)} 0 -8)`} opacity={f(0.5 * dance.wag)}><Abdomen look={WORKER} /><FoldedWings open={18} /></g>)}
+      <Legs k={(wrap(t, STRIDE) / STRIDE) * POSES} />{dance.wag > 0.02 && [-1, 1].map((s) => <g key={s} transform={`rotate(${f3(s * swing)} 0 -8)`} opacity={f(0.5 * dance.wag)}><Abdomen look={WORKER} /><FoldedWings open={18} /></g>)}
       <g opacity={f(1 - 0.35 * dance.wag)}><Abdomen look={WORKER} /></g><Chest look={WORKER} /><g opacity={f(1 - 0.5 * dance.wag)}><FoldedWings open={18} /></g><Baskets fill="#A9B07A" />
     </g>
   );

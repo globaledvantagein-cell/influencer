@@ -507,7 +507,7 @@ const HomeDoor = ({ t }: { t: number }) => {
   return (
     <g>
       <defs><clipPath id="letter-floor"><path d={poly(cam, edge)} /></clipPath><clipPath id="letter-room"><path d={poly(cam, [[0, -69, -200], [0, -69, 300], [300, -69, 300], [300, -69, -200]])} /></clipPath><clipPath id="letter-look"><circle r={LOOK.r - 1} /></clipPath></defs>
-      <g transform={`translate(${f2(at[0])} ${f2(at[1])}) scale(${size.toFixed(4)})`} opacity={f2(part(t, HAND, HAND + 7))}>{Stage}</g>
+      <g transform={`translate(${f2(at[0])} ${f2(at[1])}) scale(${size.toFixed(4)})`} opacity={f2(part(t, HAND, HAND + 4))}>{Stage}</g>
       {t < 387 && <g transform={`matrix(${start.map((s, i) => mix(s, goal[i], carry).toFixed(4)).join(" ")})`}><Letter w={8} print={80} marks={28} dent={1} /></g>}
       {/* magnifier: follows the letter from the slot to the mat */}
       {lens > 0.01 && <g><path d={[-1, 1].map((k) => `M${f2(at[0] + lx * size + 9 * k)} ${f2(at[1] + ly * size - 5)} L${f2(LOOK.x + LOOK.r * 0.74 * k * lens)} ${f2(LOOK.y + LOOK.r * 0.62 * lens)}`).join(" ")} stroke={INK} strokeWidth="1.6" strokeDasharray="3 3" opacity={f2(part(t, 400, 409) * (1 - part(t, 415, 424)))} /><g transform={`translate(${LOOK.x} ${LOOK.y}) scale(${f4(lens)})`}><circle r={LOOK.r} fill="#F4E7C8" /><g clipPath="url(#letter-look)"><g transform={`scale(${LOOK.size}) translate(${f2(-lx)} ${f2(-ly)})`}>{Stage}</g></g><circle r={LOOK.r} fill="none" stroke={INK} strokeWidth="7" /><circle r={LOOK.r} fill="none" stroke="#DDAE48" strokeWidth="3" /><path d="M-31 -12 Q-26 -25 -14 -31" stroke={PAPER} strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.7" /></g></g>}
