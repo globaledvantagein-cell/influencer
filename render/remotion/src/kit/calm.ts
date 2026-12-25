@@ -17,11 +17,12 @@ export const toAndFro = (t: number, half: number) => { const p = 0.5 - 0.5 * Mat
 export const lamp = (t: number, every: number) => 0.5 - 0.5 * Math.cos((2 * Math.PI * t) / every);
 
 const channels = new Map<string, number[]>();
-/** Red, green, blue of `#rrggbb`, or of a colour that is already a mixture: `rgb(1,2,3)`. */
-const channelsOf = (colour: string) => (colour.startsWith("rgb") ? (colour.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) : [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
+const channelsOf = (hex: string) => {
+  const known = channels.get(hex);
   if (known) return known;
   const long = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, "$&$&") : hex;
-  const made = [1, 3, 5].map((i) => parseInt(long.slice(i, i + 2), 16));
+  // a colour can be a mixture already: rgb(1,2,3)
+  const made = hex.startsWith("rgb") ? (hex.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) : [1, 3, 5].map((i) => parseInt(long.slice(i, i + 2), 16));
   channels.set(hex, made);
   return made;
 };
