@@ -118,7 +118,7 @@ export const MIDDLE = { x: 100, crown: -25, wide: 126, high: 92 };
 export const onCanopy = (t: number, across: number, down: number) => {
   const open = openAt(t);
   const wide = MIDDLE.wide * (0.1 + 0.9 * open) * (1 + 0.012 * Math.sin(t * 0.1));
-  const crown = mix(118, MIDDLE.crown, soft(t, 18, 72) * (0.8 + 0.2 * open));
+  const crown = mix(118, MIDDLE.crown, soft(t, 12, 66) * (0.8 + 0.2 * open));
   const a = across * 1.5;
   const u = down * 1.42;
   const flutter = down ** 4 * (1.6 + 5 * Math.max(0, 1 - open)) * Math.sin(t * 0.2 - across * 7);

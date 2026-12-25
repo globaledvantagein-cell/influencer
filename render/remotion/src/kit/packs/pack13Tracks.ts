@@ -62,7 +62,7 @@ const timeWay = (way: Way, frames: number, isMoving: boolean) => {
   if (!isMoving) speed[0] = 0.25;
   speed[speed.length - 1] = 0.25;
   // it rolls to its stand like a driver who lets the brake go at the very end, and starts as softly
-  const calm = (away: number) => 0.25 + 0.075 * away * STEP;
+  const calm = (away: number) => 0.25 + 0.15 * away * STEP;
   for (let i = 0; i < speed.length; i++) speed[i] = Math.min(speed[i], calm(speed.length - 1 - i), isMoving ? top : calm(i));
   const push = 0.26;
   for (let i = 1; i < speed.length; i++) speed[i] = Math.min(speed[i], Math.sqrt(speed[i - 1] ** 2 + 2 * push * STEP));

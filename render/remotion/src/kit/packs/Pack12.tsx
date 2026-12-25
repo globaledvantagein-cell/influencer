@@ -677,7 +677,7 @@ const ScaffoldFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const dust = sheetDustAt(t);
   const glints = [[38, 44, 13], [158, 30, 17], [172, 128, 12], [64, 150, 10]].map(([x, y, r], i) => { const age = t - DONE + 12 - i * 11; return { x, y, r: age < 0 ? 0 : r * bump(age % 96, 0, 50) }; });
   return (
-    <OnObject size={size} opacity={seen}>
+    <OnObject size={size} opacity={seen * soft(t, 0, 18)}>
       <defs><radialGradient id={`${id}b`} cx="0.4" cy="0.36"><stop offset="0" stopColor="#fff" stopOpacity="0.8" /><stop offset="0.45" stopColor="#fff" stopOpacity="0.1" /><stop offset="0.7" stopColor="#0B1E52" stopOpacity="0.5" /><stop offset="1" stopColor="#0B1E52" stopOpacity="0" /></radialGradient></defs>
       {!isLite && <OldDust t={t} />}
       <Sheet t={t} id={id} />
@@ -812,7 +812,7 @@ export const ScaffoldRise: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const hasArm = t > 58;
   const puffs = thuds.map((age, n) => range(6).map((i) => { const k = 1 - Math.exp(-age / 20); const seed = i + n * 7; return ellipse(chute.x - 30 * site + (i - 2.5) * 13 * k * site * 1.5, heap - 5 - k * mix(4, 26, pick(seed, "tdy")) * site, mix(4, 10, pick(i, "tdr")) * (0.4 + k) * soft(age, 0, 16) * (1 - soft(age, 16, 70)) * site); }).join("")).join("");
   return (
-    <Full opacity={seen}>
+    <Full opacity={seen * soft(t, 0, 18)}>
       <defs><linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D5D9E4" /><stop offset="1" stopColor="#B3BACB" /></linearGradient></defs>
       <g transform={place}>
         {isShort ? (
@@ -1033,7 +1033,7 @@ export const PaintRoller: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const glow = soft(t, TIMES.peel[1] - 4, TIMES.peel[1] + 22);
   const shape = [[FIELD.left, SKIRT], [FIELD.left, FIELD.eaves], [FIELD.x, FIELD.peak], [FIELD.right, FIELD.eaves], [FIELD.right, SKIRT]] as const;
   return (
-    <Full opacity={seen}>
+    <Full opacity={seen * soft(t, 0, 18)}>
       <defs><linearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E3B57A" /><stop offset="1" stopColor="#C98F4E" /></linearGradient></defs>
       <g transform={place}>
         {isShort ? <g transform={`translate(100 ${fine(foot + sunk)}) scale(${site.toFixed(3)})`}><g transform={`translate(0 -48) scale(1 ${Math.min(1, ((foot - words.bottom) / site - 56) / 120).toFixed(3)}) translate(0 48)`}><EmptyRoom id={id} t={t} /></g><g transform="translate(-72 -134)"><Swatches t={t} /></g></g>
