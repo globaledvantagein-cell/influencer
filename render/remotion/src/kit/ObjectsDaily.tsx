@@ -1,3 +1,4 @@
+import { EdgeFade } from "./EdgeFade";
 import { blend, lamp, loop, puff, soft } from "./calm";
 import { swell } from "./motion";
 import { PfandObject } from "./ObjectPfand";
@@ -460,10 +461,7 @@ const CarObject: Draw = ({ t }) => {
   const signX = wrap(330 - s * 0.62, 330) - 60;
   return (
     <>
-      <clipPath id="daily-road">
-        <rect x="4" y="-10" width="192" height="196" rx="4" />
-      </clipPath>
-      <g clipPath="url(#daily-road)" opacity={ease(t, 0, 18)}>
+      <EdgeFade id="daily-road" y={-20} height={206} fade={34}><g opacity={ease(t, 0, 18)}>
         {/* hills, wind turbine, trees, sign */}
         {[0, 1, 2].map((i) => {
           const x = wrap(i * 130 + 60 - s * 0.07, 390) - 190;
@@ -509,13 +507,14 @@ const CarObject: Draw = ({ t }) => {
         {[0, 1, 2, 3].map((i) => (
           <path key={i} d={`M${wrap(i * 66 - s * 1.35, 264) - 40} 181 h30`} stroke={PAPER} strokeWidth="4" strokeLinecap="round" />
         ))}
-      </g>
+      </g></EdgeFade>
       <path d="M4 187 H196" {...o} />
       {/* the car */}
       <g transform={`translate(${(1 - arrive) * -120} 0)`}>
         <ellipse cx="100" cy="175" rx="74" ry="5" fill={INK} opacity="0.3" />
         <g transform={`translate(0 ${ride}) rotate(${pitch} 100 160)`}>
-          <path d="M172 143 L214 132 V162 L172 151 Z" fill={YELLOW_L} opacity={light * (0.55 + Math.sin(t / 14) * 0.05)} />
+          <linearGradient id="daily-beam"><stop offset="0" stopColor={YELLOW_L} /><stop offset="0.45" stopColor={YELLOW_L} stopOpacity="0.55" /><stop offset="1" stopColor={YELLOW_L} stopOpacity="0" /></linearGradient>
+          <path d="M172 143 L214 132 V162 L172 151 Z" fill="url(#daily-beam)" opacity={light * (0.55 + Math.sin(t / 14) * 0.05)} />
           <path d="M24 158 Q18 158 19 148 L22 134 Q24 127 32 125 L46 121 L62 98 Q66 92 74 92 H114 Q122 92 128 98 L148 119 L168 125 Q178 128 179 138 L180 152 Q180 158 174 158 Z" fill={YELLOW} {...o} />
           <path d="M22 146 Q60 152 100 148 T179 144 L179.4 152 Q179 155.6 174 155.6 H24 Q20.6 155 22 146 Z" fill={YELLOW_D} {...none} />
           <path d="M30 129 Q38 126 48 124.6" fill="none" stroke={YELLOW_L} strokeWidth="3" strokeLinecap="round" />
