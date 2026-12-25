@@ -1,5 +1,5 @@
 // Renders a short 60 fps clip of the kit without a voice, to look at motion. Pictures and clips go to build/ (not in git).
-// Usage: node tools/demo.mjs scenes.json build/demo.mp4 [--fps=60] [--scale=0.5] [--from=0 --to=119] [--long] [--strip=12] [--curve] [--jobs=2]
+// Usage: node tools/demo.mjs scenes.json build/demo.mp4 [--fps=60] [--scale=0.5] [--from=0 --to=119] [--transition=0.9] [--long] [--strip=12] [--curve] [--jobs=2]
 //   scenes.json = [{ "type": "hook", "seconds": 3, "headline": "...", "icon": "coin", "vfx": "...", "transition_in": "..." }, ...]
 //   --strip=12  also writes 12 frames, evenly spread, side by side (build/demo.png)
 //   --curve     prints how much the picture changes from frame to frame: it has to rise and fall softly, without a spike
@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 const [input, output] = args.filter((a) => !a.startsWith("--"));
 const option = (name, or) => { const a = args.find((v) => v === `--${name}` || v.startsWith(`--${name}=`)); return a === undefined ? or : a.includes("=") ? Number(a.split("=")[1]) : true; };
 const fps = option("fps", 60);
-const transition = Math.round(0.9 * fps);
+const transition = Math.round(option("transition", 0.9) * fps);
 let at = 0;
 const list = JSON.parse(readFileSync(input, "utf8"));
 const scenes = list.map(({ seconds = 3, items, item_times: times, ...scene }, i) => {
