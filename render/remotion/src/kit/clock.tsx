@@ -45,6 +45,15 @@ export const between = (table: ArrayLike<number>, t: number): number => {
   return table[i] + (next - table[i]) * (at - i);
 };
 
+/**
+ * An invisible page as the first thing in a layer. Chrome gives scattered pieces a layer each, and blending those in is most of the work
+ * of a frame; if the layer is as large as the page from the start, they are all painted into it. It also keeps the layer on the same dots.
+ */
+export const WholePage: React.FC = () => <div style={{ position: "absolute", inset: -PAGE_SPARE, backgroundColor: "rgb(255 255 255 / 0.003)" }} />;
+export const PAGE_SPARE = 40; // px beyond the page, for a camera that moves
+/** For the camera: cuts off what nobody sees; pieces that reach out further than the invisible page would get a layer of their own again. */
+export const pageClip: React.CSSProperties = { overflow: "clip", overflowClipMargin: PAGE_SPARE };
+
 /* ------------------------------------------------------------------ motion blur */
 /** How long the shutter is open, as a part of one frame: 0.9 is the softest that still looks like a camera at 60 fps. */
 export const SHUTTER = 0.9;
@@ -68,6 +77,7 @@ export const Shutter: React.FC<{ open: number; children: React.ReactNode }> = ({
     <AbsoluteFill style={{ isolation: "isolate" }}>
       {pictures.map(({ share, late }, i) => (
         <AbsoluteFill key={i} style={{ opacity: share, mixBlendMode: "plus-lighter" }}>
+          <WholePage />
           {/* late first, then the speed of the scene: in slow motion the smear is short too */}
           <ClockContext.Provider value={(ticks) => outer(ticks + late)}>{children}</ClockContext.Provider>
         </AbsoluteFill>

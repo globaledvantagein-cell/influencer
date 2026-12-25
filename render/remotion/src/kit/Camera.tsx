@@ -1,4 +1,4 @@
-import { useKitConfig, useKitFrame } from "./clock";
+import { pageClip, useKitConfig, useKitFrame, WholePage } from "./clock";
 import { noise2D } from "@remotion/noise";
 import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
@@ -44,7 +44,10 @@ export const Camera: React.FC<{
         transformOrigin: `50% ${width > height ? 120 : 268}px`,
       }}
     >
-      {children}
+      <AbsoluteFill style={pageClip}>
+        <WholePage />
+        {children}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

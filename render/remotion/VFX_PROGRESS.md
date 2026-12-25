@@ -3,7 +3,8 @@
 - **All 15 points are done**, see the commits on 26 December. New: words and object are measured on the page, so every effect knows where they stand
 - **All 213 effects checked** in a hook with a flap board, a hook, a quote and a stat, at four moments, in both formats (`tools/checkCover.mjs`): nothing covers the words or the site name
 - **30 new effects** for the topics of englishjobsgermany.com: jobs of the week (23), visa and news (24), pay (26), study and first job (27), life in Germany (28), the website (29), calm scenery for list, steps, compare, bars, stat and cta (30)
-- **Slow to render while on screen** (a plain scene = 1.0, measured on a quiet laptop): `searchBeam` 1.9, `cityFolds` 1.7, `filterFunnel` 1.6, `payClimb` 1.5. Use one of them per video
+- **Rendering is faster for every video** (26 December, evening): a plain scene takes about a fifth less time, effects up to 40 % less. The grain is painted once, and Chrome paints a scene into one layer instead of up to thirty
+- **Still slow while on screen** (a plain scene = 1.0): `rainToSun` 2.0, `borderOpens` 1.9, `alertBells` 1.8, `flowerBloom` 1.75, `siteBuilds`, `guillocheWeave`, `compassNeedle`, `cityFolds`, `offerRain`, `tideFoam`, `roomUnpacks` about 1.6. Use one of them per video. All calm sceneries cost nothing (1.0)
 
 # Night run of 24 December: progress
 

@@ -1,5 +1,5 @@
 import { useKitConfig, useKitFrame } from "../kit/clock";
-import { FX_REACH, isFast, MELTING_FX, MIST_FX, OBJECT_FX, SCENE_FX, shutterAt, SKY_FX, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
+import { FX_REACH, hasFastMoments, isFast, MELTING_FX, MIST_FX, OBJECT_FX, SCENE_FX, shutterAt, SKY_FX, TIGHT_FX, TIGHT_SCENE_FX } from "../kit/fxLists";
 import { clearOfName, mistBehindWords } from "../kit/particleTools";
 import React from "react";
 import { AbsoluteFill, Img, interpolate, spring, staticFile } from "remotion";
@@ -147,7 +147,8 @@ const BackLayers: React.FC<BackProps> = ({ s, at, objectStart, format }) => {
     const seen = TIGHT_SCENE_FX.includes(s.vfx) && (roomOf(zone, format) ?? TIGHT_ROOM) < TIGHT_ROOM ? tightZone(zone) : zone;
     // a two-part effect keeps the time of its object
     const start = isKeyOf(OBJECT_FX, s.vfx) && objectStart !== undefined ? objectStart + OBJECT_FX[s.vfx][1] : Math.max(0, at - 8);
-    return <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{(format === "long" && !SKY_FX.includes(s.vfx)) || MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={netOf(s.vfx, W, H, zone)}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />}</Shutter>;
+    const scenery = (format === "long" && !SKY_FX.includes(s.vfx)) || MELTING_FX.includes(s.vfx) ? <AbsoluteFill style={netOf(s.vfx, W, H, zone)}><Effect start={start} zone={seen} /></AbsoluteFill> : <Effect start={start} zone={seen} />;
+    return hasFastMoments("behind", s.vfx) ? <Shutter open={shutterAt("behind", s.vfx, frame - start)}>{scenery}</Shutter> : scenery;
   }
   if (s.vfx === "flash") return <ImpactFlash start={at} color={COLORS.yellow} />;
   if (s.vfx === "grain") return <Grain intensity={3} />;
@@ -303,7 +304,8 @@ const HeroSeen: React.FC<HeroProps> = (p) => {
   const { from = 0, speed } = p.story;
   const late = isKeyOf(OBJECT_FX, p.vfx) ? OBJECT_FX[p.vfx][1] : 0;
   const open = t > 0 ? Math.max(shutterAt("object", p.name, from + storyAt(t, speed)), shutterAt("around", p.vfx, t - late)) : 0;
-  return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}><Shutter open={open}><HeroParts {...p} /></Shutter></div>;
+  const canBeFast = hasFastMoments("object", p.name) || hasFastMoments("around", p.vfx);
+  return <div style={{ position: "relative", width: p.size, height: p.size * 1.04, order: p.vfx === "waveBreak" ? 1 : undefined }}>{canBeFast ? <Shutter open={open}><HeroParts {...p} /></Shutter> : <HeroParts {...p} />}</div>;
 };
 const Hero: React.FC<Omit<HeroProps, "room"> & { format: "short" | "long" }> = ({ format, ...props }) => {
   const zone = React.useContext(ZoneContext);

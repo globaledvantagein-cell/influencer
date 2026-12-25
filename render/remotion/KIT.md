@@ -442,6 +442,9 @@ Rules when adding one:
 - Nothing flashes more than once a second.
 - **Blur only with `softBlur(px)` / `blurOf(px)`** (`src/kit/softBlur.tsx`), never `filter: "blur(...)"` for a blur that changes: the
   browser rounds that one to whole pixels (nothing below 0.8 px, then 1.4, 1.9, 2.4 ...), so focus snaps in one frame.
+- **What makes a frame slow is not your code (about 5 ms) but the layers Chrome builds.** No `<canvas>` on the page (each is a layer; draw into one
+  off the page and show it as `<Img>`), no `will-change` or 3-D transforms inside an effect, no SVG filter over a large area that has to be worked out every
+  frame. Measure with `node tools/measureCost.mjs name`; aim for 1.3 or less.
 - Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.
 - Movement is real: free fall for coins, air drag and tumbling for paper, streaks as long as the shutter is open.
 - Expensive, so don't: `backdrop-filter`, live `feTurbulence`, one filter per particle.

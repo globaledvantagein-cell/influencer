@@ -1,7 +1,7 @@
 import { useKitConfig, useKitFrame } from "./clock";
 import { noise2D } from "@remotion/noise";
-import React from "react";
-import { AbsoluteFill } from "remotion";
+import React, { useLayoutEffect, useState } from "react";
+import { AbsoluteFill, Img, useDelayRender } from "remotion";
 import { COLORS } from "./theme";
 
 /**
@@ -38,15 +38,37 @@ export const Background: React.FC<{ accent?: number }> = ({ accent = 0 }) => {
   );
 };
 
-/** Static SVG turbulence; 3.5 % opacity. Static on purpose: moving grain makes the video heavier to encode. */
-const Grain: React.FC = () => (
-  <AbsoluteFill style={{ opacity: 0.035, mixBlendMode: "multiply" }}>
-    <svg width="100%" height="100%">
-      <filter id="grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
-      <rect width="100%" height="100%" filter="url(#grain)" />
-    </svg>
-  </AbsoluteFill>
-);
+const noiseOf = (width: number, height: number) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>`)}`;
+
+/** The noise as an ordinary picture, painted once per page. */
+const paintNoise = async (width: number, height: number) => {
+  const drawn = new Image();
+  drawn.src = noiseOf(width, height);
+  await drawn.decode();
+  const sheet = document.createElement("canvas");
+  [sheet.width, sheet.height] = [width, height];
+  sheet.getContext("2d")?.drawImage(drawn, 0, 0);
+  return sheet.toDataURL("image/png");
+};
+
+/**
+ * Static SVG turbulence; 3.5 % opacity. Static on purpose: moving grain makes the video heavier to encode.
+ * As a live filter the browser would work it out again for every frame, a quarter of a plain scene's time. It is an <img> and not
+ * a <canvas>, because a canvas is a layer of its own, and blending that one in costs even more than the filter.
+ */
+const Grain: React.FC = () => {
+  const { width, height } = useKitConfig();
+  const [src, setSrc] = useState<string | null>(null);
+  const { delayRender, continueRender, cancelRender } = useDelayRender();
+  useLayoutEffect(() => {
+    const handle = delayRender("Painting the grain of the background");
+    let isHere = true;
+    paintNoise(width, height)
+      .then((noise) => { if (isHere) setSrc(noise); })
+      .then(() => continueRender(handle), cancelRender);
+    return () => { isHere = false; continueRender(handle); };
+  }, [width, height, delayRender, continueRender, cancelRender]);
+  if (!src) return null;
+  return <Img src={src} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.035, mixBlendMode: "multiply" }} />;
+};

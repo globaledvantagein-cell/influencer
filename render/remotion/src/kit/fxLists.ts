@@ -54,4 +54,6 @@ const OPENING = 3; // ticks the shutter takes to open and to close, so the blur 
 /** How far the shutter is open at that moment, 0 to 1. */
 export const shutterAt = (kind: FastKind, name: unknown, moment: number): number =>
   Math.max(0, ...(FAST[`${kind}:${String(name)}`] ?? []).map(([from, to]) => Math.min(1, (Math.min(moment - from, to - moment) + 1) / OPENING)));
+/** Whether it ever gets fast. What never does needs no shutter round it, which is a layer of its own. */
+export const hasFastMoments = (kind: FastKind, name: unknown) => `${kind}:${String(name)}` in FAST;
 export const isFast = (kind: FastKind, name: unknown, moment: number) => shutterAt(kind, name, moment) > 0;
