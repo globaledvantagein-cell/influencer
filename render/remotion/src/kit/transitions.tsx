@@ -2,7 +2,7 @@ import type { TransitionPresentation } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, Easing } from "remotion";
 import { blurOf, EASE } from "./motion";
-import { DirectionalBlur, edgeAt, type Gap, mix, plain, type Props, ramp, range, Smear, SMEAR_COPIES, smearOf, softSide, toSigma, useFrameSize } from "./seamlessTools";
+import { DirectionalBlur, edgeAt, type Gap, mix, plain, type Props, ramp, range, Smear, SMEAR_COPIES, smearOf, softSide, STEADY, toSigma, useFrameSize } from "./seamlessTools";
 import { COLORS } from "./theme";
 import { type MaskShape, maskReveal, SEAMLESS } from "./transitions-seamless";
 
@@ -35,7 +35,7 @@ const Lift: React.FC<Props> = ({ children, presentationDirection, presentationPr
   const way = H * (isExiting ? 0.1 : 0.14);
   const sigma = toSigma(smearOf(EASE.cine, p, frames) * way);
   return (
-    <AbsoluteFill style={{ maskImage: softSide(isExiting ? "after" : "before", edgeAt(e, 100, LIFT_GAP), "linear-gradient(to top", LIFT_GAP) }}>
+    <AbsoluteFill style={{ maskImage: softSide(isExiting ? "after" : "before", edgeAt(EASE.camera(p), 100, LIFT_GAP), "linear-gradient(to top", LIFT_GAP) }}>
       <AbsoluteFill style={{ scale: String(isExiting ? 1 - 0.08 * e : 0.94 + 0.06 * e), translate: `0px ${((isExiting ? -e : 1 - e) * way).toFixed(1)}px` }}>
         <DirectionalBlur y={sigma}>{children}</DirectionalBlur>
       </AbsoluteFill>
@@ -55,7 +55,7 @@ const Push: React.FC<Props> = ({ children, presentationDirection, presentationPr
   const way = H * (W > H ? 0.86 : PUSH_WAY);
   const sigma = toSigma(smearOf(EASE.cine, p, frames) * way) * BLUR_SHARE;
   // what goes up fades out below the site name, which stands there
-  const top = mix(-0.2, W > H ? 0.1 : 0.14, ramp(e, 0, 0.3)) * H;
+  const top = mix(-0.2, W > H ? 0.1 : 0.14, ramp(e, 0, 0.1)) * H;
   return (
     <AbsoluteFill style={{ opacity: isExiting ? 1 - ramp(e, 0.72, 0.98) : 1, maskImage: isExiting ? `linear-gradient(transparent ${top.toFixed(1)}px, #000 ${(top + H * 0.09).toFixed(1)}px)` : undefined }}>
       <AbsoluteFill style={{ scale: String(1 - DEEP * (isExiting ? e : 1 - e)), translate: `0px ${((isExiting ? -e : 1 - e) * way).toFixed(1)}px` }}>
@@ -79,7 +79,7 @@ const Slide: React.FC<Props> = ({ children, presentationDirection, presentationP
 
 /* ------------------------------------------------------------------ zoom, smashCut */
 const MIDDLE = "50% 44%"; // the middle of what a scene shows, in both formats
-type DollyProps = { factor: number; ease: (p: number) => number; open: (e: number) => number };
+type DollyProps = { factor: number; ease: (p: number) => number; open: (p: number) => number };
 /**
  * The camera moves along its own axis: both scenes grow (or shrink) by the same factor every moment, and a round soft gap
  * parts them. Going in (`factor` over 1) B comes out of the middle of A; pulled back, A becomes a point in the middle of B.
@@ -92,7 +92,7 @@ const dolly = ({ factor, ease, open }: DollyProps): React.FC<Props> => {
     const smear = smearOf((q) => Math.log(zoom(q)), p, frames) * Math.min(W, H) * 0.45;
     const isInMiddle = isExiting === factor < 1;
     const gap: Gap = { gap: 26 * u, soft: 200 * u, unit: "px" };
-    const edge = edgeAt(open(ease(p)), Math.hypot(W / 2, H * 0.56), gap);
+    const edge = edgeAt(open(p), Math.hypot(W / 2, H * 0.56), gap);
     return (
       <AbsoluteFill style={{ maskImage: softSide(isInMiddle ? "before" : "after", edge, `radial-gradient(circle at ${MIDDLE}`, gap) }}>
         <Smear p={p} frames={frames} isFast={smear > 3} step={smear / SMEAR_COPIES / 2.4} at={(q) => ({ transform: `scale(${zoom(q).toFixed(4)})`, transformOrigin: MIDDLE })}>
@@ -103,9 +103,9 @@ const dolly = ({ factor, ease, open }: DollyProps): React.FC<Props> => {
   };
   return Dolly;
 };
-const Zoom = dolly({ factor: 2.4, ease: EASE.cine, open: (e) => e ** 1.3 });
+const Zoom = dolly({ factor: 2.4, ease: EASE.cine, open: (p) => EASE.camera(p) ** 1.2 });
 const SMASH = Easing.bezier(0.7, 0, 0.14, 1); // a breath, one very fast stretch, a long landing
-const SmashCut = dolly({ factor: 0.34, ease: SMASH, open: (e) => (1 - e) ** 1.2 });
+const SmashCut = dolly({ factor: 0.34, ease: SMASH, open: (p) => (1 - SMASH(p)) ** 1.2 });
 
 /* ------------------------------------------------------------------ crossDissolve */
 const MELT_GAP: Gap = { gap: 1, soft: 30 };
@@ -113,12 +113,12 @@ const MELT_BLUR = 13; // px at 1080: enough that no word can be read while it me
 const CrossDissolve: React.FC<Props> = ({ children, presentationDirection, presentationProgress: p }) => {
   const { u } = useFrameSize();
   const isExiting = presentationDirection === "exiting";
-  const e = mix(EASE.camera(p), EASE.cine(p), 0.5);
+  const e = EASE.camera(p);
   // out of focus first, then away; the next one is there first, then in focus. Both drift the same way
   const off = isExiting ? EASE.camera(ramp(e, 0, 0.62)) : 1 - EASE.camera(ramp(e, 0.42, 1));
   return (
     <AbsoluteFill style={{ maskImage: softSide(isExiting ? "after" : "before", edgeAt(e, 100, MELT_GAP), "linear-gradient(115deg", MELT_GAP) }}>
-      <AbsoluteFill style={{ scale: String(isExiting ? 1 + 0.05 * e : 0.95 + 0.05 * e), transformOrigin: MIDDLE, filter: blurOf(off * MELT_BLUR * u) }}>{children}</AbsoluteFill>
+      <AbsoluteFill style={{ scale: String(isExiting ? 1 + 0.05 * e : 0.95 + 0.05 * e), transform: STEADY, transformOrigin: MIDDLE, filter: blurOf(off * MELT_BLUR * u) }}>{children}</AbsoluteFill>
     </AbsoluteFill>
   );
 };
