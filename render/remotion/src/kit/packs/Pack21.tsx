@@ -821,16 +821,17 @@ const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   );
 };
 /** The largest stamp of all comes down on the object itself, and leaves it standing in a round print: welcome. */
-const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duration, isFront, ...fx }) => {
+const WelcomeStamp: React.FC<ObjectFx & { isStamp: boolean }> = ({ size, duration, isStamp, ...fx }) => {
   const id = useId().replace(/:/g, "");
   const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
   const [cx, cy, r] = [100, 95, 113];
-  if (isFront) {
+  // the stamp comes down on the page behind the object, so the object is in sight all the time
+  if (isStamp) {
     const { x, high, isGone } = largeAt(t, H > W ? 305 : 570);
     if (isGone) return null;
     return (
-      <OnObject size={size} opacity={seen}>
+      <OnObject size={size} opacity={seen} isBehind>
         <g transform={`translate(${n1(cx + x)} ${cy})`}>
           <circle cx={n1(3 + high * 13)} cy={n1(3 + high * 9)} r={r - 2} fill={INK} opacity={n3(0.32 - high * 0.14)} />
           <g transform={`scale(${n3(0.965 + 0.035 * high)}) rotate(${n1(x * 0.06)})`} stroke={INK}>
@@ -866,7 +867,7 @@ const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duratio
     </OnObject>
   );
 };
-const Welcome: React.FC<ObjectFx> = (props) => <><WelcomeStamp {...props} isFront={false} /><WelcomeStamp {...props} isFront /></>;
+const Welcome: React.FC<ObjectFx> = (props) => <><WelcomeStamp {...props} isStamp={false} /><WelcomeStamp {...props} isStamp /></>;
 
 /** Effects of pack 21: `scene` = behind a whole scene, `object` = round the hero object [effect, frames after it appears]. */
 export const pack21 = {

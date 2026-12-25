@@ -670,7 +670,8 @@ export const InStep: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const starts = [-1, 1].map((side) => onBoard([isShort ? side * places[4] : side * (floor.edge - (3 + 33 * perSide) * k), deck - 118 * k]));
   const ways = [-1, 1].map((side, i) => wayOf(page, side, starts[i]));
   // on a wide picture each stream takes the lines of its own side: the others would have to cross the words
-  const strands = range(count).flatMap((i) => ways.filter((_, side) => isShort || (i < perSide) === (side === 0)).map((way) => ({ tone: TONES[i], d: wire(strandAt(way, { angles: run.angles[i], freed: FREED[i], lane: isShort ? i - 2 : (i < perSide ? 1 : -1) * ((i % perSide) - (perSide - 1) / 2), from: onBoard([places[i], 0])[0], t })) })));
+  const strands = range(count).flatMap((i) => ways.filter((_, side) => isShort || (i < perSide) === (side === 0)).map((way) => strandAt(way, { angles: run.angles[i], freed: FREED[i], lane: isShort ? i - 2 : (i < perSide ? 1 : -1) * ((i % perSide) - (perSide - 1) / 2), from: onBoard([places[i], 0])[0], t }).map(({ points, shown }, n) => ({ tone: TONES[i], d: wire(points), shown, n }))));
+  const tips = Math.max(0, ...strands.flat().map(({ n }) => n));
   const together = togetherAt(run);
   const beat = together.filter((at) => at <= t).pop();
   const calm = soft(t, together[0] ?? 999, (together[0] ?? 999) + 90);
@@ -680,7 +681,8 @@ export const InStep: React.FC<SceneFx> = ({ zone, ...fx }) => {
       <defs><radialGradient id={`${id}glow`}><stop offset="0" stopColor="#FFD35E" stopOpacity="0.8" /><stop offset="0.6" stopColor="#FFE08A" stopOpacity="0.35" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></radialGradient></defs>
       <g transform={placeOf(board)}>
         <ellipse cx="100" cy="95" rx={n1(150 * calm)} ry={n1(106 * calm)} fill={`url(#${id}glow)`} />
-        {[2.8, 0].map((edge2) => strands.map(({ d, tone }, i) => <path key={`${edge2}${i}`} d={d} fill="none" stroke={edge2 ? INK : tone} strokeWidth={LANE + 0.1 + edge2} />))}
+        {/* what is written, then the tips of the lines, which fade away */}
+        {range(tips + 1).map((n) => { const pieces = strands.flat().filter((q) => q.n === n); return <g key={n} opacity={n ? pieces[0].shown.toFixed(3) : 1} strokeLinecap={n ? "butt" : undefined}>{[2.8, 0].map((edge2) => pieces.map(({ d, tone }, i) => <path key={`${edge2}${i}`} d={d} fill="none" stroke={edge2 ? INK : tone} strokeWidth={LANE + 0.1 + edge2} />))}</g>; })}
         {bars.map(({ spot, turn, far, left }, i) => <g key={i} transform={`translate(${n1(spot[0])} ${n1(spot[1])}) rotate(${n1(turn)}) scale(${(soft(far, 74, 120) * soft(left, 4, 56)).toFixed(3)})`}><path d="M0 -11L5 0L0 11L-5 0Z" fill={COLORS.yellow} stroke={INK} strokeWidth="1.8" /><path d="M0 -7.6L-2.8 0H0Z" fill="#fff" /></g>)}
       </g>
       <g transform={`${placeOf(floor)} translate(0 ${n1((1 - comes) * 190)})`}>
