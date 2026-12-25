@@ -1,3 +1,10 @@
+# 26 December: the 15 fixes from the 60 fps test, and seven new packs
+
+- **All 15 points are done**, see the commits on 26 December. New: words and object are measured on the page, so every effect knows where they stand
+- **All 213 effects checked** in a hook with a flap board, a hook, a quote and a stat, at four moments, in both formats (`tools/checkCover.mjs`): nothing covers the words or the site name
+- **30 new effects** for the topics of englishjobsgermany.com: jobs of the week (23), visa and news (24), pay (26), study and first job (27), life in Germany (28), the website (29), calm scenery for list, steps, compare, bars, stat and cta (30)
+- **Slow to render while on screen** (a plain scene = 1.0, measured on a quiet laptop): `searchBeam` 1.9, `cityFolds` 1.7, `filterFunnel` 1.6, `payClimb` 1.5. Use one of them per video
+
 # Night run of 24 December: progress
 
 Updated after every finished piece, newest first. Goal: as many outstanding new effects as possible, detail before number.
