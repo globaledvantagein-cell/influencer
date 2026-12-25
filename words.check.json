@@ -1,0 +1,25 @@
+{
+ "ratio": 0.9297,
+ "misheard": [
+  {
+   "said": "deutschlandticket",
+   "heard": "dutch lent ticket",
+   "at": 0.1
+  },
+  {
+   "said": "jobticket",
+   "heard": "job ticket",
+   "at": 26.68
+  },
+  {
+   "said": "bundesregierung dot de",
+   "heard": "boondestraguirong d",
+   "at": 35.52
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 38.86
+  }
+ ]
+}

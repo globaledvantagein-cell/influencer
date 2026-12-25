@@ -1,0 +1,157 @@
+{
+ "id": "eg023-living-deutschlandticket-2027",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 6.8s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 44.95,
+  "size_mb": 20.78,
+  "lufs": -14.3,
+  "true_peak": -3.0,
+  "numbers_on_screen": 8
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.8828,
+    "misheard": [
+     {
+      "said": "deutschlandticket",
+      "heard": "deutschland ticket",
+      "at": 0.16
+     },
+     {
+      "said": "yes",
+      "heard": "guess",
+      "at": 8.86
+     },
+     {
+      "said": "u bahn s bahn",
+      "heard": "ubon espon",
+      "at": 16.16
+     },
+     {
+      "said": "ic",
+      "heard": "ice",
+      "at": 19.72
+     },
+     {
+      "said": "jobticket",
+      "heard": "job ticket",
+      "at": 25.48
+     },
+     {
+      "said": "bundesregierung dot de",
+      "heard": "blendistrequierung d",
+      "at": 34.98
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgerminny",
+      "at": 38.72
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9297,
+    "misheard": [
+     {
+      "said": "deutschlandticket",
+      "heard": "dutch lent ticket",
+      "at": 0.1
+     },
+     {
+      "said": "jobticket",
+      "heard": "job ticket",
+      "at": 26.68
+     },
+     {
+      "said": "bundesregierung dot de",
+      "heard": "boondestraguirong d",
+      "at": 35.52
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 38.86
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9219,
+    "misheard": [
+     {
+      "said": "deutschlandticket",
+      "heard": "deutsch lenticate",
+      "at": 0.14
+     },
+     {
+      "said": "yes",
+      "heard": "guess",
+      "at": 8.68
+     },
+     {
+      "said": "flixbus",
+      "heard": "flexbus",
+      "at": 21.74
+     },
+     {
+      "said": "jobticket",
+      "heard": "job ticket",
+      "at": 26.54
+     },
+     {
+      "said": "bundesregierung dot",
+      "heard": "boondisseriegeerung",
+      "at": 35.1
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjodsgermany",
+      "at": 38.88
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9297,
+    "misheard": [
+     {
+      "said": "deutschlandticket",
+      "heard": "deutschland ticket",
+      "at": 0.08
+     },
+     {
+      "said": "jobticket",
+      "heard": "job ticket",
+      "at": 26.72
+     },
+     {
+      "said": "bundesregierung dot de",
+      "heard": "bundus regerung da",
+      "at": 36.14
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 39.44
+     }
+    ]
+   }
+  ]
+ }
+}

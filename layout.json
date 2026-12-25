@@ -1,0 +1,118 @@
+{
+ "id": "eg023-living-deutschlandticket-2027",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 44.93333333333333,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 6.85,
+   "events": [],
+   "texts": [
+    "*Deutschlandticket* costs more in 2027",
+    "Life & Work in Germany",
+    "€66.80",
+    "A month from 1 January (now €63)"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 5.95,
+   "t1": 13.65,
+   "events": [],
+   "texts": [
+    "Some subscriptions need *your yes*",
+    "If your provider asks, answer"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 12.75,
+   "t1": 22.85,
+   "events": [
+    14.266666666666667,
+    16.9,
+    18.266666666666666,
+    20.083333333333332
+   ],
+   "texts": [
+    "Still *valid*",
+    "Local buses and trams",
+    "U-Bahn and S-Bahn",
+    "Regional trains",
+    "Not ICE, IC or FlixBus"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 21.95,
+   "t1": 25.983333333333334,
+   "events": [],
+   "texts": [
+    "Only for *you*",
+    "You can't lend it out"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 25.083333333333332,
+   "t1": 31.333333333333332,
+   "events": [],
+   "texts": [
+    "Then you get another 5% off",
+    "25%",
+    "Your employer pays at least"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 30.433333333333334,
+   "t1": 34.166666666666664,
+   "events": [
+    30.916666666666668,
+    31.133333333333333
+   ],
+   "texts": [
+    "You pay *a month* from 2027",
+    "Deutschlandticket",
+    "€66.80",
+    "As a Jobticket",
+    "max €46.76"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 33.266666666666666,
+   "t1": 37.43333333333333,
+   "events": [],
+   "texts": [
+    "Prices can change",
+    "Check bundesregierung.de"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 36.53333333333333,
+   "t1": 41.166666666666664,
+   "events": [],
+   "texts": [
+    "18,303 jobs on the site",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 40.266666666666666,
+   "t1": 44.93333333333333,
+   "events": [],
+   "texts": [
+    "Does your employer *pay* for it?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
