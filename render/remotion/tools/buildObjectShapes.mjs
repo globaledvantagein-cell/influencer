@@ -7,7 +7,7 @@ import { renderStill, selectComposition } from "@remotion/renderer";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { inflateSync } from "node:zlib";
+import { readPng } from "./readPng.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const GRID = 50; // cells per side, 4 artboard units each
@@ -16,37 +16,6 @@ const RGB = TONES.map((c) => [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2) || 
 const THIN = 0.1; // a cell counts as soon as this much of it is drawn: a thin ring is a part of the shape too
 const RUN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
-/** 8-bit RGBA PNG to pixels: Chrome writes no other kind for a picture with alpha. */
-const readPng = (png) => {
-  const parts = [];
-  let [w, h] = [0, 0];
-  for (let i = 8; i < png.length; ) {
-    const size = png.readUInt32BE(i);
-    const type = png.toString("latin1", i + 4, i + 8);
-    if (type === "IHDR") {
-      [w, h] = [png.readUInt32BE(i + 8), png.readUInt32BE(i + 12)];
-      if (png[i + 16] !== 8 || png[i + 17] !== 6) throw new Error("expected an 8-bit RGBA picture");
-    }
-    if (type === "IDAT") parts.push(png.subarray(i + 8, i + 8 + size));
-    i += size + 12;
-  }
-  const raw = inflateSync(Buffer.concat(parts));
-  const row = w * 4;
-  const px = Buffer.alloc(row * h);
-  for (let y = 0; y < h; y++) {
-    const kind = raw[y * (row + 1)];
-    for (let x = 0; x < row; x++) {
-      const left = x > 3 ? px[y * row + x - 4] : 0;
-      const up = y ? px[(y - 1) * row + x] : 0;
-      const corner = x > 3 && y ? px[(y - 1) * row + x - 4] : 0;
-      const guess = left + up - corner;
-      const [a, b, c] = [Math.abs(guess - left), Math.abs(guess - up), Math.abs(guess - corner)];
-      const add = [0, left, up, (left + up) >> 1, a <= b && a <= c ? left : b <= c ? up : corner][kind];
-      px[y * row + x] = raw[y * (row + 1) + 1 + x] + add;
-    }
-  }
-  return { px, w };
-};
 const nearest = (r, g, b) => {
   let [best, far] = [1, Infinity];
   for (let i = 1; i < RGB.length; i++) {

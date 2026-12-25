@@ -937,6 +937,9 @@ const WAKE = 14; // ticks an object takes to come up to its own speed, so its st
 export const storyAt = (t: number, speed = 1) => STORY_TEMPO * speed * (t <= 0 ? 0 : t < WAKE ? (t * t) / (2 * WAKE) : t - WAKE / 2);
 export const whenStory = (moment: number, speed = 1) => { const run = Math.max(0, moment) / (STORY_TEMPO * speed); return run < WAKE / 2 ? Math.sqrt(2 * WAKE * run) : run + WAKE / 2; };
 
+/** While its parts gather, some rise from below: they come out of the ground, not out of the words of the scene. */
+const ARRIVED = 26; // ticks
+const GROUND = "inset(-100% -100% -6% -100%)"; // open on all other sides
 /** `from` and `speed`: which part of a long story (snow globe, flock, splash) is shown, and how fast; it still arrives the same way. */
 export const SceneObject: React.FC<{ name: string; start?: number; size?: number; from?: number; speed?: number }> = ({ name, start = 0, size = 300, from = 0, speed = 1 }) => {
   const frame = useKitFrame();
@@ -954,7 +957,7 @@ export const SceneObject: React.FC<{ name: string; start?: number; size?: number
         width={size}
         height={size}
         viewBox="0 0 200 200"
-        style={{ position: "absolute", left: 0, top: 0, overflow: "visible", scale: String(0.72 + 0.28 * s), translate: `0px ${((1 - s) * size * 0.05).toFixed(2)}px`, rotate: `${((1 - s) * -5 + sway).toFixed(3)}deg`, transformOrigin: "50% 90%", opacity: Math.min(1, s * 1.6), filter: blurOf((1 - s) * size * 0.014) }}
+        style={{ position: "absolute", left: 0, top: 0, overflow: "visible", clipPath: t < ARRIVED ? GROUND : undefined, scale: String(0.72 + 0.28 * s), translate: `0px ${((1 - s) * size * 0.05).toFixed(2)}px`, rotate: `${((1 - s) * -5 + sway).toFixed(3)}deg`, transformOrigin: "50% 90%", opacity: Math.min(1, s * 1.6), filter: blurOf((1 - s) * size * 0.014) }}
       >
         <Draw t={from + storyAt(t, speed)} />
       </svg>

@@ -48,7 +48,7 @@ export const beat = (t: number, from: number, every: number, len: number) => (t 
 /* ------------------------------------------------------------------ isometric helpers */
 // A small isometric world: x runs down-right, y runs down-left, z is up. `U` = px per unit.
 export const ISO = { cx: 100, cy: 108, u: 14 };
-export const iso = (x: number, y: number, z = 0): string => `${(ISO.cx + (x - y) * 0.866 * ISO.u).toFixed(1)} ${(ISO.cy + (x + y) * 0.5 * ISO.u - z * ISO.u).toFixed(1)}`;
+export const iso = (x: number, y: number, z = 0): string => `${(ISO.cx + (x - y) * 0.866 * ISO.u).toFixed(2)} ${(ISO.cy + (x + y) * 0.5 * ISO.u - z * ISO.u).toFixed(2)}`;
 /** A box standing on the ground at (x, y), w × dp footprint, h tall: top face + the two visible sides. */
 export const Block: React.FC<{ x: number; y: number; w: number; dp: number; h: number; top: string; left: string; right: string; z?: number; sw?: number }> = ({ x, y, w, dp, h, top, left, right, z = 0, sw = 2.2 }) => {
   const e = { stroke: INK, strokeWidth: sw, strokeLinejoin: "round" as const };

@@ -1,3 +1,4 @@
+import { EdgeFade } from "./EdgeFade";
 import { blend, during, lamp, loop, puff, roll, soft, toAndFro, toss } from "./calm";
 import { swell } from "./motion";
 import { cogPath } from "./ObjectsWork";
@@ -942,8 +943,7 @@ const WarehouseObject: Draw = ({ t }) => {
       ))}
       {/* back half of the gate, parcels, front half */}
       <path d="M92 146 V98 H128 V146" fill={NAVY} {...d} opacity="0.9" />
-      <clipPath id="job-belt"><rect x="4" y="60" width="192" height="90" /></clipPath>
-      <g clipPath="url(#job-belt)">
+      <EdgeFade id="job-belt" y={50} height={100} fade={18}>
         {parcels.map(({ n, x, k }) => {
           const done = soft(x - SCAN - 22, 0, 24);
           return (
@@ -957,7 +957,7 @@ const WarehouseObject: Draw = ({ t }) => {
             </g>
           );
         })}
-      </g>
+      </EdgeFade>
       <path d="M97 104 L85 146 H111 L103 104 Z" fill={RED} opacity={reading * 0.4} />
       <path d={`M86 ${120 + Math.sin(t / 9) * 13} H112`} stroke={RED} strokeWidth="2.8" strokeLinecap="round" opacity={reading} />
       <path d="M82 148 V96 Q82 90 88 90 H124 Q130 90 130 96 V148" fill="none" {...o} strokeWidth={13} />

@@ -1,3 +1,4 @@
+import { EdgeFade } from "./EdgeFade";
 import { blend, lamp, roundOf, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, ease, none, o, reach } from "./objectStyle";
 
@@ -80,10 +81,7 @@ const BerlinObject: Draw = ({ t }) => {
       </g>
       {/* S-Bahn on the line behind the gate */}
       <path d="M4 150 H196" {...o} strokeWidth={6} />
-      <clipPath id="city-rail">
-        <rect x="6" y="116" width="188" height="36" />
-      </clipPath>
-      <g clipPath="url(#city-rail)">
+      <EdgeFade id="city-rail" y={110} height={42} fade={18}>
         <g transform={`translate(${rail} 0)`}>
           {[0, 1].map((c) => (
             <g key={c} transform={`translate(${c * 66} 0)`}>
@@ -96,7 +94,7 @@ const BerlinObject: Draw = ({ t }) => {
             </g>
           ))}
         </g>
-      </g>
+      </EdgeFade>
       {/* the gate; the clip keeps its parts from showing below the ground while they rise */}
       <clipPath id="city-gate">
         <rect x="0" y="-40" width="200" height="213" />
@@ -270,10 +268,7 @@ const MunichObject: Draw = ({ t }) => {
       <path d="M8 174 H192" stroke={STEEL} strokeWidth="2" />
       <path d="M4 166 H196" {...o} />
       <path d="M4 143 H196" stroke={INK} strokeWidth="1.6" />
-      <clipPath id="city-tram">
-        <rect x="4" y="138" width="192" height="50" />
-      </clipPath>
-      <g clipPath="url(#city-tram)">
+      <EdgeFade id="city-tram" y={132} height={56} fade={18}>
         <g transform={`translate(${tram} 0)`}>
           <path d="M34 156 L42 149.5 L34 143" fill="none" {...d} strokeWidth={2.4} />
           <rect x="0" y="154" width="82" height="26" rx="7" fill={BLUE} {...o} strokeWidth={4} />
@@ -291,7 +286,7 @@ const MunichObject: Draw = ({ t }) => {
             </g>
           ))}
         </g>
-      </g>
+      </EdgeFade>
       <path d="M4 186.5 H196" {...o} />
     </>
   );
@@ -323,15 +318,21 @@ const HamburgObject: Draw = ({ t }) => {
       <Bird t={t} x={108 + Math.sin(t / 24) * 10} y={48 + Math.sin(t / 15) * 3} />
       <Bird t={t + 7} x={90 + Math.sin(t / 20 + 1) * 9} y={34} s={0.8} />
       {/* concert hall: brick warehouse */}
-      <g transform={`translate(0 ${(1 - base) * 60})`} opacity={Math.min(1, base * 3)}>
-        <path d="M8 98 H92 V160 H8 Z" fill={BRICK} {...o} strokeWidth={4} />
-        <path d="M78 100 H90 V158 H78 Z" fill={BRICK_D} {...none} />
-        {Array.from({ length: 4 }, (_, r) =>
-          Array.from({ length: 7 }, (_, k) => <rect key={`${r}${k}`} x={14 + k * 10.6} y={105 + r * 13} width="4.4" height="6" fill={blend(soft(Math.cos(Math.PI * 2 * (t / 150 - ((r * 3 + k) % 5) / 5)), 0.2, 1), NAVY, YELLOW)} />),
-        )}
-        <path d="M12 118 h12 M30 131 h14 M52 118 h10 M56 144 h14" stroke={BRICK_D} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M8 97 H92" {...o} strokeWidth={6} />
-        <path d="M10 97 H90" stroke={PAPER} strokeWidth="2.2" />
+      {/* it comes up from behind the water */}
+      <clipPath id="city-hall">
+        <rect x="-30" y="-60" width="260" height="236" />
+      </clipPath>
+      <g clipPath="url(#city-hall)">
+        <g transform={`translate(0 ${(1 - base) * 60})`} opacity={Math.min(1, base * 3)}>
+          <path d="M8 98 H92 V160 H8 Z" fill={BRICK} {...o} strokeWidth={4} />
+          <path d="M78 100 H90 V158 H78 Z" fill={BRICK_D} {...none} />
+          {Array.from({ length: 4 }, (_, r) =>
+            Array.from({ length: 7 }, (_, k) => <rect key={`${r}${k}`} x={14 + k * 10.6} y={105 + r * 13} width="4.4" height="6" fill={blend(soft(Math.cos(Math.PI * 2 * (t / 150 - ((r * 3 + k) % 5) / 5)), 0.2, 1), NAVY, YELLOW)} />),
+          )}
+          <path d="M12 118 h12 M30 131 h14 M52 118 h10 M56 144 h14" stroke={BRICK_D} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M8 97 H92" {...o} strokeWidth={6} />
+          <path d="M10 97 H90" stroke={PAPER} strokeWidth="2.2" />
+        </g>
       </g>
       {/* its glass wave */}
       <g transform={`translate(0 ${(1 - glass) * -50})`} opacity={Math.min(1, glass * 3)}>
@@ -352,29 +353,35 @@ const HamburgObject: Draw = ({ t }) => {
         <path d="M10 43 Q21 58 33 46 Q46 32 56 46 Q72 62 90 34" fill="none" stroke={PAPER} strokeWidth="1.8" />
       </g>
       {/* gantry crane */}
-      <g transform={`translate(0 ${(1 - soft(t, 4, 34)) * 90})`} opacity={ease(t, 6, 22)}>
-        <path d="M112 160 L118 74 M142 160 L136 74 M114.6 122 H139.4 M116 104 L139 122 M138 104 L115 122" fill="none" {...o} strokeWidth={6.4} />
-        <path d="M112 160 L118 74 M142 160 L136 74 M114.6 122 H139.4" fill="none" stroke={RED} strokeWidth="2.6" />
-        <path d="M127 56 L108 74 M127 56 L192 73 M127 56 V74" fill="none" {...d} strokeWidth={2.4} />
-        <path d="M102 74 H194" {...o} strokeWidth={10} />
-        <path d="M103 74 H193" stroke={RED} strokeWidth="5" />
-        {Array.from({ length: 10 }, (_, i) => (
-          <path key={i} d={`M${106 + i * 9} 71.6 l4 4.8`} stroke={RED_D} strokeWidth="1.8" />
-        ))}
-        <rect x="100" y="65" width="13" height="12" rx="2" fill={GREY} {...d} strokeWidth={2.4} />
-        <circle cx="127" cy="55" r="3" fill={blend(lamp(t, 50), YELLOW_D, YELLOW)} stroke={INK} strokeWidth="1.8" />
-        {/* trolley, cab, cables, spreader, container */}
-        <rect x={hx - 9} y="77" width="18" height="6" rx="2" fill={YELLOW} {...d} strokeWidth={2.4} />
-        <path d={`M${hx - 6} 83 L${hx - 7} ${hy} M${hx + 6} 83 L${hx + 7} ${hy}`} stroke={INK} strokeWidth="1.8" />
-        <rect x={hx - 13} y={hy - 1} width="26" height="4" rx="1.5" fill={YELLOW_D} {...d} strokeWidth={2} />
-        {isLifted && (
-          <g transform={`translate(${hx} ${hy + 3})`}>
-            <rect x="-14" y="0" width="28" height="13" rx="1" fill={GREEN} {...d} strokeWidth={2.6} />
-            {[-9, -4, 1, 6, 10].map((x) => (
-              <path key={x} d={`M${x} 2 V11`} stroke={GREEN_D} strokeWidth="1.8" />
-            ))}
-          </g>
-        )}
+      {/* it comes up from behind the water */}
+      <clipPath id="city-dock">
+        <rect x="-30" y="-60" width="260" height="236" />
+      </clipPath>
+      <g clipPath="url(#city-dock)">
+        <g transform={`translate(0 ${(1 - soft(t, 4, 34)) * 90})`} opacity={ease(t, 6, 22)}>
+          <path d="M112 160 L118 74 M142 160 L136 74 M114.6 122 H139.4 M116 104 L139 122 M138 104 L115 122" fill="none" {...o} strokeWidth={6.4} />
+          <path d="M112 160 L118 74 M142 160 L136 74 M114.6 122 H139.4" fill="none" stroke={RED} strokeWidth="2.6" />
+          <path d="M127 56 L108 74 M127 56 L192 73 M127 56 V74" fill="none" {...d} strokeWidth={2.4} />
+          <path d="M102 74 H194" {...o} strokeWidth={10} />
+          <path d="M103 74 H193" stroke={RED} strokeWidth="5" />
+          {Array.from({ length: 10 }, (_, i) => (
+            <path key={i} d={`M${106 + i * 9} 71.6 l4 4.8`} stroke={RED_D} strokeWidth="1.8" />
+          ))}
+          <rect x="100" y="65" width="13" height="12" rx="2" fill={GREY} {...d} strokeWidth={2.4} />
+          <circle cx="127" cy="55" r="3" fill={blend(lamp(t, 50), YELLOW_D, YELLOW)} stroke={INK} strokeWidth="1.8" />
+          {/* trolley, cab, cables, spreader, container */}
+          <rect x={hx - 9} y="77" width="18" height="6" rx="2" fill={YELLOW} {...d} strokeWidth={2.4} />
+          <path d={`M${hx - 6} 83 L${hx - 7} ${hy} M${hx + 6} 83 L${hx + 7} ${hy}`} stroke={INK} strokeWidth="1.8" />
+          <rect x={hx - 13} y={hy - 1} width="26" height="4" rx="1.5" fill={YELLOW_D} {...d} strokeWidth={2} />
+          {isLifted && (
+            <g transform={`translate(${hx} ${hy + 3})`}>
+              <rect x="-14" y="0" width="28" height="13" rx="1" fill={GREEN} {...d} strokeWidth={2.6} />
+              {[-9, -4, 1, 6, 10].map((x) => (
+                <path key={x} d={`M${x} 2 V11`} stroke={GREEN_D} strokeWidth="1.8" />
+              ))}
+            </g>
+          )}
+        </g>
       </g>
       {/* quay */}
       <path d="M4 158 H146 V170 H4 Z" fill={STEEL} {...o} strokeWidth={4} />
@@ -477,71 +484,77 @@ const CologneObject: Draw = ({ t }) => {
       <Bird t={t} x={134 + Math.sin(t / 22) * 8} y={56} />
       <Bird t={t + 9} x={148 + Math.sin(t / 22) * 8} y={64} s={0.8} />
       {/* choir and flying buttresses behind */}
-      <g transform={`translate(0 ${(1 - soft(t, 0, 28)) * 60})`} opacity={ease(t, 0, 14)}>
-        <path d="M92 148 V104 L98 90 H124 L130 104 V148 Z" fill={STONE_GD} {...o} strokeWidth={4} />
-        <path d="M111 90 V70" {...d} />
-        <path d="M106 90 L111 72 L116 90 Z" fill={COPPER_GREEN} {...d} strokeWidth={2.4} />
-        {[98, 110, 122].map((x) => (
-          <path key={x} d={`M${x - 3} 142 V116 L${x} 110 L${x + 3} 116 V142 Z`} fill={blend(soft(t, 54, 76), NAVY, YELLOW)} {...d} strokeWidth={2} />
-        ))}
+      {/* the cathedral comes up from behind the bank */}
+      <clipPath id="city-bank">
+        <rect x="-30" y="-60" width="260" height="234" />
+      </clipPath>
+      <g clipPath="url(#city-bank)">
+        <g transform={`translate(0 ${(1 - soft(t, 0, 28)) * 60})`} opacity={ease(t, 0, 14)}>
+          <path d="M92 148 V104 L98 90 H124 L130 104 V148 Z" fill={STONE_GD} {...o} strokeWidth={4} />
+          <path d="M111 90 V70" {...d} />
+          <path d="M106 90 L111 72 L116 90 Z" fill={COPPER_GREEN} {...d} strokeWidth={2.4} />
+          {[98, 110, 122].map((x) => (
+            <path key={x} d={`M${x - 3} 142 V116 L${x} 110 L${x + 3} 116 V142 Z`} fill={blend(soft(t, 54, 76), NAVY, YELLOW)} {...d} strokeWidth={2} />
+          ))}
+        </g>
+        {/* front between the towers: gable, rose window, portal */}
+        <g transform={`translate(0 ${(1 - soft(t, 6, 34)) * 70})`} opacity={ease(t, 6, 20)}>
+          <path d="M42 148 V92 L55 68 L68 92 V148 Z" fill={STONE_GL} {...o} strokeWidth={4} />
+          <circle cx="55" cy="98" r="9.6" fill={NAVY} {...d} />
+          {Array.from({ length: 8 }, (_, i) => (
+            <circle key={i} cx={55 + Math.cos((i / 8) * Math.PI * 2) * 5.6} cy={98 + Math.sin((i / 8) * Math.PI * 2) * 5.6} r={2.1 * soft(t, 32 + i * 2.4, 46 + i * 2.4)} fill={roundOf([RED, YELLOW, BLUE_L, GREEN], i + t / 44)} />
+          ))}
+          <circle cx="55" cy="98" r="1.9" fill={YELLOW} />
+          <path d="M46 148 V128 L55 114 L64 128 V148 Z" fill={STONE_G} {...d} strokeWidth={2.6} />
+          <path d="M49.5 148 V131 L55 122 L60.5 131 V148 Z" fill="#6B4127" {...d} strokeWidth={2.2} />
+          <path d="M55 124 V148" stroke={INK} strokeWidth="1.5" />
+        </g>
+        {spire(30, 4)}
+        {spire(80, 10)}
       </g>
-      {/* front between the towers: gable, rose window, portal */}
-      <g transform={`translate(0 ${(1 - soft(t, 6, 34)) * 70})`} opacity={ease(t, 6, 20)}>
-        <path d="M42 148 V92 L55 68 L68 92 V148 Z" fill={STONE_GL} {...o} strokeWidth={4} />
-        <circle cx="55" cy="98" r="9.6" fill={NAVY} {...d} />
-        {Array.from({ length: 8 }, (_, i) => (
-          <circle key={i} cx={55 + Math.cos((i / 8) * Math.PI * 2) * 5.6} cy={98 + Math.sin((i / 8) * Math.PI * 2) * 5.6} r={2.1 * soft(t, 32 + i * 2.4, 46 + i * 2.4)} fill={roundOf([RED, YELLOW, BLUE_L, GREEN], i + t / 44)} />
-        ))}
-        <circle cx="55" cy="98" r="1.9" fill={YELLOW} />
-        <path d="M46 148 V128 L55 114 L64 128 V148 Z" fill={STONE_G} {...d} strokeWidth={2.6} />
-        <path d="M49.5 148 V131 L55 122 L60.5 131 V148 Z" fill="#6B4127" {...d} strokeWidth={2.2} />
-        <path d="M55 124 V148" stroke={INK} strokeWidth="1.5" />
-      </g>
-      {spire(30, 4)}
-      {spire(80, 10)}
       {/* Rhine and bridge */}
       <path d="M4 146 H104 V162 H4 Z" fill={STONE_GL} {...d} />
       <River t={t} y={160} h={27} />
-      <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * 50})`} opacity={ease(t, 10, 24)}>
-        <clipPath id="city-bridge">
-          <rect x="100" y="112" width="96" height="40" />
-        </clipPath>
-        {/* arches behind the train */}
-        {[0, 1, 2].map((i) => {
-          const x = 100 + i * 32;
-          return (
-            <g key={i}>
-              <path d={`M${x} 146 Q${x + 16} 104 ${x + 32} 146`} fill="none" {...o} strokeWidth={6.4} />
-              {[8, 16, 24].map((k) => (
-                <path key={k} d={`M${x + k} 146 V${146 - 21 * (1 - ((k - 16) / 16) ** 2)}`} stroke={INK} strokeWidth="1.7" />
+      {/* the bridge grows out of the river */}
+      <clipPath id="city-pier">
+        <rect x="-30" y="-60" width="260" height="247" />
+      </clipPath>
+      <g clipPath="url(#city-pier)">
+        <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * 50})`} opacity={ease(t, 10, 24)}>
+          {/* arches behind the train */}
+          {[0, 1, 2].map((i) => {
+            const x = 100 + i * 32;
+            return (
+              <g key={i}>
+                <path d={`M${x} 146 Q${x + 16} 104 ${x + 32} 146`} fill="none" {...o} strokeWidth={6.4} />
+                {[8, 16, 24].map((k) => (
+                  <path key={k} d={`M${x + k} 146 V${146 - 21 * (1 - ((k - 16) / 16) ** 2)}`} stroke={INK} strokeWidth="1.7" />
+                ))}
+                <path d={`M${x} 146 Q${x + 16} 104 ${x + 32} 146`} fill="none" stroke={COPPER_GREEN} strokeWidth="2.6" />
+              </g>
+            );
+          })}
+          <EdgeFade id="city-bridge" x={100} width={96} y={112} height={40} fade={12}>
+            <g transform={`translate(${train} 0)`}>
+              <path d="M0 146 V141 Q3 133 12 133 H94 V146 Z" fill={RED} {...d} strokeWidth={2.6} />
+              <path d="M5 138.4 Q8 135.6 13 135.6 V139 H5 Z" fill={SKY} stroke={INK} strokeWidth="1.2" />
+              {Array.from({ length: 7 }, (_, i) => (
+                <rect key={i} x={18 + i * 10.6} y="135.6" width="7.4" height="4.4" rx="1" fill={NAVY} />
               ))}
-              <path d={`M${x} 146 Q${x + 16} 104 ${x + 32} 146`} fill="none" stroke={COPPER_GREEN} strokeWidth="2.6" />
+              <path d="M3 143 H93" stroke={PAPER} strokeWidth="1.8" />
             </g>
-          );
-        })}
-        <g clipPath="url(#city-bridge)">
-          <g transform={`translate(${train} 0)`}>
-            <path d="M0 146 V141 Q3 133 12 133 H94 V146 Z" fill={RED} {...d} strokeWidth={2.6} />
-            <path d="M5 138.4 Q8 135.6 13 135.6 V139 H5 Z" fill={SKY} stroke={INK} strokeWidth="1.2" />
-            {Array.from({ length: 7 }, (_, i) => (
-              <rect key={i} x={18 + i * 10.6} y="135.6" width="7.4" height="4.4" rx="1" fill={NAVY} />
-            ))}
-            <path d="M3 143 H93" stroke={PAPER} strokeWidth="1.8" />
-          </g>
+          </EdgeFade>
+          <path d="M98 149 H196" {...o} strokeWidth={8} />
+          <path d="M99 149 H195" stroke={STONE_GL} strokeWidth="3" />
+          {[100, 132, 164, 194].map((x) => (
+            <g key={x}>
+              <path d={`M${x - 4} 152 H${x + 4} L${x + 5} 174 H${x - 5} Z`} fill={STONE_G} {...d} strokeWidth={2.6} />
+            </g>
+          ))}
         </g>
-        <path d="M98 149 H196" {...o} strokeWidth={8} />
-        <path d="M99 149 H195" stroke={STONE_GL} strokeWidth="3" />
-        {[100, 132, 164, 194].map((x) => (
-          <g key={x}>
-            <path d={`M${x - 4} 152 H${x + 4} L${x + 5} 174 H${x - 5} Z`} fill={STONE_G} {...d} strokeWidth={2.6} />
-          </g>
-        ))}
       </g>
       {/* river boat, in front of the bridge piers */}
-      <clipPath id="city-boat">
-        <rect x="6" y="150" width="188" height="35" />
-      </clipPath>
-      <g clipPath="url(#city-boat)">
+      <EdgeFade id="city-boat" x={6} width={188} y={140} height={45} fade={18}>
         <g transform={`translate(${boat} ${Math.sin(t / 15) * 0.9})`}>
           <path d="M8 170 V163 H42 L46 170 Z" fill={PAPER} {...d} strokeWidth={2.6} />
           {[12, 20, 28, 36].map((x) => (
@@ -553,7 +566,7 @@ const CologneObject: Draw = ({ t }) => {
           <path d="M5 172.6 H50" stroke={PAPER} strokeWidth="1.8" />
           <path d="M-2 180 q5 -4 10 0 t10 0 t10 0 t10 0 t10 0" fill="none" stroke={PAPER} strokeWidth="2.2" strokeLinecap="round" />
         </g>
-      </g>
+      </EdgeFade>
     </>
   );
 };
