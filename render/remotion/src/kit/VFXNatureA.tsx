@@ -296,16 +296,13 @@ const PaperSheet: React.FC<{ state: number; grow?: number; turn?: number; isLite
 
 const BALL = TIGHT + 6;
 const REST = { x: 243, y: 191 - BALL };
-/** Height above the floor of a ball let go at `high`: free fall, then one low hop and it lies: paper hardly springs. */
+/** Height above the floor of a ball let go at `high`: it falls from rest, the air under it brakes it, and it is set down without a hop. */
 const dropped = (age: number, high: number) => {
-  const g = 2.7; // a ball of 6 cm, half as fast as life
-  let [a, v] = [age - Math.sqrt((2 * high) / g), Math.sqrt(2 * high * g)];
-  if (a < 0) return high - (g * age * age) / 2;
-  for (let i = 0; i < 2; i++) { v *= 0.24; if (a < (2 * v) / g) return v * a - (g * a * a) / 2; a -= (2 * v) / g; }
-  return 0;
+  const p = Math.min(1, Math.max(0, age) / (1.75 * Math.sqrt((2 * high) / 2.7)));
+  return high * (1 - p * p) ** 2;
 };
 /**
- * A sheet of paper behind the object is squeezed into a ball, which drops beside it, hops once and springs open a
+ * A sheet of paper behind the object is squeezed into a ball, which sinks down beside it and springs open a
  * little: "forget the old rules", a rejected application. `isOpening`: a ball falls in and unfolds behind the object.
  */
 export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ size, room, isOpening, ...fx }) => {

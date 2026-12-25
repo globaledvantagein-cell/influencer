@@ -112,7 +112,7 @@ const GlassPiece: React.FC<{ piece: Piece; loose: number }> = ({ piece: { points
   const tone = Math.min(5, Math.max(0, light * 4.2 + 1.2 + ((id * 31) % 1.3) - 0.6));
   // seen on its edge a plate is one bright green line
   const thin = 1 - ramp(edge, 0.06, 0.2);
-  return <path d={`${outline(points)}Z`} fill={interpolateColors(tone, [0, 1, 2, 3, 4, 5], FROST)} fillOpacity={mix(0.32 * loose, 0.88, ramp(age, 0, 7)).toFixed(2)} stroke={interpolateColors(thin, [0, 1], [GLASS.dark, GLASS.edge])} strokeWidth={mix(1.15, 1.9, thin).toFixed(2)} />;
+  return <path d={`${outline(points)}Z`} fill={interpolateColors(tone, [0, 1, 2, 3, 4, 5], FROST)} fillOpacity={mix(0.32 * loose, 0.88, ramp(age, 0, 7)).toFixed(2)} stroke={interpolateColors(thin, [0, 1], [GLASS.dark, GLASS.edge])} strokeWidth={mix(1.15, 1.9, thin).toFixed(2)} strokeOpacity={Math.max(loose, ramp(age, 0, 5)).toFixed(3)} />;
 };
 /** A frosted pane hides the object. A steel ball hits it, cracks run, the pane falls to pieces, and there stands the object. */
 export const GlassShatter: React.FC<PlayFx> = ({ size, children, ...fx }) => {
