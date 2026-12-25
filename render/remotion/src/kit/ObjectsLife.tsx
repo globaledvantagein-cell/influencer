@@ -1136,8 +1136,8 @@ const RocketObject: Draw = ({ t }) => {
   );
 };
 
-/** Objects with a long story: the frame that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { builder: 180, chef: 197, hourglass: 150, glass: 150, coin: 330, drop: 150, snowglobe: 135, flock: 246, sunflower: 356, domino: 190, cuckoo: 112, lock: 135, paperplane: 270, ferriswheel: 215, typewriter: 380, harbour: 160, canallock: 240, soapbubble: 180, candle: 236, marblerun: 60, thunderstorm: 236, daynight: 262, scale: 292, elevator: 196, popupbook: 230, hotairballoon: 270, steamloco: 250, lighthouse: 205, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 92, windturbine: 436, recordplayer: 174, vendingmachine: 294, safe: 420, cablecar: 118, drawbridge: 268, letterjourney: 456, towercrane: 462, aquarium: 180, beehive: 232, airport: 380, breadoven: 236 };
+/** Objects with a long story: the story tick (102 or later) that says most when only one picture is shown (thumbnails, covers). */
+export const STILL_AT: Record<string, number> = { builder: 180, chef: 166, hourglass: 150, glass: 136, coin: 330, drop: 150, snowglobe: 135, flock: 124, sunflower: 356, domino: 174, cuckoo: 108, lock: 120, paperplane: 270, ferriswheel: 139, typewriter: 380, harbour: 102, canallock: 240, soapbubble: 180, candle: 236, marblerun: 130, thunderstorm: 236, daynight: 122, scale: 292, elevator: 114, popupbook: 230, hotairballoon: 152, steamloco: 250, lighthouse: 222, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 260, windturbine: 436, recordplayer: 185, vendingmachine: 294, safe: 420, cablecar: 102, drawbridge: 180, letterjourney: 750, towercrane: 462, aquarium: 143, beehive: 146, airport: 396, breadoven: 132, flag: 118, interview: 150 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cablecar: CableCarObject,

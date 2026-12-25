@@ -188,6 +188,8 @@ export const FridgeObject: Draw = ({ t }) => {
   const T = 7; // its thickness
   const [DT, DB] = [4, 131];
   const seesFront = cam.point(onDoor(W, 60, T))[0] < cam.point(onDoor(0, 60, T))[0];
+  // near the moment the door is seen edge-on, what stands out from it comes and goes softly
+  const [turnedIn, turnedOut] = [cam.point(onDoor(W, 60, 0))[0] - cam.point(onDoor(0, 60, 0))[0], cam.point(onDoor(0, 60, T))[0] - cam.point(onDoor(W, 60, T))[0]].map((wide) => (Math.abs(angle) < 45 ? 1 : soften(wide, 0, 15)));
   const seesInside = cam.point(onDoor(W, 60, 0))[0] > cam.point(onDoor(0, 60, 0))[0];
   const front = (u0: number, v0: number, u1: number, v1: number, r: number) => roundRect((u, v) => onDoor(u, v, T), u0, v0, u1, v1, r);
   const inside = (u0: number, v0: number, u1: number, v1: number, r: number, n = 0) => roundRect((u, v) => onDoor(u, v, n), u0, v0, u1, v1, r);
@@ -319,7 +321,7 @@ export const FridgeObject: Draw = ({ t }) => {
             <path d={inside(7, DT + 7, W - 7, DB - 6, 4)} fill={PAPER_D} stroke={INK} strokeWidth="1.7" strokeLinejoin="round" />
             <path d={inside(7, DT + 7, W - 7, DB - 6, 4)} fill={YELLOW_L} opacity={0.28 * light} />
             {racks.map(({ y, things }) => (
-              <g key={y}>
+              <g key={y} opacity={turnedIn}>
                 {/* bottom of the rack, things standing in it, then its clear front with the steel rail */}
                 <path d={quad(onDoor(8, y, 0), onDoor(W - 8, y, 0), onDoor(W - 8, y, -13), onDoor(8, y, -13))} fill={SKY} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
                 {things.map(({ u, node }) => <Stand key={u} at={onDoor(u, y, -6.5)} tilt={tilt * 0.8}>{node}</Stand>)}
@@ -345,11 +347,13 @@ export const FridgeObject: Draw = ({ t }) => {
                 <path d={front(0, DT, W, DB, 7)} fill={MINT} {...o} />
                 <path d={cam.path([onDoor(3, DT + 6, T), onDoor(12, DT + 3, T), onDoor(9, 60, T), onDoor(13, DB - 3, T), onDoor(3, DB - 5, T)])} fill={MINT_D} {...none} />
                 <path d={cam.path([onDoor(W - 5, 34, T), onDoor(W - 5, 15, T), onDoor(W - 8, 12, T), onDoor(W - 34, 12, T)], true)} fill="none" stroke={MINT_L} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <g opacity={turnedOut}>
                 {/* bar handle on two posts, near the free edge */}
                 {[62, 104].map((y) => <path key={y} d={cam.path([onDoor(W - 9, y, T), onDoor(W - 9, y, T + 5)], true)} stroke={INK} strokeWidth="6" strokeLinecap="round" />)}
                 <path d={cam.path([onDoor(W - 9, 56, T + 6), onDoor(W - 9, 110, T + 6)], true)} stroke={INK} strokeWidth="8.4" strokeLinecap="round" />
                 <path d={cam.path([onDoor(W - 9, 56, T + 6), onDoor(W - 9, 110, T + 6)], true)} stroke={STEEL} strokeWidth="4" strokeLinecap="round" />
                 <path d={cam.path([onDoor(W - 8, 58, T + 6), onDoor(W - 8, 96, T + 6)], true)} stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" />
+                </g>
                 {/* shopping list on a magnet: it hangs from one point, so air and shocks swing it */}
                 {(() => {
                   const [hx, hy] = cam.point(onDoor(33, 34, T + 0.5));

@@ -1,5 +1,5 @@
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, RED, RED_D, YELLOW, YELLOW_L, back, d, ease, none, o, reach } from "./objectStyle";
-import { CARD_BACK, CARD_GONE, CHOOSE, KEYS, LOOP, PAY, SHUTTER, TAKE, cardIn, noteSag, notesOut, shutterOpen } from "./atmMotion";
+import { BEGIN, CARD_BACK, CARD_GONE, CHOOSE, KEYS, LOOP, PAY, SHUTTER, TAKE, cardIn, noteSag, notesOut, shutterOpen } from "./atmMotion";
 import { swell } from "./motion";
 import { type Vec3, camera } from "./physics";
 import { during, soften, tint } from "./softSteps";
@@ -90,7 +90,8 @@ const Note = ({ kind, at, scale }: { kind: NoteKind; at: (u: number, v: number) 
   );
 };
 
-export const AtmObject: Draw = ({ t }) => {
+export const AtmObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
   const c = t % LOOP;
   const swallowed = cardIn(c);
   const cardAway = c > CARD_BACK ? reach(c, [CARD_GONE, CARD_GONE + 20], [0, 1]) : t >= LOOP ? 1 - reach(c, [0, 13], [0, 1]) : 0;
@@ -104,7 +105,7 @@ export const AtmObject: Draw = ({ t }) => {
   const digits = KEYS.filter((k) => c >= k - 1).length;
   const pressed = [4, 1, 8, 6];
   const press = (at: number) => swell((c - at + 4) / 10);
-  const appear = back(t, 0, 13);
+  const appear = back(time, 0, 13);
 
   /* notes: pushed out flat, then drawn free, turned to face us and spread */
   const free = reach(c, [TAKE, TAKE + 30], [0, 1]);
@@ -138,7 +139,7 @@ export const AtmObject: Draw = ({ t }) => {
   const [sx, sy] = cam.point(screen(86, 67));
   const ss = cam.scaleAt(DEEP + 1);
   return (
-    <g transform={`translate(0 ${((1 - appear) * 50).toFixed(2)})`} opacity={ease(t, 0, 5)}>
+    <g transform={`translate(0 ${((1 - appear) * 50).toFixed(2)})`} opacity={ease(time, 0, 5)}>
       <path d="M4 186 H196" {...o} />
       {/* body: steel front with screws, dark plinth */}
       <path d="M24 176 H174 V186 H24 Z" fill={INK} {...o} />
@@ -236,7 +237,7 @@ export const AtmObject: Draw = ({ t }) => {
       <path d={roundBox(131.6, 62, 155.4, 89, 9, DEEP + 7)} fill={tint(GREEN, MINT, Math.min(1, cardLit) * pulse)} {...d} strokeWidth={2.8} />
       <path d={cam.path([[134.6, 75, DEEP + 7.5], [152.4, 75, DEEP + 7.5]], true)} stroke={INK} strokeWidth="4.4" strokeLinecap="round" />
       {(swallowed < 0.99 && !(c > CARD_BACK && cardAway >= 0.995)) && (
-        <g opacity={(1 - Math.max(0, cardAway - 0.7) / 0.3) * ease(t, 6, 10)} strokeLinejoin="round">
+        <g opacity={(1 - Math.max(0, cardAway - 0.7) / 0.3) * ease(time, 2, 16)} strokeLinejoin="round">
           <path d={cam.path([card(0, 0), card(1, 0), card(1, 1), card(0, 1)])} fill={RED} {...d} strokeWidth={2.6} />
           <path d={cam.path([card(0.74, 0.02), card(0.98, 0.02), card(0.98, 0.98), card(0.74, 0.98)])} fill={RED_D} />
           <path d={cam.path([card(0.16, 0.3), card(0.42, 0.3), card(0.42, 0.62), card(0.16, 0.62)])} fill={YELLOW} stroke={INK} strokeWidth="1" />
