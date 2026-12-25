@@ -205,7 +205,7 @@ export const SafeObject: Draw = ({ t }) => {
   const poly = (list: V[]) => `M${list.map((v) => { const [a, b] = P(v); return `${f2(a)} ${f2(b)}`; }).join(" L")} Z`;
   const open = (list: V[]) => poly(list).slice(0, -2);
   /** Drawing plane through `at`, spanned by one step in each direction. */
-  const plane = (at: (u: number, v: number) => V, u: number, v: number) => { const [x, y] = P(at(u, v)); const [xu, yu] = P(at(u + 1, v)); const [xv, yv] = P(at(u, v + 1)); return `matrix(${(xu - x).toFixed(4)} ${(yu - y).toFixed(4)} ${(xv - x).toFixed(4)} ${(yv - y).toFixed(4)} ${f2(x)} ${f2(y)}) translate(${-u} ${-v})`; };
+  const plane = (at: (u: number, v: number) => V, u: number, v: number) => { const [x, y] = P(at(u, v)); const [xu, yu] = P(at(u + 1, v)); const [xv, yv] = P(at(u, v + 1)); if (Math.abs((xu - x) * (yv - y) - (yu - y) * (xv - x)) < 0.015) return "scale(0)"; /* seen from its edge: the strokes would shoot out as thin lines */ return `matrix(${(xu - x).toFixed(4)} ${(yu - y).toFixed(4)} ${(xv - x).toFixed(4)} ${(yv - y).toFixed(4)} ${f2(x)} ${f2(y)}) translate(${-u} ${-v})`; };
   const D = (u: number, y: number, k: number): V => [DOOR.x + u * ct + k * st, y - 0.3 * (1 - part(handleAt(t), 40, 90)), u * st - k * ct];
   const sheet = (inset: number, k: number) => poly([D(inset, DOOR.y0 + inset, k), D(DOOR.w - inset, DOOR.y0 + inset, k), D(DOOR.w - inset, DOOR.y1 - inset, k), D(inset, DOOR.y1 - inset, k)]);
   const rim = (inset: number, k0: number, k1: number) => poly([D(DOOR.w - inset, DOOR.y0 + inset, k0), D(DOOR.w - inset, DOOR.y0 + inset, k1), D(DOOR.w - inset, DOOR.y1 - inset, k1), D(DOOR.w - inset, DOOR.y1 - inset, k0)]);
