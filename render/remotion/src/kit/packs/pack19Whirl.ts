@@ -59,7 +59,7 @@ export const whirlPlaces = ({ isShort, left, right, words, a, b, ground, size }:
       { at: DOWN + IN, x: goal.x, y: goal.y - 78 * size, vx: 0, vy: 0 },
     ];
   };
-  return { fan, box, envelopes, up, down: range(JOBS).map(downTo) };
+  return { fan, box, envelopes, up, size, down: range(JOBS).map(downTo) };
 };
 type Whirl = ReturnType<typeof whirlPlaces>;
 const along = (posts: Post[], t: number) => {
@@ -90,7 +90,7 @@ const poseOf = (i: number, t: number, way: number, free: number) => {
   return { lean: (way * 180) / Math.PI + Math.sin(a * 0.19 + i) * 15 * free, roll: a * mix(0.13, 0.2, pick(i, "wrl")) + i * 1.9, bend: Math.sin(a * 0.31 + i * 2.2) * 5 + 2 };
 };
 /** Notes everywhere but on the ring. */
-export const noteAt = (i: number, t: number, { up, down }: Whirl): Note | null => {
+export const noteAt = (i: number, t: number, { up, down, size }: Whirl): Note | null => {
   const a = t - startOf(i);
   if (a < 0) return null;
   const job = jobOf(i);
@@ -101,7 +101,10 @@ export const noteAt = (i: number, t: number, { up, down }: Whirl): Note | null =
     const pose = poseOf(i, t, Math.atan2(q.y - p.y, q.x - p.x), free * 0.8);
     // it peels off the pile first: flat, one end up, then the wind has it
     const flat = 1 - EASE.inOut(ramp(a, 2, OUT + 2));
-    return { i, ...along(up, a), where: a < 1 ? "box" : "air", near: 0, lean: mix(pose.lean, -180, flat), roll: mix(pose.roll, i * 1.9 - ((i * 1.9) % (2 * Math.PI)) + 1.05, flat), bend: mix(pose.bend, 6 * ramp(a, 0, 6), flat) };
+    // seen from the side like the pile, then it opens towards us; the pile gets lower with every note
+    const place = along(up, a);
+    const lies = i * 1.9 - ((i * 1.9) % (2 * Math.PI)) + mix(1.36, 0.95, soft(a, 0, 12));
+    return { i, x: place.x, y: place.y + i * 2 * size * flat, where: a < 1 ? "box" : "air", near: 0, lean: mix(pose.lean, -180, flat), roll: mix(pose.roll, lies, flat), bend: mix(pose.bend, 6 * soft(a, 0, 10), flat) };
   }
   const f = a - OUT - UP - ROUND;
   if (f < 0) return null;

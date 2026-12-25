@@ -16,7 +16,7 @@ import { hump, soft, softStart } from "./packTiming";
 /** Share of the normal speed at which this effect runs. */
 export const PACE = 0.72;
 const DRAG = 0.07;
-const FASTEST = 5.4;
+export const FASTEST = 5.4;
 export const EVERY = 32; // frames from scan to scan: less than one light a second
 export const SCANS = 7;
 const SPACING = 60;
@@ -57,7 +57,7 @@ const DROPS: Drop[] = [
   ...range(9).map((n) => dropOf("spike", n, 1, 24 + n * 27)),
   ...range(9).map((n) => dropOf("lost", n, 0, 33 + n * EVERY)), ...range(9).map((n) => dropOf("lost", n, 1, 37 + n * 27)),
 ];
-export type Tag = { key: string; kind: Kind; n: number; x: number; y: number; turn: number; wide: number; trail: number };
+export type Tag = { key: string; kind: Kind; n: number; x: number; y: number; turn: number; wide: number; trail: number; flat?: number };
 const flyAt = ({ key, kind, n, side, from, top, hit }: Drop, t: number, target: number): Tag | null => {
   const a = t - hit;
   if (a < -46) return null;
@@ -94,7 +94,16 @@ export const shopClock = (shop: Shop) => {
       return range(count).map((i) => first + i).map((k) => ({ n: k - before, x: shop.scanner + (t - scanAt(k)) * SPEED, age: k < before ? 99 : t - landThing[Math.min(k - before, landThing.length - 1)] })).filter(({ x }) => x > from && x < to);
     },
     /** Tags that have left the object and are still on their way. */
-    farTagsAt: (t: number) => DROPS.filter(({ kind, n, hit }) => t >= hit + HANDOVER && t < (kind === "thing" ? landThing[n] : kind === "spike" ? landSpike[n] : hit + 130)).flatMap((drop) => flyAt(drop, t, drop.side ? shop.outX : shop.inX) ?? []),
+    farTagsAt: (t: number) => DROPS.filter(({ kind, n, hit }) => t >= hit + HANDOVER && t < (kind === "thing" ? landThing[n] : kind === "spike" ? landSpike[n] : hit + 130)).flatMap((drop) => {
+      const tag = flyAt(drop, t, drop.side ? shop.outX : shop.inX);
+      if (!tag) return [];
+      if (drop.kind === "spike") return [{ ...tag, flat: soft(t, landSpike[drop.n] - 12, landSpike[drop.n]) }]; // it lies down on the others
+      if (drop.kind === "lost") return [tag];
+      // on the last bit it takes the pose in which it will hang on its thing
+      const land = landThing[drop.n];
+      const q = soft(t, land - 18, land);
+      return [{ ...tag, x: tag.x + q * (shop.scanner + (land - scanAt(before + drop.n)) * SPEED - shop.inX - 8.3), y: tag.y + q * 5, turn: mix(tag.turn, -355, q), wide: mix(tag.wide, 1, q), trail: mix(tag.trail, 0.4, q) }];
+    }),
     /** Paper comes out of the till with every scan, and a last piece with the big tick. */
     paperAt: (t: number) => range(SCANS).reduce((sum, k) => sum + soft(t, scanAt(k) + 6, scanAt(k) + 24), 0) + 1.7 * soft(t, last + 16, last + 34),
     keyAt: (t: number) => { const k = Math.floor((t - scanAt(0)) / EVERY); const a = t - scanAt(k); return k < 0 || k >= SCANS || a > 16 ? null : { key: (k * 5 + 2) % 12, down: hump(a, 16) }; },

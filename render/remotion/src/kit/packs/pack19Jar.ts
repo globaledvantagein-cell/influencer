@@ -84,10 +84,10 @@ export const pageAt = (n: number, t: number) => {
   const a = t - flipOf(n);
   if (a < 0 || a > IN_BASKET + 12) return null;
   const lift = EASE.inOut(ramp(a, 0, 16));
-  const f = Math.max(0, a - 14);
+  const f = Math.max(0, a - 12);
   const fall = Math.min(1, (f / 46) ** 1.25); // paper falls slowly, the air carries it
   const side = Math.sin(f * 0.17) * 15 * (1 - fall * 0.7) * soft(f, 0, 14);
-  return { lift, fall, side, turn: Math.cos(f * 0.17) * 26 * soft(f, 0, 14) * (1 - fall * 0.6), fade: 1 - soft(a, IN_BASKET, IN_BASKET + 12) };
+  return { lift, loose: soft(a, 8, 20), fall, side, turn: Math.cos(f * 0.17) * 26 * soft(f, 0, 14) * (1 - fall * 0.6), fade: 1 - soft(a, IN_BASKET, IN_BASKET + 12) };
 };
 
 /* ---- above: the object in the big jar */

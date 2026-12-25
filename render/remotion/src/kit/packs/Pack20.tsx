@@ -303,7 +303,9 @@ const Carousel: React.FC<{ id: string; t: number; isLite: boolean }> = ({ id, t,
   const bulbs = range(PANELS).map((i) => ({ i, a: (turn + (i / PANELS) * 6.2832) % 6.2832 })).filter(({ a }) => Math.sin(a) > -0.05);
   const glows = range(8).map((n) => lampAt(n, t));
   const lamps = (r1: number) => bulbs.filter(({ i }) => glows[i % 8] > 0.01).map(({ i, a }) => ellipse(Math.cos(a) * (r + 6), y - 3 + Math.sin(a) * (r + 6) * tilt, r1 * glows[i % 8])).join("");
-  const stripes = range(13).map((i) => { const h = -20 - ((i * 11 + turn * 14) % 132); return `M-11 ${n1(h)}L11 ${n1(h - 9)}V${n1(h - 14)}L-11 ${n1(h - 5)}Z`; }).join("");
+  // the stripes climb without an end: each is cut off at the foot and at the top of the pole
+  const cut = (y: number) => n1(Math.max(-150, Math.min(-18, y)));
+  const stripes = range(15).map((i) => { const h = -((i * 11) + (((turn * 14) % 11) + 11) % 11); return `M-11 ${cut(h)}L11 ${cut(h - 9)}V${cut(h - 14)}L-11 ${cut(h - 5)}Z`; }).join("");
   const mirrors = range(6).map((i) => { const a = turn + (i / 6) * 6.2832; return Math.sin(a) > 0.1 ? `M${n1(Math.cos(a) * 15)} -88l${n1(6 * Math.sin(a))} 9l${n1(-6 * Math.sin(a))} 9l${n1(-6 * Math.sin(a))} -9Z` : ""; }).join("");
   return (
     <g stroke={INK} strokeWidth="2.200">
@@ -653,6 +655,8 @@ const Letters: React.FC<{ letters: Letter[] }> = ({ letters }) => (
   </>
 );
 const SNAIL = 1.18;
+/** How far the shell and the letter on it lean: they follow the body late. */
+const shellLeanAt = (t: number) => Math.sin(t * 0.21 - 1) * 1.800 * mix(0.15, 1, crawlingAt(t)) + settle(t - TRIP.burst, 5, 44);
 /** The snail, foot at 0 0, looking to the right. Waves run under its foot; shell, letter and lamp follow the body late. */
 const Snail: React.FC<{ t: number; night: number; hasLetter: boolean; turn: number }> = ({ t, night, hasLetter, turn }) => {
   const phase = t * 0.42;
@@ -660,7 +664,7 @@ const Snail: React.FC<{ t: number; night: number; hasLetter: boolean; turn: numb
   const out = outAt(t);
   const long = 1 + 0.035 * Math.sin(phase * 0.5) * move;
   const foot = range(13).map((i) => { const x = mix(28, -34, i / 12); return [x, -Math.max(0, Math.sin(x * 0.42 - phase)) * 1.700 * move] as const; });
-  const late = Math.sin(phase * 0.5 - 1) * 1.800 * move + settle(t - TRIP.burst, 5, 44);
+  const late = shellLeanAt(t);
   const isUpset = soft(t, TRIP.burst, TRIP.burst + 14);
   const look = (k: number) => Math.sin(t * 0.09 + k * 1.7) * 2.200 - 3 * isUpset;
   const horn = (x: number, k: number) => ({ from: [x, -27] as const, to: [x + 5 + look(k), -43 + Math.sin(t * 0.13 + k) * 1.500] as const });
@@ -694,7 +698,7 @@ const LetterBox: React.FC<{ t: number; isBack?: boolean; day: number }> = ({ t, 
   const open = lidAt(t);
   const a = open * 1.75;
   const [edge, half] = [-101 + 13 * Math.cos(a) - 27 * Math.sin(a), 34 - 3 * Math.sin(a)];
-  const shut = Math.cos(a) > 0.05;
+  const shut = edge > -101; // seen from in front its upper side is gone when its edge is as high as its hinge
   const rumble = rumbleAt(t);
   const lidPath = `M-28 -101H28L${n1(half)} ${n1(edge)}H${n1(-half)}Z`;
   const swell = 1 + 0.07 * soft(t, TRIP.gulp, TRIP.burst + 4) * (1 - soft(t, TRIP.burst + 2, TRIP.burst + 26));
@@ -734,7 +738,7 @@ const YesCard: React.FC<{ t: number }> = ({ t }) => {
   const long = high * 43;
   const steps = 7;
   return (
-    <g transform={`translate(0 -92) rotate(${n1(side * 0.6)})`} stroke={INK} strokeWidth="1.700">
+    <g transform={`translate(0 ${n1(-60 - 32 * soft(high, 0, 0.3))}) rotate(${n1(side * 0.6)})`} stroke={INK} strokeWidth="1.700">
       {range(steps).map((i) => { const y = -(i / steps) * long; const d = long / steps; const w = i % 2 ? -1 : 1; return <path key={i} d={`M${-7 * w} ${n1(y)}L${7 * w} ${n1(y - d * 0.4)}V${n1(y - d * 1.4)}L${-7 * w} ${n1(y - d)}Z`} fill={i % 2 ? "#F2B632" : "#E5533D"} strokeWidth="1.300" />; })}
       <g transform={`translate(0 ${n1(-long - 13)}) rotate(${n1(side)})`}><path d="M-25 -14H25V15H-25Z" fill="#CFC6B2" transform="translate(2 2)" /><path d="M-25 -15H25V14H-25Z" fill="#FFFDF6" /><path d="M-21.500 -11.500H21.500V10.500H-21.500Z" fill="none" stroke="#35A354" strokeWidth="1.700" /><text x="-5" y="8" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="22" fill="#1F8A45" stroke="none">JA!</text><path d={HEART_PATH(14, 0, 5)} fill="#E5533D" strokeWidth="1.300" /></g>
     </g>
@@ -779,7 +783,7 @@ const BigEnvelope: React.FC<{ t: number; room: number }> = ({ t, room }) => {
       <path d={body} fill={INK} stroke="none" opacity="0.14" transform="translate(5 7)" />
       <path d={body} fill="#3E6FC2" />
       {isUp && <><path d={flap} fill="#E7B870" /><path d={inner} fill="#3E6FC2" strokeWidth="1.300" /><path d={pattern} stroke="#9DBDF2" strokeWidth="2.200" strokeDasharray="4 3" /></>}
-      {peek > 0 && [[-22, 0.55, 0], [28, -0.25, 1], [172, 0.3, 3], [218, -0.5, 4]].map(([x, lean, c], i) => { const out = soft(peek, i * 0.12, i * 0.12 + 0.6); return <path key={i} d="M-19 0V-26H19V0Z" transform={`translate(${x} ${n1(top + 30 - 27 * out)}) rotate(${n1((lean * 26 + shake * 2) * out)})`} fill={COVERS[c]} strokeWidth="2" />; })}
+      {peek > 0 && [[-22, 0.55, 0], [28, -0.25, 1], [172, 0.3, 3], [218, -0.5, 4]].map(([x, lean, c], i) => { const out = soft(peek, i * 0.12, i * 0.12 + 0.6); return <path key={i} d="M-19 0V-26H19V0Z" transform={`translate(${x} ${n1(top + 30 - 27 * out)}) rotate(${n1((lean * 26 + shake * 2) * out)})`} fill={COVERS[c]} strokeWidth="2" opacity={soft(peek, 0, 0.3).toFixed(3)} />; })}
       {/* pocket: side flaps, then the lower one; every fold has its shade */}
       <path d={`M${l} ${top}L${n1(88)} ${n1(128)}Q100 ${n1(136 + bulge * 0.4)} 112 128L${r} ${top}Q${n1(r + bulge)} ${n1((top + low) / 2)} ${r} ${low}Q100 ${n1(low + bulge * 0.5)} ${l} ${low}Q${n1(l - bulge)} ${n1((top + low) / 2)} ${l} ${top}Z`} fill="#F3CE8E" />
       <path d={`M${l} ${low}L${n1(86)} ${n1(116 - bulge)}Q100 ${n1(106 - bulge)} 114 ${n1(116 - bulge)}L${r} ${low}Q100 ${n1(low + bulge * 0.5)} ${l} ${low}Z`} fill="#F8DCA6" /><path d={`M${l + 8} ${low - 3}L88 ${n1(121 - bulge)}`} stroke="#fff" strokeWidth="2.600" opacity="0.8" /><path d={`M${l + 5} ${low - 5}H${r - 5}`} stroke="#D9A860" strokeWidth="3" />
@@ -808,7 +812,16 @@ const LetterBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const corner = ramp(crawl, 1, 1.4);
   const snail = { x: crawl < 1 ? mix(from, post - 30 * size, crawl) : mix(post - 30 * size, post - 1.500, EASE.inOut(corner)), y: crawl < 1 ? floor : floor - (30 * EASE.inOut(corner) + 33 * EASE.inOut(ramp(crawl, 1.2, 2))) * size, turn: -90 * EASE.inOut(corner) };
   const hand = soft(t, TRIP.slot - 3, TRIP.gulp - 1);
-  const letter = { x: mix(post - 50 * size, boxAt, hand), y: mix(floor - 66 * size, floor - 92 * size, hand) - Math.sin(hand * Math.PI) * 30 * size, turn: mix(-97, -8, hand) };
+  // it leaves the shell exactly where it was tied on: middle of the letter on the snail, turned with the shell and the snail
+  const lean = shellLeanAt(t);
+  const [tc, ts] = [Math.cos((lean * Math.PI) / 180), Math.sin((lean * Math.PI) / 180)];
+  const [ox, oy] = [-6 - tc + 43 * ts, -6 - ts - 43 * tc];
+  const [sc, ss] = [Math.cos((snail.turn * Math.PI) / 180), Math.sin((snail.turn * Math.PI) / 180)];
+  const tied = { x: snail.x + (ox * sc - oy * ss) * size * SNAIL, y: snail.y + (ox * ss + oy * sc) * size * SNAIL };
+  const letter = { x: mix(tied.x, boxAt, hand), y: mix(tied.y, floor - 92 * size, hand) - Math.sin(hand * Math.PI) * 30 * size, turn: mix(snail.turn + lean - 7, -8, hand), k: size * mix(SNAIL, 1, hand) };
+  const onItsWay = hand > 0 && hand < 1 && (
+    <g transform={`translate(${n1(letter.x)} ${n1(letter.y)}) rotate(${n1(letter.turn)}) scale(${letter.k.toFixed(3)})`} stroke={INK} strokeWidth="2"><path d="M-17 -11H17V11H-17Z" fill="#FFFDF6" /><path d="M-17 11L-4 0M17 11L4 0M-17 -11L0 4L17 -11" fill="none" strokeWidth="1.500" /><path d={HEART_PATH(0, 2, 4)} fill="#E5533D" strokeWidth="1.300" /><path d="M-9 -11Q-10 0 -9 11M9 -11Q10 0 9 11" stroke="#B4423A" strokeWidth="1.500" fill="none" opacity={(1 - soft(hand, 0, 0.4)).toFixed(3)} /></g>
+  );
   const [sun, moon] = [sunAt(t), moonAt(t)];
   const arc = (q: number, high: number) => [mix(left + 10, right - 10, q), ground - 34 - Math.sin(Math.max(0, Math.min(1, q)) * Math.PI) * high + 14 * soft(Math.max(-q, q - 1), 0, 0.035)] as const;
   const [sx, sy] = arc(sun, isShort ? 104 : 96);
@@ -823,7 +836,7 @@ const LetterBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <Sky id={id} land={land} colors={[tone("#D3ECFA", isShort ? "#7B82C4" : "#C9CCEC"), tone("#BFE3F8", isShort ? "#3C4590" : "#B4B9E2"), interpolateColors(glow, [0, 1], [tone("#DDF1F6", isShort ? "#434C99" : "#BEC2E6"), "#F7A9A0"]), interpolateColors(glow, [0, 1], [tone("#FFF3D6", isShort ? "#5C62AC" : "#CDCEEA"), "#FFC77E"])]} />
         <path d={range(isLite ? 12 : 28).map((i) => { const [x, y] = [mix(left, right, pick(i, "lsx")), mix(top + 26, ground - 70, pick(i, "lsy"))]; const r = 0.7 + pick(i, "lsr") * 1.100; return `M${n1(x - r)} ${n1(y)}L${n1(x)} ${n1(y - r)}L${n1(x + r)} ${n1(y)}L${n1(x)} ${n1(y + r)}Z`; }).join("")} fill="#FFF6D0" opacity={(night ** 2).toFixed(2)} />
         <circle cx={n1(sx)} cy={n1(sy)} r="23" fill="#FFE28A" opacity="0.5" /><circle cx={n1(sx)} cy={n1(sy)} r="16" fill="#FFD04A" stroke={INK} strokeWidth="1.500" />
-        {moon > -0.04 && moon < 1.04 && <g transform={`translate(${n1(mx)} ${n1(my)})`}><circle r="22" fill="#FFF6D0" opacity="0.16" /><path d="M5 -14A14.500 14.500 0 1 0 13 7A11.500 11.500 0 0 1 5 -14Z" fill="#FFF3C4" stroke={INK} strokeWidth="1.500" /></g>}
+        {moon > -0.16 && moon < 1.16 && <g transform={`translate(${n1(mx)} ${n1(my)})`}><circle r="22" fill="#FFF6D0" opacity="0.16" /><path d="M5 -14A14.500 14.500 0 1 0 13 7A11.500 11.500 0 0 1 5 -14Z" fill="#FFF3C4" stroke={INK} strokeWidth="1.500" /></g>}
         <g transform={`translate(0 ${n1(rise * 0.5)})`}>
           <path d={hills(land, 62, 330, "lh1")} fill={tone("#A9D6B0", "#3B4C7E")} /><path d={hills(land, 38, 190, "lh2")} fill={tone("#7DBB72", "#2F4468")} />
           {/* a cottage on the hill: its lamp is on as long as it is dark */}
@@ -837,10 +850,11 @@ const LetterBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <path d={trail} fill="none" stroke={tone("#F4FFF0", "#BFD2F7")} strokeWidth="4" opacity="0.75" /><path d={trail} fill="none" stroke="#fff" strokeWidth="1.500" strokeDasharray="7 5 2 9" />
           {milestones.map(({ n, x }) => <g key={n} transform={`translate(${n1(x)} ${n1(ground + 1)}) scale(${size.toFixed(3)})`} stroke={INK} strokeWidth="1.700"><path d="M-2 1V-27H2V1Z" fill="#9A6A44" /><path d="M-15 -24H9L17 -17L9 -10H-15L-11 -17Z" fill={tone("#FFD04A", "#B9A46C")} /><path d="M-10 -21.500H8" stroke="#fff" strokeWidth="1.300" opacity="0.6" /><text x="0" y="-13.300" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="10" fill={INK} stroke="none">{n} cm</text></g>)}
           <g transform={`translate(${n1(boxAt)} ${n1(floor)}) scale(${size.toFixed(3)})`}><LetterBox t={t} day={day} isBack /><YesCard t={t} /></g>
-          {hand > 0 && hand < 1 && <g transform={`translate(${n1(letter.x)} ${n1(letter.y)}) rotate(${n1(letter.turn)}) scale(${size.toFixed(3)})`} stroke={INK} strokeWidth="2"><path d="M-17 -11H17V11H-17Z" fill="#FFFDF6" /><path d="M-17 11L-4 0M17 11L4 0M-17 -11L0 4L17 -11" fill="none" strokeWidth="1.500" /><path d={HEART_PATH(0, 2, 4)} fill="#E5533D" strokeWidth="1.300" /></g>}
+          {hand >= 0.5 && onItsWay}
           <g transform={`translate(${n1(boxAt)} ${n1(floor)}) scale(${size.toFixed(3)})`}><LetterBox t={t} day={day} /></g>
           <Letters letters={news} />
           <g transform={`translate(${n1(snail.x)} ${n1(snail.y)}) rotate(${n1(snail.turn)}) scale(${(size * SNAIL).toFixed(3)})`}><Snail t={t} night={night} hasLetter={hand <= 0} turn={snail.turn} /></g>
+          {hand < 0.5 && onItsWay}
           <Flowers land={land} bloom={bloomAt(t)} t={t} />
           {/* fireflies: each breathes its light slowly */}
           {night > 0.2 && <path d={range(9).map((i) => { const x = mix(left + 20, right - 20, pick(i, "ffx")) + Math.sin(t * 0.04 + i * 2) * 12; const y = ground - 14 - pick(i, "ffy") * 52 + Math.sin(t * 0.06 + i) * 6; return ellipse(x, y, 2.300 * (0.15 + 0.85 * Math.sin(t * 0.045 + i * 1.3) ** 2) * ramp(night, 0.2, 0.9)); }).join("")} fill="#F4FF9A" stroke="#7E9A2E" strokeWidth="0.700" />}
@@ -906,7 +920,7 @@ const CheckStand: React.FC<{ t: number }> = ({ t }) => (
           {/* the line of the list, painted on a slate; a finished one lights up */}
           <path d={box(48, y - 30, 88, 25)} fill={interpolateColors(done, [0, 1], ["#33415F", "#1F7A46"])} strokeWidth="2" /><path d={`M50.500 ${y - 28}H133.500`} stroke="#fff" strokeWidth="1.300" opacity="0.35" /><path d={icon} transform={`translate(62 ${y - 11}) scale(.9)`} fill="none" stroke="#fff" strokeWidth="1.900" />
           <text x="75" y={y - 11.500} fontFamily={FONT.display} fontWeight="700" fontSize="17" letterSpacing="0.400" fill="#fff" stroke="none">{text}</text>
-          {grown > 0.02 && <><Leaf leaf={left} line={1.900} /><Leaf leaf={right} line={1.900} isFine /></>}
+          {grown > 0.001 && <><Leaf leaf={left} line={1.900 * soft(grown, 0, 0.16)} /><Leaf leaf={right} line={1.900 * soft(grown, 0.2, 0.36)} isFine /></>}
           {done > 0 && done < 1 && <path d={range(8).map((i) => { const a = (i / 8) * 6.283 + 0.4; const r = 20 + done * 12; return `M${n1(26 + Math.cos(a) * r)} ${n1(y - 20 + Math.sin(a) * r)}l${n1(Math.cos(a) * 7 * hump(done, 1))} ${n1(Math.sin(a) * 7 * hump(done, 1))}`; }).join("")} stroke={GREEN.shade} strokeWidth="2.400" />}
         </g>
       );
@@ -924,11 +938,11 @@ const Waterworks: React.FC<{ t: number; pipeX: number }> = ({ t, pipeX }) => {
   return (
     <g stroke={INK} strokeWidth="2">
       {/* mouth of the pipe and its water */}
-      {flow > 0.02 && <><path d={`M${pipeX + 9} -190Q${px - 9} -191 ${px - 8} ${-168 - level * 6}`} fill="none" stroke={INK} strokeWidth={n1(6.500 * flow + 1)} /><path d={`M${pipeX + 9} -190Q${px - 9} -191 ${px - 8} ${-168 - level * 6}`} fill="none" stroke={WATER.deep} strokeWidth={n1(4.500 * flow)} /><path d={`M${pipeX + 9} -191Q${px - 9} -192 ${px - 8} -172`} fill="none" stroke="#fff" strokeWidth="1.300" strokeDasharray="4 5" strokeDashoffset={n1(-run * 1.500)} /></>}
+      {flow > 0.02 && <><path d={`M${pipeX + 9} -190Q${px - 9} -191 ${px - 8} ${-168 - level * 6}`} fill="none" stroke={INK} strokeWidth={n1(6.500 * flow + soft(flow, 0, 0.2))} /><path d={`M${pipeX + 9} -190Q${px - 9} -191 ${px - 8} ${-168 - level * 6}`} fill="none" stroke={WATER.deep} strokeWidth={n1(4.500 * flow)} /><path d={`M${pipeX + 9} -191Q${px - 9} -192 ${px - 8} -172`} fill="none" stroke="#fff" strokeWidth="1.300" strokeDasharray="4 5" strokeDashoffset={n1(-run * 1.500)} /></>}
       {/* gallows of the bucket */}
       <path d={`M${px} -176V0`} strokeWidth="6.500" /><path d={`M${px} -176V-1`} stroke="#8C9AB8" strokeWidth="2.600" /><path d={`M${px - 13} 0h26`} strokeWidth="5" />
       {/* water out of the bucket into the first cup */}
-      {pour > 0.02 && <><path d={`M${px + 18} -158Q${CHAIN_X - 2} -160 ${CHAIN_X} ${n1(cups[0].y)}`} fill="none" strokeWidth={n1(9 * pour + 2)} /><path d={`M${px + 18} -158Q${CHAIN_X - 2} -160 ${CHAIN_X} ${n1(cups[0].y)}`} fill="none" stroke={WATER.deep} strokeWidth={n1(9 * pour)} /><path d={`M${px + 19} -160Q${CHAIN_X} -161 ${CHAIN_X + 1} ${n1(cups[0].y)}`} fill="none" stroke={WATER.light} strokeWidth={n1(3 * pour)} strokeDasharray="7 4" strokeDashoffset={n1(-t * 1.8)} /></>}
+      {pour > 0.02 && <><path d={`M${px + 18} -158Q${CHAIN_X - 2} -160 ${CHAIN_X} ${n1(cups[0].y)}`} fill="none" strokeWidth={n1(9 * pour + 2 * soft(pour, 0, 0.2))} /><path d={`M${px + 18} -158Q${CHAIN_X - 2} -160 ${CHAIN_X} ${n1(cups[0].y)}`} fill="none" stroke={WATER.deep} strokeWidth={n1(9 * pour)} /><path d={`M${px + 19} -160Q${CHAIN_X} -161 ${CHAIN_X + 1} ${n1(cups[0].y)}`} fill="none" stroke={WATER.light} strokeWidth={n1(3 * pour)} strokeDasharray="7 4" strokeDashoffset={n1(-t * 1.8)} /></>}
       <g transform={`translate(${px} ${py}) rotate(${n1(turn)})`}>
         <path d="M-19 -15H19L13 13H-13Z" fill="#8FA2C4" /><path d={`M${n1(-13 - level * 5)} ${n1(12 - level * 24)}H${n1(13 + level * 5)}L13 12H-13Z`} fill={WATER.deep} strokeWidth="1.300" />{level > 0.05 && <path d={`M${n1(-12 - level * 5)} ${n1(12 - level * 24)}q6 ${n1(-2 * Math.sin(t * 0.26))} 12 0t12 0`} fill="none" stroke={WATER.light} strokeWidth="2" />}
         <path d="M-19 -15H19L18 -9L13 13H-13L-18 -9Z" fill="none" /><path d="M-20.500 -15H20.500" strokeWidth="5" /><path d="M-19.500 -15H19.500" stroke="#DCE5F4" strokeWidth="2" /><path d="M-10 -9L-7.500 8" stroke="#fff" strokeWidth="2.200" opacity="0.7" /><path d="M8 13L11 -9" strokeWidth="1.200" opacity="0.5" /><circle r="4" fill="#F2B632" strokeWidth="1.700" />
@@ -943,8 +957,8 @@ const Waterworks: React.FC<{ t: number; pipeX: number }> = ({ t, pipeX }) => {
         return (
           <g key={i} transform={`rotate(${n1(shake)} ${CHAIN_X} ${n1(y - 14)})`}>
             {/* its spout lets the water into the box */}
-            {jet > 0.02 && <><path d={`M${CHAIN_X + 9} ${n1(y + 3)}Q12 ${n1(y + 1)} 16 ${n1(y + 14)}`} fill="none" strokeWidth={n1(4.500 * jet + 1.500)} /><path d={`M${CHAIN_X + 9} ${n1(y + 3)}Q12 ${n1(y + 1)} 16 ${n1(y + 14)}`} fill="none" stroke={WATER.deep} strokeWidth={n1(4 * jet)} /></>}
-            <path d={`M${CHAIN_X + 5} ${n1(y + 3)}l9 -2.500v4l-9 3Z`} fill="#D08A4E" strokeWidth="1.500" /><path d={`M${CHAIN_X - 10} ${n1(y - 5)}H${CHAIN_X + 10}Q${CHAIN_X + 9} ${n1(y + 9)} ${CHAIN_X} ${n1(y + 10)}Q${CHAIN_X - 9} ${n1(y + 9)} ${CHAIN_X - 10} ${n1(y - 5)}Z`} fill="#D08A4E" /><path d={`M${CHAIN_X + 4} ${n1(y - 4)}H${CHAIN_X + 9}Q${CHAIN_X + 8} ${n1(y + 8)} ${CHAIN_X} ${n1(y + 9.500)}Q${CHAIN_X + 5} ${n1(y + 4)} ${CHAIN_X + 4} ${n1(y - 4)}Z`} fill="#8A4F27" stroke="none" opacity="0.7" /><path d={`M${CHAIN_X - 6} ${n1(y - 1)}q0.500 4 3 6`} stroke="#FFD9B0" strokeWidth="1.800" fill="none" /><path d={ellipse(CHAIN_X, y - 5, 10, 2.600)} fill={full > 0.1 ? WATER.light : "#6E3F20"} strokeWidth="1.600" />
+            {jet > 0.02 && <><path d={`M${CHAIN_X + 9} ${n1(y + 3)}Q12 ${n1(y + 1)} 16 ${n1(y + 14)}`} fill="none" strokeWidth={n1(4.500 * jet + 1.500 * soft(jet, 0, 0.3))} /><path d={`M${CHAIN_X + 9} ${n1(y + 3)}Q12 ${n1(y + 1)} 16 ${n1(y + 14)}`} fill="none" stroke={WATER.deep} strokeWidth={n1(4 * jet)} /></>}
+            <path d={`M${CHAIN_X + 5} ${n1(y + 3)}l9 -2.500v4l-9 3Z`} fill="#D08A4E" strokeWidth="1.500" /><path d={`M${CHAIN_X - 10} ${n1(y - 5)}H${CHAIN_X + 10}Q${CHAIN_X + 9} ${n1(y + 9)} ${CHAIN_X} ${n1(y + 10)}Q${CHAIN_X - 9} ${n1(y + 9)} ${CHAIN_X - 10} ${n1(y - 5)}Z`} fill="#D08A4E" /><path d={`M${CHAIN_X + 4} ${n1(y - 4)}H${CHAIN_X + 9}Q${CHAIN_X + 8} ${n1(y + 8)} ${CHAIN_X} ${n1(y + 9.500)}Q${CHAIN_X + 5} ${n1(y + 4)} ${CHAIN_X + 4} ${n1(y - 4)}Z`} fill="#8A4F27" stroke="none" opacity="0.7" /><path d={`M${CHAIN_X - 6} ${n1(y - 1)}q0.500 4 3 6`} stroke="#FFD9B0" strokeWidth="1.800" fill="none" /><path d={ellipse(CHAIN_X, y - 5, 10, 2.600)} fill={interpolateColors(full, [0, 0.35], ["#6E3F20", WATER.light])} strokeWidth="1.600" />
           </g>
         );
       })}
@@ -966,7 +980,7 @@ const Barrel: React.FC<{ t: number }> = ({ t }) => {
       <path d={ellipse(0, -66, 28.500, 7.500)} fill="#8A4F27" /><path d={ellipse(0, -65 - wave * 0.4, 25, 5.600)} fill={WATER.deep} strokeWidth="1.300" /><path d={`M-17 ${n1(-66 + wave * 0.5)}q6 -2 12 0M2 ${n1(-63.500 - wave * 0.5)}q6 -2 13 0`} fill="none" stroke={WATER.light} strokeWidth="1.700" />
       {splash >= 0 && splash < 44 && <path d={ellipse(-13, -65.500, 1 + splash * 0.38, 0.4 + splash * 0.09)} fill="none" stroke="#fff" strokeWidth="1.500" opacity={(soft(splash, 0, 6) * (1 - soft(splash, 10, 44))).toFixed(2)} />}
       {splash >= 0 && splash < 42 && <path d={range(13).map((i) => { const a = (i / 12) * 2 - 1; const slow = splash * 0.6; const h = (3.800 + pick(i, "bar") * 2.600) * slow - 0.32 * slow * slow; return h > -4 ? ellipse(-13 + a * 1.700 * slow + a * 5, -67 - h, (1.500 + pick(i, "bas") * 1.800) * soft(splash, 0, 6) * ramp(h, -4, 3)) : ""; }).join("")} fill={WATER.light} strokeWidth="1.200" />}
-      {eyes > 0 && <g transform={`translate(-13 ${n1(-64 - eyes * 5)})`}><path d="M-9 4Q-10 -3 -5 -3Q0 -5 5 -3Q10 -3 9 4Z" fill="#7CC24E" strokeWidth="1.700" /><circle cx="-5" cy="-4" r="3.600" fill="#fff" strokeWidth="1.500" /><circle cx="5" cy="-4" r="3.600" fill="#fff" strokeWidth="1.500" /><path d="M-5 -4.500v.6M5 -4.500v.6" strokeWidth="3" /></g>}
+      {eyes > 0 && <g opacity={soft(eyes, 0, 0.5).toFixed(3)} transform={`translate(-13 ${n1(-64 - eyes * 5)})`}><path d="M-9 4Q-10 -3 -5 -3Q0 -5 5 -3Q10 -3 9 4Z" fill="#7CC24E" strokeWidth="1.700" /><circle cx="-5" cy="-4" r="3.600" fill="#fff" strokeWidth="1.500" /><circle cx="5" cy="-4" r="3.600" fill="#fff" strokeWidth="1.500" /><path d="M-5 -4.500v.6M5 -4.500v.6" strokeWidth="3" /></g>}
       {/* its seat is a board over half of the barrel */}
       <path d="M2 -70H36V-65H2Z" fill="#E2B27E" strokeWidth="1.800" />
       {!frog.isIn && <g opacity={frog.seen.toFixed(2)} transform={`translate(${n1(18 + frog.x)} ${n1(-70 + frog.y)}) rotate(${n1(frog.turn)} 0 -8) scale(${(1 + frog.squash).toFixed(3)} ${(1 - frog.squash).toFixed(3)})`}>
@@ -1017,7 +1031,7 @@ const CheckBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <path d={clouds.map((c) => cloudPath(c.x + 3, c.y + 4, c.s)).join("")} fill="#7F90AB" /><path d={clouds.map((c) => cloudPath(c.x, c.y, c.s)).join("")} fill="#C5CFDF" stroke={INK} strokeWidth="2" /><path d={clouds.map((c) => `M${n1(c.x - 30 * c.s)} ${n1(c.y - 30 * c.s)}q${n1(8 * c.s)} ${n1(-9 * c.s)} ${n1(17 * c.s)} ${n1(-5 * c.s)}M${n1(c.x + 13 * c.s)} ${n1(c.y - 33 * c.s)}q${n1(10 * c.s)} ${n1(-2 * c.s)} ${n1(13 * c.s)} ${n1(7 * c.s)}`).join("")} fill="none" stroke="#F4F8FD" strokeWidth="3.500" />
         {high && <><path d={high.streaks[0]} stroke="#6FA9DC" strokeWidth="1.500" fill="none" /><path d={high.streaks[1]} stroke="#3F83CC" strokeWidth="2.300" fill="none" /></>}
         {/* the big tick */}
-        {grown > 0.01 && <><Leaf leaf={short} line={2.600} isFine /><Leaf leaf={long} line={2.600} isFine /></>}
+        {grown > 0.001 && <><Leaf leaf={short} line={2.600 * soft(grown, 0, 0.1)} isFine /><Leaf leaf={long} line={2.600 * soft(grown, 0.2, 0.3)} isFine /></>}
         {pearls.length > 0 && <><path d={pearls.map(({ x, y, r }) => ellipse(x, y, r * 1.500, r * 1.700)).join("")} fill={WATER.light} stroke={INK} strokeWidth="1.300" /><path d={pearls.map(({ x, y, r }) => ellipse(x - r * 0.5, y - r * 0.6, r * 0.35)).join("")} fill="#fff" /></>}
         {isShort && <g stroke={INK} strokeWidth="2">
           {/* gutter under the object and the pipe beside the words */}

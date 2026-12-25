@@ -298,9 +298,10 @@ export const GeodeFront: React.FC<ObjectFx> = ({ size, duration, room, ...fx }) 
       <g transform={`translate(100 190) scale(${(fitOf(page) * mix(0.5, 1, pop)).toFixed(3)}) translate(-100 -190)`} opacity={soft(t, 0, 14)}>
         {LIPS.map((d, i) => <path key={i} d={d} fill={AGATE[i][1]} stroke={i === 1 || i === 7 ? INK : "none"} strokeWidth=".9" />)}
         {foot.map(({ fill, outline }, i) => <React.Fragment key={i}><path d={outline} fill={AMETHYST[2]} stroke={INK} strokeWidth="2.400" /><Facets fill={fill} tones={AMETHYST} /></React.Fragment>)}
-        {t < BREAK && <g transform={`translate(${n1(-push * 1.8)} ${n1(push * 1.3)})`}><RoughStone t={t} /></g>}
       </g>
       {t >= BREAK && <g transform={page.to}>{piecesNow(page, plan, t).filter(({ isClear }) => !isClear).map(({ piece, at }) => <Chunk key={`${piece.side}${piece.order}`} piece={piece} at={at} />)}</g>}
+      {/* the whole stone melts into its loose pieces, which still stand where they were */}
+      {t < BREAK + 9 && <g transform={`translate(100 190) scale(${(fitOf(page) * mix(0.5, 1, pop)).toFixed(3)}) translate(-100 -190)`} opacity={(soft(t, 0, 14) * (1 - soft(t, BREAK, BREAK + 9))).toFixed(3)}><g transform={`translate(${n1(-push * 1.8)} ${n1(push * 1.3)})`}><RoughStone t={t} /></g></g>}
       {t < BREAK + 60 && <Blows t={t} />}
       {t < BREAK + 46 && <g transform={`translate(${PIVOT[0]} ${PIVOT[1]}) rotate(${n1(hammerAt(t))}) translate(0 26) scale(0.92)`} opacity={(1 - soft(t, BREAK + 24, BREAK + 46)).toFixed(3)}><Hammer /></g>}
     </OnObject>
