@@ -1,6 +1,7 @@
 name: cleanup
 
 # Deletes hand-off branches of videos that are live AND already on Instagram + Facebook, and any older than 14 days.
+# The 14 days count from the video's publish date when that is later: advance builds wait for Social until their day.
 
 on:
   schedule:
@@ -34,7 +35,10 @@ jobs:
               continue
             fi
             git fetch -q --depth=1 origin "$br"
-            age=$(( ( $(date +%s) - $(git log -1 --format=%ct FETCH_HEAD) ) / 86400 ))
+            from=$(git log -1 --format=%ct FETCH_HEAD)
+            pub=$(jq -r --arg v "$id" '[.videos[] | select(.id==$v) | .publish_at // empty | sub("\\.[0-9]+";"") | sub("\\+00:00$";"Z") | fromdateiso8601] | first // 0' state/videos.json)
+            if [ "$pub" -gt "$from" ]; then from=$pub; fi
+            age=$(( ( $(date +%s) - from ) / 86400 ))
             if [ "$age" -gt 14 ]; then
               git push -q origin --delete "$br" && echo "deleted $br (${age} days old)"
             fi
