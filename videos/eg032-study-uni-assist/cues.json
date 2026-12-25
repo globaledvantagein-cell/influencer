@@ -9,7 +9,7 @@
       {"text": "For your chosen universities", "on": "for your chosen", "icon": "university"},
       {"text": "Converts your grades", "on": "converts your grades", "icon": "calculator"}
     ], "transition_in": "lensPass"},
-    {"type": "bars", "on": "Your first course", "title": "What it *costs*", "unit": "€", "bars": [
+    {"type": "bars", "on": "Your first course", "title": "What it *costs*", "bars": [
       {"label": "First course in a semester", "value": 75, "display": "€75", "highlight": true, "on": "Your first course"},
       {"label": "Each extra course, same semester", "value": 30, "display": "€30", "on": "Each extra course"}
     ], "vfx": "priceTagRain", "transition_in": "dialTurn"},
