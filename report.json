@@ -1,0 +1,182 @@
+{
+ "id": "eg033-living-steuer-id",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 6.7s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 43.12,
+  "size_mb": 19.11,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 4
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.904,
+    "misheard": [
+     {
+      "said": "anmeldung",
+      "heard": "enmeldung",
+      "at": 0.38
+     },
+     {
+      "said": "steuer",
+      "heard": "stew or",
+      "at": 2.4
+     },
+     {
+      "said": "anmeldung",
+      "heard": "enmeldung",
+      "at": 12.34
+     },
+     {
+      "said": "never",
+      "heard": "net or",
+      "at": 24.86
+     },
+     {
+      "said": "bzst dot de",
+      "heard": "bez d",
+      "at": 30.14
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 34.66
+     },
+     {
+      "said": "steuer",
+      "heard": "store",
+      "at": 37.54
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.896,
+    "misheard": [
+     {
+      "said": "anmeldung",
+      "heard": "enmeldung",
+      "at": 0.42
+     },
+     {
+      "said": "steuer",
+      "heard": "steyer",
+      "at": 2.6
+     },
+     {
+      "said": "anmeldung",
+      "heard": "enmeldung",
+      "at": 12.36
+     },
+     {
+      "said": "never",
+      "heard": "and thatll",
+      "at": 24.74
+     },
+     {
+      "said": "youre taxed",
+      "heard": "your tax",
+      "at": 25.14
+     },
+     {
+      "said": "bzst dot de",
+      "heard": "bezies d",
+      "at": 29.46
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 34.18
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.888,
+    "misheard": [
+     {
+      "said": "anmeldung",
+      "heard": "enmeldung",
+      "at": 0.44
+     },
+     {
+      "said": "steuer id",
+      "heard": "styroid",
+      "at": 2.86
+     },
+     {
+      "said": "anmeldung",
+      "heard": "enmeldung",
+      "at": 13.16
+     },
+     {
+      "said": "on bzst dot de",
+      "heard": "onversusday d",
+      "at": 30.96
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.32
+     },
+     {
+      "said": "steuer id",
+      "heard": "styroid",
+      "at": 39.14
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.8837,
+    "misheard": [
+     {
+      "said": "ahn mel dung",
+      "heard": "on meldung",
+      "at": 0.32
+     },
+     {
+      "said": "steuer",
+      "heard": "steward",
+      "at": 2.64
+     },
+     {
+      "said": "ahn mel dung",
+      "heard": "on meldung",
+      "at": 12.4
+     },
+     {
+      "said": "bzst dot de",
+      "heard": "beziestie da",
+      "at": 31.0
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 35.5
+     },
+     {
+      "said": "steuer",
+      "heard": "steward",
+      "at": 38.18
+     }
+    ]
+   }
+  ]
+ }
+}
