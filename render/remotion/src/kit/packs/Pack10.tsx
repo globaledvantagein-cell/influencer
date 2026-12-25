@@ -1,14 +1,14 @@
 import React, { useId } from "react";
-import { EASE } from "../motion";
 import { FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
-import { chargeAt, fanTurnAt, grownAt, heightAt, layoutOf, liveAt, type Part, type Point, segmentsAt, TIME as BOARD, type Trace } from "./pack10Circuit";
+import { blend, soft } from "./softMotion";
+import { chargeAt, FALL, fanTurnAt, grownAt, heightAt, layoutOf, liveAt, type Part, type Point, segmentsAt, TIME as BOARD, type Trace } from "./pack10Circuit";
 import { bitAt, BITS, BODIES, FROM, heapOf, type Kind, type Piece, pieceAt, punchesOf, SAVED } from "./pack10Media";
-import { flightAt, hopAt, humAt, loadsOf, morseOf, offsetAt, placeOn, plantedAt, pointOn, type Pole, type Scene, sceneOf, sincePassed, type Span, type Spot, START } from "./pack10Network";
+import { FLIES, flightAt, hopAt, humAt, loadsOf, morseOf, offsetAt, placeOn, plantedAt, pointOn, type Pole, type Scene, sceneOf, sincePassed, type Span, type Spot, START } from "./pack10Network";
 import { pageOf, pageOfObject } from "./pack10Page";
 import { type Cable, catAt, fanAt as fanSpin, laidAt, type Lead, PLUGGED, pushedAt, type Rack, rollAt, sceneOf as rackSceneOf, swapAt, TIME as SWAP, U as U_HIGH, type Unit, WIDE as RACK_WIDE, worksAt } from "./pack10Rack";
-import { chadAt, fedAt, GLYPHS, HALF, keyAt, PITCH, ROWS as KEY_ROWS, runs, settingOf, signOf, spotOn, type Tape, TIME as TAPE } from "./pack10Tape";
+import { chadAt, fedAt, GLYPHS, HALF, keyAt, PITCH, ROWS as KEY_ROWS, runs, settingOf, signOf, speedAt, spotOn, type Tape, TIME as TAPE } from "./pack10Tape";
 
 /**
  * Data you can touch. Laws and numbers are in the motion file of each effect; here they are only drawn.
@@ -29,14 +29,16 @@ const BANDS = [["#8B4A1C", "#141414", "#DD1F26", "#E3A233"], ["#F5A300", "#7A3FA
 
 /** Copper on the board and the current in it. Traces that are complete share one path: a dash pattern starts anew in each of them. */
 const Traces: React.FC<{ traces: Trace[]; t: number; wide: number }> = ({ traces, t, wide }) => {
-  const seen = traces.map((trace) => ({ ...trace, grown: grownAt(trace, t), lit: liveAt(trace, t) })).filter((trace) => trace.grown > 0.5);
+  const seen = traces.map((trace) => ({ ...trace, grown: grownAt(trace, t), lit: liveAt(trace, t), flows: soft(t - trace.live - trace.long / trace.runs, 0, 18) })).filter((trace) => trace.grown > 0);
   const bundle = (lengthOf: (s: (typeof seen)[number]) => number) => {
     const begun = seen.filter((s) => lengthOf(s) > 0);
     const whole = begun.filter((s) => lengthOf(s) >= s.long).map((s) => s.d).join("");
-    return { whole, lines: [...(whole ? [{ d: whole, dash: undefined }] : []), ...begun.filter((s) => lengthOf(s) < s.long).map((s) => ({ d: s.d, dash: `${fine(lengthOf(s))} 2000` }))] };
+    // a line that begins is thin, or its round end would be there at once
+    return { lines: [...(whole ? [{ d: whole, dash: undefined, k: 1 }] : []), ...begun.filter((s) => lengthOf(s) < s.long).map((s) => ({ d: s.d, dash: `${fine(lengthOf(s))} 2000`, k: Math.min(1, lengthOf(s) / 12) }))] };
   };
   const [copper, current] = [bundle((s) => s.grown), bundle((s) => s.lit)];
-  const draw = (lines: typeof copper.lines, stroke: string, strokeWidth: number, more: React.SVGProps<SVGPathElement> = {}) => lines.map(({ d, dash }, i) => <path key={i} d={d} stroke={stroke} strokeWidth={strokeWidth} strokeDasharray={dash} {...more} />);
+  const draw = (lines: typeof copper.lines, stroke: string, strokeWidth: number, more: React.SVGProps<SVGPathElement> = {}) => lines.map(({ d, dash, k }, i) => <path key={i} d={d} stroke={stroke} strokeWidth={fine(strokeWidth * k)} strokeDasharray={dash} {...more} />);
+  const flowing = [{ opacity: 1, d: seen.filter(({ flows }) => flows >= 1).map(({ d }) => d).join("") }, ...seen.filter(({ flows }) => flows > 0 && flows < 1).map(({ d, flows }) => ({ opacity: flows, d }))];
   return (
     <g fill="none">
       {draw(copper.lines, GOLD.rim, wide)}
@@ -44,17 +46,17 @@ const Traces: React.FC<{ traces: Trace[]; t: number; wide: number }> = ({ traces
       {draw(copper.lines, GOLD.light, wide * 0.17, { transform: `translate(${fine(-wide * 0.1)} ${fine(-wide * 0.13)})` })}
       {draw(current.lines, LIVE, wide * 1.9, { opacity: 0.2 })}
       {draw(current.lines, LIVE, wide * 0.66)}
-      {current.whole && <path d={current.whole} stroke="#CFE0FB" strokeWidth={wide * 0.34} strokeDasharray="3 11" strokeDashoffset={fine(-t * 1.5)} />}
+      {flowing.map(({ d, opacity }, i) => d && <path key={i} d={d} stroke="#CFE0FB" strokeWidth={wide * 0.34} strokeDasharray="3 11" strokeDashoffset={fine(-t * 0.9)} opacity={opacity.toFixed(3)} />)}
     </g>
   );
 };
 /** A solder joint: flux ring, tin with a sharp highlight. It flows out once the part lies on it. */
 const Solder: React.FC<{ at: Point[]; r: number; age: number }> = ({ at, r, age }) => {
-  const grown = r * EASE.outBack(ramp(age, 8, 18));
-  if (grown <= 0.1) return null;
+  const grown = r * soft(age, FALL - 6, FALL + 18);
+  if (grown <= 0) return null;
   return (
     <>
-      <path d={at.map(([x, y]) => ellipse(x, y, grown)).join("")} fill="#C3CEE1" stroke={INK} strokeWidth="1.1" />
+      <path d={at.map(([x, y]) => ellipse(x, y, grown)).join("")} fill="#C3CEE1" stroke={INK} strokeWidth={fine(Math.min(1.1, grown))} />
       <path d={at.map(([x, y]) => ellipse(x - r * 0.28, y - r * 0.3, grown * 0.34)).join("")} fill="#fff" />
     </>
   );
@@ -76,17 +78,17 @@ const Can: React.FC<{ tone: number; charge: number }> = ({ tone, charge }) => (
     <path d="M-7.200 2.600A7.600 7.600 0 0 0 5.400 5.200L3.900 3.700A5.500 5.500 0 0 1 -5.200 1.800Z" fill="#A9B5CB" />
     <path d="M-4.600 -4.600L4.600 4.600M4.600 -4.600L-4.600 4.600" stroke="#7C89A3" strokeWidth="1.2" />
     <path d="M-5.800 -2.600A6.400 6.400 0 0 1 -1.500 -6.200" fill="none" stroke="#fff" strokeWidth="1.5" />
-    {charge > 0.02 && <path d={ellipse(0, 0, 14.5)} fill="none" stroke={LIVE} strokeWidth="1.8" strokeDasharray={`${fine(charge * 91)} 100`} opacity="0.8" />}
+    {charge > 0 && <path d={ellipse(0, 0, 14.5)} fill="none" stroke={LIVE} strokeWidth="1.8" strokeDasharray={`${fine(charge * 91)} 100`} opacity="0.8" />}
   </>
 );
 const Lamp: React.FC<{ tone: number; on: number }> = ({ tone, on }) => {
   const [body, light, dark] = LAMPS[tone % 4];
   return (
     <>
-      {on > 0.02 && <circle r={fine(9 + 7 * on)} fill={body} opacity={fine(0.3 * on + 0.04)} />}
-      {on > 0.4 && <path d={range(8).map((i) => { const a = (i / 8) * Math.PI * 2 + 0.39; const [c, s] = [Math.cos(a), Math.sin(a)]; return `M${fine(c * 11.5)} ${fine(s * 11.5)}L${fine(c * (11.5 + 6 * on))} ${fine(s * (11.5 + 6 * on))}`; }).join("")} stroke={body} strokeWidth="1.9" />}
+      {on > 0 && <circle r={fine(9 + 7 * on)} fill={body} opacity={fine(0.34 * on)} />}
+      {on > 0.3 && <path opacity={soft(on, 0.3, 0.7).toFixed(3)} d={range(8).map((i) => { const a = (i / 8) * Math.PI * 2 + 0.39; const [c, s] = [Math.cos(a), Math.sin(a)]; return `M${fine(c * 11.5)} ${fine(s * 11.5)}L${fine(c * (11.5 + 8.4 * (on - 0.3)))} ${fine(s * (11.5 + 8.4 * (on - 0.3)))}`; }).join("")} stroke={body} strokeWidth="1.9" />}
       <path d="M-5.500 5.500A7.800 7.800 0 1 1 5.500 5.500Z" fill={dark} stroke={INK} strokeWidth="1.8" />
-      <circle r="5.600" fill={on > 0.02 ? body : dark} /><circle r="5.600" fill={light} opacity={fine(0.12 + on * 0.75)} />
+      <circle r="5.600" fill={blend(dark, body, soft(on, 0, 0.4))} /><circle r="5.600" fill={light} opacity={fine(0.12 + on * 0.75)} />
       <path d="M-1.600 1.800V-1.600L1.800 -.4V2" fill="none" stroke={INK} strokeWidth=".9" opacity={fine(0.6 - on * 0.5)} />
       <path d="M-4.200 -1.400A4.500 4.500 0 0 1 -.8 -4.300" fill="none" stroke="#fff" strokeWidth="1.500" />
     </>
@@ -128,22 +130,22 @@ const outlineOf = ({ kind, x, y, turn }: Part, k: number) => {
   const [wide, tall] = turn ? [box[1], box[0]] : box;
   return block(x - (wide * k) / 2, y - (tall * k) / 2, wide * k, tall * k, box[2] * k);
 };
-/** What lies flat on the board: the printed fields (they pop up just before the part comes) and the shadows of the parts, close under those that lie. */
+/** What lies flat on the board: the printed fields (they grow just before the part comes) and the shadows of the parts, close under those that lie. */
 const Print: React.FC<{ parts: Part[]; t: number }> = ({ parts, t }) => (
   <>
-    <path d={parts.map((part) => outlineOf(part, part.k * 1.18 * EASE.outBack(ramp(t - part.born, -20, -8)))).join("")} fill="#fff" stroke="#8FA0BF" strokeWidth="1.300" strokeDasharray="3 2.400" />
-    <path d={parts.filter((part) => t > part.born).map((part) => { const up = heightAt(t - part.born); return outlineOf({ ...part, x: part.x + (2.4 + up * 0.55) * part.k, y: part.y + (3 + up * 0.75) * part.k }, part.k); }).join("")} fill={INK} opacity="0.2" />
+    <path d={parts.map((part) => outlineOf(part, part.k * 1.18 * soft(t - part.born, -28, -2))).join("")} fill="#fff" stroke="#8FA0BF" strokeWidth="1.300" strokeDasharray="3 2.400" />
+    <path d={parts.filter((part) => t > part.born).map((part) => { const up = heightAt(t - part.born); return outlineOf({ ...part, x: part.x + (2.4 + up * 0.55) * part.k, y: part.y + (3 + up * 0.75) * part.k }, part.k * soft(t - part.born, 0, 18)); }).join("")} fill={INK} opacity="0.2" />
   </>
 );
 /** A part comes down on its place: the nearer to the eye, the bigger, and its shadow runs in under it. */
 const Placed: React.FC<{ part: Part; t: number }> = ({ part: { kind, x, y, k, turn, born, live, tone, tag, isTagAbove }, t }) => {
   const age = t - born;
   if (kind === "via") {
-    const grown = EASE.outBack(ramp(age, -14, -4));
+    const grown = soft(age, -20, 8);
     return <g transform={`translate(${fine(x)} ${fine(y)}) scale(${(grown * k).toFixed(3)})`}><circle r="6" fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.600" /><circle r="2.500" fill="#4A3410" /><path d="M-3.900 -1.500A4.200 4.200 0 0 1 -1 -4" fill="none" stroke={GOLD.light} strokeWidth="1.300" /></g>;
   }
   // the board is printed before the parts come: a white field with the outline and the number of the part
-  const print = ramp(age, -20, -10);
+  const print = soft(age, -28, -8);
   const up = heightAt(age);
   const on = chargeAt(t - live);
   return (
@@ -153,10 +155,10 @@ const Placed: React.FC<{ part: Part; t: number }> = ({ part: { kind, x, y, k, tu
       </g>
       <text x={turn ? -13 : 0} y={turn ? 3 : isTagAbove ? (kind === "chip" || kind === "can" ? -19 : -14.5) : 23} fontSize="8.500" fill="#6A7DA3" {...LABEL}>{tag}</text>
       {age > 0 && (
-          <g transform={`rotate(${fine(turn + up * 0.5 * (tone % 2 ? 1 : -1))}) scale(${(1 + up * 0.012).toFixed(3)})`} opacity={ramp(age, 0, 3)}>
+          <g transform={`rotate(${fine(turn + up * 0.5 * (tone % 2 ? 1 : -1))}) scale(${(1 + up * 0.012).toFixed(4)})`} opacity={soft(age, 0, 14).toFixed(3)}>
             {kind === "resistor" && <Resistor tone={tone} />}
             {kind === "can" && <Can tone={tone} charge={on} />}
-            {kind === "led" && <Lamp tone={tone >> 1} on={on * (0.86 + 0.14 * Math.sin(t * 0.09 - y * 0.05))} />}
+            {kind === "led" && <Lamp tone={tone >> 1} on={on * (0.86 + 0.14 * Math.sin(t * 0.055 - y * 0.05))} />}
             {kind === "chip" && <Chip />}
             {kind === "crystal" && <Crystal />}
             {kind === "coil" && <Coil />}
@@ -169,17 +171,18 @@ const SEGMENTS = ["M-4.600 -10.500H4.600", "M6 -9V-1.500", "M6 1.500V9", "M-4.60
 const Display: React.FC<{ at: Point; t: number; born: number }> = ({ at: [x, y], t, born }) => {
   const up = heightAt(t - born);
   const words = segmentsAt(t);
+  const lit = soft(t - BOARD.live - 6, 0, 16);
   const all = (isOn: boolean) => words.map((bits, i) => <path key={i} d={SEGMENTS.filter((_, q) => ((bits >> q) & 1) === (isOn ? 1 : 0)).join("")} transform={`translate(${-28 + i * 18.7} 0) skewX(-6)`} />);
   return (
-    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={ramp(t - born, 0, 3)}>
+    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={soft(t - born, 0, 14).toFixed(3)}>
       <path d={block(-42, -20, 84, 40, 3)} fill={INK} opacity="0.2" transform={`translate(${fine(3 + up * 0.55)} ${fine(4 + up * 0.75)})`} />
       <g transform={`scale(${(1 + up * 0.012).toFixed(3)})`}>
         <path d={range(9).map((i) => `M${-34 + i * 8.5} -23V23`).join("")} stroke={INK} strokeWidth="4" strokeLinecap="butt" /><path d={range(9).map((i) => `M${-34 + i * 8.5} -22.200V22.200`).join("")} stroke="#C3CEE1" strokeWidth="2" strokeLinecap="butt" />
         <path d={block(-42, -20, 84, 40, 3)} fill="#2A3550" stroke={INK} strokeWidth="2.200" />
         <path d={block(-38.500, -16.500, 77, 33, 2)} fill="#141B2D" /><path d="M-40 -18H40" stroke="#6E83AE" strokeWidth="1.500" />
         <g fill="none" stroke="#3A3142" strokeWidth="3">{all(false)}</g>
-        <g fill="none" stroke="#FF5A3C" strokeWidth="6.500" opacity="0.28">{all(true)}</g>
-        <g fill="none" stroke="#FF6A48" strokeWidth="3.100">{all(true)}</g>
+        <g fill="none" stroke="#FF5A3C" strokeWidth="6.500" opacity={fine(0.28 * lit)}>{all(true)}</g>
+        <g fill="none" stroke="#FF6A48" strokeWidth="3.100" opacity={lit.toFixed(3)}>{all(true)}</g>
         <path d="M-38 15L-26 -16H-14L-26 15Z" fill="#fff" opacity="0.07" />
       </g>
     </g>
@@ -188,10 +191,10 @@ const Display: React.FC<{ at: Point; t: number; born: number }> = ({ at: [x, y],
 const Battery: React.FC<{ at: Point; t: number; born: number }> = ({ at: [x, y], t, born }) => {
   const up = heightAt(t - born);
   return (
-    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={ramp(t - born, -14, -6)}>
+    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={soft(t - born, -20, 0).toFixed(3)}>
       <circle r="31" fill="#fff" stroke="#8FA0BF" strokeWidth="1.300" strokeDasharray="4 3" />
       <path d="M-30 -9H-23V9H-30ZM30 -9H23V9H30Z" fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.600" />
-      {t > born && <>
+      {t > born && <g opacity={soft(t - born, 0, 14).toFixed(3)}>
         <circle cx={fine(3 + up * 0.55)} cy={fine(4 + up * 0.75)} r="27" fill={INK} opacity="0.2" />
         <g transform={`scale(${(1 + up * 0.012).toFixed(3)}) rotate(${fine(-8 + up)})`}>
           <circle r="26" fill="#8E9CB8" stroke={INK} strokeWidth="2.200" /><circle r="23" fill="#C3CEE1" />
@@ -199,21 +202,20 @@ const Battery: React.FC<{ at: Point; t: number; born: number }> = ({ at: [x, y],
           <path d="M-17 -10A20 20 0 0 1 9 -18L-4 18A20 20 0 0 1 -14 13Z" fill="#fff" opacity="0.7" />
           <path d="M0 -14V-4M-5 -9H5" stroke="#47536D" strokeWidth="2.600" /><text y="11" fontSize="13" fill="#47536D" {...LABEL}>3 V</text>
         </g>
-      </>}
+      </g>}
       <path d="M-34 -6.500H-19Q-16 0 -19 6.500H-34ZM34 -6.500H19Q16 0 19 6.500H34Z" fill="#DDE3EE" stroke={INK} strokeWidth="1.700" />
       <path d="M-32 -4H-21M22 -4H32" stroke="#fff" strokeWidth="1.500" />
     </g>
   );
 };
-/** The switch goes over in 4 frames and a spring in it lets the knob ring out. */
+/** The switch is pushed over slowly; its field turns green on the way. */
 const SlideSwitch: React.FC<{ at: Point; t: number }> = ({ at: [x, y], t }) => {
-  const age = t - BOARD.power + 5;
-  const over = age <= 0 ? 0 : 1 - Math.exp(-age * 0.55) * Math.cos(age * 0.9);
+  const over = soft(t, BOARD.power - 20, BOARD.power + 6);
   return (
-    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={ramp(t, 20, 26)}>
+    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={soft(t, 18, 36).toFixed(3)}>
       <path d={block(-19, -8, 42, 22, 3)} fill={INK} opacity="0.18" />
       <path d={block(-21, -11, 42, 22, 3)} fill="#C3CEE1" stroke={INK} strokeWidth="2" /><path d="M-18 -8.300H18" stroke="#fff" strokeWidth="1.500" />
-      <path d={block(-14, -5.500, 28, 11, 2)} fill={age > 2 ? "#22A05A" : "#7C89A3"} stroke={INK} strokeWidth="1.500" />
+      <path d={block(-14, -5.500, 28, 11, 2)} fill={blend("#7C89A3", "#22A05A", soft(over, 0.3, 0.9))} stroke={INK} strokeWidth="1.500" />
       <path d={block(-14 + over * 14, -8, 14, 16, 2)} fill="#22304E" stroke={INK} strokeWidth="1.700" /><path d={range(3).map((i) => `M${fine(-10.5 + over * 14 + i * 3.5)} -5V5`).join("")} stroke="#8FA2C6" strokeWidth="1.300" />
       <text y="23" fontSize="8.500" fill="#6A7DA3" {...LABEL}>ON</text>
     </g>
@@ -222,14 +224,14 @@ const SlideSwitch: React.FC<{ at: Point; t: number }> = ({ at: [x, y], t }) => {
 
 /** The pin strip the object stands on: both arms of the loop begin here. */
 const Dock: React.FC<{ t: number; on: number }> = ({ t, on }) => {
-  const come = EASE.outBack(ramp(t, 0, 12));
+  const come = soft(t, 0, 28);
   const pins = range(15).map((i) => 37 + i * 9);
   return (
     <g transform={`translate(100 0) scale(${come.toFixed(3)} 1) translate(-100 0)`}>
       <path d={block(29, 184, 148, 21, 3)} fill={INK} opacity="0.18" />
       <path d={pins.map((x) => `M${x} 179V206`).join("")} stroke={GOLD.rim} strokeWidth="4.200" /><path d={pins.map((x) => `M${x} 179.500V205.500`).join("")} stroke={GOLD.body} strokeWidth="2.400" />
       <path d={block(26, 181, 148, 21, 3)} fill="#22304E" stroke={INK} strokeWidth="2.200" /><path d="M29 183.500H171" stroke="#6E83AE" strokeWidth="1.700" />
-      <path d={pins.map((x) => block(x - 2.6, 188.5, 5.2, 8, 1)).join("")} fill="#0C1628" /><path d={pins.map((x) => `M${x} 190.500V194.500`).join("")} stroke={on > 0.1 ? "#6FA3F7" : GOLD.body} strokeWidth="2.200" />
+      <path d={pins.map((x) => block(x - 2.6, 188.5, 5.2, 8, 1)).join("")} fill="#0C1628" /><path d={pins.map((x) => `M${x} 190.500V194.500`).join("")} stroke={blend(GOLD.body, "#6FA3F7", on)} strokeWidth="2.200" />
     </g>
   );
 };
@@ -237,10 +239,10 @@ const Dock: React.FC<{ t: number; on: number }> = ({ t, on }) => {
 const Fan: React.FC<{ at: Point; t: number; born: number }> = ({ at: [x, y], t, born }) => {
   const up = heightAt(t - born);
   const turn = fanTurnAt(t - BOARD.live - 8);
-  const fast = ramp(t, BOARD.live + 14, BOARD.live + 44);
+  const fast = soft(t, BOARD.live + 14, BOARD.live + 84);
   const blades = range(7).map((i) => { const a = (i / 7) * Math.PI * 2 + turn; const spot = (r: number, w: number) => `${fine(Math.cos(a + w) * r)} ${fine(Math.sin(a + w) * r)}`; return `M${spot(6, -0.3)}Q${spot(13, -0.15)} ${spot(18.5, 0.25)}L${spot(18, 0.85)}Q${spot(12, 0.6)} ${spot(6, 0.4)}Z`; }).join("");
   return (
-    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={ramp(t - born, 0, 3)}>
+    <g transform={`translate(${fine(x)} ${fine(y)})`} opacity={soft(t - born, 0, 14).toFixed(3)}>
       <path d={block(-24, -24, 48, 48, 6)} fill={INK} opacity="0.2" transform={`translate(${fine(3 + up * 0.55)} ${fine(4 + up * 0.75)})`} />
       <g transform={`scale(${(1 + up * 0.012).toFixed(3)})`}>
         <path d={block(-24, -24, 48, 48, 6)} fill="#47536D" stroke={INK} strokeWidth="2.200" /><path d="M-19 -21.500H19M-21.500 -19V19" stroke="#8FA2C6" strokeWidth="1.500" />
@@ -261,15 +263,16 @@ export const CircuitTrace: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { loop, bus, rays, fan, parts, battery, switch: key, gap, display, lamps, holes, fanAt, starts } = layoutOf(page);
-  const missing = t - BOARD.gap + 9;
-  const isClosed = t >= BOARD.live;
-  // it hangs over its place for a moment, then drops
-  const hover = missing < 0 ? 60 + Math.sin(t * 0.16) * 4 : heightAt(missing);
-  const come = ramp(t, 56, 72);
-  const ring = ramp(t, BOARD.gap, BOARD.gap + 16);
-  const glow = chargeAt(t - BOARD.live - 34, 16);
+  const missing = t - BOARD.gap + FALL - 2;
+  const closed = soft(t, BOARD.live - 4, BOARD.live + 14);
+  // it hangs over its place for a moment, then it is let down
+  const waits = 1 - soft(missing, -8, 22);
+  const hover = heightAt(missing) + Math.sin(t * 0.09) * 4 * waits;
+  const come = soft(t, 44, 68);
+  const ring = ramp(t, BOARD.gap - 6, BOARD.gap + 34);
+  const glow = chargeAt(t - BOARD.live - 34, 13);
   const pads = [-1, 1].map((side) => block(gap[0] + side * 34 - 6, gap[1] - 8, 12, 16, 2)).join("");
-  const wait = 0.5 - 0.5 * Math.cos(Math.max(0, t - BOARD.power - 8) * 0.24);
+  const wait = 0.5 - 0.5 * Math.cos(Math.max(0, t - BOARD.power - 8) * 0.13);
   return (
       <Full opacity={seen}>
         <defs>
@@ -277,36 +280,36 @@ export const CircuitTrace: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         </defs>
         <g transform={page.to}><g transform={page.object}><circle cx="100" cy="102" r="128" fill={`url(#${id}g)`} opacity={glow.toFixed(3)} /></g></g>
         <g transform={page.to}>
-        {holes.map(([x, y], i) => <g key={i} opacity={ramp(t, 6 + i * 3, 16 + i * 3)}><circle cx={x} cy={y} r="11" fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.800" /><circle cx={x} cy={y} r="6.500" fill="#B9C3D8" stroke={GOLD.rim} strokeWidth="1.300" /><path d={`M${x - 8.6} ${y - 1}A8.700 8.700 0 0 1 ${x - 1} ${y - 8.6}`} fill="none" stroke={GOLD.light} strokeWidth="1.700" /></g>)}
+        {holes.map(([x, y], i) => <g key={i} opacity={soft(t, 6 + i * 3, 26 + i * 3).toFixed(3)}><circle cx={x} cy={y} r="11" fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.800" /><circle cx={x} cy={y} r="6.500" fill="#B9C3D8" stroke={GOLD.rim} strokeWidth="1.300" /><path d={`M${x - 8.6} ${y - 1}A8.700 8.700 0 0 1 ${x - 1} ${y - 8.6}`} fill="none" stroke={GOLD.light} strokeWidth="1.700" /></g>)}
         <Traces traces={isLite ? rays : [...bus, ...rays]} t={t} wide={3.4} />
         <Traces traces={fan} t={t} wide={3} />
         <Traces traces={loop} t={t} wide={5.4} />
         <Print parts={parts} t={t} />
         {parts.map((part, i) => <Placed key={i} part={part} t={t} />)}
-        <path d={starts.map(([x, y]) => ellipse(x, y, 4.6 * EASE.outBack(ramp(t, 2, 14)))).join("")} fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.500" />
-        <path d={starts.map(([x, y]) => ellipse(x, y, 1.9)).join("")} fill="#4A3410" opacity={ramp(t, 6, 12)} />
+        <path d={starts.map(([x, y]) => ellipse(x, y, 4.6 * soft(t, 2, 26))).join("")} fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.500" />
+        <path d={starts.map(([x, y]) => ellipse(x, y, 1.9)).join("")} fill="#4A3410" opacity={soft(t, 12, 28).toFixed(3)} />
         <g transform={page.object}><Dock t={t} on={glow} /></g>
         <Fan at={fanAt} t={t} born={70} />
         <Battery at={battery} t={t} born={30} />
         <SlideSwitch at={key} t={t} />
         <Display at={display} t={t} born={64} />
-        {lamps.map(([x, y], i) => { const age = t - 60 - i * 2; const up = heightAt(age); return age > 0 && <g key={i} transform={`translate(${fine(x)} ${fine(y)})`}><path d={ellipse(1.8 + up * 0.5, 2.6 + up * 0.7, 7.5)} fill={INK} opacity="0.2" /><g transform={`scale(${(1 + up * 0.012).toFixed(3)})`}><Lamp tone={[0, 0, 0, 1, 1, 2, 2][i]} on={chargeAt(t - BOARD.live - 14 - i * 3) * (0.72 + 0.28 * Math.sin(t * 0.13 - i * 0.7))} /></g></g>; })}
+        {lamps.map(([x, y], i) => { const age = t - 60 - i * 2; const up = heightAt(age); return age > 0 && <g key={i} transform={`translate(${fine(x)} ${fine(y)})`} opacity={soft(age, 0, 14).toFixed(3)}><path d={ellipse(1.8 + up * 0.5, 2.6 + up * 0.7, 7.5)} fill={INK} opacity="0.2" /><g transform={`scale(${(1 + up * 0.012).toFixed(3)})`}><Lamp tone={[0, 0, 0, 1, 1, 2, 2][i]} on={chargeAt(t - BOARD.live - 14 - i * 3) * (0.72 + 0.28 * Math.sin(t * 0.075 - i * 0.7))} /></g></g>; })}
         {/* the gap: two bare pads, a dashed outline that asks for the part */}
-        <g opacity={ramp(t, 40, 52)}>
-          <path d={block(gap[0] - 27, gap[1] - 15, 54, 30, 3)} fill={isClosed ? "#fff" : "#FFF4D6"} stroke={isClosed ? "#8FA0BF" : "#D93025"} strokeWidth={fine(1.6 + wait * 1.2)} strokeDasharray="5 3.500" />
+        <g opacity={soft(t, 36, 58).toFixed(3)}>
+          <path d={block(gap[0] - 27, gap[1] - 15, 54, 30, 3)} fill={blend("#FFF4D6", "#FFFFFF", closed)} stroke={blend("#D93025", "#8FA0BF", closed)} strokeWidth={fine(1.6 + wait * 1.2)} strokeDasharray="5 3.500" />
           <path d={pads} fill={GOLD.body} stroke={GOLD.rim} strokeWidth="1.700" />
         </g>
         {come > 0 && (
-          <g transform={`translate(${fine(gap[0])} ${fine(gap[1])})`} opacity={come}>
+          <g transform={`translate(${fine(gap[0])} ${fine(gap[1])})`} opacity={come.toFixed(3)}>
             <path d={block(-30, -17, 60, 34, 3)} fill={INK} opacity={fine(0.24 - hover * 0.0016)} transform={`translate(${fine(3 + hover * 0.4)} ${fine(4 + hover * 0.42)})`} />
-            <g transform={`scale(${(1 + hover * 0.006).toFixed(3)}) rotate(${fine(missing < 0 ? Math.sin(t * 0.11) * 5 : hover * 0.05)})`}>
+            <g transform={`scale(${(1 + hover * 0.006).toFixed(4)}) rotate(${fine(Math.sin(t * 0.06) * 4 * waits)})`}>
               <path d="M-38 -6H-26V6H-38ZM38 -6H26V6H38Z" fill="#C3CEE1" stroke={INK} strokeWidth="1.800" /><path d="M-36 -3.500H-28M28 -3.500H36" stroke="#fff" strokeWidth="1.500" />
               <Chip wide={56} tall={31} pins={8} name="SKILL" />
             </g>
           </g>
         )}
-        {ring > 0 && ring < 1 && <g fill="none" stroke={LIVE}><path d={range(12).map((i) => { const a = (i / 12) * Math.PI * 2 + 0.26; const [c, s] = [Math.cos(a) * 1.5, Math.sin(a)]; const [from, to] = [mix(26, 44, EASE.out(ring)), mix(30, 56, EASE.out(ring))]; return `M${fine(gap[0] + c * from)} ${fine(gap[1] + s * from)}L${fine(gap[0] + c * to)} ${fine(gap[1] + s * to)}`; }).join("")} strokeWidth={fine(3.4 * (1 - ring) + 0.4)} /></g>}
-        {t > BOARD.live && <Solder at={[[gap[0] - 37, gap[1]], [gap[0] + 37, gap[1]]]} r={5} age={t - BOARD.live + 4} />}
+        {ring > 0 && ring < 1 && <g fill="none" stroke={LIVE}><path d={range(12).map((i) => { const a = (i / 12) * Math.PI * 2 + 0.26; const [c, s] = [Math.cos(a) * 1.5, Math.sin(a)]; const [from, to] = [mix(26, 46, soft(ring, 0, 1)), mix(28, 56, soft(ring, 0, 0.9))]; return `M${fine(gap[0] + c * from)} ${fine(gap[1] + s * from)}L${fine(gap[0] + c * to)} ${fine(gap[1] + s * to)}`; }).join("")} strokeWidth={fine(3.2 * Math.min(1, (1 - ring) * 1.6))} opacity={(soft(ring, 0, 0.3) * (1 - soft(ring, 0.5, 1))).toFixed(3)} /></g>}
+        <Solder at={[[gap[0] - 37, gap[1]], [gap[0] + 37, gap[1]]]} r={5} age={missing} />
         </g>
       </Full>
   );
@@ -328,17 +331,17 @@ const Message: React.FC<{ d: string; start: number; speed: number; t: number; k?
 const Insulator: React.FC<{ x: number; y: number; on: number }> = ({ x, y, on }) => (
   <g transform={`translate(${fine(x)} ${fine(y)})`}>
     <path d="M0 0V-5" stroke={INK} strokeWidth="2.600" />
-    <path d="M-3.800 -4.500H3.800L3 -8.500Q3 -13 0 -13Q-3 -13 -3 -8.500Z" fill={on > 0.05 ? "#A9CDFF" : "#F4F7FC"} stroke={INK} strokeWidth="1.500" />
+    <path d="M-3.800 -4.500H3.800L3 -8.500Q3 -13 0 -13Q-3 -13 -3 -8.500Z" fill={blend("#F4F7FC", "#A9CDFF", on)} stroke={INK} strokeWidth="1.500" />
     <path d="M-3.400 -7.500H3.400" stroke={INK} strokeWidth="1" /><path d="M-1.400 -11V-9" stroke="#fff" strokeWidth="1.300" />
   </g>
 );
 /** A pole of the row that comes from the village. */
 const FarPole: React.FC<{ pole: Pole; t: number }> = ({ pole: { x, foot, tall, born }, t }) => {
-  const { lift, lean } = plantedAt(t - born, tall);
+  const { lift, lean, seen } = plantedAt(t - born, tall);
   if (t < born) return null;
   const k = tall / 60;
   return (
-    <g transform={`translate(${fine(x)} ${fine(foot - lift)}) rotate(${lean.toFixed(2)}) scale(${k.toFixed(3)})`} opacity={ramp(t, born, born + 3)}>
+    <g transform={`translate(${fine(x)} ${fine(foot - lift)}) rotate(${lean.toFixed(2)}) scale(${k.toFixed(3)})`} opacity={seen.toFixed(3)}>
       <path d="M-4 0H26L10 -3Z" fill={INK} opacity="0.18" /><path d="M-7 1Q0 -4 8 1Z" fill="#8A6A3C" stroke={INK} strokeWidth="1.500" />
       <path d="M-2.600 0L-2 -62H2L2.600 0Z" fill={WOOD.body} stroke={INK} strokeWidth="1.900" /><path d="M1 -1V-61" stroke={WOOD.dark} strokeWidth="1.200" />
       <path d="M-7 -52L0 -44L7 -52" fill="none" stroke={INK} strokeWidth="1.300" /><path d="M-11 -54H11V-51H-11Z" fill={WOOD.body} stroke={INK} strokeWidth="1.600" />
@@ -349,7 +352,7 @@ const FarPole: React.FC<{ pole: Pole; t: number }> = ({ pole: { x, foot, tall, b
 /** A tall pole near the eye: tarred foot, grain, climbing irons, two arms with their braces, the cable clamped to its side. */
 const NearPole: React.FC<{ scene: Scene; index: 0 | 1; t: number }> = ({ scene, index, t }) => {
   const { x, foot, tall, born } = scene.near[index];
-  const { lift, lean } = plantedAt(t - born, tall);
+  const { lift, lean, seen } = plantedAt(t - born, tall);
   if (t < born) return null;
   const top = -tall;
   const at = (y: number) => y - foot; // heights on the page seen from the foot of the pole
@@ -357,7 +360,7 @@ const NearPole: React.FC<{ scene: Scene; index: 0 | 1; t: number }> = ({ scene, 
   const on = humAt(t, index === 0 ? scene.legs.climb.start : scene.legs.down.start);
   const cable = index === 0 ? `M12 ${fine(at(scene.low - 4))}Q3 ${fine(at(scene.low + 3))} 3.500 ${fine(at(scene.low - 16))}V${fine(at(scene.arm + 18))}Q3.500 ${fine(at(scene.arm + 2))} 9 ${fine(at(scene.arm - 8))}` : `M5 ${fine(at(scene.arm - 8))}Q-3.500 ${fine(at(scene.arm + 2))} -3.500 ${fine(at(scene.arm + 18))}V-34Q-4 -22 -14 -18L${fine(scene.box[0] + 20 - x)} -14`;
   return (
-    <g transform={`translate(${fine(x)} ${fine(foot - lift)}) rotate(${lean.toFixed(2)})`}>
+    <g transform={`translate(${fine(x)} ${fine(foot - lift)}) rotate(${lean.toFixed(3)})`} opacity={seen.toFixed(3)}>
       <path d={`M-5 0L-3.700 ${fine(top)}H3.700L5 0Z`} fill={WOOD.body} stroke={INK} strokeWidth="2.200" />
       <path d={`M1.600 -1L1.300 ${fine(top + 1.5)}H3L4 -1Z`} fill={WOOD.dark} opacity="0.65" /><path d={`M-3.300 -4L-2.300 ${fine(top + 4)}`} stroke={WOOD.light} strokeWidth="1.500" />
       <path d={range(Math.floor(tall / 34) - 1).map((i) => `M${fine(-1.6 + pick(i, "nwGrain") * 2.4)} ${fine(-34 - i * 34 - pick(i, "nwGrainY") * 14)}v${fine(-7 - pick(i, "nwGrainL") * 9)}`).join("")} stroke={WOOD.dark} strokeWidth="1" />
@@ -374,19 +377,19 @@ const NearPole: React.FC<{ scene: Scene; index: 0 | 1; t: number }> = ({ scene, 
           {(q ? [12] : index ? [-17, -9, 5, 13] : [-13, -5, 9, 17]).map((dx) => <Insulator key={dx} x={dx} y={-3} on={on * (dx === (index ? 5 : 9) || q ? 1 : 0)} />)}
         </g>
       ))}
-      <path d={cable} fill="none" stroke={INK} strokeWidth="2.600" opacity={ramp(t, born + 14, born + 22)} />
+      <path d={cable} fill="none" stroke={INK} strokeWidth="2.600" opacity={soft(t, born + 26, born + 48).toFixed(3)} />
       <Message d={cable} speed={scene.speed} start={index === 0 ? scene.legs.climb.start : scene.legs.down.start} t={t} k={0.85} />
     </g>
   );
 };
-/** A barn swallow: blue back, red throat, long fork. On the wire it looks round, in the air it beats its wings. */
-const Swallow: React.FC<{ x: number; y: number; k: number; faces: 1 | -1; isFlying: boolean; beat: number; look: number; lean: number }> = ({ x, y, k, faces, isFlying, beat, look, lean }) => (
-  <g transform={`translate(${fine(x)} ${fine(y)}) scale(${(faces * k).toFixed(3)} ${k.toFixed(3)}) rotate(${fine(isFlying ? 58 : lean)})`} stroke={INK} strokeWidth="1.300">
-    {!isFlying && <path d="M-.6 -1V1.500M2 -1V1.500" strokeWidth="1.200" />}
+/** A barn swallow: blue back, red throat, long fork. On the wire it looks round, in the air it beats its wings. `open` = how far it is in flight, `faces` = -1 left ... 1 right, in between it turns. */
+const Swallow: React.FC<{ x: number; y: number; k: number; faces: number; open: number; beat: number; look: number; lean: number }> = ({ x, y, k, faces, open, beat, look, lean }) => (
+  <g transform={`translate(${fine(x)} ${fine(y)}) scale(${(faces * k).toFixed(3)} ${k.toFixed(3)}) rotate(${fine(mix(lean, 58, open))})`} stroke={INK} strokeWidth="1.300">
+    {open < 1 && <path d="M-.6 -1V1.500M2 -1V1.500" strokeWidth="1.200" opacity={(1 - open).toFixed(3)} />}
     <path d="M-3 -3L-9.500 7.500L-5.800 4.500L-7 11L-.5 -.5Z" fill="#16336E" />
     <path d="M5 -14Q9 -12 7.500 -5.500Q5.500 .8 .5 .3Q-4 -1 -4 -6Q-3.500 -12.500 1 -15Z" fill="#F8F2E6" />
     <path d="M4.500 -15Q-4.500 -14 -5 -5Q-6 0 -7.500 4Q-1.500 1.500 .5 -4Q2 -9.500 6 -12Z" fill="#1F4FA8" />
-    {isFlying && <path d={`M0 -9Q${fine(-9)} ${fine(-9 - beat * 15)} ${fine(-19)} ${fine(-4 - beat * 19)}Q-10 ${fine(-2 - beat * 5)} -1 -3Z`} fill="#16336E" />}
+    {open > 0 && <path d={`M0 -9Q${fine(-9 * open)} ${fine(-9 - beat * 15 * open)} ${fine(-19 * open)} ${fine(mix(-8, -4 - beat * 19, open))}Q${fine(-10 * open)} ${fine(mix(-5, -2 - beat * 5, open))} -1 -3Z`} fill="#16336E" strokeWidth={fine(1.3 * Math.min(1, open * 4))} />}
     <g transform={`rotate(${fine(look)} 4 -15)`}>
       <circle cx="4.800" cy="-15.500" r="4.700" fill="#1F4FA8" /><path d="M5 -11.200Q9 -11.500 9.200 -15L6 -15Q4 -13.500 5 -11.200Z" fill="#D2452F" strokeWidth=".8" />
       <path d="M9.200 -16.500L12.500 -15L9.300 -14.300Z" fill={INK} strokeWidth=".8" /><circle cx="6.500" cy="-16.700" r="1.050" fill="#fff" stroke="none" /><circle cx="6.800" cy="-16.600" r=".6" fill={INK} stroke="none" />
@@ -396,12 +399,14 @@ const Swallow: React.FC<{ x: number; y: number; k: number; faces: 1 | -1; isFlyi
 );
 /** The yellow phone box at the end of the line: its light goes on and its bell rings when the message is there. */
 const PhoneBox: React.FC<{ at: Spot; k: number; fall: number; t: number; rings: number }> = ({ at: [x, y], k, fall, t, rings }) => {
-  const { lift, lean } = plantedAt(t - 64, 150);
-  if (t < 64) return null;
-  const shake = rings * Math.sin(t * 2.4) * 0.9;
-  const glass = rings > 0.02 ? "#FFF0A8" : "#CFE6F5";
+  const { lift, lean, seen } = plantedAt(t - 54, 150);
+  if (t < 54) return null;
+  // it rings: a calm sway and waves of sound, no trembling
+  const sways = rings * Math.sin(t * 0.2) * 0.7;
+  const glass = blend("#CFE6F5", "#FFF0A8", soft(rings, 0, 0.6));
+  const sound = (t * 0.028) % 1;
   return (
-    <g transform={`translate(${fine(x)} ${fine(y - lift * fall)}) scale(${k}) rotate(${(lean + shake).toFixed(2)})`}>
+    <g transform={`translate(${fine(x)} ${fine(y - lift * fall)}) scale(${k}) rotate(${(lean + sways).toFixed(3)})`} opacity={seen.toFixed(3)}>
       <path d="M-22 1H50L34 -5H22Z" fill={INK} opacity="0.16" />
       <path d="M-22 0V-98H22V0Z" fill="#FFC53D" stroke={INK} strokeWidth="2.400" /><path d="M14 -1V-97H20.700V-1Z" fill="#E0A211" />
       <path d="M-25 -97H25V-111Q25 -114 22 -114H-22Q-25 -114 -25 -111Z" fill="#FFD66B" stroke={INK} strokeWidth="2.400" /><path d="M-22.500 -111H20" stroke="#FFF0C4" strokeWidth="1.600" />
@@ -409,11 +414,11 @@ const PhoneBox: React.FC<{ at: Spot; k: number; fall: number; t: number; rings: 
       <path d="M-16.500 -92H12V-6H-16.500Z" fill={glass} stroke={INK} strokeWidth="1.800" />
       {/* the telephone inside, with its receiver on the hook, and the book under it */}
       <path d={block(-9, -72, 15, 23, 2)} fill="#47536D" stroke={INK} strokeWidth="1.500" /><path d={range(9).map((i) => `M${-1 + (i % 3) * 2.6} ${-60 + Math.floor(i / 3) * 3}h.01`).join("")} stroke="#fff" strokeWidth="1.500" /><path d="M-1.500 -67H4" stroke="#9BF0BE" strokeWidth="2.600" />
-      <g transform={`translate(${fine(-6.4 + shake)} ${fine(-61 - rings * Math.abs(Math.sin(t * 1.7)) * 2)})`}><path d="M0 -7Q-3.500 0 0 7" fill="none" stroke={INK} strokeWidth="5" /><path d="M0 -7Q-3.500 0 0 7" fill="none" stroke="#DD1F26" strokeWidth="2.700" /></g>
+      <g transform={`translate(${fine(-6.4 + sways)} ${fine(-61 - rings * (1 - Math.cos(t * 0.2)))})`}><path d="M0 -7Q-3.500 0 0 7" fill="none" stroke={INK} strokeWidth="5" /><path d="M0 -7Q-3.500 0 0 7" fill="none" stroke="#DD1F26" strokeWidth="2.700" /></g>
       <path d="M-6 -53Q-13 -44 -4 -41T2 -48" fill="none" stroke={INK} strokeWidth="1.500" /><path d="M-13 -38H9V-35H-13Z" fill="#7C89A3" stroke={INK} strokeWidth="1.300" /><path d="M-8 -38V-43H4V-38Z" fill="#1F6FEB" stroke={INK} strokeWidth="1.300" />
       <path d="M-16.500 -63H12M-16.500 -34H12M-2.300 -92V-6" stroke={INK} strokeWidth="1.300" opacity="0.55" /><path d="M-14 -66L-4 -90M-14 -40L-8 -56" stroke="#fff" strokeWidth="2.600" opacity="0.8" />
       <path d="M16.800 -54V-42" stroke={INK} strokeWidth="2.800" /><path d="M-22 -3H22" stroke={INK} strokeWidth="1.600" />
-      {rings > 0.03 && <path d={[-1, 1].flatMap((side) => [0, 1, 2].map((i) => { const r = 31 + i * 8 + (t * 0.5) % 8; return `M${fine(side * r * 0.94)} ${fine(-106 - r * 0.42)}A${fine(r)} ${fine(r)} 0 0 ${side > 0 ? 1 : 0} ${fine(side * r * 0.94)} ${fine(-106 + r * 0.42)}`; })).join("")} fill="none" stroke="#D93025" strokeWidth="2.600" opacity={rings.toFixed(2)} />}
+      {rings > 0 && [0, 1, 2, 3].map((i) => { const r = 28 + (i + sound) * 8; return <path key={i} d={[-1, 1].map((side) => `M${fine(side * r * 0.94)} ${fine(-106 - r * 0.42)}A${fine(r)} ${fine(r)} 0 0 ${side > 0 ? 1 : 0} ${fine(side * r * 0.94)} ${fine(-106 + r * 0.42)}`).join("")} fill="none" stroke="#D93025" strokeWidth="2.600" opacity={(rings * Math.sin((Math.PI * (i + sound)) / 4) ** 2).toFixed(3)} />; })}
     </g>
   );
 };
@@ -421,7 +426,7 @@ const House: React.FC<{ x: number; y: number; k: number; roof: string; lit: numb
   <g transform={`translate(${fine(x)} ${fine(y)}) scale(${k})`} stroke={INK} strokeWidth="1.500">
     {isChurch && <><path d="M-13 0V-27H-4V0Z" fill="#F7F1E3" /><path d="M-15 -26L-8.500 -44L-2 -26Z" fill="#47536D" /><path d="M-8.500 -44V-49M-10.700 -47H-6.300" strokeWidth="1.200" /><circle cx="-8.500" cy="-20" r="2.200" fill="#fff" strokeWidth="1" /></>}
     <path d="M-10 0V-11H10V0Z" fill="#FBF6EA" /><path d="M4 0V-11H10V0Z" fill="#DCD3C0" stroke="none" /><path d="M-12.500 -10L-7.500 -20H7.500L12.500 -10Z" fill={roof} />
-    <path d="M-6.500 -7.500H-2.500V-3.500H-6.500ZM1.500 -7.500H5.500V-3.500H1.500Z" fill={lit > 0.3 ? "#FFC53D" : "#8FB2DC"} strokeWidth="1" />
+    <path d="M-6.500 -7.500H-2.500V-3.500H-6.500ZM1.500 -7.500H5.500V-3.500H1.500Z" fill={blend("#8FB2DC", "#FFC53D", lit)} strokeWidth="1" />
   </g>
 );
 
@@ -435,7 +440,7 @@ export const NetworkPulse: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const scene = sceneOf(page);
   const { far, spans, main, birds, legs, box, village, horizon, ground } = scene;
   const [left, right, deep] = isShort ? [-120, 320, 640] : [-380, 580, 520];
-  const come = 1 - EASE.out(ramp(t, 0, 20));
+  const come = 1 - soft(t, 0, 36);
   const rise = (k: number) => `translate(0 ${fine(come * (40 + k * 60))})`;
   const hills = [0, 1, 2, 3].map((i) => {
     const base = horizon + [-4, 6, 22, 66][i] * (isShort ? 1 : 0.42);
@@ -443,15 +448,15 @@ export const NetworkPulse: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
     const line = range(25).map((q) => { const x = mix(left, right, q / 24); return `${fine(x)} ${fine(base - tall * (Math.sin(x * 0.021 + i * 2.2) * 0.6 + Math.sin(x * 0.047 + i * 4.1) * 0.4))}`; }).join("L");
     return `M${line}L${right} ${deep}L${left} ${deep}Z`;
   });
-  const strung = (span: Span) => ramp(t, span.born, span.born + 12);
-  const lit = ramp(t, START - 8, START);
+  const strung = (span: Span) => soft(t, span.born, span.born + 20).toFixed(3);
+  const appears = soft(t, 0, 20).toFixed(3);
   const loads = main.map((_, i) => loadsOf(scene, i, t));
   const rings = sincePassed(t, legs.down.start + legs.down.long);
-  const bell = rings < 0 ? 0 : (1 - ramp(rings, 58, 74)) * (rings % 26 < 18 ? 1 : 0.25);
+  const bell = rings < 0 ? 0 : soft(rings, 0, 14) * (1 - soft(rings, 74, 110)) * (0.7 + 0.3 * Math.cos((rings * Math.PI * 2) / 44));
   // the object answers while the message is passing behind it
   const middle = legs.main.start + legs.main.long / 2;
   const hears = humAt(t, middle);
-  const mast = humAt(t, 0) > 0 || t > START;
+  const spread = (t * 0.045) % 1;
   const tufts = range(isLite ? 18 : 46).map((i) => ({ x: mix(left + 40, right - 40, (i + pick(i, "nwTuft")) / (isLite ? 18 : 46)), y: ground + (isShort ? 6 + pick(i, "nwTuftY") * 18 : 3 + pick(i, "nwTuftY") * 7), long: mix(7, 19, pick(i, "nwTuftL")), tone: i % 3 }));
   return (
     <Full opacity={seen}>
@@ -459,25 +464,25 @@ export const NetworkPulse: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       <g transform={page.to}><g transform={page.object}><circle cx="100" cy="100" r="118" fill={`url(#${id}g)`} opacity={hears.toFixed(3)} /></g></g>
       <g transform={page.to}>
         {/* the land: far hills, a field of corn, meadows */}
-        <g transform={rise(0)} opacity={ramp(t, 0, 8)}>
+        <g transform={rise(0)} opacity={appears}>
           <path d={hills[0]} fill="#BCD0EE" stroke="#8CA3CC" strokeWidth="1.500" />
           <path d={hills[1]} fill={FIELDS[0]} stroke="#7FA05E" strokeWidth="1.500" />
-          {[[-52, 0, 0.8, "#C8502F", 0], [-26, 3, 0.95, "#A8451F", 1], [2, 1, 0.85, "#D9603A", 0], [24, 4, 1.05, "#B34A26", 0], [50, 1, 0.75, "#C8502F", 0]].map(([dx, dy, k, roof, church], i) => <House key={i} x={village[0] + Number(dx) * (isShort ? 1 : 0.9)} y={village[1] + 2 + Number(dy)} k={Number(k) * (isShort ? 1 : 0.86)} roof={String(roof)} isChurch={church === 1} lit={mast ? 1 : lit > 0.15 * i + 0.1 ? 1 : 0} />)}
+          {[[-52, 0, 0.8, "#C8502F", 0], [-26, 3, 0.95, "#A8451F", 1], [2, 1, 0.85, "#D9603A", 0], [24, 4, 1.05, "#B34A26", 0], [50, 1, 0.75, "#C8502F", 0]].map(([dx, dy, k, roof, church], i) => <House key={i} x={village[0] + Number(dx) * (isShort ? 1 : 0.9)} y={village[1] + 2 + Number(dy)} k={Number(k) * (isShort ? 1 : 0.86)} roof={String(roof)} isChurch={church === 1} lit={soft(t, START - 38 + i * 6, START - 16 + i * 6)} />)}
           <path d={[-66, -40, 14, 38, 66, 74].map((dx, i) => ellipse(village[0] + dx, village[1] - 2 + (i % 2) * 4, 6.5, 8)).join("")} fill="#4E8A4A" stroke={INK} strokeWidth="1.300" />
         </g>
-        <g transform={rise(0.5)} opacity={ramp(t, 0, 8)}>
+        <g transform={rise(0.5)} opacity={appears}>
           <path d={hills[2]} fill={FIELDS[1]} stroke="#B59A3E" strokeWidth="1.600" />
           <path d={range(17).map((i) => { const x = mix(left, right, i / 16); const y = horizon + 24 * (isShort ? 1 : 0.42); return `M${fine(village[0] + (x - village[0]) * 0.32)} ${fine(y + 2)}L${fine(village[0] + (x - village[0]) * 1.5)} ${fine(y + 74)}`; }).join("")} stroke="#CDB455" strokeWidth="1.800" fill="none" opacity="0.8" />
         </g>
         {far.slice(0, 3).map((pole, i) => <FarPole key={i} pole={pole} t={t} />)}
-        <g transform={rise(1)} opacity={ramp(t, 0, 8)}>
+        <g transform={rise(1)} opacity={appears}>
           <path d={hills[3]} fill={FIELDS[2]} stroke="#5E9450" strokeWidth="1.800" />
           <path d={range(26).map((i) => { const x = mix(left, right, pick(i, "nwBlade")); const y = horizon + (isShort ? 84 : 42) + pick(i, "nwBladeY") * (isShort ? 48 : 26); return `M${fine(x)} ${fine(y)}l-2 -5M${fine(x)} ${fine(y)}l1 -6M${fine(x)} ${fine(y)}l4 -4`; }).join("")} stroke="#5E9450" strokeWidth="1.400" fill="none" />
         </g>
         <FarPole pole={far[3]} t={t} />
         {spans.map((span, i) => t > span.born && <g key={i} opacity={strung(span)}><path d={wirePath(span, t)} fill="none" stroke={INK} strokeWidth={0.9 + i * 0.25} /><Message d={wirePath(span, t)} speed={scene.speed} start={legs.spans[i].start} t={t} k={0.5 + i * 0.1} /></g>)}
         {main.map((span, i) => t > span.born && <g key={i} opacity={strung(span)}><path d={wirePath(span, t, loads[i])} fill="none" stroke={INK} strokeWidth="1.900" />{i === 2 && <Message d={wirePath(span, t, loads[i])} speed={scene.speed} start={legs.main.start} t={t} />}</g>)}
-        <g transform={rise(1.4)} opacity={ramp(t, 0, 8)}>
+        <g transform={rise(1.4)} opacity={appears}>
           <path d={`M${left} ${ground - 8}Q${mix(left, right, 0.3)} ${ground - 20} ${mix(left, right, 0.55)} ${ground - 9}T${right} ${ground - 13}V${deep}H${left}Z`} fill={FIELDS[3]} stroke="#417A3A" strokeWidth="2" />
         </g>
         <NearPole scene={scene} index={0} t={t} />
@@ -485,18 +490,20 @@ export const NetworkPulse: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <PhoneBox at={box} k={isShort ? 1.1 : 0.86} fall={isShort ? 1 : 0.2} t={t} rings={bell} />
         {birds.map((bird, i) => {
           const flight = flightAt(bird, i, t);
-          if (t < bird.lands - 34) return null;
+          if (t < bird.lands - FLIES) return null;
           const [x, y] = pointOn(main[bird.span], bird.k, t, loads[bird.span]);
           const hop = hopAt(sincePassed(t, placeOn(scene, bird)));
-          const looks = Math.sin(t * 0.05 + i * 2.3) > 0.55 ? -26 : 4;
-          return <Swallow key={i} x={x + flight.dx} y={y + flight.dy - hop * 13} k={bird.size} faces={flight.isFlying ? (flight.dx < 0 ? 1 : -1) : bird.faces} isFlying={flight.isFlying || hop > 0.25} beat={flight.isFlying ? flight.beat : Math.sin(t * 1.4)} look={looks} lean={Math.sin(t * 0.055 + i) * 5 - hop * 18} />;
+          const looks = 4 - 30 * soft(Math.sin(t * 0.05 + i * 2.3), 0.25, 0.8);
+          // it comes in facing the middle of the page and turns round on the wire
+          const faces = mix(bird.k < 0.5 ? 1 : -1, bird.faces, soft(t - bird.lands, 4, 30));
+          return <Swallow key={i} x={x + flight.dx} y={y + flight.dy - hop * 13} k={bird.size} faces={faces} open={Math.max(flight.open, 0.85 * soft(hop, 0, 0.7))} beat={hop > 0 ? Math.sin(t * 0.55) : flight.beat} look={looks} lean={Math.sin(t * 0.055 + i) * 5 - hop * 18} />;
         })}
         {/* grass and flowers in front of the poles */}
-        <g transform={rise(1.8)} opacity={ramp(t, 4, 14)}>
+        <g transform={rise(1.8)} opacity={soft(t, 4, 26).toFixed(3)}>
           {["#417A3A", "#5E9E4C", "#2F6A34"].map((color, tone) => <path key={color} d={tufts.filter((q) => q.tone === tone).map(({ x, y, long }) => { const sway = Math.sin(t * 0.06 + x * 0.04) * 2.5; return range(3).map((b) => `M${fine(x + b * 3 - 4)} ${fine(y)}Q${fine(x + b * 3 - 4 + sway * 0.3)} ${fine(y - long * 0.6)} ${fine(x + (b - 1) * 6 + sway)} ${fine(y - long * (b === 1 ? 1 : 0.75))}`).join(""); }).join("")} stroke={color} strokeWidth="2.200" fill="none" />)}
           {tufts.filter((_, i) => i % 4 === 1).map(({ x, y, long }, i) => { const sway = Math.sin(t * 0.06 + x * 0.04) * 3; const top = y - long - 6; return <g key={i}><path d={`M${fine(x)} ${fine(y)}Q${fine(x)} ${fine(y - long * 0.6)} ${fine(x + sway)} ${fine(top)}`} fill="none" stroke="#2F6A34" strokeWidth="1.600" /><path d={range(4).map((q) => { const a = q * 1.57 + 0.6; return ellipse(x + sway + Math.cos(a) * 2.4, top + Math.sin(a) * 2.2, 2.7); }).join("")} fill={i % 2 ? "#4C7FE0" : "#E0402E"} stroke={INK} strokeWidth="1" /><circle cx={fine(x + sway)} cy={fine(top)} r="1.500" fill={INK} /></g>; })}
         </g>
-        {hears > 0.02 && <path d={[-1, 1].flatMap((side) => [0, 1].map((i) => { const r = (78 + i * 11 + (t * 0.7) % 11) * page.k; const [cx, cy] = [100, page.y(100)]; return `M${fine(cx + side * r * 0.92)} ${fine(cy - r * 0.4)}A${fine(r)} ${fine(r)} 0 0 ${side > 0 ? 1 : 0} ${fine(cx + side * r * 0.92)} ${fine(cy + r * 0.4)}`; })).join("")} fill="none" stroke="#1F6FEB" strokeWidth="3.200" opacity={hears.toFixed(2)} />}
+        {hears > 0 && [0, 1, 2].map((i) => { const r = (74 + (i + spread) * 11) * page.k; const [cx, cy] = [100, page.y(100)]; return <path key={i} d={[-1, 1].map((side) => `M${fine(cx + side * r * 0.92)} ${fine(cy - r * 0.4)}A${fine(r)} ${fine(r)} 0 0 ${side > 0 ? 1 : 0} ${fine(cx + side * r * 0.92)} ${fine(cy + r * 0.4)}`).join("")} fill="none" stroke="#1F6FEB" strokeWidth="3.200" opacity={(hears * Math.sin((Math.PI * (i + spread)) / 3) ** 2).toFixed(3)} />; })}
       </g>
     </Full>
   );
@@ -508,12 +515,12 @@ const OKAY = "#2FC574";
 const ALARM = "#FF5A3C";
 /** Marks in one path: `at` are places, `draw` what stands there. */
 const marks = <T,>(at: readonly T[], draw: (place: T, i: number) => string) => at.map(draw).join("");
-/** Lamps in two states, so that a whole row needs only two paths. */
+/** A row of lamps in three paths: `state` = 0 off, up to 0.25 waking up, then from dim to 1 = bright. The bright ones are bigger and have a glow. */
 const Lamps: React.FC<{ at: Spot[]; state: (i: number) => number; r: number; color: string }> = ({ at, state, r, color }) => (
   <>
     <path d={marks(at, ([x, y]) => ellipse(x, y, r))} fill="#0C1628" />
-    <path d={marks(at, ([x, y], i) => (state(i) > 0.6 ? ellipse(x, y, r * 2) : ""))} fill={color} opacity="0.3" />
-    <path d={marks(at, ([x, y], i) => (state(i) > 0 ? ellipse(x, y, r * (state(i) > 0.6 ? 1 : 0.75)) : ""))} fill={color} />
+    <path d={marks(at, ([x, y], i) => { const on = state(i); return on > 0.25 ? ellipse(x, y, r * (0.7 + 1.74 * (on - 0.25))) : ""; })} fill={color} opacity="0.3" />
+    <path d={marks(at, ([x, y], i) => { const on = state(i); return on > 0 ? ellipse(x, y, r * (0.72 * Math.min(1, on * 4) + 0.37 * Math.max(0, on - 0.25))) : ""; })} fill={color} />
   </>
 );
 const Face: React.FC<{ high: number; pale?: boolean }> = ({ high, pale }) => (
@@ -525,6 +532,8 @@ const Face: React.FC<{ high: number; pale?: boolean }> = ({ high, pale }) => (
 );
 const PORTS = range(24).map((i) => 18 + i * 7.4 + Math.floor(i / 6) * 2.6);
 const BAYS = range(8).map((i) => 13 + i * 23.1);
+/** Work of one lamp that wakes up at the age `from`. */
+const wakingAt = (age: number, from: number, seed: number, t: number) => { const woken = soft(age, from, from + 16); return woken * (0.25 + 0.75 * woken * worksAt(seed, t)); };
 /** Disks in their drawers: grille, lever, a light edge. */
 const Disks: React.FC<{ at: number[]; high: number; lever?: number }> = ({ at, high, lever = 0 }) => (
   <>
@@ -536,7 +545,7 @@ const Disks: React.FC<{ at: number[]; high: number; lever?: number }> = ({ at, h
 );
 const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> }> = ({ unit: { kind, high, wakes, seed }, t, swap }) => {
   const age = t - wakes;
-  const isOn = age > 0;
+  const on = soft(age, 0, 20);
   const middle = high / 2;
   if (kind === "patch" || kind === "switch") {
     const isSwitch = kind === "switch";
@@ -545,7 +554,7 @@ const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> 
         <Face high={high} pale={!isSwitch} />
         <path d={marks(PORTS, (x) => `M${fine(x - 2.8)} ${fine(middle + 5)}V${fine(middle - 1)}H${fine(x - 1.3)}V${fine(middle - 2.6)}H${fine(x + 1.3)}V${fine(middle - 1)}H${fine(x + 2.8)}V${fine(middle + 5)}Z`)} fill="#0C1628" stroke={isSwitch ? STEEL.edge : "#47536D"} strokeWidth=".8" />
         {isSwitch
-          ? <Lamps at={PORTS.map((x): Spot => [x, 5.2])} state={(i) => (age > i * 0.8 ? worksAt(i + seed * 7, t) : 0)} r={1.25} color={OKAY} />
+          ? <Lamps at={PORTS.map((x): Spot => [x, 5.2])} state={(i) => wakingAt(age, i * 0.8, i + seed * 7, t)} r={1.25} color={OKAY} />
           : <path d={marks(range(4), (i) => block(14 + i * 47, 3.6, 43, 3.6, 1))} fill="#fff" />}
       </>
     );
@@ -556,8 +565,8 @@ const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> 
         <Face high={high} />
         <path d={block(11, 2.8, 189, high - 5.6, 1.5)} fill="#0C1628" />
         <Disks at={BAYS.filter((_, i) => !(swap && i === 5))} high={high} />
-        <Lamps at={BAYS.filter((_, i) => !(swap && i === 5)).map((x): Spot => [x + 17.8, 10])} state={(i) => (age > i * 1.5 ? worksAt(i + seed * 5, t) : 0)} r={1.5} color="#4F9BFF" />
-        <Lamps at={BAYS.filter((_, i) => !(swap && i === 5)).map((x): Spot => [x + 17.8, 16.5])} state={(i) => (age > i * 1.5 ? 1 : 0)} r={1.5} color={OKAY} />
+        <Lamps at={BAYS.filter((_, i) => !(swap && i === 5)).map((x): Spot => [x + 17.8, 10])} state={(i) => wakingAt(age, i * 1.5, i + seed * 5, t)} r={1.5} color="#4F9BFF" />
+        <Lamps at={BAYS.filter((_, i) => !(swap && i === 5)).map((x): Spot => [x + 17.8, 16.5])} state={(i) => soft(age, i * 1.5, i * 1.5 + 20)} r={1.5} color={OKAY} />
       </>
     );
   }
@@ -568,14 +577,14 @@ const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> 
         <path d={block(16, 4.5, 96, high - 9, 1.5)} fill={STEEL.dark} stroke={INK} strokeWidth="1" />
         <path d={marks(range(46), (i) => `M${fine(19.5 + (i % 23) * 4 + (i > 22 ? 2 : 0))} ${i > 22 ? fine(high - 7.2) : 7.4}h.01`)} stroke={STEEL.edge} strokeWidth="2.200" />
         <path d={marks([118, 146], (x) => block(x, 4.8, 25, high - 9.6, 1))} fill={STEEL.light} stroke={INK} strokeWidth="1.200" /><path d={marks([118, 146], (x) => `M${x + 3} ${fine(high - 7.5)}H${x + 15}`)} stroke="#A9CDFF" strokeWidth="1.700" />
-        <Lamps at={[[139.5, 8], [167.5, 8], [178, 7]]} state={(i) => (age > i * 3 ? worksAt(i + seed * 3, t) : 0)} r={1.5} color={["#FFC53D", OKAY][seed % 2]} />
-        <circle cx="190" cy={middle} r="4.400" fill={isOn ? "#D6E6FF" : STEEL.dark} stroke={isOn ? "#1F6FEB" : INK} strokeWidth="1.500" /><path d={`M190 ${fine(middle - 2.6)}V${fine(middle)}`} stroke={isOn ? "#1F6FEB" : STEEL.edge} strokeWidth="1.400" />
+        <Lamps at={[[139.5, 8], [167.5, 8], [178, 7]]} state={(i) => wakingAt(age, i * 3, i + seed * 3, t)} r={1.5} color={["#FFC53D", OKAY][seed % 2]} />
+        <circle cx="190" cy={middle} r="4.400" fill={blend(STEEL.dark, "#D6E6FF", on)} stroke={blend(INK, "#1F6FEB", on)} strokeWidth="1.500" /><path d={`M190 ${fine(middle - 2.6)}V${fine(middle)}`} stroke={blend(STEEL.edge, "#1F6FEB", on)} strokeWidth="1.400" />
       </>
     );
   }
   if (kind === "blade") {
     const turn = fanSpin(age);
-    const fast = ramp(age, 6, 34);
+    const fast = soft(age, 10, 84);
     const fans = [33, 71, 109, 147].map((x): Spot => [x, middle]);
     return (
       <>
@@ -584,19 +593,19 @@ const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> 
         <path d={marks(fans, ([x, y], f) => marks(range(6), (i) => { const a = turn * (f % 2 ? 1 : 1.07) + f + (i / 6) * Math.PI * 2; const spot = (r: number, w: number) => `${fine(x + Math.cos(a + w) * r)} ${fine(y + Math.sin(a + w) * r)}`; return `M${spot(4, 0)}Q${spot(9, 0)} ${spot(14, 0.35)}L${spot(13.6, 0.85)}Q${spot(9, 0.6)} ${spot(4, 0.7)}Z`; }))} fill="#8FA2C6" opacity={fine(1 - fast * 0.4)} />
         <path d={marks(fans, ([x, y]) => ellipse(x, y, 4.2))} fill="#C3CEE1" stroke={INK} strokeWidth="1.200" />
         <path d={marks(fans, ([x, y]) => ellipse(x, y, 9.4) + `M${fine(x - 15.6)} ${fine(y)}h31.200M${fine(x)} ${fine(y - 15.6)}v31.200`)} fill="none" stroke={STEEL.edge} strokeWidth="1" opacity="0.8" />
-        <Lamps at={range(6).map((i): Spot => [177 + (i % 2) * 8, 9 + Math.floor(i / 2) * 10])} state={(i) => (age > i * 2 ? worksAt(i + seed * 3, t) : 0)} r={2} color="#4F9BFF" />
+        <Lamps at={range(6).map((i): Spot => [177 + (i % 2) * 8, 9 + Math.floor(i / 2) * 10])} state={(i) => wakingAt(age, i * 2, i + seed * 3, t)} r={2} color="#4F9BFF" />
       </>
     );
   }
-  const charge = ramp(age, 4, 40);
+  const charge = soft(age, 4, 64);
   return (
     <>
       <Face high={high} />
-      <path d={block(16, 6, 92, high - 12, 2.5)} fill={isOn ? "#CFE6FF" : "#33415F"} stroke={INK} strokeWidth="1.700" />
-      {isOn && <><text x="62" y={fine(middle + 1.5)} fontSize="16.500" letterSpacing=".6" fill="#1148A5" {...LABEL}>24/7 ONLINE</text><path d={marks(range(12), (i) => (i / 12 < charge ? block(21.5 + i * 6.9, high - 13.5, 5, 3.6, 0.6) : ""))} fill="#1F6FEB" /></>}
+      <path d={block(16, 6, 92, high - 12, 2.5)} fill={blend("#33415F", "#CFE6FF", on)} stroke={INK} strokeWidth="1.700" />
+      {on > 0 && <g opacity={on.toFixed(3)}><text x="62" y={fine(middle + 1.5)} fontSize="16.500" letterSpacing=".6" fill="#1148A5" {...LABEL}>24/7 ONLINE</text><path d={marks(range(12), (i) => { const full = Math.min(1, charge * 12 - i); return full > 0 ? block(21.5 + i * 6.9, high - 13.5, 5 * full, 3.6, 0.6) : ""; })} fill="#1F6FEB" /></g>}
       <path d="M20 9L40 9L30 28L19 28Z" fill="#fff" opacity="0.14" />
       <path d={marks(range(5), (i) => `M${120 + i * 8} 9V${fine(high - 9)}`)} stroke={INK} strokeWidth="3.600" /><path d={marks(range(5), (i) => `M${120.8 + i * 8} 9.500V${fine(high - 9.5)}`)} stroke={STEEL.light} strokeWidth="1.200" />
-      <circle cx="182" cy={fine(middle)} r="10.500" fill={STEEL.dark} stroke={INK} strokeWidth="1.700" /><circle cx="182" cy={fine(middle)} r="7.600" fill="none" stroke={isOn ? OKAY : STEEL.edge} strokeWidth="2.200" />
+      <circle cx="182" cy={fine(middle)} r="10.500" fill={STEEL.dark} stroke={INK} strokeWidth="1.700" /><circle cx="182" cy={fine(middle)} r="7.600" fill="none" stroke={blend(STEEL.edge, OKAY, on)} strokeWidth="2.200" />
       <path d={`M182 ${fine(middle - 4)}V${fine(middle)}M179 ${fine(middle - 2)}A4 4 0 1 0 185 ${fine(middle - 2)}`} fill="none" stroke="#fff" strokeWidth="1.500" />
     </>
   );
@@ -605,25 +614,29 @@ const Panel: React.FC<{ unit: Unit; t: number; swap?: ReturnType<typeof swapAt> 
 const HotSwap: React.FC<{ t: number; high: number; wakes: number }> = ({ t, high, wakes }) => {
   const swap = swapAt(t);
   const x = BAYS[5];
-  const isEmpty = t > SWAP.out && t < SWAP.fresh;
-  const beat = 0.5 + 0.5 * Math.cos((t - SWAP.fails) * 0.21);
-  const isWhole = t >= SWAP.whole;
+  const beat = 0.5 + 0.5 * Math.cos((t - SWAP.fails) * 0.12);
+  const wakesUp = soft(t, wakes, wakes + 18).toFixed(3);
+  const lampOf = (color: string, warns: number) => <g opacity={wakesUp}><circle cx="17.800" cy="13" r={fine(2.6 + warns * (0.4 + beat * 3.4))} fill={color} opacity="0.35" /><circle cx="17.800" cy="13" r="2.300" fill={color} stroke={INK} strokeWidth=".7" /></g>;
+  const place = (front: number, dx: number, dy: number, turn: number) => `translate(${fine(x + 10.75 + dx)} ${fine(high / 2 + dy + front * 5)}) rotate(${fine(turn)}) scale(${(1 + front * 0.2).toFixed(4)}) translate(-10.750 ${fine(-high / 2)})`;
+  const { old, fresh } = swap;
   return (
     <>
       <path d={block(x, 4, 21.5, high - 8, 1.5)} fill="#05080F" stroke={INK} strokeWidth="1.200" /><path d={`M${fine(x + 5)} 8V${fine(high - 8)}M${fine(x + 16.5)} 8V${fine(high - 8)}`} stroke="#33415F" strokeWidth="1.300" />
-      {!isEmpty || swap.dy < 260 ? (
-        <g transform={`translate(${fine(x + 10.75 + swap.dx)} ${fine(high / 2 + swap.dy + swap.front * 5)}) rotate(${fine(swap.turn)}) scale(${(1 + swap.front * 0.2).toFixed(3)}) translate(-10.750 ${fine(-high / 2)})`}>
-          {swap.front > 0.02 && <path d={block(2, 8, 21.5, high - 8, 1.5)} fill={INK} opacity="0.35" />}
-          <Disks at={[0]} high={high} lever={swap.front} />
-          {t > wakes && (
-            <>
-              <circle cx="17.800" cy="13" r={fine(swap.isFailing ? 3 + beat * 3.4 : 2.6)} fill={swap.isFailing ? (swap.isOld ? ALARM : "#FFB52E") : OKAY} opacity="0.35" />
-              <circle cx="17.800" cy="13" r="2.300" fill={swap.isFailing ? (swap.isOld ? ALARM : "#FFB52E") : OKAY} stroke={INK} strokeWidth=".7" />
-            </>
-          )}
-          {!swap.isOld && !isWhole && <path d={`M3 ${fine(high - 5.6)}h${fine(15.5 * swap.filled)}`} stroke={OKAY} strokeWidth="2.400" />}
+      {fresh.seen > 0 && (
+        <g transform={place(fresh.front, 0, 0, 0)} opacity={fresh.seen.toFixed(3)}>
+          <path d={block(2, 8, 21.5, high - 8, 1.5)} fill={INK} opacity={fine(0.35 * soft(fresh.front, 0, 0.3))} />
+          <Disks at={[0]} high={high} lever={fresh.front} />
+          {lampOf(blend("#FFB52E", OKAY, swap.isWhole), 1 - swap.isWhole)}
+          {swap.filled > 0 && swap.isWhole < 1 && <path d={`M3 ${fine(high - 5.6)}h${fine(15.5 * swap.filled)}`} stroke={OKAY} strokeWidth={fine(2.4 * Math.min(1, swap.filled * 8))} opacity={(1 - swap.isWhole).toFixed(3)} />}
         </g>
-      ) : null}
+      )}
+      {old.dy < 330 && (
+        <g transform={place(old.front, old.dx, old.dy, old.turn)} opacity={(1 - soft(old.dy, 200, 320)).toFixed(3)}>
+          <path d={block(2, 8, 21.5, high - 8, 1.5)} fill={INK} opacity={fine(0.35 * soft(old.front, 0, 0.3))} />
+          <Disks at={[0]} high={high} lever={old.front} />
+          {lampOf(blend(OKAY, ALARM, swap.fails), swap.fails)}
+        </g>
+      )}
     </>
   );
 };
@@ -642,7 +655,8 @@ const Cat: React.FC<{ x: number; t: number }> = ({ x, t }) => {
         <path d="M2 -9Q2 -21 17 -21Q32 -21 32 -9Q32 0 17 0Q2 0 2 -9Z" fill="#F2A95F" stroke={INK} strokeWidth="2.200" />
         <path d="M10 -3.500Q10 -8 17 -8Q24 -8 24 -3.500Q22 -1.200 17 -1.200Q12 -1.200 10 -3.500Z" fill="#FFF1DC" /><path d="M17 -20.500V-16M12.500 -19.800L13.500 -16M21.500 -19.800L20.500 -16" stroke="#B4631F" strokeWidth="2.200" />
         <path d="M6.500 -10.500Q9.500 -8 12.500 -10.500" fill="none" stroke={INK} strokeWidth="1.700" />
-        {eye > 0.1 ? <><ellipse cx="24.500" cy="-10.800" rx="3.200" ry={fine(3.2 * eye)} fill="#D9F29B" stroke={INK} strokeWidth="1.400" /><path d={`M24.500 ${fine(-10.8 - 2 * eye)}V${fine(-10.8 + 2 * eye)}`} stroke={INK} strokeWidth="1.500" /></> : <path d="M21.500 -10.500Q24.500 -8 27.500 -10.500" fill="none" stroke={INK} strokeWidth="1.700" />}
+        {eye < 0.3 && <path d="M21.500 -10.500Q24.500 -8 27.500 -10.500" fill="none" stroke={INK} strokeWidth="1.700" opacity={(1 - soft(eye, 0, 0.3)).toFixed(3)} />}
+        {eye > 0 && <g opacity={soft(eye, 0, 0.2).toFixed(3)}><ellipse cx="24.500" cy="-10.800" rx="3.200" ry={fine(3.2 * eye)} fill="#D9F29B" stroke={INK} strokeWidth="1.400" /><path d={`M24.500 ${fine(-10.8 - 2 * eye)}V${fine(-10.8 + 2 * eye)}`} stroke={INK} strokeWidth="1.500" /></g>}
         <path d="M15.500 -7.200H18.500L17 -5.600Z" fill="#D2553F" stroke={INK} strokeWidth=".9" /><path d="M17 -5.600Q15.500 -3 13.800 -4M17 -5.600Q18.500 -3 20.200 -4M8 -6L-1 -7.500M8 -4.500L-.5 -3.500M26 -6L35 -7.500M26 -4.500L34.500 -3.500" fill="none" stroke={INK} strokeWidth="1" />
       </g>
     </g>
@@ -674,15 +688,15 @@ const RackView: React.FC<{ rack: Rack; t: number }> = ({ rack, t }) => {
         const front = pushedAt(age);
         const isSwap = unit === last && rack.from > 0;
         return (
-          <g key={unit.y} transform={`translate(0 ${fine(unit.y + front * 13)}) translate(${RACK_WIDE / 2} ${fine(unit.high / 2)}) scale(${(1 + front * 0.14).toFixed(3)}) translate(${-RACK_WIDE / 2} ${fine(-unit.high / 2)})`} opacity={ramp(age, 0, 3)}>
-            {front > 0.02 && <path d={block(4, 6 + front * 14, RACK_WIDE, unit.high, 2)} fill={INK} opacity="0.3" />}
+          <g key={unit.y} transform={`translate(0 ${fine(unit.y + front * 13)}) translate(${RACK_WIDE / 2} ${fine(unit.high / 2)}) scale(${(1 + front * 0.14).toFixed(3)}) translate(${-RACK_WIDE / 2} ${fine(-unit.high / 2)})`} opacity={soft(age, 0, 14).toFixed(3)}>
+            {front > 0 && <path d={block(4, 6 + front * 14, RACK_WIDE, unit.high, 2)} fill={INK} opacity={fine(0.3 * soft(front, 0, 0.3))} />}
             <Panel unit={unit} t={t} swap={isSwap ? swapAt(t) : undefined} />
           </g>
         );
       })}
       {/* short cords from the patch panel to the switch under it */}
-      {t > top.born + 14 && [0, 1, 2, 3].map((c) => { const come = ramp(t, top.born + 14 + c * 3, top.born + 24 + c * 3); const d = marks(loops.filter(({ i }) => i % 4 === c), ({ px, i }) => { const y = 12.5; const down = y + (U_HIGH) * come; const bow = 4 + (i % 3) * 2.4; return `M${fine(px)} ${y}C${fine(px + bow)} ${fine(y + 9)} ${fine(px + bow)} ${fine(down + 9)} ${fine(px)} ${fine(down)}`; }); return <g key={c} fill="none"><path d={d} stroke={INK} strokeWidth="3.300" /><path d={d} stroke={["#1F6FEB", "#FFC53D", "#22A05A", "#DD1F26"][c]} strokeWidth="1.800" /></g>; })}
-      {last && rack.from > 0 && t > last.born + 9 && <g transform={`translate(0 ${fine(last.y)})`}><HotSwap t={t} high={last.high} wakes={last.wakes} /></g>}
+      {t > top.born + 28 && [0, 1, 2, 3].map((c) => { const come = soft(t, top.born + 28 + c * 4, top.born + 60 + c * 4); if (come <= 0) return null; const d = marks(loops.filter(({ i }) => i % 4 === c), ({ px, i }) => { const y = 12.5; const down = y + (U_HIGH) * come; const bow = 4 + (i % 3) * 2.4; return `M${fine(px)} ${y}C${fine(px + bow)} ${fine(y + 9)} ${fine(px + bow)} ${fine(down + 9)} ${fine(px)} ${fine(down)}`; }); return <g key={c} fill="none" opacity={soft(come, 0, 0.25).toFixed(3)}><path d={d} stroke={INK} strokeWidth="3.300" /><path d={d} stroke={["#1F6FEB", "#FFC53D", "#22A05A", "#DD1F26"][c]} strokeWidth="1.800" /></g>; })}
+      {last && rack.from > 0 && t > last.born + 28 && <g transform={`translate(0 ${fine(last.y)})`}><HotSwap t={t} high={last.high} wakes={last.wakes} /></g>}
       {rack.hasCat && <g transform={`rotate(${fine(lean * 1.6)} 150 -8)`}><Cat x={122} t={t} /></g>}
     </g>
   );
@@ -692,14 +706,14 @@ const NetCable: React.FC<{ cable: Cable; t: number; k: number }> = ({ cable, t, 
   if (t < cable.born) return null;
   const { long, x, y, turn } = laidAt(cable, t);
   const d = `M${cable.points.map(([px, py]) => `${fine(px)} ${fine(py)}`).join("L")}`;
-  const isIn = t > cable.born + PLUGGED;
+  const flows = soft(t - cable.born - PLUGGED, 0, 24);
   const dash = `${fine(long)} 3000`;
   return (
     <g fill="none">
       <path d={d} stroke={INK} strokeWidth="6" strokeDasharray={dash} strokeLinecap="butt" /><path d={d} stroke={cable.color} strokeWidth="3.500" strokeDasharray={dash} strokeLinecap="butt" />
       <path d={d} stroke="#fff" strokeWidth=".9" opacity="0.55" strokeDasharray={dash} strokeLinecap="butt" transform="translate(-.7 -.7)" />
-      {isIn && <path d={d} stroke="#fff" strokeWidth="2.600" strokeDasharray="7 46" strokeDashoffset={fine(-(t - cable.born) * 6)} />}
-      <g transform={`translate(${fine(x)} ${fine(y)}) rotate(${fine(turn)}) scale(${k.toFixed(3)})`} stroke={INK}>
+      {flows > 0 && <path d={d} stroke="#fff" strokeWidth="2.600" strokeDasharray="7 46" strokeDashoffset={fine(-(t - cable.born) * 2.4)} opacity={flows.toFixed(3)} />}
+      <g transform={`translate(${fine(x)} ${fine(y)}) rotate(${fine(turn)}) scale(${k.toFixed(3)})`} stroke={INK} opacity={soft(t - cable.born, 0, 12).toFixed(3)}>
         <path d="M-15 -2.800H-7V-4.500H6V4.500H-7V2.800H-15Z" fill={cable.color} strokeWidth="1.500" /><path d="M-5 -4H6V4H-5Z" fill="#E6F0FC" strokeWidth="1.300" /><path d="M2 -2.600V2.600M4 -2.600V2.600" stroke="#E3A233" strokeWidth="1.100" /><path d="M4 -4.500L-4 -7.200" strokeWidth="1.700" />
       </g>
     </g>
@@ -707,8 +721,9 @@ const NetCable: React.FC<{ cable: Cable; t: number; k: number }> = ({ cable, t, 
 };
 /** The router the object stands on: aerials behind it, sockets at both ends, a row of lamps. */
 const Router: React.FC<{ t: number; cables: Cable[] }> = ({ t, cables }) => {
-  const come = EASE.outBack(ramp(t, 4, 18));
-  const on = cables.filter((c) => t > c.born + PLUGGED).length;
+  const come = soft(t, 4, 34);
+  // the first lamp is for the first cable, then one more for every cable that is in
+  const lampAt = (i: number) => soft(t - cables[Math.max(0, i - 1)].born - PLUGGED, 0, 20);
   return (
     <g transform={`translate(100 0) scale(${come.toFixed(3)} 1) translate(-100 0)`}>
       {[-1, 1].map((side) => <g key={side} transform={`translate(${100 + side * 58} 186) rotate(${fine(side * (17 + Math.sin(t * 0.05) * 0.5) * come)})`}><path d={block(-4.5, -84, 9, 84, 4.5)} fill="#2C3A58" stroke={INK} strokeWidth="2.200" /><path d="M-1.500 -78V-14" stroke="#8FA2C6" strokeWidth="1.500" /><circle r="6" fill="#47587E" stroke={INK} strokeWidth="2" /></g>)}
@@ -716,7 +731,7 @@ const Router: React.FC<{ t: number; cables: Cable[] }> = ({ t, cables }) => {
       <path d={block(28, 184, 144, 18, 7)} fill="#F4F7FC" stroke={INK} strokeWidth="2.400" /><path d="M31 196.500Q100 200.500 169 196.500Q167 201 162 201H38Q33 201 31 196.500Z" fill="#C3CEE1" /><path d="M36 186.800H164" stroke="#fff" strokeWidth="1.700" />
       <path d={[-1, 1].map((side) => block(side < 0 ? 26 : 165, 187, 9, 12, 1.5)).join("")} fill="#0C1628" stroke={INK} strokeWidth="1.300" />
       <path d={marks(range(5), (i) => ellipse(78 + i * 11, 193, 2.6))} fill="#A9B5CB" stroke={INK} strokeWidth="1" />
-      <path d={marks(range(Math.min(5, on ? on + 1 : 0)), (i) => ellipse(78 + i * 11, 193, i && worksAt(i + 60, t) < 1 ? 1.5 : 2.5))} fill={OKAY} />
+      <path d={marks(range(5).filter((i) => lampAt(i) > 0), (i) => ellipse(78 + i * 11, 193, lampAt(i) * (i ? 1.5 + worksAt(i + 60, t) : 2.5)))} fill={OKAY} />
     </g>
   );
 };
@@ -730,25 +745,25 @@ const Schuko = () => (
 );
 /** A strip of sockets for a wide page; the switch at its end lights up when both leads are in. */
 const PowerStrip: React.FC<{ at: Spot; t: number }> = ({ at: [x, y], t }) => {
-  const isOn = t > SWAP.power;
+  const on = soft(t, SWAP.power - 6, SWAP.power + 14);
   return (
-    <g transform={`translate(${x} ${fine(y + (1 - EASE.out(ramp(t, 26, 42))) * 90)})`}>
+    <g transform={`translate(${x} ${fine(y + (1 - soft(t, 8, 44)) * 90)})`}>
       <path d={block(-106, -17, 220, 42, 9)} fill={INK} opacity="0.17" /><path d={block(-110, -20, 220, 40, 9)} fill="#F8FAFD" stroke={INK} strokeWidth="2.400" /><path d="M-103 14.500H103" stroke="#C3CEE1" strokeWidth="5" /><path d="M-101 -17H101" stroke="#fff" strokeWidth="1.700" />
-      {[-82, -49, -16, 17, 50, 82].map((dx, i) => i === 3 ? <g key={dx} transform={`translate(${dx} 0)`}><path d={block(-9, -13, 18, 26, 3)} fill={isOn ? "#FF4A3A" : "#8F1218"} stroke={INK} strokeWidth="1.900" /><path d={`M-6 ${isOn ? -10 : 1}H6`} stroke="#FFC2BA" strokeWidth="2.200" /><path d="M0 -7V-2M-3 7A3 3 0 1 0 3 7A3 3 0 1 0 -3 7" fill="none" stroke="#fff" strokeWidth="1.500" /></g> : <g key={dx} transform={`translate(${dx} 0)`}><Schuko /></g>)}
+      {[-82, -49, -16, 17, 50, 82].map((dx, i) => i === 3 ? <g key={dx} transform={`translate(${dx} 0)`}><path d={block(-9, -13, 18, 26, 3)} fill={blend("#8F1218", "#FF4A3A", on)} stroke={INK} strokeWidth="1.900" /><path d={`M-6 ${fine(mix(1, -10, on))}H6`} stroke="#FFC2BA" strokeWidth="2.200" /><path d="M0 -7V-2M-3 7A3 3 0 1 0 3 7A3 3 0 1 0 -3 7" fill="none" stroke="#fff" strokeWidth="1.500" /></g> : <g key={dx} transform={`translate(${dx} 0)`}><Schuko /></g>)}
     </g>
   );
 };
-/** The plug is held in front of the socket, then pushed in: it gets smaller and its shadow closes in; a short flash of light when it is home. */
+/** The plug is held in front of the socket, then pushed in slowly: it gets smaller and its shadow closes in; a soft ring of light when it is home. */
 const MainsLead: React.FC<{ lead: Lead; t: number; k: number }> = ({ lead: { way, bend: [a, b, c], socket: [x, y] }, t, k }) => {
-  const pull = 1 - EASE.in(ramp(t, SWAP.plug, SWAP.plug + 8));
-  const home = EASE.out(ramp(t, SWAP.plug + 8, SWAP.plug + 22));
+  const pull = 1 - soft(t, SWAP.plug, SWAP.plug + 28);
+  const home = ramp(t, SWAP.plug + 20, SWAP.plug + 60);
   const cord = `${way}C${a.map(fine).join(" ")} ${fine(b[0])} ${fine(b[1] + pull * 26)} ${fine(c[0])} ${fine(c[1] + pull * 26)}`;
   return (
-    <g opacity={ramp(t, 44, 50)}>
+    <g opacity={soft(t, 26, 44).toFixed(3)}>
       <path d={cord} fill="none" stroke={INK} strokeWidth={6.5 * k} /><path d={cord} fill="none" stroke="#47536D" strokeWidth={3.4 * k} />
       <circle cx={fine(x + 3 + pull * 6)} cy={fine(y + 4 + pull * 34)} r={fine(11.5 * k * (1 + pull * 0.35))} fill={INK} opacity="0.2" />
       <g transform={`translate(${fine(x + pull * 3)} ${fine(y + pull * 26)}) scale(${(k * (1 + pull * 0.35)).toFixed(3)})`}><circle r="11.500" fill="#33415F" stroke={INK} strokeWidth="2.200" /><path d="M-6.500 -5.500A8.500 8.500 0 0 1 3 -7.800" fill="none" stroke="#8FA2C6" strokeWidth="1.900" /><path d="M-3 -5V5M0 -5.500V5.500M3 -5V5" stroke="#141B2D" strokeWidth="1.500" /></g>
-      {home > 0 && home < 1 && <path d={marks(range(9), (i) => { const angle = (i / 9) * Math.PI * 2 + 0.3; const [cos, sin] = [Math.cos(angle), Math.sin(angle)]; return `M${fine(x + cos * mix(19, 28, home))} ${fine(y + sin * mix(19, 28, home))}L${fine(x + cos * mix(22, 36, home))} ${fine(y + sin * mix(22, 36, home))}`; })} stroke="#F5A300" strokeWidth={fine(3 * (1 - home) + 0.3)} />}
+      {home > 0 && home < 1 && <path d={marks(range(9), (i) => { const angle = (i / 9) * Math.PI * 2 + 0.3; const [cos, sin] = [Math.cos(angle), Math.sin(angle)]; return `M${fine(x + cos * mix(19, 28, home))} ${fine(y + sin * mix(19, 28, home))}L${fine(x + cos * mix(22, 36, home))} ${fine(y + sin * mix(22, 36, home))}`; })} stroke="#F5A300" strokeWidth={fine(3 * (1 - 0.6 * home))} opacity={Math.sin(Math.PI * soft(home, 0, 1)).toFixed(3)} />}
     </g>
   );
 };
@@ -760,15 +775,15 @@ export const ServerLights: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { racks, cables, leads, strip } = rackSceneOf(page);
-  const online = ramp(t, SWAP.online, SWAP.online + 16);
-  const waves = [0, 1, 2].map((i) => { const k = ((t - SWAP.online) / 66 + i / 3) % 1; return { r: (74 + k * 62) * page.k, seen: t < SWAP.online + i * 22 ? 0 : Math.sin(Math.PI * k) ** 0.8 }; });
+  const online = soft(t, SWAP.online, SWAP.online + 44);
+  const waves = [0, 1, 2].map((i) => { const age = t - SWAP.online - i * 36; const k = (Math.max(0, age) / 108) % 1; return { r: (74 + k * 62) * page.k, seen: Math.sin(Math.PI * k) ** 1.6 }; });
   return (
       <Full opacity={seen}>
         <defs><radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx="100" cy="104" r="124"><stop offset="0.35" stopColor="#55D08E" stopOpacity="0.5" /><stop offset="1" stopColor="#55D08E" stopOpacity="0" /></radialGradient></defs>
         <g transform={page.to}><g transform={page.object}><circle cx="100" cy="104" r="124" fill={`url(#${id}g)`} opacity={fine(online * (0.85 + 0.15 * Math.sin(t * 0.07)))} /></g></g>
         <g transform={page.to}>
           <g fill="none" stroke="#22A05A" strokeWidth="4">{waves.map(({ r, seen: isSeen }, i) => isSeen > 0.02 && <path key={i} d={[-1, 1].map((side) => { const [cx, cy] = [100, page.y(104)]; return `M${fine(cx + side * r * 0.88)} ${fine(cy - r * 0.48)}A${fine(r)} ${fine(r)} 0 0 ${side > 0 ? 1 : 0} ${fine(cx + side * r * 0.88)} ${fine(cy + r * 0.48)}`; }).join("")} opacity={isSeen.toFixed(3)} />)}</g>
-          {strip ? <PowerStrip at={strip} t={t} /> : leads.map(({ socket: [x, y] }, i) => <g key={i} opacity={ramp(t, 40, 50)} transform={`translate(${x} ${y})`}><path d={block(-16, -16, 36, 36, 5)} fill={INK} opacity="0.16" /><path d={block(-18, -18, 36, 36, 5)} fill="#F8FAFD" stroke={INK} strokeWidth="2.200" /><Schuko /></g>)}
+          {strip ? <PowerStrip at={strip} t={t} /> : leads.map(({ socket: [x, y] }, i) => <g key={i} opacity={soft(t, 18, 38).toFixed(3)} transform={`translate(${x} ${y})`}><path d={block(-16, -16, 36, 36, 5)} fill={INK} opacity="0.16" /><path d={block(-18, -18, 36, 36, 5)} fill="#F8FAFD" stroke={INK} strokeWidth="2.200" /><Schuko /></g>)}
           {leads.map((lead, i) => <MainsLead key={i} lead={lead} t={t - i * 5} k={strip ? 0.86 : 1} />)}
           {racks.map((rack, i) => <RackView key={i} rack={rack} t={t} />)}
           <g transform={page.object}><Router t={t} cables={cables} /></g>
@@ -862,7 +877,7 @@ const MediaFace: React.FC<{ kind: Kind; tone: number; t: number; turn: number }>
     <>
       <path d="M-22 -5H-10V5H-22Z" fill="#DDE3EE" stroke={INK} strokeWidth="1.700" /><path d="M-19.500 -2.800h2.600v2h-2.600ZM-19.500 1h2.600v2h-2.600Z" fill={INK} />
       <path d={block(-11, -7.5, 33, 15, 4)} fill="#1F6FEB" stroke={INK} strokeWidth="1.900" /><path d="M-7 -5H15" stroke="#A9CDFF" strokeWidth="1.500" /><path d="M-8 6H16Q20 6 20.500 2L20.500 -1Q19 3 14 3H-8Z" fill="#1148A5" />
-      <text x="2" y="3.200" fontSize="8" fill="#fff" {...LABEL}>64 GB</text><circle cx="17" r="2.400" fill={t > FROM - 8 ? "#9BF0BE" : "#1148A5"} stroke={INK} strokeWidth="1" />{t > FROM - 8 && <circle cx="17" r={fine(4.4 + Math.sin(t * 0.18) * 1.2)} fill="#2FC574" opacity="0.4" />}
+      <text x="2" y="3.200" fontSize="8" fill="#fff" {...LABEL}>64 GB</text><circle cx="17" r="2.400" fill={blend("#1148A5", "#9BF0BE", soft(t, FROM - 12, FROM + 6))} stroke={INK} strokeWidth="1" />{t > FROM - 12 && <circle cx="17" r={fine(4.4 + Math.sin(t * 0.1) * 1.2)} fill="#2FC574" opacity={fine(0.4 * soft(t, FROM - 12, FROM + 6))} />}
     </>
   );
 };
@@ -872,11 +887,11 @@ const Medium: React.FC<{ piece: Piece; t: number }> = ({ piece, t }) => {
   const isBack = flip < 0;
   const thin = Math.max(0.12, Math.abs(flip));
   const { wide, tall } = BODIES[piece.kind];
-  const isLying = t > piece.lands;
+  const lies = soft(t, piece.lands - 12, piece.lands + 4);
   const round = piece.kind === "disc" || piece.kind === "reel";
   return (
     <g transform={`translate(${fine(x)} ${fine(y)}) rotate(${fine(turn)}) scale(1 ${thin.toFixed(3)})`}>
-      {isLying && <path d={round ? ellipse(2, 3, wide / 2) : block(-wide / 2 + 2, -tall / 2 + 3, wide, tall, 2)} fill={INK} opacity="0.24" />}
+      {lies > 0 && <path d={round ? ellipse(2, 3, wide / 2) : block(-wide / 2 + 2, -tall / 2 + 3, wide, tall, 2)} fill={INK} opacity={fine(0.24 * lies)} />}
       {isBack && piece.kind !== "disc"
         ? <><path d={block(-wide / 2, -tall / 2, wide, tall, 2)} fill={piece.kind === "card" ? "#D9C48C" : "#5C6A88"} stroke={INK} strokeWidth="1.600" /><path d={`M${-wide / 2 + 3} ${-tall / 2 + 3}H${wide / 2 - 3}`} stroke="#fff" strokeWidth="1.200" opacity="0.5" /></>
         : <MediaFace kind={piece.kind} tone={piece.tone} t={t} turn={turn} />}
@@ -892,17 +907,17 @@ export const DataRain: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const page = pageOf(zone, W, H);
   const { pieces, streams, stick } = heapOf(page);
   const shown = isLite ? pieces.filter((_, i) => i % 2 === 0) : pieces;
-  const fills = ramp(t, FROM + 40, FROM + 64);
+  const fills = soft(t, FROM + 60, FROM + 110);
   const bits = streams.flatMap((stream, s) => range(isLite ? BITS / 2 : BITS).map((i) => ({ i: i + s * BITS, bit: bitAt(stream, i, t) })));
-  const saved = ramp(t, SAVED, SAVED + 12);
+  const saved = soft(t, SAVED, SAVED + 30);
   return (
       <Full opacity={seen}>
         <defs><radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx="100" cy="102" r="122"><stop offset="0.3" stopColor="#5B93F5" stopOpacity="0.85" /><stop offset="1" stopColor="#6FA3F7" stopOpacity="0" /></radialGradient></defs>
-        <g transform={page.to}><g transform={page.object}><circle cx="100" cy="102" r="122" fill={`url(#${id}g)`} opacity={(fills * (0.85 + 0.15 * Math.sin(t * 0.1))).toFixed(3)} /></g></g>
+        <g transform={page.to}><g transform={page.object}><circle cx="100" cy="102" r="122" fill={`url(#${id}g)`} opacity={(fills * (0.85 + 0.15 * Math.sin(t * 0.06))).toFixed(3)} /></g></g>
         <g transform={page.to}>
           <ellipse cx="100" cy={page.isShort ? 498 : 390} rx={page.isShort ? 176 : 390} ry="9" fill={INK} opacity={(0.13 * ramp(t, 20, 60)).toFixed(3)} />
           {shown.map((piece, i) => <Medium key={i} piece={piece} t={t} />)}
-          <g opacity={ramp(t, stick.lands - stick.lasts, stick.lands - stick.lasts + 6)}><Medium piece={stick} t={t} /></g>
+          <g opacity={soft(t, stick.lands - stick.lasts, stick.lands - stick.lasts + 18).toFixed(3)}><Medium piece={stick} t={t} /></g>
           <g fill="none">
             {TINTS.map((color, c) => {
               const mine = bits.filter(({ i, bit }) => bit && i % TINTS.length === c);
@@ -912,9 +927,9 @@ export const DataRain: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           </g>
           {/* all is saved */}
           {saved > 0 && (
-            <g transform={`translate(${fine(page.x(205))} ${fine(page.y(34))}) scale(${EASE.outBack(saved).toFixed(3)})`}>
+            <g transform={`translate(${fine(page.x(205))} ${fine(page.y(34))}) scale(${(0.6 + 0.4 * saved).toFixed(4)})`} opacity={saved.toFixed(3)}>
               <circle cx="2" cy="3" r="16" fill={INK} opacity="0.2" /><circle r="16" fill="#22A05A" stroke={INK} strokeWidth="2.600" /><path d="M-11 -5.500A12.300 12.300 0 0 1 -1 -12.300" fill="none" stroke="#9BF0BE" strokeWidth="2" />
-              <path d="M-7 .5L-2 5.800L7.500 -5.500" fill="none" stroke="#fff" strokeWidth="4.200" strokeDasharray={`${fine(26 * ramp(t, SAVED + 6, SAVED + 16))} 40`} />
+              <path d="M-7 .5L-2 5.800L7.500 -5.500" fill="none" stroke="#fff" strokeWidth="4.200" strokeDasharray={`${fine(26 * soft(t, SAVED + 16, SAVED + 44))} 40`} opacity={soft(t, SAVED + 16, SAVED + 22).toFixed(3)} />
             </g>
           )}
         </g>
@@ -928,6 +943,8 @@ const HOUSE = { body: "#5F8F8B", dark: "#3C6562", light: "#8FBDB6", cream: "#F6E
 const TRACKS = [-0.8, -0.56, -0.14, 0.1, 0.34]; // the five rows of holes, the feed holes run between the second and the third
 /** The part of the tape that lies behind the object, or the part before it: paper, edges, holes, print. */
 const TapeLayer: React.FC<{ tape: Tape; fed: number; t: number; isFront: boolean }> = ({ tape, fed, t, isFront }) => {
+  // when the motor runs, single holes cannot be followed: as on film they melt into lines along the tape
+  const blurs = soft(speedAt(t), 2.5, 9);
   const end = Math.min(fed, tape.long);
   const steps = Math.floor(end / tape.step);
   const samples = range(steps + 2).map((i) => {
@@ -958,6 +975,11 @@ const TapeLayer: React.FC<{ tape: Tape; fed: number; t: number; isFront: boolean
     start = i;
     if (i >= samples.length - 1) break;
   }
+  const streaks = blurs <= 0 ? "" : [...TRACKS, -0.35].map((track) => samples.map(({ isHere, seen }, i) => {
+    if (!isHere || Math.abs(seen) < 0.3) return "";
+    const isFirst = !i || !samples[i - 1].isHere || Math.abs(samples[i - 1].seen) < 0.3;
+    return `${isFirst ? "M" : "L"}${dot(spotOn(tape, Math.min(end, i * tape.step), track, t, end))}`;
+  }).join("")).join("");
   const tip = samples[samples.length - 1];
   if (tip.isHere && fed < tape.long) edges += `M${dot(tip.low)}L${dot(tip.high)}`;
   let [holes, feeds, print] = ["", "", ""];
@@ -976,8 +998,9 @@ const TapeLayer: React.FC<{ tape: Tape; fed: number; t: number; isFront: boolean
       {isFront && <path d={shadow} fill={INK} opacity="0.2" transform="translate(2.500 5)" />}
       {(Object.keys(fills) as (keyof typeof fills)[]).map((kind) => fills[kind] && <path key={kind} d={fills[kind]} fill={PAPER[kind]} stroke={PAPER[kind]} strokeWidth=".7" />)}
       <path d={edges} fill="none" stroke={INK} strokeWidth="1.700" />
-      <path d={holes} fill="none" stroke="#2B2620" strokeWidth="1.750" /><path d={feeds} fill="none" stroke="#2B2620" strokeWidth=".9" />
-      <path d={print} fill="none" stroke="#1F3E8A" strokeWidth=".72" />
+      {streaks && <path d={streaks} fill="none" stroke="#7A6640" strokeWidth="1.500" opacity={fine(0.42 * blurs)} />}
+      <g opacity={(1 - blurs * 0.86).toFixed(3)}><path d={holes} fill="none" stroke="#2B2620" strokeWidth="1.750" /><path d={feeds} fill="none" stroke="#2B2620" strokeWidth=".9" /></g>
+      <path d={print} fill="none" stroke="#1F3E8A" strokeWidth=".72" opacity={(1 - blurs * 0.9).toFixed(3)} />
     </>
   );
 };
@@ -986,48 +1009,47 @@ const KEYS = KEY_ROWS.flatMap((row, r) => [...row].map((key, i) => ({ key, x: -7
 const Teleprinter: React.FC<{ t: number; fed: number }> = ({ t, fed }) => {
   const { key, deep } = keyAt(t);
   const fast = runs(t);
-  const shake = fast * Math.sin(t * 2.7) * 0.7;
-  const lines = Math.min(4, 1 + Math.floor(fed / 260));
+
   const page = 10 + Math.min(1, fed / 1040) * 22;
-  const start = ramp(t, TAPE.run - 4, TAPE.run) * (1 - ramp(t, TAPE.run + 2, TAPE.run + 9));
+  const start = soft(t, TAPE.run - 12, TAPE.run + 2) * (1 - soft(t, TAPE.run + 6, TAPE.run + 26));
   const roll = -fed / 17;
-  const isOn = t > TAPE.types - 8;
+  const on = soft(t, TAPE.types - 14, TAPE.types + 4);
   const down = (k: string) => (k === key ? deep * 3 : 0);
   const chads = range(26).map((i) => ({ i, chad: chadAt(i, t) }));
   const level = Math.min(17, fed / 62);
   const cap = (x: number, y: number) => ellipse(x, y, 6.3, 5.7);
   return (
-    <g transform={`translate(${fine(shake)} ${fine(Math.abs(shake) * 0.4)})`}>
+    <g>
       <path d="M-134 1H112L96 -8H-122Z" fill={INK} opacity="0.17" />
       {/* the page it types on, rising from the slot */}
       <path d={`M-46 -100V${fine(-110 - page)}Q0 ${fine(-114 - page)} 46 ${fine(-110 - page)}V-100Z`} fill="#fff" stroke={INK} strokeWidth="1.900" />
-      <path d={range(lines).map((i) => `M-38 ${fine(-106 - page + i * 7.5)}h${[52, 38, 60, 30][i]}`).join("")} stroke="#1F3E8A" strokeWidth="2" strokeDasharray="7 2.500 14 2.500" strokeLinecap="butt" opacity={ramp(page, 11, 14)} />
+      <path d={range(4).filter((i) => fed > i * 260).map((i) => `M-38 ${fine(-106 - page + i * 7.5)}h${fine([52, 38, 60, 30][i] * Math.min(1, i ? fed / 260 - i : 1))}`).join("")} stroke="#1F3E8A" strokeWidth="2" strokeDasharray="7 2.500 14 2.500" strokeLinecap="butt" opacity={ramp(page, 11, 14)} />
       <path d="M-86 -58L-80 -101Q-78 -112 -67 -112H67Q78 -112 80 -101L86 -58Z" fill={HOUSE.body} stroke={INK} strokeWidth="2.400" /><path d="M58 -110.500H67Q77 -110.500 78.500 -100L84 -59H66Z" fill={HOUSE.dark} opacity="0.55" /><path d="M-76 -101Q-75 -108.500 -66 -108.500H48" fill="none" stroke={HOUSE.light} strokeWidth="2.400" />
       <path d={block(-52, -108, 104, 8, 4)} fill="#17302E" stroke={INK} strokeWidth="1.500" />
-      <path d={`M${fine(-40 + ((fed * 0.9) % 80))} -107.500V-100.500`} stroke="#C3CEE1" strokeWidth="5" strokeLinecap="butt" />
+      <path d={`M${fine(-40 * Math.cos(fed / 120))} -107.500V-100.500`} stroke="#C3CEE1" strokeWidth="5" strokeLinecap="butt" />
       <path d={block(-48, -90, 96, 15, 2)} fill={INK} /><path d={block(-46.5, -88.5, 93, 12, 1)} fill="none" stroke={HOUSE.light} strokeWidth=".9" /><text y="-78.700" fontSize="11" letterSpacing="1.700" fill={HOUSE.cream} {...LABEL}>FERNSCHREIBER</text>
-      <path d={range(6).map((i) => `M${54 + i * 4} -94L${55.5 + i * 4} -80`).join("")} stroke="#17302E" strokeWidth="1.900" /><circle cx="-64" cy="-83" r="5" fill={isOn ? "#9BF0BE" : "#2F6A4C"} stroke={INK} strokeWidth="1.700" />{isOn && <circle cx="-64" cy="-83" r="8.500" fill="#2FC574" opacity="0.3" />}
+      <path d={range(6).map((i) => `M${54 + i * 4} -94L${55.5 + i * 4} -80`).join("")} stroke="#17302E" strokeWidth="1.900" /><circle cx="-64" cy="-83" r="5" fill={blend("#2F6A4C", "#9BF0BE", on)} stroke={INK} strokeWidth="1.700" /><circle cx="-64" cy="-83" r="8.500" fill="#2FC574" opacity={fine(0.3 * on)} />
       {/* keyboard deck, nearer to the eye */}
       <path d="M-90 -61H90L99 -9Q99.500 -2 92 -2H-92Q-99.500 -2 -99 -9Z" fill={HOUSE.light} stroke={INK} strokeWidth="2.400" /><path d="M-98 -11Q-98.500 -3.200 -92 -3.200H92Q98.500 -3.200 98 -11L97.400 -14H-97.400Z" fill={HOUSE.dark} opacity="0.6" /><path d="M-87.500 -58.500H87.500" stroke="#D5EAE5" strokeWidth="1.900" />
       <path d={block(-86, -56, 158, 50, 4)} fill="#24403E" stroke={INK} strokeWidth="1.700" />
       <path d={KEYS.map(({ x, y }) => ellipse(x, y + 3.4, 6.3, 5.7)).join("")} fill="#0E1F1E" />
-      <path d={KEYS.filter((k) => k.key !== key).map(({ x, y }) => cap(x, y)).join("")} fill={HOUSE.cream} stroke={INK} strokeWidth="1.400" /><path d={KEYS.filter((k) => k.key === key).map(({ x, y }) => cap(x, y + deep * 3)).join("")} fill="#FFC53D" stroke={INK} strokeWidth="1.400" />
+      <path d={KEYS.filter((k) => k.key !== key).map(({ x, y }) => cap(x, y)).join("")} fill={HOUSE.cream} stroke={INK} strokeWidth="1.400" /><path d={KEYS.filter((k) => k.key === key).map(({ x, y }) => cap(x, y + deep * 3)).join("")} fill={blend(HOUSE.cream, "#FFC53D", deep * 1.6)} stroke={INK} strokeWidth="1.400" />
       <g fill={INK} fontSize="7.800" {...LABEL}>{KEYS.map(({ key: k, x, y }) => <text key={k} x={fine(x)} y={fine(y + 2.8 + down(k))} fontSize={k === ">" || k === "<" ? 5 : undefined}>{k === ">" ? "1.." : k === "<" ? "A.." : k}</text>)}</g>
-      <path d={block(-46, -9.4 + down(" "), 78, 5.6, 2.8)} fill={key === " " && deep > 0.1 ? "#FFC53D" : HOUSE.cream} stroke={INK} strokeWidth="1.300" />
+      <path d={block(-46, -9.4 + down(" "), 78, 5.6, 2.8)} fill={blend(HOUSE.cream, "#FFC53D", key === " " ? deep * 1.6 : 0)} stroke={INK} strokeWidth="1.300" />
       {/* the red key starts the motor */}
-      <circle cx="82" cy="-29" r="8.500" fill="#0E1F1E" /><circle cx="82" cy={fine(-31.5 + start * 3)} r="7.800" fill={fast > 0.05 ? "#FF5A3C" : "#C7281E"} stroke={INK} strokeWidth="1.700" /><path d={`M79.500 ${fine(-35.3 + start * 3)}L86 ${fine(-31.5 + start * 3)}L79.500 ${fine(-27.7 + start * 3)}Z`} fill="#fff" />
-      {fast > 0.05 && <circle cx="82" cy="-31" r={fine(12 + Math.sin(t * 0.2) * 1.5)} fill="none" stroke="#FF5A3C" strokeWidth="2" opacity="0.6" />}
+      <circle cx="82" cy="-29" r="8.500" fill="#0E1F1E" /><circle cx="82" cy={fine(-31.5 + start * 3)} r="7.800" fill={blend("#C7281E", "#FF5A3C", fast)} stroke={INK} strokeWidth="1.700" /><path d={`M79.500 ${fine(-35.3 + start * 3)}L86 ${fine(-31.5 + start * 3)}L79.500 ${fine(-27.7 + start * 3)}Z`} fill="#fff" />
+      {fast > 0 && <circle cx="82" cy="-31" r={fine(12 + Math.sin(t * 0.11) * 1.5)} fill="none" stroke="#FF5A3C" strokeWidth="2" opacity={fine(0.6 * fast)} />}
       {/* roll of blank tape over the punch */}
       <path d="M-108 -101V-120" stroke={INK} strokeWidth="6" /><path d="M-108 -101V-120" stroke="#7C89A3" strokeWidth="2.800" />
       <g transform={`translate(-108 -119) rotate(${fine((roll * 57.3) % 360)})`}><circle r="18" fill={PAPER.shade} stroke={INK} strokeWidth="2.200" /><path d={ellipse(0, 0, 15) + ellipse(0, 0, 12.2) + ellipse(0, 0, 9.4)} fill="none" stroke={PAPER.backShade} strokeWidth="1" /><circle r="6.400" fill="#1F6FEB" stroke={INK} strokeWidth="1.700" /><path d="M0 -5V5M-5 0H5" stroke="#fff" strokeWidth="1.700" /></g>
       <path d="M-90.500 -115Q-88 -104 -95 -92" fill="none" stroke={INK} strokeWidth="4" /><path d="M-90.500 -115Q-88 -104 -95 -92" fill="none" stroke={PAPER.front} strokeWidth="1.700" />
       <path d={block(-128, -99, 40, 99, 4)} fill="#7C89A3" stroke={INK} strokeWidth="2.300" /><path d="M-94 -96V-3H-90V-96Z" fill="#47536D" opacity="0.7" /><path d="M-125 -96H-96" stroke="#DDE3EE" strokeWidth="1.800" />
-      <path d={block(-130, -94, 9, 24, 2)} fill="#0C1628" stroke={INK} strokeWidth="1.500" /><path d={block(-119, -90 + fast * Math.abs(Math.sin(t * 2.2)) * 3 + deep * 3, 20, 13, 2)} fill="#DDE3EE" stroke={INK} strokeWidth="1.500" /><path d="M-115 -73H-103M-115 -69H-103" stroke="#47536D" strokeWidth="1.500" />
+      <path d={block(-130, -94, 9, 24, 2)} fill="#0C1628" stroke={INK} strokeWidth="1.500" /><path d={block(-119, -90 + fast * (1.5 + 1.2 * Math.sin(t * 0.4)) + deep * 3, 20, 13, 2)} fill="#DDE3EE" stroke={INK} strokeWidth="1.500" /><path d="M-115 -73H-103M-115 -69H-103" stroke="#47536D" strokeWidth="1.500" />
       {/* the box where the chads fall, behind glass */}
       <path d={block(-123, -62, 27, 57, 3)} fill="#E6F0FC" stroke={INK} strokeWidth="1.700" />
       {level > 0.3 && <path d={`M-121.500 -7V${fine(-7 - level * 0.8)}Q-109.500 ${fine(-10 - level * 1.7)} -97.500 ${fine(-7 - level * 0.8)}V-7Z`} fill={PAPER.shade} stroke={PAPER.backShade} strokeWidth="1" />}
-      <path d={range(Math.floor(level * 2.4)).map((i) => ellipse(-119.5 + pick(i, "tpHeapX") * 20, -8.5 - pick(i, "tpHeapY") * level * 0.8, 1.2)).join("")} fill="#fff" stroke={PAPER.backShade} strokeWidth=".6" />
-      <path d={chads.map(({ i, chad }) => (chad && chad.y < 50 - level ? ellipse(-109.5 + chad.x * 1.4, -60 + chad.y, 1.3 - (i % 3) * 0.15) : "")).join("")} fill={PAPER.front} stroke="#8A6A2A" strokeWidth=".6" />
+      <path d={range(Math.ceil(level * 2.4)).map((i) => ellipse(-119.5 + pick(i, "tpHeapX") * 20, -8.5 - pick(i, "tpHeapY") * level * 0.8, 1.2 * Math.min(1, level * 2.4 - i))).join("")} fill="#fff" stroke={PAPER.backShade} strokeWidth=".6" />
+      <path d={chads.map(({ i, chad }) => { const r = chad ? chad.size * (1.3 - (i % 3) * 0.15) * (1 - soft(chad.y, 42 - level, 50 - level)) : 0; return chad && r > 0.02 ? ellipse(-109.5 + chad.x * 1.4, -60 + chad.y, r) : ""; }).join("")} fill={PAPER.front} stroke="#8A6A2A" strokeWidth=".6" />
       <path d="M-119.500 -58V-24" stroke="#fff" strokeWidth="2.600" opacity="0.9" />
     </g>
   );
@@ -1039,15 +1061,14 @@ export const CodeTyping: React.FC<ObjectFx> = ({ size, duration, room, ...fx }) 
   const page = pageOfObject(size, room, W, H);
   const { tape, machine } = settingOf(page);
   const fed = fedAt(t);
-  // heavy: it comes up slowly, and sits down with one small dip
-  const come = 1 - EASE.out(ramp(t, 0, 18));
-  const dip = t > 18 ? 2.4 * Math.exp(-(t - 18) / 4) * Math.sin((t - 18) * 0.7) : 0;
+  // heavy: it comes up slowly and stands
+  const come = 1 - soft(t, 0, 40);
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
         <g transform={page.to || undefined}>
           {fed > 0 && <TapeLayer tape={tape} fed={fed} t={t} isFront={false} />}
-          <g transform={`translate(${page.isShort ? machine.x : fine(machine.x + come * 260)} ${fine(machine.y + (page.isShort ? come * 190 : 0) + dip)}) scale(${machine.k})`}><Teleprinter t={t} fed={fed} /></g>
+          <g transform={`translate(${page.isShort ? machine.x : fine(machine.x + come * 260)} ${fine(machine.y + (page.isShort ? come * 190 : 0))}) scale(${machine.k})`}><Teleprinter t={t} fed={fed} /></g>
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen}>

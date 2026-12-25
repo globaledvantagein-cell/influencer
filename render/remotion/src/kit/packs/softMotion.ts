@@ -16,6 +16,11 @@ export const rollOn = (age: number, softness: number) => (age <= 0 ? 0 : age - s
 /** One slow wave after a push that dies away; 0 at the start. */
 export const wave = (age: number, period: number, dies: number) => (age <= 0 ? 0 : Math.sin((age * Math.PI * 2) / period) * Math.exp(-age / dies));
 
+/** A push that comes softly, is strongest (1) at `peak` and dies away slowly, never swinging back. */
+export const nudge = (age: number, peak: number) => { if (age <= 0) return 0; const x = (2 * age) / peak; return ((x * x) / 4) * Math.exp(2 - x); };
+/** 0 to 1 to 0 between two moments, soft at both ends and at the top. */
+export const bump = (t: number, from: number, to: number) => Math.sin(Math.PI * inside((t - from) / (to - from))) ** 2;
+
 /** Things fall as in a slow-motion film: 40 % of the pull that gives the size of these pictures its true speed. */
 export const SLOW_GRAVITY = 0.1;
 export const fallTimeOf = (down: number, gravity = SLOW_GRAVITY) => Math.sqrt((2 * Math.max(0, down)) / gravity);
