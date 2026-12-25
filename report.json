@@ -1,0 +1,102 @@
+{
+ "id": "eg032-study-uni-assist",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 6.5s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 42.54,
+  "size_mb": 16.81,
+  "lufs": -14.2,
+  "true_peak": -3.0,
+  "numbers_on_screen": 3
+ },
+ "voice": {
+  "engine": "chatterbox",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9138,
+    "misheard": [
+     {
+      "said": "uni assist",
+      "heard": "uniassist",
+      "at": 2.8
+     },
+     {
+      "said": "uni assist",
+      "heard": "uniassist",
+      "at": 11.16
+     },
+     {
+      "said": "uni assist",
+      "heard": "uniassist",
+      "at": 28.62
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjodsgermony",
+      "at": 35.16
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9655,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.26
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9655,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 34.84
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9138,
+    "misheard": [
+     {
+      "said": "uni assist",
+      "heard": "uniassist",
+      "at": 2.94
+     },
+     {
+      "said": "uni assist",
+      "heard": "uniassist",
+      "at": 11.64
+     },
+     {
+      "said": "uni assist",
+      "heard": "uniassist",
+      "at": 29.3
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 36.56
+     }
+    ]
+   }
+  ]
+ }
+}
