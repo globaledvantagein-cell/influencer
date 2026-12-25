@@ -2,15 +2,17 @@ import React from "react";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o, reach } from "./objectStyle";
 import { FREE, LOOP, SHUT, bottleTilt, doorAngle, doorSpeed, liquidTilt, noteTilt } from "./fridgeMotion";
 import { type Vec3, camera } from "./physics";
+import { soften, tint } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * Fridge, drawn in real perspective and moved by a simulation (fridgeMotion.ts).
  * Built like the ones in German kitchens: fridge above, freezer drawers below, glass shelves on side rails, a crisper
  * with its own glass top, a light strip, racks in the door. Food lies where it belongs: jam and butter on top, milk in
  * the middle, sausage on the cold glass above the crisper, vegetables in it, drinks and sauces in the door.
- * What happens: the seal lets go, the door swings out on its own weight and the bottles clink; the light comes on; cold
+ * What happens: the seal lets go, the door swings out on its own weight; the light comes up; cold
  * air, heavier than the warm room, pours over the shelf edges and runs out along the floor; the crisper slides out and
- * back; the door is pushed, trapped air brakes it, the magnets snap it shut and everything on it shivers.
+ * back; the door is pushed, trapped air brakes it and the magnets draw it shut.
  */
 const MINT = "#8FD6BE";
 const MINT_D = "#5FB59A";
@@ -136,28 +138,28 @@ const ColdAir = ({ c, open }: { c: number; open: number }) => (
     {Array.from({ length: 60 }, (_, i) => {
       const born = FREE + 4 + i * 2.1;
       const age = c - born;
-      if (age < 0 || age > 64 || born > SHUT - 14) return null;
+      if (age < 0 || age > 110 || born > SHUT - 14) return null;
       const lane = ((i * 37) % 100) / 100;
       const from = [100, 126, 74][i % 3];
-      const speed = 2.3 + (i % 4) * 0.2;
-      const y = Math.min(181, from + speed * (age - 5 * (1 - Math.exp(-age / 5))));
-      const down = 5 + (181 - from) / speed;
+      const speed = 1.5 + (i % 4) * 0.12;
+      const y = Math.min(181, from + speed * (age - 9 * (1 - Math.exp(-age / 9))));
+      const down = 9 + (181 - from) / speed;
       const landed = Math.max(0, age - down);
       const side = lane < 0.42 ? -1 : 1;
       const x0 = IL + 4 + lane * (IR - IL - 8);
-      const x = x0 + side * 4.4 * landed ** (2 / 3) + Math.sin(age / 9 + i * 1.7) * 1.2;
+      const x = x0 + side * 3.2 * landed ** (2 / 3) + Math.sin(age / 9 + i * 1.7) * 1.2;
       const [px, py] = cam.point([x, y, 8 + Math.min(1, age / 16) * 8]);
-      if (landed > 9) return null;
-      const fade = Math.min(1, age / 8) * (1 - landed / 9);
+      if (landed > 18) return null;
+      const fade = soften(age, 0, 14) * (1 - soften(landed, 0, 18));
       const len = 9 + Math.min(1, age / 14) * 8;
-      const w = 2.6 + Math.sin(age / 5 + i * 2) * 1.6;
+      const w = 2.6 + Math.sin(age / 11 + i * 2) * 1.6;
       return <path key={i} d={`M${px} ${py - len} q${w} ${len * 0.25} 0 ${len * 0.5} t0 ${len * 0.5}`} fill="none" stroke={PAPER} strokeWidth={2 + (i % 3) * 0.5} strokeLinecap="round" opacity={fade * 0.75 * Math.min(1, open * 3)} />;
     })}
     {/* the front edge of the layer on the floor */}
     {[-1, 1].map((s) => {
-      const age = Math.max(0, c - FREE - 28);
-      const reachX = Math.min(44, 4.6 * age ** (2 / 3));
-      const fade = Math.min(1, age / 12) * (1 - Math.min(1, Math.max(0, c - SHUT + 6) / 26));
+      const age = Math.max(0, c - FREE - 46);
+      const reachX = 44 * (1 - Math.exp(-(age ** 1.3) / 60));
+      const fade = soften(age, 0, 20) * (1 - soften(c, SHUT - 14, SHUT + 20));
       const x = s < 0 ? L + 4 - reachX * 0.7 : R - 2 + reachX;
       return <path key={s} d={`M${s < 0 ? L + 12 : R - 12} 183 H${x} q${s * 6} -1 ${s * 4} -4 q${-s * 3} -3 ${-s * 7} 0 q${-s * 4} -5 ${-s * 10} -1 q${-s * 5} -4 ${-s * 9} 1`} fill={PAPER} stroke={SKY} strokeWidth="1.6" strokeLinejoin="round" opacity={fade * 0.85} />;
     })}
@@ -171,12 +173,10 @@ export const FridgeObject: Draw = ({ t }) => {
   const open = Math.min(1, angle / 60);
   const isOpen = angle > 0.4;
   // the switch in the frame turns the light on as soon as the door leaves it; the lamp needs a moment to come up
-  const light = isOpen ? Math.min(1, Math.max(0, (angle - 2) / 9)) : 0;
-  const rack = reach(c, [66, 90, 112, 134], [0, 1, 1, 0]); // the crisper
+  const light = soften(angle, 1, 34);
+  const rack = reach(c, [84, 116, 128, 160], [0, 1, 1, 0]); // the crisper
   const pull = rack * 44;
-  const veg = Math.sin(c / 1.9) * Math.max(0, 1 - Math.abs(c - 91) / 10) * 1.4 + Math.sin(c / 1.9) * Math.max(0, 1 - Math.abs(c - 135) / 9) * 1.8;
-  const bump = c >= SHUT && c < SHUT + 16 ? Math.sin((c - SHUT) * 1.25) * 0.7 * (1 - (c - SHUT) / 16) ** 2 : 0;
-  const hum = Math.sin(t * 1.7) * 0.1; // the compressor
+  const veg = 2.2 * (swell((c - 98) / 34) - swell((c - 142) / 34)); // it leans a little when the drawer slows down
   const tilt = bottleTilt(t);
   const lean = liquidTilt(t);
   const appear = back(t, 0, 13);
@@ -188,6 +188,8 @@ export const FridgeObject: Draw = ({ t }) => {
   const T = 7; // its thickness
   const [DT, DB] = [4, 131];
   const seesFront = cam.point(onDoor(W, 60, T))[0] < cam.point(onDoor(0, 60, T))[0];
+  // near the moment the door is seen edge-on, what stands out from it comes and goes softly
+  const [turnedIn, turnedOut] = [cam.point(onDoor(W, 60, 0))[0] - cam.point(onDoor(0, 60, 0))[0], cam.point(onDoor(0, 60, T))[0] - cam.point(onDoor(W, 60, T))[0]].map((wide) => (Math.abs(angle) < 45 ? 1 : soften(wide, 0, 15)));
   const seesInside = cam.point(onDoor(W, 60, 0))[0] > cam.point(onDoor(0, 60, 0))[0];
   const front = (u0: number, v0: number, u1: number, v1: number, r: number) => roundRect((u, v) => onDoor(u, v, T), u0, v0, u1, v1, r);
   const inside = (u0: number, v0: number, u1: number, v1: number, r: number, n = 0) => roundRect((u, v) => onDoor(u, v, n), u0, v0, u1, v1, r);
@@ -216,8 +218,8 @@ export const FridgeObject: Draw = ({ t }) => {
       { u: 65, node: <Bottle glass="#A8683A" liquid="#7A4824" cap={RED} label={YELLOW} h={28} lean={lean} /> },
     ] },
   ];
-  const wall = light > 0.5 ? "#F3F7FF" : "#5E6C8C";
-  const wallSide = light > 0.5 ? "#D7E3F7" : "#4A5674";
+  const wall = tint("#5E6C8C", "#F3F7FF", light);
+  const wallSide = tint("#4A5674", "#D7E3F7", light);
   const shelf = (y: number, front2: number) => (
     <g key={y}>
       <path d={quad([IL, y, front2], [IR, y, front2], [IR, y, DEEP], [IL, y, DEEP])} fill={SKY} fillOpacity="0.75" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
@@ -231,7 +233,7 @@ export const FridgeObject: Draw = ({ t }) => {
   return (
     <>
       <path d="M4 186 H196" {...o} />
-      <g transform={`translate(${bump + hum} ${(1 - appear) * 50})`} opacity={ease(t, 0, 5)}>
+      <g transform={`translate(0 ${(1 - appear) * 50})`} opacity={ease(t, 0, 5)}>
         <path d={`M${L + 9} 181 v5 M${R - 9} 181 v5`} {...o} strokeWidth={8} />
         {/* cabinet */}
         <path d={`M${L + 7} 4 H${R - 7} Q${R} 4 ${R} 11 V176 Q${R} 182 ${R - 6} 182 H${L + 6} Q${L} 182 ${L} 176 V11 Q${L} 4 ${L + 7} 4 Z`} fill={MINT_D} {...o} />
@@ -239,15 +241,15 @@ export const FridgeObject: Draw = ({ t }) => {
         <path d={quad([IL, IT, 0], [IR, IT, 0], [IR, IB, 0], [IL, IB, 0])} fill={INK} />
         <path d={quad([IL, IT, 0], [IL, IT, DEEP], [IL, IB, DEEP], [IL, IB, 0])} fill={wallSide} />
         <path d={quad([IR, IT, 0], [IR, IT, DEEP], [IR, IB, DEEP], [IR, IB, 0])} fill={wallSide} />
-        <path d={quad([IL, IT, 0], [IR, IT, 0], [IR, IT, DEEP], [IL, IT, DEEP])} fill={light > 0.5 ? "#E6EEFB" : "#414C68"} />
-        <path d={quad([IL, IB, 0], [IR, IB, 0], [IR, IB, DEEP], [IL, IB, DEEP])} fill={light > 0.5 ? PAPER_D : "#414C68"} />
-        <path d={quad([IL, IT, DEEP], [IR, IT, DEEP], [IR, IB, DEEP], [IL, IB, DEEP])} fill={wall} stroke={light > 0.5 ? "#A9B8D3" : INK} strokeWidth="1.4" strokeLinejoin="round" />
+        <path d={quad([IL, IT, 0], [IR, IT, 0], [IR, IT, DEEP], [IL, IT, DEEP])} fill={tint("#414C68", "#E6EEFB", light)} />
+        <path d={quad([IL, IB, 0], [IR, IB, 0], [IR, IB, DEEP], [IL, IB, DEEP])} fill={tint("#414C68", PAPER_D, light)} />
+        <path d={quad([IL, IT, DEEP], [IR, IT, DEEP], [IR, IB, DEEP], [IL, IB, DEEP])} fill={wall} stroke={tint(INK, "#A9B8D3", light)} strokeWidth="1.4" strokeLinejoin="round" />
         {/* air duct with slots, drain, side rails that carry the shelves */}
-        <path d={quad([71, 20, DEEP], [87, 20, DEEP], [87, 96, DEEP], [71, 96, DEEP])} fill={light > 0.5 ? PAPER : "#6B7898"} stroke="#A9B8D3" strokeWidth="1.3" />
+        <path d={quad([71, 20, DEEP], [87, 20, DEEP], [87, 96, DEEP], [71, 96, DEEP])} fill={tint("#6B7898", PAPER, light)} stroke="#A9B8D3" strokeWidth="1.3" />
         {[26, 32, 54, 60, 82, 88].map((y) => <path key={y} d={cam.path([[75, y, DEEP], [83, y, DEEP]], true)} stroke="#8393B2" strokeWidth="1.9" strokeLinecap="round" />)}
         {[30, 44, 58, 74, 88].map((y) => [IL, IR].map((x) => <path key={`${x}${y}`} d={cam.path([[x, y, -5], [x, y, DEEP + 5]], true)} stroke="#A9B8D3" strokeWidth="1.8" />))}
         {/* light strip in the ceiling, and what it throws down */}
-        <path d={quad([54, IT, -10], [104, IT, -10], [100, IT, -26], [58, IT, -26])} fill={light > 0.05 ? YELLOW_L : GREY} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
+        <path d={quad([54, IT, -10], [104, IT, -10], [100, IT, -26], [58, IT, -26])} fill={tint(GREY, YELLOW_L, light * 2)} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
         {light > 0 && <path d={quad([56, IT, -18], [102, IT, -18], [IR, IB, -8], [IL, IB, -8])} fill={YELLOW_L} opacity={0.26 * light} />}
         {/* ---- shelves with food, top to bottom, back to front ---- */}
         {shelf(43, -4)}
@@ -257,7 +259,7 @@ export const FridgeObject: Draw = ({ t }) => {
         {rim(43, -4)}
         {shelf(73, -4)}
         <Stand at={[52, 73, -28]}><Milk /></Stand>
-        <Stand at={[65, 73, -18]} tilt={bump * 2}><Milk /></Stand>
+        <Stand at={[65, 73, -18]}><Milk /></Stand>
         <Stand at={[92, 73, -20]}><Box /></Stand>
         <Stand at={[92, 61.4, -20]}><Yoghurt fill={BLUE_L} /></Stand>
         {rim(73, -4)}
@@ -266,7 +268,7 @@ export const FridgeObject: Draw = ({ t }) => {
         <Stand at={[84, 97, -24]}><Yoghurt fill={RED} /></Stand>
         <Stand at={[101, 97, -18]}><g transform="scale(0.86)"><Cheese /></g></Stand>
         {/* ---- crisper: a clear box that slides out on its rails ---- */}
-        {pull > 0.5 && <path d={quad([IL + 2, 103, 0], [IR - 2, 103, 0], [IR - 2, 103, drawer - 40], [IL + 2, 103, drawer - 40])} fill={INK} opacity="0.2" />}
+        {pull > 0 && <path d={quad([IL + 2, 103, 0], [IR - 2, 103, 0], [IR - 2, 103, drawer - 40], [IL + 2, 103, drawer - 40])} fill={INK} opacity={0.2 * Math.min(1, pull / 8)} />}
         <path d={quad([IL + 3, 103, drawer], [IL + 3, 103, drawer - 40], [IL + 5, 126, drawer - 40], [IL + 5, 126, drawer])} fill={SKY} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
         <path d={quad([IR - 3, 103, drawer], [IR - 3, 103, drawer - 40], [IR - 5, 126, drawer - 40], [IR - 5, 126, drawer])} fill={SKY} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
         <Stand at={[52, 124, drawer - 14]} tilt={veg}>
@@ -319,7 +321,7 @@ export const FridgeObject: Draw = ({ t }) => {
             <path d={inside(7, DT + 7, W - 7, DB - 6, 4)} fill={PAPER_D} stroke={INK} strokeWidth="1.7" strokeLinejoin="round" />
             <path d={inside(7, DT + 7, W - 7, DB - 6, 4)} fill={YELLOW_L} opacity={0.28 * light} />
             {racks.map(({ y, things }) => (
-              <g key={y}>
+              <g key={y} opacity={turnedIn}>
                 {/* bottom of the rack, things standing in it, then its clear front with the steel rail */}
                 <path d={quad(onDoor(8, y, 0), onDoor(W - 8, y, 0), onDoor(W - 8, y, -13), onDoor(8, y, -13))} fill={SKY} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
                 {things.map(({ u, node }) => <Stand key={u} at={onDoor(u, y, -6.5)} tilt={tilt * 0.8}>{node}</Stand>)}
@@ -345,11 +347,13 @@ export const FridgeObject: Draw = ({ t }) => {
                 <path d={front(0, DT, W, DB, 7)} fill={MINT} {...o} />
                 <path d={cam.path([onDoor(3, DT + 6, T), onDoor(12, DT + 3, T), onDoor(9, 60, T), onDoor(13, DB - 3, T), onDoor(3, DB - 5, T)])} fill={MINT_D} {...none} />
                 <path d={cam.path([onDoor(W - 5, 34, T), onDoor(W - 5, 15, T), onDoor(W - 8, 12, T), onDoor(W - 34, 12, T)], true)} fill="none" stroke={MINT_L} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <g opacity={turnedOut}>
                 {/* bar handle on two posts, near the free edge */}
                 {[62, 104].map((y) => <path key={y} d={cam.path([onDoor(W - 9, y, T), onDoor(W - 9, y, T + 5)], true)} stroke={INK} strokeWidth="6" strokeLinecap="round" />)}
                 <path d={cam.path([onDoor(W - 9, 56, T + 6), onDoor(W - 9, 110, T + 6)], true)} stroke={INK} strokeWidth="8.4" strokeLinecap="round" />
                 <path d={cam.path([onDoor(W - 9, 56, T + 6), onDoor(W - 9, 110, T + 6)], true)} stroke={STEEL} strokeWidth="4" strokeLinecap="round" />
                 <path d={cam.path([onDoor(W - 8, 58, T + 6), onDoor(W - 8, 96, T + 6)], true)} stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" />
+                </g>
                 {/* shopping list on a magnet: it hangs from one point, so air and shocks swing it */}
                 {(() => {
                   const [hx, hy] = cam.point(onDoor(33, 34, T + 0.5));

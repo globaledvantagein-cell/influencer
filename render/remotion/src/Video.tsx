@@ -2,9 +2,9 @@ import { Audio } from "@remotion/media";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
 import React from "react";
 import { AbsoluteFill, staticFile, useCurrentFrame } from "remotion";
-import { Background, Camera, Captions, getPresentation, Grain, isTransitionName, SEAMLESS, SEAMLESS_LEAD, type TransitionName, VfxLite, Vignette, Watermark } from "./kit";
+import { Background, Camera, Captions, deriveFilm, FilmProvider, getPresentation, Grain, isTransitionName, pickCameras, SCENE_LEAD, SEAMLESS, SEAMLESS_LEAD, SoftBlurs, type TransitionName, toTicks, VfxLite, Vignette, Watermark } from "./kit";
 import "./kit/fonts"; // loads the brand fonts before the first frame
-import { SCENES } from "./scenes";
+import { placeOf, SCENES } from "./scenes";
 import type { SceneBase, VideoProps } from "./types";
 
 /** Which transition leads INTO a scene: chosen by what the scene is, so motion has meaning. */
@@ -19,11 +19,16 @@ const transitionInto = (next: SceneBase, i: number): TransitionName => {
 };
 
 /** One transition per scene (index 0 is unused). Two in a row never match, unless the scenes ask for them (`transition_in`). */
-const pickTransitions = (scenes: SceneBase[]): TransitionName[] => {
+const pickTransitions = (scenes: SceneBase[], cameras: ReturnType<typeof pickCameras>): TransitionName[] => {
   const names: TransitionName[] = [];
   scenes.forEach((scene, i) => {
     if (isTransitionName(scene.transition_in)) {
       names.push(scene.transition_in);
+      return;
+    }
+    // one take: the camera goes on through the cut and only its focus changes
+    if (cameras[i].name === "oneTake" && cameras[i - 1]?.name === "oneTake") {
+      names.push("rackFocus");
       return;
     }
     const name = transitionInto(scene, i);
@@ -33,9 +38,22 @@ const pickTransitions = (scenes: SceneBase[]): TransitionName[] => {
   return names;
 };
 
-/** Under a hidden cut the next scene is seen from the middle on, so its content starts earlier and is standing by then. */
-const withLead = (scene: SceneBase, name: TransitionName, i: number): SceneBase =>
-  i > 0 && name in SEAMLESS ? { ...scene, enter: scene.enter - SEAMLESS_LEAD } : scene;
+/** The whole old scene moves off with nothing under or in front of it: its scenery has to be gone by then. */
+const MOVES_FREELY: TransitionName[] = ["lift", "push", "slide", "zoom", "smashCut", "zoomThrough", "whipPan", "whipTilt", "cameraRoll"];
+
+/**
+ * What a scene component gets: all its times in ticks of 1/30 s (the pipeline counts in frames of the video). Its content
+ * starts before the transition is over, so no frame is empty: under a hidden cut the next scene is seen from the middle on
+ * and has to be standing by then; in the other transitions its words arrive while it comes in.
+ */
+const toScene = (scene: SceneBase, name: TransitionName, next: TransitionName | undefined, i: number, video: VideoProps): SceneBase => {
+  const { fps } = video;
+  const length = toTicks(video.transition, fps);
+  const end = toTicks(scene.dur, fps) - length;
+  const leave: SceneBase["leave"] = next && MOVES_FREELY.includes(next) ? [end - 0.25 * length, end + 0.3 * length] : undefined;
+  const lead = i === 0 ? 0 : name in SEAMLESS ? SEAMLESS_LEAD : SCENE_LEAD;
+  return { ...scene, leave, from: toTicks(scene.from, fps), dur: toTicks(scene.dur, fps), items: scene.items.map((at) => toTicks(at, fps)), enter: toTicks(scene.enter, fps) - lead };
+};
 
 /** Background mood follows the active scene. */
 const LiveBackground: React.FC<{ scenes: SceneBase[] }> = ({ scenes }) => {
@@ -48,10 +66,12 @@ const GRAIN = 0.6; // very light; the background has a still grain of its own al
 
 export const Video: React.FC<VideoProps> = (p) => {
   const vfx = p.vfx ?? "full";
-  const transitions = pickTransitions(p.scenes);
+  const cameras = pickCameras(p.scenes.map((s) => ({ ...s, from: toTicks(s.from, p.fps) })));
+  const transitions = pickTransitions(p.scenes, cameras);
   const hasHiddenCut = transitions.some((name) => name in SEAMLESS);
   return (
     <AbsoluteFill style={{ backgroundColor: "#fff" }}>
+      <SoftBlurs />
       <LiveBackground scenes={p.scenes} />
       {/* the film look lies on the background only: text and objects keep their clean edges */}
       {vfx !== "off" && (
@@ -64,6 +84,9 @@ export const Video: React.FC<VideoProps> = (p) => {
       <TransitionSeries style={hasHiddenCut ? { isolation: "isolate" } : undefined}>
         {p.scenes.flatMap((sc, i) => {
           const Scene = SCENES[sc.type];
+          const s: SceneBase = { ...toScene(sc, transitions[i], transitions[i + 1], i, p), ...(vfx === "off" ? { vfx: "none", look: undefined } : {}) };
+          const film = deriveFilm(s, cameras[i], p.format, placeOf(s, p.format));
+          const isFilmed = film?.shot !== undefined; // then the camera moves the object and the depth behind it, not the words
           const parts = [];
           if (i > 0) {
             parts.push(
@@ -77,9 +100,11 @@ export const Video: React.FC<VideoProps> = (p) => {
           parts.push(
             <TransitionSeries.Sequence key={`s${i}`} name={`${i + 1}. ${sc.type}`} durationInFrames={sc.dur}>
               {/* the first scene has no landing move: frame 0 is the thumbnail and must be at rest */}
-              <Camera seed={`c${i}`} push={sc.type === "stat" ? 0.05 : 0.03} hasLanding={i > 0}>
+              <Camera seed={`c${i}`} push={isFilmed ? 0 : sc.type === "stat" ? 0.05 : 0.03} drift={isFilmed ? 0 : undefined} hasLanding={i > 0 && !isFilmed}>
                 <VfxLite.Provider value={vfx === "lite"}>
-                  <Scene s={vfx === "off" ? { ...withLead(sc, transitions[i], i), vfx: "none" } : withLead(sc, transitions[i], i)} format={p.format} />
+                  <FilmProvider value={film}>
+                    <Scene s={s} format={p.format} />
+                  </FilmProvider>
                 </VfxLite.Provider>
               </Camera>
             </TransitionSeries.Sequence>,

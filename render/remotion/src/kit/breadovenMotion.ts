@@ -38,6 +38,7 @@ export const bakeAt = (age: number): Row => {
 };
 
 export const LOOP = 420;
+export const BEGIN = 104; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const SPEED = 0.5;
 export const PITCH = 30;
 export const OVEN = { from: 30, to: 180 };
@@ -54,14 +55,14 @@ export const LYE = -22;
 export const KNIFE = -4;
 export const SHAKER = 16;
 export const END = 192; // axis of the drum at the exit
-const GRAVITY = 1.635; // units per frame2 at 1.5 units per centimetre
+const GRAVITY = 0.4; // units per frame2: half as fast as life, so that the eye can follow
 const FALL = 12;
 const FALL_TIME = Math.sqrt((2 * FALL) / GRAVITY);
-/** A piece of dough falls 12 units, squashes by 18 %, is back in 6 frames and swings over by 5 %. */
+/** A piece of dough falls 12 units, gives way by 9 % and settles softly. */
 export const dropAt = (x: number) => {
   const q = (x - DROP) / SPEED;
   if (q < 0) return { up: q < -FALL_TIME ? FALL : FALL - 0.5 * GRAVITY * (q + FALL_TIME) ** 2, squash: 1, isOnBelt: false };
-  const keys = [[0, 1], [2, 0.82], [8, 1.05], [14, 0.985], [20, 1]];
+  const keys = [[0, 1], [6, 0.91], [30, 1]];
   const i = keys.findIndex(([f]) => q < f);
   if (i < 1) return { up: 0, squash: 1, isOnBelt: true };
   const [[f0, a], [f1, b]] = [keys[i - 1], keys[i]];
@@ -86,11 +87,11 @@ const PULL = GRAVITY * (Math.sin(SLIDE.slope) - 0.45 * Math.cos(SLIDE.slope)); /
 export const slideWay = (q: number) => SPEED * q + 0.5 * PULL * q * q;
 export const SLIDE_TIME = (Math.sqrt(SPEED * SPEED + 2 * PULL * SLIDE.length) - SPEED) / PULL;
 export const LEAVE = SLIDE.x - 3; // the middle of a piece is over the edge
-export const LAND = 5; // frames from the end of the chute into the basket
+export const LAND = 10; // frames from the end of the chute into the basket
 /** Loop frame at which piece j has arrived in the basket. */
 export const arriveAt = (j: number) => mod((LEAVE + 35 - PITCH * j) / SPEED + SLIDE_TIME + LAND, LOOP);
-export const TIP = 301;
+export const TIP = 310;
 /** Which place in the basket piece j gets: they are counted from the last tipping. */
 export const orderOf = (j: number) => Math.round((mod(arriveAt(j) - TIP, LOOP) - mod(arriveAt(2) - TIP, LOOP)) / 60);
 /** The motor turns the basket over its left edge, 122 degrees, and back. */
-export const tipAt = (s: number) => -122 * (smooth(s, TIP, TIP + 18) - smooth(s, TIP + 25, TIP + 45));
+export const tipAt = (s: number) => -122 * (smooth(s, TIP, TIP + 24) - smooth(s, TIP + 27, TIP + 51));

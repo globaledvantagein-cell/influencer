@@ -3,7 +3,10 @@
 import { writeFileSync, readFileSync } from "node:fs";
 import { OBJECTS } from "../src/kit/Objects";
 import { PRESENTATIONS } from "../src/kit/transitions";
-import { PACK_OBJECT_FX, PACK_SCENE_FX } from "../src/kit/packs/registry";
+import { OBJECT_FX, SCENE_FX } from "../src/kit/fxLists";
+import { CAMERAS } from "../src/kit/cameraShots";
+import { LOOKS } from "../src/kit/looks";
+import { SPEEDS } from "../src/kit/speedTools";
 const src = readFileSync(new URL("../src/scenes/Scenes.tsx", import.meta.url), "utf8");
 const keysOf = (name: string) => { const m = src.match(new RegExp(`const ${name} = \\{([^\\n]*)\\}`)); return m ? [...m[1].matchAll(/(\w+):/g)].map((x) => x[1]) : []; };
 const particles = (src.match(/const PARTICLES: ParticlePreset\[\] = \[([^\]]*)\]/)?.[1] ?? "").match(/\w+/g) ?? [];
@@ -14,11 +17,14 @@ const out = {
   transitions: Object.keys(PRESENTATIONS),
   vfx: {
     particles,
-    scene: [...new Set([...keysOf("SCENE_FX"), ...Object.keys(PACK_SCENE_FX)])].sort(),
-    object: [...new Set([...keysOf("OBJECT_FX"), ...Object.keys(PACK_OBJECT_FX)])].sort(),
+    scene: Object.keys(SCENE_FX).sort(),
+    object: Object.keys(OBJECT_FX).sort(),
     play: keysOf("PLAY_FX"),
     simple: simple.filter((n) => n !== "none"),
   },
+  cameras: CAMERAS,
+  speeds: SPEEDS,
+  looks: LOOKS,
 };
 writeFileSync(new URL("../kit_names.json", import.meta.url), JSON.stringify(out, null, 1) + "\n");
 console.log("kit_names.json", out.objects.length, "objects", out.transitions.length, "transitions", Object.values(out.vfx).flat().length, "vfx");

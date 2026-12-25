@@ -72,11 +72,10 @@ export type Lump = { x: number; y: number; r: number };
 /** Lumps of foam along a line where water hits: each rises, swells and sinks back in its own time. */
 export const foamOf = (from: number, to: number, y: number, size: number, count: number, t: number, seed: number): Lump[] => range(count).map((i) => {
   const lasts = mix(17, 30, pick(i + seed * 30, "foam-lasts"));
-  const n = Math.floor(t / lasts + pick(i + seed * 30, "foam-start"));
   const u = (t / lasts + pick(i + seed * 30, "foam-start")) % 1;
   const swell = Math.sin(Math.PI * u);
-  const place = (i + 0.5 + (pick(i * 31 + n, "foam-x") - 0.5) * 0.8) / count;
-  return { x: mix(from, to, place), y: y - size * (0.15 + 0.75 * swell * mix(0.5, 1.1, pick(i * 31 + n, "foam-high"))), r: size * (0.5 + 0.45 * swell) * mix(0.75, 1.15, pick(i * 31 + n, "foam-r")) };
+  const place = (i + 0.5 + (pick(i * 31 + seed, "foam-x") - 0.5) * 0.8 + 0.3 * Math.sin(t / 23 + i * 2.1)) / count; // it always comes up at its own place
+  return { x: mix(from, to, place), y: y - size * (0.15 + 0.75 * swell * mix(0.5, 1.1, pick(i * 31 + seed, "foam-high"))), r: size * (0.5 + 0.45 * swell) * mix(0.75, 1.15, pick(i * 31 + seed, "foam-r")) };
 });
 /** Drops thrown up along the same line; they fly in arcs for ever. */
 export const sprayOf = (from: number, to: number, y: number, power: number, count: number, since: number, seed: number) => range(count).flatMap((i) => {
@@ -93,7 +92,7 @@ export const sprayOf = (from: number, to: number, y: number, power: number, coun
 });
 
 /** A salmon leaps: `up` frames of flight from one side to the other; it always points the way it flies. */
-export const LEAP = { first: 150, every: 92, high: 74, far: 118 };
+export const LEAP = { first: 122, every: 92, high: 74, far: 118 };
 export const leapAt = (t: number) => {
   const n = Math.floor((t - LEAP.first) / LEAP.every);
   if (n < 0) return null;

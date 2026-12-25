@@ -1,19 +1,20 @@
 import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { Page } from "./pack10Page";
+import { settleIn, soft } from "./softMotion";
 
 /**
  * A white circuit board, seen from above, in the units of pack10Page.ts.
  * - Traces turn in steps of 45 degrees, as on every real board: sharp corners would be etched away.
- * - Parts fall along the line of sight: a part in the air looks bigger and its shadow lies further away; both close in with t².
+ * - Parts come down along the line of sight: a part in the air looks bigger and its shadow lies further away; both close in softly.
  * - No current runs while one part is missing: it goes as far as the gap, and round the whole loop once the gap is closed.
- * - A lamp behind a capacitor does not jump on: its voltage grows with 1 - exp(-t / RC).
+ * - A lamp behind a capacitor does not jump on: its voltage swells up.
  */
 export type Point = readonly [x: number, y: number];
 export type Trace = { d: string; long: number; born: number; live: number; runs: number; end: Point };
 export const TIME = { socket: 2, parts: 22, power: 82, gap: 104, live: 109 };
 const GROWS = 5.2; // units per frame: a trace of 200 needs 1.3 s
-const RUNS = { short: 14, long: 30 }; // units per frame of the first current: both pages are lit in the same time
+const RUNS = { short: 10, long: 21 }; // units per tick of the first current: both pages are lit in the same time
 
 /** Waypoints at right angles become a trace with 45 degree corners. */
 const traceOf = (points: Point[], born: number, live: number, runs: number, corner = 9): Trace => {
@@ -29,20 +30,16 @@ const traceOf = (points: Point[], born: number, live: number, runs: number, corn
   }
   line.push(points[points.length - 1]);
   const long = line.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - line[i][0], p[1] - line[i][1]), 0);
-  return { d: `M${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`, long, born, live, runs, end: line[line.length - 1] };
+  return { d: `M${line.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join("L")}`, long, born, live, runs, end: line[line.length - 1] };
 };
 /** Length of a trace that is there, and length of it under current. */
-export const grownAt = (trace: Trace, t: number) => EASE.inOut(ramp(t, trace.born, trace.born + Math.max(10, trace.long / GROWS))) * trace.long;
+export const grownAt = (trace: Trace, t: number) => EASE.inOut(ramp(t, trace.born, trace.born + Math.max(28, trace.long / GROWS))) * trace.long;
 export const liveAt = (trace: Trace, t: number) => Math.max(0, Math.min(trace.long, (t - trace.live) * trace.runs));
 
-/** Height of a part over the board: it falls 60 units in 9 frames, jumps back once by a tenth, and lies still. */
-const FALL = 9;
-export const heightAt = (age: number) => {
-  if (age < FALL) return 60 * (1 - (Math.max(0, age) / FALL) ** 2);
-  const jump = (age - FALL) / 6;
-  return jump < 1 ? 24 * jump * (1 - jump) : 0;
-};
-export const chargeAt = (age: number, rc = 9) => (age <= 0 ? 0 : 1 - Math.exp(-age / rc));
+/** Height of a part over the board: it is let down 60 units in one second and lies still. */
+export const FALL = 32;
+export const heightAt = (age: number) => 60 * (1 - soft(age, 0, FALL));
+export const chargeAt = (age: number, rc = 9) => settleIn(age, rc * 5.5);
 
 export type PartKind = "resistor" | "can" | "led" | "chip" | "crystal" | "via" | "coil";
 export type Part = { kind: PartKind; x: number; y: number; k: number; turn: number; born: number; live: number; tone: number; tag: string; isTagAbove?: boolean };
@@ -144,11 +141,11 @@ export const segmentsAt = (t: number) => {
   const age = t - TIME.live - 6;
   if (age < 0) return [0, 0, 0, 0];
   return JOBS.map((word, i) => {
-    const stop = 14 + i * 7;
+    const stop = 26 + i * 13;
     if (age >= stop) return word;
-    const turns = Math.floor(3.2 * Math.sqrt(age) + i * 3);
+    const turns = Math.floor(1.7 * Math.sqrt(age) + i * 3);
     return DIGITS[(turns * 7 + i * 3) % 10];
   });
 };
-/** Turns of the fan: the motor pulls it up to speed, drag holds it there (time constant 20 frames). */
-export const fanTurnAt = (age: number) => (age <= 0 ? 0 : 0.62 * (age - 20 * (1 - Math.exp(-age / 20))));
+/** Turns of the fan: the motor pulls it up to speed, drag holds it there (time constant 36 ticks). */
+export const fanTurnAt = (age: number) => (age <= 0 ? 0 : 0.34 * (age - 36 * (1 - Math.exp(-age / 36))));

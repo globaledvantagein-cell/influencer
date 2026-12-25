@@ -19,8 +19,8 @@ export const heightAt = (t: number) => heightBefore(TOUCH - t);
 /** Way along the runway in metres, 0 = touch, and its speed: 1.2 m/s2 for two seconds, then 2.4 with reversers and brakes. */
 const rollOut = (t: number) => { const s = (t - TOUCH) / 30; if (s < 0) return 70 * s; if (s < 2) return 70 * s - 0.6 * s * s; const q = s - 2; return 137.6 + 67.6 * q - 1.2 * q * q; };
 export const speedAt = (t: number) => { const s = (t - TOUCH) / 30; return s < 0 ? 70 : s < 2 ? 70 - 1.2 * s : 67.6 - 2.4 * (s - 2); };
-/** The way that is shown: real until ROLL, then an even braking to the stand. */
-export const wayAt = (t: number) => { if (t <= ROLL) return rollOut(t); const q = Math.min(t, STOP) - ROLL; return rollOut(ROLL) + (speedAt(ROLL) / 30) * (q - (q * q) / (2 * (STOP - ROLL))); };
+/** The way that is shown: real until ROLL, then a braking to the stand that begins and ends softly. */
+export const wayAt = (t: number) => { if (t <= ROLL) return rollOut(t); const p = (Math.min(t, STOP) - ROLL) / (STOP - ROLL); return rollOut(ROLL) + (speedAt(ROLL) / 30) * (STOP - ROLL) * (p - p ** 3 + p ** 4 / 2); };
 export const STAND = wayAt(STOP);
 export const rollAt = rollOut;
 export const NOSE_DOWN = TOUCH + 60;
@@ -29,18 +29,18 @@ export const pitchAt = (t: number) => {
   if (t < TOUCH) return 3 + 2.5 * smooth(t, TOUCH - 100, TOUCH - 8);
   if (t < NOSE_DOWN) { const p = (t - TOUCH) / 60; return 5.5 * (1 - p * p * (2.2 - 1.2 * p)); }
   const q = t - NOSE_DOWN;
-  return -0.8 * (1 - Math.exp(-q / 9) * Math.cos((q * 2 * Math.PI) / 26));
+  return -0.8 * (1 - (1 + q / 9) * Math.exp(-q / 9));
 };
-/** How far the main legs hang out, m: 0.5 in the air, pressed in within 5 frames, 0.2 back, then at rest. */
-export const legAt = (t: number) => { const q = t - TOUCH; return q < 0 ? 0.5 : q < 5 ? 0.5 * (1 - Math.sin((q / 5) * (Math.PI / 2))) : 0.2 * Math.sin(Math.min(Math.PI, ((q - 5) / 16) * Math.PI)) * Math.exp(-(q - 5) / 40); };
-export const spoilerAt = (t: number) => 60 * smooth(t, TOUCH + 6, TOUCH + 14);
-export const sleeveAt = (t: number) => smooth(t, TOUCH + 12, TOUCH + 24);
+/** How far the main legs hang out, m: 0.5 in the air, pressed in softly, then at rest. */
+export const legAt = (t: number) => { const q = t - TOUCH; return 0.5 * Math.exp(-Math.max(0, q) / 6) * (1 + Math.max(0, q) / 9); };
+export const spoilerAt = (t: number) => 60 * smooth(t, TOUCH + 4, TOUCH + 26);
+export const sleeveAt = (t: number) => smooth(t, TOUCH + 12, TOUCH + 34);
 /** Lift on the wings: 1 flying, 0 standing; it goes when the spoilers come up, and the wing tips sink. */
-export const liftAt = (t: number) => { const q = t - TOUCH - 7; return q < 0 ? 1 : Math.exp(-q / 7) * (0.72 + 0.28 * Math.cos(q * 0.42)); };
+export const liftAt = (t: number) => 1 - smooth(t, TOUCH + 4, TOUCH + 46);
 
 /* ------------------------------------------------------------------ stand */
-/** The nose stays down while it brakes and nods back when it stands (spring, period 24 frames). */
-export const nodAt = (t: number) => (t < STOP ? pitchAt(t) : -0.8 * Math.exp(-(t - STOP) / 13) * Math.cos(((t - STOP) * 2 * Math.PI) / 24));
+/** The nose stays down while it brakes and nods back when it stands softly, once. */
+export const nodAt = (t: number) => (t < STOP ? pitchAt(t) : -0.8 * (1 - smooth(t, STOP, STOP + 34)));
 
 const FAN_OFF = STOP + 6;
 const [IDLE, RUN_DOWN, RUB] = [250, 72, 3]; // degrees per frame, e-time in frames, bearing friction
@@ -59,7 +59,7 @@ export const chockAt = (t: number) => smooth(t, STOP + 4, STOP + 20);
 /** Tractor with a cart: waits behind the wing, passes in front; the cart runs up on it 4 frames after it stands. */
 export const TRAIN_STOP = STOP + 70;
 export const trainAt = (t: number) => -288 * (1 - smooth(t, STOP + 2, TRAIN_STOP));
-export const cartSlack = (t: number) => { const q = t - TRAIN_STOP + 4; return q < 0 ? -1.6 : -1.6 * Math.exp(-q / 2.4) * Math.cos(q * 0.9); };
+export const cartSlack = (t: number) => { const q = t - TRAIN_STOP + 4; return -1.6 * (1 - smooth(q, 0, 18)); };
 
 /* the belt: head at the door sill, foot over the cart; seen at an angle, so shorter than its true 8 m */
 export const SLOPE = (24 * Math.PI) / 180;
@@ -110,6 +110,6 @@ export const bagAt = (i: number, t: number) => {
 };
 /** Both ends of a bag lie on the way: that makes it lean over the hollow at the foot of the belt. */
 const rest = (s: number, w: number) => { const a = wayPoint(s - w * 0.42); const b = wayPoint(s + w * 0.42); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, tilt: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, inCart: s > BELT_LENGTH + w * 0.3 }; };
-/** The cart gives 0.3 units under every bag, with a short bounce. */
-export const cartSink = (t: number) => footTimes.reduce((v, f) => { const q = t - f - 5; return q < 0 ? v : v + 0.3 * (1 - Math.exp(-q / 5) * Math.cos(q * 0.75)); }, 0);
+/** The cart gives 0.3 units under every bag. */
+export const cartSink = (t: number) => footTimes.reduce((v, f) => { const q = t - f - 5; return v + 0.3 * smooth(q, 0, 16); }, 0);
 export const LAST_BAG = footTimes[4] + ROLLERS;

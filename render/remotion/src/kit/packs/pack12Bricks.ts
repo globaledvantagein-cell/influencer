@@ -1,27 +1,32 @@
 import { mix, pick, ramp, range } from "../vfxTools";
+import { nudge, rollOn, soft } from "./softMotion";
 
 /**
  * A stepped gable as in Lübeck or Wismar, built round the object. Units: the object's board, y down, ground at `GROUND`.
  * - Running bond: every course is moved by half a brick; every fourth course is of dark glazed bricks.
  * - A round arch cannot stand before its last stone: a wooden centring carries the ring until the keystone sits.
  * - The ring is laid from both sides at the same time, or the centring would tip over. The gable follows on top of it.
- * - Bricks leap from their pallet and are weightless from then on: free fall with `GRAVITY` up to just above their place.
- *   In real life 9.81 m/s² would be 1.2 units per frame² for a brick 0.24 m long; a little slower reads better.
+ * - Bricks rise from their pallet and get slower like anything that is thrown up (`GRAVITY`), stand still for a moment just
+ *   above their place and sink into the mortar. In real life 9.81 m/s² would be 1.2 units per tick² for a brick 0.24 m long:
+ *   this is slow motion.
  */
 export const GROUND = 190;
 export const COURSE = 11;
 export const LONG = 32;
-const GRAVITY = 0.74;
+const GRAVITY = 0.36;
+const LEAVES = 6; // ticks a brick needs to come up to its speed
+const SINKS = 1.35; // it is laid down slower than it would fall
 export const ARCH = { x: 100, y: 102, inner: 94, outer: 112, depth: 8 };
 /** Steps of the gable: up to which distance from the middle, and how many courses high. */
 export const STEPS = [{ to: 50, courses: 19 }, { to: 82, courses: 17 }, { to: 110, courses: 15 }, { to: 140, courses: 12 }, { to: 172, courses: 9 }] as const;
 export const COPING = 5.5;
-const CLOSE = 1.9; // frames between two pairs of one pack
+const CLOSE = 2.6; // ticks between two pairs of one pack
 const PIERS = 8; // courses under the spring of the arch
-const TIMES = { piers: [30, 86], centring: [64, 88], ring: [93, 126], keystone: 136, gable: [124, 164], coping: [162, 176] } as const;
+const TIMES = { piers: [56, 108], centring: [70, 110], ring: [116, 150], keystone: 164, gable: [148, 190], coping: [192, 206] } as const;
 export const KEYSTONE_AT = TIMES.keystone;
-export const OPENS_AT = 180;
-export const LAMPS_AT = 202;
+export const DONE_AT = TIMES.coping[1];
+export const OPENS_AT = 212;
+export const LAMPS_AT = 230;
 
 export type Kind = "brick" | "ring" | "keystone" | "coping";
 export type Brick = { x: number; y: number; w: number; h: number; turn: number; kind: Kind; tone: number; side: -1 | 1; land: number; seed: number; pair: number; half: -1 | 0 | 1 };
@@ -89,7 +94,9 @@ export const bricksOf = (): Brick[] => {
 };
 
 const smooth = (k: number) => k * k * (3 - 2 * k);
-export const PILE = { rows: 7, columns: 2, deep: 4 };
+export const PILE = { rows: 7, columns: 2, deep: 6 };
+const riseTime = (high: number) => Math.sqrt((2 * Math.max(0, high)) / GRAVITY) + LEAVES;
+const sinkTime = (low: number) => SINKS * Math.sqrt((2 * Math.max(0, low)) / GRAVITY);
 /** The place in the pile from which a brick leaves: row after row, each row `PILE.deep` bricks deep. */
 const slotOf = (order: number) => ({ column: order % PILE.columns, row: PILE.rows - 1 - (Math.floor(order / (PILE.columns * PILE.deep)) % PILE.rows) });
 
@@ -104,7 +111,7 @@ export const flightsOf = (yard: Yard): Flight[] => {
     const own = bricksOf().filter((brick) => brick.side === side).map((brick) => {
       // some rise higher than others, so they do not meet where all of them are slow
       const peak = Math.max(brick.y - mix(5, 34, pick(Math.round(brick.land / 3), "bkp")), Math.min(brick.y - 4, yard.ceiling));
-      return { brick, peak, start: brick.land - Math.sqrt((2 * (brick.y - peak)) / GRAVITY) - Math.sqrt((2 * Math.max(0, yard.fromY - peak)) / GRAVITY) };
+      return { brick, peak, start: brick.land - sinkTime(brick.y - peak) - riseTime(yard.fromY - peak) };
     });
     // whoever leaves first takes the top of the pile
     own.sort((p, q) => p.start - q.start || p.brick.half - q.brick.half);
@@ -114,40 +121,52 @@ export const flightsOf = (yard: Yard): Flight[] => {
       const fromX = yard.from[s] + (isStone ? 0 : (column - 0.5) * LONG * yard.scale);
       const fromY = yard.fromY - (row + 0.5) * COURSE * yard.scale;
       const peak = Math.min(wanted, fromY - 6); // it has to leap at least a little
-      const up = Math.sqrt((2 * (fromY - peak)) / GRAVITY);
+      const up = riseTime(fromY - peak);
       const lane = yard.lane ? yard.lane[s] + brick.half * 5.8 : 0;
-      return { ...brick, peak, order, fromX, fromY, up, lane, start: brick.land - up - Math.sqrt((2 * (brick.y - peak)) / GRAVITY) };
+      return { ...brick, peak, order, fromX, fromY, up, lane, start: brick.land - up - sinkTime(brick.y - peak) };
     });
   });
   flights.set(key, all);
   return all;
 };
 export type Flying = { x: number; y: number; turn: number; scale: number; state: "waiting" | "air" | "laid"; age: number };
-/** One brick at `t`. In the air: free fall in y; past the words it keeps to the strip beside them. */
+/** One brick at `t`. In the air it is thrown up in y; past the words it keeps to the strip beside them. */
 export const brickAt = (b: Flight, yard: Yard, t: number): Flying => {
   if (t >= b.land) {
-    // it presses the mortar together and swings up again: a spring of 0.2 seconds
+    // it presses the mortar together a little and is held
     const age = t - b.land;
-    const press = b.kind === "keystone" ? 4 : 1.5;
-    return { x: b.x, y: b.y + press * Math.exp(-age / 3.2) * Math.cos(age * 1.05) - press * Math.exp(-age / 1.4), turn: b.turn, scale: 1, state: "laid", age };
+    return { x: b.x, y: b.y + (b.kind === "keystone" ? 2.2 : 0.8) * nudge(age, 9), turn: b.turn, scale: 1, state: "laid", age };
   }
   const age = t - b.start;
   if (age < 0) return { x: b.fromX, y: b.fromY, turn: 0, scale: yard.scale, state: "waiting", age };
   const all = b.land - b.start;
-  const y = b.peak + (GRAVITY / 2) * (age - b.up) ** 2;
-  const when = (height: number) => b.up - Math.sqrt((2 * Math.max(0, height - b.peak)) / GRAVITY);
-  const k = age / all;
+  const way = rollOn(b.up, LEAVES);
+  const y = age < b.up ? mix(b.peak, b.fromY, (1 - rollOn(age, LEAVES) / way) ** 2) : mix(b.peak, b.y, smooth(ramp(age, b.up, all)));
+  const when = (height: number) => {
+    const share = way * (1 - Math.sqrt(Math.min(1, Math.max(0, height - b.peak) / (b.fromY - b.peak))));
+    let at = share + LEAVES;
+    for (let i = 0; i < 12; i++) at = share + LEAVES * (1 - Math.exp(-at / LEAVES));
+    return Math.min(b.up, at);
+  };
+  const k = smooth(age / all);
   if (!yard.lane || b.fromY < yard.words.top) return { x: mix(b.fromX, b.x, k), y, turn: b.turn + b.side * Math.PI * 2 * (1 - k) * (b.kind === "coping" ? 0 : 1), scale: mix(yard.scale, 1, Math.min(1, k * 2)), state: "air", age };
   const [low, high] = [when(yard.words.bottom + 14), when(yard.words.top - 6)];
   const [rise, turnIn] = [smooth(ramp(age, 0, Math.max(1, low))), smooth(ramp(age, high, all))];
   // it flies past the words standing on end, then tips over to its place
   const upright = b.kind === "keystone" ? 0 : b.side * (Math.PI / 2);
-  return { x: age < high ? mix(b.fromX, b.lane, rise) : mix(b.lane, b.x, turnIn), y, turn: age < high ? upright * rise + 0.08 * Math.sin(age * 0.6 + b.pair) * rise : mix(upright, b.turn + (b.kind === "keystone" ? 0 : b.side * Math.PI), turnIn), scale: mix(yard.scale, 1, rise), state: "air", age };
+  const lean = 0.08 * Math.sin(age * 0.2 + b.pair) * rise * (1 - soft(age, high - 14, high));
+  // a brick looks the same after half a turn, a stone of the ring does not
+  const last = b.turn + (b.kind === "brick" ? b.side * Math.PI : 0);
+  return { x: mix(mix(b.fromX, b.lane, rise), b.x, turnIn), y, turn: mix(upright * rise + lean, last, turnIn), scale: mix(yard.scale, 1, rise), state: "air", age };
 };
-/** The bricks still visible on one pallet; behind each of them `PILE.deep` - 1 others wait. */
+/** The bricks still visible on one pallet; behind each of them `PILE.deep` - 1 others wait. The last one of a place is the one that is seen, so it leaves without a gap. */
 export const pileAt = (yard: Yard, t: number, side: -1 | 1) => {
-  const gone = Math.floor(flightsOf(yard).filter((b) => b.side === side && t >= b.start).length / (PILE.columns * PILE.deep));
-  return range(PILE.rows * PILE.columns).slice(gone * PILE.columns).map((n) => ({ column: n % PILE.columns, row: PILE.rows - 1 - Math.floor(n / PILE.columns), n }));
+  const own = flightsOf(yard).filter((b) => b.side === side);
+  return range(PILE.rows * PILE.columns).flatMap((n) => {
+    const [column, turn] = [n % PILE.columns, Math.floor(n / PILE.columns)];
+    const last = own[(turn + 1) * PILE.columns * PILE.deep - PILE.columns + column];
+    return last && t >= last.start ? [] : [{ column, row: PILE.rows - 1 - turn, n, tone: last && last.tone < 6 ? last.tone : Math.floor(pick(n + (side > 0 ? 50 : 0), "plt") * 6) }];
+  });
 };
 
 /** The trowel of one side works where the next bricks will land; `lift` = it comes and goes. */
@@ -155,49 +174,49 @@ export const trowelAt = (t: number, side: -1 | 1) => {
   let [sum, x, y] = [0, 0, 0];
   for (const b of bricksOf()) {
     if (b.side !== side || b.kind === "coping") continue;
-    const weight = Math.exp(-(((b.land - t - 5) / 4.5) ** 2));
+    const weight = Math.exp(-(((b.land - t - 6) / 9) ** 2));
     sum += weight; x += weight * (b.x + side * 5); y += weight * (b.y + (b.kind === "brick" ? COURSE / 2 : 0));
   }
   if (sum < 0.02) return null;
-  return { x: x / sum + Math.sin(t * 0.9 + side) * 4.5, y: y / sum - 3, tilt: Math.sin(t * 0.9 + side + 1) * 9 };
+  return { x: x / sum + Math.sin(t * 0.2 + side) * 5, y: y / sum - 3, tilt: Math.sin(t * 0.2 + side + 1) * 9, seen: soft(sum, 0.02, 0.6) };
 };
 /** The mason's line: the string along the upper edge of the course at work. */
 export const lineAt = (t: number) => {
   let [sum, y] = [0, 0];
-  for (const b of bricksOf()) if (b.kind === "brick") { const w = Math.exp(-(((b.land - t) / 5) ** 2)); sum += w; y += w * (b.y - COURSE / 2); }
-  return sum < 0.4 ? null : y / sum;
+  for (const b of bricksOf()) if (b.kind === "brick") { const w = Math.exp(-(((b.land - t) / 10) ** 2)); sum += w; y += w * (b.y - COURSE / 2); }
+  return sum < 0.1 ? null : { y: y / sum, seen: soft(sum, 0.1, 1.6) };
 };
 
 /** The centring: its two halves swing in from the jambs, are wedged up, carry the ring, sink a little when the wedges are out, and swing back. */
 export const centringAt = (t: number) => {
-  const settle = t > TIMES.keystone ? 1.2 * Math.exp(-(t - TIMES.keystone) / 4) * Math.cos((t - TIMES.keystone) * 0.9) : 0;
-  const swing = ramp(t, OPENS_AT, OPENS_AT + 20) ** 2; // pushed off, it gets faster like any door that falls open
-  const shut = 1 - (1 - ramp(t, TIMES.centring[0], TIMES.centring[1])) ** 3;
-  return { sink: 5 * smooth(ramp(t, OPENS_AT - 10, OPENS_AT - 3)) + settle, width: Math.min(shut, Math.cos((swing * Math.PI) / 2)), isThere: t > TIMES.centring[0] && t < OPENS_AT + 20 };
+  const swing = soft(t, OPENS_AT, OPENS_AT + 38);
+  const shut = soft(t, ...TIMES.centring);
+  return { sink: 5 * soft(t, OPENS_AT - 20, OPENS_AT) + 0.8 * nudge(t - TIMES.keystone, 9), width: Math.min(shut, Math.cos((swing * Math.PI) / 2)), isThere: shut > 0 && swing < 1 };
 };
 
 /** Crumbs and dust from every landing: thrown to the sides, then they fall. */
 export const crumbsAt = (t: number) => bricksOf().flatMap((b) => {
   const age = t - b.land;
-  if (age < 0 || age > 20) return [];
+  if (age < 0 || age > 40) return [];
+  const flown = rollOn(age, 3) * 0.5;
   const strength = b.kind === "keystone" ? 12 : b.kind === "coping" ? 4 : 2;
   return range(strength).map((i) => {
     const way = pick(b.seed * 13 + i, "bkw") * 2 - 1;
-    return { x: b.x + way * b.w * 0.5 + way * age * 1.1, y: b.y + b.h * 0.45 - age * mix(0.3, 1.5, pick(b.seed * 13 + i, "bkv")) + (GRAVITY / 2) * 0.55 * age * age * 0.5, r: mix(0.7, 1.9, pick(b.seed * 13 + i, "bkr")) * (1 - age / 22) };
+    return { x: b.x + way * b.w * 0.5 + way * flown * 1.1, y: b.y + b.h * 0.45 - flown * mix(0.3, 1.5, pick(b.seed * 13 + i, "bkv")) + 0.1 * flown * flown, r: mix(0.7, 1.9, pick(b.seed * 13 + i, "bkr")) * soft(age, 0, 6) * (1 - soft(age, 14, 40)) };
   });
 });
 export const puffsAt = (t: number) => bricksOf().flatMap((b) => {
   const age = t - b.land;
   const big = b.kind === "keystone" ? 2.6 : b.kind === "coping" ? 1.5 : 1;
-  return age < 0 || age > 16 ? [] : [-1, 1].map((way) => ({ x: b.x + way * (b.w * 0.45 + 7 * big * (1 - Math.exp(-age / 5))), y: b.y + b.h * 0.4 - age * 0.12, r: big * (1.4 + 3.2 * (1 - Math.exp(-age / 6))) * (1 - age / 17), age }));
+  return age < 0 || age > 48 ? [] : [-1, 1].map((way) => ({ x: b.x + way * (b.w * 0.45 + 8 * big * (1 - Math.exp(-age / 15))), y: b.y + b.h * 0.4 - age * 0.08, r: big * (1.4 + 3.4 * (1 - Math.exp(-age / 16))) * soft(age, -2, 10) * (1 - soft(age, 10, 48)), age }));
 });
 
 /** A sparrow: it sits, is startled when the bricks start to leap, and comes back when the work is done. */
 export const sparrowAt = (t: number, seed: number) => {
-  const [leaves, comes] = [4 + seed * 5, 180 + seed * 9];
-  const away = t < comes ? ramp(t, leaves, leaves + 34) : 1 - ramp(t, comes, comes + 34);
-  const isFlying = away > 0 && away < 1;
+  const [leaves, comes] = [12 + seed * 9, 196 + seed * 11];
+  const away = t < comes ? ramp(t, leaves, leaves + 70) : 1 - ramp(t, comes, comes + 70);
+  const air = soft(away, 0, 0.16); // 0 = it sits, 1 = it flies
   const way = seed % 2 ? 1 : -1;
-  // it pushes off, climbs in waves: a few beats, then a moment with closed wings
-  return { x: way * 170 * away ** 1.5, y: -96 * away ** 0.8 + (isFlying ? Math.sin(t * 0.55 + seed) * 4 : 0), isFlying, isAway: away >= 1, beat: Math.sin(t * 2.2 + seed), hop: isFlying ? 0 : Math.max(0, Math.sin(t * 0.42 + seed * 2)) ** 6 * 2.4, way: t < comes ? way : -way };
+  // it pushes off and climbs in waves
+  return { x: way * 170 * smooth(away) ** 1.2, y: -96 * smooth(away) + Math.sin(t * 0.16 + seed) * 4 * air, air, isAway: away >= 1, beat: Math.sin(t * 0.62 + seed), hop: (1 - air) * Math.max(0, Math.sin(t * 0.13 + seed * 2)) ** 4 * 2, way: t < comes ? way : -way };
 };

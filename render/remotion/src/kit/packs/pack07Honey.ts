@@ -1,6 +1,7 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import { EASE } from "../motion";
 import type { Bead } from "./pack07Field";
+import { soft } from "./softMotion";
 
 /**
  * Honey and comb. Lengths in units of the object's board, time in frames.
@@ -17,7 +18,7 @@ import type { Bead } from "./pack07Field";
 const PULL = 0.25 / 3;
 export type Strand = { x: number; from: number; to: number; start: number };
 export const landsAt = ({ from, to, start }: Strand) => start + 26 + Math.sqrt((2 * (to - from - 14)) / PULL);
-const COIL = { turn: 17, wide: 8.5, high: 3.1, loops: 5 };
+const COIL = { turn: 26, wide: 8.5, high: 3.1, loops: 5 };
 /** Angle at which the strand lays its ring at frame `t`. */
 const windAt = (t: number) => (t / COIL.turn) * Math.PI * 2;
 /** One strand as a string of beads: a lobe, a neck that gets thinner, and a round drop in front until it lands. */
@@ -36,9 +37,9 @@ export const strandAt = (strand: Strand, t: number): Bead[] => {
     const speed = Math.sqrt(2 * PULL * Math.max(0, down - 8));
     const thin = lobe / Math.sqrt(1 + speed * 2) + 0.4;
     // thick beads travel down the strand now and then; the foot follows the ring it lays
-    const bead = 0.9 * Math.max(0, Math.sin(down / 26 - t / 9 + strand.x)) ** 6;
-    const sway = isDown ? COIL.wide * 0.8 * Math.cos(wind) * k ** 5 : 0;
-    const drop = isDown ? 0 : 5.4 * ramp(long, 16, 46) * Math.max(0, 1 - (long * (1 - k)) / 9);
+    const bead = 0.9 * Math.max(0, Math.sin(down / 26 - t / 15 + strand.x)) ** 6;
+    const sway = isDown ? COIL.wide * 0.8 * Math.cos(wind) * k ** 5 * soft(t - landsAt(strand), 0, 24) : 0;
+    const drop = 5.4 * ramp(long, 16, 46) * Math.max(0, 1 - (long * (1 - k)) / 9) * (1 - soft(t - landsAt(strand), 0, 16));
     return [strand.x + sway, strand.from + down, thin + bead + drop];
   });
 };
@@ -50,23 +51,25 @@ export const coilAt = (strand: Strand, t: number) => {
   const fresh = turns % 1;
   return range(Math.min(COIL.loops, Math.floor(turns) + 1)).map((i) => {
     const sunk = (i + fresh) / COIL.loops;
-    return { x: strand.x + Math.sin(Math.floor(turns - i) * 2.4) * 1.3, y: strand.to - COIL.high * (Math.min(COIL.loops, turns) - i - fresh) * (1 - 0.35 * sunk), wide: COIL.wide * (1 + 0.95 * sunk ** 1.6), sunk, wound: i === 0 ? fresh : 1 };
+    return { x: strand.x + Math.sin(Math.floor(turns - i) * 2.4) * 1.3, y: strand.to - COIL.high * (Math.min(COIL.loops, turns) - i - fresh) * (1 - 0.35 * sunk), wide: COIL.wide * (1 + 0.95 * sunk ** 1.6), sunk, wound: i === 0 ? fresh : 1, seen: 1 - soft(sunk, 0.72, 1) };
   }).reverse();
 };
 
 /** The puddle under the object with its lobes over the edge of the shelf; the outer strands belong to the same body. */
 export const puddleAt = (t: number, floor: number, half: number): Bead[][] => {
-  const reach = half * Math.min(1, (Math.max(0, t) / 58) ** 0.2);
-  if (reach < 8) return [];
-  const thick = mix(9, 5.4, ramp(t, 0, 50));
-  const layer = range(21).map((i): Bead => { const k = (i - 10) / 10; return [100 + k * reach, floor + 0.9 * Math.sin(i * 1.9 + t / 27), thick * (1 - 0.25 * k ** 4)]; });
+  // the weight of the object presses it out: a soft start, then slower and slower
+  const reach = half * soft(t, -4, 74) ** 0.55;
+  if (reach < 4) return [];
+  const thick = mix(9, 5.4, soft(t, 0, 70)) * soft(reach, 2, 20);
+  const layer = range(21).map((i): Bead => { const k = (i - 10) / 10; return [100 + k * reach, floor + 0.9 * Math.sin(i * 1.9 + t / 34), thick * (1 - 0.25 * k ** 4)]; });
   const lobes = range(9).flatMap((i): Bead[][] => {
     const k = (i - 4) / 4.7 + 0.07 * (pick(i, "lobe-x") - 0.5);
     const age = t - 18 - 26 * pick(i, "lobe-start") - Math.abs(k) * 14;
-    if (age <= 0 || Math.abs(k) * half > reach) return [];
+    const there = soft(age, 0, 22) * soft(reach - Math.abs(k) * half, -4, 18);
+    if (there <= 0.02) return [];
     // runs down fast, then nearly stops: the honey that is left on top gets thinner
-    const long = mix(7, 19, pick(i, "lobe-long")) * (1 - Math.exp(-age / 34)) + 1.2 * Math.sin(t / 33 + i);
-    const wide = mix(4.2, 6.4, pick(i, "lobe-wide"));
+    const long = (mix(7, 19, pick(i, "lobe-long")) * (1 - Math.exp((-age * age) / (age + 14) / 34)) + 1.2 * Math.sin(t / 33 + i)) * there;
+    const wide = mix(4.2, 6.4, pick(i, "lobe-wide")) * mix(0.5, 1, there);
     return [range(4).map((n): Bead => [100 + k * half, floor + 3 + (long * n) / 3, n === 3 ? wide : wide * 0.78])];
   });
   return [layer, ...lobes];
@@ -101,7 +104,7 @@ export const placesOf = (left: number, right: number, top: number, bottom: numbe
   return range(Math.ceil((bottom - top) / high) + 1).flatMap((row) => range(Math.ceil((right - left) / wide) + 2).map((i) => [left + (i + (row % 2) / 2) * wide, top + row * high] as const)).filter(([x, y], _, all) => x <= right + 1 && has(x, y, Math.round((y - all[0][1]) / high)));
 };
 
-const DANCE = { run: 36, back: 40, high: 40, wide: 17 };
+const DANCE = { run: 52, back: 58, high: 40, wide: 17 };
 /** The dancing bee: where it is, which way it looks (degrees from upright), and how far its legs are. */
 export const danceAt = (t: number, lean: number) => {
   const { run, back, high, wide } = DANCE;
@@ -110,8 +113,8 @@ export const danceAt = (t: number, lean: number) => {
   const side = at < run + back ? 1 : -1;
   const age = at % (run + back);
   const a = (lean * Math.PI) / 180;
-  const turned = (x: number, y: number, look: number) => ({ x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a), look: look + lean, step: t / 2.4 });
-  if (age < run) return { ...turned(0, high / 2 - (high * age) / run, 13 * Math.sin((age * Math.PI * 2) / 6) * Math.sin((Math.PI * age) / run) ** 0.5), isWagging: true };
+  const turned = (x: number, y: number, look: number) => ({ x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a), look: look + lean, step: t / 4.2 });
+  if (age < run) return { ...turned(0, high / 2 - (high * age) / run, 9 * Math.sin((age * Math.PI * 2) / 17) * Math.sin((Math.PI * age) / run) ** 2), wags: Math.sin((Math.PI * age) / run) ** 2 };
   // back in a wide bow that starts and ends in the line of the run; it always looks the way it goes
   const u = EASE.camera((age - run) / back);
   const [out, over] = [side * wide * 1.3, high / 2 + 32];
@@ -120,6 +123,6 @@ export const danceAt = (t: number, lean: number) => {
   const [dx, dy] = [out * (1 - 2 * u), (over - high / 2) * -((1 - u) ** 2 + u * u) + 4 * over * u * (1 - u)];
   const way = (Math.atan2(dx, -dy) * 180) / Math.PI;
   const round = side > 0 ? (way + 360) % 360 : -((360 - way) % 360);
-  const ease = (k: number) => Math.min(1, k / 6);
-  return { ...turned(x, y, mix(side * 360, round * ease(age - run), ease(run + back - age))), isWagging: false };
+  const ease = (k: number) => soft(k, 0, 14);
+  return { ...turned(x, y, mix(side * 360, round * ease(age - run), ease(run + back - age))), wags: 0 };
 };

@@ -47,7 +47,9 @@ export const CAM = 21.4;
 export const PIVOT = -66;
 export const FENCE_AT = -16; // the fence lies left of the top, the nose further left on the cam
 export const NOSE_AT = -29;
-export const FALL = 238;
+export const FALL = 236;
+const SINKS = 13; // frames in which the fence sinks into the gates
+const SUNK = FALL + SINKS;
 const polar = (r: number, a: number): [number, number] => [r * Math.sin(a * RAD), -r * Math.cos(a * RAD)];
 export const FENCE = polar(WHEEL + 2.4, FENCE_AT); // 0.7 of air under it while the nose rides on the cam
 export const NOSE = polar(CAM, NOSE_AT);
@@ -57,8 +59,8 @@ export const KNOCKS = (() => { const list: number[] = []; for (let f = 20 * FINE
 /** How deep the fence has sunk, in lock units. */
 export const sinkAt = (t: number) => {
   const q = t - FALL;
-  if (q > 0) return q < 4 ? 7 * (q / 4) ** 2 : q < 9 ? 7 - Math.sin(((q - 4) / 5) * Math.PI) : 7 - (q < 12 ? 0.25 * Math.sin(((q - 9) / 3) * Math.PI) : 0);
-  return KNOCKS.reduce((v, at) => { const k = (t - at + 1.5) / 5; return k > 0 && k < 1 ? Math.max(v, 0.7 * Math.sin(Math.PI * k)) : v; }, 0);
+  if (q > 0) return 7 * jerk(q / SINKS);
+  return KNOCKS.reduce((v, at) => { const k = (t - at + 5) / 10; return k > 0 && k < 1 ? Math.max(v, 0.6 * Math.sin(Math.PI * k) ** 2) : v; }, 0);
 };
 const tilt = (sink: number) => sink / FENCE_ARM; // radians, clockwise
 const turned = ([x, y]: number[], a: number): [number, number] => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
@@ -73,13 +75,13 @@ export const AIR = (() => { let [lo, hi] = [0, 80]; for (let i = 0; i < 40; i++)
 /** Lever: way of its pivot to the right (it sits on the lock bolt) and its lean in degrees. */
 export const leverAt = (t: number) => {
   const extra = dialAt(t) - 216;
-  if (t > 243 && extra > AIR) { const p = pull(extra - AIR); return { shift: p.shift, lean: p.lean / RAD }; }
+  if (t > SUNK && extra > AIR) { const p = pull(extra - AIR); return { shift: p.shift, lean: p.lean / RAD }; }
   return { shift: 0, lean: tilt(sinkAt(t)) / RAD };
 };
 const fenceAngle = (t: number) => { const l = leverAt(t); const [x, y] = turned([FENCE[0] - PIVOT, FENCE[1]], l.lean * RAD); return Math.atan2(PIVOT + l.shift + x, -y) / RAD; };
-const DROPPED = fenceAngle(243);
+const DROPPED = fenceAngle(SUNK);
 /** Angle of each gate from the line of the fence, wheel 3, 2, 1; at the end the fence takes the wheels along. */
-export const gateAt = (k: number, t: number) => wrap(turnOf(k, t) + GATES[k]) + (t > 243 ? fenceAngle(t) - DROPPED : 0);
+export const gateAt = (k: number, t: number) => wrap(turnOf(k, t) + GATES[k]) + (t > SUNK ? fenceAngle(t) - DROPPED : 0);
 export const slotAt = (t: number) => wrap(dialAt(t) + SLOT);
 /** Pins: angle of the pin on the driver and of the stop on the driven wheel, for the pairs cam-3, 3-2, 2-1. */
 const SEAT = [200, 80, 310];
@@ -88,25 +90,21 @@ export const pinsAt = (t: number) => [0, 1, 2].map((k) => ({ pin: SEAT[k] + (360
 export const PICKUPS = [102, 120, 184].map((at, i) => { const k = [0, 1, 0][i]; const from = [72, 72, 154][i]; for (let f = from * FINE; f < 212 * FINE; f++) if (Math.abs(wheels[f][k] - wheels[from * FINE][k]) > 0.2) return { frame: f / FINE, wheel: k }; return { frame: at, wheel: k }; });
 
 /* ---------------------------------------------------------------- handle, bolts, door */
-export const HANDLE = 268;
-const DROPS = [0, 1, 5, 12, 25, 45, 70, 90];
-/** The handle with its heavy ball falls from level to hanging, comes back a little twice. */
+export const HANDLE = 264;
+/** The handle with its heavy ball sinks from level to hanging, as if in oil. */
 export const handleAt = (t: number) => {
-  const q = t - HANDLE;
-  if (q <= 0) return 0;
-  if (q < 14) { const i = Math.floor(q / 2); const k = q / 2 - i; const [a, b] = [DROPS[Math.max(0, i - 1)], DROPS[i]]; const [c, e] = [DROPS[i + 1], DROPS[Math.min(7, i + 2)]]; const [m0, m1] = [(c - a) / 2, i === 6 ? 22 : (e - b) / 2]; return b * (2 * k ** 3 - 3 * k * k + 1) + m0 * (k ** 3 - 2 * k * k + k) + c * (3 * k * k - 2 * k ** 3) + m1 * (k ** 3 - k * k); }
-  return 90 - (q < 23 ? 8 * Math.sin(((q - 14) / 9) * Math.PI) : q < 29 ? 3 * Math.sin(((q - 23) / 6) * Math.PI) : 0);
+  return 90 * part(t, HANDLE, HANDLE + 24);
 };
 export const THROW = 12;
 export const boltsAt = (t: number) => THROW * Math.sin(handleAt(t) * RAD);
-export const FREE = 284; // the bolts are out, the door may go
-/** Opening angle: a heavy door, 1.2 degrees out of true, some friction in the hinges, a rubber stop at 112. */
+export const FREE = 287; // the bolts are out, the door may go
+/** Opening angle: a heavy door, 1.2 degrees out of true, some friction in the hinges; before 112 a brake holds it softly. */
 const door = (() => {
   const pullOf = (1.5 * 9.81 * Math.sin(1.2 * RAD)) / 0.62; let [a, v] = [0, 0]; const list = [0];
   for (let i = 1; i <= 700 * 100; i++) {
     const m = pullOf * Math.cos(a * 0.6) - 0.12 - 0.18 * v; if (v > 0 || m > 0) v += m / 3000; else v = 0;
-    a += v / 3000; if (a > 112 * RAD) { a = 112 * RAD; v *= -0.25; }
-    if (i % 100 === 0) list.push(a / RAD);
+    a += v / 3000;
+    if (i % 100 === 0) { const k = a / RAD / 112; list.push(112 * (k < 0.6 ? k : 0.6 + 0.4 * Math.tanh((k - 0.6) / 0.4))); }
   }
   return list;
 })();

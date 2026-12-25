@@ -14,6 +14,6 @@ export const discOf = ([nx, ny, nz]: Vec, pitch: number): Disc => {
 export const discPath = (disc: Disc, r: number, dx = 0, dy = 0) => {
   const a = (disc.angle * Math.PI) / 180;
   const [x, y] = [Math.cos(a) * r, Math.sin(a) * r];
-  const arc = `A${r.toFixed(2)} ${(r * disc.ry).toFixed(2)} ${disc.angle.toFixed(1)}`;
+  const arc = `A${r.toFixed(2)} ${(r * disc.ry).toFixed(2)} ${disc.angle.toFixed(2)}`;
   return `M${(dx - x).toFixed(2)} ${(dy - y).toFixed(2)}${arc} 1 0 ${(dx + x).toFixed(2)} ${(dy + y).toFixed(2)}${arc} 1 0 ${(dx - x).toFixed(2)} ${(dy - y).toFixed(2)}Z`;
 };

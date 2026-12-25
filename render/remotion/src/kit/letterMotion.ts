@@ -1,3 +1,5 @@
+import { during } from "./softSteps";
+
 /**
  * One letter from the post box to the letter slot. Box and house door run in real time (0.15 units = 1 mm, 30 frames =
  * 1 s); the machine runs 12 times slower than life (0.8 units = 1 mm), and once more slower while the bar marks are
@@ -5,6 +7,21 @@
  * The fall in the box and behind the door is integrated: a flat rod tips over a sill, slides off and falls with drag.
  */
 export const END = 460;
+/** Slow motion: ticks of the film for one tick of the picture; slower still wherever one stage makes way for the next. */
+const FILM = 0.72;
+const CHANGE = 0.42;
+const CHANGES = [[74, 118], [230, 260], [296, 324], [338, 400], [430, 452]];
+const filmTable = () => {
+  const out = [0];
+  for (let f = 0; f < END; ) {
+    for (let i = 0; i < 8; i++) f += (FILM - (FILM - CHANGE) * CHANGES.reduce((m, [a, b]) => Math.max(m, during(f, a, b, 10)), 0)) / 8;
+    out.push(f);
+  }
+  return out;
+};
+let film: number[] | null = null;
+/** The moment of the film that is seen at a tick of the picture. */
+export const filmAt = (time: number) => { film ??= filmTable(); const c = Math.max(0, time); const i = Math.floor(c); const last = film.length - 1; return i >= last ? film[last] + FILM * (c - last) : film[i] + (film[i + 1] - film[i]) * (c - i); };
 export type V3 = [number, number, number];
 export const clamp01 = (k: number) => Math.min(1, Math.max(0, k));
 const smooth = (k: number) => { const c = clamp01(k); return c * c * c * (10 - 15 * c + 6 * c * c); };
@@ -58,8 +75,8 @@ const tipOver = (back: number, push: number, pushed: number, drop: number) => {
 };
 const lazy = <T,>(make: () => T) => { let value: T | undefined; return () => (value ??= make()); };
 const read = (list: Pose[], f: number): Pose => { const c = Math.min(list.length - 1, Math.max(0, f)); const i = Math.min(list.length - 2, Math.floor(c)); const [p, q, k] = [list[i], list[i + 1], c - i]; return { x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, a: p.a + (q.a - p.a) * k }; };
-/** 1 at rest, passes it once and comes to rest: a paper heap that gives way. */
-const land = (q: number) => (q <= 0 ? 0 : 1 - Math.exp(-q * 0.3) * Math.cos(q * 0.62));
+/** From 0 softly to 1: a paper heap that gives way. */
+const land = (q: number) => (q <= 0 ? 0 : 1 - Math.exp(-q * 0.3) * (1 + q * 0.3));
 
 /* ---------------------------------------------------------------- post box */
 export const GUST = 12; // the gust that pushes the letter in
@@ -75,22 +92,22 @@ export const boxLetter = (t: number): Flight => {
   const p = read(run.out, Math.min(q, run.hit));
   const rest = land(q - run.hit);
   const free = part(q, run.free - 5, run.hit);
-  const shiver = q < 0 ? Math.sin(t * 1.3) * 0.035 * (0.4 + 0.6 * clamp01(t / GUST)) : 0;
+  const shiver = q < 0 ? Math.sin(t * 0.45) * 0.035 * (0.4 + 0.6 * clamp01(t / GUST)) : 0;
   return { at: [SILL[0] + p.x + 6 * rest, SILL[1] + p.y + 1.6 * rest, SILL[2]], pitch: p.a + shiver - 0.13 * rest, roll: (26 + 52 * free) * DEG, bend: 0 };
 };
 /** How far the heap has gone down under the letter. */
 export const heapAt = (t: number) => land(t - boxHit());
-/** Slot flap, degrees open: a spring closes it from 60, one small bounce (the research table, 0, 1, 2 … frames). */
-const FLAP = lazy(() => { let [a, w] = [60, 0]; const out: number[] = []; for (let i = 0; i < 600; i++) { if (i % 10 === 0) out.push(a); w += (-900 * a - 22 * w) / 300; a += w / 300; if (a < 0) { a = 0; w = -w * 0.35; } } return out; });
+/** Slot flap, degrees open: a damped spring closes it from 60 without a knock (0, 1, 2 … frames). */
+const FLAP = lazy(() => { let [a, w] = [60, 0]; const out: number[] = []; for (let i = 0; i < 600; i++) { if (i % 10 === 0) out.push(a); w += (-240 * a - 31 * w) / 300; a += w / 300; } return out; });
 export const flapShut = (q: number) => { const list = FLAP(); const c = Math.min(list.length - 1.01, Math.max(0, q)); const i = Math.floor(c); return list[i] + (list[i + 1] - list[i]) * (c - i); };
-export const boxFlap = (t: number) => { const q = t - GUST - boxFall().free; return q < 0 ? 46 + 14 * part(t, GUST, GUST + 6) + Math.sin(t * 1.3) * 2.4 : flapShut(q); };
+export const boxFlap = (t: number) => { const q = t - GUST - boxFall().free; return q < 0 ? 46 + 14 * part(t, GUST, GUST + 6) + Math.sin(t * 0.45) * 2.4 : flapShut(q); };
 
 /* ---------------------------------------------------------------- van */
 export const VAN = { from: -118, stop: 12, arrive: 60, stand: 77, leave: 100 };
 /** Way of the van: brakes evenly to its place, later starts evenly. */
 export const vanAt = (t: number) => { if (t < VAN.stand) { const k = clamp01((t - VAN.arrive) / (VAN.stand - VAN.arrive)); return VAN.from + (VAN.stop - VAN.from) * (1 - (1 - k) ** 2); } const q = Math.max(0, t - VAN.leave); return VAN.stop + 0.62 * q * q; };
 /** Lean on the springs in degrees, positive = nose down. */
-export const leanAt = (t: number) => { const swing = (q: number) => (q < 0 ? 0 : Math.exp(-q * 0.13) * Math.cos((q / 20) * Math.PI * 2)); return 2 * part(t, VAN.arrive, VAN.arrive + 5) * (t < VAN.stand ? 1 : swing(t - VAN.stand)) - 2 * part(t, VAN.leave, VAN.leave + 5); };
+export const leanAt = (t: number) => { const swing = (q: number) => (q < 0 ? 0 : Math.exp(-q * 0.28) * (1 + q * 0.28)); return 2 * part(t, VAN.arrive, VAN.arrive + 8) * (t < VAN.stand ? 1 : swing(t - VAN.stand)) - 2 * part(t, VAN.leave, VAN.leave + 8); };
 
 /* ---------------------------------------------------------------- machine, slow motion */
 export const SLOW = 12;
@@ -105,8 +122,8 @@ const JET_SPEED = 60 / 42; // 28 marks of 2.14 units in 42 frames
 export const MARKS = 28;
 export const MARK_STEP = 60 / MARKS;
 export const MARK_FROM = 9; // from the front edge to the first mark
-/** Speed of the belt in this picture, units per frame. Full speed first, then slow, then very slow at the sprayer. */
-export const beltSpeed = (t: number) => { const wild = 1 - part(t, 133, 147); const fine = part(t, 184, 191) - part(t, 233, 241); return (BELT * Math.exp(Math.log(SLOW) * wild)) * (1 - fine) + JET_SPEED * fine; };
+/** Speed of the belt in this picture, units per frame. Quick first, then slow, then very slow at the sprayer. */
+export const beltSpeed = (t: number) => { const wild = 1 - part(t, 133, 147); const fine = part(t, 184, 191) - part(t, 233, 241); return (BELT * Math.exp(Math.log(SLOW) * 0.45 * wild)) * (1 - fine) + JET_SPEED * fine; };
 const WAY = lazy(() => { const out = [0]; for (let f = 0; f < 340; f++) { let v = 0; for (let i = 0; i < 20; i++) v += beltSpeed(f + (i + 0.5) / 20) / 20; out.push(out[f] + v); } const at = out[AT_STAMP]; return out.map((v) => v - at); });
 /** Front edge of our letter on the belt. */
 export const wayAt = (t: number) => { const list = WAY(); const c = Math.min(list.length - 1.001, Math.max(0, t)); const i = Math.floor(c); return list[i] + (list[i + 1] - list[i]) * (c - i); };
@@ -138,7 +155,7 @@ export const pocketWay = (q: number, gate = GATE): { at: V3; a: number } => {
 const frameAt = (goal: number) => { let [a, b] = [150, 330]; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (wayAt(m) < goal) a = m; else b = m; } return a; };
 export const GATE_OPEN = lazy(() => frameAt(GATE - 14) - 3);
 export const GATE_SHUT = lazy(() => frameAt(GATE + LETTER + 12));
-export const gateAt = (t: number) => part(t, GATE_OPEN(), GATE_OPEN() + 3) - part(t, GATE_SHUT(), GATE_SHUT() + 4);
+export const gateAt = (t: number) => part(t, GATE_OPEN() - 5, GATE_OPEN() + 3) - part(t, GATE_SHUT(), GATE_SHUT() + 10);
 
 /* ---------------------------------------------------------------- house door */
 export const HOME = 392; // the rubber rail begins to push
@@ -154,11 +171,11 @@ export const doorLetter = (t: number): Flight & { turn: number } => {
   if (q < 0) { const s = -LONG / 2 - 4 + (LONG / 2 + 3.6) * part(t, HOME, 401); return { at: [DOOR_SILL[0] + s, DOOR_SILL[1], DOOR_SILL[2]], pitch: 0, roll: 14 * DEG, bend: droop, turn: 0 }; }
   const p = read(run.out, Math.min(q, run.hit));
   const h = q - run.hit;
-  const lie = clamp01(h / 5) ** 2; // the upper end comes down
+  const lie = smooth(h / 11); // the upper end comes down
   const a = p.a * (1 - lie);
   const slide = h <= 0 ? 0 : 10 * (1 - (1 - clamp01(h / 13)) ** 2);
   const nose = DOOR_SILL[0] + p.x + (LONG / 2) * Math.cos(p.a);
-  return { at: h <= 0 ? [DOOR_SILL[0] + p.x, DOOR_SILL[1] + p.y, DOOR_SILL[2]] : [nose - (LONG / 2) * Math.cos(a) + slide, -(LONG / 2) * Math.sin(a), DOOR_SILL[2]], pitch: a, roll: 14 * DEG * (1 - lie), bend: droop * (1 - clamp01(q / 4)), turn: 25 * DEG * (1 - (1 - clamp01(h / 13)) ** 2) };
+  return { at: h <= 0 ? [DOOR_SILL[0] + p.x, DOOR_SILL[1] + p.y, DOOR_SILL[2]] : [nose - (LONG / 2) * Math.cos(a) + slide, -(LONG / 2) * Math.sin(a), DOOR_SILL[2]], pitch: a, roll: 14 * DEG * (1 - lie), bend: droop * (1 - smooth(q / 9)), turn: 25 * DEG * (1 - (1 - clamp01(h / 13)) ** 2) };
 };
 export const doorFlap = (t: number) => { const q = t - SLIP - doorFall().free; return q < 0 ? 58 * part(t, HOME + 1, 398) : flapShut(q); };
 /** The cat pulls the letter 6 units towards itself. */

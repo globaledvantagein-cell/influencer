@@ -1,5 +1,5 @@
 import { BAGS, type BagKind, CART_LENGTH, CART_X, DECK_Y, FOOT, LAST_BAG, NOSE_DOWN, SLOPE, STAND, STOP, TOUCH, bagAt, beltLift, beltWay, cartSink, cartSlack, chockAt, doorAt, fanAt, heightAt, legAt, liftAt, loaderAt, nodAt, sleeveAt, spoilerAt, trainAt, wayAt } from "./airportMotion";
-import { type Draw, INK, PAPER, back, ease, reach } from "./objectStyle";
+import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 
 /**
  * A free piece of land with a runway: a twin jet sinks more and more slowly, touches with its main wheels, lifts the
@@ -11,6 +11,8 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const rnd = (i: number, k: number) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 const f2 = (v: number) => v.toFixed(2);
+const f3 = (v: number) => v.toFixed(3);
+const f4 = (v: number) => v.toFixed(4);
 const RAD = Math.PI / 180;
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const BLUE = "#1F6FEB";
@@ -78,7 +80,7 @@ const Aircraft = ({ k, pitch, leg, noseLeg, lift, flap, spoiler, sleeve, fan, wh
         {/* near wing, its winglet and the four spoiler plates */}
         <path d={`M5 -2.5 Q${f2(0.6)} ${f2(-2.78 - 0.18 * lift)} -4.3 ${f2(tipY)} L-6 ${f2(tipY + 0.06)} Q-4 ${f2(-2.75 - 0.2 * lift)} -2.8 -2.15 Q1.4 -1.62 5 -2.5 Z`} fill="#D3DBE8" {...line} strokeWidth={w(2.4)} /><path d={`M3.4 -2.5 Q0 -2.72 -4 ${f2(tipY + 0.08)}`} fill="none" stroke={PAPER} strokeWidth={w(1.5)} strokeLinecap="round" />
         <path d={`M-1.4 -2.05 l-2.1 0.32 l0.3 0.26 l2 -0.2 Z`} fill="#B9C4D6" {...line} strokeWidth={w(1.1)} />
-        {spoiler > 1 && range(4).map((i) => <path key={i} d={plate(0.08 + i * 0.19, 0.24 + i * 0.19, edge, [-1.15 * Math.cos(a), -1.15 * Math.sin(a)])} fill="#F2F5FA" {...line} strokeWidth={w(1.5)} />)}
+        {spoiler > 0.2 && range(4).map((i) => <path key={i} opacity={f2(Math.min(1, spoiler / 16))} d={plate(0.08 + i * 0.19, 0.24 + i * 0.19, edge, [-1.15 * Math.cos(a), -1.15 * Math.sin(a)])} fill="#F2F5FA" {...line} strokeWidth={w(1.5)} />)}
         <path d={`M-4.2 ${f2(tipY + 0.1)} L-5.9 ${f2(tipY - 2.1)} H-6.9 L-6 ${f2(tipY + 0.1)} Z`} fill={BLUE} {...line} strokeWidth={w(1.9)} />
         {/* red body lamp: a soft pulse while the engines run */}
         {beacon > 0.01 && <><circle cx="3" cy="-6.05" r="0.9" fill="#FF5A5F" opacity={f2(beacon * 0.35)} /><circle cx="3" cy="-6.02" r="0.26" fill="#E5484D" stroke={INK} strokeWidth={w(0.6)} /></>}
@@ -95,7 +97,7 @@ const Bag = ({ kind, t }: { kind: BagKind; t: number }) => {
   const s = { ...line, strokeWidth: 0.9 };
   if (kind === "guitar") return <g {...s}><path d="M-5.2 -0.2 Q-5.4 -4.2 -2.8 -4.2 Q-1.4 -4.2 -0.8 -3.5 Q0.4 -4 1.4 -2.9 L4.9 -2.7 Q5.3 -1.5 4.9 -0.4 L-0.6 -0.1 Z" fill="#7A4A2B" /><path d="M-4.2 -1 Q-4.4 -3.2 -2.8 -3.2 M2 -1.8 H4.2" fill="none" stroke="#B98354" strokeWidth="0.7" /><path d="M-2 -4.1 q0.9 -1.3 2 -0.4" fill="none" strokeWidth="0.7" /><path d="M-1 -1.2 h1 v0.9 h-1 Z" fill={YELLOW} strokeWidth="0.4" /></g>;
   if (kind === "pram") return <g {...s}><path d="M-3 -5.2 L2.6 -1.4 M2.4 -5 L-2.4 -1.4" strokeWidth="1" /><path d="M-3.1 -4.6 Q-3 -7 0 -7 V-4.6 Z" fill="#2FA3A3" /><path d="M-3.2 -4.6 H2.7 Q2.3 -2.6 0.4 -2.5 H-1.8 Q-3 -2.7 -3.2 -4.6 Z" fill="#59C3C3" /><path d="M2.6 -4.8 L3.6 -6.5" strokeWidth="1.1" />{[-2.5, 2.4].map((a) => <g key={a}><circle cx={a} cy="-1.2" r="1.15" fill={PAPER} strokeWidth="0.9" /><circle cx={a} cy="-1.2" r="0.25" fill={INK} stroke="none" /></g>)}</g>;
-  if (kind === "pet") { const twitch = Math.max(0, Math.sin(t * 0.13)) ** 6 * 16 * Math.sin(t * 0.9); return <g {...s}><g transform={`rotate(${f2(twitch)} -0.6 -5)`}><path d="M-1.4 -5 Q-2.6 -8.8 -1.3 -9 Q-0.1 -8.8 -0.3 -5 Z" fill="#C9A27E" strokeWidth="0.7" /><path d="M-1.1 -5.4 Q-1.6 -7.8 -1.2 -8 Q-0.7 -7.8 -0.7 -5.4" fill="#F0C6B4" stroke="none" /></g><path d="M-3.6 -5.4 H3.6 V0 H-3.6 Z" fill="#E3B27C" /><path d="M-3.6 -5.4 H3.6 V-4.5 H-3.6 Z" fill="#C98D55" /><path d="M-2.2 -5.4 h2.2 v0.9 h-2.2 Z" fill="#4A2C18" stroke="none" />{range(6).map((i) => <circle key={i} cx={-2 + (i % 3) * 2} cy={-3.3 + Math.floor(i / 3) * 1.6} r="0.42" fill="#4A2C18" stroke="none" />)}</g>; }
+  if (kind === "pet") { const twitch = Math.max(0, Math.sin(t * 0.13)) ** 6 * 16 * Math.sin(t * 0.9); return <g {...s}><g transform={`rotate(${f3(twitch)} -0.6 -5)`}><path d="M-1.4 -5 Q-2.6 -8.8 -1.3 -9 Q-0.1 -8.8 -0.3 -5 Z" fill="#C9A27E" strokeWidth="0.7" /><path d="M-1.1 -5.4 Q-1.6 -7.8 -1.2 -8 Q-0.7 -7.8 -0.7 -5.4" fill="#F0C6B4" stroke="none" /></g><path d="M-3.6 -5.4 H3.6 V0 H-3.6 Z" fill="#E3B27C" /><path d="M-3.6 -5.4 H3.6 V-4.5 H-3.6 Z" fill="#C98D55" /><path d="M-2.2 -5.4 h2.2 v0.9 h-2.2 Z" fill="#4A2C18" stroke="none" />{range(6).map((i) => <circle key={i} cx={-2 + (i % 3) * 2} cy={-3.3 + Math.floor(i / 3) * 1.6} r="0.42" fill="#4A2C18" stroke="none" />)}</g>; }
   const [w, h, c, l, dk] = kind === "red" ? [7.4, 5.4, "#E5484D", "#FF9C9C", "#A8141A"] as const : [6.6, 7, BLUE, "#8FB8FF", BLUE_D] as const;
   return <g {...s}><path d={`M-1.3 ${-h} v-1.3 h2.6 v1.3`} fill="none" strokeWidth="0.9" /><rect x={-w / 2} y={-h} width={w} height={h - 0.4} rx="1" fill={c} /><path d={`M${-w / 2 + 0.5} -1.3 H${w / 2 - 0.5}`} stroke={dk} strokeWidth="0.9" /><path d={`M${-w / 2 + 1.7} ${-h + 0.9} V-1.2 M0 ${-h + 0.9} V-1.2 M${w / 2 - 1.7} ${-h + 0.9} V-1.2`} stroke={l} strokeWidth="0.55" /><circle cx={-w / 2 + 1.1} cy="-0.3" r="0.55" fill={INK} stroke="none" /><circle cx={w / 2 - 1.1} cy="-0.3" r="0.55" fill={INK} stroke="none" /><path d={`M${w / 2 - 1.2} ${-h + 0.4} l1.5 0.6 l-0.3 1.4 l-1.5 -0.6 Z`} fill={PAPER} strokeWidth="0.4" /></g>;
 };
@@ -114,7 +116,7 @@ const Cart = ({ x, sink, turn, children }: { x: number; sink: number; turn: numb
         <path d={`M-0.8 ${DECK_Y - 13} L1 ${DECK_Y - 15.4} H${L} L${L + 1.6} ${DECK_Y - 13} Z`} fill={PAPER} {...line} strokeWidth="1.4" /><path d={`M0.4 ${DECK_Y - 13.7} H${L + 0.6}`} stroke="#C3CBD6" strokeWidth="0.7" />
         <path d={`M-0.4 ${DECK_Y} H${L + 1} V${DECK_Y + 2.4} H-0.4 Z`} fill={YELLOW} {...line} strokeWidth="1.3" />{range(11).map((i) => <g key={i}><circle cx={1.6 + i * 2.65} cy={DECK_Y + 0.9} r="0.72" fill={PAPER} stroke={INK} strokeWidth="0.45" /><path d={`M${1.6 + i * 2.65} ${DECK_Y + 0.9} l${f2(0.6 * Math.cos(turn + i))} ${f2(0.6 * Math.sin(turn + i))}`} stroke={INK} strokeWidth="0.4" /></g>)}
       </g>
-      {[5, L - 5].map((a) => <circle key={a} cx={a} cy="-1.7" r="2.2" fill={TYRE} stroke={INK} strokeWidth="1" />)}{[5, L - 5].map((a) => <g key={a} transform={`translate(${a} -1.7) rotate(${f2((x / 2.2 / RAD) % 360)})`}><circle r="1.1" fill={STEEL} /><path d="M-1 0 H1 M0 -1 V1" stroke={INK} strokeWidth="0.4" /></g>)}
+      {[5, L - 5].map((a) => <circle key={a} cx={a} cy="-1.7" r="2.2" fill={TYRE} stroke={INK} strokeWidth="1" />)}{[5, L - 5].map((a) => <g key={a} transform={`translate(${a} -1.7) rotate(${f3((x / 2.2 / RAD) % 360)})`}><circle r="1.1" fill={STEEL} /><path d="M-1 0 H1 M0 -1 V1" stroke={INK} strokeWidth="0.4" /></g>)}
     </g>
   );
 };
@@ -124,7 +126,7 @@ const Tractor = ({ x, t }: { x: number; t: number }) => (
     <path d="M14 -9 L15.6 -17 H23.4 L25 -9" fill="#CFE6F7" fillOpacity="0.8" /><path d="M14 -17.8 H25 V-16.4 H14 Z" fill={PAPER} /><path d="M17 -8 q2 -4 1.6 -5" fill="none" strokeWidth="1.2" /><path d="M21.6 -11.4 l2 3" strokeWidth="1.3" />
     <path d="M0 -3 V-8 Q0 -9 1 -9 H25 Q27.6 -8.8 27.8 -6 V-3 Z" fill={PAPER} /><path d="M0 -5.6 H27.8 V-3.8 H0 Z" fill={YELLOW} strokeWidth="0.8" /><path d="M2.4 -8 h7 M2.4 -6.8 h7" strokeWidth="0.7" /><circle cx="26.6" cy="-7" r="0.9" fill="#FFF3C4" strokeWidth="0.6" />
     <circle cx="19.4" cy="-18.9" r="1.2" fill="#F08A24" strokeWidth="0.7" /><circle cx="19.4" cy="-18.9" r="2.4" fill="#F9B25E" stroke="none" opacity={f2(0.22 + 0.2 * Math.sin((t * Math.PI) / 20))} />
-    {[5.6, 21.6].map((a) => <g key={a} transform={`translate(${a} -2.6) rotate(${f2((x / 2.8 / RAD) % 360)})`}><circle r="2.8" fill={TYRE} /><circle r="1.3" fill={STEEL} strokeWidth="0.6" /><path d="M-1.2 0 H1.2 M0 -1.2 V1.2" strokeWidth="0.4" /></g>)}
+    {[5.6, 21.6].map((a) => <g key={a} transform={`translate(${a} -2.6) rotate(${f3((x / 2.8 / RAD) % 360)})`}><circle r="2.8" fill={TYRE} /><circle r="1.3" fill={STEEL} strokeWidth="0.6" /><path d="M-1.2 0 H1.2 M0 -1.2 V1.2" strokeWidth="0.4" /></g>)}
   </g>
 );
 
@@ -137,23 +139,22 @@ const Loader = ({ t }: { t: number }) => {
   const [hx, hy] = [FOOT.x - len * Math.cos(a), FOOT.y - len * Math.sin(a)];
   const at = (s: number, off: number) => `${f2(hx + s * Math.cos(a) + off * Math.sin(a))} ${f2(hy + s * Math.sin(a) - off * Math.cos(a))}`;
   const way = beltWay(t);
-  const bounce = t < 290 ? Math.sin(t * 0.9) * 0.15 * Math.min(1, x / 20) : 0;
-  return (
-    <g transform={`translate(${f2(x)} ${f2(bounce)})`}>
+    return (
+    <g transform={`translate(${f2(x)} 0)`}>
       {/* rail, lifting ram, belt frame with the belt running around it */}
       <path d={`M${at(7, 0)} L${at(8, 7)} L${at(37, 7)} L${at(38, 0)} M${at(18, 0)} L${at(18, 7)} M${at(28, 0)} L${at(28, 7)}`} fill="none" {...line} strokeWidth="1.5" /><path d={`M${at(8, 7)} L${at(37, 7)}`} stroke={PAPER} strokeWidth="0.6" />
       <path d={`M108 -5 L${at(16, -2)}`} stroke={INK} strokeWidth="3" strokeLinecap="round" /><path d={`M108 -5 L${at(16, -2)}`} stroke={STEEL} strokeWidth="1.4" strokeLinecap="round" /><path d={`M115 -5 L${at(27, -2)}`} stroke={INK} strokeWidth="2.4" strokeLinecap="round" />
       <path d={`M${at(-0.6, 0.2)} L${at(len + 0.4, 0.2)} L${at(len + 0.4, -2.8)} L${at(-0.6, -2.8)} Z`} fill={YELLOW} {...line} strokeWidth="1.4" /><path d={`M${at(0, 0)} L${at(len, 0)}`} stroke="#23262C" strokeWidth="1.7" strokeLinecap="round" />
       <path d={range(15).map((i) => { const s = mod(i * 2.8 + way, 42); return `M${at(s, -0.5)} L${at(s, 0.9)}`; }).join(" ")} stroke="#8E96A3" strokeWidth="0.7" strokeLinecap="round" />
-      {[0, len].map((s) => { const [cx, cy] = at(s, -1.3).split(" "); return <g key={s} transform={`translate(${cx} ${cy}) rotate(${f2((way / 1.4 / RAD) % 360)})`}><circle r="1.5" fill={STEEL} stroke={INK} strokeWidth="0.8" /><path d="M-1 0 H1" stroke={INK} strokeWidth="0.5" /></g>; })}
+      {[0, len].map((s) => { const [cx, cy] = at(s, -1.3).split(" "); return <g key={s} transform={`translate(${cx} ${cy}) rotate(${f3((way / 1.4 / RAD) % 360)})`}><circle r="1.5" fill={STEEL} stroke={INK} strokeWidth="0.8" /><path d="M-1 0 H1" stroke={INK} strokeWidth="0.5" /></g>; })}
       {/* low car with its cabin under the door */}
       <path d="M84 -3 V-7.4 H117.6 V-3 Z" fill={PAPER} {...line} strokeWidth="1.6" /><path d="M96 -5.8 H117.6 V-4.4 H96 Z" fill={BLUE} /><path d="M85 -7.4 L86.4 -15.4 H94.6 V-7.4 Z" fill={PAPER} {...line} strokeWidth="1.5" /><path d="M87 -9 L87.8 -14 H92.8 V-9 Z" fill="#A9CDEB" stroke={INK} strokeWidth="0.8" /><path d="M88.6 -9.6 L91 -13.4" stroke={PAPER} strokeWidth="1" /><path d="M98 -7.2 h7 v-2.4 h-7 Z M109 -7.4 v-1.4 h5 v1.4" fill={STEEL} stroke={INK} strokeWidth="0.8" /><circle cx="85" cy="-5.6" r="0.8" fill="#FFF3C4" stroke={INK} strokeWidth="0.5" />
-      {[91, 111].map((c) => <g key={c} transform={`translate(${c} -2.7) rotate(${f2((x / 2.8 / RAD) % 360)})`}><circle r="2.8" fill={TYRE} stroke={INK} strokeWidth="1.2" /><circle r="1.3" fill={STEEL} /><path d="M-1.2 0 H1.2 M0 -1.2 V1.2" stroke={INK} strokeWidth="0.4" /></g>)}
+      {[91, 111].map((c) => <g key={c} transform={`translate(${c} -2.7) rotate(${f3((x / 2.8 / RAD) % 360)})`}><circle r="2.8" fill={TYRE} stroke={INK} strokeWidth="1.2" /><circle r="1.3" fill={STEEL} /><path d="M-1.2 0 H1.2 M0 -1.2 V1.2" stroke={INK} strokeWidth="0.4" /></g>)}
     </g>
   );
 };
 
-const Cone = ({ x, y, tilt }: { x: number; y: number; tilt: number }) => <g transform={`translate(${f2(x)} ${y}) rotate(${f2(tilt)})`}><path d="M-2.6 0 H2.6 V-0.9 H-2.6 Z" fill="#E5684A" stroke={INK} strokeWidth="0.8" /><path d="M-1.7 -0.9 L-0.5 -6.6 H0.5 L1.7 -0.9 Z" fill="#E5684A" stroke={INK} strokeWidth="0.9" strokeLinejoin="round" /><path d="M-1.2 -3.2 H1.2 L0.9 -4.7 H-0.9 Z" fill={PAPER} /></g>;
+const Cone = ({ x, y, tilt }: { x: number; y: number; tilt: number }) => <g transform={`translate(${f2(x)} ${y}) rotate(${f3(tilt)})`}><path d="M-2.6 0 H2.6 V-0.9 H-2.6 Z" fill="#E5684A" stroke={INK} strokeWidth="0.8" /><path d="M-1.7 -0.9 L-0.5 -6.6 H0.5 L1.7 -0.9 Z" fill="#E5684A" stroke={INK} strokeWidth="0.9" strokeLinejoin="round" /><path d="M-1.2 -3.2 H1.2 L0.9 -4.7 H-0.9 Z" fill={PAPER} /></g>;
 
 /* ---------------------------------------------------------------- the land: 90 m from the camera, 9.5 m below its eye */
 const [XM, YM] = [92, 150]; // where the main wheels stand in the picture
@@ -162,7 +163,7 @@ const EYE = 112;
 const depthY = (d: number, z = 0) => EYE + ((38 - 4 * z) * D) / d;
 const smooth = (v: number, a: number, b: number) => { const p = Math.min(1, Math.max(0, (v - a) / (b - a))); return p * p * (3 - 2 * p); };
 /** Things grow out of the ground at the right end of the land and sink into it at the left end, so nothing is cut. */
-const Grow = ({ x, y, r = 4, children }: { x: number; y: number; r?: number; children: React.ReactNode }) => { const g = smooth(x, 9 + r, 22 + r) * (1 - smooth(x, 177 - r, 190 - r)); return g < 0.02 ? null : <g transform={`translate(${f2(x)} ${f2(y)}) scale(${f2(g)})`}>{children}</g>; };
+const Grow = ({ x, y, r = 4, children }: { x: number; y: number; r?: number; children: React.ReactNode }) => { const g = smooth(x, 9 + r, 22 + r) * (1 - smooth(x, 177 - r, 190 - r)); return g < 0.02 ? null : <g transform={`translate(${f2(x)} ${f2(y)}) scale(${f4(g)})`}>{children}</g>; };
 const LAND = "M5 151 C4 143 13 138 26 134.6 C40 131 58 131.4 76 130 C100 128 122 130.4 146 130.2 C166 130 186 135 192.6 142 C198 149 195.6 160 187 166 C176 173.4 156 176 134 178.4 C110 181 84 178.6 60 177.6 C38 176.6 18 172 10 165 C5.4 160.6 5.2 156 5 151 Z";
 const CLOUDS = [[54, 26, 1.05], [17, 76, 0.55], [128, 40, 1.3], [172, 78, 0.8]];
 const Cloud = ({ x, y, s }: { x: number; y: number; s: number }) => <g transform={`translate(${f2(x)} ${y}) scale(${s})`}><path d="M-14 0 q-5 -1 -3 -4.4 q2 -3 6 -2 q2 -5.6 8 -4.6 q5 1 5.6 4.6 q5 -1.6 7 1.6 q1.6 4 -3 4.8 Z" fill="#FFFDF8" {...line} strokeWidth={2 / s} /><path d="M-14 -1.2 q9 1 20 0" stroke="#FFC9A3" strokeWidth="1.6" strokeLinecap="round" /></g>;
@@ -188,7 +189,7 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
   const noseTouched = t - NOSE_DOWN;
   const lift = liftAt(t);
   // one puff for each wheel group: born at the touch, left behind at once, lying low
-  const puff = (at: number, wx: number, size: number, seed: number) => { const p = t - at; if (p < 0 || p > 34) return null; const cx = wx + (wayAt(at) - way) * 4; const grow = 1 - Math.exp(-p / 7); const balls = range(7).map((i) => { const r = size * (0.1 + 0.13 * grow) * (0.75 + 0.5 * rnd(i, seed)); return { r, x: cx - size * 0.1 + (i / 6) * size * (0.45 + 0.65 * grow) - size * 0.3 * grow, y: YM - r * 0.72 - grow * size * 0.05 * (i % 3) }; }); return <g key={seed} opacity={f2(0.95 * Math.max(0, 1 - p / 34) ** 0.7 * (isLens ? 1 : smooth(cx, 2, 34)))}>{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r + 0.6)} fill="#66738D" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r)} fill="#B4C1D6" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x + b.r * 0.12)} cy={f2(b.y - b.r * 0.22)} r={f2(b.r * 0.66)} fill="#DCE4EF" />)}</g>; };
+  const puff = (at: number, wx: number, size: number, seed: number) => { const p = t - at; if (p < 0 || p > 34) return null; const cx = wx + (wayAt(at) - way) * 4; const grow = 1 - Math.exp(-p / 7); const balls = range(7).map((i) => { const r = size * (0.1 + 0.13 * grow) * (0.75 + 0.5 * rnd(i, seed)); return { r, x: cx - size * 0.1 + (i / 6) * size * (0.45 + 0.65 * grow) - size * 0.3 * grow, y: YM - r * 0.72 - grow * size * 0.05 * (i % 3) }; }); return <g key={seed} opacity={f2(0.95 * smooth(p, 0, 7) * Math.max(0, 1 - p / 34) ** 0.7 * (isLens ? 1 : smooth(cx, 2, 34)))}>{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r + 0.6)} fill="#66738D" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x)} cy={f2(b.y)} r={f2(b.r)} fill="#B4C1D6" />)}{balls.map((b, i) => <circle key={i} cx={f2(b.x + b.r * 0.12)} cy={f2(b.y - b.r * 0.22)} r={f2(b.r * 0.66)} fill="#DCE4EF" />)}</g>; };
 
   const ground = (
     <g>
@@ -219,13 +220,13 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
   const sink = cartSink(t);
   const chock = chockAt(t);
   const bags = BAGS.map((bag, i) => ({ ...bag, i, at: bagAt(i, t) }));
-  const put = (b: (typeof bags)[number], dx: number) => <g key={b.i} transform={`translate(${f2(b.at.x + dx)} ${f2(b.at.y + (b.row === 0 && b.at.inCart ? -0.9 : 0))}) rotate(${f2(b.at.tilt)})`}><Bag kind={b.kind} t={t} /></g>;
-  const wind = (a: number) => { const near = Math.max(0, 1 - Math.abs(-off - 40 - a) / 50); return running * near * (5 + 4 * Math.sin(t * 0.9)); }; // jet wind shakes the cones
+  const put = (b: (typeof bags)[number], dx: number) => <g key={b.i} transform={`translate(${f2(b.at.x + dx)} ${f2(b.at.y + (b.row === 0 && b.at.inCart ? -0.9 : 0))}) rotate(${f3(b.at.tilt)})`}><Bag kind={b.kind} t={t} /></g>;
+  const wind = (a: number) => { const near = Math.max(0, 1 - Math.abs(-off - 40 - a) / 50); return running * near * (5 + 1.5 * Math.sin(t * 0.2)); }; // jet wind leans on the cones
   const sparrow = ease(t, LAST_BAG + 6, LAST_BAG + 34);
   const hop = Math.max(0, Math.sin((t - LAST_BAG) * 0.11)) ** 10;
   const plane = (
     <g>
-      {range(3).map((i) => <path key={i} d={`M${XM - 2} ${f2(YM - 6.4 - h - i * 1.7)} ${range(9).map((j) => `L${XM - 8 - j * 5} ${f2(YM - 6.4 - h - i * 1.7 - j * 0.2 + Math.sin(j * 1.1 + t * 0.55 + i * 1.7) * (0.25 + j * 0.09))}`).join(" ")}`} fill="none" stroke="#A9B8D0" strokeWidth="0.8" strokeLinecap="round" opacity={f2(0.6 * Math.min(1 - sleeveAt(t) * (1 - ease(t, STOP - 40, STOP - 20)), Math.max(running, fan.speed / 300)))} />)}
+      {range(3).map((i) => <path key={i} d={`M${XM - 2} ${f2(YM - 6.4 - h - i * 1.7)} ${range(9).map((j) => `L${XM - 8 - j * 5} ${f2(YM - 6.4 - h - i * 1.7 - j * 0.2 + Math.sin(j * 1.1 + t * 0.3 + i * 1.7) * (0.25 + j * 0.09))}`).join(" ")}`} fill="none" stroke="#A9B8D0" strokeWidth="0.8" strokeLinecap="round" opacity={f2(0.6 * Math.min(1 - sleeveAt(t) * (1 - ease(t, STOP - 40, STOP - 20)), Math.max(running, fan.speed / 300)))} />)}
       <g transform={`translate(${XM} ${f2(YM - h)}) scale(4)`}><Aircraft k={4 * zoom} pitch={nodAt(t)} leg={legAt(t)} noseLeg={noseTouched < 0 ? 0.25 : 0.25 * Math.exp(-noseTouched / 4)} lift={lift} flap={1 - ease(t, STOP - 46, STOP + 10)} spoiler={spoilerAt(t) * (1 - ease(t, STOP - 40, STOP - 24))} sleeve={0.9 * sleeveAt(t) * (1 - ease(t, STOP - 52, STOP - 34))} fan={fan} wheelTurn={t < TOUCH ? 0.4 : v > 0.6 ? null : way / 0.58} door={doorAt(t)} beacon={running * (0.5 + 0.5 * Math.sin((t * Math.PI) / 15))} /></g>
     </g>
   );
@@ -236,14 +237,14 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
       {/* far side: trees, hangar, tower, wind sock, slope lamps, the terminal */}
       {row(182, 27, 5).filter(({ s }) => (s < 30 || s > 96) && s < STAND - 38).map(({ n, x: a }) => <Grow key={n} x={a} y={depthY(178)} r={14}><Tree n={n} /></Grow>)}
       <Grow x={x(52, 180)} y={depthY(176)} r={18}>{Hangar}</Grow><Grow x={x(84, 180)} y={depthY(176)} r={6}><Tower t={t} /></Grow><Grow x={x(STAND - 21, 180)} y={depthY(172)} r={6}><Tower t={t} /></Grow>
-      {(() => { const g = back(t, STOP - 34, STOP - 8); return g > 0.02 ? <g transform={`translate(${f2(Math.min(146, x(STAND + 22, 180)))} ${f2(depthY(172))}) scale(${f2(g * 0.92)})`}>{Terminal}</g> : null; })()}
-      <Grow x={x(24, 132)} y={depthY(132)} r={12}><g><path d="M0 0 V-15" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />{range(4).map((i) => { const wave = (k: number) => Math.sin(t * 0.28 - k * 0.9) * 0.4 * k; return <path key={i} d={`M${f2(-i * 3.6)} ${f2(-15 + i * 0.5 + wave(i))} v${f2(5 - i * 0.7)} L${f2(-(i + 1) * 3.6)} ${f2(-10.6 - i * 0.2 + wave(i + 1))} v${f2(-4.3 + i * 0.7)} Z`} fill={i % 2 ? PAPER : "#E5684A"} stroke={INK} strokeWidth="0.9" strokeLinejoin="round" />; })}</g></Grow>
+      {(() => { const g = smooth(t, STOP - 40, STOP - 4); return g > 0.02 ? <g transform={`translate(${f2(Math.min(146, x(STAND + 22, 180)))} ${f2(depthY(172))}) scale(${f4(g * 0.92)})`}>{Terminal}</g> : null; })()}
+      <Grow x={x(24, 132)} y={depthY(132)} r={12}><g><path d="M0 0 V-15" stroke={INK} strokeWidth="1.7" strokeLinecap="round" />{range(4).map((i) => { const wave = (k: number) => Math.sin(t * 0.18 - k * 0.9) * 0.4 * k; return <path key={i} d={`M${f2(-i * 3.6)} ${f2(-15 + i * 0.5 + wave(i))} v${f2(5 - i * 0.7)} L${f2(-(i + 1) * 3.6)} ${f2(-10.6 - i * 0.2 + wave(i + 1))} v${f2(-4.3 + i * 0.7)} Z`} fill={i % 2 ? PAPER : "#E5684A"} stroke={INK} strokeWidth="0.9" strokeLinejoin="round" />; })}</g></Grow>
       {range(4).map((i) => <Grow key={i} x={x(-150, 118 + i * 6) + i * 4} y={depthY(118 + i * 6)}><path d="M-2.2 0 V-3.4 H2.2 V0 Z" fill="#59627A" stroke={INK} strokeWidth="0.8" /><circle cx="0" cy="-1.9" r="1.3" fill={i < 2 ? "#E5484D" : "#FFFBEA"} stroke={INK} strokeWidth="0.5" /></Grow>)}
       {row(118, 60, 20).filter(({ s }) => s < apron).map(({ n, x: a }) => <Grow key={n} x={a} y={depthY(118)}><circle cy="-1.6" r="2.4" fill="#FFE08A" opacity="0.6" /><circle cy="-1.6" r="1.1" fill="#FFF6DC" stroke={INK} strokeWidth="0.6" /></Grow>)}
       {plane}
       {puff(TOUCH + 1, XM - 4, 22, 2)}{puff(TOUCH, XM - 1, 26, 1)}{puff(NOSE_DOWN, XM + 61, 13, 3)}
       {/* reversers blow dust and spray forward */}
-      {(() => { const on = Math.min(1, Math.max(0, (t - TOUCH - 16) / 12)) * (1 - ease(t, STOP - 60, STOP - 40)); return on > 0.02 ? range(16).map((i) => { const k = mod(t + i * 5.3, 17) / 17; const a = (18 + 34 * rnd(i, 6)) * RAD; const r = 9 + k * 24; return <circle key={i} cx={f2(XM + 19 + Math.cos(a) * r - k * k * 17)} cy={f2(Math.min(YM - 0.8, YM - 6 + Math.sin(a) * r * (i % 2 ? 0.4 : -0.36)))} r={f2(1.2 + k * 3)} fill="#E8EEF6" stroke="#93A3BC" strokeWidth="0.5" opacity={f2(0.8 * on * Math.sin(Math.PI * k))} />; }) : null; })()}
+      {(() => { const on = Math.min(1, Math.max(0, (t - TOUCH - 16) / 12)) * (1 - ease(t, STOP - 60, STOP - 40)); return on > 0.02 ? range(16).map((i) => { const k = mod(t + i * 5.3, 32) / 32; const a = (18 + 34 * rnd(i, 6)) * RAD; const r = 9 + k * 24; return <circle key={i} cx={f2(XM + 19 + Math.cos(a) * r - k * k * 17)} cy={f2(Math.min(YM - 0.8, YM - 6 + Math.sin(a) * r * (i % 2 ? 0.4 : -0.36)))} r={f2(1.2 + k * 3)} fill="#E8EEF6" stroke="#93A3BC" strokeWidth="0.5" opacity={f2(0.8 * on * Math.sin(Math.PI * k))} />; }) : null; })()}
 
       {off < 330 && <g transform={`translate(${f2(XM + off / 2)} ${YM}) scale(0.5)`}>
         <Lift g={smooth(at8(-72), 12, 26) * (1 - smooth(at8(-72), 172, 186))} x={-72} y={3}><Cone x={-72} y={3} tilt={wind(-72)} /></Lift><Lift g={1 - smooth(at8(24), 172, 186)} x={24} y={9}><Cone x={24} y={9} tilt={wind(24)} /></Lift>
@@ -256,17 +257,17 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
         {doorAt(t) > 8 && <g clipPath="url(#airport-hold)">{bags.filter((b) => !b.at.inCart && (b.at.x > 98 || doorAt(t) > 88 || b.at.x - b.w / 2 > 83)).reverse().map((b) => put(b, 0))}</g>}
         <Lift g={1 - smooth(at8(-115), 160, 186)} x={cartX + 32} y={0}><Tractor x={CART_X + CART_LENGTH + 6.4 + train} t={t} /><Cart x={cartX} sink={sink} turn={-beltWay(t) * 0.7}>{[0, 1].flatMap((r) => bags.filter((b) => b.at.inCart && b.row === r).map((b) => put(b, -cartX)))}</Cart></Lift>
         {/* a sparrow comes down on the roof of the cart */}
-        {sparrow > 0 && (() => { const sx = cartX + 7 + (1 - sparrow) * 46; const sy = DECK_Y - 15.4 + sink - (1 - sparrow) * 30 - hop * 1.6; const flap = sparrow < 0.985; const beat = Math.sin(t * 1.25); return <g transform={`translate(${f2(sx)} ${f2(sy)}) scale(-1.7 1.7)`} {...line} strokeWidth="0.55"><path d="M-0.4 -0.1 v-1 M0.6 -0.1 v-1" /><path d="M-3.8 -1.6 L-1.4 -2.7 Q0 -4 1.4 -3.8 Q2.6 -5 3.4 -4 L4.2 -3.6 L3.3 -3.2 Q2.8 -1 0.6 -0.9 Q-1 -0.8 -1.6 -1.5 Z" fill="#B98354" /><path d="M1.2 -1.2 Q2.6 -1.6 3 -3 Q2 -3.2 1.6 -2.6 Z" fill="#F4E3C3" stroke="none" /><path d={flap ? `M0.8 -3 L-1.4 ${f2(-3 - 3.6 * beat)} L-1.8 -2.2 Z` : "M0.9 -2.9 L-2 -1.7 L-0.4 -1.5 Z"} fill="#7A4A2B" /><circle cx="2.7" cy="-3.8" r="0.28" fill={INK} stroke="none" /></g>; })()}
+        {sparrow > 0 && (() => { const sx = cartX + 7 + (1 - sparrow) * 46; const sy = DECK_Y - 15.4 + sink - (1 - sparrow) * 30 - hop * 1.6; const flap = sparrow < 0.985; const beat = Math.sin(t * 0.6); return <g transform={`translate(${f2(sx)} ${f2(sy)}) scale(-1.7 1.7)`} {...line} strokeWidth="0.55"><path d="M-0.4 -0.1 v-1 M0.6 -0.1 v-1" /><path d="M-3.8 -1.6 L-1.4 -2.7 Q0 -4 1.4 -3.8 Q2.6 -5 3.4 -4 L4.2 -3.6 L3.3 -3.2 Q2.8 -1 0.6 -0.9 Q-1 -0.8 -1.6 -1.5 Z" fill="#B98354" /><path d="M1.2 -1.2 Q2.6 -1.6 3 -3 Q2 -3.2 1.6 -2.6 Z" fill="#F4E3C3" stroke="none" /><path d={flap ? `M0.8 -3 L-1.4 ${f2(-3 - 3.6 * beat)} L-1.8 -2.2 Z` : "M0.9 -2.9 L-2 -1.7 L-0.4 -1.5 Z"} fill="#7A4A2B" /><circle cx="2.7" cy="-3.8" r="0.28" fill={INK} stroke="none" /></g>; })()}
       </g>}
     </g>
   );
 };
 /** Scales a thing of the stand out of the ground around its foot. */
-const Lift = ({ g, x, y, children }: { g: number; x: number; y: number; children: React.ReactNode }) => (g < 0.02 ? null : <g transform={g > 0.99 ? undefined : `translate(${f2(x)} ${y}) scale(${f2(g)}) translate(${f2(-x)} ${-y})`}>{children}</g>);
+const Lift = ({ g, x, y, children }: { g: number; x: number; y: number; children: React.ReactNode }) => (g < 0.02 ? null : <g transform={g > 0.99 ? undefined : `translate(${f2(x)} ${y}) scale(${f4(g)}) translate(${f2(-x)} ${-y})`}>{children}</g>);
 
 const LENS = { x: 133, y: 53, r: 42 };
 /** The lens grows softly and swings a little over its size. */
-const openLens = (t: number, a: number) => { const p = smooth(t, a, a + 24); return p + 0.07 * Math.sin(Math.PI * smooth(t, a + 12, a + 32)); };
+const openLens = (t: number, a: number) => smooth(t, a, a + 24);
 /** Round magnifier: first the main wheels at the touch, later the hold, the belt and the cart. */
 const Magnifier = ({ t }: { t: number }) => {
   const open = t < STOP ? openLens(t, TOUCH - 62) * (1 - smooth(t, TOUCH + 44, TOUCH + 64)) : openLens(t, STOP + 26);
@@ -281,7 +282,7 @@ const Magnifier = ({ t }: { t: number }) => {
   return (
     <g>
       <circle cx={f2(tx)} cy={f2(ty)} r={f2(spot * Math.min(1, open))} fill="none" stroke={PAPER} strokeWidth="3.6" opacity="0.9" /><path d={lead} stroke={PAPER} strokeWidth="3.6" opacity="0.9" /><circle cx={f2(tx)} cy={f2(ty)} r={f2(spot * Math.min(1, open))} fill="none" stroke={INK} strokeWidth="1.5" /><path d={lead} stroke={INK} strokeWidth="1.5" />
-      <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f2(open)})`}>
+      <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f4(open)})`}>
         <g clipPath="url(#airport-lens)"><circle r={LENS.r} fill="#CFE6F7" /><g transform={`scale(${zoom}) translate(${f2(-tx)} ${f2(-ty)})`}><World t={t} zoom={zoom} /></g><path d={`M-33 -14 A36 36 0 0 1 -14 -33`} fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.75" /></g>
         <circle r={LENS.r} fill="none" stroke={INK} strokeWidth="7" /><circle r={LENS.r} fill="none" stroke={YELLOW} strokeWidth="2.6" />
       </g>
@@ -289,17 +290,20 @@ const Magnifier = ({ t }: { t: number }) => {
   );
 };
 
-export const AirportObject: Draw = ({ t }) => (
-  <g opacity={ease(t, 0, 5)}>
+/** The landing is filmed in slow motion, so that the eye can follow the runway; on the stand the film picks up again. */
+const filmAt = (time: number) => 54 + 0.65 * time + 7 * Math.log(1 + Math.exp((time - 200) / 20));
+
+export const AirportObject: Draw = ({ t: time }) => { const t = filmAt(time); return (
+  <g opacity={ease(time, 0, 5)}>
     <defs>
       <clipPath id="airport-land"><path d={LAND} /></clipPath>
       <clipPath id="airport-lens"><circle r={LENS.r} /></clipPath>
       <clipPath id="airport-hold"><path d="M83.6 -60 H400 V60 H83.6 Z" /></clipPath>
     </defs>
     {/* rising sun and clouds float free */}
-    <g transform={`translate(27 ${f2(44 - 6 * ease(t, 0, 500))})`}><g transform={`rotate(${f2(t * 0.12)})`}>{range(10).map((i) => <path key={i} d="M0 -14.5 V-18.5" stroke={YELLOW} strokeWidth="3" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}</g><circle r="10.4" fill="#FFD23F" {...line} strokeWidth="2.6" /><path d="M-5.6 -3 A6.6 6.6 0 0 1 -1 -6.4" fill="none" stroke="#FFF3C4" strokeWidth="2" strokeLinecap="round" /></g>
+    <g transform={`translate(27 ${f2(44 - 6 * ease(t, 0, 500))})`}><g transform={`rotate(${f3(t * 0.12)})`}>{range(10).map((i) => <path key={i} d="M0 -14.5 V-18.5" stroke={YELLOW} strokeWidth="3" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}</g><circle r="10.4" fill="#FFD23F" {...line} strokeWidth="2.6" /><path d="M-5.6 -3 A6.6 6.6 0 0 1 -1 -6.4" fill="none" stroke="#FFF3C4" strokeWidth="2" strokeLinecap="round" /></g>
     {CLOUDS.map(([x, y, s], i) => <Cloud key={i} x={x + 4 * Math.sin(t * 0.006 + i * 1.8)} y={y} s={s} />)}
     <World t={t} zoom={1} />
     <Magnifier t={t} />
   </g>
-);
+); };

@@ -1,4 +1,4 @@
-import { GAUGE, GRIP_X, LINE_SPEED, LOOP, OPEN_AT, R, ROLLER_XS, ROPE_Y, STAY, TILT, TOWER_X, TYRES, TYRE_R, WHEEL_TURN, WHEEL_X, agesAt, doorAt, groundAt, leverAt, lineX, loadsAt, mod, placeAt, railAt, ropeAt, slipAt, slipLeft, soft, speedAt, swingAt, tickAt } from "./cableCarMotion";
+import { BEGIN, GAUGE, GRIP_X, LINE_SPEED, LOOP, OPEN_AT, R, ROLLER_XS, ROPE_Y, STAY, TILT, TOWER_X, TYRES, TYRE_R, WHEEL_TURN, WHEEL_X, agesAt, doorAt, groundAt, leverAt, lineX, loadsAt, mod, placeAt, railAt, ropeAt, slipAt, slipLeft, soft, speedAt, swingAt, tickAt } from "./cableCarMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
 
 /**
@@ -23,6 +23,8 @@ const MOVING_L = "#9CC1F7";
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const f2 = (v: number) => v.toFixed(2);
+const f3 = (v: number) => v.toFixed(3);
+const f4 = (v: number) => v.toFixed(4);
 const RAD = Math.PI / 180;
 const hash = (n: number) => { const v = Math.sin(n * 127.1 + 31.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -65,7 +67,7 @@ const GripSide = ({ a, leaving }: { a: number; leaving: boolean }) => {
       <path d="M-44 10 H44" stroke={INK} strokeWidth="7.4" /><path d="M-44 10 H44" stroke="#D7DDE5" strokeWidth="5" /><path d={range(9).map((i) => `M${f2(-60 + i * 15 + mod(run * 5, 15))} 12.6 l5 -5.2 M${f2(-52.5 + i * 15 + mod(run * 5, 15))} 12.6 l5 -5.2`).join(" ")} fill="none" stroke="#6C7685" strokeWidth="1.5" opacity={f2(strands)} /><path d="M-44 12 H44" stroke="#8D97A5" strokeWidth="1.2" opacity="0.7" /><path d={range(4).map((i) => `M${f2(-80 + i * 45 + mod(run * 5, 45))} 10.4 h${f2(4 + past * 1.4)}`).join(" ")} stroke="#5B6472" strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
       <g transform={`translate(0 ${f2(-1.5 * railAt(a))})`}>
         {/* running rollers, black slopes for the tower rollers, ribbed plate */}
-        {[-20, 20].map((x) => <g key={x} transform={`translate(${x} -1.5)`}><circle r="6" fill={SHELL} {...line} strokeWidth="1.5" /><g transform={`rotate(${f2(((leaving ? gx : -gx) * 5 / 6) / RAD)})`}><circle r="2.4" fill={STEEL_D} stroke={INK} strokeWidth="0.8" /><path d="M0 -3 V-4.8" stroke={SHELL_D} strokeWidth="1.4" /></g></g>)}
+        {[-20, 20].map((x) => <g key={x} transform={`translate(${x} -1.5)`}><circle r="6" fill={SHELL} {...line} strokeWidth="1.5" /><g transform={`rotate(${f3(((leaving ? gx : -gx) * 5 / 6) / RAD)})`}><circle r="2.4" fill={STEEL_D} stroke={INK} strokeWidth="0.8" /><path d="M0 -3 V-4.8" stroke={SHELL_D} strokeWidth="1.4" /></g></g>)}
         <path d="M-41 9.6 L-12 3.4 H12 L41 9.6 L40 7.4 L13 0.6 H-13 L-40 7.4 Z" fill={TYRE} {...line} strokeWidth="1.6" /><path d="M-34 6 L-13 1.8 M13 1.8 L34 6" stroke="#6B7280" strokeWidth="0.9" />
         <path d="M-27 -2 L-22 -6.4 H22 L27 -2 L20 0.4 H-20 Z" fill={TYRE} {...line} strokeWidth="1.5" /><path d={range(14).map((i) => `M${-19.5 + i * 3} -5.4 v3.4`).join(" ")} stroke="#6B7280" strokeWidth="0.8" />
         {/* springs, lever with its roller */}
@@ -96,7 +98,7 @@ const GripCut = ({ a }: { a: number }) => {
         <path d="M3 -1 L4 5.6 H13.6 V8.4 H8.6 L7 13 Q13 14 13.6 26 H8.6 Q8 17 2 16 L3.4 9 Q5.4 5 2.4 2 Z" fill={STEEL_D} {...line} strokeWidth="1.5" />
         {/* spring between lever and body, 25 % shorter when pressed */}
         {range(5).map((i) => { const k = i / 4; const [x, y] = [8.6 + (sx + 0.6 - 8.6) * k, foot + (sy + 2.4 - foot) * k]; return <g key={i}><path d={`M${f2(x - 2.7)} ${f2(y + 0.4)} L${f2(x + 2.7)} ${f2(y - 0.4)}`} {...line} strokeWidth="2.7" /><path d={`M${f2(x - 2.7)} ${f2(y + 0.4)} L${f2(x + 2.7)} ${f2(y - 0.4)}`} stroke="#E8ECF1" strokeWidth="1.3" strokeLinecap="round" /></g>; })}
-        <g transform={`translate(0 -6) rotate(${f2(turn)})`}>
+        <g transform={`translate(0 -6) rotate(${f3(turn)})`}>
           <path d="M-2.4 -2.6 L13 -9.4 L14.2 -7 L2.6 -0.6 Q-1.4 3 -3.4 8 Q-4.8 13 -1.4 17 L0.2 19.4 Q-4.4 20.4 -6.8 15 Q-9 6 -5 -0.8 Z" fill={MOVING} {...line} strokeWidth="1.5" /><circle r="1.6" fill={INK} />
         </g>
         <circle cx={f2(rx)} cy={f2(ry)} r="3.4" fill={SHELL} {...line} strokeWidth="1.4" /><circle cx={f2(rx)} cy={f2(ry)} r="0.9" fill={INK} />
@@ -107,7 +109,8 @@ const GripCut = ({ a }: { a: number }) => {
   );
 };
 
-export const CableCarObject: Draw = ({ t }) => {
+export const CableCarObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) + BEGIN;
   const f = mod(Math.max(0, t), LOOP);
   const zoom = SEEN;
   const bold = 1.1; // thin things keep a readable width
@@ -141,9 +144,9 @@ export const CableCarObject: Draw = ({ t }) => {
     /** Empty wooden bench: long flat boards only, nothing that could be taken for a passenger. */
     const bench = <path d={`M${f2(sideX + 1.5 * c)} 34.6 H${f2(sideX + side - 1.5 * c)} M${f2(sideX + 1.5 * c)} 32.4 H${f2(sideX + side - 1.5 * c)}`} stroke="#A9713F" strokeWidth="1.3" />;
     /** A flat crate of flowers on the floor, under the window line: seen only through the open door. */
-    const crate = <g transform={`translate(${f2(mid)} 0) scale(${f2(c)} 1)`}><path d="M-3.4 38.8 H3.4 V41 H-3.4 Z" fill="#C98D55" stroke={INK} strokeWidth="0.6" />{range(5).map((i) => <circle key={i} cx={-2.6 + i * 1.3} cy={38.2 - (i % 2) * 0.4} r="0.75" fill={i % 2 ? HAZARD : "#E86A8A"} stroke={INK} strokeWidth="0.25" />)}</g>;
+    const crate = <g transform={`translate(${f2(mid)} 0) scale(${f4(c)} 1)`}><path d="M-3.4 38.8 H3.4 V41 H-3.4 Z" fill="#C98D55" stroke={INK} strokeWidth="0.6" />{range(5).map((i) => <circle key={i} cx={-2.6 + i * 1.3} cy={38.2 - (i % 2) * 0.4} r="0.75" fill={i % 2 ? HAZARD : "#E86A8A"} stroke={INK} strokeWidth="0.25" />)}</g>;
     return (
-      <g transform={`translate(${f2(x)} ${f2(y)}) scale(${(1 - 0.06 * (z / GAUGE)).toFixed(3)}) rotate(${f2(lean)})`}>
+      <g transform={`translate(${f2(x)} ${f2(y)}) scale(${(1 - 0.06 * (z / GAUGE)).toFixed(4)}) rotate(${f3(lean)})`}>
         <defs><clipPath id={id}><rect x={f2(-w / 2)} y="20" width={f2(w)} height="22" rx="4.4" /></clipPath></defs>
         {/* hanger: curves round the rope, away from the wheel */}
         <path d={`M0 1 C${f2(-sin * 7)} 3 ${f2(-sin * 7)} 11 0 15 V19`} fill="none" {...line} strokeWidth={3 * bold} /><path d={`M0 1 C${f2(-sin * 7)} 3 ${f2(-sin * 7)} 11 0 15 V19`} fill="none" stroke={STEEL} strokeWidth={1.5 * bold} strokeLinecap="round" />
@@ -164,9 +167,9 @@ export const CableCarObject: Draw = ({ t }) => {
         </g>
         <path d={`M${f2(-w / 2 + 3.4)} 21.4 H${f2(w / 2 - 3.4)}`} stroke="#F2826F" strokeWidth="1" strokeLinecap="round" />
         {/* door lever on the roof */}
-        <path d="M0 0 V-2.6" transform={`translate(${f2(5 * c)} 19.6) rotate(${f2(-50 + 90 * door)})`} stroke={HAZARD} strokeWidth="1.1" strokeLinecap="round" />
+        <path d="M0 0 V-2.6" transform={`translate(${f2(5 * c)} 19.6) rotate(${f3(-50 + 90 * door)})`} stroke={HAZARD} strokeWidth="1.1" strokeLinecap="round" />
         {/* grip: slopes, jaw, springs, lever roller, running rollers */}
-        <g transform={`scale(${f2(reach)} 1)`}>
+        <g transform={`scale(${f4(reach)} 1)`}>
           <path d="M-8 -0.1 L-2.4 -1.3 H2.4 L8 -0.1 L2.4 -2 H-2.4 Z" fill={TYRE} {...line} strokeWidth="0.8" />
           <path d={`M-1.9 ${f2(-4.2 + 0.8 * press)} V-1.6 M1.9 ${f2(-4.2 + 0.8 * press)} V-1.6`} stroke={INK} strokeWidth="2.1" /><path d={`M-1.9 ${f2(-4.2 + 0.8 * press)} V-1.6 M1.9 ${f2(-4.2 + 0.8 * press)} V-1.6`} stroke={STEEL} strokeWidth="1.3" strokeDasharray="0.45 0.3" />
           <path d={`M-3.4 ${f2(-4.4 + 0.8 * press)} H3.4`} stroke={INK} strokeWidth="1.1" strokeLinecap="round" /><circle cy={f2(-5 + 1.5 * press)} r="1.1" fill={PAPER} stroke={INK} strokeWidth="0.7" />
@@ -179,7 +182,7 @@ export const CableCarObject: Draw = ({ t }) => {
 
   const tyres = (z: number) => (
     <g transform={`translate(0 ${f2(-z * TILT)})`}>
-      <path d={`M48 91.6 H150`} stroke={INK} strokeWidth="1.6" />{TYRES.map((q, i) => { const blur = soft((q.turn - 14) / 10); const turn = (z ? 1 : -1) * q.turn * f; return <g key={i} transform={`translate(${f2(q.x)} 91.6)`}><circle r={TYRE_R} fill={TYRE} stroke={INK} strokeWidth="0.7" /><circle r="1.3" fill={HAZARD} stroke={INK} strokeWidth="0.5" /><g opacity={f2(1 - blur)} transform={`rotate(${f2(turn)})`}>{range(5).map((k) => <path key={k} d="M0 -1.4 V-2.4" stroke="#8D97A5" strokeWidth="0.6" transform={`rotate(${k * 72})`} />)}</g><circle r="1.9" fill="none" stroke="#6B7280" strokeWidth="0.6" opacity={f2(blur)} /></g>; })}
+      <path d={`M48 91.6 H150`} stroke={INK} strokeWidth="1.6" />{TYRES.map((q, i) => { const blur = soft((q.turn - 14) / 10); const turn = (z ? 1 : -1) * q.turn * f; return <g key={i} transform={`translate(${f2(q.x)} 91.6)`}><circle r={TYRE_R} fill={TYRE} stroke={INK} strokeWidth="0.7" /><circle r="1.3" fill={HAZARD} stroke={INK} strokeWidth="0.5" /><g opacity={f2(1 - blur)} transform={`rotate(${f3(turn)})`}>{range(5).map((k) => <path key={k} d="M0 -1.4 V-2.4" stroke="#8D97A5" strokeWidth="0.6" transform={`rotate(${k * 72})`} />)}</g><circle r="1.9" fill="none" stroke="#6B7280" strokeWidth="0.6" opacity={f2(blur)} /></g>; })}
     </g>
   );
   /** Rope outside and inside the station, with worn places that travel along so that its speed can be seen. */
@@ -200,11 +203,11 @@ export const CableCarObject: Draw = ({ t }) => {
   const going = f + STAY - 234;
   const showIn = soft((f - 58) / 24) * (1 - soft((f - 146) / 24));
   const showOut = soft((f - 200) / 24) * (1 - soft((f - 262) / 24));
-  const lampOn = soft((f - 242) / 4) * (1 - soft((f - 330) / 8));
+  const lampOn = soft((f - 240) / 14) * (1 - soft((f - 326) / 20));
   const loop = (r: number) => `M${GRIP_X + 6} ${f2(147 + (r - R) * TILT)} H${WHEEL_X} A${f2(r)} ${f2(r * TILT)} 0 0 1 ${WHEEL_X} ${f2(147 - (R + r) * TILT)} H${GRIP_X + 6}`; // line on the floor beside the track
 
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={ease(time, 0, 5)}>
       <defs>
         <clipPath id="cablecar-side"><circle r="35.5" /></clipPath>
         <clipPath id="cablecar-cut"><circle r="20.5" /></clipPath>
@@ -212,7 +215,7 @@ export const CableCarObject: Draw = ({ t }) => {
       </defs>
       <g>
         {/* sun and small clouds */}
-        <circle cx="176" cy="36" r="10" fill="#FFD75E" {...line} strokeWidth="2.6" />{range(10).map((i) => <path key={i} d="M0 -13.6 V-17.2" stroke="#F2A81D" strokeWidth="2.6" strokeLinecap="round" transform={`translate(176 36) rotate(${f2(i * 36 + (f / LOOP) * 72)})`} />)}
+        <circle cx="176" cy="36" r="10" fill="#FFD75E" {...line} strokeWidth="2.6" />{range(10).map((i) => <path key={i} d="M0 -13.6 V-17.2" stroke="#F2A81D" strokeWidth="2.6" strokeLinecap="round" transform={`translate(176 36) rotate(${f3(i * 36 + (f / LOOP) * 72)})`} />)}
         {[[36, 60, 0.8], [140, 30, 0.6]].map(([x, y, s], i) => <path key={i} d="M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z" transform={`translate(${f2(x + 4 * wave(1, i * 2))} ${y}) scale(${s})`} fill={PAPER} {...line} strokeWidth={2.4 / s} />)}
         <g transform={`translate(${f2(100 - VIEW_X * zoom)} ${f2(100 - VIEW_Y * zoom)}) scale(${zoom})`}>
           {/* snow mountains */}
@@ -247,8 +250,8 @@ export const CableCarObject: Draw = ({ t }) => {
 
           {/* posts, spare grip on its hook, lamp */}
           {[82, 134].map((x) => <g key={x}><path d={`M${x - 4.4} 70 H${x + 4.4} L${x + 7} 141 H${x - 7} Z`} fill={SHELL} {...line} strokeWidth="1.9" /><path d={`M${x + 1.6} 72 H${x + 3.4} L${x + 5.8} 140 H${x + 2.6} Z`} fill={SHELL_D} /></g>)}
-          <path d="M80 110 h3.4 v3" fill="none" stroke={INK} strokeWidth="1.1" /><g transform={`rotate(${f2(1.2 * wave(6))} 82 111)`}><path d="M78.6 116 H85.4 M80.4 114 V119 M83.6 114 V119 M82 112 V123" stroke={IRON} strokeWidth="1.6" strokeLinecap="round" /></g>
-          <g transform={`rotate(${f2(wave(5))} 108 72)`}><path d="M108 72 V79" stroke={INK} strokeWidth="1" /><path d="M103.6 82 Q108 76 112.4 82 Z" fill={HAZARD} {...line} strokeWidth="1.1" /><path d="M105 82.6 L98 98 H118 L111 82.6 Z" fill="#FFF3C4" opacity="0.22" /></g>
+          <path d="M80 110 h3.4 v3" fill="none" stroke={INK} strokeWidth="1.1" /><g transform={`rotate(${f3(1.2 * wave(6))} 82 111)`}><path d="M78.6 116 H85.4 M80.4 114 V119 M83.6 114 V119 M82 112 V123" stroke={IRON} strokeWidth="1.6" strokeLinecap="round" /></g>
+          <g transform={`rotate(${f3(wave(5))} 108 72)`}><path d="M108 72 V79" stroke={INK} strokeWidth="1" /><path d="M103.6 82 Q108 76 112.4 82 Z" fill={HAZARD} {...line} strokeWidth="1.1" /><path d="M105 82.6 L98 98 H118 L111 82.6 Z" fill="#FFF3C4" opacity="0.22" /></g>
 
           {/* motor and gearbox on a yellow frame, below the wheel */}
           <path d="M34 140 L38 116 H66 L70 140 M37 128 H68" fill="none" {...line} strokeWidth="4" /><path d="M34 140 L38 116 H66 L70 140 M37 128 H68" fill="none" stroke={HAZARD} strokeWidth="1.9" strokeLinejoin="round" />
@@ -284,15 +287,15 @@ export const CableCarObject: Draw = ({ t }) => {
           {/* checking lamp: the grip holds */}
           <path d="M160.6 74 h7 v6.4 h-7 Z" fill={IRON} {...line} strokeWidth="1.2" /><circle cx="164.1" cy="77.2" r="1.9" fill="#39505A" stroke={INK} strokeWidth="0.6" /><g opacity={f2(lampOn)}><circle cx="164.1" cy="77.2" r="5" fill={LAMP_ON} opacity="0.35" /><circle cx="164.1" cy="77.2" r="1.9" fill={LAMP_ON} stroke={INK} strokeWidth="0.6" /></g>
           {/* wind bag and weather vane */}
-          <path d="M28 53.6 V29" stroke={INK} strokeWidth="1.6" strokeLinecap="round" /><g transform={`translate(28 30) rotate(${f2(24 + 7 * wind)})`}>{range(4).map((i) => <path key={i} d={`M${i * 5} ${-2.8 + i * 0.35} L${i * 5 + 5} ${-2.45 + i * 0.35} V${2.45 - i * 0.35} L${i * 5} ${2.8 - i * 0.35} Z`} fill={i % 2 ? PAPER : CAR} {...line} strokeWidth="1" transform={`rotate(${f2(3 * wave(10, -i))} ${i * 5} 0)`} />)}</g>
-          <path d="M120 47.6 V31" stroke={INK} strokeWidth="1.4" /><g transform={`translate(120 32) scale(${f2(0.75 + 0.25 * wave(3))} 1)`}><path d="M-7 0 H8 M8 -2 L11 0 L8 2 Z M-7 -2.6 L-3 0 L-7 2.6 Z" fill={IRON} stroke={INK} strokeWidth="1" /></g>
+          <path d="M28 53.6 V29" stroke={INK} strokeWidth="1.6" strokeLinecap="round" /><g transform={`translate(28 30) rotate(${f3(24 + 7 * wind)})`}>{range(4).map((i) => <path key={i} d={`M${i * 5} ${-2.8 + i * 0.35} L${i * 5 + 5} ${-2.45 + i * 0.35} V${2.45 - i * 0.35} L${i * 5} ${2.8 - i * 0.35} Z`} fill={i % 2 ? PAPER : CAR} {...line} strokeWidth="1" transform={`rotate(${f3(3 * wave(10, -i))} ${i * 5} 0)`} />)}</g>
+          <path d="M120 47.6 V31" stroke={INK} strokeWidth="1.4" /><g transform={`translate(120 32) scale(${f4(0.75 + 0.25 * wave(3))} 1)`}><path d="M-7 0 H8 M8 -2 L11 0 L8 2 Z M-7 -2.6 L-3 0 L-7 2.6 Z" fill={IRON} stroke={INK} strokeWidth="1" /></g>
 
           {/* fence and flowers in front, two cows on the meadow */}
           <path d={`M-2 166 H30 M-2 171 H30 ${range(5).map((i) => `M${-1 + i * 7.6} 162 V176`).join(" ")}`} stroke={INK} strokeWidth="3" strokeLinecap="round" /><path d={`M-2 166 H30 M-2 171 H30 ${range(5).map((i) => `M${-1 + i * 7.6} 162 V176`).join(" ")}`} stroke="#C98D55" strokeWidth="1.5" strokeLinecap="round" />
           {range(34).map((i) => { const x = 34 + i * 6.6 + hash(i) * 5; return <path key={i} d={`M${f2(x)} ${f2(167 + hash(i + 11) * 17)} l1.2 -3.6 l1.2 3.4 l1.6 -2.8`} fill="none" stroke="#4F8F3F" strokeWidth="1" strokeLinecap="round" />; })}
-          {range(20).map((i) => { const [gx, gy] = [[46, 176], [66, 183], [122, 177], [156, 173]][i % 4]; return <g key={i} transform={`translate(${f2(gx + (hash(i) - 0.5) * 17)} ${f2(gy + (hash(i + 30) - 0.5) * 8)}) rotate(${f2(4 * wave(5, i))})`}><path d="M0 0.6 V-4 M0 -0.6 q2 -0.4 2.2 -2" fill="none" stroke="#3F7F3C" strokeWidth="0.9" /><circle cy="-4.8" r={f2(1.1 + 0.6 * hash(i + 4))} fill={["#FFFFFF", "#E86A8A", HAZARD, "#7B6BE0"][i % 4]} stroke={INK} strokeWidth="0.4" /><circle cy="-4.8" r="0.5" fill={i % 4 === 2 ? "#A4553A" : HAZARD} /></g>; })}
+          {range(20).map((i) => { const [gx, gy] = [[46, 176], [66, 183], [122, 177], [156, 173]][i % 4]; return <g key={i} transform={`translate(${f2(gx + (hash(i) - 0.5) * 17)} ${f2(gy + (hash(i + 30) - 0.5) * 8)}) rotate(${f3(4 * wave(5, i))})`}><path d="M0 0.6 V-4 M0 -0.6 q2 -0.4 2.2 -2" fill="none" stroke="#3F7F3C" strokeWidth="0.9" /><circle cy="-4.8" r={f2(1.1 + 0.6 * hash(i + 4))} fill={["#FFFFFF", "#E86A8A", HAZARD, "#7B6BE0"][i % 4]} stroke={INK} strokeWidth="0.4" /><circle cy="-4.8" r="0.5" fill={i % 4 === 2 ? "#A4553A" : HAZARD} /></g>; })}
           <g transform="translate(92 176)"><path d="M-13 -6 H13 L11.6 3 H-11.6 Z" fill="#A9713F" {...line} strokeWidth="1.6" /><path d="M-12 -2 H12" stroke="#7E5029" strokeWidth="0.9" /><path d="M-11.6 -5.4 H11.6 V-4 H-11.6 Z" fill="#7FC4E8" /><path d={`M${f2(-7 + wave(9))} -4.7 h5 M${f2(3 - wave(9))} -4.7 h4`} stroke={PAPER} strokeWidth="0.7" /><path d="M14.6 3 V-14 H9.4" fill="none" {...line} strokeWidth="3.2" /><path d="M14.6 3 V-14 H9.4" fill="none" stroke="#C98D55" strokeWidth="1.5" /><path d="M9 -13 Q6.8 -12 6.6 -5" fill="none" stroke="#BFE3F5" strokeWidth="1.5" strokeLinecap="round" /><path d="M9 -13 Q6.8 -12 6.6 -5" fill="none" stroke={PAPER} strokeWidth="0.8" strokeDasharray="2 2" strokeDashoffset={f2(-mod(f * 0.8, 4))} /></g>
-          {[[186, 12, 1, 0], [232, 22, -1, 2]].map(([x, dy, s, p]) => { const graze = 12 * wave(3, p); return <g key={x} transform={`translate(${x} ${f2(groundAt(x) + dy)}) scale(${s} 1)`}><path d="M-7 -6 V0 M-4.4 -6 V0 M4 -6 V0 M6.4 -6 V0" stroke={INK} strokeWidth="1.8" /><path d="M-8.6 -12 H7 Q9 -11 8 -5.4 H-8 Q-9.6 -8 -8.6 -12 Z" fill="#B9764A" {...line} strokeWidth="1.3" /><path d="M-4 -11.6 q4 3 2 6 h-3 Z M3 -11.4 h3 v4 Z" fill={PAPER} /><g transform={`rotate(${f2(18 + graze)} 8 -10)`}><path d="M7 -13 L14 -12 L14.6 -9 L8 -8 Z" fill="#B9764A" {...line} strokeWidth="1.2" /><path d="M8.6 -13 l-1 -2.6 M10.4 -13 l0.8 -2.4" stroke={INK} strokeWidth="0.9" /></g><path d={`M-8.6 -11 q-3 2 ${f2(-1.4 + 1.4 * wave(8, p))} 7`} fill="none" stroke={INK} strokeWidth="1" /><circle cx="8.8" cy="-5" r="1.3" fill={HAZARD} stroke={INK} strokeWidth="0.6" /></g>; })}
+          {[[186, 12, 1, 0], [232, 22, -1, 2]].map(([x, dy, s, p]) => { const graze = 12 * wave(3, p); return <g key={x} transform={`translate(${x} ${f2(groundAt(x) + dy)}) scale(${s} 1)`}><path d="M-7 -6 V0 M-4.4 -6 V0 M4 -6 V0 M6.4 -6 V0" stroke={INK} strokeWidth="1.8" /><path d="M-8.6 -12 H7 Q9 -11 8 -5.4 H-8 Q-9.6 -8 -8.6 -12 Z" fill="#B9764A" {...line} strokeWidth="1.3" /><path d="M-4 -11.6 q4 3 2 6 h-3 Z M3 -11.4 h3 v4 Z" fill={PAPER} /><g transform={`rotate(${f3(18 + graze)} 8 -10)`}><path d="M7 -13 L14 -12 L14.6 -9 L8 -8 Z" fill="#B9764A" {...line} strokeWidth="1.2" /><path d="M8.6 -13 l-1 -2.6 M10.4 -13 l0.8 -2.4" stroke={INK} strokeWidth="0.9" /></g><path d={`M-8.6 -11 q-3 2 ${f2(-1.4 + 1.4 * wave(8, p))} 7`} fill="none" stroke={INK} strokeWidth="1" /><circle cx="8.8" cy="-5" r="1.3" fill={HAZARD} stroke={INK} strokeWidth="0.6" /></g>; })}
           <path d={FRONT_FIRS} fill="#2F6B4F" {...line} strokeWidth="2.2" />
           {/* the cloud that swallows the line */}
           <g transform={`translate(${f2(HIDDEN_X + 0.9 * wave(2))} ${f2(110 + 0.8 * wave(3))}) scale(0.92 1.16) translate(-264 -110)`}><path d={CLOUD} fill={PAPER} {...line} strokeWidth="4" /><path d="M246 98 Q252 103 258 99 M270 101 Q278 101 281 95 M262 74 Q267 66 275 68" fill="none" stroke="#C6D3E4" strokeWidth="3" strokeLinecap="round" /></g>
@@ -303,8 +306,8 @@ export const CableCarObject: Draw = ({ t }) => {
           <g key={i} opacity={f2(Math.min(1, show * 1.5))}>
             <circle cx={f2(sx)} cy={f2(sy)} r={f2(8.5 * zoom)} fill="none" stroke={INK} strokeWidth="2.6" /><circle cx={f2(sx)} cy={f2(sy)} r={f2(8.5 * zoom)} fill="none" stroke={HAZARD} strokeWidth="1.3" />
             <path d={`M50 50 L${f2(sx - ((sx - 50) / dist) * 9.4 * zoom)} ${f2(sy - ((sy - 50) / dist) * 9.4 * zoom)}`} stroke={INK} strokeWidth="2.8" /><path d={`M50 50 L${f2(sx - ((sx - 50) / dist) * 9.4 * zoom)} ${f2(sy - ((sy - 50) / dist) * 9.4 * zoom)}`} stroke={HAZARD} strokeWidth="1.3" />
-            <g transform={`translate(50 50) scale(${f2(0.4 + 0.6 * show)})`}><g clipPath="url(#cablecar-side)"><GripSide a={a} leaving={leaving} /></g><circle r="35.5" fill="none" stroke={INK} strokeWidth="4.6" /><circle r="35.5" fill="none" stroke={HAZARD} strokeWidth="1.8" /></g>
-            <g transform={`translate(102 34) scale(${f2(0.3 + 0.7 * show)})`}><g clipPath="url(#cablecar-cut)"><GripCut a={a} /></g><circle r="20.5" fill="none" stroke={INK} strokeWidth="4" /><circle r="20.5" fill="none" stroke={HAZARD} strokeWidth="1.6" /></g>
+            <g transform={`translate(50 50) scale(${f4(0.4 + 0.6 * show)})`}><g clipPath="url(#cablecar-side)"><GripSide a={a} leaving={leaving} /></g><circle r="35.5" fill="none" stroke={INK} strokeWidth="4.6" /><circle r="35.5" fill="none" stroke={HAZARD} strokeWidth="1.8" /></g>
+            <g transform={`translate(102 34) scale(${f4(0.3 + 0.7 * show)})`}><g clipPath="url(#cablecar-cut)"><GripCut a={a} /></g><circle r="20.5" fill="none" stroke={INK} strokeWidth="4" /><circle r="20.5" fill="none" stroke={HAZARD} strokeWidth="1.6" /></g>
           </g>
         ); })}
       </g>

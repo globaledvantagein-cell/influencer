@@ -16,13 +16,25 @@ export const simulate = (frames: number, start: State, step: (state: State, time
   }
   return out;
 };
-/** Value `i` of a simulation at time `t`, between frames too; before the start and after the end it holds. */
-export const stateAt = (run: State[], i: number, t: number) => {
-  const c = Math.min(run.length - 1, Math.max(0, t));
+/**
+ * Value at time `t` of a list with one value per frame, given as a function: a curve through the four values around, so
+ * speed runs on between them instead of changing at each. Holds before the start and after the end.
+ */
+export const curveAt = (value: (index: number) => number, length: number, t: number) => {
+  const c = Math.min(length - 1, Math.max(0, t));
   const a = Math.floor(c);
-  const b = Math.min(run.length - 1, a + 1);
-  return run[a][i] + (run[b][i] - run[a][i]) * (c - a);
+  if (a === c) return value(a);
+  const [p, q] = [value(a), value(a + 1)];
+  const step = q - p;
+  const before = a > 0 ? p - value(a - 1) : step;
+  const after = a + 2 < length ? value(a + 2) - q : step;
+  const slope = (u: number, v: number) => (u * v <= 0 ? 0 : (2 * u * v) / (u + v)); // never shoots past a state
+  const [m, n] = [slope(before, step), slope(step, after)];
+  const k = c - a;
+  return p + k * (m + k * (3 * step - 2 * m - n + k * (m + n - 2 * step)));
 };
+/** Value `i` of a simulation at time `t`, between frames too; before the start and after the end it holds. */
+export const stateAt = (run: State[], i: number, t: number) => curveAt((f) => run[f][i], run.length, t);
 
 /** One damped spring driven from outside: returns the acceleration. `w` = radians per frame, `z` = damping ratio. */
 export const spring = (x: number, v: number, w: number, z: number, push = 0) => push - w * w * x - 2 * z * w * v;

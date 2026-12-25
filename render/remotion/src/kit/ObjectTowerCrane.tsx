@@ -1,4 +1,5 @@
-import { type Draw, INK, PAPER, back, ease, reach } from "./objectStyle";
+import { puff, soft } from "./calm";
+import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 import { BACK_ARM, BASE, CLIMB, DOWN, GROUND, HOUSE, LAMPS, MAST_X, PACKS, PACK_X, RELEASE, STOREY, TIP, barsAt, bendAt, clamp01, coursesAt, downAt, formsAt, hookPlan, isBehind, jibAt, level, loadAt, mod, part, plasterAt, rainAt, scaffoldAt, slabAt, slideAt, strokeAt, swayAt, tilesAt, topX, when } from "./towerMotion";
 
 /**
@@ -93,7 +94,7 @@ const Finish = ({ t, dusk }: { t: number; dusk: number }) => {
   );
 };
 const Spruce = () => <g><path d="M0 0 V-11" {...line} strokeWidth="1.4" /><path d="M-4 -2 L0 -7 L4 -2 Z M-3.2 -5.2 L0 -10 L3.2 -5.2 Z M-2.3 -8.4 L0 -12.6 L2.3 -8.4 Z" fill="#2E8B4A" {...line} strokeWidth="1" /></g>;
-const Ribbons = ({ t }: { t: number }) => <g fill="none" strokeWidth="0.9" strokeLinecap="round">{["#E2404A", "#FFC21F", "#3B78C2"].map((c, i) => <path key={c} d={`M${f2(-1 + i)} ${-4 - i * 2} q${f2(3 + Math.sin(t * 0.22 + i))} ${f2(0.6 + Math.sin(t * 0.3 + i))} ${f2(6 + Math.sin(t * 0.2 + i) * 0.8)} ${f2(1 + Math.cos(t * 0.26 + i))}`} stroke={c} />)}</g>;
+const Ribbons = ({ t }: { t: number }) => <g fill="none" strokeWidth="0.9" strokeLinecap="round">{["#E2404A", "#FFC21F", "#3B78C2"].map((c, i) => <path key={c} d={`M${f2(-1 + i)} ${-4 - i * 2} q${f2(3 + Math.sin(t * 0.1 + i))} ${f2(0.6 + Math.sin(t * 0.13 + i))} ${f2(6 + Math.sin(t * 0.09 + i) * 0.8)} ${f2(1 + Math.cos(t * 0.11 + i))}`} stroke={c} />)}</g>;
 /** Rafters in three packs, battens, tiles from the eaves up in rows. */
 const Roof = ({ t, dusk }: { t: number; dusk: number }) => {
   if (t < PACKS[0]) return null;
@@ -101,13 +102,13 @@ const Roof = ({ t, dusk }: { t: number; dusk: number }) => {
   const packs = PACKS.filter((at) => t >= at).length;
   const tiles = tilesAt(t) * 9;
   const edge = (k: number) => [mix(HOUSE.x - 3, RAFTERS[0].head - 2, k), mix(HOUSE.x + HOUSE.w + 3, RAFTERS[8].head + 2, k)];
-  const battens = range(7).map((i) => { const k = (i + 0.6) / 7.4; const from = mix(RAFTERS[0].foot, RAFTERS[0].head, k); const reachTo = range(packs).map((p) => ({ p, k: part(t, PACKS[p] + 2 + i * 0.6, PACKS[p] + 8 + i * 0.6) })); const last = reachTo.reduce((x, q) => { const a = q.p ? mix(RAFTERS[q.p * 3 - 1].foot, RAFTERS[q.p * 3 - 1].head, k) : from; const b = mix(RAFTERS[q.p * 3 + 2].foot, RAFTERS[q.p * 3 + 2].head, k); return q.k > 0 ? mix(a, b, q.k) : x; }, from); return `M${f2(from)} ${f2(mix(eaves, RIDGE, k))} H${f2(last)}`; }).join(" ");
+  const battens = range(7).map((i) => { const k = (i + 0.6) / 7.4; const from = mix(RAFTERS[0].foot, RAFTERS[0].head, k); const reachTo = range(packs).map((p) => ({ p, k: part(t, PACKS[p] + 2 + i * 0.7, PACKS[p] + 16 + i * 0.7) })); const last = reachTo.reduce((x, q) => { const a = q.p ? mix(RAFTERS[q.p * 3 - 1].foot, RAFTERS[q.p * 3 - 1].head, k) : from; const b = mix(RAFTERS[q.p * 3 + 2].foot, RAFTERS[q.p * 3 + 2].head, k); return q.k > 0 ? mix(a, b, q.k) : x; }, from); return `M${f2(from)} ${f2(mix(eaves, RIDGE, k))} H${f2(last)}`; }).join(" ");
   return (
     <g>
       <path d={RAFTERS.slice(0, packs * 3).map((r) => `M${r.foot} ${eaves} L${f2(r.head)} ${RIDGE}`).join(" ")} {...line} strokeWidth="2.8" /><path d={RAFTERS.slice(0, packs * 3).map((r) => `M${r.foot} ${eaves} L${f2(r.head)} ${RIDGE}`).join(" ")} stroke="#E3A860" strokeWidth="1.4" strokeLinecap="round" /><path d={battens} stroke={INK} strokeWidth="1.6" /><path d={battens} stroke="#F0C98A" strokeWidth="0.8" />
       {packs > 0 && <path d={`M${f2(RAFTERS[0].head - 1)} ${RIDGE} H${f2(RAFTERS[packs * 3 - 1].head + 1)}`} {...line} strokeWidth="2.8" />}{packs > 0 && <path d={`M${f2(RAFTERS[0].head - 1)} ${RIDGE} H${f2(RAFTERS[packs * 3 - 1].head + 1)}`} stroke="#E3A860" strokeWidth="1.3" strokeLinecap="round" />}
       {range(9).map((i) => { const done = clamp01(tiles - i); if (done <= 0) return null; const [k0, k1] = [i / 9, (i + 1) / 9]; const [[a, b], [c, e]] = [edge(k0), edge(k1)]; const [y0, y1] = [mix(eaves + 1.6, RIDGE, k0), mix(eaves + 1.6, RIDGE, k1)]; const n = 26; return <g key={i}><path d={`M${f2(a)} ${f2(y0)} L${f2(c)} ${f2(y1)} H${f2(mix(c, e, done))} L${f2(mix(a, b, done))} ${f2(y0)} Z`} fill={blend(i % 2 ? "#C8503A" : "#D25B41", i % 2 ? "#8C3A3A" : "#96423F", dusk)} stroke={INK} strokeWidth="0.8" /><path d={range(Math.floor(n * done)).map((m) => `M${f2(mix(a, b, (m + 0.5 + (i % 2) * 0.5) / n))} ${f2(y0)} v-2.1`).join(" ")} stroke="#8F3323" strokeWidth="0.6" /></g>; })}
-      {tiles >= 9 && <g opacity={f2(ease(t, 396, 402))}><path d={`M${f2(edge(1)[0])} ${RIDGE} H${f2(edge(1)[1])}`} {...line} strokeWidth="3.4" /><path d={`M${f2(edge(1)[0])} ${RIDGE} H${f2(edge(1)[1])}`} stroke="#B4442F" strokeWidth="1.6" strokeLinecap="round" /><path d={`M${HOUSE.x - 4} ${eaves + 2} H${HOUSE.x + HOUSE.w + 4}`} {...line} strokeWidth="2.6" /><path d={`M${HOUSE.x - 4} ${eaves + 2} H${HOUSE.x + HOUSE.w + 4}`} stroke={STEEL} strokeWidth="1.2" />{[108, 144].map((x) => <g key={x}><path d={`M${x} 124 l0.9 -7 h6.2 l0.9 7 Z`} fill={PAPER} {...line} strokeWidth="1" /><path d={`M${x + 1.1} 123 l0.6 -5 h4.6 l0.6 5 Z`} fill={blend("#8CC4EA", "#3C5C86", dusk)} stroke="none" /></g>)}<path d="M100 114 V103 h6 V113 Z" fill="#B4684C" {...line} strokeWidth="1.2" /><path d="M99 103 h8" {...line} strokeWidth="1.6" /></g>}
+      {tiles >= 9 && <g opacity={f2(soft(t, 396, 410))}><path d={`M${f2(edge(1)[0])} ${RIDGE} H${f2(edge(1)[1])}`} {...line} strokeWidth="3.4" /><path d={`M${f2(edge(1)[0])} ${RIDGE} H${f2(edge(1)[1])}`} stroke="#B4442F" strokeWidth="1.6" strokeLinecap="round" /><path d={`M${HOUSE.x - 4} ${eaves + 2} H${HOUSE.x + HOUSE.w + 4}`} {...line} strokeWidth="2.6" /><path d={`M${HOUSE.x - 4} ${eaves + 2} H${HOUSE.x + HOUSE.w + 4}`} stroke={STEEL} strokeWidth="1.2" />{[108, 144].map((x) => <g key={x}><path d={`M${x} 124 l0.9 -7 h6.2 l0.9 7 Z`} fill={PAPER} {...line} strokeWidth="1" /><path d={`M${x + 1.1} 123 l0.6 -5 h4.6 l0.6 5 Z`} fill={blend("#8CC4EA", "#3C5C86", dusk)} stroke="none" /></g>)}<path d="M100 114 V103 h6 V113 Z" fill="#B4684C" {...line} strokeWidth="1.2" /><path d="M99 103 h8" {...line} strokeWidth="1.6" /></g>}
       {packs === 3 && <g transform={`translate(${f2(RAFTERS[7].head)} ${RIDGE})`}><Spruce /><Ribbons t={t} /></g>}
     </g>
   );
@@ -174,8 +175,8 @@ const Crane = ({ t, dusk }: { t: number; dusk: number }) => {
         <path d={`M${f2(hx - 9)} ${f2(cage + 2)} v8`} {...line} strokeWidth="4.4" /><path d={`M${f2(hx - 9)} ${f2(cage + 2)} v8`} stroke="#3B78C2" strokeWidth="2.4" strokeLinecap="round" /><path d={`M${f2(hx - 9)} ${f2(cage + 10)} v${f2(2.4 + stroke)}`} {...line} strokeWidth="2.6" /><path d={`M${f2(hx - 9)} ${f2(cage + 10)} v${f2(2.4 + stroke)}`} stroke={PAPER} strokeWidth="1.1" /><path d={`M${f2(hx - 10.6)} ${f2(cage + 12.8 + stroke)} H${f2(hx - 3)}`} {...line} strokeWidth="2" /></g>
       {/* counter jib with its slabs, winch and crow */}
       <path d={back} {...line} strokeWidth="2.4" /><path d={back} stroke={CRANE} strokeWidth="1.2" />{[31, 36, 41].map((r) => <Slab key={r} r={r} />)}
-      <g transform={`translate(${along(-20, -3.4)}) scale(${f2(Math.max(0.35, Math.abs(c)))} 1)`}><circle r="3.4" fill="#3B78C2" {...line} strokeWidth="1.2" /><path d="M0 -2.6 V2.6 M-2.6 0 H2.6" stroke={PAPER} strokeWidth="0.8" transform={`rotate(${f2(winch * 57.3)})`} /></g>
-      {(() => { const hop = part(t, CLIMB.first[0], CLIMB.first[0] + 5) - part(t, CLIMB.second[1], CLIMB.second[1] + 6); return <g transform={`translate(${along(-30, -4.8 - hop * 5)})`}><path d="M-3.4 0 Q-2 -3.4 1 -3 L2.6 -4.6 Q4.6 -4.6 4.4 -3 L6 -2.6 L4.2 -2 Q2.6 0.4 -0.4 0 L-4.6 1 Z" fill="#23262C" stroke={INK} strokeWidth="0.6" />{hop > 0.05 && <path d={`M-1 -2 Q-3 ${f2(-6 - 3 * Math.sin(t * 1.1))} -6 ${f2(-4 - 4 * Math.sin(t * 1.1))}`} fill="none" stroke="#23262C" strokeWidth="2" strokeLinecap="round" />}</g>; })()}
+      <g transform={`translate(${along(-20, -3.4)}) scale(${Math.max(0.35, Math.abs(c)).toFixed(4)} 1)`}><circle r="3.4" fill="#3B78C2" {...line} strokeWidth="1.2" /><path d="M0 -2.6 V2.6 M-2.6 0 H2.6" stroke={PAPER} strokeWidth="0.8" transform={`rotate(${f2(winch * 57.3)})`} /></g>
+      {(() => { const hop = part(t, CLIMB.first[0], CLIMB.first[0] + 5) - part(t, CLIMB.second[1], CLIMB.second[1] + 6); return <g transform={`translate(${along(-30, -4.8 - hop * 5)})`}><path d="M-3.4 0 Q-2 -3.4 1 -3 L2.6 -4.6 Q4.6 -4.6 4.4 -3 L6 -2.6 L4.2 -2 Q2.6 0.4 -0.4 0 L-4.6 1 Z" fill="#23262C" stroke={INK} strokeWidth="0.6" />{hop > 0.05 && <path d={`M-1 -2 Q-3 ${f2(-6 - 3 * Math.sin(t * 0.35))} -6 ${f2(-4 - 4 * Math.sin(t * 0.35))}`} fill="none" stroke="#23262C" strokeWidth="2" strokeLinecap="round" />}</g>; })()}
       {/* slewing ring, head with stay ropes */}
       <path d={`M${f2(hx - 5)} ${f2(jib + 2)} h10 v5.4 h-10 Z`} fill="#59627A" {...line} strokeWidth="1.4" /><path d={`M${f2(hx - 4.4)} ${f2(jib + 4.6)} h8.8`} stroke={STEEL} strokeWidth="1" strokeDasharray="1.2 1" strokeDashoffset={f2(plan.psi * 0.09)} />
       <path d={`M${f2(ax)} ${f2(ay)} L${along(-BACK_ARM + 4, -4.4)} M${f2(ax)} ${f2(ay)} L${along(46, -chord(46))} M${f2(ax)} ${f2(ay)} L${along(96, -chord(96))}`} stroke={INK} strokeWidth="1.1" fill="none" />
@@ -209,7 +210,7 @@ const Hook = ({ t }: { t: number }) => {
       <g transform={`translate(${f2(hx)} ${f2(hy)}) rotate(${f2(-a * 57.3)})`}>
         <path d="M-2.4 -2 H2.4 V1.6 H-2.4 Z" fill={CRANE} {...line} strokeWidth="1.1" /><path d="M-1.4 1 L1.2 -1.6" stroke="#E2262D" strokeWidth="1.1" /><path d="M0 1.6 v1.4 q2 0.8 0.6 2.2 q-1.6 0.8 -2.2 -0.8" fill="none" {...line} strokeWidth="1.2" />
         {load === "bricks" && <g><path d="M0 3 L-5 5.6 M0 3 L5 5.6" stroke={INK} strokeWidth="0.9" /><g transform="translate(0 4)"><path d="M-5 -2.4 V8 M5 -2.4 V8" stroke={INK} strokeWidth="0.7" /><Pallet rows={5} /></g></g>}
-        {load === "bucket" && <g transform="translate(0 4)"><Bucket isFull={!drips} />{pours && <path d="M-1 9.4 h2 l1.6 4 h-5.2 Z" fill="#A3A9AF" stroke={INK} strokeWidth="0.6" />}{drips && [0, 1].map((i) => { const q = mod(t / 7 + i / 2, 1); return <circle key={i} cx={i - 0.5} cy={f2(10 + q * q * 13)} r="0.8" fill="#8F969D" stroke="none" opacity={f2(1 - q)} />; })}</g>}
+        {load === "bucket" && <g transform="translate(0 4)"><Bucket isFull={!drips} />{pours && <path d="M-1 9.4 h2 l1.6 4 h-5.2 Z" fill="#A3A9AF" stroke={INK} strokeWidth="0.6" />}{drips && [0, 1].map((i) => { const q = mod(t / 17 + i / 2, 1); return <circle key={i} cx={i - 0.5} cy={f2(10 + q * q * 13)} r="0.8" fill="#8F969D" stroke="none" opacity={f2(puff(q))} />; })}</g>}
         {(load === "rafters" || load === "tree") && pack >= 0 && <g><path d="M0 3 L-7 9 M0 3 L7 9" stroke={INK} strokeWidth="0.9" /><g transform="translate(0 4)"><RafterPack at={pack} isLast={load === "tree"} t={t} /></g></g>}
       </g>
     </g>
@@ -251,7 +252,7 @@ const Weather = ({ t, dusk }: { t: number; dusk: number }) => {
       <g transform={`translate(${f2(112 + t * 0.15)} ${f2(26 + t * 0.012)})`} opacity={f2(sun)}><path d={range(10).map((i) => { const a = (i / 10) * Math.PI * 2 + t * 0.015; return `M${f2(Math.cos(a) * 11.4)} ${f2(Math.sin(a) * 11.4)} L${f2(Math.cos(a) * 14.6)} ${f2(Math.sin(a) * 14.6)}`; }).join(" ")} {...line} strokeWidth="2" /><circle r="8" fill="#FFCF40" {...line} strokeWidth="2.2" /></g>
       <path transform={`translate(${f2(96 + t * 0.12)} 33) scale(0.9)`} d={cloud} fill={blend(PAPER, "#E8C9C2", dusk)} {...line} strokeWidth="2.2" opacity={f2(1 - wet)} />
       <g transform="translate(150 24)" opacity={f2(night)}><path d="M2.4 -8 A8 8 0 1 0 8 2.4 A6.8 6.8 0 0 1 2.4 -8 Z" fill="#FFF3D0" {...line} strokeWidth="2" />{[[22, -6, 2.4], [32, 8, 1.8], [-20, -7, 1.9]].map(([x, y, r]) => <path key={x} d={`M${x} ${y - r} L${x + r * 0.3} ${f2(y - r * 0.3)} L${x + r} ${y} L${x + r * 0.3} ${f2(y + r * 0.3)} L${x} ${y + r} L${x - r * 0.3} ${f2(y + r * 0.3)} L${x - r} ${y} L${x - r * 0.3} ${f2(y - r * 0.3)} Z`} fill="#FFD466" {...line} strokeWidth="1" />)}</g>
-      {wet > 0 && <g opacity={f2(wet)}><path d={range(34).map((i) => { const x = 104 + rand(i) * 78; const y = 36 + mod(rand(i + 60) * 146 + t * 7.5, 146); return `M${f2(x)} ${f2(y)} l-1.1 5.4`; }).join(" ")} stroke="#5E9FD6" strokeWidth="1.2" strokeLinecap="round" /><path transform={`translate(${f2(132 + (t - 180) * 0.3)} 31) scale(1.7 1.35)`} d={cloud} fill="#94A1B2" {...line} strokeWidth="1.6" /><path transform={`translate(${f2(160 + (t - 180) * 0.2)} 34) scale(1.2)`} d={cloud} fill="#B3BECC" {...line} strokeWidth="1.9" /></g>}
+      {wet > 0 && <g opacity={f2(wet)}><path d={range(34).map((i) => { const x = 104 + rand(i) * 78; const y = 36 + mod(rand(i + 60) * 146 + t * 4.2, 146); return `M${f2(x)} ${f2(y)} l-1.1 5.4`; }).join(" ")} stroke="#5E9FD6" strokeWidth="1.2" strokeLinecap="round" /><path transform={`translate(${f2(132 + (t - 180) * 0.3)} 31) scale(1.7 1.35)`} d={cloud} fill="#94A1B2" {...line} strokeWidth="1.6" /><path transform={`translate(${f2(160 + (t - 180) * 0.2)} 34) scale(1.2)`} d={cloud} fill="#B3BECC" {...line} strokeWidth="1.9" /></g>}
     </g>
   );
 };
@@ -280,12 +281,12 @@ export const TowerCraneObject: Draw = ({ t }) => {
   const shot = CLOSE_UPS.findIndex((c) => t >= c.from && t < c.to);
   const lens = shot < 0 ? null : (() => {
     const c = CLOSE_UPS[shot];
-    const open = back(t, c.from, c.from + 9) * (1 - part(t, c.to - 9, c.to));
+    const open = part(t, c.from, c.from + 20) * (1 - part(t, c.to - 18, c.to));
     const at: [number, number] = shot === 0 ? [reach(t, [30, 62], [100, 118]), 176] : shot === 1 ? [topX(t) + 1, 153] : [65, jibAt(t) + 17];
     return { ...c, open, at };
   })();
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <defs><clipPath id="tower-lens"><circle r={LENS.r} /></clipPath><clipPath id="tower-wall"><rect x={HOUSE.x} y={wallTop} width={HOUSE.w} height={f2(BASE - wallTop)} /></clipPath><pattern id="tower-brick" patternUnits="userSpaceOnUse" width="4.8" height="2.32"><rect width="4.8" height="2.32" fill="#D0694A" /><path d="M0 0 H4.8 M0 1.16 H4.8 M0 0 V1.16 M2.4 1.16 V2.32" stroke="#9A4330" strokeWidth="0.34" /></pattern></defs>
       <g transform="translate(0 -3)">
         <Weather t={t} dusk={dusk} />{World}

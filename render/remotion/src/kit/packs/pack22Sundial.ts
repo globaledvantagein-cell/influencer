@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import { n1, poly, type Spot, springAt } from "./pack15Page";
+import { soft } from "./packTiming";
 
 /**
  * One summer day on a sundial, with a garden round it that keeps time as well.
@@ -104,8 +105,8 @@ export const bedsOf = () => (beds ??= HOURS.map((hour, i) => {
   }).sort((a, b) => a.y - b.y);
   return { hour, kind, plot: [...edge(hour - 0.44, hour + 0.44, INNER), ...edge(hour + 0.44, hour - 0.44, OUTER)], stone: side(hour, INNER - 7), blooms };
 }));
-/** 0 = bud, 1 = open; a little more than 1 when it springs open. */
-export const openAt = ({ hour, kind }: Bed, { at }: Bloom, t: number) => springAt(t - frameOf(hour) + 5 - at, 0.21, 0.15) - (kind.closes ? 0.9 * ramp(hourAt(t), kind.closes, kind.closes + 1.4) : 0);
+/** 0 = bud, 1 = open. */
+export const openAt = ({ hour, kind }: Bed, { at }: Bloom, t: number) => springAt(t - frameOf(hour) + 9 - at, 0.12) - (kind.closes ? 0.9 * soft(hourAt(t), kind.closes, kind.closes + 2.2) : 0);
 /** One flower head: closed, all petals stand together; open, they lie in a flat ring. `share` = how much of a petal is drawn. */
 export const petalsOf = (x: number, y: number, r: number, { petals, wide }: Kind, open: number, tilt: number, share = 1) => range(petals).map((i) => {
   const round = ((i + 0.5) / petals) * 2 - 1; // -1 ... 1 round the flower from the back
@@ -126,7 +127,14 @@ export const cloudsAt = (t: number, far: number, top: number): Cloud[] => [{ x: 
 /** Share of the sun that shines past the clouds. */
 export const brightAt = ([x, y]: Spot, clouds: Cloud[]) => clouds.reduce((k, cloud) => k * (1 - 0.72 * Math.exp(-(((x - cloud.x) / 17) ** 2) - ((y - cloud.y + 4) / 24) ** 2)), 1);
 /** A closed flight from flower to flower: quick start, soft landing, a while on every flower. */
-const LEG = 58;
+const LEG = 86;
+/** Which way a bee looks, -1 ... 1: it turns round softly when it leaves a flower. */
+export const beeLook = (stops: readonly Spot[], t: number, i: number) => {
+  const time = Math.max(0, t) / LEG + i * 0.37;
+  const n = Math.floor(time);
+  const side = (q: number) => (stops[(q + 1) % stops.length][0] < stops[q % stops.length][0] ? -1 : 1);
+  return mix(n > 0 ? side(n - 1) : side(n), side(n), soft(time - n, 0, 0.24));
+};
 export const beeAt = (stops: readonly Spot[], t: number, i: number): Spot => {
   const time = Math.max(0, t) / LEG + i * 0.37;
   const n = Math.floor(time);
@@ -136,16 +144,20 @@ export const beeAt = (stops: readonly Spot[], t: number, i: number): Spot => {
   const far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
   const bend = Math.sin(Math.PI * s) * (n % 2 ? 1 : -1) * Math.min(14, 0.25 * far);
   const loop = 5 * Math.sin(Math.PI * s) * Math.sin(Math.PI * 4 * s);
-  return [mix(a[0], b[0], s) - ((b[1] - a[1]) / far) * bend + 1.2 * Math.sin(t * 0.19 + i * 2), mix(a[1], b[1], s) + ((b[0] - a[0]) / far) * bend + loop + Math.sin(t * 0.27 + i)];
+  return [mix(a[0], b[0], s) - ((b[1] - a[1]) / far) * bend + 1.2 * Math.sin(t * 0.12 + i * 2), mix(a[1], b[1], s) + ((b[0] - a[0]) / far) * bend + loop + Math.sin(t * 0.16 + i)];
 };
 /** A butterfly comes in fluttering, sits on the gnomon at noon, opens and shuts its wings slowly, and leaves again. */
-export const butterflyAt = (t: number, seat: Spot, from: Spot, to: Spot): { at: Spot; wing: number } | undefined => {
+export const butterflyAt = (t: number, seat: Spot, from: Spot, to: Spot): { at: Spot; wing: number; seen: number } | undefined => {
   const [land, leave] = [frameOf(11), frameOf(14.6)];
-  const [coming, going] = [ramp(t, land - 70, land), ramp(t, leave, leave + 80)];
+  const [coming, going] = [ramp(t, land - 84, land), ramp(t, leave, leave + 96)];
   if (coming <= 0 || going >= 1) return undefined;
-  if (coming === 1 && going === 0) return { at: seat, wing: 0.62 + 0.38 * Math.sin((t - land) / 9) };
-  const s = going > 0 ? 1 - (1 - going) ** 1.6 : 1 - (1 - coming) ** 1.8;
+  const s = going > 0 ? soft(going, 0, 1) : soft(coming ** 0.85, 0, 1);
   const [a, b] = going > 0 ? [seat, to] : [from, seat];
-  const air = Math.sin(Math.PI * s);
-  return { at: [mix(a[0], b[0], s) + air * 7 * Math.sin(t / 6), mix(a[1], b[1], s) - air * (14 + 8 * Math.sin(t / 4.1))], wing: 0.55 + 0.45 * Math.sin(t * 1.15) };
+  const air = Math.sin(Math.PI * s) ** 2;
+  const rest = soft(t, land - 16, land + 8) * (1 - soft(t, leave - 8, leave + 14));
+  return {
+    at: [mix(a[0], b[0], s) + air * 7 * Math.sin(t / 12), mix(a[1], b[1], s) - air * (14 + 8 * Math.sin(t / 9))],
+    wing: mix(0.55 + 0.45 * Math.sin(t * 0.42), 0.62 + 0.38 * Math.sin((t - land) / 12), rest),
+    seen: soft(coming, 0, 0.28) * (1 - soft(going, 0.7, 1)),
+  };
 };

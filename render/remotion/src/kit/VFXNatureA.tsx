@@ -1,15 +1,17 @@
 import { noise2D } from "@remotion/noise";
 import React, { useId } from "react";
-import { random } from "remotion";
+import { interpolateColors, random } from "remotion";
 import { ashFlakes, BURN, edgeAt, isOnSheet, onEdge, restAt, SHEET } from "./burnMotion";
 import { FACETS, paperAt, PRINT, SQUEEZED, TIGHT } from "./crumpleMotion";
 import { frostOn, lengthAt } from "./frostMotion";
 import { EASE } from "./motion";
 import { childrenAt, CURL_END, curlAt, LIFE, type Point, ringAt } from "./natureAMotion";
 import { FLOOR, LONGEST, placeOf, raysOf, sparkOf, START } from "./sparkMotion";
+import { grow, slowly, soft, useSlowFx } from "./slowMotion";
 import { COLORS } from "./theme";
-import { Full, INK, mix, type ObjectFx, OnObject, ramp, range, type SceneFx, line, useFx } from "./vfxTools";
-import { InkFloor } from "./VFXNatureFloor";
+import { Full, INK, mix, type ObjectFx, OnObject, ramp, range, type SceneFx, line } from "./vfxTools";
+import { InkFloor, PAPER_TEMPO } from "./VFXNatureFloor";
+import { softAbs } from "./particleTools";
 
 /**
  * Effects taken from nature, each one computed from its law (natureAMotion.ts and friends). Same rules as VFX.tsx:
@@ -28,7 +30,7 @@ const FALL = 9; // frames in the air
 const EVERY = 30; // frames between two drops
 /** Drops of ink fall into water, open like umbrellas, break into smaller ones and dissolve. Creative work, "it spreads". */
 export const InkWater: React.FC<SceneFx & { color?: string; dark?: string }> = ({ color = COLORS.blue, dark = COLORS.blueDeep, zone, ...fx }) => {
-  const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
+  const { t, real, W, H, u, isLite, isOn, seen, power } = useSlowFx(fx, 0.62);
   const id = `ink-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const isWide = W > H;
@@ -43,7 +45,7 @@ export const InkWater: React.FC<SceneFx & { color?: string; dark?: string }> = (
     const place = places[n % places.length];
     return { n, age: t - n * EVERY, x: (place + (random(`ink-x${n}`) - 0.5) * 0.04) * W, r: r0 * (0.86 + random(`ink-r${n}`) * 0.3) * (0.8 + 0.2 * power) * (place === 0.5 ? 0.7 : 1) };
   });
-  const come = EASE.out(ramp(t, 0, 16));
+  const come = soft(real, 0, 34);
   // the surface: a calm swell and the rings that every drop sends out
   const surface = range(61).map((i) => {
     const x = (i / 60) * (W + 40) - 20;
@@ -125,23 +127,25 @@ const InkDrop: React.FC<{ n: number; t: number; u: number; age: number; x: numbe
 const SINGED = [[15, "#F3E2B8"], [10, "#DDAE68"], [6, "#A5672F"], [3, "#5B3018"], [1.2, "#24130D"]] as const;
 /** A sheet of paper behind the object burns away from a corner: glowing edge, brown rim, ash that curls and flies off. */
 export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
-  const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
+  const { t, real, W, H, isLite, isOn, seen, power } = useSlowFx(fx, PAPER_TEMPO);
   const id = `burn-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
-  const come = EASE.outBack(ramp(t, 0, 12));
+  const come = grow(real, 0, 28);
   const b = t - 14; // the sheet stands for a moment, then it catches fire
   const paper = { x: SHEET.x, y: SHEET.y, width: SHEET.w, height: SHEET.h };
   const edge = line(edgeAt(b));
   const isBurning = b > 0 && b < BURN + 14;
-  const breath = 0.86 + 0.14 * noise2D("burn-breath", t / 13, 0);
+  const breath = 0.86 + 0.14 * noise2D("burn-breath", t / 24, 0);
   const flames = !isBurning ? [] : range(isLite ? 8 : 17).map((i) => {
     // every flame lives on its own part of the edge, grows and shrinks, and stands upright whatever the edge does
-    const q = (i - (isLite ? 3.5 : 8)) * (isLite ? 44 : 21) + noise2D(`burn-q${i}`, t / 30, 3) * 12;
+    const q = (i - (isLite ? 3.5 : 8)) * (isLite ? 44 : 21) + noise2D(`burn-q${i}`, t / 40, 3) * 12;
     const [x, y] = onEdge(q, b);
-    const high = Math.max(0, 0.55 + noise2D(`burn-h${i}`, t / 10, i) * 0.6) * 34 * ramp(b, 0, 16) * (0.7 + 0.3 * power);
-    return { i, x, y, high: Math.min(high, y + 56), lean: noise2D(`burn-l${i}`, t / 12, i) * 9 };
-  }).filter((q) => isOnSheet(q.x, q.y) && q.high > 5);
-  const tongue = (q: (typeof flames)[number], k: number) => { const [w, h, l] = [q.high * 0.27 * k, q.high * k, q.lean * k]; return `M${(q.x - w).toFixed(1)} ${q.y.toFixed(1)}c${-w * 0.5} ${-h * 0.36} ${w * 0.5 + l * 0.2} ${-h * 0.55} ${w + l} ${-h}c${w * 0.35} ${h * 0.4} ${w * 1.6 - l * 0.6} ${h * 0.6} ${w - l} ${h}a${w} ${w * 0.8} 0 0 1 ${-w * 2} 0Z`; };
+    const high = Math.max(0, 0.55 + noise2D(`burn-h${i}`, t / 19, i) * 0.6) * 34 * soft(b, 0, 18) * (0.7 + 0.3 * power);
+    // it shrinks away where the edge comes to the rim of the sheet, and when nothing is left to burn
+    const inside = Math.min(x - SHEET.x, SHEET.x + SHEET.w - x, y - SHEET.y, SHEET.y + SHEET.h - y);
+    return { i, x, y, high: Math.min(high, y + 56) * soft(inside, 0, 26) * (1 - soft(b, BURN - 10, 24)), lean: noise2D(`burn-l${i}`, t / 21, i) * 9 };
+  }).filter((q) => isOnSheet(q.x, q.y) && q.high > 0.6);
+  const tongue = (q: (typeof flames)[number], k: number) => { const [w, h, l] = [q.high * 0.27 * k, q.high * k, q.lean * k]; return `M${(q.x - w).toFixed(2)} ${q.y.toFixed(2)}c${-w * 0.5} ${-h * 0.36} ${w * 0.5 + l * 0.2} ${-h * 0.55} ${w + l} ${-h}c${w * 0.35} ${h * 0.4} ${w * 1.6 - l * 0.6} ${h * 0.6} ${w - l} ${h}a${w} ${w * 0.8} 0 0 1 ${-w * 2} 0Z`; };
   const ash = isLite ? [] : ashFlakes().map((q) => ({ ...q, age: b - q.born })).filter((q) => q.age > 0 && q.age < (q.isLoose ? 40 : 15));
   return (
     <OnObject size={size} isBehind opacity={seen}>
@@ -150,7 +154,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
         <clipPath id={`${id}-r`}><path d={`M${line(restAt(b))}Z`} /></clipPath>
       </defs>
       <g transform={belowMark(room, 56)}>
-      <g transform={`translate(100 66) rotate(${-3 + (1 - come) * -9}) scale(${mix(0.6, 1, come)}) translate(-100 -66)`} opacity={ramp(t, 0, 5)}>
+      <g transform={`translate(100 66) rotate(${-3 + (1 - come) * -9}) scale(${mix(0.6, 1, come)}) translate(-100 -66)`} opacity={soft(real, 0, 14)}>
         <g clipPath={`url(#${id}-r)`}>
           <rect {...paper} rx="3" fill={INK} opacity="0.13" transform="translate(6 8)" />
           <rect {...paper} rx="3" fill="#FFFDF5" />
@@ -177,11 +181,11 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
           const loose = Math.max(0, q.age - 9 - random(`ash-l${q.i}`) * 7);
           const x = q.x + noise2D(`ash-n${q.i}`, q.age / 16, 0) * loose * 1.3;
           const y = q.y - loose * (1.1 + random(`ash-v${q.i}`) * 1.4) - loose * loose * 0.02;
-          const r = q.r * (1 - (q.isLoose ? ramp(q.age, 16, 40) * 0.8 : ramp(q.age, 5, 15)));
-          const flat = mix(1, 0.34, EASE.inOut(curl)) * (loose ? 0.62 + 0.38 * Math.abs(Math.cos(q.age / 6 + q.i)) : 1);
+          const r = q.r * soft(q.age, 0, 5) * (1 - (q.isLoose ? ramp(q.age, 16, 40) * 0.8 : ramp(q.age, 5, 15)));
+          const flat = mix(1, 0.34, EASE.inOut(curl)) * (loose ? 0.62 + 0.38 * softAbs(Math.cos(q.age / 8 + q.i)) : 1);
           return (
-            <g key={q.i} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(38 + q.i * 47 * (0.12 + curl * 0.06) + loose * (q.i % 2 ? 4 : -4)).toFixed(1)}) scale(${(r / 10).toFixed(3)} ${((r / 10) * flat).toFixed(3)})`} opacity={(1 - ramp(q.age, 30, 40)) * clearOfMark(x, y - r, W > H)}>
-              <path d="M-9 -3L-3 -9L5 -8L10 -1L6 8L-2 7L-8 5Z" fill="#37322F" stroke={q.age < 9 ? "#E5542A" : "#1B1614"} strokeWidth="1.8" />
+            <g key={q.i} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(38 + q.i * 47 * (0.12 + curl * 0.06) + loose * (q.i % 2 ? 4 : -4)).toFixed(2)}) scale(${(r / 10).toFixed(3)} ${((r / 10) * flat).toFixed(3)})`} opacity={(1 - soft(q.age, 24, 16)) * clearOfMark(x, y - r, W > H)}>
+              <path d="M-9 -3L-3 -9L5 -8L10 -1L6 8L-2 7L-8 5Z" fill="#37322F" stroke="#1B1614" strokeWidth="1.8" />{q.age < 14 && <path d="M-9 -3L-3 -9L5 -8L10 -1L6 8L-2 7L-8 5Z" fill="none" stroke="#E5542A" strokeWidth="1.8" opacity={1 - soft(q.age, 4, 10)} />}
               <path d="M-7 3C-3 8 4 8 8 2C4 4 -3 4 -7 3Z" fill="#8C8681" opacity={curl} />
             </g>
           );
@@ -199,7 +203,7 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
           if (!isOnSheet(x0, y0)) return null;
           const k = age / life;
           const [x, y] = [x0 + noise2D(`ember${i}`, age / 13, round) * age * 1.5, y0 - age * (1.5 + random(`ember-v${i}`) * 1.6)];
-          return <circle key={i} cx={x} cy={y} r={mix(3.4, 1.1, k)} fill={k < 0.4 ? "#FFC53D" : "#F0803A"} stroke="#B9401A" strokeWidth="1.1" opacity={(1 - ramp(k, 0.75, 1)) * clearOfMark(x, y - 3, W > H)} />;
+          return <circle key={i} cx={x} cy={y} r={mix(3.4, 1.1, k)} fill={interpolateColors(k, [0.2, 0.7], ["#FFC53D", "#F0803A"])} stroke="#B9401A" strokeWidth="1.1" opacity={soft(k, 0, 0.14) * (1 - soft(k, 0.55, 0.45)) * clearOfMark(x, y - 3, W > H)} />;
         })}
       </g>
       </g>
@@ -210,17 +214,18 @@ export const PaperBurn: React.FC<ObjectFx> = ({ size, room, ...fx }) => {
 /* ------------------------------------------------------------------ frost on the glass */
 /** Ice flowers grow in from the edges of the picture, as on a window: winter, cold, "applications are frozen". */
 export const Frost: React.FC<SceneFx> = ({ zone, ...fx }) => {
-  const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
+  const { real: t, W, H, u, isLite, isOn, seen, power } = useSlowFx(fx);
+  const grown = slowly(t, 0.72 * (0.7 + 0.3 * power), 40); // the needles start slowly, one after the other
   const id = `frost-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn) return null;
   const twigs = frostOn(W, H, zone?.text);
   // neighbours share a path: a few middle-sized paths are painted far faster than one with thousands of lines
   const beds: string[][] = [[], [], []];
   for (const q of twigs) {
-    const long = lengthAt(q, t * (0.7 + 0.3 * power));
-    if (long < 1.5 * u || (isLite && q.level === 2)) continue;
+    const long = lengthAt(q, grown);
+    if (long < 0.3 * u || (isLite && q.level === 2)) continue;
     const bed = Math.floor(q.crystal / 2);
-    beds[q.level][bed] = `${beds[q.level][bed] ?? ""}M${q.x.toFixed(0)} ${q.y.toFixed(0)}l${(q.ux * long).toFixed(1)} ${(q.uy * long).toFixed(1)}`;
+    beds[q.level][bed] = `${beds[q.level][bed] ?? ""}M${q.x.toFixed(2)} ${q.y.toFixed(2)}l${(q.ux * long).toFixed(2)} ${(q.uy * long).toFixed(2)}`;
   }
   const layer = (level: number, stroke: string, width: number, strokeLinecap: "butt" | "round" = "round") => beds[level].map((d, bed) => <path key={`${level}${stroke}${bed}`} d={d} stroke={stroke} strokeWidth={width * u} strokeLinecap={strokeLinecap} />);
   const cold = EASE.inOut(ramp(t, 0, 80));
@@ -241,20 +246,21 @@ export const Frost: React.FC<SceneFx> = ({ zone, ...fx }) => {
       </g>
       {/* flat faces of the ice catch the light one after the other */}
       {!isLite && range(16).map((i) => {
-        const clock = t / 62 + random(`glint-p${i}`);
+        const clock = t / 118 + random(`glint-p${i}`);
         const round = Math.floor(clock);
-        const k = Math.sin(Math.PI * ramp(clock - round, 0, 0.42));
+        const k = Math.sin(Math.PI * ramp(clock - round, 0, 0.5)) ** 2;
         const q = twigs[Math.floor(random(`glint-${i}-${round}`) * twigs.length)];
-        if (k <= 0.02 || q.level === 2 || lengthAt(q, t - 12) < 20 * u) return null;
+        if (k <= 0.02 || q.level === 2 || lengthAt(q, grown - 12) < 20 * u) return null;
         const r = (15 + random(`glint-r${i}`) * 13) * u * k;
-        return <path key={i} d={`M0 ${-r}Q${r * 0.1} ${-r * 0.1} ${r} 0Q${r * 0.1} ${r * 0.1} 0 ${r}Q${-r * 0.1} ${r * 0.1} ${-r} 0Q${-r * 0.1} ${-r * 0.1} 0 ${-r}Z`} fill="#FFFFFF" stroke="#3F74C2" strokeWidth={2.2 * u} transform={`translate(${(q.x + q.ux * q.long * 0.5).toFixed(1)} ${(q.y + q.uy * q.long * 0.5).toFixed(1)}) rotate(${(k * 24).toFixed(1)})`} />;
+        return <path key={i} d={`M0 ${-r}Q${r * 0.1} ${-r * 0.1} ${r} 0Q${r * 0.1} ${r * 0.1} 0 ${r}Q${-r * 0.1} ${r * 0.1} ${-r} 0Q${-r * 0.1} ${-r * 0.1} 0 ${-r}Z`} fill="#FFFFFF" stroke="#3F74C2" strokeWidth={2.2 * u * Math.min(1, k * 3)} transform={`translate(${(q.x + q.ux * q.long * 0.5).toFixed(2)} ${(q.y + q.uy * q.long * 0.5).toFixed(2)}) rotate(${(k * 24).toFixed(2)})`} />;
       })}
     </Full>
   );
 };
 
 /* ------------------------------------------------------------------ crumpled paper */
-const TONES = ["#9FA9BF", "#B7C0D1", "#CDD4E1", "#E0E5EE", "#F0F3F8", "#FFFFFF"];
+const FINE = 4; // steps between two of the six tones, so a facet that turns gets lighter without a hop
+const TONES = Array.from({ length: 5 * FINE + 1 }, (_, i) => interpolateColors(i / FINE, [0, 1, 2, 3, 4, 5], ["#9FA9BF", "#B7C0D1", "#CDD4E1", "#E0E5EE", "#F0F3F8", "#FFFFFF"]));
 const LAYERS = 20;
 /** The sheet in space, seen from the front: facets sorted into layers from far to near, equal tones drawn as one path. */
 const PaperSheet: React.FC<{ state: number; grow?: number; turn?: number; isLite: boolean }> = ({ state, grow = 1, turn = 0, isLite }) => {
@@ -269,17 +275,17 @@ const PaperSheet: React.FC<{ state: number; grow?: number; turn?: number; isLite
     const long = (Math.hypot(n[0], n[1], n[2]) || 1) * (isFront ? 1 : -1);
     const light = Math.max(0, (n[0] * -0.42 + n[1] * -0.62 + n[2] * 0.66) / long); // from the upper left, in front
     const z = (a[2] + b[2] + d[2]) / 3;
-    return { i, isFront, z, tone: Math.min(5, Math.floor(light * 6.6 + 0.65 * (1 - ramp(state, 0, 6)))), at: [a, b, d], d: `M${[a, b, d].map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L")}Z` };
+    return { i, isFront, z, tone: Math.max(0, Math.min(5 * FINE, Math.round((light * 6.6 + 0.65 * (1 - ramp(state, 0, 6)) - 0.5) * FINE))), at: [a, b, d], d: `M${[a, b, d].map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L")}Z` };
   });
   const low = Math.min(...facets.map((q) => q.z)); const high = Math.max(...facets.map((q) => q.z)) + 0.01;
   const layers = range(LAYERS).map((l) => facets.filter((q) => Math.floor(((q.z - low) / (high - low)) * LAYERS) === l));
-  const print = (list: typeof facets) => list.filter((q) => q.isFront).flatMap((q) => PRINT[q.i].map((piece) => `M${piece.map((share) => [0, 1].map((x) => (share[0] * q.at[0][x] + share[1] * q.at[1][x] + share[2] * q.at[2][x]).toFixed(1)).join(" ")).join("L")}`)).join("");
+  const print = (list: typeof facets) => list.filter((q) => q.isFront).flatMap((q) => PRINT[q.i].map((piece) => `M${piece.map((share) => [0, 1].map((x) => (share[0] * q.at[0][x] + share[1] * q.at[1][x] + share[2] * q.at[2][x]).toFixed(2)).join(" ")).join("L")}`)).join("");
   return (
     <>
       <path d={facets.map((q) => q.d).join("")} fill={INK} stroke={INK} strokeWidth="8" />
       {layers.map((list, l) => (
         <g key={l}>
-          {TONES.map((colour, tone) => { const d = list.filter((q) => q.tone === tone).map((q) => q.d).join(""); return d && <path key={tone} d={d} fill={colour} stroke={state < 2 ? colour : TONES[Math.max(0, tone - 1)]} strokeWidth="0.9" />; })}
+          {TONES.map((colour, tone) => { const d = list.filter((q) => q.tone === tone).map((q) => q.d).join(""); return d && <path key={tone} d={d} fill={colour} stroke={state < 2 ? colour : TONES[Math.max(0, tone - FINE)]} strokeWidth="0.9" />; })}
           {!isLite && state >= 2 && <path d={print(list)} fill="none" stroke="#7F8CA6" strokeWidth="3.6" strokeLinecap="butt" />}
         </g>
       ))}
@@ -290,51 +296,48 @@ const PaperSheet: React.FC<{ state: number; grow?: number; turn?: number; isLite
 
 const BALL = TIGHT + 6;
 const REST = { x: 243, y: 191 - BALL };
-/** Height above the floor of a ball let go at `high`: free fall, then jumps that keep a third of the speed. */
+/** Height above the floor of a ball let go at `high`: it falls from rest, the air under it brakes it, and it is set down without a hop. */
 const dropped = (age: number, high: number) => {
-  const g = 2.7; // a ball of 6 cm, half as fast as life
-  let [a, v] = [age - Math.sqrt((2 * high) / g), Math.sqrt(2 * high * g)];
-  if (a < 0) return high - (g * age * age) / 2;
-  for (let i = 0; i < 3; i++) { v *= 0.36; if (a < (2 * v) / g) return v * a - (g * a * a) / 2; a -= (2 * v) / g; }
-  return 0;
+  const p = Math.min(1, Math.max(0, age) / (1.75 * Math.sqrt((2 * high) / 2.7)));
+  return high * (1 - p * p) ** 2;
 };
 /**
- * A sheet of paper behind the object is squeezed into a ball, which drops beside it, jumps twice and springs open a
+ * A sheet of paper behind the object is squeezed into a ball, which sinks down beside it and springs open a
  * little: "forget the old rules", a rejected application. `isOpening`: a ball falls in and unfolds behind the object.
  */
 export const PaperCrumple: React.FC<ObjectFx & { isOpening?: boolean }> = ({ size, room, isOpening, ...fx }) => {
-  const { t, isLite, isOn, seen } = useFx(fx);
+  const { t, real, isLite, isOn, seen } = useSlowFx(fx, 0.72);
   if (!isOn) return null;
   const middle = { x: 100, y: 62 };
   let [x, y, state, grow, turn] = [middle.x, middle.y, 0, 1, -0.05];
   if (isOpening) {
     // in it falls, rests, jumps up to the shoulder of the object, opens and slides behind it; the folds stay in the paper
-    const jump = ramp(t, 34, 52);
+    const jump = EASE.camera(ramp(t, 30, 54));
     const open = EASE.inOut(ramp(t, 50, 98));
     const slide = EASE.inOut(ramp(t, 58, 98));
     const fall = dropped(t, 330);
-    x = mix(mix(REST.x, 192, jump), middle.x, slide); y = mix(mix(REST.y - fall, 2, EASE.out(jump)), middle.y, slide);
+    x = mix(mix(REST.x, 192, jump), middle.x, slide); y = mix(mix(REST.y - fall, 2, jump) - 26 * Math.sin(Math.PI * jump), middle.y, slide);
     state = mix(SQUEEZED, 5, open); grow = 1 + 0.12 * (1 - open);
-    turn = -0.05 - 1.9 * (1 - jump) + (t < 34 ? (1 - ramp(t, 0, 30)) * -1.4 : 0) + Math.sin(t / 26) * 0.012 * open;
+    turn = -0.05 - 1.9 * (1 - jump) + (1 - EASE.out(ramp(t, 0, 30))) * -1.4 + Math.sin(t / 26) * 0.012 * open;
   } else {
     // three squeezes, each one harder: the first fold gives way easily, the ball hardly any more
     const squeeze = 0.5 * EASE.inOut(ramp(t, 13, 36)) + 0.28 * EASE.inOut(ramp(t, 38, 54)) + 0.22 * EASE.inOut(ramp(t, 56, 69));
     state = squeeze * SQUEEZED;
     const away = EASE.inOut(ramp(t, 13, 48));
     const loose = Math.max(0, t - 73);
-    const roll = EASE.out(ramp(t, 85, 113)) * 7;
+    const roll = EASE.camera(ramp(t, 80, 118)) * 7;
     // while it is still big it stays far enough inside the picture of a Short
     const wide = TIGHT + 126 * (1 - squeeze) ** 2.1;
     x = -6 * Math.log(Math.exp(-mix(middle.x, REST.x - 7, away) / 6) + Math.exp((wide - 272) / 6)) + roll; // the smaller of the two, without a corner
     y = t < 73 ? mix(middle.y, 6, away) : REST.y - dropped(loose, REST.y - 6);
     grow = 1 + 0.13 * (loose ? 1 - Math.exp(-loose / 16) : 0); // the folds are springs
-    turn = -0.05 + away * 0.5 + ramp(t, 73, 91) * 0.55 + roll / BALL + Math.sin(t / 7) * 0.02 * ramp(t, 14, 24) * (1 - ramp(t, 62, 71));
+    turn = -0.05 + away * 0.5 + EASE.camera(ramp(t, 73, 95)) * 0.55 + roll / BALL;
   }
   const high = Math.max(0, REST.y - y);
   const near = isOpening ? 1 - ramp(t, 36, 48) : ramp(t, 58, 73);
-  const come = isOpening ? 1 : EASE.outBack(ramp(t, 0, 12));
+  const come = isOpening ? 1 : EASE.inOut(ramp(real, 0, 28));
   return (
-    <OnObject size={size} isBehind opacity={seen * ramp(t, 0, isOpening ? 1 : 5)}>
+    <OnObject size={size} isBehind opacity={seen * soft(real, 0, 14)}>
       <g transform={belowMark(room, 60)}>
       {near > 0 && <ellipse cx={x} cy={REST.y + BALL} rx={BALL * (0.75 + high / 260)} ry={5} fill={INK} opacity={0.2 * near * (1 - Math.min(0.8, high / 220))} />}
       <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(mix(0.7, 1, come) * mix(0.86, 1, ramp(state, 0, SQUEEZED * 0.8))).toFixed(4)})`}>
@@ -353,8 +356,8 @@ const WHEEL = 25;
 const PER_FRAME = 5.6;
 /** Beam, saw and sparks on the artboard, for a floor at height `ground`: `back` lies behind the object, `front` before it. */
 const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power: number; isLite: boolean; isLow: boolean; ground: number; id: string }) => {
-  const down = EASE.inOut(ramp(t, 0, 13));
-  const cut = t - 13; // from here the wheel touches the steel
+  const down = EASE.camera(ramp(t, 0, 16));
+  const cut = t - 15; // from here the wheel touches the steel
   const rate = PER_FRAME * (isLite ? 0.45 : 1) * power;
   // pressed harder and softer, as by a real arm; every spark has its number, so nothing changes between two frames
   const alive = cut <= 0 ? [] : range(Math.ceil(LONGEST * rate)).map((k) => Math.floor(cut * rate) - k).filter((n) => {
@@ -362,7 +365,7 @@ const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power
     return n >= 0 && random(`press${n % 977}`) < (0.72 + 0.28 * Math.sin(born / 19) * Math.sin(born / 7.3 + 1)) * ramp(born, -4, 16);
   }).map((n) => ({ n, s: sparkOf(n, ground), age: cut - n / rate })).filter(({ s, age }) => age < Math.min(s.life, s.burst + 11) && (s.isLow || !isLow));
   const streaks = alive.filter(({ s, age }) => age < s.burst);
-  const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(1)).join(" ");
+  const at = (s: ReturnType<typeof sparkOf>, age: number) => placeOf(s, age).map((v) => v.toFixed(2)).join(" ");
   const shower = (isFront: boolean) => HEAT.map(([from, core, rim], h) => {
     const list = streaks.filter(({ s, age }) => { const k = age / s.life; return s.isFront === isFront && k >= from && k < (HEAT[h + 1]?.[0] ?? 2); });
     // a streak is the way flown while the shutter is open: long and bright near the wheel, short at the end, thin at its tail
@@ -373,10 +376,10 @@ const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power
     return head && <g key={h}><path d={tail} stroke={rim} strokeWidth={w * 0.55 + 0.7} /><path d={head} stroke={rim} strokeWidth={w + 1.2} /><path d={`${tail}${head}`} stroke={core} strokeWidth={w * 0.8} /></g>;
   });
   const bursts = (isFront: boolean) => {
-    const d = alive.filter(({ s, age }) => s.isFront === isFront && age >= s.burst).flatMap(({ n, s, age }) => raysOf(n, s, age - s.burst)).map((q) => `M${q[0].toFixed(1)} ${q[1].toFixed(1)}L${q[2].toFixed(1)} ${q[3].toFixed(1)}`).join("");
+    const d = alive.filter(({ s, age }) => s.isFront === isFront && age >= s.burst).flatMap(({ n, s, age }) => raysOf(n, s, age - s.burst)).map((q) => `M${q[0].toFixed(2)} ${q[1].toFixed(2)}L${q[2].toFixed(2)} ${q[3].toFixed(2)}`).join("");
     return d && <><path d={d} stroke="#E0701F" strokeWidth="2" /><path d={d} stroke="#FFE07A" strokeWidth="0.95" /></>;
   };
-  const heat = ramp(cut, 0, 10) * (0.9 + 0.1 * noise2D("grind-heat", t / 9, 0));
+  const heat = ramp(cut, 0, 10) * (0.9 + 0.1 * noise2D("grind-heat", t / 16, 0));
   const [wx, wy] = [START.x, START.y - WHEEL + 3];
   const pivot = [-118, START.y - 14];
   const back = (
@@ -391,25 +394,25 @@ const drawGrinder = ({ t, power, isLite, isLow, ground, id }: { t: number; power
         <g transform={`rotate(${((1 - down) * -17).toFixed(2)} ${pivot[0]} ${pivot[1]})`}>
           <path d={`M${pivot[0]} ${pivot[1]}L${wx} ${wy}`} stroke={INK} strokeWidth="17" /><path d={`M${pivot[0]} ${pivot[1]}L${wx} ${wy}`} stroke="#3C4A66" strokeWidth="8" />
           <circle cx={wx} cy={wy} r={WHEEL} fill="#4A5163" stroke={INK} strokeWidth="4.4" />
-          <circle cx={wx} cy={wy} r={WHEEL - 6} fill="none" stroke="#707A90" strokeWidth="2.4" strokeDasharray="17 9 6 9" transform={`rotate(${-t * 47} ${wx} ${wy})`} />
+          <circle cx={wx} cy={wy} r={WHEEL - 6} fill="none" stroke="#707A90" strokeWidth="2.4" strokeDasharray="17 9 6 9" transform={`rotate(${-t * 19} ${wx} ${wy})`} />
           <path d={`M${wx - WHEEL - 7} ${wy + 3}A${WHEEL + 7} ${WHEEL + 7} 0 0 1 ${wx + WHEEL + 5} ${wy - 11}L${wx + 9} ${wy - 3}A10 10 0 0 0 ${wx - 9} ${wy + 3}Z`} fill={COLORS.yellow} stroke={INK} strokeWidth="4.6" />
           <circle cx={wx} cy={wy} r="7.5" fill="#D5DBE6" stroke={INK} strokeWidth="4" />
         </g>
         <path d={`M${pivot[0] - 17} ${START.y}L${pivot[0] - 8} ${pivot[1] - 4}H${pivot[0] + 8}L${pivot[0] + 17} ${START.y}Z`} fill="#3C4A66" stroke={INK} strokeWidth="4.6" /><circle cx={pivot[0]} cy={pivot[1]} r="4" fill="#D5DBE6" stroke={INK} strokeWidth="3" />
-        {cut > 0 && <path d={range(8).map((i) => { const a = -0.9 + (i / 7) * 1.9; const r = 9 + noise2D(`grind-star${i}`, t / 3, i) * 5 + (i % 2) * 6; return `M${START.x + 3} ${START.y}L${(START.x + 3 + Math.cos(a) * r).toFixed(1)} ${(START.y + Math.sin(a) * r).toFixed(1)}`; }).join("")} stroke="#FFF3B8" strokeWidth="3" opacity={heat} />}
+        {cut > 0 && <path d={range(8).map((i) => { const a = -0.9 + (i / 7) * 1.9; const r = 9 + noise2D(`grind-star${i}`, t / 9, i) * 5 + (i % 2) * 6; return `M${START.x + 3} ${START.y}L${(START.x + 3 + Math.cos(a) * r).toFixed(2)} ${(START.y + Math.sin(a) * r).toFixed(2)}`; }).join("")} stroke="#FFF3B8" strokeWidth="3" opacity={heat} />}
     </>
   );
   return { cut, back, front: <g fill="none">{shower(true)}{bursts(true)}</g> };
 };
 /** A cut-off saw comes down on a steel beam and throws a shower of sparks: trades, metal, hard work. This one works beside the object of a 16:9 scene. */
 export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
-  const { t, W, H, isLite, isOn, seen, power } = useFx(fx);
+  const { t, real, W, H, isLite, isOn, seen, power } = useSlowFx(fx, 0.6, { wake: 24 });
   const id = `grind-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn || H > W) return null;
   const { back, front } = drawGrinder({ t, power, isLite, isLow: true, ground: FLOOR, id });
   return (
     <>
-      <OnObject size={size} isBehind opacity={seen * ramp(t, 0, 5)}>{back}</OnObject>
+      <OnObject size={size} isBehind opacity={seen * soft(real, 0, 16)}>{back}</OnObject>
       {/* a few fly past in front of the object; the floor ends above the text */}
       <OnObject size={size} opacity={seen}>{front}</OnObject>
     </>
@@ -417,16 +420,16 @@ export const GrinderSparks: React.FC<ObjectFx> = ({ size, ...fx }) => {
 };
 /** The same on a Short, where the room is: under the words, the whole width of the picture. */
 export const GrinderFloor: React.FC<SceneFx> = (fx) => {
-  const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
+  const { t, real, W, H, u, isLite, isOn, seen, power } = useSlowFx(fx, 0.6, { wake: 24 });
   const id = `grind-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!isOn || W > H) return null;
   const DROP = 104; // from the wheel down to the floor
   const k = 2.6 * u;
   const { cut, back, front } = drawGrinder({ t, power, isLite, isLow: false, ground: START.y + DROP, id });
   // what has gone out lies on the floor as black grit, more and more of it
-  const grit = range(Math.min(90, Math.max(0, Math.floor((cut - 40) * 0.8)))).map((i) => `M${(START.x + 40 + random(`grit-x${i}`) ** 0.8 * 290).toFixed(1)} ${(START.y + DROP + (random(`grit-y${i}`) - 0.4) * 9).toFixed(1)}h.01`).join("");
+  const grit = range(Math.min(90, Math.max(0, Math.floor((cut - 40) * 0.8)))).map((i) => `M${(START.x + 40 + random(`grit-x${i}`) ** 0.8 * 290).toFixed(2)} ${(START.y + DROP + (random(`grit-y${i}`) - 0.4) * 9).toFixed(2)}h.01`).join("");
   return (
-    <Full opacity={seen * ramp(t, 0, 5)}>
+    <Full opacity={seen * soft(real, 0, 16)}>
       <g transform={`translate(${285 * u} ${H * 0.945}) scale(${k}) translate(${-START.x} ${-START.y - DROP})`}>
         <ellipse cx={START.x + 150} cy={START.y + DROP + 1} rx="170" ry="8" fill={INK} opacity="0.1" />
         {back}

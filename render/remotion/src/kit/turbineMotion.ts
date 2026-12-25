@@ -3,6 +3,8 @@
  * axis at 8 degrees per second at most, the tower is a spring of 0.32 Hz. The rotor needs almost a minute to start, and a
  * gust hardly makes it faster. Also here: the camera and the shapes in metres, so that the drawing is a true projection.
  */
+import { curveAt } from "./physics";
+
 const TAU = Math.PI * 2;
 const RADIUS = 63;
 const GEAR = 97;
@@ -89,19 +91,17 @@ let table: Film[] | null = null;
 export const filmAt = (t: number): Film => {
   table ??= film();
   if (t >= LAST) { const end = table[LAST]; const q = t - LAST; return { ...end, second: end.second + q / 15, seen: end.seen + q * 2 * 0.2 * end.rpm }; }
-  const n = Math.floor(Math.max(0, t));
-  const k = Math.max(0, t) - n;
-  const [a, b] = [table[n], table[n + 1]];
-  return Object.fromEntries((Object.keys(a) as (keyof Film)[]).map((key) => [key, a[key] + (b[key] - a[key]) * k])) as Film;
+  const rows = table;
+  return Object.fromEntries((Object.keys(rows[0]) as (keyof Film)[]).map((key) => [key, curveAt((i) => rows[i][key], rows.length, Math.max(0, t))])) as Film;
 };
 
-/** Angle between the line of sight and the rotor axis, in degrees: constant speed, 6 frames of ease at both ends. */
-export const yawAt = (t: number) => { const [a, b] = TURN; const q = Math.min(b - a, Math.max(0, t - a)); const len = b - a; const way = q < 6 ? (q * q) / 12 : q > len - 6 ? len - 6 - (len - q) ** 2 / 12 : q - 3; return 62 - (32 * way) / (len - 6); };
-export const windFromAt = (t: number) => 62 - 32 * smooth((t - 5) / 4);
-/** The vane on the roof points into the wind before anything else moves: a damped swing with two overshoots. */
-export const vaneAt = (t: number) => { const q = t - 5; return q <= 0 ? 62 : 30 + 32 * Math.exp(-0.13 * q) * (Math.cos(0.45 * q) + 0.29 * Math.sin(0.45 * q)); };
+/** Angle between the line of sight and the rotor axis, in degrees: constant speed, 20 frames of ease at both ends. */
+export const yawAt = (t: number) => { const [a, b] = TURN; const q = Math.min(b - a, Math.max(0, t - a)); const len = b - a; const way = q < 20 ? (q * q) / 40 : q > len - 20 ? len - 20 - (len - q) ** 2 / 40 : q - 10; return 62 - (32 * way) / (len - 20); };
+export const windFromAt = (t: number) => 62 - 32 * smooth((t - 2) / 24);
+/** The vane on the roof points into the wind before anything else moves. */
+export const vaneAt = (t: number) => 62 - 32 * smooth((t - 4) / 32);
 /** 1 = the brake callipers hold the ring on the tower. */
-export const brakeAt = (t: number) => 1 - smooth((t - 20) / 7) + smooth((t - 116) / 5);
+export const brakeAt = (t: number) => 1 - smooth((t - 14) / 16) + smooth((t - 112) / 16);
 
 // ------------------------------------------------------------------ space: x right, y away from us, z up, in metres
 export type P3 = [number, number, number];

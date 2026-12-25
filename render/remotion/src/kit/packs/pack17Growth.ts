@@ -1,6 +1,7 @@
 import { mix, pick, range } from "../vfxTools";
 import { byTone, pathOf, prismFaces, type Spot } from "./pack17Facets";
 import type { Page, ScenePage } from "./pack17Page";
+import { inOut, soft } from "./packTiming";
 
 /**
  * Crystals from a kit for children (ammonium phosphate with food colour: four-sided needles with a pointed end).
@@ -11,11 +12,13 @@ import type { Page, ScenePage } from "./pack17Page";
  * root of time: half its size after a quarter of the time. Blue from the left and yellow from the right meet as green.
  * The big crystal in the middle glass hangs on a thread that turns to and fro: a torsion pendulum, 150 frames a turn.
  */
-export const DIPPED = 14; // the threads touch the liquid
+export const DIPPED = 22; // the threads touch the liquid
 export const CLIMB = 54; // frames until the liquid is at the object
-const climbed = (t: number) => Math.sqrt(Math.max(0, Math.min(1, (t - DIPPED) / CLIMB)));
+const climbed = (t: number) => 1 - (1 - Math.max(0, Math.min(1, (t - DIPPED) / CLIMB))) ** 2;
+/** When the liquid gets to this part of the thread. */
+const reachedAt = (part: number) => DIPPED + CLIMB * (1 - Math.sqrt(1 - Math.min(1, part)));
 /** Part of its full size that a crystal has reached. */
-const grownAt = (age: number, lasts: number) => (age <= 0 ? 0 : Math.sqrt(Math.min(1, age / lasts)) * (1 + 0.04 * Math.min(1, age / lasts / 3)));
+const grownAt = (age: number, lasts: number) => (age <= 0 ? 0 : (1 - (1 - Math.min(1, age / lasts)) ** 2.4) * soft(age, 0, 26) * (1 + 0.04 * Math.min(1, age / lasts / 3)));
 /** The salt that is in the crystals is missing in the glass, and water dries off: the level sinks. */
 export const levelAt = (t: number) => 1 - 0.2 * Math.max(0, Math.min(1, (t - DIPPED) / 190)) ** 0.8;
 export const dayAt = (t: number) => 1 + Math.round(29 * Math.max(0, Math.min(1, (t - DIPPED) / 150)));
@@ -50,9 +53,9 @@ export const wetAt = climbed;
 export const beadsAt = (strand: Strand, t: number) => {
   const grown = strand.spots.flatMap(({ s, at, angle, size, wide, turn }) => {
     // wet since: the climb turned round
-    const age = t - DIPPED - CLIMB * (s / strand.long) ** 2 - 5;
+    const age = t - reachedAt(s / strand.long) - 3;
     const k = grownAt(age, 90);
-    return k < 0.12 ? [] : [prismFaces({ x: at[0], y: at[1], angle, long: size * k, wide: wide * k, tip: size * k * 0.45, turn, sides: 4 })];
+    return k < 0.01 ? [] : [prismFaces({ x: at[0], y: at[1], angle, long: size * k, wide: wide * k, tip: size * k * 0.45, turn, sides: 4 })];
   });
   return { fill: byTone(grown.flatMap(({ faces }) => faces)), outline: grown.map(({ outline }) => pathOf(outline)).join("") };
 };
@@ -118,16 +121,18 @@ const clusterAt = (seeds: readonly Seed[], t: number, scale: number, name: strin
   const grown = seeds.filter((seed) => seed.hue === hue && t > seed.at).map((seed) => {
     const k = grownAt(t - seed.at, seed.lasts);
     const long = seed.long * k * scale;
-    const wide = seed.wide * (0.35 + 0.65 * k);
+    const wide = seed.wide * (0.35 + 0.65 * k) * soft(k, 0, 0.3);
     const prism = prismFaces({ x: seed.x, y: seed.y, angle: seed.angle, long, wide, tip: wide * 1.7, turn: seed.turn, sides: 4 });
     const [ax, ay] = [Math.cos(seed.angle), Math.sin(seed.angle)];
     const slow = Math.min(1, (t - seed.at) / seed.lasts);
     const layers = long < 70 ? "" : range(2).map((i) => {
-      const along = mix(0.42, 0.86, (i / 2 + slow * 0.9 + seed.turn) % 1) * (long - wide * 1.7);
+      const way = (i / 2 + slow * 0.9 + seed.turn) % 1;
+      const there = inOut(way, 1, 0.14, 0.14) * soft(long, 70, 95); // an edge fades in and out at both ends of its way
+      const along = mix(0.42, 0.86, way) * (long - wide * 1.7);
       const across = mix(-0.7, 0.1, pick(i, `gy${seed.turn}`)) * wide;
-      const to = across + wide * 0.75;
+      const to = across + wide * 0.75 * there;
       const at = (l: number, c: number) => `${(seed.x + ax * l - ay * c).toFixed(1)} ${(seed.y + ay * l + ax * c).toFixed(1)}`;
-      return `M${at(along - 7, across)}L${at(along, across)}L${at(along + 1.5, to)}`;
+      return `M${at(along - 7 * there, across)}L${at(along, across)}L${at(along + 1.5 * there, to)}`;
     }).join("");
     return { ...prism, layers };
   });
@@ -146,10 +151,11 @@ export const crownTips = (page: Page): Spot[] => CROWN.slice(0, 21).filter((_, i
 /** The crystal in the middle glass: half its length, and how the thread has turned it. */
 export const hangingAt = (t: number) => ({ size: grownAt(t - DIPPED, 170), turn: 0.6 + 0.95 * Math.cos((t * Math.PI * 2) / 150) });
 /** A drop runs down the thread and falls back into the glass, again and again. */
-export const DROP_EVERY = 64;
+export const DROP_EVERY = 110;
+const DROP_PULL = 0.17; // the drop falls in slow motion
 export const dropAt = (t: number, fall: number) => {
   const age = (((t - DIPPED - CLIMB) % DROP_EVERY) + DROP_EVERY) % DROP_EVERY;
   if (t < DIPPED + CLIMB) return { size: 0, y: 0, ring: -1 };
-  const swell = 30, falls = Math.sqrt((2 * fall) / 0.45);
-  return { size: Math.min(1, age / swell), y: age < swell ? 0 : (0.45 / 2) * (age - swell) ** 2, ring: age > swell + falls ? age - swell - falls : -1 };
+  const swell = 36, falls = Math.sqrt((2 * fall) / DROP_PULL);
+  return { size: soft(age, 0, swell), y: age < swell ? 0 : (DROP_PULL / 2) * (age - swell) ** 2, ring: age > swell + falls ? age - swell - falls : -1 };
 };

@@ -1,11 +1,12 @@
 import React, { useId } from "react";
 import { interpolateColors } from "remotion";
-import { EASE } from "../motion";
+import { EASE, swell } from "../motion";
+import { grow, soft, useSlowFx } from "../slowMotion";
 import { deriveZone, type SceneZone } from "../textZone";
 import { FONT } from "../theme";
-import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
+import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx } from "../vfxTools";
 import type { Pack } from "./pack";
-import { BOOK, type Desk, FLIGHTS, FLYERS, gateOf, JOINED, landedAt, lineAt, NORTH, onNorth, onPage, onWinter, OPEN, RING, riseAt, settleAt, type Star, turningPage, turnsAt, WINTER } from "./pack06Atlas";
+import { BOOK, type Desk, FLIGHTS, FLYERS, gateOf, JOINED, LANDED, landedAt, lineAt, NORTH, onNorth, onPage, onWinter, OPEN, RING, RISE, riseAt, settleAt, type Star, turningPage, turnsAt, WINTER } from "./pack06Atlas";
 import { beadsAt, birdAt, CONTACT, CORONA, coronaAt, crescentPath, darkAt, diamondAt, freeAt, LOOPS, MOON, MOON_SHAPE, moonAt, type Ray, STREAMERS, SUN } from "./pack06Eclipse";
 import { BOLIDE, COASTS, cometAt, dustTail, FRAMES_OF_LIGHT, gasRay, GERMANY, type Globe, lightsOf, onGlobe, stoneAt, STONES, type Track, tracksOf, windAt } from "./pack06Meteors";
 import { BANDS, BREAK, BREAK_AT, GAP, gapEdge, geyserAt, HITS, kepler, moonAt as fallingMoonAt, onRing, PIECES, piecesAt, PLANET, RING_SPACE, ROCHE, spreadAt } from "./pack06Rings";
@@ -15,7 +16,7 @@ import { BRAKE, coffeeAt, GO, irisAt, planetAt, PORT, pushAt, rapidityAt, shakeA
  * Space. Laws and numbers are in the motion file of each effect; here they are only drawn. Every effect has two parts: one
  * behind the whole scene, which knows where the words are, and one in front of the object.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 /** A star with four thin points. */
 const sparkle = (x: number, y: number, r: number, waist = 0.13) => `M${n1(x)} ${n1(y - r)}Q${n1(x + r * waist)} ${n1(y - r * waist)} ${n1(x + r)} ${n1(y)}Q${n1(x + r * waist)} ${n1(y + r * waist)} ${n1(x)} ${n1(y + r)}Q${n1(x - r * waist)} ${n1(y + r * waist)} ${n1(x - r)} ${n1(y)}Q${n1(x - r * waist)} ${n1(y - r * waist)} ${n1(x)} ${n1(y - r)}Z`;
@@ -132,8 +133,8 @@ const EclipseVillage: React.FC<{ x: number; y: number; k: number; dark: number }
   );
 };
 const StreetLamp: React.FC<{ x: number; y: number; k: number; dark: number; t: number }> = ({ x, y, k, dark, t }) => {
-  // a sodium lamp flickers once and then warms up
-  const light = ramp(dark, 0.7, 0.78) * (0.55 + 0.45 * ramp(t, CONTACT.second + 4, CONTACT.second + 26));
+  // a sodium lamp comes on softly and then warms up
+  const light = soft(dark, 0.62, 0.26) * (0.55 + 0.45 * ramp(t, CONTACT.second + 4, CONTACT.second + 26));
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`} stroke={INK} strokeWidth="2">
       {light > 0 && <><path d="M-10 -56L-27 0Q-10 6 7 0Z" fill="#FFC53D" stroke="none" opacity={(light * 0.34).toFixed(3)} /><path d={ellipse(-10, 0, 21, 5)} fill="#FFD978" stroke="none" opacity={(light * 0.75).toFixed(3)} /></>}
@@ -158,12 +159,12 @@ const SleepyFlower: React.FC<{ x: number; y: number; high: number; shut: number;
 /** The moon slides in front of the sun behind the object: crescent, beads, diamond ring, corona; the land below goes to sleep and wakes up. */
 export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { isShort, left, right, near, foot, ceiling, wordsTop } = page;
   const [free, dark, corona, moon] = [freeAt(t), darkAt(t), coronaAt(t), moonAt(t)];
-  const come = EASE.outBack(ramp(t, 0, 16));
+  const come = grow(t, 0, 30);
   const late = (x: number) => ((right - x) / (right - left)) * 9 - 4; // the shadow runs over the land from the right
   const land = (i: number) => range(6).map((q) => <stop key={q} offset={q / 5} stopColor={blend(darkAt(t, late(mix(left, right, q / 5))), LAND[i][0], LAND[i][1])} />);
   const k = isShort ? 1 : 0.56;
@@ -171,14 +172,14 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const lines = [near + zoneHigh * 0.2, near + zoneHigh * 0.34, near + zoneHigh * 0.6];
   const tree = { x: isShort ? right - 74 : right - 92, y: lines[2] + (isShort ? 14 : 8) };
   const scope = { x: isShort ? left + 92 : left + 150, y: foot - (isShort ? 26 : 9) };
-  const shadow = t < 128 ? 1 - EASE.camera(ramp(t, CONTACT.second - 18, CONTACT.second + 10)) : -EASE.camera(ramp(t, CONTACT.third - 8, CONTACT.third + 20)); // 1 = still at the right, 0 = here, -1 = gone to the left
+  const shadow = t < 128 ? 1 - EASE.camera(ramp(t, CONTACT.second - 30, CONTACT.second + 14)) : -EASE.camera(ramp(t, CONTACT.third - 12, CONTACT.third + 34)); // 1 = still at the right, 0 = here, -1 = gone to the left
   const dusk = { x: SUN.x + shadow * (isShort ? 420 : 770), rx: isShort ? 232 : 320, up: SUN.y - ceiling, down: wordsTop - SUN.y - 2 };
   const duskShape = `M${n1(dusk.x - dusk.rx)} ${SUN.y}A${n1(dusk.rx)} ${n1(dusk.up)} 0 0 1 ${n1(dusk.x + dusk.rx)} ${SUN.y}A${n1(dusk.rx)} ${n1(dusk.down)} 0 0 1 ${n1(dusk.x - dusk.rx)} ${SUN.y}Z`;
   const glare = ramp(free, 0.02, 0.5) * come;
   const chill = Math.sin(t * 0.07) * 1.6 + 3.2 * dark; // the wind of the eclipse
   const birds = range(isLite ? 5 : 11).map((i) => birdAt(i, t, { x: tree.x, y: tree.y - 50 * k }, left)).filter((b) => !b.isAway);
   const flowers = range(isShort ? 9 : 17).map((i) => { const x = mix(left + 8, right - 8, (i + pick(i, "efx") * 0.7) / (isShort ? 9 : 17)); return { x, y: foot - 1 + pick(i, "efy") * 5, high: mix(15, 27, pick(i, "efh")) * (isShort ? 1 : 0.62), color: ["#F2683C", "#FFFFFF", "#F6B21B", "#E8566F"][i % 4], dark: darkAt(t, late(x) + 2) }; });
-  const bands = Math.max(ramp(t, CONTACT.second - 26, CONTACT.second - 12) * (1 - ramp(t, CONTACT.second - 5, CONTACT.second)), ramp(t, CONTACT.third, CONTACT.third + 6) * (1 - ramp(t, CONTACT.third + 12, CONTACT.third + 28)));
+  const bands = Math.max(swell((t - CONTACT.second + 32) / 36), swell((t - CONTACT.third) / 36));
   return (
     <Full opacity={seen}>
       <defs>
@@ -197,7 +198,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         {/* the moon's shadow in the air, with the light of the evening all round it */}
         {Math.abs(shadow) < 1 && <path d={duskShape} fill={`url(#${id}d)`} opacity={Math.min(1, power)} />}
         {corona > 0 && <g opacity={corona.toFixed(3)}>
-          <path d={STARS.map((s) => ellipse(s.x, s.y, s.wide * (0.55 + 0.1 * Math.sin(t * 0.16 + s.x)))).join("")} fill="#E9F0FF" />
+          <path d={STARS.map((s) => ellipse(s.x, s.y, s.wide * (0.55 + 0.1 * Math.sin(t * 0.09 + s.x)))).join("")} fill="#E9F0FF" />
           {PLANETS.map((p, i) => <path key={i} d={sparkle(p.x, p.y, p.r * (1 + 0.08 * Math.sin(t * 0.13 + i * 2)) * corona)} fill={p.color} />)}
           <circle cx={SUN.x} cy={SUN.y} r={SUN.r + 34} fill={`url(#${id}h)`} />
           {CORONA.map((rays, i) => <path key={i} d={rays.filter((_, q) => !isLite || q % 2 === 0).map((r, q) => rayPath(r, t, q + i * 60)).join("")} fill={`url(#${id}c)`} opacity={[0.34, 0.4, 0.55][i]} />)}
@@ -211,7 +212,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         {free > 0 && <g>
           <path d={range(24).map((i) => { const a = (i / 24) * 6.2832 + t * 0.002; const from = SUN.r + 9; const wish = from + (i % 2 ? 11 : 20) * (1 + 0.12 * Math.sin(t * 0.08 + i * 1.9)) * glare; const up = -Math.sin(a) > 0.05 ? (SUN.y - ceiling - 4) / -Math.sin(a) : 999; const reach = Math.min(wish, up); const w = i % 2 ? 0.025 : 0.042; return glare > 0.02 && reach > from + 2 ? `M${n1(SUN.x + Math.cos(a - w) * from)} ${n1(SUN.y + Math.sin(a - w) * from)}L${n1(SUN.x + Math.cos(a) * reach)} ${n1(SUN.y + Math.sin(a) * reach)}L${n1(SUN.x + Math.cos(a + w) * from)} ${n1(SUN.y + Math.sin(a + w) * from)}Z` : ""; }).join("")} fill="#FFB52E" stroke="#E58A12" strokeWidth="1.6" />
           <circle cx={SUN.x} cy={SUN.y} r={SUN.r * come} fill={`url(#${id}s)`} stroke={blend(dark, "#D9780F", "#FFE9A8")} strokeWidth="2.6" />
-          <g opacity={ramp(t, 8, 18)}>
+          <g opacity={soft(t, 8, 16)}>
             <path d={GRAINS_OF_SUN} stroke="#FFF1A6" strokeWidth="3.4" fill="none" opacity="0.6" />
             <path d={SPOTS.map(([x, y, r]) => ellipse(SUN.x + x * SUN.r, SUN.y + y * SUN.r, r * SUN.r * 1.7, r * SUN.r * 1.4)).join("")} fill="#F29A1B" /><path d={SPOTS.map(([x, y, r]) => ellipse(SUN.x + x * SUN.r, SUN.y + y * SUN.r, r * SUN.r * 0.8, r * SUN.r * 0.65)).join("")} fill="#8A3F0C" />
           </g>
@@ -225,9 +226,9 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <path d={CRATERS.map(([x, y, r]) => ellipse(x * MOON, y * MOON, r * MOON)).join("")} fill={blend(dark, "#7D8DBB", "#3A4A86")} /><path d={CRATERS.map(([x, y, r]) => ellipse((x + r * 0.22) * MOON, (y + r * 0.22) * MOON, r * MOON * 0.72)).join("")} fill={blend(dark, "#33416F", "#141F4B")} />
           </g>
         </g>
-        <path d={beadsAt(t).map((b) => ellipse(b.x, b.y, 0.8 + 2.3 * b.light)).join("")} fill="#FFFBE0" stroke="#FFD76A" strokeWidth="1" />
+        <path d={beadsAt(t).map((b) => ellipse(b.x, b.y, 0.05 + 3 * b.light)).join("")} fill="#FFFBE0" stroke="#FFD76A" strokeWidth="1" />
         {/* the land */}
-        <g transform={`translate(0 ${n1((1 - EASE.out(ramp(t, 0, 24))) * (zoneHigh + 30))})`}>
+        <g transform={`translate(0 ${n1((1 - grow(t, 0, 36)) * (zoneHigh + 30))})`}>
           <rect x={left - 12} width={right - left + 24} y={lines[0] - 17} height="26" fill={`url(#${id}g)`} opacity={(ramp(dark, 0.55, 1) * 0.95).toFixed(3)} />
           <path d={landPath(page, lines[0], (x) => Math.sin(x * 0.021 + 1) * 6 * k + Math.sin(x * 0.05) * 2.6 * k)} fill={`url(#${id}l0)`} stroke={INK} strokeWidth="2" />
           <path d={range(isShort ? 26 : 60).map((i) => { const x = mix(left, right, pick(i, "ewx")); const y = lines[0] + Math.sin(x * 0.021 + 1) * 6 * k + Math.sin(x * 0.05) * 2.6 * k; const h = mix(5, 10, pick(i, "ewh")) * (0.5 + 0.5 * k); return `M${n1(x - h * 0.34)} ${n1(y + 1)}L${n1(x)} ${n1(y - h)}L${n1(x + h * 0.34)} ${n1(y + 1)}Z`; }).join("")} fill={blend(dark, "#4E8F62", "#1B2755")} />
@@ -238,7 +239,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <path d={landPath(page, lines[2], (x) => Math.sin(x * 0.014 + 2.2) * 6 * k)} fill={`url(#${id}l2)`} stroke={INK} strokeWidth="2.4" />
           <path d={range(isShort ? 44 : 90).map((i) => { const [x, y] = [mix(left, right, pick(i, "egx")), mix(lines[2] + 12 * k, foot, pick(i, "egy"))]; return `M${n1(x - 3)} ${n1(y)}l${n1(1.5 + chill * 0.4)} -5M${n1(x)} ${n1(y)}l${n1(chill * 0.6)} -7M${n1(x + 3)} ${n1(y)}l${n1(-1 + chill * 0.4)} -5`; }).join("")} fill="none" stroke={blend(dark, "#3F8A45", "#0F1838")} strokeWidth="1.5" />
           {/* shadow bands: the thin crescent flickers like a star, its ripples run over the ground */}
-          {bands > 0 && <path d={range(9).map((q) => { const x0 = left + ((q * 46 + t * 2.4) % (right - left + 40)) - 20; return `M${range(19).map((i) => { const y = lines[2] + 14 * k + (i / 18) * (foot - lines[2]); return `${n1(x0 - i * 1.7 + Math.sin(y * 0.16 + q * 2 + t * 0.15) * 3)} ${n1(y)}`; }).join("L")}`; }).join("")} fill="none" stroke="#1B2A5C" strokeWidth="3" opacity={(bands * 0.26).toFixed(3)} />}
+          {bands > 0 && <path d={range(9).map((q) => { const x0 = left + ((q * 46 + t * 1.1) % (right - left + 40)) - 20; return `M${range(19).map((i) => { const y = lines[2] + 14 * k + (i / 18) * (foot - lines[2]); return `${n1(x0 - i * 1.7 + Math.sin(y * 0.16 + q * 2 + t * 0.08) * 3)} ${n1(y)}`; }).join("L")}`; }).join("")} fill="none" stroke="#1B2A5C" strokeWidth="3" opacity={(bands * 0.26).toFixed(3)} />}
           <EclipseTree {...tree} k={isShort ? 1.12 : 0.66} dark={darkAt(t, late(tree.x))} t={t} />
           <path d={birds.map((b) => { const [w, h] = [6.5, b.wing * 3.6]; return `M${n1(b.x - w)} ${n1(b.y - 2.5 + h)}Q${n1(b.x - w * 0.4)} ${n1(b.y - 3 - h * 0.4)} ${n1(b.x)} ${n1(b.y)}Q${n1(b.x + w * 0.4)} ${n1(b.y - 3 - h * 0.4)} ${n1(b.x + w)} ${n1(b.y - 2.5 + h)}`; }).join("")} fill="none" stroke={INK} strokeWidth="2.3" />
           <SunTelescope {...scope} k={isShort ? 1.02 : 0.62} dark={darkAt(t, late(scope.x))} t={t} />
@@ -251,7 +252,7 @@ export const EclipseSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
 /** The blaze of the diamond ring lies in front of the object. */
 export const EclipseDiamond: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, seen } = useFx({ ...fx, duration });
+  const { t, isOn, seen } = useSlowFx({ ...fx, duration }, 1);
   const { power, x, y } = diamondAt(t);
   if (!isOn || power <= 0) return null;
   return (
@@ -285,7 +286,7 @@ const Rings: React.FC<{ t: number; id: string; isFront: boolean; count: number }
         {BANDS.map((band) => {
           const { half: open, middle } = spreadAt(band, t);
           // the ends of the arc are thinner than its middle until it closes
-          return open > 0 && <g key={band.a} stroke={BAND_TONES[band.tone]} strokeWidth={band.wide + 0.4}>{(open >= Math.PI ? [1] : [1, 0.78, 0.5]).map((part, i, all) => <path key={part} d={arc(band.a, middle - open * part, middle + open * part)} opacity={(band.strength * (all.length === 1 ? 0.97 : [0.34, 0.45, 0.8][i])).toFixed(3)} />)}</g>;
+          return open > 0 && <g key={band.a} stroke={BAND_TONES[band.tone]} strokeWidth={band.wide + 0.4}>{[1, 0.78, 0.5].map((part, i) => { const reach = Math.min(Math.PI, open * part); return <path key={part} d={arc(band.a, middle - reach, middle + reach)} opacity={(band.strength * [0.34, 0.45, 0.8][i]).toFixed(3)} />; })}</g>;
         })}
         <g opacity={done.toFixed(3)}>
           <path d={[93.3, 145, 151.6, 176.5].map((a) => arc(a, 0, 6.2832)).join("")} stroke={INK} strokeWidth="1.3" />
@@ -312,15 +313,14 @@ const Rings: React.FC<{ t: number; id: string; isFront: boolean; count: number }
 /** The icy moon: the tides pull it long, cracks open, water shines through. */
 const FallingMoon: React.FC<{ t: number; isFront: boolean }> = ({ t, isFront }) => {
   const m = fallingMoonAt(t);
-  if (t > BREAK + 1 || m.isFront !== isFront) return null;
+  if (t > BREAK + 18 || m.isFront !== isFront) return null;
   const toPlanet = (Math.atan2(PLANET.y - m.y, PLANET.x - m.x) * 180) / Math.PI;
-  const r = 19 * mix(0.78, 1.06, ramp(Math.sin(m.phi), -1, 1)) * EASE.outBack(ramp(t, 2, 20));
-  const shake = m.pull > 0.5 ? Math.sin(t * 2.1) * 0.7 * m.pull : 0;
+  const r = 19 * mix(0.78, 1.06, ramp(Math.sin(m.phi), -1, 1)) * grow(t, 2, 32);
   const crack = range(5).map((i) => { const a = i * 1.26 + 0.4; const reach = r * 0.95 * ramp(m.pull, 0.12 + i * 0.1, 0.5 + i * 0.1); return reach > 0.5 ? `M0 0L${n1(Math.cos(a + 0.3) * reach * 0.45)} ${n1(Math.sin(a + 0.3) * reach * 0.45)}L${n1(Math.cos(a) * reach * 0.7)} ${n1(Math.sin(a) * reach * 0.7)}L${n1(Math.cos(a + 0.2) * reach)} ${n1(Math.sin(a + 0.2) * reach)}` : ""; }).join("");
   return (
-    <g transform={`translate(${n1(m.x + shake)} ${n1(m.y)}) rotate(${n1(toPlanet)}) scale(${(1 + 0.42 * m.pull).toFixed(3)} ${(1 - 0.2 * m.pull).toFixed(3)})`}>
+    <g opacity={(1 - soft(t, BREAK, 18)).toFixed(3)} transform={`translate(${n1(m.x)} ${n1(m.y)}) rotate(${n1(toPlanet)}) scale(${(1 + 0.42 * m.pull).toFixed(3)} ${(1 - 0.2 * m.pull).toFixed(3)})`}>
       {/* vapour streams off along the orbit */}
-      {range(9).map((i) => { const k = ((t * 0.045 + i / 9) % 1); return <circle key={i} cx={n1(mix(0, 14, pick(i, "rvx")) * (i % 2 ? -1 : 1))} cy={n1((r + k * 26) * 1)} r={n1(mix(3.6, 0.6, k))} fill="#BFD6FF" opacity={(m.pull * (1 - k)).toFixed(3)} />; })}
+      {range(9).map((i) => { const k = ((t * 0.026 + i / 9) % 1); return <circle key={i} cx={n1(mix(0, 14, pick(i, "rvx")) * (i % 2 ? -1 : 1))} cy={n1((r + k * 26) * 1)} r={n1(mix(3.6, 0.6, k))} fill="#BFD6FF" opacity={(m.pull * (1 - k) * Math.min(1, k * 6)).toFixed(3)} />; })}
       <circle r={r} fill="#C9DAF6" stroke={INK} strokeWidth="2.4" />
       <path d={`M${n1(-r * 0.2)} ${n1(-r * 0.98)}A${r} ${r} 0 0 0 ${n1(-r * 0.2)} ${n1(r * 0.98)}A${n1(r * 1.5)} ${n1(r * 1.5)} 0 0 1 ${n1(-r * 0.2)} ${n1(-r * 0.98)}Z`} fill="#7F98CF" />
       <path d={ellipse(r * 0.4, -r * 0.4, r * 0.24, r * 0.2) + ellipse(r * 0.1, r * 0.46, r * 0.17) + ellipse(-r * 0.45, -r * 0.2, r * 0.14) + ellipse(r * 0.62, r * 0.2, r * 0.11)} fill="#9DB4E2" /><path d={ellipse(r * 0.45, -r * 0.35, r * 0.17, r * 0.14) + ellipse(r * 0.13, r * 0.5, r * 0.11)} fill="#F4F8FF" />
@@ -357,15 +357,15 @@ const Planet: React.FC<{ t: number; id: string; grow: number }> = ({ t, id, grow
 /** A lander on the ice; its dish follows the moon and then the rings. */
 const Lander: React.FC<{ x: number; y: number; k: number; t: number; aim: number }> = ({ x, y, k, t, aim }) => {
   const down = ramp(t, 14, 64);
-  const high = (1 - down) ** 2 * 60; // braked fall
-  const legs = 1 - 0.28 * Math.exp(-Math.max(0, t - 64) * 0.12) * Math.cos(Math.max(0, t - 64) * 0.4) * (t > 63 ? 1 : 0);
-  const isLit = Math.sin(t * 0.1) > 0.2;
+  const high = (1 - EASE.camera(down)) * 60; // braked fall
+  const legs = 1 - 0.14 * swell((t - 54) / 40); // the legs give a little, once
+  const lit = soft(Math.sin(t * 0.08), -0.5, 1.3);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k.toFixed(3)})`} stroke={INK} strokeWidth="2">
       <path d={ellipse(0, 4, 34 * (1 - high / 130), 6 * (1 - high / 130))} fill="#22316B" stroke="none" opacity="0.5" />
-      {t > 40 && <path d={range(10).map((i) => { const k2 = ramp(t, 44 + i, 84 + i); const side = i % 2 ? 1 : -1; return k2 > 0 && k2 < 1 ? ellipse(side * (10 + k2 * mix(24, 52, pick(i, "rld"))), 2 - Math.sin(k2 * Math.PI) * mix(4, 13, pick(i, "rle")), 5 * (1 - k2) + 1) : ""; }).join("")} fill="#EFF5FF" strokeWidth="1.2" />}
+      {t > 40 && <path d={range(10).map((i) => { const k2 = ramp(t, 44 + i, 84 + i); const side = i % 2 ? 1 : -1; return k2 > 0 && k2 < 1 ? ellipse(side * (10 + k2 * mix(24, 52, pick(i, "rld"))), 2 - Math.sin(k2 * Math.PI) * mix(4, 13, pick(i, "rle")), (5 * (1 - k2) + 1) * Math.min(1, k2 * 6, (1 - k2) * 5)) : ""; }).join("")} fill="#EFF5FF" strokeWidth="1.2" />}
       <g transform={`translate(0 ${n1(-high)})`}>
-        {high > 0.4 && <path d={`M-7 -15L${n1(Math.sin(t * 1.3) * 2)} ${n1(-15 + 13 + high * 0.22 + Math.sin(t * 2.1) * 2.5)}L7 -15Z`} fill="#6FD9F5" strokeWidth="1.3" />}
+        {high > 0.05 && <path d={`M-7 -15L${n1(Math.sin(t * 0.21) * 1.5)} ${n1(-15 + (13 + high * 0.22 + Math.sin(t * 0.3) * 1.5) * Math.min(1, high / 8))}L7 -15Z`} fill="#6FD9F5" strokeWidth="1.3" />}
         <g transform={`translate(0 ${n1((1 - legs) * 14)})`}>
           <path d={`M-13 -22L${n1(-27 / legs)} ${n1(1 - (1 - legs) * 14)}M13 -22L${n1(27 / legs)} ${n1(1 - (1 - legs) * 14)}M-9 -18L-24 -8M9 -18L24 -8`} strokeWidth="5" /><path d={`M-13 -22L${n1(-27 / legs)} ${n1(1 - (1 - legs) * 14)}M13 -22L${n1(27 / legs)} ${n1(1 - (1 - legs) * 14)}`} stroke="#D9E1F0" strokeWidth="1.8" />
           <path d={`M${n1(-33 / legs)} ${n1(2 - (1 - legs) * 14)}h12M${n1(21 / legs)} ${n1(2 - (1 - legs) * 14)}h12`} strokeWidth="3.6" />
@@ -373,9 +373,9 @@ const Lander: React.FC<{ x: number; y: number; k: number; t: number; aim: number
           <path d="M-17 -20L-20 -32L-12 -40H12L20 -32L17 -20Z" fill="#F5B52A" /><path d="M-20 -32L-9 -31L-12 -40M-9 -31L-6 -20M-9 -31L8 -32L12 -40M8 -32L20 -32M8 -32L6 -20" fill="none" strokeWidth="1" opacity="0.6" /><path d="M-9 -31L-12 -40H12L8 -32Z" fill="#FFE07A" strokeWidth="1" /><path d="M8 -32L20 -32L17 -20H6Z" fill="#C97F16" strokeWidth="1" />
           <path d="M-11 -40V-51H8V-40Z" fill="#F3F6FC" /><path d="M2 -40V-51H8V-40Z" fill="#B7C3DC" strokeWidth="1.2" /><circle cx="-4.5" cy="-45.5" r="3.2" fill="#1B2A5C" /><circle cx="-5.3" cy="-46.4" r="1" fill="#9CC4FF" stroke="none" />
           {/* solar wings unfold after the touch-down */}
-          {[-1, 1].map((side) => { const open = EASE.outBack(ramp(t, 70, 92)); return <g key={side} transform={`translate(${side * 20} -33) scale(${n1(side * Math.max(0.08, open))} 1)`}><path d="M0 0H4M4 -7L26 -11V3L4 7Z" fill="#2E6BE0" strokeWidth="1.7" /><path d="M11.3 -8.300V5.700M18.6 -9.700V4.300M4 0L26 -4" strokeWidth="0.9" stroke="#BFD6FF" /></g>; })}
+          {[-1, 1].map((side) => { const open = grow(t, 70, 42); return <g key={side} transform={`translate(${side * 20} -33) scale(${n1(side * Math.max(0.08, open))} 1)`}><path d="M0 0H4M4 -7L26 -11V3L4 7Z" fill="#2E6BE0" strokeWidth="1.7" /><path d="M11.3 -8.300V5.700M18.6 -9.700V4.300M4 0L26 -4" strokeWidth="0.9" stroke="#BFD6FF" /></g>; })}
           <path d="M5 -51V-63" strokeWidth="2.4" /><g transform={`translate(5 -65) rotate(${n1(aim)})`}><path d="M-2 -11Q8 0 -2 11Q-10 0 -2 -11Z" fill="#FFFFFF" /><path d="M-2 -11Q3 0 -2 11" fill="none" strokeWidth="1.2" /><path d="M1 0H10" strokeWidth="1.6" /><circle cx="10.5" r="1.9" fill="#DD1F26" strokeWidth="1.2" /></g>
-          <path d="M-8 -51V-60" strokeWidth="1.5" /><circle cx="-8" cy="-61.5" r="2.3" fill={isLit ? "#FF4B4B" : "#7A2230"} strokeWidth="1.2" />
+          <path d="M-8 -51V-60" strokeWidth="1.5" /><circle cx="-8" cy="-61.5" r="2.3" fill={blend(lit, "#7A2230", "#FF4B4B")} strokeWidth="1.2" />
         </g>
       </g>
     </g>
@@ -388,7 +388,7 @@ const ICE_CRATERS = range(15).map((i) => ({ x: (i + 0.2 + pick(i, "rcx") * 0.6) 
 /** An icy moon sinks towards a planet behind the object, is torn apart and spreads into rings; seen from another moon, where a lander watches. */
 export const RingsSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.95);
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { isShort, left, right, near, foot } = page;
@@ -407,7 +407,7 @@ export const RingsSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const target = t < BREAK ? m : { x: PLANET.x, y: PLANET.y };
   const aim = (Math.atan2(target.y - lander.y + 65 * k, target.x - lander.x) * 180) / Math.PI;
   const seenAim = t < BREAK ? aim : mix((Math.atan2(fallingMoonAt(BREAK).y - lander.y, fallingMoonAt(BREAK).x - lander.x) * 180) / Math.PI, aim, EASE.inOut(ramp(t, BREAK + 10, BREAK + 50)));
-  const come = EASE.out(ramp(t, 0, 26));
+  const come = grow(t, 0, 39);
   return (
     <Full opacity={seen}>
       <defs>
@@ -417,7 +417,7 @@ export const RingsSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       <g transform={page.place}>
         <Rings t={t} id={id} isFront={false} count={isLite ? PIECES / 2 : Math.round(PIECES * Math.min(1, power))} />
         <FallingMoon t={t} isFront={false} />
-        <Planet t={t} id={id} grow={EASE.outBack(ramp(t, 0, 20))} />
+        <Planet t={t} id={id} grow={grow(t, 0, 32)} />
         <g transform={`translate(0 ${n1((1 - come) * (high + 30))})`}>
           {vents.map((v, i) => <g key={i}>
             {range(8).map((q) => { const s = (t * 0.017 + q / 8 + i * 0.3) % 1; return <circle key={q} cx={n1(v.x + Math.sin(q * 2.4 + i) * s * 5 * k)} cy={n1(v.y - v.high * s ** 0.75)} r={n1((2 + s * 9) * (0.5 + 0.5 * k))} fill={q % 2 ? "#BFD5FF" : "#96B8FA"} opacity={(0.75 * (1 - s) ** 0.8).toFixed(3)} />; })}
@@ -438,10 +438,10 @@ export const RingsSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             {ICE_CRATERS.map((c, i) => { const p = at(c.x, c.deep); const r = c.r * p.k; return <g key={i}><path d={ellipse(p.x, p.y, r * 1.18, r * 0.5)} fill="#E9F1FF" /><path d={ellipse(p.x, p.y, r, r * 0.38)} fill="#3B4E9B" stroke={INK} strokeWidth="1.3" /><path d={ellipse(p.x + r * 0.14, p.y + r * 0.1, r * 0.76, r * 0.25)} fill="#8FA7E0" /></g>; })}
             <path d={range(isShort ? 40 : 80).map((i) => { const p = at(pick(i, "rsx"), pick(i, "rsy")); const r = mix(1, 3.2, pick(i, "rsr") ** 2) * p.k; return chipPath(p.x, p.y, r, i + 300, i); }).join("")} fill="#F4F8FF" stroke={INK} strokeWidth="1" />
           </g>
-          {HITS.map((hit, i) => { const p = at(hit.x, hit.deep); const fall = ramp(t, hit.at - 20, hit.at); const r = 13 * hit.size * p.k; const age = t - hit.at; const [fx0, fy0] = [p.x + 74 * k, p.y - 160 * k]; return <g key={i}>
-            {age >= 0 && <><path d={range(11).map((q) => { const a = (q / 11) * 6.2832; const long = r * mix(1.5, 2.7, pick(q + i * 20, "rhl")) * EASE.out(ramp(age, 0, 12)); return `M${n1(p.x + Math.cos(a) * r)} ${n1(p.y + Math.sin(a) * r * 0.4)}L${n1(p.x + Math.cos(a) * long)} ${n1(p.y + Math.sin(a) * long * 0.4)}`; }).join("")} stroke="#FFFFFF" strokeWidth={2.2 * p.k} fill="none" /><path d={ellipse(p.x, p.y, r, r * 0.38)} fill="#2C3E88" stroke={INK} strokeWidth="1.7" /><path d={ellipse(p.x, p.y + r * 0.08, r * 0.6, r * 0.18)} fill="#43D9E6" opacity={(1 - ramp(age, 20, 90)).toFixed(3)} /></>}
-            {age >= 0 && age < 70 && <path d={range(13).map((q) => { const g = age / mix(34, 68, pick(q + i * 20, "rhg")); if (g >= 1) return ""; const side = (pick(q + i * 20, "rhs") - 0.5) * 110 * p.k; return chipPath(p.x + side * g, p.y - 4 * g * (1 - g) * mix(22, 62, pick(q + i * 20, "rhh")) * p.k, mix(1.3, 3.4, pick(q, "rhr")) * p.k, q, age * 0.2 + q); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth="1.2" />}
-            {fall > 0 && fall < 1 && <path d={chipPath(mix(fx0, p.x, fall), mix(fy0, p.y, fall * fall), 5 * hit.size * k, i, t * 0.2)} fill="#FFF3D2" stroke={INK} strokeWidth="1.7" />}
+          {HITS.map((hit, i) => { const p = at(hit.x, hit.deep); const fall = ramp(t, hit.at - 38, hit.at); const r = 13 * hit.size * p.k; const age = t - hit.at; const [fx0, fy0] = [p.x + 74 * k, p.y - 160 * k]; return <g key={i}>
+            {age >= 0 && <g opacity={soft(age, 0, 14)}><path d={range(11).map((q) => { const a = (q / 11) * 6.2832; const long = r * mix(1.5, 2.7, pick(q + i * 20, "rhl")) * EASE.inOut(ramp(age, 0, 34)); return `M${n1(p.x + Math.cos(a) * r)} ${n1(p.y + Math.sin(a) * r * 0.4)}L${n1(p.x + Math.cos(a) * long)} ${n1(p.y + Math.sin(a) * long * 0.4)}`; }).join("")} stroke="#FFFFFF" strokeWidth={2.2 * p.k} fill="none" /><path d={ellipse(p.x, p.y, r, r * 0.38)} fill="#2C3E88" stroke={INK} strokeWidth="1.7" /><path d={ellipse(p.x, p.y + r * 0.08, r * 0.6, r * 0.18)} fill="#43D9E6" opacity={(1 - ramp(age, 20, 90)).toFixed(3)} /></g>}
+            {age >= 0 && age < 90 && <path d={range(13).map((q) => { const g = age / mix(48, 90, pick(q + i * 20, "rhg")); if (g >= 1) return ""; const side = (pick(q + i * 20, "rhs") - 0.5) * 110 * p.k; return chipPath(p.x + side * g, p.y - 4 * g * (1 - g) * mix(22, 62, pick(q + i * 20, "rhh")) * p.k, mix(1.3, 3.4, pick(q, "rhr")) * p.k * Math.min(1, g * 8, (1 - g) * 6), q, age * 0.08 + q); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth="1.2" />}
+            {fall > 0 && fall < 1 && <path d={chipPath(mix(fx0, p.x, fall), mix(fy0, p.y, fall * fall), 5 * hit.size * k * soft(fall, 0, 0.35), i, t * 0.09)} fill="#FFF3D2" stroke={INK} strokeWidth="1.7" />}
           </g>; })}
           <Lander {...lander} k={(isShort ? 1.05 : 0.62)} t={t} aim={seenAim} />
         </g>
@@ -452,7 +452,7 @@ export const RingsSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
 /** The near half of the rings, and the moon when it passes on this side of the object. */
 export const RingsFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.95);
   if (!isOn) return null;
   const burst = t - BREAK;
   const at = onRing(ROCHE, BREAK_AT + kepler(ROCHE) * burst);
@@ -461,9 +461,9 @@ export const RingsFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
       <defs><clipPath id={`${id}f`}><rect x="-190" y="0" width="380" height="190" /></clipPath></defs>
       <Rings t={t} id={id} isFront count={isLite ? PIECES / 2 : Math.round(PIECES * Math.min(1, power))} />
       <FallingMoon t={t} isFront />
-      {burst >= -1 && burst < 26 && <g transform={`translate(${n1(at.x)} ${n1(at.y)})`} opacity={(1 - ramp(burst, 8, 26)).toFixed(3)}>
-        <path d={range(12).map((i) => { const a = (i / 12) * 6.2832 + 0.2; const k = EASE.out(ramp(burst, 0, 20)); const [from, to] = [14 + k * 20, 18 + k * mix(24, 46, pick(i, "rbl"))]; return `M${n1(Math.cos(a) * from)} ${n1(Math.sin(a) * from * 0.75)}L${n1(Math.cos(a) * to)} ${n1(Math.sin(a) * to * 0.75)}`; }).join("")} stroke={INK} strokeWidth="2.4" fill="none" />
-        <path d={range(9).map((i) => { const a = i * 0.7 + 0.3; const k = EASE.out(ramp(burst, 0, 24)); const d = k * mix(12, 30, pick(i, "rbd")); return ellipse(Math.cos(a) * d, Math.sin(a) * d * 0.7, mix(7, 13, pick(i, "rbr")) * (0.5 + 0.6 * k)); }).join("")} fill="#D6E4FC" opacity="0.8" />
+      {burst > -8 && burst < 60 && <g transform={`translate(${n1(at.x)} ${n1(at.y)})`} opacity={(soft(burst, -8, 14) * (1 - soft(burst, 18, 42))).toFixed(3)}>
+        <path d={range(12).map((i) => { const a = (i / 12) * 6.2832 + 0.2; const k = EASE.inOut(ramp(burst, -8, 50)); const [from, to] = [14 + k * 20, 18 + k * mix(24, 46, pick(i, "rbl"))]; return `M${n1(Math.cos(a) * from)} ${n1(Math.sin(a) * from * 0.75)}L${n1(Math.cos(a) * to)} ${n1(Math.sin(a) * to * 0.75)}`; }).join("")} stroke={INK} strokeWidth="2.4" fill="none" />
+        <path d={range(9).map((i) => { const a = i * 0.7 + 0.3; const k = EASE.inOut(ramp(burst, -8, 56)); const d = k * mix(12, 30, pick(i, "rbd")); return ellipse(Math.cos(a) * d, Math.sin(a) * d * 0.7, mix(7, 13, pick(i, "rbr")) * (0.5 + 0.6 * k)); }).join("")} fill="#D6E4FC" opacity="0.8" />
       </g>}
     </OnObject>
   );
@@ -485,9 +485,9 @@ const dial = (r: number, share: number) => { const a = ((-215 + share * 250) * M
 const dialArc = (r: number, from: number, to: number) => `M${dial(r, from)}A${r} ${r} 0 ${(to - from) * 250 > 180 ? 1 : 0} 1 ${dial(r, to)}`;
 const LETTERS = { fontFamily: FONT.display, fontWeight: 700, textAnchor: "middle", stroke: "none" } as const;
 
-/** Speed as a share of the speed of light: the needle swings after the push and never reaches 1. */
+/** Speed as a share of the speed of light: the needle follows the push softly and never reaches 1. */
 const SpeedDial: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
-  const speed = Math.max(0, speedAt(t - 2) + 0.012 * Math.sin(t * 1.1) * Math.min(1, Math.abs(pushAt(t))) + 0.04 * Math.exp(-Math.max(0, t - 112) * 0.09) * Math.sin(Math.max(0, t - 112) * 0.42));
+  const speed = speedAt(t - 2);
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} stroke={INK} strokeWidth="2.2">
       <circle cy="3" r="47" fill={INK} opacity="0.45" stroke="none" /><circle r="46" fill="#C9D4EA" /><path d="M-43 -9A44 44 0 0 1 38 -21" fill="none" stroke="#FFFFFF" strokeWidth="2.6" /><circle r="40" fill="#0E1738" />
@@ -516,8 +516,8 @@ const CourseScreen: React.FC<{ x: number; y: number; k: number; t: number; done:
       <path d={range(15).map((i) => { const [px, py] = at(i / 14); return `M${n1(px)} ${n1(py)}h.01`; }).join("")} stroke="#BFF5EA" strokeWidth="2" />
       <path d={`M${range(13).map((i) => at((i / 12) * done * 0.8).map(n1).join(" ")).join("L")}`} fill="none" stroke="#FFC53D" strokeWidth="2.6" />
       <circle cx="-21" cy="15" r="3" fill="#FFFFFF" strokeWidth="1" />
-      {there > 0 && ping >= 0 && <circle cx="17" cy="-14" r={n1(5 + ping * 13)} fill="none" stroke="#7CF29A" strokeWidth="1.6" opacity={(1 - ping).toFixed(3)} />}
-      <circle cx="17" cy="-14" r={n1(5 + there * 2.5)} fill={there > 0.4 ? "#2FA866" : "#4C8DF0"} strokeWidth="1.2" />{there > 0.4 && <path d="M13.5 -14L16.3 -11L21 -17" fill="none" stroke="#FFFFFF" strokeWidth="2" />}
+      {there > 0 && ping >= 0 && <circle cx="17" cy="-14" r={n1(5 + ping * 13)} fill="none" stroke="#7CF29A" strokeWidth="1.6" opacity={(swell(ping) * there).toFixed(3)} />}
+      <circle cx="17" cy="-14" r={n1(5 + there * 2.5)} fill={blend(there, "#4C8DF0", "#2FA866")} strokeWidth="1.2" />{there > 0.2 && <path opacity={ramp(there, 0.2, 0.9)} d="M13.5 -14L16.3 -11L21 -17" fill="none" stroke="#FFFFFF" strokeWidth="2" />}
       <path d="M5.5 0L-4 -3.800L-1.8 0L-4 3.800Z" transform={`translate(${n1(sx)} ${n1(sy)}) rotate(${n1((Math.atan2(ay - sy, ax - sx) * 180) / Math.PI)})`} fill="#FFFFFF" strokeWidth="1.1" />
       <path d="M-24 -15A28 28 0 0 1 2 -28Q-12 -20 -24 -15Z" fill="#FFFFFF" stroke="none" opacity="0.16" />
     </g>
@@ -525,7 +525,7 @@ const CourseScreen: React.FC<{ x: number; y: number; k: number; t: number; done:
 };
 /** The lever that starts the engine: pushed forward, held, pulled back. */
 const ThrustLever: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x, y, k, t }) => {
-  const on = springAt(t, GO - 7, 0.3, 0.24) - springAt(t, BRAKE - 5, 0.3, 0.24);
+  const on = springAt(t, GO - 14) - springAt(t, BRAKE - 12);
   const lift = mix(-16, 17, on);
   const light = blend(Math.max(0, Math.min(1, on)), "#43507F", "#FFB52E");
   return (
@@ -533,7 +533,7 @@ const ThrustLever: React.FC<{ x: number; y: number; k: number; t: number }> = ({
       <path d="M-21 -36Q-21 -41 -16 -41H16Q21 -41 21 -36V34Q21 39 16 39H-16Q-21 39 -21 34Z" fill="#31457F" /><path d="M-17 -37H15" stroke="#7F9BE0" strokeWidth="2" />
       <path d="M-4 -30H4V29H-4Z" fill="#080E24" strokeWidth="1.5" />
       <path d="M-15 -25H-9M-15 -11H-11M-15 3H-11M-15 17H-9M9 -25H15M11 -11H15M11 3H15M9 17H15" stroke="#E8EEFC" strokeWidth="1.7" />
-      {[-16, 0, 16].map((lx, i) => <circle key={lx} cx={lx * 0.86} cy="33.5" r="2.3" fill={on > 0.25 + i * 0.25 ? light : "#1A2550"} strokeWidth="1" />)}
+      {[-16, 0, 16].map((lx, i) => <circle key={lx} cx={lx * 0.86} cy="33.5" r="2.3" fill={blend(ramp(on, 0.1 + i * 0.25, 0.4 + i * 0.25), "#1A2550", light)} strokeWidth="1" />)}
       <path d={`M-3.2 0L-4.5 ${n1(-lift)}H4.500L3.2 0Z`} fill="#9FB0D2" />
       <g transform={`translate(0 ${n1(-lift)})`}><path d="M-15 5Q-15 10 -9 10H9Q15 10 15 5V-3H-15Z" fill="#8E1B1B" /><rect x="-15" y="-9" width="30" height="13" rx="6" fill="#E8433A" /><path d="M-10 -5.500H7" stroke="#FFB0A6" strokeWidth="2.4" /></g>
     </g>
@@ -541,9 +541,9 @@ const ThrustLever: React.FC<{ x: number; y: number; k: number; t: number }> = ({
 };
 /** A glass of coffee on the panel: its surface leans with the push, and when the engine stops the coffee floats away. */
 const CoffeeGlass: React.FC<{ x: number; y: number; k: number; t: number; rise: number }> = ({ x, y, k, t, rise }) => {
-  const lean = Math.max(-0.55, Math.min(0.55, pushAt(t - 2) * 0.42)) + Math.sin(t * 0.5) * 0.05 * Math.min(1, Math.abs(pushAt(t)) * 2);
+  const lean = Math.max(-0.55, Math.min(0.55, pushAt(t - 2) * 0.42));
   const balls = coffeeAt(t, rise);
-  const level = -17 + 6.5 * balls.filter((b) => b.isOut).length * 0.6;
+  const level = -17 + 6.5 * balls.reduce((sum, b) => sum + b.out, 0) * 0.6;
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} stroke={INK} strokeWidth="2.2">
       <path d={ellipse(1, 1, 15, 3)} fill={INK} stroke="none" opacity="0.35" />
@@ -551,16 +551,16 @@ const CoffeeGlass: React.FC<{ x: number; y: number; k: number; t: number; rise: 
       <path d="M-12 -28L-10 0H10L12 -28Z" fill="#EAF2FF" />
       <path d={`M${n1(-11.3)} ${n1(level + lean * 11)}L-10.2 -1.500H10.200L${n1(11.3)} ${n1(level - lean * 11)}Z`} fill="#7A4524" strokeWidth="1.3" /><path d={`M${n1(-10.3)} ${n1(level + lean * 10)}L${n1(10.3)} ${n1(level - lean * 10)}`} stroke="#E2B07A" strokeWidth="2.6" />
       <path d="M-7.5 -24L-6.5 -5" stroke="#FFFFFF" strokeWidth="2" opacity="0.8" />
-      {balls.filter((b) => b.isOut).map((b, i) => <g key={i}><ellipse cx={n1(b.x)} cy={n1(-20 + b.y)} rx={n1(b.rx)} ry={n1(b.ry)} fill="#7A4524" strokeWidth="1.7" /><ellipse cx={n1(b.x - b.rx * 0.3)} cy={n1(-20 + b.y - b.ry * 0.35)} rx={n1(b.rx * 0.32)} ry={n1(b.ry * 0.22)} fill="#F0CFA2" stroke="none" /></g>)}
+      {balls.filter((b) => b.out > 0.02).map((b, i) => <g key={i}><ellipse cx={n1(b.x)} cy={n1(-20 + b.y)} rx={n1(b.rx)} ry={n1(b.ry)} fill="#7A4524" strokeWidth="1.7" /><ellipse cx={n1(b.x - b.rx * 0.3)} cy={n1(-20 + b.y - b.ry * 0.35)} rx={n1(b.rx * 0.32)} ry={n1(b.ry * 0.22)} fill="#F0CFA2" stroke="none" /></g>)}
     </g>
   );
 };
 /** Switches that go on one by one before the start, each with its lamp. */
 const SwitchRow: React.FC<{ x: number; y: number; k: number; t: number; count: number; from: number }> = ({ x, y, k, t, count, from }) => (
   <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} stroke={INK} strokeWidth="1.7">
-    {range(count).map((i) => { const on = springAt(t, from + i * 7, 0.6, 0.35); return (
+    {range(count).map((i) => { const on = springAt(t, from + i * 7, 0.45); return (
       <g key={i} transform={`translate(${i * 17} 0)`}>
-        <circle cy="-13" r="3.6" fill={on > 0.5 ? "#5DE08A" : "#5A2130"} /><circle cx="-1" cy="-14" r="1.1" fill="#FFFFFF" stroke="none" opacity={on > 0.5 ? 0.9 : 0.3} />
+        <circle cy="-13" r="3.6" fill={blend(on, "#5A2130", "#5DE08A")} /><circle cx="-1" cy="-14" r="1.1" fill="#FFFFFF" stroke="none" opacity={(0.3 + 0.6 * on).toFixed(3)} />
         <circle r="5.6" fill="#8B9CC4" /><path d={`M0 0L${n1(Math.sin(on * 0.5) * 2)} ${n1(mix(9, -9, on))}`} strokeWidth="6" /><path d={`M0 0L${n1(Math.sin(on * 0.5) * 2)} ${n1(mix(9, -9, on))}`} stroke="#F2F6FF" strokeWidth="2.8" />
       </g>
     ); })}
@@ -572,7 +572,7 @@ const PowerBars: React.FC<{ x: number; y: number; k: number; t: number }> = ({ x
   return (
     <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} stroke={INK} strokeWidth="1.7">
       <rect x="-28" y="-20" width="56" height="30" rx="5" fill="#0E1738" />
-      {range(5).map((i) => { const level = Math.round((0.18 + 0.72 * power * (1 - i * 0.05) + 0.1 * Math.sin(t * 0.12 + i * 1.8)) * 6); return range(6).map((q) => <rect key={`${i}-${q}`} x={-23.5 + i * 10} y={3.5 - q * 4} width="7" height="2.7" fill={q < level ? ["#4C8DF0", "#4C8DF0", "#43D9E6", "#43D9E6", "#FFC53D", "#FF6A5C"][q] : "#24315F"} stroke="none" />); })}
+      {range(5).map((i) => { const level = (0.18 + 0.72 * power * (1 - i * 0.05) + 0.1 * Math.sin(t * 0.07 + i * 1.8)) * 6; return range(6).map((q) => <rect key={`${i}-${q}`} x={-23.5 + i * 10} y={3.5 - q * 4} width="7" height="2.7" fill={blend(ramp(level, q, q + 1), "#24315F", ["#4C8DF0", "#4C8DF0", "#43D9E6", "#43D9E6", "#FFC53D", "#FF6A5C"][q])} stroke="none" />); })}
     </g>
   );
 };
@@ -600,12 +600,12 @@ const GOAL_LAND = ["M-.32 -.62L-.18 -.72L-.05 -.66L.02 -.78L.16 -.8L.2 -.66L.4 -
 /** The round window of a ship opens behind the object: stars, the lever, streaks in all colours, and the goal grows out of a point. */
 export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { isShort, left, right, near, foot } = page;
   const [open, speed, shake, planet] = [irisAt(t), speedAt(t), shakeAt(t), planetAt(t)];
-  const come = EASE.outBack(ramp(t, 0, 18));
+  const come = grow(t, 0, 32);
   const streaks = streaksAt(t, Math.round((isLite ? 90 : 190) * Math.min(1, power)));
   const inside = SHIFTED.flatMap((color, c) => [0, 1].map((big) => ({ color, big, d: streaks.filter((s) => s.color === c && (s.near > 0.55 ? 1 : 0) === big).map((s) => `M${n1(s.x)} ${n1(s.y)}L${n1(s.x2)} ${n1(s.y2 + 0.05)}`).join("") }))).filter((s) => s.d);
   // light that leaves the window beside the object, as coloured ink on the page
@@ -615,10 +615,12 @@ export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
     const k = (t * mix(0.028, 0.045, pick(i, "wrs")) + pick(i, "wrk")) % 1;
     const reach = isShort ? 100 : 330;
     const r = PORT.rim + 8 + reach * k ** 1.6;
-    const long = mix(6, 46, k) * rush;
+    const sine = Math.sin(angle);
+    const room = Math.abs(sine) < 0.02 ? 999 : ((sine > 0 ? page.wordsTop - 6 : page.ceiling) - PORT.y - sine * r) / sine; // it gets short before it meets the words
+    const long = Math.max(0, Math.min(mix(6, 46, k) * Math.min(1, k * 6, (1 - k) * 4), room)) * rush;
     const ends = [r, r + long].map((q) => PORT.y + Math.sin(angle) * q);
     const isBrand = !isShort && PORT.x + Math.cos(angle) * (r + long) > right - 215 && Math.min(...ends) < page.ceiling + 58; // the name of the site stands there
-    return { i, isClear: Math.max(...ends) < page.wordsTop - 6 && Math.min(...ends) > page.ceiling && !isBrand, d: `M${n1(PORT.x + Math.cos(angle) * r)} ${n1(PORT.y + Math.sin(angle) * r)}L${n1(PORT.x + Math.cos(angle) * (r + long))} ${n1(PORT.y + Math.sin(angle) * (r + long))}` };
+    return { i, isClear: long > 0.2 && !isBrand, d: `M${n1(PORT.x + Math.cos(angle) * r)} ${n1(PORT.y + Math.sin(angle) * r)}L${n1(PORT.x + Math.cos(angle) * (r + long))} ${n1(PORT.y + Math.sin(angle) * (r + long))}` };
   });
   const blades = irisBlades(open);
   const done = ramp(t, GO, STOP);
@@ -627,10 +629,10 @@ export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const k = isShort ? 1 : 0.46;
   const top = (x: number) => { const s = Math.abs(x - 100) / ((right - left) / 2); return near + high * (isShort ? 0.05 + 0.3 * s ** 2.2 : 0.04 + 0.34 * s ** 3); };
   const deck = (dy: number) => `M${range(33).map((i) => { const x = mix(left - 14, right + 14, i / 32); return `${n1(x)} ${n1(top(x) + dy)}`; }).join("L")}V${n1(foot + 24)}H${n1(left - 14)}Z`;
-  const rise = (1 - EASE.out(ramp(t, 0, 24))) * (high + 20);
-  const lampsOn = range(12).map((i) => ramp(t, 14 + i * 2.6, 17 + i * 2.6));
+  const rise = (1 - grow(t, 0, 36)) * (high + 20);
+  const lampsOn = range(12).map((i) => soft(t, 12 + i * 2.6, 16));
   const glow = blend(rush, "#4C6FD0", "#8FC0FF");
-  const isThere = t > STOP + 6;
+  const lampColor = blend(soft(t, STOP + 2, 20), blend(soft(t, GO - 14, 16), "#FF6A5C", "#FFC53D"), "#5DE08A");
   return (
     <Full opacity={seen}>
       <defs>
@@ -646,12 +648,12 @@ export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <circle cx={PORT.x + 2} cy={PORT.y + 5} r={PORT.rim + 1} fill="#1B2A5C" opacity="0.28" />
           <g clipPath={`url(#${id}w)`}>
             <circle cx={PORT.x} cy={PORT.y} r={PORT.r + 1} fill={`url(#${id}v)`} />
-            {CLOUDS_FAR.map(([color, angle, far, wide], i) => { const out = far + 90 * ramp(t, GO, GO + 36) ** 2; return out < 130 && <path key={i} d={range(6).map((q) => ellipse(PORT.x + Math.cos(angle + (q - 2.5) * 0.17) * (out + (pick(i * 9 + q, "wnx") - 0.5) * 18), PORT.y + Math.sin(angle + (q - 2.5) * 0.17) * (out + (pick(i * 9 + q, "wny") - 0.5) * 18), wide * mix(0.28, 0.5, pick(i * 9 + q, "wnr")))).join("")} fill={color} opacity="0.55" />; })}
+            {CLOUDS_FAR.map(([color, angle, far, wide], i) => { const out = far + 90 * EASE.inOut(ramp(t, GO, GO + 50)); return out < 130 && <path key={i} d={range(6).map((q) => ellipse(PORT.x + Math.cos(angle + (q - 2.5) * 0.17) * (out + (pick(i * 9 + q, "wnx") - 0.5) * 18), PORT.y + Math.sin(angle + (q - 2.5) * 0.17) * (out + (pick(i * 9 + q, "wny") - 0.5) * 18), wide * mix(0.28, 0.5, pick(i * 9 + q, "wnr")))).join("")} fill={color} opacity="0.55" />; })}
             {tunnelAt(t).map((ring, i) => ring.light > 0.02 && <circle key={i} cx={PORT.x} cy={PORT.y} r={n1(ring.r)} fill="none" stroke={["#7FB4FF", "#B9A3FF", "#43D9E6"][i % 3]} strokeWidth={n1(1 + ring.r * 0.055)} opacity={(ring.light * 0.42).toFixed(3)} />)}
             {inside.map((s, i) => <path key={i} d={s.d} fill="none" stroke={s.color} strokeWidth={s.big ? 2.7 : 1.5} />)}
             {planet.r > 0 && <g transform={`translate(${n1(planet.x)} ${n1(planet.y)}) rotate(-12)`}>
               <circle r={planet.r * 1.13} fill="#5C9BFF" opacity="0.28" /><circle r={planet.r * 1.06} fill="#9CC8FF" opacity="0.5" /><circle r={planet.r} fill="#2F7DE0" />
-              {planet.r > 9 && <g clipPath={`url(#${id}q)`}>
+              {planet.r > 5 && <g clipPath={`url(#${id}q)`} opacity={ramp(planet.r, 5, 15).toFixed(3)}>
                 <g transform={`translate(${n1(-planet.r * 0.12 + (t - STOP) * 0.045)} 0) scale(${n1(planet.r)})`}><path d={GOAL_LAND} fill="#57B36A" stroke="#1D5B3A" strokeWidth="0.022" /><path d="M-.3 -.05L.3 0L.36 .14L-.36 .12Z" fill="#E9C46A" opacity="0.9" /><path d="M.02 -.44q.1 -.05 .18 0" fill="none" stroke="#FFFFFF" strokeWidth="0.035" /></g>
                 <path d={range(11).map((i) => { const [cx, cy] = [(((pick(i, "wcx") + (t - STOP) * 0.0011) % 1) * 2 - 1) * planet.r, (pick(i, "wcy") * 2 - 1) * planet.r * 0.9]; const w = planet.r * mix(0.12, 0.3, pick(i, "wcw")); return ellipse(cx, cy, w, w * 0.2) + ellipse(cx + w * 0.5, cy - w * 0.14, w * 0.6, w * 0.17); }).join("")} fill="#FFFFFF" opacity="0.88" />
                 <path d={`M${n1(planet.r * 0.42)} ${n1(-planet.r * 1.1)}Q${n1(planet.r * 0.86)} 0 ${n1(planet.r * 0.2)} ${n1(planet.r * 1.1)}H${n1(planet.r * 1.3)}V${n1(-planet.r * 1.1)}Z`} fill="#0B1440" opacity="0.72" />
@@ -670,7 +672,7 @@ export const StarWarp: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
           <path d={range(12).map((i) => { const a = (i / 12) * Math.PI * 2; return `M${n1(PORT.x + Math.cos(a) * (PORT.r + 4.5))} ${n1(PORT.y + Math.sin(a) * (PORT.r + 4.5))}L${n1(PORT.x + Math.cos(a) * PORT.rim)} ${n1(PORT.y + Math.sin(a) * PORT.rim)}`; }).join("")} stroke={INK} strokeWidth="1.2" opacity="0.65" />
           {range(24).map((i) => { const a = ((i + 0.5) / 24) * Math.PI * 2; const [bx, by] = [PORT.x + Math.cos(a) * (PORT.r + 9), PORT.y + Math.sin(a) * (PORT.r + 9)]; const lamp = i % 2 ? undefined : lampsOn[i / 2]; return lamp === undefined
             ? <g key={i}><circle cx={n1(bx)} cy={n1(by)} r="2.3" fill="#8494BD" stroke={INK} strokeWidth="1" /><path d={`M${n1(bx - 1.3)} ${n1(by + 0.7)}L${n1(bx + 1.3)} ${n1(by - 0.7)}`} stroke={INK} strokeWidth="0.9" /></g>
-            : <circle key={i} cx={n1(bx)} cy={n1(by)} r="2.9" fill={blend(lamp, "#4A5682", isThere ? "#5DE08A" : t > GO - 6 ? "#FFC53D" : "#FF6A5C")} stroke={INK} strokeWidth="1.3" />; })}
+            : <circle key={i} cx={n1(bx)} cy={n1(by)} r="2.9" fill={blend(lamp, "#4A5682", lampColor)} stroke={INK} strokeWidth="1.3" />; })}
         </g>
         {/* the panel of the ship */}
         <g transform={`translate(${n1(shake.x * 0.6)} ${n1(rise + shake.y * 0.8)})`}>
@@ -721,30 +723,31 @@ const Stones: React.FC<{ t: number; page: { left: number; right: number; down: n
 };
 /** A meteor over the night side, then the train it leaves, which the winds bend. */
 const Meteor: React.FC<{ track: Track; t: number; end: { x: number; y: number }; from: { x: number; y: number }; long: number; k: number; index: number }> = ({ track, t, end, from, long, k, index }) => {
-  const age = t - track.at;
+  const age = (t - track.at) * 0.7; // slow motion
   const lasts = track.big ? 100 : index % 3 === 0 ? 48 : 12;
   if (age < 0 || age >= FRAMES_OF_LIGHT + lasts) return null;
   const f = Math.min(FRAMES_OF_LIGHT - 1, Math.floor(age));
+  const between = (list: Float32Array) => mix(list[f], list[Math.min(FRAMES_OF_LIGHT - 1, f + 1)], age - f);
   const far = Math.hypot(end.x - from.x, end.y - from.y) || 1;
   const [dx, dy] = [(end.x - from.x) / far, (end.y - from.y) / far];
   const at = (s: number, side = 0) => [end.x - dx * long * (1 - s) - dy * side, end.y - dy * long * (1 - s) + dx * side] as const;
-  const [way, light] = [track.way[f], age < FRAMES_OF_LIGHT ? track.light[f] : 0];
+  const [way, light] = age < FRAMES_OF_LIGHT ? [between(track.way), between(track.light) * soft(age, 0, 16) * (1 - ramp(age, FRAMES_OF_LIGHT - 8, FRAMES_OF_LIGHT - 1))] : [track.way[f], 0];
   const [head, tail] = [at(way), at(Math.max(0, way - (track.big ? 0.42 : 0.5)))];
-  const wide = (track.big ? 6 : 2.7) * k * light + 0.2;
+  const wide = (track.big ? 6 : 2.7) * k * light + 0.02;
   const [color, core] = METEOR_TONES[track.tone];
   // the train: where the meteor has been, fading from its thin beginning
   const old = age / (FRAMES_OF_LIGHT + lasts);
   const train = range(15).map((q) => { const s = 0.1 + (q / 14) * (way - 0.1); return at(s, windAt(s, Math.max(0, age - s * 34), index) * k * (track.big ? 1.6 : 1)); });
-  const hasTrain = way > 0.14 && (track.big || index % 3 === 0);
+  const hasTrain = way > 0.11 && (track.big || index % 3 === 0);
   const pieces = track.big ? [{ side: 0.7, from: 19, lag: 0.05 }, { side: -0.9, from: 19, lag: 0.08 }, { side: 1.7, from: 29, lag: 0.12 }, { side: -1.8, from: 29, lag: 0.15 }, { side: 0.2, from: 29, lag: 0.2 }] : [];
   return (
     <g>
-      {hasTrain && <g fill="none" opacity={(1 - ramp(old, 0.45, 1)).toFixed(3)}><path d={`M${joined(train)}`} stroke={track.big ? "#8E9BD8" : color} strokeWidth={n1((track.big ? 4.6 : 1.5) * k * (1 + old))} opacity="0.42" /><path d={`M${joined(train)}`} stroke={track.big ? "#FFD9A0" : core} strokeWidth={n1((track.big ? 1.7 : 0.7) * k)} opacity={(0.9 * (1 - old)).toFixed(3)} /></g>}
-      {light > 0.03 && <>
+      {hasTrain && <g fill="none" opacity={(ramp(way, 0.11, 0.3) * (1 - soft(old, 0.4, 0.6))).toFixed(3)}><path d={`M${joined(train)}`} stroke={track.big ? "#8E9BD8" : color} strokeWidth={n1((track.big ? 4.6 : 1.5) * k * (1 + old))} opacity="0.42" /><path d={`M${joined(train)}`} stroke={track.big ? "#FFD9A0" : core} strokeWidth={n1((track.big ? 1.7 : 0.7) * k)} opacity={(0.9 * (1 - old)).toFixed(3)} /></g>}
+      {light > 0.005 && <>
         <circle cx={n1(head[0])} cy={n1(head[1])} r={n1((track.big ? 30 : 9) * k * light)} fill={color} opacity={track.big ? "0.2" : "0.24"} />{track.big && <circle cx={n1(head[0])} cy={n1(head[1])} r={n1(16 * k * light)} fill={core} opacity="0.4" />}
-        {pieces.map((p, i) => { const since = age - p.from; if (since < 0) return null; const s = Math.max(0, way - p.lag * ramp(since, 0, 22)); const side = p.side * since * 0.42 * k; const [a, b] = [at(s, side), at(Math.max(0, s - 0.13), side * 0.55)]; const w = wide * 0.42 * (1 - ramp(since, 12, 27)); return w > 0.1 && <path key={i} d={dartPath(b[0], b[1], a[0], a[1], w)} fill="#FFC04D" />; })}
+        {pieces.map((p, i) => { const since = age - p.from; if (since < 0) return null; const s = Math.max(0, way - p.lag * ramp(since, 0, 22)); const side = p.side * since * 0.42 * k; const [a, b] = [at(s, side), at(Math.max(0, s - 0.13), side * 0.55)]; const w = wide * 0.42 * ramp(since, 0, 5) * (1 - ramp(since, 12, 27)); return w > 0.1 && <path key={i} d={dartPath(b[0], b[1], a[0], a[1], w)} fill="#FFC04D" />; })}
         <path d={dartPath(tail[0], tail[1], head[0], head[1], wide)} fill={color} opacity="0.85" /><path d={dartPath(mix(tail[0], head[0], 0.35), mix(tail[1], head[1], 0.35), head[0], head[1], wide * 0.55)} fill={core} />
-        <path d={sparkle(head[0], head[1], wide * (track.big ? 3 : 3.4) * (0.9 + 0.1 * Math.sin(age)), 0.1)} fill="#FFFFFF" />
+        <path d={sparkle(head[0], head[1], wide * (track.big ? 3 : 3.4) , 0.1)} fill="#FFFFFF" />
       </>}
     </g>
   );
@@ -754,19 +757,19 @@ const NIGHT_CLOUDS = range(26).map((i) => ({ lo: mix(-14, 42, pick(i, "mcx")), l
 /** A comet passes behind the object and loses stones; they burn up over Europe at night, and the biggest one wakes the lights of Germany. */
 export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const { isShort, left, right, near, foot, ceiling, wordsTop } = page;
   const k = isShort ? 1 : 0.62;
   const lane = isShort ? { from: 300, to: -36 } : { from: 520, to: -150 };
   const comet = cometAt(t, lane);
-  const come = EASE.out(ramp(t, 0, 30));
+  const come = grow(t, 0, 45);
   const top = near + (isShort ? 24 : 13);
   const globe: Globe = isShort ? { x: 100, y: top + 640, r: 640, lat: -9.5, lon: 10.6 - (t - 150) * 0.014 } : { x: 100, y: top + 2200, r: 2200, lat: -26.5, lon: 10.4 - (t - 150) * 0.007 };
   const place = (at: readonly [number, number], lift = 0) => { const p = onGlobe(globe, at, lift); return [p.x, p.y] as const; };
   const shapeOf = (shape: readonly (readonly [number, number])[]) => `M${joined(shape.map((at) => place(at)))}Z`;
-  const wake = EASE.inOut(ramp(t, BOLIDE + 44, BOLIDE + 78));
+  const wake = EASE.inOut(ramp(t, BOLIDE + 38, BOLIDE + 88));
   const goal = onGlobe(globe, [10.3, 51]);
   const inPicture = (x: number, y: number) => x > left - 6 && x < right + 6 && y < foot + 8;
   const lamps = lightsOf().filter((_, i) => !isLite || i % 2 === 0).map((l) => ({ ...l, ...onGlobe(globe, l.at) })).filter((l) => l.isSeen && inPicture(l.x, l.y));
@@ -785,7 +788,7 @@ export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
     return { x, y, high: (9 + 11 * ray) * k * Math.sin(Math.PI * mix(0.03, 0.97, q)) ** 0.6 };
   });
   const probe = { x: mix(left - 60, right + 60, ((t + 40) % 420) / 420), y: top + (isShort ? 34 : 20) };
-  const storm = Math.max(0, Math.sin(t * 0.11)) ** 14;
+  const storm = Math.max(0, Math.sin(t * 0.06)) ** 6;
   const stormAt = onGlobe(globe, isShort ? [3.5, 41] : [-3, 47]);
   return (
     <Full opacity={seen}>
@@ -801,13 +804,13 @@ export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
       </defs>
       <g transform={page.place}>
         {/* the comet: blue gas straight away from the sun, dust bent back along its way */}
-        <g clipPath={`url(#${id}s)`} opacity={ramp(t, 0, 14)}>
+        <g clipPath={`url(#${id}s)`} opacity={soft(t, 0, 21)}>
           <path d={`M${joined(dust[0])}L${joined([...dust[6]].reverse())}Z`} fill={`url(#${id}d)`} opacity="0.42" />
           {dust.slice(0, -1).map((edge, i) => <path key={i} d={`M${joined(edge)}L${joined([...edge.map((q, n) => [mix(q[0], dust[i + 1][n][0], 0.52), mix(q[1], dust[i + 1][n][1], 0.52)] as const)].reverse())}Z`} fill={`url(#${id}d)`} opacity={0.5 + (i % 2) * 0.25} />)}
           {/* bands across the tail: the comet turns, and throws out more dust each time its active side sees the sun */}
-          <path d={range(9).map((q) => { const n = 2 + ((q * 1.42 + t * 0.045) % 12); const [low, up] = [Math.floor(n), n % 1]; const spot = (edge: number) => { const line = dust[edge]; const [a, b] = [line[low], line[Math.min(14, low + 1)]]; return [mix(a[0], b[0], up), mix(a[1], b[1], up)] as const; }; return `M${joined([spot(1), spot(3), spot(5)])}`; }).join("")} fill="none" stroke="#FFF3D2" strokeWidth="1.7" opacity="0.65" />
+          {range(9).map((q) => { const n = 2 + ((q * 1.42 + t * 0.045) % 12); const [low, up] = [Math.floor(n), n % 1]; const spot = (edge: number) => { const line = dust[edge]; const [a, b] = [line[low], line[Math.min(14, low + 1)]]; return [mix(a[0], b[0], up), mix(a[1], b[1], up)] as const; }; return <path key={q} d={`M${joined([spot(1), spot(3), spot(5)])}`} fill="none" stroke="#FFF3D2" strokeWidth="1.7" opacity={(0.65 * Math.min(1, (n - 2) / 2, (14 - n) / 3)).toFixed(3)} />; })}
           {gas.map((ray, i) => <path key={i} d={`M${joined(ray)}`} fill="none" stroke={`url(#${id}g)`} strokeWidth={[2.2, 3.4, 5, 3, 2][i]} />)}
-          <path d={range(12).map((i) => { const s = (t * 0.03 + i / 12) % 1; const ray = gas[i % 5]; const q = Math.min(11, Math.floor(s * 12)); return ellipse(ray[q][0], ray[q][1], 1.3 + s * 2.6); }).join("")} fill={`url(#${id}g)`} />
+          <path d={range(12).map((i) => { const s = (t * 0.017 + i / 12) % 1; const ray = gas[i % 5]; const q = Math.floor(s * 12); const part = s * 12 - q; return ellipse(mix(ray[q][0], ray[q + 1][0], part), mix(ray[q][1], ray[q + 1][1], part), (1.3 + s * 2.6) * Math.min(1, s * 8, (1 - s) * 5) + 0.01); }).join("")} fill={`url(#${id}g)`} />
           <circle cx={n1(comet.x)} cy={n1(comet.y)} r="25" fill={`url(#${id}c)`} />
           {/* jets from the sunny side of the core */}
           <path d={range(4).map((i) => { const a = 2.62 + (i - 1.5) * 0.5 + 0.18 * Math.sin(t * 0.05 + i); const long = 11 + 3 * Math.sin(t * 0.09 + i * 2); return `M${n1(comet.x)} ${n1(comet.y)}Q${n1(comet.x + Math.cos(a) * long)} ${n1(comet.y + Math.sin(a) * long)} ${n1(comet.x + Math.cos(a - 0.5) * long * 1.5)} ${n1(comet.y + Math.sin(a - 0.5) * long * 1.5)}`; }).join("")} fill="none" stroke="#FFFFFF" strokeWidth="2.4" opacity="0.9" />
@@ -825,7 +828,7 @@ export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <path d={lampPath(abroad.filter((l) => l.size > 1), 2.1)} fill="#FF9E3D" opacity="0.26" /><path d={lampPath(abroad, 1)} fill="#FFC766" /><path d={lampPath(abroad.filter((l) => l.size > 1.5), 0.45)} fill="#FFFBE8" />
             <path d={lampPath(home.filter((l) => l.size > 1), 2.2 + wake)} fill="#FFB13D" opacity={(0.28 + 0.2 * wake).toFixed(2)} /><path d={lampPath(home, 1 + 0.55 * wake)} fill={blend(wake, "#FFC766", "#FFE58A")} /><path d={lampPath(home.filter((l) => l.size > 1), 0.5 + 0.2 * wake)} fill="#FFFFFF" />
             {/* clouds in the light of the moon, one of them with a storm in it */}
-            {[0, 1].map((layer) => <path key={layer} d={NIGHT_CLOUDS.map((c, i) => { const p = onGlobe(globe, [c.lo + t * 0.006, c.la]); if (!p.isSeen || Math.abs(p.x - goal.x) < (isShort ? 44 : 118) && Math.abs(p.y - goal.y) < 36) return ""; const w = c.wide * (isShort ? 1 : 1.5) * (layer ? 0.72 : 1); const flat = isShort ? 0.2 : 0.11; return range(4).map((q) => ellipse(p.x + (q - 1.5) * w * 0.5 - layer * 1.2, p.y + Math.sin(q * 2 + i) * w * 0.09 - layer * 1.2, w * mix(0.35, 0.6, pick(i * 5 + q, "mcr")), w * flat * mix(0.7, 1.2, pick(i * 5 + q, "mcs")))).join(""); }).join("")} fill={layer ? "#8EA6E4" : "#4D66B4"} opacity={layer ? 0.34 : 0.42} />)}
+            {[0, 1].map((layer) => <path key={layer} d={NIGHT_CLOUDS.map((c, i) => { const p = onGlobe(globe, [c.lo + t * 0.006, c.la]); const clear = p.isSeen ? Math.max(ramp(Math.abs(p.x - goal.x), isShort ? 44 : 118, isShort ? 62 : 150), ramp(Math.abs(p.y - goal.y), 36, 50)) : 0; if (clear <= 0) return ""; const w = clear * c.wide * (isShort ? 1 : 1.5) * (layer ? 0.72 : 1); const flat = isShort ? 0.2 : 0.11; return range(4).map((q) => ellipse(p.x + (q - 1.5) * w * 0.5 - layer * 1.2, p.y + Math.sin(q * 2 + i) * w * 0.09 - layer * 1.2, w * mix(0.35, 0.6, pick(i * 5 + q, "mcr")), w * flat * mix(0.7, 1.2, pick(i * 5 + q, "mcs")))).join(""); }).join("")} fill={layer ? "#8EA6E4" : "#4D66B4"} opacity={layer ? 0.34 : 0.42} />)}
             {storm > 0.02 && <g opacity={storm.toFixed(3)}><ellipse cx={stormAt.x} cy={stormAt.y} rx={17 * k} ry={6 * k} fill="#C9D8FF" opacity="0.6" /><path d={`M${n1(stormAt.x - 2)} ${n1(stormAt.y - 3)}l3 2.500l-3 1l4 3`} fill="none" stroke="#FFFFFF" strokeWidth="1.1" /></g>}
             {/* the edge of the day comes nearer */}
             <circle cx={globe.x} cy={globe.y} r={globe.r - 2 * k} fill="none" stroke="#7FA9F5" strokeWidth={4 * k} opacity="0.4" />
@@ -850,7 +853,7 @@ export const MeteorSky: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
 };
 /** Stones that pass on this side of the object. */
 export const MeteorStones: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const half = W / 2 / ((size * (H > W ? 1 : 1.5)) / 200);
   return <OnObject size={size} opacity={seen}><Stones t={t} page={{ left: 100 - half, right: 100 + half, down: 206 }} isNear count={isLite ? 12 : STONES} /></OnObject>;
@@ -863,11 +866,14 @@ const fivePoints = (x: number, y: number, r: number, turn = 0) => `M${range(10).
 /** A star on its way: gold on a drop of night, so that it can be seen on the light page. */
 const StarBead: React.FC<{ x: number; y: number; r: number; turn: number; pulse?: number }> = ({ x, y, r, turn, pulse = 0 }) => (
   <g transform={`translate(${n1(x)} ${n1(y)})`}>
-    {pulse > 0 && pulse < 1 && <circle r={n1(r * (1.2 + pulse * 1.7))} fill="none" stroke="#FFB52E" strokeWidth={n1(2.6 * (1 - pulse))} />}
+    {pulse > 0 && pulse < 1 && <circle r={n1(r * (1.2 + pulse * 1.7))} fill="none" stroke="#FFB52E" strokeWidth={n1(2.6 * (1 - pulse))} opacity={Math.min(1, pulse * 5)} />}
     <circle r={n1(r + 1.3)} fill={INK} /><circle r={n1(r)} fill="#1D2D6E" /><path d={`M${n1(-r * 0.78)} ${n1(-r * 0.2)}A${n1(r * 0.8)} ${n1(r * 0.8)} 0 0 1 ${n1(r * 0.1)} ${n1(-r * 0.8)}`} fill="none" stroke="#6F8AE0" strokeWidth={n1(r * 0.16)} />
     <path d={fivePoints(0, r * 0.04, r * 0.74, turn)} fill="#FFC53D" stroke="#FFF1B8" strokeWidth={n1(r * 0.09)} />
   </g>
 );
+/** Size and turn of a star on its way are the same in both halves of its flight. */
+const beadSize = (magnitude: number) => mix(9.5, 6.5, Math.min(1, Math.max(0, (magnitude + 1) / 4)));
+const beadTurn = (since: number) => Math.max(0, RISE + 40 - since) ** 2 * 0.0014;
 /** Everything that is printed on one page: title, lines of text, and the round chart with its figures. */
 const ChartPage: React.FC<{ desk: Desk; side: -1 | 1; t: number; id: string; print?: number }> = ({ desk, side, t, id, print = 1 }) => {
   const isWinter = side > 0;
@@ -875,12 +881,12 @@ const ChartPage: React.FC<{ desk: Desk; side: -1 | 1; t: number; id: string; pri
   const round = (r: number) => `M${joined(range(48).map((i) => { const a = (i / 48) * Math.PI * 2; return at(Math.cos(a) * r, Math.sin(a) * r); }))}Z`;
   const flat = desk.k / desk.across;
   const page = side < 0 ? 0 : 1;
-  const gone = (star: Star) => FLIGHTS.some((f) => f.page === page && f.from === star && t >= f.leaves);
-  const shine = ramp(t, 44, 62);
+  const gone = (star: Star) => { const flight = FLIGHTS.find((f) => f.page === page && f.from === star); return flight ? soft(t, flight.leaves - 2, 16) : 0; };
+  const shine = soft(t, 44, 27);
   const figures = isWinter ? WINTER : NORTH;
   const place = isWinter ? onWinter : onNorth;
   const k = Math.sqrt(desk.k * desk.across);
-  const drawn = figures.map((figure, f) => ({ seen: EASE.inOut(ramp(t, 50 + f * 3, 66 + f * 3)), spots: figure.stars.map((star) => ({ star, at: at(...place(star)), r: starSize(star[2]) * k })), lines: figure.lines }));
+  const drawn = figures.map((figure, f) => ({ seen: EASE.inOut(ramp(t, 46 + f * 3, 76 + f * 3)), spots: figure.stars.map((star) => ({ star, at: at(...place(star)), r: starSize(star[2]) * k })), lines: figure.lines }));
   const words = (v: number, from: number, to: number, seed: number) => { let u = from; let d = ""; let n = 0; while (u < to) { const long = mix(0.03, 0.085, pick(seed + n, "aty")); const [a, b] = [onPage(desk, side, side > 0 ? u : 1 - u, v), onPage(desk, side, side > 0 ? Math.min(to, u + long) : 1 - Math.min(to, u + long), v)]; d += `M${n1(a[0])} ${n1(a[1])}L${n1(b[0])} ${n1(b[1])}`; u += long + 0.022; n++; } return d; };
   const outline = [...range(13).map((i) => onPage(desk, side, i / 12, 0)), ...range(13).map((i) => onPage(desk, side, 1 - i / 12, 1))];
   const title = onPage(desk, side, 0.52, 0.105);
@@ -898,10 +904,10 @@ const ChartPage: React.FC<{ desk: Desk; side: -1 | 1; t: number; id: string; pri
       <path d={round(0.366) + round(0.68) + range(6).map((i) => { const a = (i / 6) * Math.PI; return `M${joined([at(Math.cos(a), Math.sin(a)), at(-Math.cos(a), -Math.sin(a))])}`; }).join("")} fill="none" stroke="#5C76C8" strokeWidth={0.8 * k} opacity="0.7" />
       <path d={range(46).map((i) => { const a = pick(i + side * 60, "atd") * 6.283; const r = Math.sqrt(pick(i + side * 60, "ate")) * 0.95; const p = at(Math.cos(a) * r, Math.sin(a) * r); return `M${n1(p[0])} ${n1(p[1])}h.01`; }).join("")} stroke="#C9D6FF" strokeWidth={1.2 * k} fill="none" opacity="0.8" />
       {drawn.map((figure, f) => <path key={f} d={figure.lines.map(([a, b], q) => { const [p, e] = [figure.spots[a].at, figure.spots[b].at]; const share = ramp(figure.seen, (q / figure.lines.length) * 0.7, (q / figure.lines.length) * 0.7 + 0.3); return share > 0 ? `M${n1(p[0])} ${n1(p[1])}L${n1(mix(p[0], e[0], share))} ${n1(mix(p[1], e[1], share))}` : ""; }).join("")} stroke={f % 2 ? "#FFD98A" : "#FFC53D"} strokeWidth={1.25 * k} fill="none" />)}
-      <path d={drawn.flatMap((figure) => figure.spots.filter((s) => !gone(s.star)).map((s, i) => ellipse(s.at[0], s.at[1], s.r * (0.7 + 0.3 * shine) * (1 + 0.1 * Math.sin(t * 0.14 + i * 2 + s.r * 9)), s.r * Math.max(0.6, flat)))).join("")} fill="#FFFFFF" />
-      <path d={drawn.flatMap((figure) => figure.spots.filter((s) => s.star[2] < 1.5 && !gone(s.star)).map((s) => sparkle(s.at[0], s.at[1], s.r * 2.6 * shine))).join("")} fill="#FFF3C0" opacity="0.9" />
+      <path d={drawn.flatMap((figure) => figure.spots.map((s, i) => { const left = 1 - gone(s.star); return left > 0.01 ? ellipse(s.at[0], s.at[1], left * s.r * (0.7 + 0.3 * shine) * (1 + 0.1 * Math.sin(t * 0.08 + i * 2 + s.r * 9)), left * s.r * Math.max(0.6, flat)) : ""; })).join("")} fill="#FFFFFF" />
+      <path d={drawn.flatMap((figure) => figure.spots.filter((s) => s.star[2] < 1.5 && gone(s.star) < 0.99).map((s) => sparkle(s.at[0], s.at[1], s.r * 2.6 * shine * (1 - gone(s.star))))).join("")} fill="#FFF3C0" opacity="0.9" />
       {/* a star that has left leaves an empty ring */}
-      <path d={drawn.flatMap((figure) => figure.spots.filter((s) => gone(s.star)).map((s) => ellipse(s.at[0], s.at[1], s.r * 1.05, s.r * Math.max(0.6, flat)))).join("")} fill="#0C1538" stroke="#FFC53D" strokeWidth={0.9 * k} />
+      <path d={drawn.flatMap((figure) => figure.spots.filter((s) => gone(s.star) > 0.01).map((s) => ellipse(s.at[0], s.at[1], gone(s.star) * s.r * 1.05, gone(s.star) * s.r * Math.max(0.6, flat)))).join("")} fill="#0C1538" stroke="#FFC53D" strokeWidth={0.9 * k} />
       </g>}
     </g>
   );
@@ -909,19 +915,19 @@ const ChartPage: React.FC<{ desk: Desk; side: -1 | 1; t: number; id: string; pri
 /** Brass dividers walk over the chart and measure from star to star. */
 const Dividers: React.FC<{ desk: Desk; t: number }> = ({ desk, t }) => {
   const stops = [WINTER[1].stars[0], WINTER[0].stars[1], WINTER[0].stars[2], WINTER[2].stars[0], WINTER[3].stars[0], WINTER[4].stars[3], WINTER[0].stars[0], WINTER[1].stars[0], WINTER[0].stars[1]].map((s) => { const [cx, cy] = onWinter(s); return onPage(desk, 1, 0.52 + cx * 0.385, 0.565 + cy * 0.4); });
-  const pace = Math.max(0, t - 96) / 34;
+  const pace = Math.max(0, t - 100) / 54;
   const step = Math.floor(pace);
-  const k = EASE.inOut(ramp(pace - step, 0.25, 0.85));
+  const k = EASE.inOut(ramp(pace - step, 0.1, 0.9));
   const n = stops.length - 2;
   const [rest, lifted, next] = [stops[(step + 1) % n], stops[step % n], stops[(step + 2) % n]];
   const lift = Math.sin(Math.PI * k) * 12 * desk.k;
   const foot = [mix(lifted[0], next[0], k), mix(lifted[1], next[1], k) - lift] as const;
   const size = desk.k > 0.8 ? 1 : 0.62;
   const top = [(rest[0] + foot[0]) / 2 + 5 * size, Math.min(rest[1], foot[1]) - 45 * size] as const;
-  const come = EASE.out(ramp(t, 74, 96));
+  const come = grow(t, 72, 32);
   return (
-    <g transform={`translate(${n1((1 - come) * 90)} ${n1((1 - come) * 60)})`} opacity={ramp(t, 74, 80)} stroke={INK} strokeWidth="1.7">
-      <path d={`M${n1(rest[0])} ${n1(rest[1])}L${n1(rest[0] + 24 * size)} ${n1(rest[1] + 5 * size)}`} strokeWidth="3" opacity="0.25" />
+    <g transform={`translate(${n1((1 - come) * 90)} ${n1((1 - come) * 60)})`} opacity={soft(t, 72, 20)} stroke={INK} strokeWidth="1.7">
+      <path d={`M${n1(rest[0])} ${n1(rest[1])}L${n1(rest[0] + 24 * size)} ${n1(rest[1] + 5 * size)}`} strokeWidth="3" opacity={(0.25 * swell(pace - step)).toFixed(3)} />
       {[rest, foot].map((p, i) => { const middle = [mix(top[0], p[0], 0.6), mix(top[1], p[1], 0.6)]; return <g key={i}><path d={`M${n1(middle[0])} ${n1(middle[1])}L${n1(p[0])} ${n1(p[1])}`} strokeWidth={3.4 * size} /><path d={`M${n1(middle[0])} ${n1(middle[1])}L${n1(p[0])} ${n1(p[1])}`} stroke="#D7DFEE" strokeWidth={1.2 * size} /><path d={`M${n1(top[0])} ${n1(top[1])}L${n1(middle[0])} ${n1(middle[1])}`} strokeWidth={7.4 * size} /><path d={`M${n1(top[0])} ${n1(top[1])}L${n1(middle[0])} ${n1(middle[1])}`} stroke="#E8AE35" strokeWidth={4.2 * size} /><path d={`M${n1(top[0] - 0.9)} ${n1(top[1])}L${n1(middle[0] - 0.9)} ${n1(middle[1])}`} stroke="#FFE59A" strokeWidth={1.2 * size} /></g>; })}
       <path d={`M${n1(top[0])} ${n1(top[1])}v${n1(-9 * size)}`} strokeWidth={5 * size} /><circle cx={n1(top[0])} cy={n1(top[1])} r={n1(5.6 * size)} fill="#E8AE35" /><circle cx={n1(top[0])} cy={n1(top[1])} r={n1(1.8 * size)} fill="#8A5A12" strokeWidth="1" /><circle cx={n1(top[0])} cy={n1(top[1] - 11 * size)} r={n1(3 * size)} fill="#FFD76A" />
     </g>
@@ -932,7 +938,7 @@ const deskOf = (page: Page): Desk => (page.isShort ? { x: 100, y: page.near + 44
 /** An old star atlas opens under the words; its brightest stars leave the charts and join to a constellation round the object, which fills with night. */
 export const AtlasTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isOn, seen } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const page = pageOf(zone, W, H);
   const desk = deskOf(page);
@@ -940,20 +946,26 @@ export const AtlasTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const turns = turnsAt(t);
   const isOpen = turns[0] >= 1;
   const slide = (1 - turns[0]) * -BOOK.wide * 0.5 * across; // the shut book lies in the middle, open it needs both sides
-  const rise = (1 - EASE.outBack(ramp(t, 0, 20))) * (page.foot - page.near + 40);
+  const rise = (1 - grow(t, 0, 34)) * (page.foot - page.near + 40);
   const edge = (side: number, grow: number, dy: number) => { const c = (u: number, v: number) => { const [px, py] = onPage(desk, side, u, v); return [px + (u > 0.5 ? side * grow * across : 0), py + (v > 0.5 ? grow + dy : -grow + dy) * k] as const; }; return `M${joined([c(0, 0), c(0.5, 0), c(1, 0), c(1, 1), c(0.5, 1), c(0, 1)])}Z`; };
   const block = (side: number, n: number) => `M${joined(range(9).map((i) => { const [px, py] = onPage(desk, side, i / 8, 1); return [px, py + n * 1.7 * k] as const; }))}`;
   const cover = turningPage({ ...desk, y: y - 2 }, turns[0]);
+  // the cover bends: the part near the spine shows its inside first, the outer edge comes last
+  const firstOutside = range(10).find((i) => cover.upper[i + 1][0] > cover.upper[i][0]) ?? 10;
+  const outside = firstOutside < 10 ? `M${joined(cover.upper.slice(firstOutside))}L${joined(cover.lower.slice(firstOutside).reverse())}Z` : "";
+  const leaves = [1, 2, 3].map((i) => { const { upper, lower } = turningPage(desk, turns[i]); return { i, upper, lower, isLeft: upper[10][0] < x }; });
+  const pile = [...leaves.filter(({ isLeft }) => isLeft), ...leaves.filter(({ isLeft }) => !isLeft).reverse()];
+  const left = soft(t, OPEN.to, 14); // the left half of the book comes up softly out of the inside of the cover
   const onCover = (u: number, v: number) => { const low = Math.min(9, Math.floor(u * 10)); const up = u * 10 - low; const c = (axis: 0 | 1) => mix(mix(cover.upper[low][axis], cover.upper[low + 1][axis], up), mix(cover.lower[low][axis], cover.lower[low + 1][axis], up), v); return [c(0), c(1)] as const; };
   const goldStar = (long: number, waist: number) => `M${joined(range(8).map((i) => { const a = (i / 8) * Math.PI * 2; const r = i % 2 ? waist * 1.4 : long; return onCover(0.5 + Math.sin(a) * r, 0.5 - Math.cos(a) * r * 1.25); }))}Z`;
   const flights = FLIGHTS.map((f) => {
-    const k1 = (t - f.leaves) / 22;
+    const k1 = (t - f.leaves) / RISE;
     if (k1 < 0 || k1 >= 1) return null;
     const side = f.page ? 1 : -1;
     const [cx, cy] = (f.page ? onWinter : onNorth)(f.from);
     const from = onPage(desk, side, 0.52 + side * cx * 0.385, 0.565 + cy * 0.4);
     const gate = gateOf(f.page, f.page ? page.right : page.left);
-    return { ...f, k1, at: riseAt(from, gate, k1), tail: range(7).map((q) => riseAt(from, gate, Math.max(0, k1 - q * 0.055))) };
+    return { ...f, k1, at: riseAt(from, gate, k1), tail: range(7).map((q) => riseAt(from, gate, Math.max(0, k1 - q * 0.036))) };
   });
   const wind = Math.sin(t * 0.06) * 1.5;
   return (
@@ -968,29 +980,33 @@ export const AtlasTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <g transform={`translate(${n1(slide)} ${n1(rise)})`}>
           <path d={ellipse(x + (1 - turns[0]) * BOOK.wide * 0.5 * across, y + (BOOK.deep + 9) * k, BOOK.wide * across * (0.58 + 0.5 * turns[0]), 12 * k)} fill="#1B2A5C" opacity="0.3" />
           {/* cover, block of pages, ribbon */}
-          <path d={edge(1, 6, 7)} fill="#16245F" stroke={INK} strokeWidth="2.4" />{isOpen && <path d={edge(-1, 6, 7)} fill="#1D2F78" stroke={INK} strokeWidth="2.4" />}
-          {(isOpen ? [-1, 1] : [1]).map((side) => <g key={side}><path d={`${block(side, 4)}L${joined([...range(9).map((i) => onPage(desk, side, 1 - i / 8, 1))])}Z`} fill="#F1DDB4" stroke={INK} strokeWidth="1.6" /><path d={[1, 2, 3].map((n) => block(side, n)).join("")} fill="none" stroke="#B79A6B" strokeWidth="0.8" /></g>)}
-          <ChartPage desk={desk} side={1} t={t} id={id} />
-          {isOpen && <ChartPage desk={desk} side={-1} t={t} id={id} print={ramp(t, OPEN.to + 27, OPEN.to + 36)} />}
-          {isOpen && <path d={`M${n1(x)} ${n1(y + 6 * k)}Q${n1(x + 9)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + wind)} ${n1(y + (BOOK.deep + 16) * k)} ${n1(x + 10 + wind * 2)} ${n1(y + (BOOK.deep + 27) * k)}L${n1(x + 14 + wind * 2)} ${n1(y + (BOOK.deep + 21) * k)}L${n1(x + 19 + wind * 2)} ${n1(y + (BOOK.deep + 24) * k)}Q${n1(x + 8 + wind)} ${n1(y + (BOOK.deep + 12) * k)} ${n1(x + 9)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + 14)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + 6 * k)}Z`} fill="#DD1F26" stroke={INK} strokeWidth="1.5" />}
-          {/* the pages turn first, the cover before them all */}
-          {[3, 2, 1].map((i) => { const { upper, lower } = turningPage(desk, turns[i]); return turns[i] < 1 && turns[0] > 0.02 && (
+          <path d={edge(1, 6, 7)} fill="#16245F" stroke={INK} strokeWidth="2.4" />
+          {isOpen && left < 1 && <path d={`M${joined(cover.upper)}L${joined([...cover.lower].reverse())}Z`} fill="#E9D5AE" stroke={INK} strokeWidth="2.8" />}
+          {(isOpen ? [1, -1] : [1]).map((side) => <g key={side} opacity={side < 0 ? left : 1}>{side < 0 && <path d={edge(-1, 6, 7)} fill="#1D2F78" stroke={INK} strokeWidth="2.4" />}<path d={`${block(side, 4)}L${joined([...range(9).map((i) => onPage(desk, side, 1 - i / 8, 1))])}Z`} fill="#F1DDB4" stroke={INK} strokeWidth="1.6" /><path d={[1, 2, 3].map((n) => block(side, n)).join("")} fill="none" stroke="#B79A6B" strokeWidth="0.8" />
+            {side > 0 ? <ChartPage desk={desk} side={1} t={t} id={id} /> : <ChartPage desk={desk} side={-1} t={t} id={id} print={soft(t, OPEN.to + 14, 10)} />}
+          </g>)}
+          {isOpen && <path d={`M${n1(x)} ${n1(y + 6 * k)}Q${n1(x + 9)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + wind)} ${n1(y + (BOOK.deep + 16) * k)} ${n1(x + 10 + wind * 2)} ${n1(y + (BOOK.deep + 27) * k)}L${n1(x + 14 + wind * 2)} ${n1(y + (BOOK.deep + 21) * k)}L${n1(x + 19 + wind * 2)} ${n1(y + (BOOK.deep + 24) * k)}Q${n1(x + 8 + wind)} ${n1(y + (BOOK.deep + 12) * k)} ${n1(x + 9)} ${n1(y + (BOOK.deep + 2) * k)}Q${n1(x + 14)} ${n1(y + 70 * k)} ${n1(x + 3)} ${n1(y + 6 * k)}Z`} fill="#DD1F26" stroke={INK} strokeWidth="1.5" opacity={left} />}
+          {/* the pages turn first, the cover before them all; once they lie, the chart comes through */}
+          {turns[0] > 0.02 && t < LANDED + 14 && <g opacity={1 - soft(t, LANDED, 14)}>{pile.map(({ i, upper, lower }) => (
             <g key={i}><path d={`M${joined(upper)}L${joined([...lower].reverse())}Z`} fill={blend(Math.sin(Math.PI * turns[i]), "#FFF6DF", "#EBD6AC")} stroke={INK} strokeWidth="1.7" /><path d={range(7).map((q) => `M${joined(range(7).map((n) => { const u = 2 + n; const v = 0.14 + q * 0.12; return [mix(upper[u][0], lower[u][0], v), mix(upper[u][1], lower[u][1], v)] as const; }))}`).join("")} fill="none" stroke="#C9AE80" strokeWidth={1.5 * k} strokeDasharray={`${11 * k} ${4 * k}`} /></g>
-          ); })}
+          ))}</g>}
           {turns[0] < 1 && <g>
-            <path d={`M${joined(cover.upper)}L${joined([...cover.lower].reverse())}Z`} fill={turns[0] < 0.5 ? `url(#${id}c)` : "#E9D5AE"} stroke={INK} strokeWidth="2.8" />
-            {turns[0] < 0.5 && <>
+            <path d={`M${joined(cover.upper)}L${joined([...cover.lower].reverse())}Z`} fill="#E9D5AE" stroke={INK} strokeWidth="2.8" />
+            {outside && <g clipPath={`url(#${id}o)`}>
+              <clipPath id={`${id}o`}><path d={outside} /></clipPath>
+              <path d={outside} fill={`url(#${id}c)`} />
               <path d={`M${joined([onCover(0.07, 0), onCover(0.07, 1)])}`} stroke="#0F1A4A" strokeWidth="3" />
               <path d={[0, 1].map((v) => `M${joined([onCover(1, v), onCover(0.83, v), onCover(1, v ? 0.83 : 0.17)])}Z`).join("") + goldStar(0.22, 0.045)} fill="#F2B632" stroke={INK} strokeWidth="1.5" /><path d={goldStar(0.12, 0.03)} fill="#FFF1B8" />
               <path d={[0.25, 0.285].map((r) => `M${joined(range(33).map((i) => { const a = (i / 32) * Math.PI * 2; return onCover(0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r * 1.25); }))}Z`).join("")} fill="none" stroke="#FFC53D" strokeWidth={1.9 * k} />
-            </>}
+            </g>}
+            {outside && <path d={outside} fill="none" stroke={INK} strokeWidth="2.8" />}
           </g>}
           {t > OPEN.to + 28 && <Dividers desk={desk} t={t} />}
         </g>
         {/* first half of every flight: out of the chart and up beside the words, with gold dust behind it */}
         {flights.map((f) => f && <g key={f.index}>
-          <path d={f.tail.slice(1).map(([px, py], q) => ellipse(px + Math.sin(q * 2.3 + t) * 1.5, py + q, 2.3 - q * 0.3)).join("")} fill="#FFB52E" stroke="#C97F16" strokeWidth="0.6" />
-          <StarBead x={f.at[0]} y={f.at[1]} r={mix(2, 7.5, ramp(f.k1, 0, 0.5))} turn={t * 0.08} />
+          <path d={f.tail.slice(1).map(([px, py], q) => ellipse(px + Math.sin(q * 2.3 + t * 0.12) * 1.5, py + q, (2.3 - q * 0.3) * soft(f.k1, 0, 0.3) + 0.01)).join("")} fill="#FFB52E" stroke="#C97F16" strokeWidth="0.6" />
+          <StarBead x={f.at[0]} y={f.at[1]} r={mix(0.3, beadSize(f.magnitude), soft(f.k1, 0, 0.6))} turn={beadTurn(t - f.leaves)} />
         </g>)}
       </g>
     </Full>
@@ -999,24 +1015,24 @@ export const AtlasTable: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
 /** The constellation: stars on this side of the object, their line and the piece of night inside it behind it. */
 export const ConstellationRing: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const half = W / 2 / ((size * (H > W ? 1 : 1.5)) / 200);
   const night = EASE.inOut(ramp(t, JOINED - 6, JOINED + 26));
   const sway = (i: number) => [Math.sin(t * 0.045 + i * 1.3) * 0.8, Math.cos(t * 0.04 + i * 2.1) * 0.8] as const;
   const stars = RING.map((p, i) => {
     const flight = FLIGHTS.find((f) => f.place === i) ?? FLIGHTS[0];
-    const age = t - flight.leaves - 22;
+    const age = t - flight.leaves - RISE;
     const [px, py] = settleAt(gateOf(flight.page, flight.page ? 100 + half : 100 - half), i, Math.max(0, age));
-    const [dx, dy] = sway(i);
-    return { i, age, x: px + dx, y: py + dy, home: [p.x + dx, p.y + dy] as const, r: mix(9.5, 6.5, Math.min(1, Math.max(0, (flight.magnitude + 1) / 4))), pulse: ramp(t, landedAt(i) - 14, landedAt(i) + 8) };
+    const [dx, dy] = sway(i).map((v) => v * soft(age, 0, 34));
+    return { i, age, x: px + dx, y: py + dy, home: [p.x + dx, p.y + dy] as const, r: beadSize(flight.magnitude), pulse: ramp(t, landedAt(i) - 20, landedAt(i) + 22) };
   });
   const lines = range(FLYERS).map((i) => { const [a, b] = [stars[i].home, stars[(i + 1) % FLYERS].home]; const k = lineAt(i, t); return k > 0 ? `M${n1(a[0])} ${n1(a[1])}L${n1(mix(a[0], b[0], k))} ${n1(mix(a[1], b[1], k))}` : ""; }).join("");
   const shape = `M${joined(stars.map((s) => s.home))}Z`;
   // a spark runs round the line for ever
   const lap = ((t - JOINED) * 0.055) % FLYERS;
   const spark = range(6).map((q) => { const s = (lap - q * 0.1 + FLYERS) % FLYERS; const [a, b] = [stars[Math.floor(s)].home, stars[(Math.floor(s) + 1) % FLYERS].home]; return [mix(a[0], b[0], s % 1), mix(a[1], b[1], s % 1)] as const; });
-  const shot = ((t - JOINED - 40) % 110) / 22; // a shooting star inside the night, once in a while
+  const shot = ((t - JOINED - 40) % 110) / 44; // a shooting star inside the night, once in a while
   const inner = [[13, 2], [3, 6], [6, 9], [10, 13]] as const;
   return (
     <>
@@ -1039,12 +1055,12 @@ export const ConstellationRing: React.FC<ObjectFx> = ({ size, duration, ...fx })
           </g>
         </g>}
         {/* thin lines to the inner side, as on old maps */}
-        <path d={inner.map(([a, b], i) => { const k = EASE.inOut(ramp(t, JOINED + 8 + i * 5, JOINED + 26 + i * 5)); const [p, q] = [stars[a].home, stars[b].home]; return k > 0 ? `M${n1(p[0])} ${n1(p[1])}L${n1(mix(p[0], q[0], k))} ${n1(mix(p[1], q[1], k))}` : ""; }).join("")} fill="none" stroke="#8FA8F5" strokeWidth="1.3" strokeDasharray="1 5" />
+        <path d={inner.map(([a, b], i) => { const k = EASE.inOut(ramp(t, JOINED + 8 + i * 5, JOINED + 38 + i * 5)); const [p, q] = [stars[a].home, stars[b].home]; return k > 0 ? `M${n1(p[0])} ${n1(p[1])}L${n1(mix(p[0], q[0], k))} ${n1(mix(p[1], q[1], k))}` : ""; }).join("")} fill="none" stroke="#8FA8F5" strokeWidth="1.3" strokeDasharray="1 5" />
         <path d={lines} fill="none" stroke={INK} strokeWidth="6" /><path d={lines} fill="none" stroke="#FFC53D" strokeWidth="2.8" /><path d={lines} fill="none" stroke="#FFF3C0" strokeWidth="0.9" transform="translate(-.5 -.7)" />
       </OnObject>
       <OnObject size={size} opacity={seen}>
-        {stars.map((s) => s.age >= 0 && <StarBead key={s.i} x={s.x} y={s.y} r={s.r * (1 + 0.05 * Math.sin(t * 0.09 + s.i * 1.9))} turn={Math.max(0, 40 - s.age) ** 2 * 0.0045 + Math.sin(t * 0.05 + s.i) * 0.12} pulse={s.pulse} />)}
-        {t > JOINED + 4 && <g><path d={spark.map(([px, py], q) => ellipse(px, py, 3.2 - q * 0.45)).join("")} fill="#FFFFFF" stroke="#E08A12" strokeWidth="0.9" /><path d={sparkle(spark[0][0], spark[0][1], 9, 0.12)} fill="#FFFFFF" stroke="#E08A12" strokeWidth="0.8" /></g>}
+        {stars.map((s) => s.age >= 0 && <StarBead key={s.i} x={s.x} y={s.y} r={s.r * (1 + 0.05 * Math.sin(t * 0.09 + s.i * 1.9) * soft(s.age, 0, 34))} turn={beadTurn(s.age + RISE) + Math.sin(t * 0.05 + s.i) * 0.12 * soft(s.age, 0, 34)} pulse={s.pulse} />)}
+        {t > JOINED + 4 && <g opacity={soft(t, JOINED + 4, 20)}><path d={spark.map(([px, py], q) => ellipse(px, py, 3.2 - q * 0.45)).join("")} fill="#FFFFFF" stroke="#E08A12" strokeWidth="0.9" /><path d={sparkle(spark[0][0], spark[0][1], 9, 0.12)} fill="#FFFFFF" stroke="#E08A12" strokeWidth="0.8" /></g>}
       </OnObject>
     </>
   );

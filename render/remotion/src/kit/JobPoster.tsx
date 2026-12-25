@@ -1,6 +1,7 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import { Briefcase, Building2, Euro, Laptop, MapPin, Plane, ShieldCheck, Sparkles, TrendingUp } from "lucide-react";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring } from "remotion";
 import { LightSweep } from "./FX";
 import { SPRING, clamp } from "./motion";
 import { COLORS, FONT, RADIUS } from "./theme";
@@ -24,8 +25,8 @@ export type JobPosterData = {
 };
 
 export const JobPoster: React.FC<{ job: JobPosterData; start?: number; width?: number }> = ({ job, start = 0, width = 920 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const enter = spring({ frame: frame - start, fps, config: SPRING.snappy });
   const mono = (job.company || job.role).replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "EJ";
   const tiles = [

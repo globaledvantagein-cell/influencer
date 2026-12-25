@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, Img, staticFile } from "remotion";
-import { COLORS, EDGE, FONT, FlagStripe, STILL_AT, SceneObject } from "../kit";
+import { COLORS, EDGE, FONT, FlagStripe, STILL_AT, SceneObject, storyAt } from "../kit";
 import "../kit/fonts";
 
 /**
@@ -22,6 +22,7 @@ export type ThumbProps = {
 const NUM = /\d/;
 const SETTLED = 60; // the still is rendered at frame STILL: every object has landed
 const STILL = 75;
+const COMPLETE = 135; // tick of the story at which an object without a best moment of its own is drawn
 
 const Headline: React.FC<{ lines: string[]; size: number; dark: boolean; align: "left" | "center" }> = ({ lines, size, dark, align }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: align === "left" ? "flex-start" : "center", gap: size * 0.04 }}>
@@ -92,7 +93,7 @@ const ObjectDisc: React.FC<{ icon: string; size: number; dark: boolean }> = ({ i
       justifyContent: "center",
     }}
   >
-    <SceneObject name={icon} start={-SETTLED} size={size * 0.66} from={Math.max(0, (STILL_AT[icon] ?? 0) - SETTLED - STILL)} />
+    <SceneObject name={icon} start={-SETTLED} size={size * 0.66} from={Math.max(0, (STILL_AT[icon] ?? COMPLETE) - storyAt(SETTLED + STILL))} />
   </div>
 );
 

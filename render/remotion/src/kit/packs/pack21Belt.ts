@@ -1,9 +1,10 @@
 import { mix, ramp, range } from "../vfxTools";
+import { soft } from "./packTiming";
 
 /**
  * A baggage belt that comes out of the wall, runs along the front and goes back into the wall. Ground units: X to the right,
  * Z away from the viewer; seen from above at 33 degrees, so depth counts 0.55.
- * - The belt starts and stops with an even pull. A standing case rocks after every such pull: a damped swing of 9 frames.
+ * - The belt starts and stops with an even pull. A standing case leans after every such pull: one slow swing that dies away.
  * - A rubber strip is a rod on a hinge: one swing lasts 2 pi sqrt(2 l / 3 g) = 2.1 s for 1.6 m. A case lifts it, lets it slide
  *   off its back, and it swings out.
  */
@@ -34,17 +35,18 @@ export const runAt = (t: number) => {
   const i = Math.floor(at);
   return mix(known[i], known[i + 1], at - i);
 };
-const swing = (age: number, slow: number, pace: number) => (age < 0 ? 0 : Math.exp(-age / slow) * Math.sin(age * pace));
+const swing = (age: number) => (age < 0 ? 0 : Math.exp(-age / 15) * Math.sin(age * 0.2) * soft(age, 0, 12));
 /** Lean of a standing case in degrees: back when the belt pulls off, forward when it stops. */
-export const rockAt = (t: number, seed: number) => 0.45 * Math.sin(t * 0.5 + seed * 2.1) * ramp(t, BELT.start, BELT.start + 20) * (1 - ramp(t, BELT.slow, BELT.stop)) - 3.4 * swing(t - BELT.start, 9, 0.5) + 4 * swing(t - BELT.stop + 8, 9, 0.5) - 3.4 * swing(t - BELT.again, 9, 0.5);
+export const rockAt = (t: number, seed: number) => 0.4 * Math.sin(t * 0.17 + seed * 2.1) * ramp(t, BELT.start, BELT.start + 20) * (1 - ramp(t, BELT.slow, BELT.stop)) - 3.4 * swing(t - BELT.start) + 3.8 * swing(t - BELT.stop + 10) - 3.4 * swing(t - BELT.again);
 /** Lift of a strip in degrees when a case has gone `past` units through the hatch. */
 export const stripAt = (past: number, seed: number) => {
   if (past < -16) return 0;
-  if (past < 22) return 62 * ramp(past, -16, 4 + seed * 4);
   const age = (past - 22 - seed * 3) / BELT.run;
-  return age < 0 ? 62 : 62 * Math.exp(-age / 17) * Math.cos((age * 2 * Math.PI) / 62);
+  return 62 * soft(past, -16, 8 + seed * 4) * fallAt(age);
 };
+/** A lifted strip that is let go: it starts softly, swings through and comes to rest. */
+const fallAt = (age: number) => (age <= 0 ? 1 : mix(1, Math.exp(-age / 20) * Math.cos((age * 2 * Math.PI) / 62), soft(age, 0, 22)));
 /** The curtain the object has come through: lifted by it at first, then each strip slides off and swings out. */
-export const curtainAt = (t: number, i: number) => { const age = t - 10 - Math.abs(i - 4) * 2.4; return age < 0 ? 58 : 58 * Math.exp(-age / 24) * Math.cos((age * 2 * Math.PI) / 62); };
+export const curtainAt = (t: number, i: number) => 58 * fallAt(t - 6 - Math.abs(i - 4) * 2.4);
 /** The rollers under the object turn with the belt. */
 export const rollers = (from: number, to: number, step: number) => range(Math.floor((to - from) / step) + 1).map((i) => from + i * step);

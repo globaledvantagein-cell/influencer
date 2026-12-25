@@ -1,5 +1,6 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring } from "remotion";
 import { DrawMark } from "./FX";
 import { EASE, SPRING, clamp } from "./motion";
 import { COLORS, FONT, RADIUS } from "./theme";
@@ -16,11 +17,11 @@ export const MythFact: React.FC<{ myth: string; fact: string; start?: number; fl
   width = 920,
   size = 46,
 }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const frame = useKitFrame();
+  const { fps } = useKitConfig();
   const at = flipAt ?? start + 20;
   const mythIn = spring({ frame: frame - start, fps, config: SPRING.snappy });
-  const strike = interpolate(frame, [at - 10, at], [0, 1], { ...clamp, easing: EASE.inOut });
+  const strike = interpolate(frame, [at - 18, at], [0, 1], { ...clamp, easing: EASE.inOut });
   const flip = spring({ frame: frame - at, fps, config: SPRING.snappy });
   const card = (kind: "myth" | "fact", text: string, style: React.CSSProperties) => {
     const isFact = kind === "fact";

@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import { smoothWay, STEP, type Way } from "./pack13Tracks";
+import { nudge, soft } from "./softMotion";
 
 /**
  * A stunt plane loops round the object, in units of the object's board.
@@ -32,8 +33,9 @@ export const flightOf = (field: Field): Flight => {
   const [fast, slow] = [1, 0.62]; // speed at the ground and at the top of the loop
   const top = Math.min(ring.top, field.inner);
   const speed = way.map((w, i) => {
-    if (i < lift) return Math.max(0.09, 0.82 * Math.sqrt(i / lift));
-    if (i > touch) return Math.max(0.07, 0.78 * Math.sqrt((n - 1 - i) / (n - 1 - touch)));
+    // the first and the last piece of the runway go softer than an even force would do it
+    if (i < lift) return Math.max(0.07, 0.82 * Math.sqrt(i / lift) * mix(0.4, 1, ramp(i, 0, lift * 0.3)));
+    if (i > touch) { const left = (n - 1 - i) / (n - 1 - touch); return Math.max(0.05, 0.78 * Math.sqrt(left) * mix(0.4, 1, ramp(left, 0, 0.3))); }
     return Math.sqrt(mix(slow ** 2, fast ** 2, (w.y - top) / (runway - top))) * mix(0.82, 1, ramp(i, lift, lift + 60)) * mix(0.78, 1, ramp(touch - i, 0, 60));
   });
   const clock = [0];
@@ -48,22 +50,25 @@ export const flightOf = (field: Field): Flight => {
   return known.flight;
 };
 export const planeAt = (flight: Flight, t: number) => {
-  const frame = Math.min(FLIGHT.stop, Math.max(0, t));
-  const at = mix(flight.at[Math.floor(frame)], flight.at[Math.ceil(frame)], frame % 1);
+  const alongAt = (when: number) => { const frame = Math.min(FLIGHT.stop, Math.max(0, when)); return mix(flight.at[Math.floor(frame)], flight.at[Math.ceil(frame)], frame % 1); };
+  const at = alongAt(t);
   const i = Math.min(flight.way.length - 2, Math.floor(at));
   const [a, b] = [flight.way[i], flight.way[i + 1]];
-  const speed = (flight.at[Math.min(FLIGHT.stop, Math.floor(frame) + 1)] - flight.at[Math.max(0, Math.floor(frame) - 1)]) * STEP * 0.5;
-  return { x: mix(a.x, b.x, at - i), y: mix(a.y, b.y, at - i), angle: mix(a.angle, b.angle, at - i), bend: a.bend, along: at, speed, isUp: at > flight.lift && at < flight.touch };
+  const speed = (alongAt(t + 1.5) - alongAt(t - 1.5)) * (STEP / 3);
+  return { x: mix(a.x, b.x, at - i), y: mix(a.y, b.y, at - i), angle: mix(a.angle, b.angle, at - i), bend: mix(a.bend, b.bend, at - i), along: at, speed, isUp: at > flight.lift && at < flight.touch };
 };
 export type Smoke = { left: string; right: string; age: number };
-/** The two lines of smoke, cut into pieces of about the same age. */
+/** The two lines of smoke, cut into pieces of about the same age. A cut stays where it is, only the newest piece still grows. */
 export const smokeAt = (flight: Flight, t: number, k: number, pieces: number): Smoke[] => {
   const { way, clock, smokeFrom, smokeTo } = flight;
+  const last = way.length - 1;
   const until = Math.min(smokeTo, planeAt(flight, t).along - 4);
   if (until <= smokeFrom) return [];
+  const clockAt = (i: number) => mix(clock[Math.floor(i)], clock[Math.min(last, Math.ceil(i))], i % 1);
   const spotAt = (i: number, side: number) => {
-    const w = way[i];
-    const age = Math.max(0, t - clock[i]);
+    const [a, b, part] = [way[Math.floor(i)], way[Math.min(last, Math.ceil(i))], i % 1];
+    const w = { x: mix(a.x, b.x, part), y: mix(a.y, b.y, part), angle: mix(a.angle, b.angle, part) };
+    const age = Math.max(0, t - clockAt(i));
     const grown = Math.min(1, 0.045 * Math.exp((age / LINK) * Math.log(1 / 0.045)));
     const phase = (i * STEP * 2 * Math.PI) / (WAVE * k) + 0.5 * Math.sin(i * 0.031);
     // after the lines have touched, every piece draws itself together to a rounder ring
@@ -71,21 +76,21 @@ export const smokeAt = (flight: Flight, t: number, k: number, pieces: number): S
     const wide = (GAP * k * (0.55 + 0.45 * ramp(age, 0, 14)) * (1 + 0.45 * round)) / 2;
     const off = side * wide * (1 + grown * Math.cos(phase)) * (1 - 0.12 * round);
     const air = ramp(age, 20, 220) * 5; // the breeze carries it a little
-    return `${(w.x - Math.sin(w.angle) * off + air * (0.6 + 0.4 * Math.sin(i * 0.02))).toFixed(1)} ${(w.y + Math.cos(w.angle) * off - air * 0.5).toFixed(1)}`;
+    return `${(w.x - Math.sin(w.angle) * off + air * (0.6 + 0.4 * Math.sin(i * 0.02))).toFixed(2)} ${(w.y + Math.cos(w.angle) * off - air * 0.5).toFixed(2)}`;
   };
-  const cuts = range(pieces + 1).map((q) => Math.round(mix(smokeFrom, until, q / pieces)));
+  const cuts = range(pieces + 1).map((q) => Math.round(mix(smokeFrom, smokeTo, q / pieces)));
   return range(pieces).flatMap((q) => {
-    const [from, to] = [cuts[q], cuts[q + 1]];
-    const age = t - clock[Math.round((from + to) / 2)];
-    if (to - from < 2 || age > FADE[1]) return [];
-    const steps = Math.max(2, Math.ceil((to - from) / 2));
-    const side = (s: number) => `M${range(steps + 1).map((i) => spotAt(Math.round(mix(from, to, i / steps)), s)).join("L")}`;
+    const [from, to] = [cuts[q], Math.min(until, cuts[q + 1])];
+    if (to - from < 0.2) return [];
+    const age = t - clockAt((from + to) / 2);
+    if (age > FADE[1]) return [];
+    const side = (s: number) => `M${range(Math.ceil((to - from) / 2) + 1).map((i) => spotAt(Math.min(to, from + i * 2), s)).join("L")}`;
     return [{ left: side(-1), right: side(1), age }];
   });
 };
 /** How strong a piece of smoke still is. */
-export const strengthAt = (age: number) => 1 - ramp(age, FADE[0], FADE[1]);
+export const strengthAt = (age: number) => 1 - soft(age, FADE[0], FADE[1]);
 /** The wind bag: it fills with the gusts, the wash of the plane swings it round. */
-export const windAt = (t: number, pass: number) => 0.55 + 0.22 * Math.sin(t * 0.047) + 0.13 * Math.sin(t * 0.113 + 1) + (t > pass ? 0.6 * Math.exp(-(t - pass) / 16) * Math.cos((t - pass) * 0.3) : 0);
+export const windAt = (t: number, pass: number) => 0.55 + 0.22 * Math.sin(t * 0.047) + 0.13 * Math.sin(t * 0.113 + 1) + 0.5 * nudge(t - pass, 12);
 /** Dust where the wheels touch: thrown back, it grows and thins. */
-export const dustAt = (t: number, from: number) => range(12).flatMap((i) => { const age = t - from - (i % 4) * 2; return age < 0 || age > 34 ? [] : [{ x: -mix(4, 30, pick(i, "ldx")) * (1 - Math.exp(-age / 8)) + age * 0.35, y: -mix(1, 9, pick(i, "ldy")) * (1 - Math.exp(-age / 12)), r: mix(1.6, 4, pick(i, "ldr")) * Math.sqrt(age / 10 + 0.1) * (1 - age / 34) }]; });
+export const dustAt = (t: number, from: number) => range(12).flatMap((i) => { const age = t - from - (i % 4) * 3; return age < 0 || age > 58 ? [] : [{ x: -mix(4, 30, pick(i, "ldx")) * (1 - Math.exp(-age / 14)) + age * 0.2, y: -mix(1, 9, pick(i, "ldy")) * (1 - Math.exp(-age / 20)), r: mix(1.6, 4, pick(i, "ldr")) * Math.sqrt(age / 17 + 0.1) * soft(age, 0, 8) * (1 - soft(age, 18, 58)) }]; });

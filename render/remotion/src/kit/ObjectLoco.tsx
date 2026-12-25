@@ -1,5 +1,6 @@
-import { BEATS, GEAR, cocksAt, gearAt, jerkAt, notchAt, sandAt, slipAt, steamAt, turnsAt, wayAt } from "./locoMotion";
-import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
+import { puff, soft } from "./calm";
+import { BEATS, GEAR, cocksAt, gearAt, notchAt, sandAt, slipAt, steamAt, turnsAt, wayAt } from "./locoMotion";
+import { type Draw, INK, PAPER } from "./objectStyle";
 
 /**
  * A small steam engine leaves a halt in the morning: hiss, slipping wheels, sand, then beat after beat. Every rod of the
@@ -36,7 +37,7 @@ const Wheel = ({ x, turn }: { x: number; turn: number }) => (
 );
 
 export const LocoObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+  const up = soft(t, 0, 24);
   const turn = turnsAt(t) * 360;
   const way = wayAt(t) * UNIT;
   const steam = steamAt(t);
@@ -45,13 +46,12 @@ export const LocoObject: Draw = ({ t }) => {
   const cocks = cocksAt(t);
   const g = gearAt(turn % 360, notchAt(t));
   const speed = (wayAt(t + 0.5) - wayAt(t - 0.5)) * UNIT;
-  const nod = 0.35 * steam * Math.cos((turn * Math.PI) / 90) * Math.min(1, t / 40);
-  const jerk = jerkAt(t) + (t > 88 && t < 96 ? -0.6 * Math.sin((t - 88) * 0.9) : 0);
+  const nod = 0.18 * steam * Math.cos((turn * Math.PI) / 90) * Math.min(1, t / 40);
+
   const X = (x: number, depth = 1) => x - way * depth;
-  const beatAge = BEATS.reduce((m, b) => (b <= t ? t - b : m), 99);
-  const last = Math.exp(-beatAge / 4) * steam;
-  const puffs = BEATS.filter((b) => b <= t && t - b < 74).map((b, i) => { const a = t - b; const strong = 0.55 + 0.45 * steamAt(b); const back_ = (wayAt(t) - wayAt(b)) * UNIT; return { key: b, x: 157 - back_ * 0.92 + Math.sin(b * 1.7 + a * 0.05) * a * 0.09, y: 58 - 46 * (1 - 0.9 ** a) * strong - a * 0.1, r: (3.6 + 11 * (1 - Math.exp(-a / 15))) * strong, a, i }; });
-  const roar = Math.min(1, Math.max(0, (slip - 0.55) / 0.6)) * (t < 94 ? 1 : 0);
+  const last = (0.5 + 0.5 * Math.cos(((turn - 60) / 45) * Math.PI)) * steam; // swells with every beat
+  const puffs = BEATS.filter((b) => b <= t && t - b < 74).map((b, i) => { const a = t - b; const strong = 0.55 + 0.45 * steamAt(b); const back_ = (wayAt(t) - wayAt(b)) * UNIT; return { key: b, x: 157 - back_ * 0.92 + Math.sin(b * 1.7 + a * 0.05) * a * 0.09, y: 60 - 46 * (1 - 0.93 ** a) * strong - a * 0.1, r: (1.4 + 13.2 * (1 - Math.exp(-a / 14))) * strong, a, i, there: soft(a, 0, 12) * (1 - soft(a, 34, 74)) }; });
+  const roar = soft(slip, 0.4, 1.3) * (1 - soft(t, 76, 98));
   const [pin, ecc, tail, block, top, foot, arm] = [g.pin, g.ecc, g.tail, g.block, g.top, g.foot, g.arm].map(at);
   const cross = at([g.cross, 0]);
   const valve = at([g.valve, GEAR.valve]);
@@ -64,7 +64,7 @@ export const LocoObject: Draw = ({ t }) => {
   const haltTo = X(150);
   const [cylX, cylY] = at([64, 0]);
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
+    <g opacity={soft(t, 0, 14)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs><clipPath id="loco-land"><path d={ISLAND} /></clipPath></defs>
       <g transform="translate(6 11) scale(0.94)">
         {/* morning sun and a cloud float free */}
@@ -77,15 +77,15 @@ export const LocoObject: Draw = ({ t }) => {
         {/* the halt: a platform; it stays behind and sinks away at the end of the island */}
         {haltTo > 24 && <g {...line}><path d={`M${haltFrom.toFixed(2)} 164 V156 Q${haltFrom.toFixed(2)} 152 ${(haltFrom + 4).toFixed(2)} 152 H${(haltTo - 4).toFixed(2)} Q${haltTo.toFixed(2)} 152 ${haltTo.toFixed(2)} 156 V164 Z`} fill="#C9BFAE" strokeWidth="2.2" /><path d={`M${(haltFrom + 4).toFixed(2)} 154.8 H${(haltTo - 4).toFixed(2)}`} stroke="#EFE8DA" strokeWidth="1.6" /></g>}
         {/* signal: its arm drops, that is the sign to start */}
-        {grown(X(181), 8) > 0.02 && <g transform={stand(X(181), 164, grown(X(181), 8))} {...line}><path d="M0 164 V74" strokeWidth="4.4" /><path d="M0 164 V74" stroke="#F4F7FC" strokeWidth="1.8" /><g transform={`rotate(${(() => { const q = Math.max(0, t - 16); return q > 0 ? 42 * (1 - Math.exp(-q / 3) * Math.cos(q * 0.7)) : 0; })().toFixed(1)} 0 80)`}><path d="M-3 77 H-24 V83 H-3 Z" fill={RED} strokeWidth="1.9" /><path d="M-20 77 V83" stroke={PAPER} strokeWidth="2" /></g><circle cx="0" cy="80" r="3" fill="#33373F" strokeWidth="1.4" /></g>}
+        {grown(X(181), 8) > 0.02 && <g transform={stand(X(181), 164, grown(X(181), 8))} {...line}><path d="M0 164 V74" strokeWidth="4.4" /><path d="M0 164 V74" stroke="#F4F7FC" strokeWidth="1.8" /><g transform={`rotate(${(42 * soft(t, 14, 42)).toFixed(2)} 0 80)`}><path d="M-3 77 H-24 V83 H-3 Z" fill={RED} strokeWidth="1.9" /><path d="M-20 77 V83" stroke={PAPER} strokeWidth="2" /></g><circle cx="0" cy="80" r="3" fill="#33373F" strokeWidth="1.4" /></g>}
         {/* smoke behind the chimney */}
-        {puffs.map((p) => <g key={p.key}><circle cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={(p.r + 0.9).toFixed(2)} fill="#8E99AB" opacity={0.7 * Math.min(1, (74 - p.a) / 34)} /><circle cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={p.r.toFixed(2)} fill="#EDF1F7" opacity={Math.min(1, (74 - p.a) / 34)} /><circle cx={(p.x - p.r * 0.25).toFixed(2)} cy={(p.y - p.r * 0.3).toFixed(2)} r={(p.r * 0.6).toFixed(2)} fill={PAPER} opacity={Math.min(1, (74 - p.a) / 34)} /></g>)}
-        {roar > 0.02 && range(7).map((i) => { const k = (t * 0.13 + i / 7) % 1; return <circle key={i} cx={157 + Math.sin(i * 2.3 + t * 0.6) * 3 * (0.4 + k)} cy={60 - 48 * k} r={3.4 + 7 * k} fill={i % 3 ? "#D9E0EA" : "#B9C4D3"} stroke="#8E99AB" strokeWidth="0.8" opacity={roar * (1 - k * 0.7)} />; })}
-        {roar > 0.1 && range(5).map((i) => { const k = (t * 0.06 + i * 0.21) % 1; return <circle key={i} cx={157 + (i - 2) * 7 * k} cy={58 - 40 * k + 58 * k * k} r="1" fill="#FF8A3C" opacity={roar * (1 - k)} />; })}
+        {puffs.map((p) => <g key={p.key}><circle cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={(p.r + 0.9).toFixed(2)} fill="#8E99AB" opacity={0.7 * p.there} /><circle cx={p.x.toFixed(2)} cy={p.y.toFixed(2)} r={p.r.toFixed(2)} fill="#EDF1F7" opacity={p.there} /><circle cx={(p.x - p.r * 0.25).toFixed(2)} cy={(p.y - p.r * 0.3).toFixed(2)} r={(p.r * 0.6).toFixed(2)} fill={PAPER} opacity={p.there} /></g>)}
+        {roar > 0.02 && range(7).map((i) => { const k = (t * 0.0585 + i / 7) % 1; return <circle key={i} cx={157 + Math.sin(i * 2.3 + t * 0.15) * 3 * (0.4 + k)} cy={60 - 48 * k} r={3.4 + 7 * k} fill={i % 3 ? "#D9E0EA" : "#B9C4D3"} stroke="#8E99AB" strokeWidth="0.8" opacity={roar * puff(k)} />; })}
+        {roar > 0.1 && range(5).map((i) => { const k = (t * 0.027 + i * 0.21) % 1; return <circle key={i} cx={157 + (i - 2) * 7 * k} cy={58 - 40 * k + 58 * k * k} r="1" fill="#FF8A3C" opacity={roar * puff(k)} />; })}
         {/* track: ballast, sleepers, rail */}
         <path d={ISLAND} fill="#B9AD9B" {...line} strokeWidth="4" /><g clipPath="url(#loco-land)"><path d="M0 184 Q20 180 42 184 T98 185 T150 184 T200 181 V200 H0 Z" fill="#8A6B4C" /><path d="M0 184 Q20 180 42 184 T98 185 T150 184 T200 181" fill="none" {...line} strokeWidth="1.6" />{range(26).map((i) => <circle key={i} cx={(bend(i * 9.4 - way, 244) - 20).toFixed(2)} cy={RAIL + 9 + rnd(i, 3) * 6} r={1 + rnd(i, 4) * 1.2} fill="#8D806D" />)}</g>
         {range(17).map((i) => { const x = bend(i * 14 - way, 238) - 18; const k = grown(x + 4, 6); return k > 0.05 ? <path key={i} d={`M${(x + 4 - 4 * k).toFixed(2)} ${RAIL + 3} h${(8 * k).toFixed(2)} v4.6 h${(-8 * k).toFixed(2)} Z`} fill="#7A5638" {...line} strokeWidth="1.4" /> : null; })}<path d={`M11 ${RAIL + 1.6} H189`} {...line} strokeWidth="5" /><path d={`M11 ${RAIL + 1} H189`} stroke={STEEL} strokeWidth="1.8" strokeLinecap="round" />
-        <g transform={`translate(${jerk.toFixed(2)} ${nod.toFixed(2)})`}>
+        <g transform={`translate(0 ${nod.toFixed(2)})`}>
 
           {/* other side of the gear, a quarter turn ahead, dark behind the wheels */}
           <path d={`M${other[0] - 31.5} ${other[1]} H${other[0] + 31.5}`} stroke="#3A2320" strokeWidth="4" strokeLinecap="round" />
@@ -96,11 +96,11 @@ export const LocoObject: Draw = ({ t }) => {
           <g {...line}><path d="M66 98 H150 V134 H66 Z" fill={GREEN} strokeWidth="3" /><path d="M66 128 H150 V134 H66 Z" fill={GREEN_D} stroke="none" /><path d="M66 103 H148" stroke="#8CCBA8" strokeWidth="2.2" />{[90, 112, 134].map((x) => <path key={x} d={`M${x} 98 V134`} stroke="#FFC53D" strokeWidth="1.8" />)}<path d="M148 95 H166 Q171 95 171 100 V133 Q171 138 166 138 H148 Z" fill="#33373F" strokeWidth="3" /><path d="M171 104 q4 12 0 24" fill="#4B5260" strokeWidth="2" /><path d="M150.6 95 L152 66 H149.6 L148 58 H166 L164.4 66 H162 L163.4 95 Z" fill="#33373F" strokeWidth="2.8" /><path d="M147.6 58 H166.4" stroke="#FFC53D" strokeWidth="2.4" /><path d="M155 70 V91" stroke="#6B7484" strokeWidth="1.8" />
             <path d="M94 98 V88 Q94 79 101.6 79 Q109 79 109 88 V98 Z" fill="#FFC53D" strokeWidth="2.6" /><path d="M97.6 95 V88 Q97.6 83 100.6 82.6" fill="none" stroke="#FFF0BC" strokeWidth="1.8" /><path d="M121 98 V90 Q121 84 128 84 Q135 84 135 90 V98 Z" fill={GREEN} strokeWidth="2.6" /><path d="M125 84 h6" strokeWidth="3" /><path d="M101.6 79 v-4 M99 75 h5.2" strokeWidth="2" /></g>
           {/* safety valve sings, sand pipe */}
-          {range(3).map((i) => { const k = (t * 0.05 + i / 3) % 1; return <circle key={i} cx={102 - speed * 6 * k + Math.sin(t * 0.3 + i) * 1.4} cy={73 - 13 * k} r={1 + 2.8 * k} fill={PAPER} stroke="#B9C4D3" strokeWidth="0.6" opacity={(1 - k) * 0.75} />; })}<path d={`M124 98 V138 L99.4 ${RAIL - 6}`} fill="none" {...line} strokeWidth="3.4" /><path d={`M124 98 V138 L99.4 ${RAIL - 6}`} fill="none" stroke="#C6CFDC" strokeWidth="1.3" />
-          {sand > 0.02 && range(8).map((i) => { const k = (t * 0.17 + i / 8) % 1; return <circle key={i} cx={99 - 4 * k + (i % 3) - 1} cy={RAIL - 6 + 6.4 * k} r="0.9" fill="#E9C178" stroke="#A8803C" strokeWidth="0.3" opacity={sand} />; })}{sand > 0.1 && <path d={`M84 ${RAIL - 0.6} q8 -3 14 0`} fill="none" stroke="#E9C178" strokeWidth="2.4" strokeLinecap="round" opacity={sand} />}
+          {range(3).map((i) => { const k = (t * 0.0225 + i / 3) % 1; return <circle key={i} cx={102 - speed * 6 * k + Math.sin(t * 0.12 + i) * 1.4} cy={73 - 13 * k} r={1 + 2.8 * k} fill={PAPER} stroke="#B9C4D3" strokeWidth="0.6" opacity={puff(k) * 0.75} />; })}<path d={`M124 98 V138 L99.4 ${RAIL - 6}`} fill="none" {...line} strokeWidth="3.4" /><path d={`M124 98 V138 L99.4 ${RAIL - 6}`} fill="none" stroke="#C6CFDC" strokeWidth="1.3" />
+          {sand > 0.02 && range(8).map((i) => { const k = (t * 0.0765 + i / 8) % 1; return <circle key={i} cx={99 - 4 * k + (i % 3) - 1} cy={RAIL - 6 + 6.4 * k} r="0.9" fill="#E9C178" stroke="#A8803C" strokeWidth="0.3" opacity={sand * puff(k)} />; })}{sand > 0.1 && <path d={`M84 ${RAIL - 0.6} q8 -3 14 0`} fill="none" stroke="#E9C178" strokeWidth="2.4" strokeLinecap="round" opacity={sand} />}
           {/* side tank with a number, cab */}
           <g {...line}><path d="M62 106 H104 V138 H62 Z" fill={GREEN} strokeWidth="2.8" /><path d="M65.4 109.4 H100.6 V134.6 H65.4 Z" fill="none" stroke="#FFC53D" strokeWidth="1.3" /><path d="M75 115 h16 v13 h-16 Z" fill={RED} strokeWidth="1.8" /><path d="M79.6 118 h7 l-4 8" fill="none" stroke="#FFF0BC" strokeWidth="2.4" />
-            <path d="M22 138 V78 H66 V138 Z" fill={GREEN} strokeWidth="3" /><path d="M17 78 Q44 66 71 78 V82 H17 Z" fill="#33373F" strokeWidth="2.8" /><path d="M30 86 H56 V108 H30 Z" fill="#24344F" strokeWidth="2.2" /><path d="M59 87 h4.6 v10 h-4.6 Z" fill="#8FC4F5" strokeWidth="1.5" /><path d="M26 112 H62 V134 H26 Z" fill="none" stroke="#FFC53D" strokeWidth="1.3" /><path d="M50 108 V97 M46.6 104 h8" strokeWidth="1.8" stroke="#C6CFDC" /><g transform={`rotate(${(34 * steam).toFixed(1)} 50 97)`}><path d="M50 97 L40 93" stroke={RED} strokeWidth="2.4" /></g></g>
+            <path d="M22 138 V78 H66 V138 Z" fill={GREEN} strokeWidth="3" /><path d="M17 78 Q44 66 71 78 V82 H17 Z" fill="#33373F" strokeWidth="2.8" /><path d="M30 86 H56 V108 H30 Z" fill="#24344F" strokeWidth="2.2" /><path d="M59 87 h4.6 v10 h-4.6 Z" fill="#8FC4F5" strokeWidth="1.5" /><path d="M26 112 H62 V134 H26 Z" fill="none" stroke="#FFC53D" strokeWidth="1.3" /><path d="M50 108 V97 M46.6 104 h8" strokeWidth="1.8" stroke="#C6CFDC" /><g transform={`rotate(${(34 * steam).toFixed(2)} 50 97)`}><path d="M50 97 L40 93" stroke={RED} strokeWidth="2.4" /></g></g>
           {/* glow of the fire under the grate, stronger at every beat */}
           <path d="M34 146 H60 L56 151 H38 Z" fill="#FF8A3C" opacity={0.35 + 0.3 * last} />
           {/* cylinder with steam chest */}
@@ -117,7 +117,7 @@ export const LocoObject: Draw = ({ t }) => {
           <g {...line}><circle cx="174.6" cy="129" r="3.4" fill="#FFF0BC" strokeWidth="1.9" /><path d="M172.6 125.4 h4" strokeWidth="2" /></g>
         </g>
         {/* drain cocks blow flat clouds in the rhythm of the beats */}
-        {cocks > 0.02 && range(8).map((i) => { const k = (t * 0.055 + i / 8) % 1; const s = i % 2 ? 1 : -1; return <circle key={i} cx={cylX + (s > 0 ? 22 : 2) + s * k * 26} cy={cylY + 10 + 3 * k + Math.sin(i * 3 + t * 0.2) * 1.4} r={1.8 + 6 * k} fill={PAPER} stroke="#B9C4D3" strokeWidth="0.8" opacity={cocks * (1 - k) * (0.55 + 0.45 * last)} />; })}
+        {cocks > 0.02 && range(8).map((i) => { const k = (t * 0.0248 + i / 8) % 1; const s = i % 2 ? 1 : -1; return <circle key={i} cx={cylX + (s > 0 ? 22 : 2) + s * k * 26} cy={cylY + 10 + 3 * k + Math.sin(i * 3 + t * 0.2) * 1.4} r={1.8 + 6 * k} fill={PAPER} stroke="#B9C4D3" strokeWidth="0.8" opacity={cocks * puff(k) * (0.55 + 0.45 * last)} />; })}
         {/* wheels that race: short lines round the rim */}
         {roar > 0.1 && AXLES.map((x) => <path key={x} d={`M${x - 15.5} ${RAIL - 3} q-4 -3 -4.6 -8 M${x + 15.5} ${RAIL - 25} q4 3 4.6 8`} fill="none" {...line} strokeWidth="1.5" opacity={roar * 0.8} />)}
       </g>

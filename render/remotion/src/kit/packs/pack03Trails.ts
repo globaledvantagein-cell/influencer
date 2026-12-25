@@ -64,7 +64,14 @@ export const windingRoad = (view: { x: number; horizon: number; near: number; wi
   return { spots: withHeading(line), half: 4.8, place: (x, z, h) => { const k = 62 / -z; return [view.x + x * k * view.unit, view.horizon + (view.near - view.horizon) * k - h * k * view.unit * view.tall]; } };
 };
 /** A line that runs beside the middle of the road: `off` metres to the right of the way, `up` metres above it. */
-export const lineOf = (road: Road, off: number, up: number, from = 0, to = road.spots.length): Point[] => road.spots.slice(from, to).map((s) => road.place(s.x - s.dz * off, s.z + s.dx * off, s.h + up));
+export const lineOf = (road: Road, off: number, up: number, from = 0, to = road.spots.length): Point[] => spotsOf(road, from, to).map((s) => road.place(s.x - s.dz * off, s.z + s.dx * off, s.h + up));
+/** The spots of a road up to `to`; between two spots the last point is on its way, so a road and a line grow evenly. */
+const spotsOf = (road: Road, from: number, to: number) => {
+  const [whole, k] = [Math.floor(to), to % 1];
+  const spots = road.spots.slice(from, whole);
+  const [a, b] = [road.spots[whole - 1], road.spots[whole]];
+  return k > 0 && b && whole > from ? [...spots, { ...a, x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, h: a.h + (b.h - a.h) * k, dx: a.dx + (b.dx - a.dx) * k, dz: a.dz + (b.dz - a.dz) * k }] : spots;
+};
 
 export type Car = { isBack: boolean; off: number; start: number; speed: number; lamps: number; kind: "car" | "truck" | "blink" | "blue" };
 export const CARS: Car[] = [

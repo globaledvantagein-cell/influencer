@@ -2,17 +2,20 @@ import { mix, pick, range } from "../vfxTools";
 
 /** Cut stone: every face gets one of five flat tones, by the way it looks. The light comes from the upper left. */
 export type Spot = readonly [number, number];
-export type Face = { points: Spot[]; tone: number };
+export type Face = { points: Spot[]; tone: number; light?: number };
 export const TONES = 5; // 0 = in the shade, 4 = full light
 const LIGHT = [-0.52, -0.62, 0.58] as const;
 
 export const pathOf = (points: readonly Spot[]) => `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`;
-/** Tone of a face with the normal (x, y, z), z towards the eye. */
-export const toneOf = (x: number, y: number, z: number, lift = 0) => {
+/** Light on a face with the normal (x, y, z), z towards the eye: 0 ... TONES - 1, also between two tones. */
+const lightOf = (x: number, y: number, z: number, lift = 0) => {
   const long = Math.hypot(x, y, z) || 1;
   const light = (x * LIGHT[0] + y * LIGHT[1] + z * LIGHT[2]) / long;
-  return Math.max(0, Math.min(TONES - 1, Math.round((light * 0.5 + 0.5 + lift) * TONES - 0.6)));
+  return Math.max(0, Math.min(TONES - 1, (light * 0.5 + 0.5 + lift) * TONES - 0.6));
 };
+export const toneOf = (x: number, y: number, z: number, lift = 0) => Math.round(lightOf(x, y, z, lift));
+/** Both: the flat tone, and the light for faces that turn. */
+const litBy = (...normal: Parameters<typeof lightOf>) => ({ tone: toneOf(...normal), light: lightOf(...normal) });
 /** One path per tone. */
 export const byTone = (faces: readonly Face[]) => range(TONES).map((tone) => faces.filter((face) => face.tone === tone).map((face) => pathOf(face.points)).join(""));
 
@@ -39,9 +42,9 @@ export const prismFaces = ({ x, y, angle, long, wide, tip, turn, sides = 6 }: Pr
     const [p0, q0] = isDouble ? [at(point - long + lean(p.deep), p.across), at(point - long + lean(q.deep), q.across)] : [at(0, p.across), at(0, q.across)];
     const [nx, ny] = [-ay * side, ax * side];
     return [
-      { points: [p0, p1, q1, q0], tone: toneOf(nx, ny, front, -0.17) },
-      { points: [p1, apex, q1], tone: toneOf(nx + ax * 0.55, ny + ay * 0.55, front, 0.05) },
-      ...(isDouble ? [{ points: [p0, root, q0], tone: toneOf(nx - ax * 0.55, ny - ay * 0.55, front, -0.2) }] : []),
+      { points: [p0, p1, q1, q0], ...litBy(nx, ny, front, -0.17) },
+      { points: [p1, apex, q1], ...litBy(nx + ax * 0.55, ny + ay * 0.55, front, 0.05) },
+      ...(isDouble ? [{ points: [p0, root, q0], ...litBy(nx - ax * 0.55, ny - ay * 0.55, front, -0.2) }] : []),
     ];
   });
   const byAcross = [...corners].sort((p, q) => p.across - q.across);

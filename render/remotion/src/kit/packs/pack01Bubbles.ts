@@ -1,4 +1,5 @@
 import { mix, pick, ramp, range } from "../vfxTools";
+import { EASE } from "../motion";
 import { GRAVITY } from "./pack01Crown";
 
 /**
@@ -43,7 +44,7 @@ export const openAt = (t: number) => {
   const age = t - PUFF.first;
   if (age < -8) return 0;
   const u = ((age + 8) % PUFF.every) - 8 + (age + 8 < 0 ? PUFF.every : 0);
-  return ramp(u, -8, 3) * (1 - ramp(u, 20, 34)) * (1 + 0.1 * Math.sin(u * 0.7) * Math.exp(-Math.max(0, u) / 7));
+  return EASE.inOut(ramp(u, -8, 10)) * (1 - EASE.inOut(ramp(u, 20, 42)));
 };
 export type Bubble = { id: number; x: number; y: number; r: number; flat: number; lean: number; isFront: boolean };
 const PER_PUFF = 36;
@@ -70,35 +71,35 @@ export const bubblesAt = (t: number, ways: Way[], share: number) => {
     }
     const swings = ramp(small, 1.8, 3.4);
     const turn = age * 0.27 + pick(id, "bubble-turn") * 6.3;
-    rising.push({ id, x: at.x + across * at.wide + Math.sin(turn) * swings * 3.2, y: at.y, r, flat: 1 - 0.24 * swings + 0.06 * Math.sin(age * 0.8 + id), lean: Math.cos(turn) * swings * 17, isFront: pick(id, "bubble-front") < 0.35 });
+    rising.push({ id, x: at.x + across * at.wide + Math.sin(turn) * swings * 3.2, y: at.y, r, flat: 1 - 0.24 * swings + 0.05 * Math.sin(age * 0.36 + id), lean: Math.cos(turn) * swings * 17, isFront: pick(id, "bubble-front") < 0.35 });
   }
   return { rising, popped };
 };
 
 /** The two streams meet under the object: one big bubble grows round it, quivers, rises off it and breaks up. */
-const BIG = { first: 136, every: 174, grows: 34, holds: 104, breaks: 116 };
+const BIG = { first: 118, every: 174, grows: 44, holds: 104, breaks: 116 };
 const SWARM = 15;
 export const bigAt = (t: number) => {
   const n = Math.floor((t - BIG.first) / BIG.every);
   if (n < 0) return null;
   const age = t - BIG.first - n * BIG.every;
-  const r = 103 * Math.cbrt(ramp(age, 0, BIG.grows));
+  const r = 103 * EASE.inOut(ramp(age, 0, BIG.grows)) ** 0.6;
   const lift = Math.max(0, age - BIG.holds);
-  const y = mix(176, 95, ramp(age, 0, BIG.grows) ** 0.6) - 0.09 * lift * lift;
+  const y = mix(176, 95, EASE.inOut(ramp(age, 0, BIG.grows))) - 0.09 * lift * lift;
   const quiver = (order: number, start: number, high: number) => { const a = age - start; return a < 0 ? 0 : high * Math.sin(a * 0.2 * Math.sqrt(order * (order * order - 1) / 6)) * Math.exp(-a / 30); };
   // the outline swings in its two lowest tones, which die out slowly; it is stirred again when it leaves
-  const [two, three] = [quiver(2, 6, 0.11) + quiver(2, BIG.holds, 0.14), quiver(3, 14, 0.045) + quiver(3, BIG.holds, 0.07)];
+  const [two, three] = [quiver(2, 6, 0.07) + quiver(2, BIG.holds, 0.09), quiver(3, 14, 0.028) + quiver(3, BIG.holds, 0.04)];
   const outline = range(60).map((i) => { const a = (i / 60) * Math.PI * 2; const k = 1 + two * Math.cos(2 * a) + three * Math.cos(3 * (a + Math.PI / 2)) + 0.006 * Math.sin(age * 0.17 + 4 * a); return [100 + Math.cos(a) * r * k, y + Math.sin(a) * r * k * 0.97] as const; });
   const after = age - BIG.breaks;
-  const swarm: Bubble[] = after < 0 || after > 60 ? [] : range(SWARM).flatMap((i) => {
+  const swarm: Bubble[] = after < 0 || after > 100 ? [] : range(SWARM).flatMap((i) => {
     const id = 9000 + n * SWARM + i;
     const a = (i / SWARM) * Math.PI * 2;
     const small = mix(3.5, 9, pick(id, "swarm-r"));
     const apart = 1 + 0.35 * (1 - Math.exp(-after / 10));
     const rise = (1.2 + 0.707 * Math.sqrt(GRAVITY * 2 * small)) * after;
     const y1 = y0OfBreak + Math.sin(a) * 90 * apart * 0.8 - rise;
-    return [{ id, x: 100 + Math.cos(a) * 97 * apart + Math.sin(after * 0.27 + i) * 3, y: y1, r: small, flat: 0.78, lean: Math.cos(after * 0.27 + i) * 15, isFront: i % 2 === 0 }];
+    return [{ id, x: 100 + Math.cos(a) * 97 * apart + Math.sin(after * 0.27 + i) * 3, y: y1, r: small * EASE.out(ramp(after, 0, 12)), flat: 0.78, lean: Math.cos(after * 0.27 + i) * 15, isFront: i % 2 === 0 }];
   });
-  return { age, r, y, outline, isWhole: after < 0, swarm };
+  return { age, r, y, outline, isWhole: after < 12, film: 1 - EASE.camera(ramp(after, 0, 12)), swarm };
 };
 const y0OfBreak = 95 - 0.09 * (BIG.breaks - BIG.holds) ** 2;

@@ -1,5 +1,6 @@
+import { soft } from "./calm";
 import { LANES, PINS, PLAY, TURN, notesAt, pinAngle, toothAt, tuneAt } from "./musicBoxMotion";
-import { type Draw, INK, PAPER, ease, minJerk, reach } from "./objectStyle";
+import { type Draw, INK, PAPER, minJerk, reach } from "./objectStyle";
 
 /**
  * A music box: the lid opens, the wire frees the fan and the pinned cylinder plays "Alle meine Entchen" on a steel comb.
@@ -73,10 +74,10 @@ export const MusicBoxObject: Draw = ({ t }) => {
   const frame = (a: number, b: number, inset: number) => { const p = lid(a); const q = lid(b); return `M${(100 - p.w + inset).toFixed(2)} ${p.y.toFixed(2)} L${(100 + p.w - inset).toFixed(2)} ${p.y.toFixed(2)} L${(100 + q.w - inset).toFixed(2)} ${q.y.toFixed(2)} L${(100 - q.w + inset).toFixed(2)} ${q.y.toFixed(2)} Z`; };
   const inside = open > 0.62; // its lower face shows once it stands
   const glow = c > 296 ? Math.sin(Math.min(1, (c - 296) / 122) * Math.PI) : 0;
-  const spin = t < PLAY ? 0 : 1 - Math.exp(-(t - PLAY) / 7);
+  const spin = soft(t, PLAY, PLAY + 26);
   const drum = -s * (360 / TURN / 5) + 20;
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(t, 0, 14)}>
       <defs>
         <clipPath id="mbox-lid"><path d={frame(0.12, 0.86, 11)} /></clipPath>
         <clipPath id="mbox-cyl"><rect x={X0} y={CY - CR - 5} width={X1 - X0} height={TIP - CY + CR + 5} /></clipPath>
@@ -93,7 +94,7 @@ export const MusicBoxObject: Draw = ({ t }) => {
               <path d={frame(0, 1, 0)} fill={WOOD} {...line} strokeWidth="3.6" /><path d={frame(0.05, 0.94, 5)} fill="none" stroke={BRASS} strokeWidth="1.3" /><path d={frame(0.12, 0.86, 11)} fill="#BFD9E6" {...line} strokeWidth="2" />
               <g clipPath="url(#mbox-lid)">
                 <path d="M20 10 H180 V46 H20 Z" fill="#DCEBF3" /><path d="M20 60 H180 V84 H20 Z" fill="#8FB1C2" />
-                <g opacity="0.62" transform={`translate(100 ${(96 - rise * 26).toFixed(2)}) scale(0.86)`}><Figure turn={turn} back bird={Math.max(0, Math.sin(s * 0.3))} /></g>
+                <g opacity="0.62" transform={`translate(100 ${(96 - rise * 26).toFixed(2)}) scale(0.86)`}><Figure turn={turn} back bird={0.5 - 0.5 * Math.cos(s * 0.18)} /></g>
                 {range(2).map((i) => <path key={i} d={`M${44 + i * 92} 8 h${12 - i * 5} l-22 78 h${-12 + i * 5} Z`} fill={PAPER} opacity="0.4" />)}
                 {glow > 0 && <rect x={-10 + ((c - 296) / 122) * 150} y="8" width="64" height="80" fill="url(#mbox-sun)" opacity={glow} />}
               </g>
@@ -129,11 +130,11 @@ export const MusicBoxObject: Draw = ({ t }) => {
           {/* fan brake: worm, two wings in a blur, the wire that holds it */}
           <g>
             <path d="M25 133 H59 V156 H25 Z" fill={BRASS} {...line} strokeWidth="1.8" /><path d="M27 135 H57" stroke={BRASS_L} strokeWidth="1.2" />
-            <path d="M60 128 L49 128 V144" fill="none" stroke={INK} strokeWidth="3.4" /><path d="M60 128 L49 128 V144" fill="none" stroke={STEEL} strokeWidth="1.5" />{range(6).map((i) => <path key={i} d={`M47.4 ${(129.4 + ((i * 2.4 + s * 0.8) % 14)).toFixed(2)} l3.2 -1.1`} stroke={INK} strokeWidth="0.8" />)}
+            <path d="M60 128 L49 128 V144" fill="none" stroke={INK} strokeWidth="3.4" /><path d="M60 128 L49 128 V144" fill="none" stroke={STEEL} strokeWidth="1.5" />{range(6).map((i) => { const way = (i * 2.4 + s * 0.6) % 14.4; return <path key={i} d={`M47.4 ${(129.4 + way).toFixed(2)} l3.2 -1.1`} stroke={INK} strokeWidth="0.8" opacity={(soft(way, 0, 2.6) * (1 - soft(way, 11.8, 14.4))).toFixed(3)} />; })}
             <ellipse cx="49" cy="146" rx="9.4" ry="6.2" fill="#E8EDF4" opacity={(spin * 0.62).toFixed(3)} />
             {range(2).map((i) => { const a = (s * 5 + 30) * RAD + i * Math.PI; const wide = 0.42; const p = (b: number, r: number) => `${(49 + Math.cos(a + b) * r).toFixed(2)} ${(146 + Math.sin(a + b) * r * 0.66).toFixed(2)}`; return <path key={i} d={`M49 146 L${p(-wide, 9)} L${p(wide, 9)} Z`} fill={STEEL_D} {...line} strokeWidth="1" opacity={1 - spin * 0.55} />; })}
             <circle cx="49" cy="146" r="1.8" fill={BRASS_L} stroke={INK} strokeWidth="1" /><path d="M36 141 h7 M36 150 h5" stroke={BRASS_D} strokeWidth="1.2" /><circle cx="31" cy="140" r="2.2" fill={STEEL} stroke={INK} strokeWidth="1" /><path d="M29.6 139.4 l2.8 1.2" stroke={INK} strokeWidth="0.8" />
-            <g transform={`rotate(${(-26 * ease(t, PLAY - 5, PLAY + 3) + Math.sin(s * 0.5) * 0.8 * spin).toFixed(2)} 28 153)`}><path d="M28 153 L40 150.6 L41 146" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M28 153 L40 150.6 L41 146" fill="none" stroke="#E8EDF4" strokeWidth="0.9" strokeLinecap="round" /></g>
+            <g transform={`rotate(${(-26 * soft(t, PLAY - 14, PLAY + 8)).toFixed(2)} 28 153)`}><path d="M28 153 L40 150.6 L41 146" fill="none" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M28 153 L40 150.6 L41 146" fill="none" stroke="#E8EDF4" strokeWidth="0.9" strokeLinecap="round" /></g>
           </g>
 
           {/* comb: long teeth = low notes; the cylinder is mirrored in the polished steel */}
@@ -146,10 +147,10 @@ export const MusicBoxObject: Draw = ({ t }) => {
             const body = (dy: number) => `M${x - 2.1} ${root} Q${x - 2} ${(TIP + 12 + dy * 0.3).toFixed(2)} ${x - 1.5} ${(TIP + dy).toFixed(2)} H${x + 1.5} Q${x + 2} ${(TIP + 12 + dy * 0.3).toFixed(2)} ${x + 2.1} ${root} Z`;
             return (
               <g key={lane}>
-                {shake > 0.12 && <><path d={body(-shake)} fill="#FFFFFF" stroke={INK} strokeWidth="0.6" opacity="0.6" /><path d={body(shake)} fill="#FFFFFF" stroke={INK} strokeWidth="0.6" opacity="0.6" /></>}
+                {shake > 0.02 && <><path d={body(-shake)} fill="#FFFFFF" stroke={INK} strokeWidth="0.6" opacity={Math.min(0.6, ring)} /><path d={body(shake)} fill="#FFFFFF" stroke={INK} strokeWidth="0.6" opacity={Math.min(0.6, ring)} /></>}
                 <path d={body(-lift)} fill="url(#mbox-tooth)" stroke={INK} strokeWidth="0.85" strokeLinejoin="round" />
                 <path d={`M${x - 0.7} ${(TIP + 3 - lift).toFixed(2)} V${TIP + 15}`} stroke={BRASS} strokeWidth="0.7" opacity="0.65" />
-                {lift > 0.2 && <path d={`M${x - 1.4} ${(TIP + 0.5 - lift).toFixed(2)} h2.8`} stroke="#FFFFFF" strokeWidth="0.9" />}
+                {lift > 0.02 && <path d={`M${x - 1.4} ${(TIP + 0.5 - lift).toFixed(2)} h2.8`} stroke="#FFFFFF" strokeWidth="0.9" opacity={Math.min(1, lift)} />}
               </g>
             );
           })}
@@ -157,10 +158,10 @@ export const MusicBoxObject: Draw = ({ t }) => {
           {[96, 140].map((x) => <g key={x}><ellipse cx={x} cy="154" rx="5" ry="3.7" fill={BRASS} {...line} strokeWidth="1.4" /><path d={`M${x - 3.6} 155.6 L${x + 3.6} 152.4`} stroke={INK} strokeWidth="1.5" /><path d={`M${x - 3} 152 q2 -1.8 4 -1.4`} fill="none" stroke={BRASS_L} strokeWidth="0.9" /></g>)}
 
           {/* notes rise when a tooth lets go */}
-          {notesAt(s, 26).map(({ lane, age, key }) => { const k = age / 26; return <g key={key} transform={`translate(${(laneX(lane) + Math.sin(age * 0.2) * 1.6).toFixed(2)} ${(TIP - 4 - k * 25).toFixed(2)}) scale(${(0.5 + Math.min(1, age / 5) * 0.4).toFixed(3)})`} opacity={1 - Math.max(0, k - 0.55) / 0.45} {...line}><path d="M2.8 0 V-13 q5 1.4 5 6" fill="none" strokeWidth="2.2" /><ellipse rx="3.7" ry="2.8" fill={TUNE[lane - 10]} strokeWidth="1.7" transform="rotate(-18)" /></g>; })}
+          {notesAt(s, 38).map(({ lane, age, key }) => { const k = age / 38; return <g key={key} transform={`translate(${(laneX(lane) + Math.sin(age * 0.1) * 1.6).toFixed(2)} ${(TIP - 4 - k * 25).toFixed(2)}) scale(${(0.45 + soft(age, 0, 16) * 0.45).toFixed(4)})`} opacity={soft(age, 0, 10) * (1 - soft(k, 0.5, 1))} {...line}><path d="M2.8 0 V-13 q5 1.4 5 6" fill="none" strokeWidth="2.2" /><ellipse rx="3.7" ry="2.8" fill={TUNE[lane - 10]} strokeWidth="1.7" transform="rotate(-18)" /></g>; })}
 
           {/* the figure comes up through the back of the box */}
-          {rise > 0.02 && <g><path d={`M96 90 V${(90 - rise * 12).toFixed(2)} H104 V90 Z`} fill={BRASS_D} {...line} strokeWidth="1.4" /><g transform={`translate(100 ${(98 - rise * 22).toFixed(2)}) scale(${(0.4 + rise * 0.6).toFixed(3)})`} opacity={Math.min(1, rise * 3)}><Figure turn={turn} bird={Math.max(0, Math.sin(s * 0.3))} /></g></g>}
+          {rise > 0.02 && <g><path d={`M96 90 V${(90 - rise * 12).toFixed(2)} H104 V90 Z`} fill={BRASS_D} {...line} strokeWidth="1.4" /><g transform={`translate(100 ${(98 - rise * 22).toFixed(2)}) scale(${(0.4 + rise * 0.6).toFixed(3)})`} opacity={Math.min(1, rise * 3)}><Figure turn={turn} bird={0.5 - 0.5 * Math.cos(s * 0.18)} /></g></g>}
 
           {/* lid still in front while it is closed or half open */}
           {!inside && <g><path d={frame(0, 1, 0)} fill={edge > 82 ? WOOD_L : WOOD} {...line} strokeWidth="3.6" /><path d={frame(0.08, 0.92, 7)} fill="none" stroke={BRASS} strokeWidth="1.6" /><path d={frame(0.3, 0.7, 40)} fill={edge > 82 ? WOOD : "#BFD9E6"} stroke={BRASS} strokeWidth="1.3" /></g>}

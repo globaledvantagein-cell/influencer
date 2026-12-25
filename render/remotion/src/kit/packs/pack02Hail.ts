@@ -1,3 +1,4 @@
+import { EASE, swell } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 
 /**
@@ -13,14 +14,14 @@ export const FRAMES = 330;
 export const FIELDS = 3; // x, y, turn
 const GRAVITY = 0.52;
 const STEPS = 7;
-const HAIL_FROM = 15;
+const HAIL_FROM = 20;
 const HAIL_TO = 128;
 export const MELTS = 168;
 export const GIANT = { r: 19, born: 92, opens: 152 };
 
 export const CANOPY = { x: 100, top: -27, half: 122, sag: 40 };
-/** The canopy goes up behind the object as a closed umbrella, then springs open and swings after. */
-export const openedAt = (t: number) => (t < 11 ? 0.09 : 0.09 + 0.91 * (1 - Math.exp(-(t - 11) / 3.4) * Math.cos((t - 11) * 0.5)));
+/** The canopy goes up behind the object as a closed umbrella, then opens softly before the first stones come. */
+export const openedAt = (t: number) => 0.09 + 0.91 * EASE.inOut(ramp(t, 4, 30));
 export const canopyDrop = (s: number) => 1 - (1 - Math.min(1, s * s)) ** 0.62;
 
 export const POT = { half: 25, tall: 40 };
@@ -175,17 +176,18 @@ export const hailOf = (room: HailRoom): Hail => {
   return hail;
 };
 
-/** How far the cloth is pushed in at x: every hit makes a dent that springs back and trembles. */
+/** How far the cloth is pushed in at x: every hit makes a dent that fills again slowly. */
+const soften = (k: number) => k * Math.exp(1 - k); // up softly, then a long way back, without a swing
 export const dentAt = (hits: Hit[], x: number, t: number) => {
   let sum = 0;
-  for (const hit of hits) { const age = t - hit.t; sum += hit.hard * 3.6 * Math.exp(-(((x - hit.x) / 13) ** 2)) * Math.exp(-age / 3.6) * Math.cos(age * 0.95); }
+  for (const hit of hits) { const age = t - hit.t; sum += hit.hard * 3.6 * Math.exp(-(((x - hit.x) / 13) ** 2)) * soften(age / 3); }
   return Math.max(-5, Math.min(11, sum));
 };
-/** The whole umbrella gives way under the hits and swings back. */
+/** The whole umbrella gives way under the hits and comes back slowly. */
 export const kickAt = (hits: Hit[], t: number) => {
   let [down, lean] = [0, 0];
-  for (const hit of hits) { const age = t - hit.t; const swing = hit.hard * Math.exp(-age / 7) * Math.sin(age * 0.48); down += swing * 0.8; lean += swing * ((hit.x - CANOPY.x) / CANOPY.half) * 0.9; }
-  const shakes = t > MELTS + 8 ? 3.2 * Math.exp(-(t - MELTS - 8) / 12) * Math.sin((t - MELTS - 8) * 0.8) : 0; // shaken dry at the end
+  for (const hit of hits) { const age = t - hit.t; const swing = hit.hard * 0.62 * soften(age / 7); down += swing * 0.8; lean += swing * ((hit.x - CANOPY.x) / CANOPY.half) * 0.9; }
+  const shakes = 3 * swell((t - MELTS - 4) / 52); // it is tipped to let the water run off at the end
   return { down: Math.max(-4, Math.min(8, down)), lean: Math.max(-4, Math.min(4, lean)) + shakes };
 };
 export const sunAfterHail = (t: number) => ramp(t, HAIL_TO + 6, MELTS + 6);

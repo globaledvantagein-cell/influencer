@@ -1,3 +1,5 @@
+import { cruise } from "./softSteps";
+
 /**
  * A door is unlocked. The lock is a German profile cylinder with five pins; the leg with the springs points down, so the
  * teeth of the key look down, too. A pin rides on the key: it stands where its cone touches the profile first, so it goes
@@ -5,15 +7,17 @@
  * turn: the short pins go round with it, the long ones stay behind. On the inner end a nose turns; for 70 of 360 degrees
  * it is in the notch of the bolt and pulls it. Sizes in millimetres; the cuts of the key are made up.
  */
-export const LOOP = 350;
+export const LOOP = 390;
+export const BEGIN = 84; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const BLADE = 26;
 export const PINS = 5;
 export const FIRST = 4.5;
 export const PITCH = 4;
 export const LINE = 10.55; // from the back of the key to the edge of the plug
-export const IN = 82; // the shoulder touches
-export const TURN = [100, 172];
-export const OPEN = 184;
+const START = 18;
+export const IN = 96; // the shoulder touches
+export const TURN = [100, 188];
+export const OPEN = 160;
 export const NOSE = 25;
 const CUTS = [2, 5, 3, 6, 1];
 const REST = 2.2;
@@ -41,14 +45,13 @@ const heightAt = (p: number, depth: number) => { const f = Math.min(rides[p].len
 /** The key goes in slower where it has to push several pins at once. */
 const push = (() => { const work: number[] = [0]; for (let i = 1; i < rides[0].length; i++) work.push(work[i - 1] + 1 + 7 * rides.reduce((v, r) => v + Math.max(0, r[i] - r[i - 1]), 0)); const all = work[work.length - 1]; return work.map((w) => w / all); })();
 const depthOf = (k: number) => { let i = push.findIndex((w) => w >= k); if (i < 1) i = 1; const [a, b] = [push[i - 1], push[i]]; return (i - 1 + (k - a) / (b - a || 1)) * STEP; };
-const ease = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c < 0.12 ? (c * c) / 0.24 / 0.94 : (c - 0.06) / 0.94; };
 /** Depth of the key; negative = still on its way to the lock. */
-export const depthAt = (time: number) => { const t = wrap(time); if (t < 18) return -9 * (1 - part(t, 0, 18)); if (t < IN) return depthOf(ease((t - 18) / (IN - 18))); if (t < 300) return BLADE; const k = (t - 300) / 40; return k < 1 ? BLADE * (1 - jerk(k * 0.98 + 0.01)) : -9 * part(t, 340, LOOP); };
+export const depthAt = (time: number) => { const t = wrap(time); if (t < START) return -9 * (1 - part(t, 0, START)); if (t < IN) return depthOf(cruise(t, START, IN, 22)); if (t < 318) return BLADE; return BLADE - (BLADE + 9) * part(t, 318, LOOP); };
 /** Gap between the two pins of a chamber, below (+) or above (-) the edge of the plug. */
 export const gapAt = (p: number, time: number) => heightAt(p, depthAt(time)) - HOME[p];
-/** Turn of the plug in degrees: a little free play, then round, and back again later. */
-export const plugAt = (time: number) => { const t = wrap(time); return 2.5 * part(t, 94, 98) + 357.5 * part(t, TURN[0], TURN[1]) - 360 * part(t, 246, 292); };
+/** Turn of the plug in degrees: round, and back again later. */
+export const plugAt = (time: number) => { const t = wrap(time); return 360 * (part(t, TURN[0], TURN[1]) - part(t, 256, 316)); };
 /** How far the bolt is drawn back, 0 to 1. */
-export const boltAt = (time: number) => { const a = plugAt(time); const q = Math.min(35, Math.max(-35, a - 180)); const t = wrap(time); const click = (at: number) => (t > at && t < at + 8 ? 0.02 * Math.sin((t - at) * 1.6) * (1 - (t - at) / 8) : 0); return 0.5 + (0.5 * Math.sin(q * DEG)) / Math.sin(35 * DEG) + click(141); };
+export const boltAt = (time: number) => { const a = plugAt(time); const q = Math.min(35, Math.max(-35, a - 180)); return 0.5 + (0.5 * Math.sin(q * DEG)) / Math.sin(35 * DEG); };
 /** The door gives way and light falls through the gap. */
-export const doorAt = (time: number) => { const t = wrap(time); return part(t, OPEN, OPEN + 24) - part(t, 224, 242); };
+export const doorAt = (time: number) => { const t = wrap(time); return part(t, OPEN, OPEN + 28) - part(t, 236, 264); };

@@ -1,7 +1,8 @@
-import { ramp, range } from "../vfxTools";
+import { range } from "../vfxTools";
+import { soft } from "./packTiming";
 
 /**
- * A pendulum harp: eleven balls, each on its own length of string, so that in one great round of 2 x HALF frames the
+ * A pendulum harp: eleven balls, each on its own length of string, so that in one great round of 2 x HALF ticks the
  * longest swings 14 times, the next one 15 times ... the shortest 24 times.
  * - They start half a round before the meeting: then those with an odd number are at the back while the others are in front,
  *   every one at rest at the end of its swing. So two combs can hold them there and let them go all at once.
@@ -11,7 +12,7 @@ import { ramp, range } from "../vfxTools";
  *   one; the strings are tuned for that: the time of a real pendulum is found by the arithmetic-geometric mean.
  */
 export const COUNT = 11;
-export const HALF = 210;
+export const HALF = 280;
 export const LET_GO = 34;
 const SLOWEST = 14;
 const swings = (i: number) => SLOWEST + i;
@@ -46,5 +47,5 @@ export const swingAt = (harp: Harp, i: number, t: number) => {
 export const roundAt = (t: number) => { const s = t - LET_GO; return s < 0 ? 0 : s < HALF ? s / HALF : ((s - HALF) % (2 * HALF)) / (2 * HALF); };
 /** Frames since the last meeting, or a negative number before the first one. */
 export const metAt = (t: number) => { const s = t - LET_GO - HALF; return s < 0 ? s : s % (2 * HALF); };
-/** The combs that hold the balls turn away. */
-export const combAt = (t: number) => { const s = t - LET_GO; return s < 0 ? 0 : ramp(s, 0, 8) ** 2 * 1.5 - 0.12 * Math.exp(-Math.max(0, s - 8) / 5) * Math.abs(Math.sin(Math.max(0, s - 8) * 0.6)); };
+/** The combs that hold the balls turn away: they start with the balls and lie down softly. */
+export const combAt = (t: number) => 1.5 * soft(t, LET_GO - 4, LET_GO + 26);

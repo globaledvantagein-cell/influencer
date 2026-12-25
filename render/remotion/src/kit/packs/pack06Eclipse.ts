@@ -1,3 +1,4 @@
+import { EASE } from "../motion";
 import { pick, ramp } from "../vfxTools";
 
 /**
@@ -40,7 +41,7 @@ export const freeAt = (t: number) => {
 };
 /** 0 = day, 1 = the dark of the total phase. `late` = frames by which the shadow reaches a place later. */
 export const darkAt = (t: number, late = 0) => {
-  const free = (freeAt(t - late) + freeAt(t - late - 3) + freeAt(t - late + 3)) / 3;
+  const free = [-8, -5, -2, 1, 4].reduce((sum, d) => sum + freeAt(t - late + d), 0) / 5; // the eye needs a moment
   return Math.min(1, 0.12 * (1 - free) + 0.88 * (1 - Math.log10(1 + 9999 * free) / 4) ** 0.8);
 };
 /** The free part of the sun round 0, 0 with radius `r`; `isImage` = as a pinhole shows it, upside down. */
@@ -78,9 +79,9 @@ export const diamondAt = (t: number) => {
   const contact = isBefore ? CONTACT.second : CONTACT.third;
   const from = isBefore ? t - contact : contact - t; // < 0: still in the partial phase
   const angle = PATH + (isBefore ? Math.PI : 0);
-  return { power: ramp(from, -13, -3) * (1 - ramp(from, -1, 7)), x: SUN.x + Math.cos(angle) * SUN.r, y: SUN.y + Math.sin(angle) * SUN.r };
+  return { power: EASE.inOut(ramp(from, -26, -2)) * (1 - EASE.inOut(ramp(from, -2, 20))), x: SUN.x + Math.cos(angle) * SUN.r, y: SUN.y + Math.sin(angle) * SUN.r };
 };
-export const coronaAt = (t: number) => ramp(t, CONTACT.second - 5, CONTACT.second + 13) * (1 - ramp(t, CONTACT.third - 8, CONTACT.third + 5));
+export const coronaAt = (t: number) => EASE.inOut(ramp(t, CONTACT.second - 8, CONTACT.second + 24)) * (1 - EASE.inOut(ramp(t, CONTACT.third - 20, CONTACT.third + 8)));
 
 /**
  * The corona of a quiet sun: long streamers over the equator, short straight plumes at the poles; every ray follows the
@@ -107,11 +108,11 @@ export const LOOPS = [{ at: -0.95, wide: 0.075, high: 11 }, { at: 0.62, wide: 0.
 /** The birds go to roost before the dark and come out again with the light; `isAway` = in the tree. */
 export const birdAt = (i: number, t: number, tree: { x: number; y: number }, edge: number) => {
   const late = pick(i, "ebl") * 13;
-  const home = ramp(t, 66 + late, 92 + late * 0.5);
-  const out = ramp(t, CONTACT.third + 6 + late, CONTACT.third + 44 + late);
+  const home = ramp(t, 52 + late, 94 + late * 0.5);
+  const out = ramp(t, CONTACT.third + 6 + late, CONTACT.third + 62 + late);
   const isOut = out > 0;
   const k = isOut ? out ** 1.5 : 1 - (1 - home) ** 1.6;
   const start = isOut ? { x: tree.x, y: tree.y } : { x: edge - 20 - i * 7, y: tree.y - 20 + pick(i, "eby") * 34 };
   const end = isOut ? { x: edge - 30 - i * 6, y: tree.y - 26 + pick(i, "ebz") * 40 } : { x: tree.x + (pick(i, "ebx") - 0.5) * 34, y: tree.y + (pick(i, "ebw") - 0.5) * 20 };
-  return { isAway: k <= 0 || (!isOut && k >= 1), x: start.x + (end.x - start.x) * k, y: start.y + (end.y - start.y) * k - Math.sin(Math.PI * k) * 12, wing: Math.sin(t * 0.85 + i * 2.1), side: isOut ? -1 : 1 };
+  return { isAway: k <= 0 || (!isOut && k >= 1), x: start.x + (end.x - start.x) * k, y: start.y + (end.y - start.y) * k - Math.sin(Math.PI * k) * 12, wing: Math.sin(t * 0.34 + i * 2.1), side: isOut ? -1 : 1 };
 };

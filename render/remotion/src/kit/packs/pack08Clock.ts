@@ -1,5 +1,6 @@
-import { mix, pick, ramp, range } from "../vfxTools";
+import { mix, pick, range } from "../vfxTools";
 import { type Dot, springTo } from "./pack08Lily";
+import { rollOn, soft } from "./softMotion";
 
 /**
  * A dandelion and the flight of its seeds. Lengths in units of the object's board, time in frames.
@@ -24,7 +25,7 @@ export const pointsAt = (opened: number, turn: number): Point3[] => POINTS.map((
 
 /** Gusts: when, and which plant they reach (`side` 1 = the one on the right). The air blows from the middle of the page outwards. */
 export const GUSTS = [{ at: 36, side: 1, share: 0.5 }, { at: 122, side: -1, share: 0.55 }, { at: 196, side: 1, share: 0.3 }, { at: 262, side: -1, share: 0.25 }] as const;
-export const gustAt = (t: number, side: number) => GUSTS.reduce((sum, { at, side: reached }) => { const age = t - at; return reached !== side || age <= 0 ? sum : sum + (1 - Math.exp(-age / 6)) * Math.exp(-age / 36) * (1 + 0.35 * Math.sin(age * 0.37)); }, 0);
+export const gustAt = (t: number, side: number) => GUSTS.reduce((sum, { at, side: reached }) => { const age = t - at; return reached !== side || age <= 0 ? sum : sum + 1.15 * soft(age, 0, 24) * Math.exp(-age / 48) * (1 + 0.2 * Math.sin(age * 0.19)); }, 0);
 /** The frame in which seed `i` of a plant lets go (Infinity = it stays); `wind` 1 = blows to the right. */
 export const leavesOffAt = (i: number, side: number, wind: number) => {
   const mine = GUSTS.filter((gust) => gust.side === side);
@@ -32,7 +33,7 @@ export const leavesOffAt = (i: number, side: number, wind: number) => {
   let kept = 0;
   const rank = lee * 0.75 + pick(i + side * 100, "seed-hold") * 0.25;
   for (const { at, share } of mine) {
-    if (rank < kept + share) return at + 5 + ((rank - kept) / share) * 58;
+    if (rank < kept + share) return at + 8 + ((rank - kept) / share) * 66;
     kept += share;
   }
   return Infinity;
@@ -55,8 +56,8 @@ const wayOf = (i: number, order: number, side: number, from: Dot, { isShort, hal
   const up: Dot[] = isShort
     ? [[mix(from[0], edge, 0.62), mix(from[1], wordsEnd, at("way-o", 0.2, 0.75))], [edge - side * at("way-a", 5, 17), wordsEnd - 10], [edge - side * at("way-b", 4, 15), (wordsTop + wordsEnd) / 2], [edge - side * at("way-c", 8, 26), wordsTop - 14]]
     : [[mix(from[0], 100 + side * 210, 0.4), from[1] - at("way-a", 20, 70)]];
-  if (!isVisitor) return { points: isShort ? [from, up[0], [edge + side * at("way-d", 30, 60), mix(from[1], wordsEnd, at("way-e", -0.2, 1.5))]] : [from, [from[0] - side * at("way-d", 90, 170), from[1] - at("way-e", 20, 90)], [from[0] - side * at("way-f", 175, 370), -130]], lasts: isShort ? at("way-n", 52, 84) : at("way-n", 90, 140), isFront: i % 2 === 0, landing: null, near: Infinity };
-  if (landing) return { points: [from, ...up, [100 + side * at("way-g", 128, 150), at("way-h", 60, 95)], [100 + side * at("way-i", 84, 112), at("way-p", 28, 52)], [mix(100 + side * 120, landing.x, 0.7), at("way-k", 78, 106)], [landing.x, 184]], lasts: (isShort ? 104 : 96) + (landing.n % 3) * 11, isFront: true, landing: landing.n, near: up.length + 1 };
+  if (!isVisitor) return { points: isShort ? [from, up[0], [edge + side * at("way-d", 30, 60), mix(from[1], wordsEnd, at("way-e", -0.2, 1.5))]] : [from, [from[0] - side * at("way-d", 90, 170), from[1] - at("way-e", 20, 90)], [from[0] - side * at("way-f", 175, 370), -130]], lasts: isShort ? at("way-n", 74, 110) : at("way-n", 110, 165), isFront: i % 2 === 0, landing: null, near: Infinity };
+  if (landing) return { points: [from, ...up, [100 + side * at("way-g", 128, 150), at("way-h", 60, 95)], [100 + side * at("way-i", 84, 112), at("way-p", 28, 52)], [mix(100 + side * 120, landing.x, 0.7), at("way-k", 78, 106)], [landing.x, 184]], lasts: (isShort ? 124 : 116) + (landing.n % 3) * 12, isFront: true, landing: landing.n, near: up.length + 1 };
   return { points: [from, ...up, [100 + side * at("way-g", 100, 135), at("way-h", 70, 130)], [100 + side * at("way-i", 10, 50), at("way-j", 24, 70)], [100 - side * at("way-k", 70, 110), at("way-l", 26, 96)], [100 - side * (isShort ? half + 40 : 620), at("way-m", 20, 120)]], lasts: isShort ? 168 : 190, isFront: i % 2 === 0, landing: null, near: up.length + 1 };
 };
 const curve = (points: Dot[], s: number): Dot => {
@@ -71,21 +72,24 @@ const curve = (points: Dot[], s: number): Dot => {
 export const flightAt = (i: number, order: number, side: number, out: Dot, head: Dot, base: number, air: Air, age: number, size: number): Flight | null => {
   const way = wayOf(i, order, side, head, air);
   const isLander = way.landing !== null;
-  const passed = (a: number) => { const s = Math.min(1, a / way.lasts); return isLander ? 1 - (1 - s) ** 1.35 : s ** 1.12; };
+  // it is lifted out softly before the wind has it
+  const passed = (a: number) => { const s = Math.min(1, rollOn(a, 12) / rollOn(way.lasts, 12)); return isLander ? 1 - (1 - s) ** 1.6 : s; };
   const place = (a: number) => curve(way.points, passed(a));
   if (age > way.lasts && !isLander) return null;
   const rests = age >= way.lasts;
   const [wx, wy] = place(age);
   const [bx] = place(Math.max(0, age - 4));
-  const free = Math.exp(-age / 14);
-  const pulled = base * (1 + 1.6 * (1 - Math.exp(-age / 5))) * free;
+  const free = 1 - soft(age, 4, 46);
+  const pulled = base * (1 + 1.1 * soft(age, 0, 20)) * free;
   const [x, y] = [wx + out[0] * pulled, wy - out[1] * pulled];
-  const swing = Math.sin(age * 0.13 + i) * 0.2 + Math.sin(age * 0.31 + i * 2) * 0.05;
-  const tilt = rests ? 0.5 * Math.exp(-(age - way.lasts) / 12) * Math.cos((age - way.lasts) * 0.4) * swing * 3 + (i % 2 ? 0.22 : -0.22) : mix(Math.max(-0.9, Math.min(0.9, (wx - bx) * 0.075)) + swing, Math.atan2(out[0], out[1]), Math.exp(-age / 9));
-  return { x: x + (rests ? 0 : Math.sin(age * 0.13 + i) * 2.4), y, tilt, isFront: way.isFront, isNear: passed(age) * (way.points.length - 1) >= way.near, size, landed: rests ? age - way.lasts : 0 };
+  const near = 1 - (isLander ? soft(age, way.lasts - 34, way.lasts) : 0); // the last breath of air dies away over the ground
+  const swing = (Math.sin(age * 0.085 + i) * 0.2 + Math.sin(age * 0.17 + i * 2) * 0.04) * near;
+  const blown = 0.6 * Math.tanh((wx - bx) * 0.1);
+  const tilt = mix(blown * near + swing + (i % 2 ? 0.22 : -0.22) * (1 - near), Math.atan2(out[0], out[1]), 1 - soft(age, 0, 30));
+  return { x: x + Math.sin(age * 0.085 + i) * 2.4 * near * soft(age, 0, 30), y, tilt, isFront: way.isFront, isNear: passed(age) * (way.points.length - 1) >= way.near, size, landed: rests ? age - way.lasts : 0 };
 };
 
 /** The life of a plant: how far its yellow flower and its ball of seeds are open, 0 to 1. */
 export const lifeAt = (t: number, isYoung: boolean) => isYoung
-  ? { stem: springTo(t - 2, 0.1, 0.85), flower: springTo(t - 20, 0.13, 0.7) * (1 - ramp(t, 58, 78) ** 2 * (3 - 2 * ramp(t, 58, 78))), clock: springTo(t - 88, 0.12, 0.75), high: mix(0.7, 1, ramp(t, 66, 96) ** 2 * (3 - 2 * ramp(t, 66, 96))) }
-  : { stem: springTo(t + 2, 0.13, 0.85), flower: 0, clock: springTo(t - 12, 0.13, 0.75), high: 1 };
+  ? { stem: springTo(t - 2, 0.1), flower: springTo(t - 20, 0.13) * (1 - soft(t, 56, 90)), clock: springTo(t - 88, 0.12), high: mix(0.7, 1, soft(t, 62, 104)) }
+  : { stem: springTo(t + 2, 0.13), flower: 0, clock: springTo(t - 12, 0.13), high: 1 };

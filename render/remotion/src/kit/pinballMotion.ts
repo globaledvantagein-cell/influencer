@@ -1,3 +1,6 @@
+import { swell } from "./motion";
+import { curveAt } from "./physics";
+
 /**
  * One ball on a pinball table that plays itself, 420 frames, then the same again. The way of the ball was calculated
  * once (slope 6.5 degrees, a rolling ball gains 0.1586 per frame squared; walls keep 55 % of the speed, a bumper throws
@@ -16,11 +19,20 @@ const PULL = 10;
 const FIRE = 417.1;
 const soft = (p: number) => { const k = Math.min(1, Math.max(0, p)); return k * k * (3 - 2 * k); };
 
-/** Plunger tip: a cam draws it back, it snaps forward with the ball and trembles three times. */
+/**
+ * Filmed in slow motion: the frame of the table for the time `t`. It begins with the plunger drawn back, follows the
+ * ball through the arch and slows down between the bumpers, where the hits come close together.
+ */
+const START = 408;
+const CLOCK = (() => { const out = [0]; for (let n = 0; out[n] < LOOP; n++) { const f = (out[n] + START) % LOOP; const storm = soft((f - 62) / 22) * (1 - soft((f - 98) / 24)); out.push(out[n] + 0.72 - 0.4 * storm); } return out; })();
+const ROUND = CLOCK.length - 1;
+export const frameAt = (t: number) => (curveAt((i) => CLOCK[i], CLOCK.length, Math.max(0, t) % ROUND) + START) % LOOP;
+
+/** Plunger tip: a cam draws it back, it snaps forward with the ball and swings out once. */
 export const plungerAt = (f: number) => {
   if (f >= FIRE) return TIP + PULL - Math.min(PULL, 1.2 * (f - FIRE) ** 2);
   if (f >= 398) return TIP + PULL * soft((f - 398) / 16);
-  return TIP + (f < 18 ? 0.6 * Math.sin((f / 5) * Math.PI * 2) * Math.exp(-f / 6) : 0);
+  return TIP - (f < 18 ? 6.9 * f * Math.exp(-f / 1.1) : 0);
 };
 /** The way back under the apron: from the outhole to the launch lane. */
 const BACK: [number, number][] = [[60, 200.6], [84, 200.6], [90.6, 194], [92.4, 162], [98, 147.6]];
@@ -29,35 +41,44 @@ const TOTAL = LENS.reduce((a, b) => a + b, 0);
 const backAt = (k: number): [number, number] => { let d = k * TOTAL; for (let i = 0; i < LENS.length; i++) { if (d <= LENS[i] || i === LENS.length - 1) { const q = Math.min(1, d / LENS[i]); return [BACK[i][0] + (BACK[i + 1][0] - BACK[i][0]) * q, BACK[i][1] + (BACK[i + 1][1] - BACK[i][1]) * q]; } d -= LENS[i]; } return BACK[0]; };
 export const BACK_WAY = BACK;
 
+/** Between two stored places the ball runs on a curve, so slow motion shows no corners; at a hit it turns at once. */
+const glide = (axis: number, i: number, k: number) => {
+  const at = (n: number) => WAY[Math.min(LAST, Math.max(0, n)) * 2 + axis] / 10;
+  const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+  const slope = (p: number, q: number) => (Math.abs(p - q) > 1.4 ? q : (p + q) / 2); // a kink is a hit
+  const [m0, m1] = [slope(b - a, c - b), slope(d - c, c - b)];
+  return b + (c - b) * (3 * k * k - 2 * k ** 3) + m0 * (k ** 3 - 2 * k * k + k) + m1 * (k ** 3 - k * k);
+};
 /** Where the ball is; `hidden` = under the apron. */
 export const ballAt = (f: number): { x: number; y: number; hidden: boolean } => {
-  if (f <= LAST) { const i = Math.min(LAST - 1, Math.floor(f)); const k = f - i; return { x: (WAY[i * 2] + (WAY[i * 2 + 2] - WAY[i * 2]) * k) / 10, y: (WAY[i * 2 + 1] + (WAY[i * 2 + 3] - WAY[i * 2 + 1]) * k) / 10, hidden: false }; }
-  if (f < 374) { const q = f - LAST; return { x: 58.1 + 1.9 * soft(q / 18), y: 200.6 - Math.abs(Math.sin(q * 0.62)) * 3.2 * Math.exp(-q / 5), hidden: false }; }
-  if (f < 396) { const [x, y] = backAt(1 - (1 - (f - 374) / 22) ** 2); return { x, y, hidden: x < 94 }; }
+  if (f <= LAST) { const i = Math.min(LAST - 1, Math.floor(f)); const k = f - i; return { x: glide(0, i, k), y: glide(1, i, k), hidden: false }; }
+  if (f < 374) { const q = f - LAST; return { x: 58.1 + 1.9 * soft(q / 18), y: 200.6 - 1.4 * Math.sin(Math.PI * Math.min(1, q / 9)) ** 2, hidden: false }; }
+  if (f < 396) { const [x, y] = backAt(soft((f - 374) / 22)); return { x, y, hidden: x < 94 }; }
   if (f < 402) return { x: 98, y: 147.6 + (plungerAt(f) - R - 147.6) * soft((f - 396) / 6), hidden: false };
   if (f < FIRE) return { x: 98, y: plungerAt(f) - R, hidden: false };
   return { x: 98, y: TIP + PULL - R - 1.2 * (f - FIRE) ** 2, hidden: false };
 };
 export const speedAt = (f: number) => { const a = ballAt(f); const b = ballAt(Math.max(0, f - 1)); return Math.hypot(a.x - b.x, a.y - b.y); };
 
-/** A flipper: 0 = at rest, 1 = up. Up in little more than two frames, held for seven, back in four. */
-export const flipperAt = (side: number, f: number) => FLIPS.reduce((v, [at, s]) => { const q = f - at; return s !== side || q < 0 || q > 13 ? v : Math.max(v, q < 2.2 ? q / 2.2 : q < 9.4 ? 1 : 1 - (q - 9.4) / 3.6); }, 0);
+/** A flipper: 0 = at rest, 1 = up. */
+export const flipperAt = (side: number, f: number) => FLIPS.reduce((v, [at, s]) => { const q = f - at; return s !== side ? v : Math.max(v, soft((q + 3) / 5.4) * (1 - soft((q - 7) / 11))); }, 0);
 /** The ring of a bumper comes down on the ball: its size seen from above. */
-export const ringAt = (j: number, f: number) => HITS.reduce((v, [at, b]) => { const q = f - at; return b !== j || q < 0 || q >= 4 ? v : Math.min(v, [0.86, 0.9, 0.96, 1][Math.floor(q)]); }, 1);
-/** Lamp in the cap: up in three frames, down in forty; a new hit holds it, so nine hits are not nine flashes. */
-export const lampAt = (j: number, f: number) => HITS.reduce((v, [at, b]) => { const q = f - at; return b !== j || q < 0 ? v : Math.max(v, Math.min(1, q / 3) * Math.max(0, 1 - Math.max(0, q - 3) / 40)); }, 0);
+export const ringAt = (j: number, f: number) => HITS.reduce((v, [at, b]) => { const q = f - at; return b !== j ? v : Math.min(v, 1 - 0.14 * soft((q + 2) / 3) * (1 - soft((q - 1) / 6))); }, 1);
+/** Lamp in the cap: swells up and goes down slowly; a new hit holds it, so nine hits are not nine flashes. */
+export const lampAt = (j: number, f: number) => HITS.reduce((v, [at, b]) => { const q = f - at; return b !== j || q < 0 ? v : Math.max(v, soft(q / 8) * (1 - soft((q - 8) / 46))); }, 0);
 /** The reels are heavy: one step in four frames, so the hits wait in a line. Value in hundreds, with the turn. */
 const COUNTED = HITS.reduce<number[]>((list, [at]) => [...list, Math.max(at, (list[list.length - 1] ?? -9) + 4)], []);
 export const scoreAt = (f: number) => {
-  const steps = COUNTED.reduce((v, at) => { const q = f - at; return q < 0 ? v : v + (q >= 3 ? 1 : (q / 3) * 1.12 - 0.12 * (q / 3) ** 3); }, 0);
+  const steps = COUNTED.reduce((v, at) => { const q = f - at; return v + soft(q / 4); }, 0);
   const back = (from: number, start: number, len: number) => from + (10 - from) * soft((f - start) / len); // they only turn one way
   const hundreds = f >= 376 ? back(3, 376, 18) % 10 : steps % 10;
   const thousands = f >= 360 ? back(1, 360, 20) % 10 : Math.max(0, Math.min(1, steps - 9));
   return { hundreds, thousands };
 };
-export const shakeAt = (f: number) => (f > 84 && f < 100 ? 0.3 * Math.sin(f * 2.3) : 0) + FLIPS.reduce((v, [at]) => { const q = f - at; return q >= 0 && q < 8 ? v + 0.25 * Math.sin(q * 2.1) * Math.exp(-q / 3) : v; }, 0);
+/** The table leans a little under the hits: one soft push, no shaking. */
+export const shakeAt = (f: number) => 0.3 * swell((f - 82) / 30) + FLIPS.reduce((v, [at]) => v + 0.12 * swell((f - at + 3) / 20), 0);
 /** Round lamps in the field: lit from the moment the ball rolls over them. */
 export const INSERTS: [number, number][] = [[30, 100], [43, 112], [56, 117], [69, 112], [82, 100], [56, 30], [24, 60], [88, 62], [50, 150], [62, 150]];
 export const LIT_FROM = INSERTS.map(([x, y]) => { for (let f = 20; f <= LAST; f++) { const b = ballAt(f); if (Math.hypot(b.x - x, b.y - y) < 6) return f; } return 999; });
 /** A point the magnifier looks at: the ball, a little calmer than the ball itself. */
-export const lookAt = (f: number) => { let [x, y, n] = [0, 0, 0]; for (let k = -5; k <= 5; k++) { const b = ballAt(Math.min(LOOP - 0.01, Math.max(0, f + k))); x += b.x; y += b.y; n++; } return { x: x / n, y: y / n }; };
+export const lookAt = (f: number) => { let [x, y, n] = [0, 0, 0]; for (let k = -5; k <= 5; k++) { const b = ballAt((f + k + LOOP) % LOOP); x += b.x; y += b.y; n++; } return { x: x / n, y: y / n }; };

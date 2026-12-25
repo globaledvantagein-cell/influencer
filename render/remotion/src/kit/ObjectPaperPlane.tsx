@@ -1,5 +1,6 @@
-import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
-import { FACES, FOLDS, LAUNCH, type P2, type Piece, REST, STEPS, TOUCH, type V3, airAt, bankAt, bookAt, foldAt, keel, loadAt, middleAt, noseAt, part, place, pullAt, viewAt, wingsAt } from "./paperMotion";
+import { soft } from "./calm";
+import { type Draw, INK, PAPER } from "./objectStyle";
+import { FACES, FOLDS, LAUNCH, type P2, type Piece, REST, STEPS, TOUCH, type V3, airAt, bankAt, bookAt, foldAt, keel, latchAt, loadAt, middleAt, noseAt, part, place, pullAt, viewAt, wingsAt } from "./paperMotion";
 
 /**
  * A CV folds itself into a paper plane, is shot off a desk by a rubber band and flies round a small world: the desk goes
@@ -69,7 +70,7 @@ const Cloud = ({ x, y, k }: { x: number; y: number; k: number }) => <path d="M-1
 const Roof = ({ i }: { i: number }) => { const w = 24 + (i % 3) * 6; const h = 13 + ((i * 7) % 11); const y = 0; const wall = ["#F6D9A8", "#E7E3EE", "#F3C6A5", "#D9E6EF"][i % 4]; return <g transform={`translate(${-(i % 5 === 2 ? 16 : w) / 2} 0)`} {...line} strokeWidth="2.6">{i % 5 === 2 ? <><path d={`M2 ${y} V${y - 34} H14 V${y} Z`} fill="#EFE3CC" /><path d={`M0 ${y - 34} L8 ${y - 58} L16 ${y - 34} Z`} fill="#56718A" /><circle cx="8" cy={y - 27} r="2.4" fill={PAPER} strokeWidth="1.2" /></> : <><path d={`M0 ${y + 14} V${y - h} H${w} V${y + 14} Z`} fill={wall} /><path d={`M-3 ${y - h} L${w * 0.24} ${y - h - 13} H${w * 0.76} L${w + 3} ${y - h} Z`} fill={i % 2 ? "#C4513B" : "#A8432F"} /><path d={`M${w * 0.62} ${y - h - 8} v-9 h5 v9`} fill="#8E4A35" /><path d={`M5 ${y - h + 4} h5 v5 h-5 Z M${w - 10} ${y - h + 4} h5 v5 h-5 Z`} fill="#FFE08A" strokeWidth="1.2" /></>}</g>; };
 
 export const PaperPlaneObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+  const up = soft(t, 0, 24);
   const view = viewAt(t);
   const air = airAt(t);
   // the view follows a little late and stops softly where the plane touches the sill; from there it slides to the pot
@@ -140,20 +141,20 @@ export const PaperPlaneObject: Draw = ({ t }) => {
   const turn = (cam * M) / SILL_R / RAD;
   const onWorld = (home: number) => { const a = home - turn; if (Math.abs(a) > 78) return null; const soft = home < TURN ? 1 : part(Math.abs(a), -8, 45); return { x: WX + Math.sin(a * RAD) * WR, y: WY - Math.cos(a * RAD) * WR, lean: a * soft, size: 1 - part(Math.abs(a), 8, 80) }; }; // the office stands nearly upright before the plane is there
   const stand = (home: number, node: React.ReactNode, key?: number) => { const q = onWorld(home); return q && <g key={key} transform={`translate(${q.x.toFixed(2)} ${q.y.toFixed(2)}) rotate(${q.lean.toFixed(2)}) scale(${q.size.toFixed(3)})`} opacity={Math.min(1, q.size * 7)}>{node}</g>; };
-  const world = back(t, 112, 132);
+  const world = soft(t, 112, 146);
   const tools = 1 - Math.min(1, view * 2.6);
   const down = Math.max(0, t - TOUCH);
-  const nod = down > 10 ? 9 * Math.sin((down - 10) * 0.42) * Math.exp(-(down - 10) / 16) : 0;
-  const tick = back(t, TOUCH + 16, TOUCH + 28);
-  const band = isFlying ? 3.6 * Math.sin((t - LAUNCH) * 1.9) * Math.exp(-(t - LAUNCH) / 9) : 0;
+  const nod = down > 16 ? 5 * soft(down, 16, 26) * Math.sin((down - 16) * 0.17) * Math.exp(-(down - 16) / 20) : 0;
+  const tick = soft(t, TOUCH + 16, TOUCH + 36);
+  const band = 3 * (1 - soft(t, LAUNCH, LAUNCH + 24));
   const post = 119; // the fork while the plane waits
   const bandY = 53.2;
   const hook = see(0, 26, 4).p;
   const gear = part(t, 128, 150);
-  const roll = (a: number, dir: P2, long: number, from: number) => { const k = (t - from) / 10; if (k <= 0 || k >= 1) return null; const p = see(dir[0] * long * k, 148.5 - dir[1] * long * k, 2).p; const q = Math.min(1, k * 6, (1 - k) * 6); return <g key={a} transform={`translate(${p[0].toFixed(2)} ${p[1].toFixed(2)}) rotate(${((Math.atan2(dir[1], dir[0]) * 180) / Math.PI - 90).toFixed(1)}) scale(${q.toFixed(2)})`} {...line}><rect x="-13" y="-4.4" width="26" height="8.8" rx="2" fill="#E8B94F" strokeWidth="2.6" /><path d={`M-10 ${-2 + ((k * 40) % 4)} H10`} stroke="#FBE9B4" strokeWidth="1.8" /><path d="M-15 0 H-13 M13 0 H15" strokeWidth="4" /></g>; };
-  const onSill = part(t, TOUCH - 7, TOUCH + 1);
+  const roll = (a: number, dir: P2, long: number, from: number) => { const k = (t - from) / 17; if (k <= 0 || k >= 1) return null; const p = see(dir[0] * long * soft(k, 0, 1), 148.5 - dir[1] * long * soft(k, 0, 1), 2).p; const q = soft(k, 0, 0.35) * (1 - soft(k, 0.65, 1)); return <g key={a} transform={`translate(${p[0].toFixed(2)} ${p[1].toFixed(2)}) rotate(${((Math.atan2(dir[1], dir[0]) * 180) / Math.PI - 90).toFixed(2)}) scale(${q.toFixed(2)})`} {...line}><rect x="-13" y="-4.4" width="26" height="8.8" rx="2" fill="#E8B94F" strokeWidth="2.6" /><path d={`M-10 ${-1.6 + 3.2 * k} H10`} stroke="#FBE9B4" strokeWidth="1.8" /><path d="M-15 0 H-13 M13 0 H15" strokeWidth="4" /></g>; };
+  const onSill = part(t, TOUCH - 22, TOUCH + 1);
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
+    <g opacity={soft(t, 0, 14)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <g>
         {view > 0.2 && (
           <>
@@ -180,7 +181,7 @@ export const PaperPlaneObject: Draw = ({ t }) => {
             <path d={`M${-78} 151 H${12} V157 H${-78} Z`} fill="#8A552F" strokeWidth="2.6" /><path d={`M${-3.4} 151 V104 h6.8 V151 Z`} fill="#BB8049" strokeWidth="2.6" /><path d={`M${-4} 105 Q${-7} 96 ${-5} 90 M${4} 105 Q${7} 96 ${5} 90`} fill="none" strokeWidth="6" /><path d={`M${-4} 105 Q${-7} 96 ${-5} 90 M${4} 105 Q${7} 96 ${5} 90`} fill="none" stroke="#BB8049" strokeWidth="2.6" />
             {/* sloping rail on which the plane waits, with the latch at its end */}
             <path d={`M${-66} 151 V92 M${-26} 151 V87`} strokeWidth="6.4" /><path d={`M${-66} 151 V92 M${-26} 151 V87`} stroke="#BB8049" strokeWidth="2.6" /><path d={`M${-74} 95.4 L${-12} 86.6`} strokeWidth="7" /><path d={`M${-74} 95.4 L${-12} 86.6`} stroke="#E8B777" strokeWidth="2.8" />
-            <g transform={`rotate(${isFlying ? -58 : 0} ${-76} 96)`}><path d={`M${-76} 96 V82 h6`} fill="none" strokeWidth="4.8" /><path d={`M${-76} 96 V82 h6`} fill="none" stroke="#CBD3DF" strokeWidth="1.9" /></g>
+            <g transform={`rotate(${(-58 * latchAt(t)).toFixed(2)} ${-76} 96)`}><path d={`M${-76} 96 V82 h6`} fill="none" strokeWidth="4.8" /><path d={`M${-76} 96 V82 h6`} fill="none" stroke="#CBD3DF" strokeWidth="1.9" /></g>
             {isFlying && <path d={`M${-5} 92 Q${band * 3} ${97 + band} ${5} 92`} fill="none" stroke="#E5484D" strokeWidth="2.4" />}
               </g>}
             </g>)}
@@ -191,18 +192,18 @@ export const PaperPlaneObject: Draw = ({ t }) => {
           </g>
         )}
         {tools > 0.01 && <g opacity={tools} {...line} strokeWidth="2.4"><g transform="rotate(8 22 100)"><path d="M18 62 H27 V138 L22.5 148 L18 138 Z" fill="#FFC53D" /><path d="M18 138 L22.5 148 L27 138 Z" fill="#F6E0C0" /><path d="M18 62 V56 H27 V62 Z" fill="#F58CB4" /><path d="M22.5 63 V137" stroke="#E0A211" strokeWidth="1.6" /></g><path d="M187 41 q8 1 6 7 q-2 4 -7 3" fill="none" strokeWidth="5.4" /><circle cx="176" cy="46" r="13" fill={PAPER} /><circle cx="176" cy="46" r="9" fill="#6B3F22" /><path d="M170 42 q5 -4 10 -1" stroke="#A8754B" fill="none" /><path d="M174 118 v16 a4 4 0 0 0 8 0 v-19 a3 3 0 0 0 -6 0 v16" fill="none" stroke="#5B6B86" /></g>}
-        {gear >= 1 && !isFlying && <path d={`M${post - 3.8} ${bandY} L${hook[0]} ${hook[1]} L${post + 3.8} ${bandY}`} fill="none" stroke="#E5484D" strokeWidth={2.2 - pull * 0.03} strokeLinejoin="round" strokeLinecap="round" />}
+        {t > 140 && !isFlying && <path opacity={part(t, 140, 154)} d={`M${post - 3.8} ${bandY} L${hook[0]} ${hook[1]} L${post + 3.8} ${bandY}`} fill="none" stroke="#E5484D" strokeWidth={2.2 - pull * 0.03} strokeLinejoin="round" strokeLinecap="round" />}
         {/* shadow of the paper */}
         {view < 0.5 && <g transform="translate(2.6 4)" opacity={0.22 * (1 - view * 2)}>{pieces.map((p, i) => <path key={i} d={p.path} fill={INK} />)}</g>}
         {onSill > 0 && <ellipse cx={X(air.x) + 3} cy="100" rx={24 - air.h * 6} ry={1.7} fill={INK} opacity={0.28 * onSill} />}
         {/* the paper itself */}
         {pieces.map((p, i) => <path key={i} d={p.path} fill={INK} stroke={INK} strokeWidth={mix(4.6, 3.4, view)} strokeLinejoin="round" />)}
         {pieces.map((p, i) => (
-          <g key={i} strokeLinejoin="round"><clipPath id={`plane-piece-${i}`}><path d={p.paper} /></clipPath><path d={p.path} fill={p.isPrint ? PAPER : BLANK} stroke={INK} strokeWidth={edge} />{p.isPrint && <g transform={p.matrix}><g clipPath={`url(#plane-piece-${i})`}><Print />{t > 20 && <path d="M0 0 V297" stroke="#9FB4DA" strokeWidth="1.6" />}</g></g>}{p.shade > 0.005 && <path d={p.path} fill="#1B2A55" opacity={p.shade.toFixed(3)} />}</g>
+          <g key={i} strokeLinejoin="round"><clipPath id={`plane-piece-${i}`}><path d={p.paper} /></clipPath><path d={p.path} fill={p.isPrint ? PAPER : BLANK} stroke={INK} strokeWidth={edge} />{p.isPrint && <g transform={p.matrix}><g clipPath={`url(#plane-piece-${i})`}><Print />{t > 20 && <path d="M0 0 V297" stroke="#9FB4DA" strokeWidth="1.6" opacity={part(t, 20, 34)} />}</g></g>}{p.shade > 0.005 && <path d={p.path} fill="#1B2A55" opacity={p.shade.toFixed(3)} />}</g>
         ))}
         {[roll(0, [0, 1], 297, 20), ...FOLDS.map((f, i) => roll(i + 1, f.dir, i < 2 ? 148 : 274, f.to - 3))]}
         {/* air that streams off the wing tips when it is fast */}
-        {isFlying && t < TOUCH && air.v > 3.4 && range(3).map((i) => { const [x, y] = see([-66, 66, 0][i], -150, 14).p; const l = (air.v - 3) * 9; return <path key={i} d={`M${x - 3 - ((t * 3 + i * 5) % 9)} ${y} h${-l}`} stroke="#7FA6D8" strokeWidth="1.7" strokeLinecap="round" opacity="0.9" />; })}
+        {isFlying && t < TOUCH && air.v > 3.4 && range(3).map((i) => { const [x, y] = see([-66, 66, 0][i], -150, 14).p; const l = (air.v - 3) * 9; return <path key={i} d={`M${x - 5 - i * 2} ${y} h${-l}`} stroke="#7FA6D8" strokeWidth="1.7" strokeLinecap="round" opacity={0.9 * soft(air.v, 3.4, 4.4) * soft(t, LAUNCH + 2, LAUNCH + 16) * (1 - soft(t, TOUCH - 20, TOUCH - 2))} />; })}
         {/* arrived */}
         {tick > 0.01 && <g transform={`translate(${(X(REST) - 4).toFixed(2)} 68) scale(${(tick * 0.86).toFixed(3)})`} {...line}><path d="M-15 -14 H15 Q19 -14 19 -10 V10 Q19 14 15 14 H5 L0 21 L-5 14 H-15 Q-19 14 -19 10 V-10 Q-19 -14 -15 -14 Z" fill="#2BAA6B" strokeWidth="3.2" /><path d="M-8 0 L-2.4 6 L9 -6.6" fill="none" stroke={PAPER} strokeWidth="5" /></g>}
       </g>

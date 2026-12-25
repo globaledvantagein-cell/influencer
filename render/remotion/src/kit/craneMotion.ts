@@ -8,6 +8,7 @@
  * also stops it loading. The picture repeats after both trips.
  */
 export const LOOP = 420;
+export const BEGIN = 66; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const ROUND = 2 * LOOP; // one box out, one box in
 export const RIDE = 104; // the ride begins
 export const WAY = 45;
@@ -51,7 +52,7 @@ export const heightAt = (time: number, deck: number, high: number, bed: number) 
   const t = wrap(time);
   if (t < 24) return deck + (high - deck) * 0.62 * (1 - part(t, 0, 24)) + 0;
   if (t < 56) return deck;
-  if (t < RIDE) { const q = t - 56; return deck + (high - deck) * part(t, 58, RIDE) + (q < 14 ? 0.5 * Math.sin(q * 0.9) * Math.exp(-q / 5) : 0); }
+  if (t < RIDE) return deck + (high - deck) * part(t, 56, RIDE);
   if (t < 280) return high;
   if (t < LANDED) return bed + (high - bed) * (1 - 0.93 * part(t, 280, 316) - 0.07 * part(t, 314, LANDED));
   if (t < 350) return bed;
@@ -59,14 +60,14 @@ export const heightAt = (time: number, deck: number, high: number, bed: number) 
   return high - (high - deck) * 0.38 * part(t, 384, LOOP);
 };
 /** Springs of the truck when 25 t come down, and when it drives. */
-export const sinkAt = (time: number) => { const t = wrap(time); const q = t - LANDED; return q < 0 ? 0 : 1.5 * (1 - Math.exp(-q * 0.09) * (Math.cos(q * 0.34) + 0.25 * Math.sin(q * 0.34))); };
+export const sinkAt = (time: number) => { const t = wrap(time); return 1.5 * part(t, LANDED - 2, LANDED + 24); };
 /** Time of the crane's moves: forwards while it unloads, backwards while it loads. */
 export const phaseAt = (time: number) => { const t = ((time % ROUND) + ROUND) % ROUND; return t < LOOP ? t : ROUND - t; };
-/** Springs of the second truck: they push the bed up under the box while it is lifted, then swing out. */
+/** Springs of the second truck: they push the bed up under the box while it is lifted. */
 const LIFTED = ROUND - LANDED;
-const springUp = (t: number) => { const q = t - LIFTED - 13; return 1.5 * (1 - part(t, LIFTED, LIFTED + 16)) - (q > 0 ? 0.4 * Math.exp(-q * 0.12) * Math.sin(q * 0.34) : 0); };
+const springUp = (t: number) => 1.5 * (1 - part(t, LIFTED - 6, LIFTED + 18));
 /** How far the box is lower than on an empty truck, because the springs give way under it. */
-export const sunkAt = (time: number) => { const t = ((time % ROUND) + ROUND) % ROUND; return t < LANDED ? 0 : t < LOOP ? sinkAt(t) * (1 - part(t, 350, 366)) : 1.5 * part(t, ROUND - 366, ROUND - 350) * (1 - part(t, LIFTED, LIFTED + 16)); };
+export const sunkAt = (time: number) => { const t = ((time % ROUND) + ROUND) % ROUND; return t < LANDED ? 0 : t < LOOP ? sinkAt(t) * (1 - part(t, 350, 366)) : 1.5 * part(t, ROUND - 366, ROUND - 350) * (1 - part(t, LIFTED - 6, LIFTED + 18)); };
 const arrive = (q: number) => 150 * (1 - Math.min(1, q / 82)) ** 2;
 const leave = (q: number) => -0.036 * Math.max(0, q) ** 2;
 /** Both trucks on the lane, in picture units of depth: each comes from far, stops on the mark and drives off towards us. */

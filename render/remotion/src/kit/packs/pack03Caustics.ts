@@ -82,9 +82,9 @@ export const poolEdge = (k: number, n = 72): Point[] => range(n).map((i) => { co
 export const DROP_IN = 46;
 /** The swim ring: thrown in from the right in a parabola `high` metres high, sinks in, comes up (damped spring, 1.2 s) and drifts away slowly. */
 export const ringAt = (t: number, from: Point, to: Point, high: number) => {
-  const k = (t - DROP_IN + 22) / 22;
+  const k = (t - DROP_IN + 30) / 30;
   if (k < 0) return null;
   if (k < 1) return { x: mix(from[0], to[0], k), z: mix(from[1], to[1], k), up: high * 4 * k * (1 - k) + 0.05, tilt: 38 * (1 - k), turn: k * 150 };
   const age = t - DROP_IN;
-  return { x: to[0] - 0.42 * (1 - Math.exp(-age / 60)), z: to[1] + 0.08 * Math.sin(age / 45), up: -0.09 * Math.exp(-age / 14) * Math.sin(age * 0.175 * 1.6), tilt: 9 * Math.exp(-age / 30) * Math.sin(age * 0.2), turn: 150 + 60 * (1 - Math.exp(-age / 70)) };
+  return { x: to[0] - 0.42 * (1 - Math.exp(-age / 60)), z: to[1] + 0.08 * Math.sin(age / 45), up: -0.08 * Math.exp(-age / 14) * Math.sin(Math.min(Math.PI, age * 0.11)), tilt: 5 * Math.exp(-age / 24) * Math.sin(age * 0.1), turn: 150 + 60 * (1 - Math.exp(-age / 70)) };
 };

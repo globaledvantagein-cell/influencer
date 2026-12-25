@@ -4,13 +4,17 @@ import { ashFlakes, SHEET } from "./burnMotion";
 import { EASE } from "./motion";
 import { curlAt } from "./natureAMotion";
 import { type Ash, ashAt, DROPS, heapAt, lanesOf, layerAt, SINKS, sinksFrom, sunkAt } from "./settleMotion";
-import { Full, line, mix, ramp, range, type SceneFx, useFx } from "./vfxTools";
+import { softAbs } from "./particleTools";
+import { soft, useSlowFx } from "./slowMotion";
+import { Full, line, mix, ramp, range, type SceneFx } from "./vfxTools";
 
 /**
  * The lower part of two effects of VFXNatureA.tsx: what is heavy passes the words on their left and right and gathers on
  * the floor of the picture (settleMotion.ts). `zone` tells where the words are.
  */
 const FLOOR_AT = 0.945; // height of the floor, share of the picture
+/** The burning sheet and its ash run on one clock, a bit slower than life. */
+export const PAPER_TEMPO = 0.75;
 
 /* ------------------------------------------------------------------ ink */
 /** Heavy drops sink past the words on long threads and run apart on the floor as a dark layer. Part of InkWater. */
@@ -86,7 +90,7 @@ const FLAKE = [[-9, -3], [-3, -9], [5, -8], [10, -1], [6, 8], [-2, 7], [-8, 5]] 
 const CURL = [[-7, 3], [-2, 6.6], [4, 6.4], [8, 2], [3, 4]] as const;
 /** Ash and embers of the burning sheet flutter down beside the words and gather on the floor in two mounds. Part of paperBurn. */
 export const PaperAsh: React.FC<SceneFx> = ({ zone, ...fx }) => {
-  const { t, W, H, u, isLite, isOn, seen, power } = useFx(fx);
+  const { t, W, H, u, isLite, isOn, seen, power } = useSlowFx(fx, PAPER_TEMPO);
   if (!isOn || !zone) return null;
   const { text, object } = zone;
   const floor = H * FLOOR_AT;
@@ -116,12 +120,12 @@ export const PaperAsh: React.FC<SceneFx> = ({ zone, ...fx }) => {
     if (q.isEmber) {
       // yellow in the air, red on the floor, then only a grey crumb
       const heat = at.isDown ? 2 : at.age < 26 ? 0 : 1;
-      if (at.landed < 70) embers[heat].push(`M${at.x.toFixed(1)} ${at.y.toFixed(1)}h.01`);
-      else dark.push(`M${(at.x - 3 * u).toFixed(1)} ${at.y.toFixed(1)}h${5 * u}v${3 * u}h${-5 * u}Z`);
+      if (at.landed < 70) embers[heat].push(`M${at.x.toFixed(2)} ${at.y.toFixed(2)}h.01`);
+      else dark.push(`M${(at.x - 3 * u).toFixed(2)} ${at.y.toFixed(2)}h${5 * u}v${3 * u}h${-5 * u}Z`);
       continue;
     }
-    const come = ramp(at.age, 0, 5);
-    const flat = at.isDown ? 0.42 : 0.22 + 0.5 * Math.abs(Math.cos(at.age * 0.13 + q.i));
+    const come = soft(at.age, 0, 9);
+    const flat = mix(0.22 + 0.5 * softAbs(Math.cos(at.age * 0.13 + q.i)), 0.42, soft(at.landed, 0, 8));
     const [c, s] = [Math.cos(at.turn + at.tilt * 0.5 * (at.isDown ? 0.3 : 1)), Math.sin(at.turn + at.tilt * 0.5 * (at.isDown ? 0.3 : 1))];
     const k = (q.r / 10) * come;
     const shape = (points: readonly (readonly [number, number])[]) => `M${line(points.map(([px, py]) => { const [x, y] = [px * k, py * k]; return [at.x + x * c - y * s, at.y + (x * s + y * c) * flat] as const; }))}Z`;

@@ -21,8 +21,7 @@ const PART_TO = 108;
 export const openAt = (t: number) => {
   const start = 0.36;
   const end = Math.PI / 2 + 0.13;
-  const settle = t > PART_TO ? 0.035 * Math.exp(-(t - PART_TO) / 11) * Math.sin((t - PART_TO) * 0.42) : 0;
-  return mix(start, end, EASE.inOut(ramp(t, PART_FROM, PART_TO))) - settle;
+  return mix(start, end, EASE.inOut(ramp(t, PART_FROM, PART_TO)));
 };
 /** How far the bow itself has appeared: it starts in the first gap between the clouds. */
 export const bowAt = (t: number) => openAt(t) * EASE.out(ramp(t, PART_FROM - 2, PART_FROM + 20));

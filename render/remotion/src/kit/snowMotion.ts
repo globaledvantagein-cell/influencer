@@ -1,3 +1,5 @@
+import { curveAt } from "./physics";
+
 /**
  * A snow globe is lifted, turned head over heels in two half turns and put down again. The glass turns, the liquid does
  * not follow at once: seen from the globe it streams, and that is what lifts the snow. It swirls on for seconds after the
@@ -33,15 +35,15 @@ const ground = (x: number, y: number) => {
 const jerk = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 /** Turn of the globe in radians, clockwise on the screen: over, a rest upside down, and round. */
 export const turnAt = (t: number) => Math.PI * (jerk((t - 14) / 20) + jerk((t - 44) / 22));
-export const liftAt = (t: number) => 23 * (jerk((t - 5) / 13) - jerk((t - 58) / 8.6));
-/** Little rocking after it was put down, in degrees. */
-export const rockAt = (t: number) => (t < DOWN ? 0 : Math.exp(-(t - DOWN) / 6) * Math.sin(((t - DOWN) / 7) * Math.PI * 2));
+export const liftAt = (t: number) => 23 * (jerk((t - 3) / 17) - jerk((t - 50) / 17));
+/** Slow motion: turning and setting down take their time, then the snow falls a little faster than that. */
+export const frameAt = (t: number) => { const s = Math.max(0, t); const slow = 0.66 * s; const q = slow - DOWN; return q <= 0 ? slow : DOWN + q + 0.06 * (q < 60 ? (q * q) / 120 : q - 30); };
 const roughAt = (t: number) => (t < 14 ? 0 : t < DOWN ? 3 * Math.min(1, (t - 14) / 10) : 3 / (1 + (t - DOWN) / 26) ** 1.6);
 const swirlAt = (t: number) => (t < 30 ? 0 : t < DOWN ? 0.05 * Math.min(1, (t - 30) / 30) : 0.05 / (1 + (t - DOWN) / 60));
 
 const lag = (() => { const out = new Float64Array(LOOP * SUB + 2); let w = 0; for (let i = 1; i < out.length; i++) { const t = i / SUB; const globe = (turnAt(t) - turnAt(t - 1 / SUB)) * SUB; w += (globe - w) / (t < DOWN ? 30 : 22) / SUB; out[i] = w - globe; } return out; })();
 /** How fast the liquid turns against the glass, in radians per frame. */
-export const lagAt = (t: number) => lag[Math.min(lag.length - 1, Math.max(0, Math.round(t * SUB)))];
+export const lagAt = (t: number) => curveAt((i) => lag[i], lag.length, t * SUB);
 
 let seed = 11;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

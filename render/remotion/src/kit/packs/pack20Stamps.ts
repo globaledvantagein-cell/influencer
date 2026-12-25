@@ -3,6 +3,7 @@ import { simulate, stateAt } from "../physics";
 import { mix, ramp, range } from "../vfxTools";
 import { type Land, wayOf } from "./pack20Board";
 import { swing } from "./pack14Board";
+import { hump, settle, soft } from "./packTiming";
 
 /**
  * A chairoplane for rubber stamps (a stamp carousel is the turning rack on every German desk).
@@ -11,6 +12,8 @@ import { swing } from "./pack14Board";
  * - Let go it flies on straight along the rim, only gravity bends its way: a parabola to the ink pad.
  * - The felt is a stiff spring: half a swing in contact, then it throws the stamp up again.
  */
+/** All of it in slow motion. */
+export const PACE = 0.82;
 export const STAMPS = 8;
 export const RIM = { r: 46, y: -146, tilt: 0.2, chain: 40 };
 const GRAVITY = 1.2; // units per frame², for the ride and all flights
@@ -56,37 +59,38 @@ const PRINTS: Print[] = [
 ];
 export const printOf = (i: number) => PRINTS[ORDER.indexOf(i)];
 
-const TO_PAD = 21;
-const ON_PAD = 6;
-const TO_WALL = 27;
-const AIM = 7; // it pulls back before it hits
-const TO_GROUND = 32;
+const TO_PAD = 23;
+const ON_PAD = 9;
+const TO_WALL = 36;
+const AIM = 14; // it pulls back before it hits
+const ON_WALL = 8;
+const TO_GROUND = 44;
 export const timesOf = (i: number) => {
   const go = LET_GO[i];
   const pad = go + TO_PAD;
   const wall = pad + ON_PAD + TO_WALL;
-  return { go, pad, up: pad + ON_PAD, wall, hit: wall + AIM, off: wall + AIM + 5, home: wall + AIM + 5 + TO_GROUND };
+  return { go, pad, up: pad + ON_PAD, wall, hit: wall + AIM, off: wall + AIM + ON_WALL, home: wall + AIM + ON_WALL + TO_GROUND };
 };
-const LAST_HIT = Math.max(...range(STAMPS).map((i) => timesOf(i).hit));
+const HITS = range(STAMPS).map((i) => timesOf(i).hit).sort((p, q) => p - q);
+const LAST_HIT = HITS[STAMPS - 1];
+/** Glow of lamp `n` of the ride: one more goes on softly with every print. */
+export const lampAt = (n: number, t: number) => soft(t, HITS[n], HITS[n] + 14);
 /** Then the object itself is the last stamp: it ducks, jumps, and lands with a print. */
-const JUMP = { duck: LAST_HIT + 14, up: LAST_HIT + 24, high: 27 };
-const JUMP_G = 0.42;
-const FLIGHT = Math.sqrt((8 * JUMP.high) / JUMP_G);
+const JUMP = { duck: LAST_HIT + 8, up: LAST_HIT + 24, high: 27 };
+const FLIGHT = 38;
 export const LANDED = JUMP.up + FLIGHT;
 export const objectAt = (t: number, room: number) => {
   const k = Math.min(1, (room * 0.6) / JUMP.high); // where the brand mark is close it jumps less high
   const age = t - JUMP.up;
-  const duck = ramp(t, JUMP.duck, JUMP.up - 3) * (1 - ramp(t, JUMP.up - 2, JUMP.up));
-  const y = age > 0 && age < FLIGHT ? -k * ((JUMP_G * FLIGHT * age) / 2 - (JUMP_G * age * age) / 2) : 0;
-  const squash = duck * 0.07 + swing(t - LANDED, 0.1, 0.75, 0.16);
-  return { y, squash, stretch: age > 0 && age < 6 ? 0.04 * (1 - age / 6) : 0 };
+  const duck = soft(t, JUMP.duck, JUMP.up - 2) * (1 - soft(t, JUMP.up - 2, JUMP.up + 8));
+  return { y: -k * JUMP.high * hump(age, FLIGHT), squash: duck * 0.06 + 0.035 * hump(t - LANDED + 4, 26), stretch: 0.025 * hump(age, 22) };
 };
 /** The ink pad: its felt is pressed in by every landing, the tin rocks on its springs. */
 export const PAD = { y: -31, half: 44 };
-export const padAt = (t: number) => range(STAMPS).reduce((sum, i) => { const { pad, up } = timesOf(i); return sum + (t > pad && t < up ? Math.sin(((t - pad) / ON_PAD) * Math.PI) * 7 : 0) + swing(t - up, 2.4, 0.9, 0.16); }, 0);
+export const padAt = (t: number) => range(STAMPS).reduce((sum, i) => { const { pad, up } = timesOf(i); return sum + (t > pad && t < up ? Math.sin(((t - pad) / ON_PAD) * Math.PI) * 7 : 0) + swing(t - up, 1.5, 0.28, 0.3); }, 0);
 const landingX = (i: number) => ((ORDER.indexOf(i) * 0.618) % 1) * 52 - 26;
 
-export type Flying = { i: number; x: number; y: number; turn: number; near: number; face: "side" | "top"; flat: number; big: number; squash: number; lift: number };
+export type Flying = { i: number; x: number; y: number; turn: number; near: number; face: "side" | "top"; flat: number; big: number; squash: number; lift: number; isFar: boolean };
 /** Where stamp `i` is after it has let go, in page units: over the pad to the wall round the object and down to its place in the row. */
 export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
   const { go, pad, up, wall, hit, off, home } = timesOf(i);
@@ -95,20 +99,24 @@ export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
   const print = printOf(i);
   const reach = print.y < 0 ? 0.1 : 0.35; // how far it swings back; close to the brand mark only a little
   const spot = { x: b + landingX(i) * size, y: ground + PAD.y * size };
-  const base = { i, near: 0, face: "side" as const, flat: 1, big: size, squash: 0, lift: 0 };
+  const base = { i, near: 0, face: "side" as const, flat: 1, big: size, squash: 0, lift: 0, isFar: false };
   if (t < pad) {
     const from = seatAt(i, go);
-    const [x0, y0] = [a + from.x * size, ground + (from.y + 32) * size];
+    // its rubber hangs under the seat, along the chain
+    const hung = 0.86 + from.deep * 0.07;
+    const tilt = (from.lean * Math.PI) / 180;
+    const [x0, y0] = [a + (from.x - 35 * hung * Math.sin(tilt)) * size, ground + (from.y + 35 * hung * Math.cos(tilt)) * size];
     const age = t - go;
+    const x = mix(x0, spot.x, age / TO_PAD);
     const vy = (spot.y - y0 - (GRAVITY * TO_PAD * TO_PAD) / 2) / TO_PAD;
     const start = (from.lean + 360) % 360;
-    return { ...base, x: mix(x0, spot.x, age / TO_PAD), y: y0 + vy * age + (GRAVITY * age * age) / 2, turn: mix(start > 180 ? start - 360 : start, 360, age / TO_PAD) };
+    return { ...base, x, isFar: x < a + 66 * size, big: size * mix(hung, 1, soft(age, 0, TO_PAD)), y: y0 + vy * age + (GRAVITY * age * age) / 2, turn: mix(start > 180 ? start - 360 : start, 360, age / TO_PAD) };
   }
   if (t < up) { const press = Math.sin(((t - pad) / ON_PAD) * Math.PI); return { ...base, x: spot.x, y: spot.y + press * 6 * size, turn: 0, squash: press * 0.28 }; }
   if (t < wall) {
     const age = t - up;
-    // height costs speed: fast off the pad, slow at the wall
-    const q = 1 - (1 - age / TO_WALL) ** 1.8;
+    // height costs speed: quick off the pad, slow at the wall
+    const q = soft((age / TO_WALL) ** 0.8, 0, 1);
     const points = isShort ? [[spot.x, spot.y], [lane[1] - 4, top - 4], [lane[1], (words.top + top) / 2], [lane[1] - 4, words.top - 16], [print.x, print.y]] : [[spot.x, spot.y], [mix(spot.x, print.x, 0.45), print.y - 46], [print.x, print.y]];
     const way = wayOf(points);
     const [x, y] = way.at(q * way.long);
@@ -116,32 +124,31 @@ export const flyingAt = (land: Land, i: number, t: number): Flying | null => {
     const steps = points.slice(1).map((p, n) => Math.hypot(p[0] - points[n][0], p[1] - points[n][1]));
     const swap = isShort ? Math.min(0.82, steps.slice(0, 3).reduce((sum, v) => sum + v, 0) / steps.reduce((sum, v) => sum + v, 0)) : 0.55;
     const isTop = q > swap;
-    return { ...base, x, y, turn: isTop ? mix(print.turn + 160, print.turn, ramp(q, swap, 1)) : q * 520, face: isTop ? "top" : "side", flat: isTop ? 0.3 + 0.7 * ramp(q, swap, swap + 0.14) : 1 - 0.75 * ramp(q, swap - 0.16, swap), big: mix(size * 0.95, 1 + reach, ramp(q, swap, 1)), near: ramp(q, swap - 0.05, 1), lift: 1 };
+    return { ...base, x, y, turn: print.turn * ramp(q, 0, swap) + (isTop ? mix(300, 360, soft(q, swap, 1)) : (300 * soft(q, 0, swap + 0.12)) / soft(swap, 0, swap + 0.12)), face: isTop ? "top" : "side", flat: isTop ? 0.12 + 0.88 * soft(q, swap - 0.02, swap + 0.2) : 1 - 0.88 * soft(q, swap - 0.22, swap + 0.02), big: mix(size, 1 + reach, soft(q, swap * 0.6, 1)), near: ramp(q, swap - 0.05, 1), lift: soft(age, 0, 14) };
   }
   if (t < off) {
-    const pull = t < hit ? 1 + 0.35 * Math.sin(ramp(t, wall, hit - 2) * Math.PI) - ramp(t, hit - 3, hit) ** 2 : 0;
-    return { ...base, x: print.x, y: print.y, turn: print.turn, face: "top", big: 1 + reach * pull, near: 1, squash: t >= hit ? Math.sin(ramp(t, hit, off) * Math.PI) * 0.1 : 0, lift: Math.max(0, pull) };
+    const pull = t < hit ? 1 + 0.3 * hump(t - wall, AIM - 2) - ramp(t, hit - 7, hit) ** 2 : 0;
+    return { ...base, x: print.x, y: print.y, turn: print.turn, face: "top", big: 1 + reach * pull, near: 1, squash: 0.06 * hump(t - hit, ON_WALL), lift: Math.max(0, pull) };
   }
   // off the wall, down beside the words, into the row in front
   const place = ORDER.indexOf(i);
   const isLeft = print.x < 100;
   const inRow = rowOf(land, i);
   const age = Math.min(TO_GROUND, t - off);
-  const q = (age / TO_GROUND) ** 1.7;
+  const q = soft((age / TO_GROUND) ** 1.25, 0, 1);
   const gate = isLeft ? lane[0] : lane[1];
   const points = isShort ? [[print.x, print.y], [gate, words.top - 6], [gate, (words.top + top) / 2], [gate, top + 6], [inRow.x, inRow.y]] : [[print.x, print.y], [mix(print.x, inRow.x, 0.5), print.y - 8], [inRow.x, inRow.y]];
   const way = wayOf(points);
   const [x, y] = way.at(q * way.long);
   const isTop = q < 0.2;
-  const big = mix(1.05, size * 0.94, ramp(q, 0, 0.5));
+  const big = mix(1, size * 0.94, soft(q, 0, 0.6));
   if (t >= home) {
     const rest = t - home;
     // they applaud: when the object has landed a wave of jumps runs along the row
     const cheer = t - LANDED - 6 - place * 3;
-    const hop = cheer > 0 ? Math.abs(Math.sin(cheer * 0.26)) * 13 * Math.exp(-Math.floor((cheer * 0.26) / Math.PI) * 0.45) : 0;
-    return { ...base, x: inRow.x, y: inRow.y - Math.abs(swing(rest, 11, 0.42, 0.22)) - hop, turn: swing(rest, 12, 0.7, 0.12), squash: Math.max(0, swing(rest, 0.2, 0.84, 0.25)), big: size * 0.94, near: 1 };
+    return { ...base, x: inRow.x, y: inRow.y - 11 * hump(cheer, 32), turn: settle(rest, 3, 36), squash: 0.05 * hump(rest, 18), big: size * 0.94, near: 1 };
   }
-  return { ...base, x, y, turn: isTop ? print.turn : mix(isLeft ? -300 : 300, 0, ramp(q, 0.2, 1)), face: isTop ? "top" : "side", flat: isTop ? 1 - 0.7 * ramp(q, 0.05, 0.2) : mix(0.3, 1, ramp(q, 0.2, 0.36)), big, near: 1, lift: 1 };
+  return { ...base, x, y, turn: isTop ? print.turn : mix(print.turn, isLeft ? -360 : 360, soft(q, 0.2, 1)), face: isTop ? "top" : "side", flat: isTop ? 1 - 0.88 * soft(q, 0, 0.21) : 0.12 + 0.88 * soft(q, 0.18, 0.42), big, near: 1, lift: soft(age, 0, 14) * (1 - soft(q, 0.6, 1)) };
 };
 /** The stamps end up in a row in front, those from the left side on the left. */
 const rowOf = ({ left, right, ground, isShort, a, b }: Land, i: number) => {

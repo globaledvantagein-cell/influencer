@@ -10,6 +10,9 @@ import { type State, simulate, spring, stateAt } from "./physics";
  * tilt beats its friction (35°). 1 cm = 2 units, so gravity is 2.18 units per frame².
  * Real spits do about 1 turn a minute; this one does 2.5, so that the eye sees it in a short clip.
  */
+/** The story is filmed in slow motion: so many of its frames per frame of the picture. */
+export const FILM = 0.72;
+export const BEGIN = 82; // the story is shown from here on, so that its main moment comes within a scene of 5 s
 export const LOOP = 360;
 export const G = 2.18;
 export const SPIT_X = 84;
@@ -43,7 +46,7 @@ export const knife = (t: number) => {
   if ((c >= a && c <= b) || (c >= e && c <= f)) {
     const y = cutAt(c <= b ? 0 : 1, c);
     const since = c - (c <= b ? a : e);
-    return { x: flankAt(y), y, turn: 13, saw: Math.sin((since / 12) * Math.PI * 2) * 3.4 * Math.sin((since / (b - a)) * Math.PI) };
+    return { x: flankAt(y), y, turn: 13, saw: Math.sin((since / 18) * Math.PI * 2) * 3.2 * Math.sin((since / (b - a)) * Math.PI) };
   }
   if (c > b && c < e) {
     const k = minJerk((c - b) / (e - b));
@@ -116,7 +119,7 @@ export const shovel = (t: number) => {
   return {
     x: reach(c, AT, [120, 93, 93, 157, 158, 158, 120]),
     y: reach(c, AT, [131, 132, 132, 98, 106, 106, 131]),
-    tilt: reach(c, AT, [10, 3, 3, 6, 47, 47, 10]) + (c > 142 && c < 154 ? Math.sin((c - 142) * 1.6) * 1.6 : 0),
+    tilt: reach(c, AT, [10, 3, 3, 6, 47, 47, 10]),
   };
 };
 const lying = chain[REST];
@@ -160,14 +163,17 @@ const slide = simulate(60, onBlade.flatMap((b) => [b.middle[0], 0, 0, 0, 0, 0, 0
     }
   }
 });
-export const MEAT_IN = slide[slide.length - 1].filter((_, i) => i % 7 === 6).map((v) => LIFT + v - 1000);
+/** The frame of the slide in which strip k leaves the blade, and how long it sinks from there into the bread: one after the other, soft at the end. */
+const LEFT = onBlade.map((_, k) => slide.findIndex((s) => s[k * 7 + 6] > 0));
+const SINK = onBlade.map((_, k) => 10 + k * 0.7);
+export const MEAT_IN = LEFT.map((left, k) => LIFT + left + SINK[k] * 0.8);
 /** A strip at rest in the bread, measured from its opening. */
 export const bedded = (k: number) => {
   const [x, y, a] = BED[k];
   return onBlade[k].shape.map(([u, v]) => { const [p, q] = [u * 0.9, -v * 0.9]; return [x + p * Math.cos(a * rad) - q * Math.sin(a * rad), y + p * Math.sin(a * rad) + q * Math.cos(a * rad)] as [number, number]; });
 };
-/** How many points of strip k the blade has already cut loose. */
-export const loose = (k: number, c: number) => (c < CUTS[k < 3 ? 0 : 1][0] ? 0 : Array.from({ length: POINTS }, (_, p) => cutAt(k < 3 ? 0 : 1, c) > startY(k, p) + 0.4).filter(Boolean).length);
+/** How many points of strip k the blade has already cut loose; the fraction is its way to the next one. */
+export const loose = (k: number, c: number) => (c < CUTS[k < 3 ? 0 : 1][0] ? 0 : Math.min(POINTS, Math.max(0, (cutAt(k < 3 ? 0 : 1, c) - startY(k, 0) - 0.4) / LINK)));
 export type Place = "meat" | "tray" | "shovel" | "air" | "bread";
 /** The six points of strip k in the picture, and where it is. In the bread they are measured from its opening. */
 export const strip = (k: number, t: number): { place: Place; points: [number, number][] } => {
@@ -177,14 +183,19 @@ export const strip = (k: number, t: number): { place: Place; points: [number, nu
     return { place: loose(k, c) < POINTS ? "meat" : "tray", points: Array.from({ length: POINTS }, (_, p) => [stateAt(chain, (k * POINTS + p) * 4, lie), stateAt(chain, (k * POINTS + p) * 4 + 1, lie)]) };
   }
   const at = (n: number) => stateAt(slide, k * 7 + n, c - LIFT);
-  const run = slide[Math.min(slide.length - 1, Math.floor(c - LIFT))][k * 7 + 6];
+  const run = c - LIFT - LEFT[k];
   const pose = shovel(c);
   const [co, si] = [Math.cos(pose.tilt * rad), Math.sin(pose.tilt * rad)];
-  if (run === 0) return { place: "shovel", points: onBlade[k].shape.map(([u, v]) => { const [s, h] = [u + at(0), v + onBlade[k].middle[1]]; return [pose.x + s * co - h * si, pose.y - s * si - h * co]; }) };
-  if (run < 900) {
-    const last = Math.min(1, run / 5);
+  if (run <= 0) return { place: "shovel", points: onBlade[k].shape.map(([u, v]) => { const [s, h] = [u + at(0), v + onBlade[k].middle[1]]; return [pose.x + s * co - h * si, pose.y - s * si - h * co]; }) };
+  if (run < SINK[k]) {
+    // it goes on with the speed it had on the blade and comes to rest in its place
+    const p = run / SINK[k];
+    const last = p * p * (3 - 2 * p);
+    const [x0, y0, vx, vy] = slide[LEFT[k]].slice(k * 7 + 2, k * 7 + 6);
+    const glide = (from: number, speed: number, to: number) => from + (to - from) * last + speed * SINK[k] * p * (1 - p) ** 2;
+    const [mx, my] = [glide(x0, vx, MOUTH[0] + BED[k][0]), glide(y0, vy, MOUTH[1] + BED[k][1])];
     const final = bedded(k);
-    return { place: "air", points: onBlade[k].shape.map(([u, v], p) => { const [x, y] = [u * co - v * si, -u * si - v * co]; const [fx, fy] = [final[p][0] - BED[k][0], final[p][1] - BED[k][1]]; return [at(2) + (MOUTH[0] + BED[k][0] - at(2)) * last * last + x + (fx - x) * last, at(3) + y + (fy - y) * last]; }) };
+    return { place: "air", points: onBlade[k].shape.map(([u, v], i) => { const [x, y] = [u * co - v * si, -u * si - v * co]; const [fx, fy] = [final[i][0] - BED[k][0], final[i][1] - BED[k][1]]; return [mx + x + (fx - x) * last, my + y + (fy - y) * last]; }) };
   }
   return { place: "bread", points: bedded(k) };
 };
@@ -208,8 +219,8 @@ const DROP = 4; // frames from the ladle to the filling
 /** The zigzag that already lies on the filling, from the middle of the opening; whole once the pour is over. */
 export const drizzle = (sauce: Sauce, c: number) => {
   const end = Math.min(1, Math.max(0, (c - sauce.at - DROP) / POUR));
-  const n = Math.round(end * 48);
-  return n < 1 ? [] : Array.from({ length: n + 1 }, (_, i): [number, number] => { const k = i / 48; const x = -16 + 32 * k + Math.sin(k * Math.PI * 9) * 2.6; return [x, sauce.top - MOUTH[1] + (x / 16) ** 2 * 3 + Math.cos(k * Math.PI * 9) * 2.7]; });
+  const n = Math.ceil(end * 48);
+  return n < 1 ? [] : Array.from({ length: n + 1 }, (_, i): [number, number] => { const k = Math.min(end, i / 48); const x = -16 + 32 * k + Math.sin(k * Math.PI * 9) * 2.6; return [x, sauce.top - MOUTH[1] + (x / 16) ** 2 * 3 + Math.cos(k * Math.PI * 9) * 2.7]; });
 };
 
 /* ------------------------------------------------------------------ tongs and salad */
@@ -249,14 +260,14 @@ const landings = [...MEAT_IN.map((at) => [at, 0.75]), ...SALAD.map((b) => [b.at 
 const FALL = 6;
 /* y offset, speed, lid opening, its speed: a springy pocket on the paper */
 const bread = simulate(LOOP, [0, 0, 0, 0], (s: State, time, dt) => {
-  s[1] += spring(s[0], s[1], (2 * Math.PI * 3.4) / 30, 0.35) * dt;
+  s[1] += spring(s[0], s[1], (2 * Math.PI * 1.7) / 30, 0.75) * dt;
   s[0] += s[1] * dt;
   const wanted = time > NEW - 3 && time < CLOSE ? 1 : 0;
   if (time > NEW - 3 && time < NEW) { s[2] = 1; s[3] = 0; }
-  s[3] += spring(s[2] - wanted, s[3], (2 * Math.PI * 1.7) / 30, 0.5) * dt;
+  s[3] += spring(s[2] - wanted, s[3], (2 * Math.PI * 1.1) / 30, 0.85) * dt;
   s[2] += s[3] * dt;
-  if (time <= NEW + FALL && time + dt > NEW + FALL) s[1] += 1.3;
-  for (const [at, hit] of landings) if (time <= at && time + dt > at) { s[1] += hit * 0.8; s[3] += hit * 0.05; }
+  if (time <= NEW + FALL && time + dt > NEW + FALL) s[1] += 0.7;
+  for (const [at, hit] of landings) if (time <= at && time + dt > at) { s[1] += hit * 0.45; s[3] += hit * 0.02; }
 });
 export const breadAt = (t: number) => {
   const c = t % LOOP;
@@ -264,7 +275,7 @@ export const breadAt = (t: number) => {
   return {
     y: stateAt(bread, 0, c),
     open: stateAt(bread, 2, c),
-    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 8)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 12))), // the old one goes down into its holder, the new one comes up out of it: solid, never see-through
+    size: isNew ? minJerk(Math.min(1, (c - NEW + 2) / 13)) : 1 - minJerk(Math.min(1, Math.max(0, (c - TAKEN) / 13))), // the old one goes down into its holder, the new one comes up out of it: solid, never see-through
     isNew,
   };
 };

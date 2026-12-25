@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import { lineThrough, type Spot } from "./pack09Ways";
+import { soft, soften } from "./softMotion";
 
 /**
  * A sparkler draws with light, as on a photo with a long exposure. Units of the object's board, time in frames.
@@ -8,15 +9,14 @@ import { lineThrough, type Spot } from "./pack09Ways";
  *  - Sparks are grains of iron that burn in the air: thrown out in all directions, stopped by the air after a few
  *    centimetres; the carbon in them bursts the drop at the end into a little star.
  *  - The burning zone creeps down the wire at an even speed. The bare wire above it glows for a second and turns grey.
- *  - A burnt sparkler belongs in a glass of water: it falls freely, hisses and gives off a puff of steam.
+ *  - A burnt sparkler belongs in a glass of water: it sinks in, hisses and gives off a puff of steam.
  */
-export const LIGHTS = 34;
-export const DRAWS = 40;
+export const LIGHTS = 42;
+export const DRAWS = 50;
 const LASTS = 186;
 export const ENDS = DRAWS + LASTS;
-export const DIPS = ENDS + 56; // the wire hits the water
-const GRAVITY = 0.25;
-const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
+export const DIPS = ENDS + 84; // the wire touches the water
+const [SINKS_FROM, SINKS_FOR] = [DIPS - 34, 62];
 
 export type Stage = { isShort: boolean; jar: Spot; candle: Spot; glass: Spot };
 export const stageOf = (isShort: boolean, half: number, foot: number): Stage => isShort
@@ -77,7 +77,7 @@ export const COAT = 60;
 export const GRIP = 34;
 /** The burning point, the direction of the grip (radians) and how much of the coat is burnt. */
 export type Wire = { x: number; y: number; turn: number; burnt: number; isWet: boolean };
-const headOf = (trail: Trail, t: number): Spot => { const n = drawnAt(trail, t); const [a, b] = [trail[Math.max(0, n - 1)], trail[Math.min(trail.length - 1, n)]]; const k = b.at > a.at ? Math.min(1, Math.max(0, (t - a.at) / (b.at - a.at))) : 0; return [mix(a.x, b.x, k), mix(a.y, b.y, k)]; };
+export const headOf = (trail: Trail, t: number): Spot => { const n = drawnAt(trail, t); const [a, b] = [trail[Math.max(0, n - 1)], trail[Math.min(trail.length - 1, n)]]; const k = b.at > a.at ? Math.min(1, Math.max(0, (t - a.at) / (b.at - a.at))) : 0; return [mix(a.x, b.x, k), mix(a.y, b.y, k)]; };
 export const burntAt = (t: number) => 0.94 * ramp(t, LIGHTS, ENDS + 4);
 export const wireAt = (stage: Stage, trail: Trail, t: number): Wire => {
   const { jar, glass } = stage;
@@ -85,57 +85,59 @@ export const wireAt = (stage: Stage, trail: Trail, t: number): Wire => {
   const start = trail[0];
   if (t < DRAWS) {
     // out of the jar, over the rim, down into the flame of the candle
-    const k = smooth((t - 10) / 20);
+    const k = soften((t - 14) / 28);
     return { x: mix(jar[0] + 7, start.x, k), y: mix(jar[1] - 78, start.y, k) - 16 * Math.sin(Math.PI * k), turn: mix(1.72, 2.55, k), burnt, isWet: false };
   }
   const gripOf = (time: number) => { const [x, y] = headOf(trail, time); const long = (1 - burntAt(time)) * COAT + GRIP; const free = Math.abs(x - 100) < 150 && y < 212 ? Math.min(0.75, (202 - y) / long) : 0.93; return Math.asin(Math.max(-0.3, free)); };
   // it points down to the right, but never into the words below the object; it follows the hand a little late
-  const turn = mix(2.55, range(5).reduce((sum, i) => sum + gripOf(t - i * 1.6), 0) / 5, smooth((t - DRAWS) / 18));
+  const turn = mix(2.55, range(5).reduce((sum, i) => sum + gripOf(t - i * 2.4), 0) / 5, soften((t - DRAWS) / 26));
   if (t <= ENDS + 6) { const [x, y] = headOf(trail, t); return { x, y, turn, burnt, isWet: false }; }
   const end = trail[trail.length - 1];
   const long = COAT + GRIP;
   const over: Spot = [glass[0] - 2, glass[1] - 58 - 0.94 * COAT]; // the burnt end hangs just over the rim
-  const falls = Math.sqrt((2 * 33) / GRAVITY);
-  const go = smooth((t - ENDS - 6) / (DIPS - falls - ENDS - 6));
-  // the hot end goes first: the grip points up when it is let go
-  const drop = Math.max(0, t - DIPS + falls);
-  const fallen = Math.min(51 + 4 * ramp(t, DIPS, DIPS + 14), (GRAVITY / 2) * drop * drop);
-  const lean = 0.2 * (1 - Math.exp(-Math.max(0, t - DIPS) / 7)) + 0.06 * Math.sin((t - DIPS) * 0.7) * Math.exp(-Math.max(0, t - DIPS) / 9) * (t > DIPS ? 1 : 0);
+  const go = soften((t - ENDS - 6) / (SINKS_FROM + 6 - ENDS - 6));
+  // the hot end goes first: the grip points up, it sinks in slowly and leans against the rim
+  const fallen = 55 * soften((t - SINKS_FROM) / SINKS_FOR);
+  const lean = 0.2 * soft(t, DIPS, DIPS + 40);
   return { x: mix(end.x, over[0], go), y: mix(end.y, over[1], go) - 0.3 * long * Math.sin(Math.PI * go) + fallen, turn: mix(turn, -Math.PI / 2, go) + lean, burnt, isWet: t > DIPS };
 };
 
 export type Ray = { from: Spot; to: Spot; stars: Spot[]; heat: number };
 /** Sparks round the burning point. Those that would fly into the words (`isFree`) are left out. */
 export const raysAt = (trail: Trail, t: number, share: number, isFree: (p: Spot) => boolean): Ray[] => {
-  const PER_FRAME = 5;
-  return range(12).flatMap((back) => {
+  const PER_TICK = 2;
+  const LONGEST = 25;
+  return range(LONGEST + 1).flatMap((back) => {
     const born = Math.floor(t) - back;
     if (born < LIGHTS || born > ENDS + 3) return [];
-    return range(Math.round(PER_FRAME * share)).flatMap((i) => {
-      const seed = born * PER_FRAME + i;
-      const life = mix(5, 11.5, pick(seed, "ray-life"));
-      const age = t - born + pick(seed, "ray-late");
-      if (age > life) return [];
+    return range(PER_TICK).flatMap((i) => {
+      const seed = born * PER_TICK + i;
+      if (pick(seed, "ray-kept") > share) return [];
+      const life = mix(11, LONGEST - 1, pick(seed, "ray-life"));
+      const age = t - born - pick(seed, "ray-late");
+      if (age < 0 || age > life) return [];
       const [x, y] = headOf(trail, Math.max(DRAWS, born));
       // they keep most of the speed of the hand until the air has stopped them
       const [ahead, behind] = [headOf(trail, Math.max(DRAWS, born)), headOf(trail, Math.max(DRAWS, born - 1))];
       const [hx, hy] = [(ahead[0] - behind[0]) * 0.75, (ahead[1] - behind[1]) * 0.75];
       const turn = pick(seed, "ray-turn") * 6.283;
-      const speed = mix(4.5, 12, pick(seed, "ray-speed"));
-      const place = (a: number): Spot => { const way = (1 - Math.exp(-0.24 * a)) / 0.24; return [x + way * (speed * Math.cos(turn) + hx), y + way * (speed * Math.sin(turn) + hy) + 0.05 * a * a]; };
-      const [from, to] = [place(Math.max(0, age - 3)), place(age)];
+      const speed = mix(2.2, 5.8, pick(seed, "ray-speed"));
+      const place = (a: number): Spot => { const way = (1 - Math.exp(-0.115 * a)) / 0.115; return [x + way * (speed * Math.cos(turn) + hx * 0.5), y + way * (speed * Math.sin(turn) + hy * 0.5) + 0.012 * a * a]; };
+      // at the end the line runs into its own tip, so nothing vanishes at once
+      const [from, to] = [place(Math.max(0, age - 6 * (1 - soft(age, life * 0.55, life)))), place(age)];
       if (!isFree(to) || !isFree(from)) return [];
-      const burst = ramp(age, life * 0.6, life * 0.85);
+      const burst = soft(age, life * 0.5, life * 0.8) * (1 - soft(age, life * 0.78, life));
       return [{ from, to, heat: 1 - age / life, stars: burst > 0 && pick(seed, "ray-star") < 0.62 ? range(5).map((n): Spot => { const a = turn + (n - 2) * 0.95 + pick(seed + n, "ray-fork") * 0.5; const r = 7.5 * burst * mix(0.6, 1.1, pick(seed * 3 + n, "ray-arm")); return [to[0] + r * Math.cos(a), to[1] + r * Math.sin(a)]; }) : [] }];
     });
   });
 };
-/** Glowing beads that drop from the line, slowed by the air: fall speed 1.5 units per frame at the end. */
-export const beadsAt = (trail: Trail, t: number, share: number, isFree: (p: Spot) => boolean) => range(Math.round(46 * share)).flatMap((i) => {
+/** Glowing beads that drop from the line, slowed by the air: they sink with 0.8 units per tick at the end. */
+export const beadsAt = (trail: Trail, t: number, share: number, isFree: (p: Spot) => boolean) => range(Math.round(66 * share)).flatMap((i) => {
   const born = Math.floor(t) - i;
-  if (born < DRAWS || born > ENDS || pick(born, "bead") < 0.3) return [];
+  if (born < DRAWS || born > ENDS || pick(born, "bead") < 0.45) return [];
   const [x, y] = headOf(trail, born);
   const age = t - born;
-  const p: Spot = [x + 7 * (pick(born, "bead-x") - 0.5) * (1 - Math.exp(-age / 6)) * 4, y + 1.5 * (age - 6 * (1 - Math.exp(-age / 6)))];
-  return isFree(p) ? [{ x: p[0], y: p[1], r: mix(0.8, 1.9, pick(born, "bead-r")) * (1 - age / 48), heat: 1 - age / 46 }] : [];
+  const p: Spot = [x + 7 * (pick(born, "bead-x") - 0.5) * (1 - Math.exp(-age / 11)) * 4, y + 0.8 * (age - 11 * (1 - Math.exp(-age / 11)))];
+  const life = 66 * share;
+  return isFree(p) ? [{ x: p[0], y: p[1], r: mix(0.8, 1.9, pick(born, "bead-r")) * soft(age, 0, 9) * (1 - soft(age, life * 0.4, life - 1)) }] : [];
 });

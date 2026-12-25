@@ -1,3 +1,5 @@
+import { soft } from "./calm";
+
 /**
  * A small music box movement. The tune ("Alle meine Entchen", an old children's song, free of rights) is stored as pins
  * on a cylinder that turns once in 420 frames. Each pin slides under the tip of its steel tooth for 18 frames, lifts it
@@ -7,6 +9,7 @@ export const TURN = 420; // frames for one turn = one tune of 40 beats
 export const PLAY = 34; // frame at which the wire frees the fan
 const BEAT = TURN / 40;
 const TOUCH = 18; // frames a pin is under the tip before it lets go
+const DOWN = 7; // frames in which the tip comes down again
 export const LIFT = 1.7; // how far a tip is lifted
 export const LANES = 18;
 
@@ -40,11 +43,13 @@ export const toothAt = (lane: number, s: number) => {
   for (const pin of PINS) {
     if (pin.lane !== lane) continue;
     const before = wrap(pin.at - s);
-    if (before > 0 && before <= TOUCH) { const x = 1 - before / TOUCH; lift = Math.max(lift, LIFT * Math.sqrt(1 - (1 - x) ** 2)); }
+    if (before > 0 && before <= TOUCH) { const x = 1 - before / TOUCH; lift = Math.max(lift, LIFT * soft(x, 0, 1)); }
     const after = wrap(s - pin.at);
-    if (after < 34 && s >= pin.at) ring = Math.max(ring, Math.exp(-after / 9));
+    if (s < pin.at) continue;
+    if (after < DOWN) lift = Math.max(lift, LIFT * (1 - soft(after, 0, DOWN)));
+    if (after < 44) ring = Math.max(ring, soft(after, 1, 9) * (1 - soft(after, 9, 44)));
   }
-  return { lift, ring: lift > 0 ? 0 : ring };
+  return { lift, ring: ring * (1 - lift / LIFT) };
 };
 
 /** Melody notes in the air: lane and age in frames. */

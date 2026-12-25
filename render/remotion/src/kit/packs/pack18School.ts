@@ -1,6 +1,7 @@
 import { minJerk } from "../objectStyle";
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { Page } from "./pack10Page";
+import { inOut, soft } from "./packTiming";
 import type { Dot } from "./pack18Shapes";
 
 /**
@@ -12,6 +13,7 @@ import type { Dot } from "./pack18Shapes";
  *    So that the ring closes, a fish that has come too near to the one ahead swims a little slower than its place in the round.
  *  - A fish cannot step aside: it only turns, by a few degrees in a frame, and goes where its nose points.
  *  - The tail beats 1.5 x speed / length times: a fifth of the length wide, at the swimming number 0.3 all fish keep.
+ *    Shown in slow motion, at two fifths of that, or sixty pictures a second would tear the beat apart.
  */
 const FRAMES = 1000;
 const SCHOOL = 40;
@@ -19,8 +21,10 @@ export const LENGTH = { school: 24, hero: 31 };
 export const TIDE = { from: 84, to: 148 };
 const JOIN = 92; // the lonely fish turns to the school
 const UP = 126;
+const TAIL = 1.5 * 0.4;
+const ROLLS = 14; // ticks in which a fish turns its other side to us
 const STAYS = 31; // the last ones do not go up, they keep swimming round the slate
-type Swim = { at: Float32Array; heading: Float32Array; beat: Float32Array }; // x, y, z and direction x, y, z for every fish and frame
+type Swim = { at: Float32Array; heading: Float32Array; beat: Float32Array; side: Float32Array }; // x, y, z and direction x, y, z for every fish and frame
 const swims: Record<string, Swim> = {};
 type Spot = [number, number, number];
 /** Direction of the current at a place, and how fast it is there. */
@@ -59,12 +63,13 @@ const aloneAt = (t: number, isShort: boolean): Spot => {
 const swimOf = (isShort: boolean): Swim => (swims[String(isShort)] ??= simulate(isShort));
 const simulate = (isShort: boolean): Swim => {
   const count = SCHOOL + 1;
-  const [at, heading, beat] = [new Float32Array(FRAMES * count * 3), new Float32Array(FRAMES * count * 3), new Float32Array(FRAMES * count)];
+  const [at, heading, beat, side] = [new Float32Array(FRAMES * count * 3), new Float32Array(FRAMES * count * 3), new Float32Array(FRAMES * count), new Float32Array(FRAMES * count)];
   const zero = isShort ? -112 : -372;
   const place = range(count).map((i): Spot => i ? [zero - pick(i, "school-x") * 150, (isShort ? 432 : 362) + (pick(i, "school-y") - 0.5) * (isShort ? 80 : 44), (pick(i, "school-z") - 0.5) * 70] : aloneAt(0, isShort));
   const way = range(count).map((i): Spot => { const a = (pick(i, "school-a") - 0.5) * 1.2; return [Math.cos(a), Math.sin(a), 0]; });
   const speed = range(count).map(() => 0.6);
   const beats = range(count).map((i) => pick(i, "school-beat"));
+  const [looks, sides] = [range(count).map(() => 1), range(count).map(() => 1)];
   for (let f = 0; f < FRAMES; f++) {
     const [before, facing] = [place.map((p): Spot => [...p]), way.map((w): Spot => [...w])];
     for (let i = 0; i < count; i++) {
@@ -104,29 +109,35 @@ const simulate = (isShort: boolean): Swim => {
         speed[i] += 0.09 * (wanted * (i === 0 && f < JOIN + 40 ? 1.45 : 1) * mix(0.92, 1.08, pick(i, "school-speed")) - speed[i]);
         for (let q = 0; q < 3; q++) place[i][q] += way[i][q] * speed[i];
       }
-      beats[i] += (1.5 * speed[i]) / (i ? LENGTH.school : LENGTH.hero);
+      beats[i] += (TAIL * speed[i]) / (i ? LENGTH.school : LENGTH.hero);
+      if (Math.abs(way[i][0]) > 0.22) looks[i] = Math.sign(way[i][0]);
+      sides[i] = Math.min(1, Math.max(-1, sides[i] + (looks[i] * 2) / ROLLS));
       const n = (f * count + i) * 3;
       for (let q = 0; q < 3; q++) { at[n + q] = place[i][q]; heading[n + q] = way[i][q]; }
       beat[f * count + i] = beats[i];
+      side[f * count + i] = sides[i];
     }
   }
-  return { at, heading, beat };
+  return { at, heading, beat, side };
 };
 export type Fish = { i: number; x: number; y: number; z: number; way: number; tilt: number; seen: number; beat: number; k: number; layer: "page" | "back" | "front" };
 /** Every fish at a moment. The way is worked out for the biggest object; near a smaller one the places are drawn together with it. */
 export const schoolAt = (page: Page, t: number): Fish[] => {
-  const { at, heading, beat } = swimOf(page.isShort);
-  const f = Math.min(FRAMES - 1, Math.max(0, Math.floor(t)));
+  const { at, heading, beat, side } = swimOf(page.isShort);
+  const now = Math.min(FRAMES - 1.001, Math.max(0, t));
+  const f = Math.floor(now);
+  const read = (table: Float32Array, n: number, step: number) => table[n] + (table[n + step] - table[n]) * (now - f);
   return range(SCHOOL + 1).map((i) => {
-    const n = (f * (SCHOOL + 1) + i) * 3;
-    const [x, y, z] = [at[n], at[n + 1], at[n + 2]];
-    const [wx, wy] = [heading[n], heading[n + 1]];
+    const one = f * (SCHOOL + 1) + i;
+    const [n, row] = [one * 3, (SCHOOL + 1) * 3];
+    const [x, y, z] = [read(at, n, row), read(at, n + 1, row), read(at, n + 2, row)];
+    const [wx, wy] = [read(heading, n, row), read(heading, n + 1, row)];
     const near = page.isShort ? 1 - ramp(y, 205, 330) : (1 - ramp(y, 200, 300)) * (1 - ramp(Math.abs(x - 100), 190, 290));
     const isNear = page.isShort ? y < 206 : y < 204 && Math.abs(x - 100) < 188;
     return {
-      i, x: mix(x, page.x(x), near), y: mix(y, page.y(y), near), z, way: wx >= 0 ? 1 : -1, tilt: Math.atan2(wy, Math.max(0.35, Math.abs(wx))),
+      i, x: mix(x, page.x(x), near), y: mix(y, page.y(y), near), z, way: Math.sin((read(side, one, SCHOOL + 1) * Math.PI) / 2), tilt: Math.atan2(wy, Math.max(0.35, Math.abs(wx))),
       // swimming towards us or away it looks short, but never like a line
-      seen: Math.max(0.36, Math.min(1, Math.hypot(wx, wy))), beat: beat[f * (SCHOOL + 1) + i], k: (1 + z / 420) * mix(1, page.k, near), layer: !isNear ? "page" as const : z < 0 ? "back" as const : "front" as const,
+      seen: Math.max(0.36, Math.min(1, Math.hypot(wx, wy))), beat: read(beat, one, SCHOOL + 1), k: (1 + z / 420) * mix(1, page.k, near), layer: !isNear ? "page" as const : z < 0 ? "back" as const : "front" as const,
     };
   }).sort((a, b) => a.z - b.z);
 };
@@ -135,12 +146,12 @@ export const levelAt = (page: Page, t: number) => {
   const [low, high] = page.isShort ? [350, Math.min(-12, page.y(-10))] : [326, -30];
   return mix(low, high, minJerk(ramp(t, TIDE.from, TIDE.to)));
 };
-export const surfaceAt = (x: number, t: number, level: number) => { const rising = ramp(t, TIDE.from, TIDE.from + 20) * (1 - ramp(t, TIDE.to - 10, TIDE.to + 40)); return level + (2.6 + 2.6 * rising) * Math.sin(x / 26 + t / 10) + 1.5 * Math.sin(x / 11 - t / 7) + 2 * rising * Math.sin(x / 61 - t / 13); };
+export const surfaceAt = (x: number, t: number, level: number) => { const rising = soft(t, TIDE.from, TIDE.from + 24) * (1 - soft(t, TIDE.to - 10, TIDE.to + 40)); return level + (2.6 + 2.6 * rising) * Math.sin(x / 26 + t / 18) + 1.5 * Math.sin(x / 11 - t / 14) + 2 * rising * Math.sin(x / 61 - t / 22); };
 /** The big striped ones: they pass by, five in a loose line, and do not wait. */
 export const stripedAt = (isShort: boolean, t: number) => range(4).flatMap((i) => {
   const [left, right, y, step] = isShort ? [-120, 320, 404, 1] : [-380, 580, 350, 0.45];
-  const x = left - i * 58 + (t - 16) * 4.6 * (isShort ? 1 : 1.5);
-  return x < left || x > right ? [] : [{ i, x, y: y + (22 * Math.sin(i * 2.4) + 6 * Math.sin(t / 21 + i)) * step, tilt: 0.05 * Math.sin(t / 17 + i), beat: (t * 4.6 * 1.5) / 44 + i * 0.3 }];
+  const x = left - i * 58 + (t - 25) * 4.6 * (isShort ? 1 : 1.5);
+  return x < left - 120 || x > right + 120 ? [] : [{ i, x, y: y + (22 * Math.sin(i * 2.4) + 6 * Math.sin(t / 21 + i)) * step, tilt: 0.05 * Math.sin(t / 17 + i), beat: (t * 4.6 * TAIL) / 44 + i * 0.3 }];
 });
 /** A crab walks sideways over the sand, stops, looks, goes on. */
 export const crabAt = (isShort: boolean, t: number) => {
@@ -149,13 +160,15 @@ export const crabAt = (isShort: boolean, t: number) => {
   const u = t < 40 ? 40 : 40 + ((t - 40) % 430);
   const n = Math.min(steps.length - 2, steps.reduce((last, [from], i) => (from <= u ? i : last), 0));
   const q = minJerk(ramp(u, steps[n][0], steps[n + 1][0]));
-  const isWalking = steps[n][1] !== steps[n + 1][1] && q > 0.02 && q < 0.98;
-  return { x: mix(a, b, mix(steps[n][1], steps[n + 1][1], q)), legs: isWalking ? t * 0.9 : 0, wave: isWalking ? 0 : Math.max(0, Math.sin(t / 9)) };
+  const walks = steps[n][1] === steps[n + 1][1] ? 0 : Math.sin(Math.PI * q); // the legs go as far as the crab does
+  const x = mix(a, b, mix(steps[n][1], steps[n + 1][1], q));
+  return { x, legs: x * 0.24, walks, wave: (1 - Math.min(1, walks * 2)) * Math.sin(t / 24) ** 2 };
 };
 /** Bubbles: they grow a little as they rise, 4 units a frame at most, and wobble from side to side. */
-export const bubblesAt = (sources: readonly Dot[], t: number, level: number) => range(18).flatMap((i) => {
+export const bubblesAt = (sources: readonly Dot[], t: number, level: number, begins = 24) => range(18).flatMap((i) => {
   const [every, from] = [90, sources[i % sources.length]];
   const age = (t + pick(i, "bubble-at") * every) % every;
   const y = from[1] - age * mix(1.6, 3, pick(i, "bubble-v"));
-  return t < 24 || y < level + 6 ? [] : [{ x: from[0] + Math.sin(age / 6 + i) * 3, y, r: mix(1.2, 3.2, pick(i, "bubble-r")) * (1 + age / 220) }];
+  const seen = inOut(age, every) * soft(y - level, 6, 30) * soft(t, begins, begins + 18);
+  return seen <= 0 ? [] : [{ x: from[0] + Math.sin(age / 11 + i) * 3, y, r: mix(1.2, 3.2, pick(i, "bubble-r")) * (1 + age / 220) * seen }];
 });

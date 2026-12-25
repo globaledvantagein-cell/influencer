@@ -1,22 +1,24 @@
 import React, { useId } from "react";
 import { interpolateColors } from "remotion";
-import { EASE } from "../motion";
+import { EASE, swell } from "../motion";
+import { softAbs } from "../particleTools";
+import { grow, soft, useSlowFx } from "../slowMotion";
 import { deriveZone, type SceneZone } from "../textZone";
 import { COLORS, FONT } from "../theme";
-import { Full, INK, line, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
+import { Full, INK, line, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx } from "../vfxTools";
 import type { Pack } from "./pack";
 import { CONE, coneAt, CROWN, crownSpikes, edgeSpikes, fieldAt, FIELD_ON, heightsAt, partAt, PARTS, POOL, poolSpikes, type Spike } from "./pack05Ferro";
 import { arrivalOf, CABLE_WAY, chargeAt, EYE, hopAt, MARBLES, momentOf, type Net, netOf, plateAt, sinceRing } from "./pack05Grid";
-import { BUILD, LAYERS, SOLID, slipsAt, solidAt, TILT, townAt, TOWN_TOP, writtenAt } from "./pack05Hologram";
+import { BUILD, headLightAt, LAYERS, realLightAt, SOLID, slipsAt, solidAt, TILT, townAt, TOWN_TOP, writtenAt } from "./pack05Hologram";
 import { arcStrands, BALL, ballAt, DOME, type Filament, filamentsAt, leverAt, needleAt, onGlass, POWER_ON, pullAt, TOUCH, tubeAt, TUBES, type Tube, voltsAt } from "./pack05Plasma";
-import { clickAt, energyAt, frogAt, gearPath, HOPS, isRunning, keyAt, kickAt, landings, mainspringOf, RELEASE, roundOf, stepsAt, TEETH, wayAt, woundAt } from "./pack05WindUp";
+import { clickAt, energyAt, frogAt, gearPath, HOPS, isRunning, keyAt, kickAt, landings, mainspringOf, RELEASE, ROUND, roundOf, stepsAt, TEETH, wayAt, woundAt } from "./pack05WindUp";
 
 /**
  * Energy. Laws and numbers are in the motion file of each effect; here they are only drawn.
  * Every effect has two parts with one name: `scene` lies behind everything and knows where the words are, `object` lies
  * in front of the hero object. Both draw in the units of the object's board and share one clock.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 const open = (points: readonly (readonly [number, number])[]) => `M${line(points)}`;
 
@@ -55,11 +57,11 @@ const bell = (inset: number) => {
 };
 const PLASMA = { glow: "#7A3BFF", mid: "#C65BFF", core: "#FFE3FB", foot: "#FF7AC2" };
 /** Glow, channel and white hot core of a filament, twigs thinner than the trunk. */
-const FilamentLines: React.FC<{ filament: Filament; opacity?: number }> = ({ filament: { trunk, twigs, foot, seen, isPulled }, opacity = 1 }) => {
+const FilamentLines: React.FC<{ filament: Filament; opacity?: number }> = ({ filament: { trunk, twigs, foot, seen, split, grip }, opacity = 1 }) => {
   if (seen < 0.02) return null;
   const [d, thin] = [open(trunk), twigs.map(open).join("")];
   const feet = twigs.length ? [foot, ...twigs.map((q) => q[q.length - 1])] : []; // a channel that still grows has none
-  const wide = isPulled ? 1.35 : 1;
+  const wide = 1 + 0.35 * grip;
   return (
     <g opacity={(seen * opacity).toFixed(3)} fill="none">
       <path d={d + thin} stroke={PLASMA.glow} strokeWidth={8.5 * wide} opacity="0.3" />
@@ -67,8 +69,8 @@ const FilamentLines: React.FC<{ filament: Filament; opacity?: number }> = ({ fil
       <path d={thin} stroke={PLASMA.mid} strokeWidth="1.7" opacity="0.9" />
       <path d={d} stroke={PLASMA.core} strokeWidth={1.5 * wide} />
       {/* where a channel meets the glass it spreads into a small brush */}
-      <path d={feet.map(([x, y], i) => ellipse(x, y, i ? 1.500 : 2.200, i ? 2 : 2.900)).join("")} fill={PLASMA.foot} />
-      <path d={feet.map(([x, y], i) => range(5).map((q) => { const a = q * 1.257 + i + foot[1] * 0.05; const long = i ? 3.600 : 5.800; return `M${n1(x)} ${n1(y)}L${n1(x + Math.cos(a) * long * 0.75)} ${n1(y + Math.sin(a) * long)}`; }).join("")).join("")} stroke={PLASMA.foot} strokeWidth="0.900" opacity="0.8" />
+      <path d={feet.map(([x, y], i) => ellipse(x, y, (i ? 1.500 : 2.200) * split + 0.01, (i ? 2 : 2.900) * split + 0.01)).join("")} fill={PLASMA.foot} />
+      <path d={feet.map(([x, y], i) => range(5).map((q) => { const a = q * 1.257 + i + foot[1] * 0.05; const long = (i ? 3.600 : 5.800) * split; return `M${n1(x)} ${n1(y)}L${n1(x + Math.cos(a) * long * 0.75)} ${n1(y + Math.sin(a) * long)}`; }).join("")).join("")} stroke={PLASMA.foot} strokeWidth="0.900" opacity="0.8" />
     </g>
   );
 };
@@ -123,7 +125,7 @@ const GasTube: React.FC<{ i: number; t: number; glow: string }> = ({ i, t, glow 
 const PowerSupply: React.FC<{ t: number }> = ({ t }) => {
   const lever = leverAt(t);
   const volts = voltsAt(t);
-  const spark = ramp(t, POWER_ON - 2, POWER_ON) * (1 - ramp(t, POWER_ON + 1, POWER_ON + 9));
+  const spark = swell((t - POWER_ON + 5) / 30);
   const tick = (k: number, r: number) => { const a = mix(-0.95, 0.95, k); return `${n1(-24 + Math.sin(a) * r)} ${n1(-49 - Math.cos(a) * r)}`; };
   return (
     <g stroke={INK} strokeWidth="2.600">
@@ -159,7 +161,7 @@ const PowerSupply: React.FC<{ t: number }> = ({ t }) => {
 /** Lab bench with the supply and five gas tubes, the cable to the dome, and the dome with its filaments behind the object. */
 const PlasmaBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.88);
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort, left, right, foot, words, room } = board;
@@ -170,7 +172,7 @@ const PlasmaBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const stands = standsOf(board, isShort ? 322 : 200, 122, desk);
   const k = stands.k;
   const table = stands.ground - (isShort ? 0 : 8);
-  const come = EASE.out(ramp(t, 0, 18));
+  const come = grow(t, 0, 27);
   const down = isShort ? (1 - come) * 200 : 0;
   const slide = isShort ? 0 : (1 - come) * 330; // on 16:9 two shelves come in from the sides
   const supply = isShort ? left + 6 + 60 * k : stands.x[0] - slide;
@@ -178,7 +180,7 @@ const PlasmaBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const post = { x: supply - 38.5 * k, y: table - 106 * k };
   const lane = Math.max(left + 7, Math.min(words.left - 6, DOME.x - DOME.half - 22));
   const cable = isShort ? `M${n1(post.x)} ${n1(post.y + down)}C${n1(post.x)} ${n1(post.y - 26)} ${n1(lane)} ${n1(words.bottom + 24)} ${n1(lane)} ${n1(mix(words.top, words.bottom, 0.6))}S${n1(lane - 4)} 201 ${DOME.x - DOME.half - 6} 201` : `M${n1(post.x)} ${n1(post.y)}C${n1(post.x)} ${n1(post.y - 34)} ${n1(post.x + 50)} ${n1(post.y - 30)} ${n1(post.x + 88)} ${n1(post.y + 20)}S${DOME.x - DOME.half - 50} 201 ${DOME.x - DOME.half - 6} 201`;
-  const fade = ramp(t, 0, 12);
+  const fade = soft(t, 0, 18);
   return (
     <Full opacity={seen}>
       <defs>
@@ -242,7 +244,7 @@ const PlasmaBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 /** In front of the object: the near filaments, the shine of the glass, and the earthed ball that calls the lightning. */
 const PlasmaFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.88);
   if (!isOn) return null;
   const near = filamentsAt(t, Math.min(1, power) * (isLite ? 0.55 : 1)).filter(({ depth }) => depth > 0.25);
   const pull = pullAt(t);
@@ -251,7 +253,7 @@ const PlasmaFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, 
   const glass = onGlass(TOUCH.up, 1);
   return (
     <OnObject size={size} opacity={seen}>
-      <g transform={domeFit(room)} opacity={ramp(t, 0, 12)}>
+      <g transform={domeFit(room)} opacity={soft(t, 0, 18)}>
         {/* near filaments show towards the glass only, so that the object stays clear */}
         <defs>
           <radialGradient id={`${id}near`} gradientUnits="userSpaceOnUse" cx={DOME.x} cy="110" r="150"><stop offset="0.46" stopColor="#000" /><stop offset="0.72" stopColor="#fff" /></radialGradient>
@@ -323,12 +325,13 @@ const Coil: React.FC<{ oval: Oval; hub: number; lift: number; full: number; stee
 /** Eight lamps in the front rim of a coil count its charge. */
 const CoilLamps: React.FC<{ at: (side: number, front: number) => readonly [number, number]; r: number; full: number; age: number }> = ({ at, r, full, age }) => (
   <g stroke={INK} strokeWidth="1.300">
-    {[true, false].map((isLit) => <path key={`${isLit}`} d={range(8).filter((i) => (age < 8 || full * 8 > 7 - i) === isLit).map((i) => { const a = mix(0.16, Math.PI - 0.16, i / 7); const [x, y] = at(Math.cos(a), Math.sin(a)); return ellipse(x, y, r); }).join("")} fill={isLit ? "#FFD23F" : "#40506F"} />)}
+    {range(8).map((i) => { const a = mix(0.16, Math.PI - 0.16, i / 7); const [x, y] = at(Math.cos(a), Math.sin(a)); return <path key={i} d={ellipse(x, y, r)} fill={interpolateColors(Math.max(1 - soft(age, 2, 14), ramp(full * 8, 6.500 - i, 7.500 - i)), [0, 1], ["#40506F", "#FFD23F"])} />; })}
   </g>
 );
 /** Sparks that jump off a coil at every stroke: thrown up and out, they fall back in an arc. */
-const CoilSparks: React.FC<{ x: number; y: number; hub: number; flat: number; age: number }> = ({ x, y, hub, flat, age }) => {
-  if (age >= 22) return null;
+const CoilSparks: React.FC<{ x: number; y: number; hub: number; flat: number; age: number }> = ({ x, y, hub, flat, age: since }) => {
+  const age = since * 0.6; // slow motion
+  if (age >= 40) return null;
   const k = hub / 72;
   const sparks = range(16).map((i) => {
     const a = mix(-0.25, Math.PI + 0.25, (i + 0.5) / 16);
@@ -336,7 +339,7 @@ const CoilSparks: React.FC<{ x: number; y: number; hub: number; flat: number; ag
     const at = (n: number) => { const r = (out - n * 3) * k; const g = age - n * 0.9; return `${n1(x + Math.cos(a) * r)} ${n1(y + Math.sin(a) * r * flat - Math.max(0, g * mix(2.200, 5, pick(i, "gsu")) - g * g * 0.2) * k)}`; };
     return `M${at(0)}L${at(2.200)}`;
   }).join("");
-  return <g fill="none" opacity={(1 - ramp(age, 12, 22)).toFixed(3)}><path d={sparks} stroke={INK} strokeWidth={n1(2 + 3 * k)} /><path d={sparks} stroke="#FFD23F" strokeWidth={n1(1 + 1.600 * k)} /></g>;
+  return <g fill="none" opacity={(soft(age, 0, 4) * (1 - soft(age, 9, 14))).toFixed(3)}><path d={sparks} stroke={INK} strokeWidth={n1(2 + 3 * k)} /><path d={sparks} stroke="#FFD23F" strokeWidth={n1(1 + 1.600 * k)} /></g>;
 };
 const MARBLE_COLORS = [[COLORS.red, "#8E1712", "#FFC2B8"], [COLORS.yellow, "#B97A0B", "#FFF3CC"], [COLORS.green, "#116238", "#C9F3DA"], ["#8B5BE0", "#4B2A94", "#E5D8FF"]];
 const Marble: React.FC<{ i: number; x: number; y: number; r: number; roll: number; lift: number; ground: number }> = ({ i, x, y, r, roll, lift, ground }) => {
@@ -367,7 +370,7 @@ const ShockCables: React.FC<{ board: Board; t: number }> = ({ board: { left, rig
     <g fill="none">
       {ways.map((d) => <g key={d}><path d={d} pathLength={100} strokeDasharray={`${n1(laid * 100)} 200`} stroke={INK} strokeWidth="6" /><path d={d} pathLength={100} strokeDasharray={`${n1(laid * 100)} 200`} stroke="#E2622B" strokeWidth="3" /></g>)}
       {k > 0 && k < 1 && ways.map((d) => <g key={d} strokeDasharray="9 200" strokeDashoffset={n1(-mix(-9, 100, k))}><path d={d} pathLength={100} stroke={INK} strokeWidth="10" /><path d={d} pathLength={100} stroke="#FFD23F" strokeWidth="6.500" /></g>)}
-      {laid > 0.9 && <path d={[left + 7, right - 7].map((x) => clips.map((y) => `M${n1(x - 5)} ${n1(y)}h10`).join("")).join("")} stroke={INK} strokeWidth="3" />}
+      {laid > 0.8 && <path opacity={ramp(laid, 0.8, 1)} d={[left + 7, right - 7].map((x) => clips.map((y) => `M${n1(x - 5)} ${n1(y)}h10`).join("")).join("")} stroke={INK} strokeWidth="3" />}
     </g>
   );
 };
@@ -381,21 +384,21 @@ const FarTown: React.FC<{ t: number; net: Net; view: View; wide: number; masts: 
     const spot = spotOf((i + 0.5) / count - 0.5);
     const age = sinceRing(net, t, spot.far);
     const late = 14 + Math.abs(i - (count - 1) / 2) * 3;
-    return { ...spot, k: Math.min(0.6, spot.k) * 0.95, lit: age > 900 ? 0 : Math.exp(-age / 22), up: EASE.outBack(ramp(t, late, late + 18)) };
+    return { ...spot, k: Math.min(0.6, spot.k) * 0.95, lit: age > 900 ? 0 : soft(age, 0, 12) * Math.exp(-Math.max(0, age - 8) / 24), up: grow(t, late, 34) };
   });
   const houses = range((count - 1) * perGap).map((i) => {
     const gap = Math.floor(i / perGap);
     const spot = spotOf((gap + 0.5 + (((i % perGap) + 1) / (perGap + 1)) ** 1.05) / count - 0.5);
     const late = 20 + pick(i, "ghl") * 14;
-    return { ...spot, i, k: Math.min(0.62, spot.k * 1.4) * mix(0.85, 1.25, pick(i, "ghs")), up: EASE.outBack(ramp(t, late, late + 14)), light: ramp(t - arrivalOf(net, (i * 2 + 1) % 3, spot.far), 0, 8) };
+    return { ...spot, i, k: Math.min(0.62, spot.k * 1.4) * mix(0.85, 1.25, pick(i, "ghs")), up: grow(t, late, 32), light: soft(t - arrivalOf(net, (i * 2 + 1) % 3, spot.far), 0, 22) };
   });
   return (
     <>
-      <g fill="none" stroke={INK} opacity={ramp(t, 14, 24)}>
+      <g fill="none" stroke={INK} opacity={soft(t, 14, 20)}>
         <path d={masts.slice(1).map((next, i) => { const m = masts[i]; return [-44, -55].map((h) => `M${n1(m.px)} ${n1(m.py + h * m.k * m.up)}Q${n1((m.px + next.px) / 2)} ${n1((m.py + next.py) / 2 + (h + 13) * m.k * Math.min(m.up, next.up))} ${n1(next.px)} ${n1(next.py + h * next.k * next.up)}`).join(""); }).join("")} strokeWidth="1" />
         {masts.map(({ px, py, k, up }) => <path key={px} d={MAST} transform={`translate(${n1(px)} ${n1(py + 1)}) scale(${k.toFixed(3)} ${(k * Math.max(0.01, up)).toFixed(3)})`} strokeWidth="2" />)}
       </g>
-      {masts.map(({ px, py, k, up, lit }) => up > 0.6 && <g key={px}>{lit > 0.03 && <circle cx={n1(px)} cy={n1(py - 63 * k)} r={n1(5 + 5 * lit)} fill="#FFB52E" opacity={(0.55 * lit).toFixed(2)} />}<circle cx={n1(px)} cy={n1(py - 63 * k)} r="2.600" fill={interpolateColors(lit, [0, 1], ["#F4F7FF", "#FFD23F"])} stroke={INK} strokeWidth="1.300" /></g>)}
+      {masts.map(({ px, py, k, up, lit }) => up > 0.6 && <g key={px} opacity={ramp(up, 0.6, 0.95).toFixed(3)}>{lit > 0.03 && <circle cx={n1(px)} cy={n1(py - 63 * k)} r={n1(5 + 5 * lit)} fill="#FFB52E" opacity={(0.55 * lit).toFixed(2)} />}<circle cx={n1(px)} cy={n1(py - 63 * k)} r="2.600" fill={interpolateColors(lit, [0, 1], ["#F4F7FF", "#FFD23F"])} stroke={INK} strokeWidth="1.300" /></g>)}
       {houses.map(({ i, px, py, k, up, light }) => up > 0.02 && (
         <g key={i} transform={`translate(${n1(px)} ${n1(py + 1.500)}) scale(${(k * (i % 2 ? 1 : -1)).toFixed(3)} ${(k * up).toFixed(3)})`} stroke={INK} strokeWidth="2.200">
           <path d="M11 -30v-14h6v18" fill="#B65A3C" />
@@ -452,7 +455,7 @@ const bandsOf = (run: ReturnType<typeof netOf>, knots: Float32Array, { left, rig
 /** A net of cords in space: a coil throws ring after ring into it, marbles jump, a sleeping town behind it gets its light. */
 const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen, power } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen, power } = useSlowFx({ ...fx, duration }, 0.8);
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort, left, right, words } = board;
@@ -466,13 +469,13 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const bands = bandsOf(run, knots, board, view, EASE.inOut(ramp(t, 0, 34)) * 1300, power, isShort ? 5 : 7);
   const balls = range(isLite ? 6 : MARBLES).map((i) => {
     const [x, d, z] = [marbles[i * 3], marbles[i * 3 + 1], marbles[i * 3 + 2]];
-    const drop = 1 - ramp(t, 24 + i * 1.500, 38 + i * 1.500); // they fall onto the finished net
+    const drop = 1 - ramp(t, 18 + i * 1.500, 50 + i * 1.500); // they sink onto the finished net
     const floor = heightAt(x, d);
     const [px, py, k] = onPage(view, x, d, z);
-    const r = (isShort ? 6.500 : 7) * k;
+    const r = (isShort ? 6.500 : 7) * k * soft(t, 18 + i * 1.500, 16);
     const free = isShort ? py - words.bottom - r * 2 - 6 : 80; // they stay under the words
-    const fall = (1 - (1 - drop) ** 2) * Math.min(80, free);
-    return { i, d, x: px, y: py - fall + Math.max(0, -free), r, lift: (z - floor) * k + fall, ground: onPage(view, x, d, floor)[1], roll: x * 10 + d * 4, isIn: t > 24 + i * 1.500 };
+    const fall = EASE.inOut(drop) * Math.min(80, free);
+    return { i, d, x: px, y: py - fall + Math.max(0, -free), r, lift: (z - floor) * k + fall, ground: onPage(view, x, d, floor)[1], roll: x * 10 + d * 4, isIn: t > 18 + i * 1.500 };
   });
   const isFar = ({ d }: Band) => d >= EYE - net.hub;
   const draw = (list: Band[], start: number) => list.map((band, n) => {
@@ -491,7 +494,7 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const farBands = bands.filter(isFar);
   const oval = netOval(view);
   const [, hubY] = onPage(view, 0, EYE, 0);
-  const edge = !isShort && t > 34 ? range(run.cols).map((i) => onPage(view, i * net.cell - net.half, net.from, knots[i])).filter(([x]) => x > left - SPARE && x < right + SPARE).map(([x, y]) => [x, y] as const) : [];
+  const edge = !isShort && t > 26 ? range(run.cols).map((i) => onPage(view, i * net.cell - net.half, net.from, knots[i])).filter(([x]) => x > left - SPARE && x < right + SPARE).map(([x, y]) => [x, y] as const) : [];
   return (
     <Full opacity={seen}>
       <defs><linearGradient id={`${id}steel`} x1="0" x2="1" y1="0" y2="0"><stop offset="0" stopColor="#56658A" /><stop offset="0.3" stopColor="#DCE5F5" /><stop offset="0.55" stopColor="#8B9ABB" /><stop offset="1" stopColor="#3B486A" /></linearGradient></defs>
@@ -499,16 +502,16 @@ const GridBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         {isShort && <ShockCables board={board} t={t} />}
         <FarTown {...{ t, net, view }} wide={right - left + (isShort ? 20 : 60)} masts={isShort ? 4 : 8} perGap={2} />
         {draw(farBands, 0)}
-        <g opacity={ramp(t, 0, 8)}><Coil oval={oval} hub={net.hub} lift={plateAt(t)} full={full} steel={`url(#${id}steel)`} /></g>
-        {isShort && <g opacity={ramp(t, 0, 8)}><Coil oval={PAD} hub={PAD_HUB} lift={plateAt(t + CABLE_WAY) * 0.4} full={pad.full} steel={`url(#${id}steel)`} /></g>}
+        <g opacity={soft(t, 0, 16)}><Coil oval={oval} hub={net.hub} lift={plateAt(t)} full={full} steel={`url(#${id}steel)`} /></g>
+        {isShort && <g opacity={soft(t, 0, 16)}><Coil oval={PAD} hub={PAD_HUB} lift={plateAt(t + CABLE_WAY) * 0.4} full={pad.full} steel={`url(#${id}steel)`} /></g>}
         {draw(bands.slice(farBands.length), farBands.length)}
         {isShort && <>
           <CoilLamps at={(side, front) => { const [x, y] = onPage(view, side * (net.hub - 3), EYE - front * (net.hub - 3), 0); return [x, y + 1.500]; }} r={1.900} full={full} age={age} />
           <CoilSparks x={100} y={hubY} hub={net.hub} flat={view.sight / EYE} age={age} />
         </>}
         {/* 16:9: the near edge is a rope on pegs */}
-        {edge.length > 0 && <g fill="none"><path d={edge.filter((_, i) => i % 3 === 0).map(([x, y]) => `M${n1(x)} ${n1(y)}l2 6`).join("")} stroke={INK} strokeWidth="3.400" /><path d={open(edge)} stroke={INK} strokeWidth="4.600" /><path d={open(edge)} stroke="#F2B632" strokeWidth="2.200" /></g>}
-        <g opacity={ramp(t, 6, 16)}>{range(3).map((i) => <ChargeRing key={i} i={i} full={pad.full} age={pad.age} isNear={false} />)}</g>
+        {edge.length > 0 && <g fill="none" opacity={soft(t, 26, 20)}><path d={edge.filter((_, i) => i % 3 === 0).map(([x, y]) => `M${n1(x)} ${n1(y)}l2 6`).join("")} stroke={INK} strokeWidth="3.400" /><path d={open(edge)} stroke={INK} strokeWidth="4.600" /><path d={open(edge)} stroke="#F2B632" strokeWidth="2.200" /></g>}
+        <g opacity={soft(t, 6, 16)}>{range(3).map((i) => <ChargeRing key={i} i={i} full={pad.full} age={pad.age} isNear={false} />)}</g>
       </g>
     </Full>
   );
@@ -519,12 +522,12 @@ const ChargeRing: React.FC<{ i: number; full: number; age: number; isNear: boole
   const k = (full * 1.8 + i / 3) % 1;
   const y = mix(18, 186, k * k);
   const rx = mix(118, 78, k);
-  return <path d={`M${n1(100 - rx)} ${n1(y)}A${n1(rx)} ${n1(rx * 0.2)} 0 0 ${isNear ? 0 : 1} ${n1(100 + rx)} ${n1(y)}`} fill="none" stroke={interpolateColors(k, [0, 1], ["#6FA3F7", "#FF8A1F"])} strokeWidth={n1(mix(1.500, 4.500, k))} opacity={(Math.min(1, k * 5, (1 - k) * 8) * ramp(full, 0, 0.15) * (isNear ? 0.95 : 0.6)).toFixed(3)} />;
+  return <path d={`M${n1(100 - rx)} ${n1(y)}A${n1(rx)} ${n1(rx * 0.2)} 0 0 ${isNear ? 0 : 1} ${n1(100 + rx)} ${n1(y)}`} fill="none" stroke={interpolateColors(k, [0, 1], ["#6FA3F7", "#FF8A1F"])} strokeWidth={n1(mix(1.500, 4.500, k))} opacity={(Math.min(1, k * 5, (1 - k) * 8) * ramp(full, 0, 0.2) * (1 - ramp(full, 0.8, 1)) * (isNear ? 0.95 : 0.6)).toFixed(3)} />;
 };
 /** In front of the object: rings of field, lamps and sparks of the coil it stands on; every stroke throws it up. */
 const GridFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isOn, seen } = useSlowFx({ ...fx, duration }, 0.8);
   if (!isOn) return null;
   const isShort = H > W;
   const now = isShort ? t + CABLE_WAY : t;
@@ -537,7 +540,7 @@ const GridFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ..
       <OnObject size={size} opacity={seen}>
         {range(3).map((i) => <ChargeRing key={i} i={i} full={full} age={age} isNear />)}
         <CoilSparks x={100} y={y} hub={PAD_HUB} flat={flat} age={age} />
-        <g opacity={ramp(t, 4, 12)}><CoilLamps at={(side, front) => [100 + side * (PAD_HUB - 3), y + 2 + front * (PAD_HUB - 3) * flat * (isShort ? 1 : 1.120)]} r={2.800} full={full} age={age} /></g>
+        <g opacity={soft(t, 2, 16)}><CoilLamps at={(side, front) => [100 + side * (PAD_HUB - 3), y + 2 + front * (PAD_HUB - 3) * flat * (isShort ? 1 : 1.120)]} r={2.800} full={full} age={age} /></g>
       </OnObject>
     </>
   );
@@ -628,7 +631,7 @@ const FerroTower: React.FC<{ id: string; t: number; lamps: number; isLite: boole
         <path d={range(9).map((i) => `M${-coil.rx} ${coil.top + 4 + i * 4.700}a${coil.rx} 23 0 0 0 ${coil.rx * 2} 0`).join("")} fill="none" stroke="#7A3510" strokeWidth="1.500" />
         <path d={`M${-coil.rx + 16} ${coil.top + 30}q20 9 40 12`} fill="none" stroke="#FFD9B0" strokeWidth="3" opacity="0.8" />
       </g>
-      {range(9).map((i) => { const a = mix(-1.050, 1.050, i / 8); const isLit = field * 9 > i + 0.3; return <circle key={i} cx={n1(Math.sin(a) * 140)} cy={n1(coil.top + coil.high + 5 + Math.cos(a) * 25)} r="3.200" fill={isLit ? (i > 6 ? COLORS.red : i > 4 ? "#FFB52E" : "#3FD07A") : "#2C3752"} stroke={INK} strokeWidth="1.400" opacity={lamps} />; })}
+      {range(9).map((i) => { const a = mix(-1.050, 1.050, i / 8); const lit = ramp(field * 9 - i, 0, 0.9); return <circle key={i} cx={n1(Math.sin(a) * 140)} cy={n1(coil.top + coil.high + 5 + Math.cos(a) * 25)} r="3.200" fill={interpolateColors(lit, [0, 1], ["#2C3752", i > 6 ? COLORS.red : i > 4 ? "#FFB52E" : "#3FD07A"])} stroke={INK} strokeWidth="1.400" opacity={lamps} />; })}
       <OilPool id={id} half={POOL.half} tilt={POOL.tilt} t={t} calm={1 - field} />
       {rows.slice(0, middle).map((horns, i) => <Horns key={i} horns={horns} id={id} />)}
       {/* cone: mirror image in the oil, far side of the edge, body, near side of the edge */}
@@ -642,7 +645,7 @@ const FerroTower: React.FC<{ id: string; t: number; lamps: number; isLite: boole
         const at = partAt(part, t);
         return at && (
           <g key={part.i} transform={`translate(${n1(at.x)} ${n1(at.y)})`} stroke={INK} strokeWidth="1.900" opacity={at.seen}>
-            {at.hit > 0.1 && <path d={range(5).map((q) => { const a = q * 0.6 - 1.200 + (part.side < 0 ? Math.PI : 0); return `M${n1(Math.cos(a) * 12)} ${n1(Math.sin(a) * 12)}L${n1(Math.cos(a) * (13 + 8 * at.hit))} ${n1(Math.sin(a) * (13 + 8 * at.hit))}`; }).join("")} stroke={COLORS.red} strokeWidth="2.400" />}
+            {at.hit > 0.01 && <path opacity={at.hit.toFixed(3)} d={range(5).map((q) => { const a = q * 0.6 - 1.200 + (part.side < 0 ? Math.PI : 0); return `M${n1(Math.cos(a) * 12)} ${n1(Math.sin(a) * 12)}L${n1(Math.cos(a) * (13 + 8 * at.hit))} ${n1(Math.sin(a) * (13 + 8 * at.hit))}`; }).join("")} stroke={COLORS.red} strokeWidth="2.400" />}
             <g transform={`rotate(${n1(at.turn)}) scale(1.100)`}>{PART_SHAPES[part.kind]}</g>
           </g>
         );
@@ -654,14 +657,14 @@ const FerroTower: React.FC<{ id: string; t: number; lamps: number; isLite: boole
 /** Oil full of iron stands in a dish round the object and, below, round an iron cone. The magnets go on: it grows spikes and climbs. */
 const FerroBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.85);
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort } = board;
   const stands = standsOf(board, 326, 228, 4);
   const k = stands.k;
   const ground = stands.ground - 94 * k;
-  const come = EASE.out(ramp(t, 0, 20));
+  const come = grow(t, 0, 30);
   const crown = rowsOf(crownSpikes, heightsAt(t).crown, CROWN, 12, (s) => s.d >= 0).slice(0, 7);
   return (
     <Full opacity={seen}>
@@ -672,7 +675,7 @@ const FerroBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       </defs>
       <g transform={board.place}>
         {stands.x.map((x, i) => <g key={x} transform={`translate(${n1(x + (isShort ? 0 : (i ? 1 : -1) * (1 - come) * 320))} ${n1(ground + (isShort ? (1 - come) * 210 : 0))}) scale(${k.toFixed(3)})`}><FerroTower id={id} t={t} lamps={come} isLite={isLite} rows={isShort ? 15 : 8} /></g>)}
-        <g transform="translate(100 193)" opacity={ramp(t, 0, 10)}>
+        <g transform="translate(100 193)" opacity={soft(t, 0, 16)}>
           <OilPool id={id} half={CROWN.half} tilt={CROWN.tilt} t={t + 40} calm={1 - fieldAt(t)} />
           {crown.map((horns, i) => <Horns key={i} horns={horns} id={id} />)}
           {/* iron island the object stands on */}
@@ -685,7 +688,7 @@ const FerroBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 };
 const FerroFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, seen } = useFx({ ...fx, duration });
+  const { t, isOn, seen } = useSlowFx({ ...fx, duration }, 0.85);
   if (!isOn || t < FIELD_ON) return null;
   const crown = rowsOf(crownSpikes, heightsAt(t).crown.map((h) => h * 0.62), CROWN, 12, (s) => s.d < 0).slice(6);
   return (
@@ -709,12 +712,12 @@ const HoloTable: React.FC<{ id: string; t: number; turn: number; isLite: boolean
   const plane = written * TOWN_TOP;
   const realFrom = mix(TOWN_TOP - 2, -6, solid);
   const town = townAt(turn, plane).filter(({ key }) => !isLite || key < 17);
-  const on = ramp(t, 8, 20);
-  const isWriting = t >= BUILD.from && written < 1;
-  const isTurningReal = t > SOLID.from && t < SOLID.to;
+  const on = soft(t, 8, 18);
+  const [writing, turning] = [headLightAt(t), realLightAt(t)];
+  const isWriting = t < (BUILD.to + SOLID.from) / 2;
   const ring = (y: number, rx: number, isNear: boolean) => `M${-rx} ${n1(-y)}A${rx} ${n1(rx * TILT)} 0 0 ${isNear ? 0 : 1} ${rx} ${n1(-y)}`;
   const spot = (r: number, a: number) => `${n1(Math.cos(a + turn) * r)} ${n1(-Math.sin(a + turn) * -r * TILT)}`;
-  const pin = 58 + 3 * Math.sin(t * 0.09);
+  const pin = 58 + 3 * Math.sin(t * 0.06);
   return (
     <>
       <path d={ellipse(0, 86, 128, 15)} fill={INK} opacity="0.22" />
@@ -726,11 +729,11 @@ const HoloTable: React.FC<{ id: string; t: number; turn: number; isLite: boolean
       </g>
       {/* panel in the foot: buttons, vents and a small curve of the light */}
       <rect x="-46" y="51" width="92" height="28" rx="4" fill="#0A1733" stroke={INK} strokeWidth="2" />
-      <path d={open(range(29).map((i) => [-40 + i * 1.700, 65 - Math.sin(i * 0.62 - t * 0.22) * 7 * on * Math.sin((i / 28) * Math.PI)] as const))} fill="none" stroke="#5CE1FF" strokeWidth="1.900" />
-      {[[COLORS.red, 1 - on], [COLORS.yellow, isWriting ? 1 : 0.25], ["#3FD07A", written]].map(([c, k], i) => <circle key={i} cx={17 + i * 10.500} cy="65" r="3.600" fill={String(c)} fillOpacity={0.3 + 0.7 * Number(k)} stroke="#CFE0FF" strokeWidth="0.900" />)}
+      <path d={open(range(29).map((i) => [-40 + i * 1.700, 65 - Math.sin(i * 0.62 - t * 0.13) * 7 * on * Math.sin((i / 28) * Math.PI)] as const))} fill="none" stroke="#5CE1FF" strokeWidth="1.900" />
+      {[[COLORS.red, 1 - on], [COLORS.yellow, 0.25 + 0.75 * writing], ["#3FD07A", written]].map(([c, k], i) => <circle key={i} cx={17 + i * 10.500} cy="65" r="3.600" fill={String(c)} fillOpacity={0.3 + 0.7 * Number(k)} stroke="#CFE0FF" strokeWidth="0.900" />)}
       <path d="M-88 50l-4 16M-80 52l-4 16M-72 53l-3 16M88 50l4 16M80 52l4 16M72 53l3 16" stroke="#081226" strokeWidth="3" />
       {/* lights in the rim run round while the town is written */}
-      {range(15).map((i) => { const a = mix(-1.250, 1.250, i / 14); const lit = isWriting || isTurningReal ? ramp(Math.sin(i * 0.9 - t * 0.21), 0.1, 0.8) : 0.7; return <ellipse key={i} cx={n1(Math.sin(a) * 149)} cy={n1(7 + Math.cos(a) * 32.500)} rx={n1(1 + 3 * Math.cos(a))} ry="2.700" fill={interpolateColors(lit * on, [0, 1], ["#1F3C78", solid > 0.5 ? "#FFC04D" : "#5CE1FF"])} />; })}
+      {range(15).map((i) => { const a = mix(-1.250, 1.250, i / 14); const lit = mix(0.7, ramp(Math.sin(i * 0.9 - t * 0.13), -0.2, 0.9), Math.max(writing, turning)); return <ellipse key={i} cx={n1(Math.sin(a) * 149)} cy={n1(7 + Math.cos(a) * 32.500)} rx={n1(1 + 3 * Math.cos(a))} ry="2.700" fill={interpolateColors(lit * on, [0, 1], ["#1F3C78", interpolateColors(solid, [0, 1], ["#5CE1FF", "#FFC04D"])])} />; })}
       {/* map: rings, roads and a river */}
       <g fill="none" opacity={on}>
         <path d={[34, 70, 104, 128].map((r) => ellipse(0, 0, r, r * TILT)).join("") + range(12).map((i) => `M${spot(34, (i / 12) * 6.283)}L${spot(128, (i / 12) * 6.283)}`).join("")} stroke="#2B7BD8" strokeWidth="1.200" opacity="0.75" />
@@ -738,12 +741,12 @@ const HoloTable: React.FC<{ id: string; t: number; turn: number; isLite: boolean
         <path d={ellipse(0, 0, 87, 87 * TILT)} stroke="#4C6AA8" strokeWidth="4.500" /><path d={ellipse(0, 0, 87, 87 * TILT)} stroke="#FFE27A" strokeWidth="2.200" strokeDasharray="4 17" strokeDashoffset={n1(-t * 0.9)} opacity={written.toFixed(2)} />
       </g>
       <path d={`M-128 0L-146 ${-TOWN_TOP - 22}H146L128 0A128 ${128 * TILT} 0 0 1 -128 0Z`} fill={`url(#${id}beam)`} opacity={(on * (1 - 0.75 * solid)).toFixed(3)} />
-      {(isWriting || isTurningReal) && <path d={ring(isWriting ? plane : realFrom, 128, false)} fill="none" stroke={isWriting ? HOLO.line : HOLO.hot} strokeWidth="2.200" opacity="0.85" />}
+      {writing + turning > 0 && <path d={ring(isWriting ? plane : realFrom, 128, false)} fill="none" stroke={isWriting ? HOLO.line : HOLO.hot} strokeWidth="2.200" opacity={(0.85 * Math.max(writing, turning)).toFixed(3)} />}
       {town.map(({ key, faces, far }) => {
         if (!faces.length) return null;
         const real = ramp(solid, 0.15 + far / 260, 0.4 + far / 260);
         const tones = new Map<string, string>();
-        faces.filter((f) => !f.isWindow).forEach((f) => { const c = litPaint(f.paint, Math.round(f.light * 3) / 3, real); tones.set(c, (tones.get(c) ?? "") + f.d); });
+        faces.filter((f) => !f.isWindow).forEach((f) => { const c = litPaint(f.paint, Math.round(f.light * 40) / 40, real); tones.set(c, (tones.get(c) ?? "") + f.d); });
         const glass = faces.filter((f) => f.isWindow).map((f) => f.d).join("");
         return (
           <g key={key} stroke={interpolateColors(real, [0, 1], [HOLO.ink, INK])} strokeWidth={mix(1.100, 0.850, real)} fillOpacity={mix(0.78, 1, real)}>
@@ -752,24 +755,24 @@ const HoloTable: React.FC<{ id: string; t: number; turn: number; isLite: boolean
           </g>
         );
       })}
-      {(isWriting || isTurningReal) && <g fill="none"><path d={ring(isWriting ? plane : realFrom, 128, true)} stroke={isWriting ? HOLO.line : HOLO.hot} strokeWidth="6" opacity="0.35" /><path d={ring(isWriting ? plane : realFrom, 128, true)} stroke={isWriting ? "#E9FEFF" : "#FFE7B0"} strokeWidth="2.200" /></g>}
+      {writing + turning > 0 && <g fill="none" opacity={Math.max(writing, turning).toFixed(3)}><path d={ring(isWriting ? plane : realFrom, 128, true)} stroke={isWriting ? HOLO.line : HOLO.hot} strokeWidth="6" opacity="0.35" /><path d={ring(isWriting ? plane : realFrom, 128, true)} stroke={isWriting ? "#E9FEFF" : "#FFE7B0"} strokeWidth="2.200" /></g>}
       {/* the place you are looking for */}
-      {written >= 1 && <g transform={`translate(${n1(Math.cos(turn) * 40 + Math.sin(turn) * 10)} ${n1((-Math.sin(turn) * 40 + Math.cos(turn) * 10) * TILT - 14 - pin)}) scale(${EASE.outBack(ramp(t, 88, 102)).toFixed(3)})`}><path d="M0 0C-3 -8 -10 -12 -10 -20A10 10 0 0 1 10 -20C10 -12 3 -8 0 0Z" fill={interpolateColors(solid, [0, 1], ["#25B7F0", COLORS.red])} stroke={INK} strokeWidth="2.200" /><circle cy="-20" r="3.800" fill="#fff" stroke={INK} strokeWidth="1.600" /></g>}
+      {written >= 1 && <g transform={`translate(${n1(Math.cos(turn) * 40 + Math.sin(turn) * 10)} ${n1((-Math.sin(turn) * 40 + Math.cos(turn) * 10) * TILT - 14 - pin)}) scale(${grow(t, 78, 34).toFixed(3)})`}><path d="M0 0C-3 -8 -10 -12 -10 -20A10 10 0 0 1 10 -20C10 -12 3 -8 0 0Z" fill={interpolateColors(solid, [0, 1], ["#25B7F0", COLORS.red])} stroke={INK} strokeWidth="2.200" /><circle cy="-20" r="3.800" fill="#fff" stroke={INK} strokeWidth="1.600" /></g>}
     </>
   );
 };
 const HoloBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort, room } = board;
   const stands = standsOf(board, isShort ? 306 : 340, 228, 6);
   const k = stands.k;
-  const come = EASE.out(ramp(t, 0, 20));
+  const come = grow(t, 0, 30);
   const ground = stands.ground - 92 * k + (isShort ? (1 - come) * 230 : 0);
   const top = Math.max(-room + 8, SCAN.top - 14);
-  const fan = ramp(t, 8, 18) * (1 - 0.7 * ramp(t, SOLID.to - 12, SOLID.to + 6));
+  const fan = soft(t, 4, 24) * (1 - 0.7 * soft(t, SOLID.to - 16, 26));
   return (
     <Full opacity={seen}>
       <defs>
@@ -779,7 +782,7 @@ const HoloBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       <g transform={board.place}>
         {stands.x.map((x, i) => <g key={x} transform={`translate(${n1(x + (isShort ? 0 : (i ? 1 : -1) * (1 - come) * 320))} ${n1(ground)}) scale(${k.toFixed(3)})`}><HoloTable id={id} t={t} turn={0.35 + t * 0.0085 + i * 2.4} isLite={isLite} /></g>)}
         {/* plate under the object with its lens */}
-        <g stroke={INK} opacity={ramp(t, 0, 8)}><path d={ellipse(100, 195, 86, 10.500)} fill="#2C4A8C" strokeWidth="2.300" /><path d={ellipse(100, 194.500, 76, 8.500)} fill="#13265A" strokeWidth="1.400" /><path d={[58, 40, 24].map((r) => ellipse(100, 194.500, r, r * 0.112)).join("")} fill="none" stroke={interpolateColors(solidAt(t), [0, 1], ["#5CE1FF", "#FFC04D"])} strokeWidth="1.300" /><path d={ellipse(100, 194.500, 14, 2.200)} fill="#EFFFFF" stroke="none" opacity={fan.toFixed(3)} /></g>
+        <g stroke={INK} opacity={soft(t, 0, 16)}><path d={ellipse(100, 195, 86, 10.500)} fill="#2C4A8C" strokeWidth="2.300" /><path d={ellipse(100, 194.500, 76, 8.500)} fill="#13265A" strokeWidth="1.400" /><path d={[58, 40, 24].map((r) => ellipse(100, 194.500, r, r * 0.112)).join("")} fill="none" stroke={interpolateColors(solidAt(t), [0, 1], ["#5CE1FF", "#FFC04D"])} strokeWidth="1.300" /><path d={ellipse(100, 194.500, 14, 2.200)} fill="#EFFFFF" stroke="none" opacity={fan.toFixed(3)} /></g>
         {/* fan of light out of the plate, dust rises in it */}
         <g opacity={fan.toFixed(3)}>
           <path d={`M22 192L-6 ${n1(top)}H206L178 192Z`} fill={`url(#${id}beam)`} />
@@ -793,24 +796,32 @@ const HoloBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 /** The projector plate, the light that writes the object, the ruler, and the filter that turns the object itself into light. */
 const HoloFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, seen } = useFx({ ...fx, duration });
+  const { t, isOn, seen } = useSlowFx({ ...fx, duration }, 1);
   if (!isOn) return null;
   const written = writtenAt(t);
   const solid = solidAt(t);
   const px = (v: number) => ((v * size) / 200).toFixed(2);
+  // a filter works on whole pixels only: the stripes are drawn on two neighbouring rows and blended, so that they glide;
+  // one bar is doubled six times, because a tile changes its height by a pixel while the object moves
+  const pitch = Math.max(3, Math.round((5 * size) / 200));
+  const glide = ((t * 0.35 * size) / 200) % pitch;
+  const row = Math.round((-60 * size) / 200);
+  const next = glide % 1;
   const [head, real] = [scanY(written), mix(SCAN.top, SCAN.foot + 8, solid)];
   const slips = slipsAt(t);
   const area = { x: px(-60), width: px(320) };
+  const bars = (count: number) => ({ ...area, y: row, height: pitch * (count + 1) + 1 }); // room for so many bars
   const from = Math.max(SCAN.top - 40, written >= 1 ? SCAN.top - 40 : head);
   const holoTop = t < SOLID.from ? from : Math.max(from, real);
   const bands = slips ? slips.map((dx, i) => ({ dx, y: mix(holoTop, 216, i / 5), high: (216 - holoTop) / 5 })) : [{ dx: 0, y: holoTop, high: Math.max(0.5, 216 - holoTop) }];
-  const isWriting = t >= BUILD.from && written < 1;
-  const isTurningReal = t > SOLID.from && t < SOLID.to;
-  const beat = 0.5 + 0.5 * Math.sin(t * 0.2);
+  const light = Math.max(headLightAt(t), realLightAt(t));
+  const isWriting = t < (BUILD.to + SOLID.from) / 2;
+  const isTurningReal = !isWriting;
+  const beat = 0.5 + 0.5 * Math.sin(t * 0.11);
   const dash = range(LAYERS / 4 + 1).map((i) => { const y = scanY((i * 4) / LAYERS); return `M210 ${n1(y)}h${i % 5 ? 6 : 11}`; }).join("");
   const y = isTurningReal ? real : head;
   const color = isTurningReal ? HOLO.hot : HOLO.line;
-  const sparks = isWriting || isTurningReal ? range(18).map((i) => { const age = (t * 0.07 + pick(i, "hsa")) % 1; const x = 100 + (pick(i + Math.floor(t * 0.07 + pick(i, "hsa")) * 18, "hsx") - 0.5) * 170; const way = isTurningReal ? -1 : 1; return `M${n1(x)} ${n1(y - way * (4 + age * 26))}v${n1(-way * 6 * (1 - age))}`; }).join("") : "";
+  const sparks = light > 0 ? range(18).map((i) => { const age = (t * 0.032 + pick(i, "hsa")) % 1; const x = 100 + (pick(i + Math.floor(t * 0.032 + pick(i, "hsa")) * 18, "hsx") - 0.5) * 170; const way = isTurningReal ? -1 : 1; return `M${n1(x)} ${n1(y - way * (4 + age * 26))}v${n1(-way * 6 * swell(age) - 0.01)}`; }).join("") : "";
   return (
     <>
       <i id={id} style={{ display: "none" }} />
@@ -820,10 +831,14 @@ const HoloFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <defs>
           <filter id={`${id}holo`} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" {...area} y={px(-60)} height={px(290)} colorInterpolationFilters="sRGB">
             <feColorMatrix in="SourceGraphic" values="0.25 0.5 0.1 0 -0.02  0.17 0.38 0.08 0 0.34  0.05 0.12 0.03 0 0.8  0 0 0 0.92 0" result="blue" />
-            <feFlood {...area} y={px(-60 + ((t * 0.35) % 5))} height={px(1.7)} floodColor="#EFFFFF" floodOpacity="0.62" result="bar" />
-            <feOffset in="bar" {...area} y={px(-60 + ((t * 0.35) % 5))} height={px(5)} result="step" />
-            <feTile in="step" result="bars" />
-            <feComposite in="bars" in2="SourceAlpha" operator="in" result="stripes" />
+            <feFlood {...area} y={row} height={Math.max(1, Math.round(pitch * 0.34))} floodColor="#EFFFFF" floodOpacity="0.62" result="bar" />
+            <feOffset in="bar" dy={Math.floor(glide)} {...bars(1)} result="upper" /><feOffset in="bar" dy={Math.floor(glide) + 1} {...bars(1)} result="lower" />
+            <feComposite in="upper" in2="lower" operator="arithmetic" k1="0" k2={(1 - next).toFixed(3)} k3={next.toFixed(3)} k4="0" {...bars(1)} result="rows0" />
+            {range(6).flatMap((i) => [
+              <feOffset key={`copy${i}`} in={`rows${i}`} dy={pitch * 2 ** i} {...bars(2 ** (i + 1))} result={`copy${i}`} />,
+              <feMerge key={`rows${i}`} {...bars(2 ** (i + 1))} result={`rows${i + 1}`}><feMergeNode in={`rows${i}`} /><feMergeNode in={`copy${i}`} /></feMerge>,
+            ])}
+            <feComposite in="rows6" in2="SourceAlpha" operator="in" result="stripes" />
             <feMorphology in="SourceAlpha" operator="dilate" radius={px(1.300)} result="wide" />
             <feFlood floodOpacity="0" result="none" /><feFlood floodColor="#18B4F2" result="cyan" /><feComposite in="cyan" in2="wide" operator="in" result="rim" />
             <feMerge result="light"><feMergeNode in="rim" /><feMergeNode in="blue" /><feMergeNode in="stripes" /></feMerge>
@@ -834,26 +849,26 @@ const HoloFront: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <linearGradient id={`${id}sheet`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor={color} stopOpacity="0.5" /><stop offset="1" stopColor={color} stopOpacity="0.08" /></linearGradient>
         </defs>
         {/* plate with its lens */}
-        <g stroke={INK} strokeWidth="2.300" opacity={ramp(t, 0, 8)}>
+        <g stroke={INK} strokeWidth="2.300" opacity={soft(t, 0, 16)}>
           <path d="M14 197v5a86 9 0 0 0 172 0v-5a86 9 0 0 1 -172 0Z" fill="#21386C" />
           <path d="M14 197a86 9 0 0 0 172 0" fill="none" stroke={interpolateColors(solid, [0, 1], ["#5CE1FF", "#FFC04D"])} strokeWidth="2.400" />
-          {range(11).map((i) => { const a = mix(-1.200, 1.200, i / 10); return <circle key={i} cx={n1(100 + Math.sin(a) * 86)} cy={n1(201 + Math.cos(a) * 9)} r="1.900" fill={written * 11 > i ? (solid >= 1 ? "#FFC04D" : "#5CE1FF") : "#0A1733"} strokeWidth="1" />; })}
+          {range(11).map((i) => { const a = mix(-1.200, 1.200, i / 10); return <circle key={i} cx={n1(100 + Math.sin(a) * 86)} cy={n1(201 + Math.cos(a) * 9)} r="1.900" fill={interpolateColors(ramp(written * 11, i, i + 1), [0, 1], ["#0A1733", interpolateColors(solid, [0, 1], ["#5CE1FF", "#FFC04D"])])} strokeWidth="1" />; })}
         </g>
-        {(isWriting || isTurningReal) && <g>
+        {light > 0 && <g opacity={light.toFixed(3)}>
           {isWriting && <path d={`M97 203L${100 - SCAN.half} ${n1(y)}H${100 + SCAN.half}L103 203Z`} fill={`url(#${id}sheet)`} opacity="0.5" />}
           <path d={`M${100 - SCAN.half} ${n1(y)}H${100 + SCAN.half}`} stroke={color} strokeWidth="7" opacity="0.32" /><path d={`M${100 - SCAN.half} ${n1(y)}H${100 + SCAN.half}`} stroke={color} strokeWidth="3.200" /><path d={`M${106 - SCAN.half} ${n1(y)}H${94 + SCAN.half}`} stroke="#fff" strokeWidth="1.300" />
           <path d={sparks} stroke={color} strokeWidth="2" fill="none" />
           <path d={[-1, 1].map((side) => ellipse(100 + side * SCAN.half, y, 3.600)).join("")} fill="#fff" stroke={color} strokeWidth="2.200" />
         </g>}
         {/* corners of the space that is written, and a ruler with the height reached */}
-        <g fill="none" stroke={HOLO.ink} strokeWidth="2.400" opacity={(ramp(t, 10, 20) * (1 - ramp(t, SOLID.to, SOLID.to + 14))).toFixed(3)}>
+        <g fill="none" stroke={HOLO.ink} strokeWidth="2.400" opacity={(soft(t, 6, 18) * (1 - soft(t, SOLID.to, 24))).toFixed(3)}>
           <path d={`M-4 ${SCAN.top + 16}v-14h14M204 ${SCAN.top + 16}v-14h-14M-4 172v14h10M204 172v14h-10`} opacity={(0.65 + 0.35 * beat).toFixed(3)} />
           <path d={`M210 ${SCAN.foot}V${SCAN.top}${dash}`} strokeWidth="1.500" />
           <path d={`M210 ${SCAN.foot}V${n1(isTurningReal ? real : head)}`} stroke={color} strokeWidth="3.400" />
           <g transform={`translate(214 ${n1(y)})`}><path d="M0 0L9 -8.500H41V8.500H9Z" fill={isTurningReal || solid >= 1 ? HOLO.hot : HOLO.ink} stroke={INK} strokeWidth="1.900" /><text x="25" y="5" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="14" fill="#fff" stroke="none">{`${Math.round((t > SOLID.from ? solid : written) * 100)}%`}</text></g>
         </g>
         {/* it stands: one ring runs out over the plate */}
-        {t > SOLID.to - 4 && t < SOLID.to + 26 && range(2).map((i) => { const k = EASE.out(ramp(t, SOLID.to - 4 + i * 6, SOLID.to + 18 + i * 6)); return <path key={i} d={`M${n1(100 - mix(60, 132, k))} ${n1(199)}A${n1(mix(60, 132, k))} ${n1(mix(6, 14, k))} 0 0 0 ${n1(100 + mix(60, 132, k))} 199`} fill="none" stroke={HOLO.hot} strokeWidth={n1(4 * (1 - k) + 0.3)} opacity={(1 - k).toFixed(3)} />; })}
+        {t > SOLID.to - 8 && t < SOLID.to + 60 && range(2).map((i) => { const k = EASE.camera(ramp(t, SOLID.to - 8 + i * 10, SOLID.to + 40 + i * 10)); return <path key={i} d={`M${n1(100 - mix(60, 132, k))} ${n1(199)}A${n1(mix(60, 132, k))} ${n1(mix(6, 14, k))} 0 0 0 ${n1(100 + mix(60, 132, k))} 199`} fill="none" stroke={HOLO.hot} strokeWidth={n1(4 * (1 - k) + 0.3)} opacity={((1 - k) * Math.min(1, k * 6)).toFixed(3)} />; })}
       </OnObject>
     </>
   );
@@ -937,10 +952,10 @@ const TinChick: React.FC<{ steps: number; angle: number; isOn: boolean }> = ({ s
   );
 };
 const TinMouse: React.FC<{ way: number; angle: number; shake: number; t: number }> = ({ way, angle, shake, t }) => {
-  const tail = range(22).map((i) => [-23 - i * 1.500, -8 - Math.sin(i * 0.55 - t * 0.5) * (i / 22) * 6 * shake - (i / 22) ** 2 * 13] as const);
+  const tail = range(22).map((i) => [-23 - i * 1.500, -8 - Math.sin(i * 0.55 - t * 0.2) * (i / 22) * 6 * shake - (i / 22) ** 2 * 13] as const);
   const wheel = (x: number) => <g transform={`translate(${x} -5) rotate(${n1(way / 5 / (Math.PI / 180))})`}><circle r="5" fill={COLORS.red} /><path d="M-5 0H5M0 -5V5" strokeWidth="1.400" /><circle r="1.500" fill="#FFE27A" strokeWidth="1" /></g>;
   return (
-    <g transform={`translate(0 ${n1(-Math.abs(Math.sin(t * 1.300)) * shake * 1.200)})`}>
+    <g transform={`translate(0 ${n1(-softAbs(Math.sin(t * 0.22)) * shake * 1.100)})`}>
       <path d={open(tail)} fill="none" stroke={INK} strokeWidth="4" /><path d={open(tail)} fill="none" stroke="#F29BB2" strokeWidth="1.700" />
       <ToyKey x={-8} y={-27} tilt={-14} angle={angle} />
       <g stroke={INK} strokeWidth="2.300">
@@ -960,7 +975,7 @@ const TinMouse: React.FC<{ way: number; angle: number; shake: number; t: number 
 /** Clockwork behind the object: a key winds the big mainspring, then it drives the works above and three tin toys below. */
 const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t, W, H, isLite, isOn, seen } = useSlowFx({ ...fx, duration }, 0.95);
   if (!isOn) return null;
   const board = boardOf(zone, W, H);
   const { isShort, left, right, foot, words, room } = board;
@@ -969,8 +984,8 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const angle = keyAt(a);
   const barrel = (-angle * TEETH.pinion) / TEETH.barrel;
   const energy = isRunning(a) ? energyAt(a) : 0;
-  const beat = Math.sin((a - RELEASE) * 0.262) * Math.sqrt(energy);
-  const come = EASE.out(ramp(t, 0, 20));
+  const beat = Math.sin((a - RELEASE) * 0.15) * Math.sqrt(energy) * soft(a, RELEASE, 24);
+  const come = grow(t, 0, 30);
   const hits = clickAt(a);
   const mainspring = open(mainspringOf(wound, BARREL.r - 14, (barrel * Math.PI) / 180));
   // the floor the toys run on
@@ -978,7 +993,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const k = Math.min(1.250, (floor - words.bottom + 3) / 74);
   const drop = (1 - come) * (isShort ? 190 : 110);
   const side = n % 2 ? -1 : 1; // every second round they run back
-  const swing = -Math.cos(Math.min(1, a / 18) * Math.PI);
+  const swing = -Math.cos(Math.min(1, a / 36) * Math.PI);
   const face = n ? Math.sign(swing || 1) * Math.max(0.16, Math.abs(swing)) : 1; // they turn round on the spot
   const span = right - left;
   const placeOf = ({ from, to }: { from: number; to: number }, way: number) => left + span * (side > 0 ? mix(from, to, way) : mix(to, from, way));
@@ -986,8 +1001,8 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
     const way = toy.kind === "frog" ? frogAt(a).way : wayAt(a, toy.late);
     return { ...toy, x: placeOf(toy, way), y: floor + toy.down * (isShort ? 1 : 0.32), run: (toy.to - toy.from) * span * way, way };
   });
-  const shiver = (a < RELEASE ? hits * 1.200 + 0.6 * ramp(a, RELEASE - 12, RELEASE) * Math.sin(a * 2.600) : 0);
-  const puffs = HOPS.filter(({ up, air }) => a > up + air && a < up + air + 13);
+  const shiver = hits * 0.8;
+  const puffs = HOPS.filter(({ up, air }) => a > up + air && a < up + air + 26);
   const plate = [[BARREL.x, BARREL.y, 117], [KEY_AT.x, KEY_AT.y, 41], [WHEEL_AT.x, WHEEL_AT.y, 40], [BALANCE_AT.x, BALANCE_AT.y, 36]];
   const screw = (x: number, y: number, turn: number) => <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(${turn})`}><circle r="5" fill="#4C78D8" stroke={INK} strokeWidth="1.700" /><path d="M-3.500 0H3.500" stroke={INK} strokeWidth="1.700" /></g>;
   return (
@@ -999,7 +1014,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
         <linearGradient id={`${id}floor`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#3DB3A4" /><stop offset="1" stopColor="#217F78" /></linearGradient>
       </defs>
       <g transform={board.place}>
-        <g transform={worksFit(room)} opacity={ramp(t, 0, 6)}>
+        <g transform={worksFit(room)} opacity={soft(t, 0, 16)}>
           {/* movement plate with its pattern of stripes, blued screws and ruby bearings */}
           <path d={plate.map(([x, y, r]) => ellipse(x, y, r)).join("")} fill={INK} stroke={INK} strokeWidth="5" /><path d={plate.map(([x, y, r]) => ellipse(x, y, r)).join("")} fill={`url(#${id}plate)`} />
           <g clipPath={`url(#${id}clip)`}><path d={range(26).map((i) => `M${-90 + i * 16} -40L${-190 + i * 16} 240`).join("")} stroke="#C9973A" strokeWidth="5" opacity="0.22" /></g>
@@ -1011,7 +1026,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
             <circle r="6" fill="#C9D3E6" stroke={INK} strokeWidth="1.800" /><circle r="2.900" fill="#E0234E" stroke={INK} strokeWidth="1.200" />
           </g>
           <g transform={`translate(${BALANCE_AT.x} ${BALANCE_AT.y})`}>
-            <g transform={`rotate(${n1(beat * 200)})`} stroke={INK} strokeWidth="1.900"><path d={`${ellipse(0, 0, 25)}${ellipse(0, 0, 19.500)}`} fill={`url(#${id}rim)`} fillRule="evenodd" /><path d="M0 0L0 -20M0 0L17 10M0 0L-17 10" strokeWidth="6.500" /><path d="M0 0L0 -20M0 0L17 10M0 0L-17 10" stroke={BRASS.body} strokeWidth="3" />{range(9).map((i) => <path key={i} d="M0 -25v-3.500" transform={`rotate(${i * 40})`} strokeWidth="3.600" />)}</g>
+            <g transform={`rotate(${n1(beat * 150)})`} stroke={INK} strokeWidth="1.900"><path d={`${ellipse(0, 0, 25)}${ellipse(0, 0, 19.500)}`} fill={`url(#${id}rim)`} fillRule="evenodd" /><path d="M0 0L0 -20M0 0L17 10M0 0L-17 10" strokeWidth="6.500" /><path d="M0 0L0 -20M0 0L17 10M0 0L-17 10" stroke={BRASS.body} strokeWidth="3" />{range(9).map((i) => <path key={i} d="M0 -25v-3.500" transform={`rotate(${i * 40})`} strokeWidth="3.600" />)}</g>
             <path d={open(range(73).map((i) => { const r = 2.500 + i * 0.185 * (1 + 0.12 * beat); const q = i * 0.26 + beat * 1.600 * (1 - i / 72); return [Math.cos(q) * r, Math.sin(q) * r] as const; }))} fill="none" stroke="#2F62D9" strokeWidth="1.300" />
             <circle r="4" fill="#E0234E" stroke={INK} strokeWidth="1.500" />
           </g>
@@ -1027,7 +1042,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
             {range(isLite ? 6 : 12).map((i) => <circle key={i} r="2" cx={n1(Math.cos(i * 0.5236 + (barrel * Math.PI) / 180) * (BARREL.r - 7))} cy={n1(Math.sin(i * 0.5236 + (barrel * Math.PI) / 180) * (BARREL.r - 7))} fill={BRASS.deep} />)}
           </g>
           {/* pawl: rides over the teeth while the key turns, falls in with a click */}
-          <g transform={`translate(188 -8) rotate(${n1(118 + 9 * (a < RELEASE - 12 ? 1 - hits : 0) + (a >= RELEASE ? -24 : 0))})`} stroke={INK} strokeWidth="2"><path d="M-5 -4H22L29 3L20 5H-5Z" fill="#D9E1F0" /><circle r="5" fill="#4C78D8" /></g>
+          <g transform={`translate(188 -8) rotate(${n1(118 + 9 * (1 - hits) * (1 - soft(a, RELEASE - 14, 14) + soft(a, ROUND - 18, 18)) - 24 * soft(a, RELEASE - 4, 16) * (1 - soft(a, ROUND - 18, 18)))})`} stroke={INK} strokeWidth="2"><path d="M-5 -4H22L29 3L20 5H-5Z" fill="#D9E1F0" /><circle r="5" fill="#4C78D8" /></g>
           <path d={ellipse(100, 196, 88, 10)} fill="#6B3A1C" stroke={INK} strokeWidth="2.400" /><path d={ellipse(100, 193, 88, 9)} fill="#C98A4B" stroke={INK} strokeWidth="2" /><path d="M24 191q36 -6 76 -6.500" fill="none" stroke="#F0C08A" strokeWidth="2" />
         </g>
         <g transform={`translate(0 ${n1(drop)})`}>
@@ -1038,7 +1053,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
           <rect x={left - SPARE} y={foot - 15} width={span + SPARE * 2} height="60" fill="#F3C876" stroke={INK} strokeWidth="2.600" /><path d={`M${n1(left - SPARE)} ${n1(foot - 12.500)}H${n1(right + SPARE)}`} stroke="#FFE7B5" strokeWidth="2" />
           <path d={range(Math.ceil(span / 6) + 4).map((i) => `M${n1(left + i * 6)} ${n1(foot - 14)}v${i % 5 ? 4 : 8}`).join("")} stroke={INK} strokeWidth="1.300" />
           {range(Math.ceil(span / 30)).map((i) => <text key={i} x={n1(left + 30 * i + 32.500)} y={n1(foot - 1.500)} fontFamily={FONT.display} fontWeight="600" fontSize="9" fill={INK}>{i + 1}</text>)}
-          {puffs.map(({ up, air, end }) => { const age = a - up - air; const toy = toys[1]; const x = placeOf(toy, end); return <path key={up} d={range(6).map((i) => ellipse(x + (i - 2.500) * (5 + age * 1.300) * k * 0.6, toy.y - age * 0.4 - (i % 2) * 2, (2.200 + age * 0.2) * (1 - age / 14) * k)).join("")} fill="#DDF7F1" opacity="0.8" />; })}
+          {puffs.map(({ up, air, end }) => { const age = a - up - air; const toy = toys[1]; const x = placeOf(toy, end); return <path key={up} d={range(6).map((i) => ellipse(x + (i - 2.500) * (5 + age * 0.650) * k * 0.6, toy.y - age * 0.2 - (i % 2) * 2, (2.200 + age * 0.1) * swell((age + 5) / 31) * k + 0.01)).join("")} fill="#DDF7F1" opacity="0.8" />; })}
           {toys.map(({ kind, x, y, run, late, way }) => {
             const high = kind === "frog" ? frogAt(a).high : 0;
             const turned = angle * 1.500 + late * 30;
@@ -1046,7 +1061,7 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
             return (
               <g key={kind} transform={`translate(${n1(x + shiver)} ${n1(y)}) scale(${(k * side * face).toFixed(3)} ${k.toFixed(3)})`}>
                 <ellipse cx="2" cy="1" rx={n1(27 - high * 0.35)} ry="4.200" fill={INK} opacity={(0.32 - high * 0.005).toFixed(3)} />
-                {kind === "mouse" && isGoing && energy > 0.25 && <path d={`M-34 -4h${n1(-10 - 26 * energy)}M-30 -14h${n1(-6 - 20 * energy)}M-36 -22h${n1(-4 - 14 * energy)}`} stroke="#DDF7F1" strokeWidth="2.200" opacity="0.8" />}
+                {kind === "mouse" && isGoing && energy > 0.25 && <path style={{ opacity: soft(a - late, RELEASE, 20) * ramp(energy, 0.25, 0.5) }} d={`M-34 -4h${n1(-10 - 26 * energy)}M-30 -14h${n1(-6 - 20 * energy)}M-36 -22h${n1(-4 - 14 * energy)}`} stroke="#DDF7F1" strokeWidth="2.200" opacity="0.8" />}
                 <g transform={`translate(0 ${n1(-high)})`}>{kind === "frog" ? <TinFrog a={a} angle={turned} /> : kind === "chick" ? <TinChick steps={stepsAt(a, late)} angle={turned} isOn={isGoing && way > 0} /> : <TinMouse way={run / k} angle={turned} shake={isGoing ? Math.sqrt(energy) : 0} t={a} />}</g>
               </g>
             );
@@ -1059,23 +1074,23 @@ const WindUpBack: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
 /** The big key in front, marks at every click, and the object itself: it jerks, trembles and jumps for joy when the spring is let go. */
 const WindUpFront: React.FC<ObjectFx> = ({ size, duration, room = ROOM_ON_LONG, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, seen } = useFx({ ...fx, duration });
+  const { t, isOn, seen } = useSlowFx({ ...fx, duration }, 0.95);
   if (!isOn) return null;
   const { a } = roundOf(t);
   const most = Math.min(17, room * 0.5);
   const { high, turn } = kickAt(a, most);
   const hits = clickAt(a);
   const angle = keyAt(a);
-  const dust = landings(most).map((at, i) => ({ age: a - at, big: 1 - i * 0.45 })).filter(({ age }) => age >= 0 && age < 16);
+  const dust = landings().map((at, i) => ({ age: a - at, big: 1 - i * 0.45 })).filter(({ age }) => age >= 0 && age < 34);
   return (
     <>
       <i id={id} style={{ display: "none" }} />
       <style>{`[data-scene-object]:has(~ #${id}) { translate: 0 ${((-high * size) / 200).toFixed(2)}px; rotate: ${turn.toFixed(2)}deg; transform-origin: 50% 94%; }`}</style>
       <OnObject size={size} opacity={seen}>
-        {dust.map(({ age, big }) => <path key={big} d={range(10).map((i) => { const way = i % 2 ? 1 : -1; return ellipse(100 + way * (62 + (i >> 1) * 7 + age * 2.200), 192 - (i % 3) * 3 - age * 0.5, mix(4, 8, pick(i, "wud")) * big * (1 - age / 16) + 0.3); }).join("")} fill="#FFF7E2" stroke={BRASS.dark} strokeWidth="1.500" opacity="0.9" />)}
-        <g transform={worksFit(room)} opacity={ramp(t, 0, 6)}>
+        {dust.map(({ age, big }) => <path key={big} d={range(10).map((i) => { const way = i % 2 ? 1 : -1; return ellipse(100 + way * (62 + (i >> 1) * 7 + age * 0.9), 192 - (i % 3) * 3 - age * 0.25, mix(4, 8, pick(i, "wud")) * big * swell((age + 4) / 38) + 0.01); }).join("")} fill="#FFF7E2" stroke={BRASS.dark} strokeWidth="1.500" opacity="0.9" />)}
+        <g transform={worksFit(room)} opacity={soft(t, 0, 16)}>
           <g transform={`translate(${n1(KEY_AT.x)} ${n1(KEY_AT.y)})`}>
-            {hits > 0.15 && a < RELEASE && <path d={range(5).map((i) => { const q = -1.250 + i * 0.5; return `M${n1(Math.cos(q) * 41)} ${n1(Math.sin(q) * 41)}L${n1(Math.cos(q) * (41 + 11 * hits))} ${n1(Math.sin(q) * (41 + 11 * hits))}`; }).join("")} stroke={COLORS.red} strokeWidth="3.200" opacity={hits.toFixed(2)} />}
+            {hits > 0.02 && a < RELEASE && <path d={range(5).map((i) => { const q = -1.250 + i * 0.5; return `M${n1(Math.cos(q) * 41)} ${n1(Math.sin(q) * 41)}L${n1(Math.cos(q) * (41 + 11 * hits))} ${n1(Math.sin(q) * (41 + 11 * hits))}`; }).join("")} stroke={COLORS.red} strokeWidth="3.200" opacity={hits.toFixed(2)} />}
             <g transform={`translate(4 6) rotate(${n1(angle)})`} opacity="0.22"><path d="M0 9C-8 17 -33 18 -33 0S-8 -17 0 -9C8 -17 33 -18 33 0S8 17 0 9Z" fill={INK} /></g>
             <g transform={`rotate(${n1(angle)})`} stroke={INK} strokeWidth="2.600">
               <path d="M0 9C-8 17 -33 18 -33 0S-8 -17 0 -9C8 -17 33 -18 33 0S8 17 0 9ZM-20 -7a7 7 0 1 0 .01 0ZM20 -7a7 7 0 1 0 .01 0Z" fill={BRASS.body} fillRule="evenodd" />

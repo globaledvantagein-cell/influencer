@@ -1,5 +1,6 @@
 import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
+import { running, slide, soft } from "./packTiming";
 
 /**
  * Noodles. Fresh pasta does not stretch: a noodle that is wound up is as long as the way the plate or the fork has turned.
@@ -10,16 +11,16 @@ import { mix, pick, ramp, range } from "../vfxTools";
  */
 const TAU = Math.PI * 2;
 export const PRESS = { from: 30, to: 188 };
-const SPEED = (TAU * 7) / (PRESS.to - PRESS.from); // seven rings
+const SPEED = (TAU * 6) / (PRESS.to - PRESS.from); // six rings
 /** Angle of the plate: starts and stops softly, the press waits for it. */
 export const plateAngleAt = (t: number) => {
-  const soft = 14;
-  const a = t - PRESS.from + soft / 2;
+  const long = 26;
+  const a = t - PRESS.from + long / 2;
   if (a <= 0) return 0;
-  if (a < soft) return (SPEED * a * a) / (2 * soft);
-  const end = PRESS.to - PRESS.from + soft / 2;
-  if (a < end) return SPEED * (a - soft / 2);
-  return SPEED * (end - soft / 2 + 10 * (1 - Math.exp(-(a - end) / 10)));
+  if (a < long) return (SPEED * a * a) / (2 * long);
+  const end = PRESS.to - PRESS.from + long / 2;
+  if (a < end) return SPEED * (a - long / 2);
+  return SPEED * (end - long / 2 + 18 * (1 - Math.exp(-(a - end) / 18)));
 };
 export const STRANDS = 3;
 export const NEST = { rx: 95, flat: 0.135, step: 4.6, entry: Math.PI };
@@ -53,16 +54,13 @@ export const nestAt = (t: number) => {
 export const nestTopAt = (t: number) => (Math.min(plateAngleAt(t), SPEED * (PRESS.to - PRESS.from)) / TAU) * NEST.step;
 
 /** The fork: down, turning, up with its ball; it stays there and turns out slowly. */
-export const FORK = { down: 34, on: 52, off: 158, lift: 170 };
+export const FORK = { down: 22, on: 50, off: 158, lift: 176 };
 export const forkAt = (t: number) => {
-  const a = Math.max(0, t - FORK.on);
-  const w = 0.36;
-  const run = FORK.off - FORK.on;
-  const angle = a < 12 ? (w * a * a) / 24 : a < run ? w * (a - 6) : w * (run - 6 + 16 * (1 - Math.exp(-(a - run) / 16)));
-  const wound = Math.sqrt(Math.min(1, angle / (w * (run - 6))));
-  const low = EASE.inOut(ramp(t, FORK.down, FORK.on));
-  const lift = EASE.inOut(ramp(t, FORK.lift, FORK.lift + 34));
-  return { angle, wound, y: mix(0, 58, low) - lift * 50, lift, sway: lift * Math.sin((t - FORK.lift) * 0.16) * 3.4 * Math.exp(-Math.max(0, t - FORK.lift - 20) / 46) };
+  const angle = 0.22 * running(t, FORK.on, FORK.off, 26); // one turn in a second
+  const wound = Math.sqrt(angle / (0.22 * (FORK.off - FORK.on))) * soft(t, FORK.on, FORK.on + 40);
+  const low = soft(t, FORK.down, FORK.on);
+  const lift = soft(t, FORK.lift, FORK.lift + 56);
+  return { angle, wound, y: mix(0, 58, low) - lift * 50, lift, stirs: soft(t, FORK.on, FORK.on + 18) * (1 - soft(t, FORK.off, FORK.off + 22)), sway: lift * Math.sin((t - FORK.lift) * 0.12) * 2.6 * Math.exp(-Math.max(0, t - FORK.lift - 20) / 46) };
 };
 
 /** Letters: single lines in a box of 10 x 14, middle at 0 0. */
@@ -73,11 +71,11 @@ export const LETTERS: Record<string, string> = {
 export const WORD = "HALLO";
 const SOUP = [...WORD, "Ä", "S", "ß", "D", "Ü", "G", "E"];
 export const MEET = { from: 132, to: 186 };
-const FALL = 15;
+const FALL = 24;
 /** Every letter on a soup of radius 1: it falls in, goes round, and the five of the word find their places. */
 export const lettersAt = (t: number) => SOUP.flatMap((letter, i) => {
   const order = (i * 5) % SOUP.length; // they do not come in the right order
-  const start = 30 + order * 7;
+  const start = 26 + order * 7;
   const a = t - start;
   if (a < 0) return [];
   const isWord = i < WORD.length;
@@ -87,10 +85,10 @@ export const lettersAt = (t: number) => SOUP.flatMap((letter, i) => {
   const angle = (i / SOUP.length) * TAU * 3 + pick(i, "lta") + (0.075 / Math.max(0.55, far) ** 2) * slow * 0.55;
   const aside = isWord ? 0 : EASE.inOut(ramp(t, MEET.from, MEET.to)); // the others make room at the rim
   const float = { x: Math.cos(angle) * mix(far, 0.9, aside), y: Math.sin(angle) * mix(far, 0.86, aside), turn: Math.sin(angle * 1.3 + i) * 34 };
-  const k = isWord ? EASE.inOut(ramp(t, MEET.from + i * 5, MEET.to + i * 5 - 14)) : 0;
+  const k = isWord ? soft(t, MEET.from + i * 5, MEET.to + i * 5) : 0;
   const home = { x: (i - 2) * 0.255, y: 0.05 - 0.1 * Math.cos((i - 2) * 0.7), turn: (i - 2) * 5 };
-  const bob = Math.sin(t * 0.11 + i) * 0.012;
-  return [{ letter, i, x: mix(float.x, home.x, k), y: mix(float.y, home.y, k) + bob, turn: mix(float.turn, home.turn, k), drop: 1 - Math.min(1, a / FALL) ** 2, ring: a - FALL, isWord, k: isWord ? k : -aside * 0.7 }];
+  const bob = Math.sin(t * 0.08 + i) * 0.012;
+  return [{ letter, i, x: mix(float.x, home.x, k), y: mix(float.y, home.y, k) + bob, turn: mix(float.turn, home.turn, k), drop: 1 - Math.min(1, a / FALL) ** 2, grown: soft(a, 0, 10), ring: a - FALL, isWord, k: isWord ? k : -aside * 0.7 }];
 });
-/** Turn of the letter drum, one step for each letter. */
-export const drumAt = (t: number) => { const k = Math.max(0, Math.min(SOUP.length, (t - 23) / 7)); const n = Math.floor(k); return (n + EASE.inOut(Math.min(1, (k - n) * 1.8))) * 30; };
+/** Turn of the letter drum: one slot for each letter, without a stop between them. */
+export const drumAt = (t: number) => slide(t, 10, 26 + SOUP.length * 7 + 10, 0, SOUP.length * 30);

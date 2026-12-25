@@ -1,4 +1,5 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
+import { blend, puff, soft } from "./calm";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 import { DOOR_OPEN, DOOR_SHUT, LOOP, PIECES, doorAngle, drumAngle, drumSpeed, piece, spinRpm, tubShake } from "./washerMotion";
 import { type Vec3, camera } from "./physics";
 
@@ -80,7 +81,8 @@ const Cloth = ({ i, t, sx, sy }: { i: number; t: number; sx: number; sy: number 
   );
 };
 
-export const WasherObject: Draw = ({ t }) => {
+export const WasherObject: Draw = ({ t: time }) => {
+  const t = time * 0.75; // the whole wash in slow motion
   const c = t % LOOP;
   const spin = drumAngle(t);
   const speed = Math.abs(drumSpeed(t));
@@ -88,14 +90,14 @@ export const WasherObject: Draw = ({ t }) => {
   const mm = tubShake(t) * (W / 598);
   const swing = (spin * Math.PI) / 180;
   const [sx, sy] = [Math.cos(swing) * mm, Math.sin(swing) * mm * 0.8];
-  const tremble = Math.min(0.5, mm * 0.17) * Math.sin(t * 2.1);
-  const rattle = mm > 0.5 ? Math.abs(Math.sin(t * 1.7)) * mm * 0.5 : 0;
+  const tremble = Math.min(0.4, mm * 0.15) * Math.sin(t * 0.42); // the case sways a little, it does not shake
   const theta = (doorAngle(t) * Math.PI) / 180;
-  const isShut = doorAngle(t) < 0.5;
-  const isOn = c > DOOR_SHUT + 8 && c < DOOR_OPEN;
+  const back = soft(doorAngle(t), 0, 30); // the inner side of the door fades away before the glass, so the wash shows softly
+  const on = soft(c, DOOR_SHUT + 6, DOOR_SHUT + 18) * (1 - soft(c, DOOR_OPEN - 8, DOOR_OPEN + 2));
+  const ready = soft(c, 238, 250);
   const rpm = spinRpm(t);
   const water = Math.min(1, Math.max(0, (c - 24) / 26)) * (1 - Math.min(1, Math.max(0, (c - 160) / 14)));
-  const appear = back(t, 0, 13);
+  const appear = soft(time, 0, 24);
   const wet = inDrum(DEEP * 0.4, sx, sy);
   const wall = (n: number) => inDrum(n, sx, sy);
 
@@ -104,8 +106,8 @@ export const WasherObject: Draw = ({ t }) => {
   const G = (dx: number, dy: number, n = 0): Vec3 => F(C[0] - HINGE + (dx + HINGE) * Math.cos(theta) - n * Math.sin(theta), C[1] + dy, 1 + (dx + HINGE) * Math.sin(theta) + n * Math.cos(theta));
   const seesFront = cam.point(G(20, 0, 3))[0] - cam.point(G(-20, 0, 3))[0] > 0;
   const plane = (n: number) => (dx: number, dy: number) => G(dx, dy, n);
-  const minutes = c < 24 ? 0 : Math.max(0, 1 - (c - 24) / 212);
-  const time = `${Math.floor(minutes * 79 / 60)}:${String(Math.round(minutes * 79) % 60).padStart(2, "0")}`;
+  const minutes = Math.round(79 * Math.min(1, Math.max(0, 1 - (c - 24) / 212)));
+  const left = `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 
   const drum = (
     <>
@@ -151,9 +153,9 @@ export const WasherObject: Draw = ({ t }) => {
     </>
   );
   const level = DRUM * 0.86; // a shallow pool, no more
-  const glassFill = isOn || c > 8 ? "#A9C4E8" : SKY;
+  const glassFill = blend(soft(c, 4, 20), SKY, "#A9C4E8");
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={soft(time, 0, 14)}>
       <path d="M4 186 H196" {...o} />
       <g transform={`translate(${tremble} ${(1 - appear) * 50})`}>
         {[[8, 4], [W - 8, 4]].map(([u]) => { const [x, y] = cam.point(F(u, H, -4)); return <path key={u} d={`M${x} ${y - 1} V${y + 4}`} {...o} strokeWidth={8} />; })}
@@ -175,12 +177,12 @@ export const WasherObject: Draw = ({ t }) => {
           return (
             <>
               {[[YELLOW, YELLOW_D], [BLUE_L, BLUE], [RED, RED_D]].map(([fill, shade], i) => (
-                <g key={fill} transform={`translate(${x + (i - 1) * 1.4 + tremble * i} ${y - 5 - i * 7.2 - rattle * (0.5 + i * 0.35)})`}>
+                <g key={fill} transform={`translate(${x + (i - 1) * 1.4 + tremble * i} ${y - 5 - i * 7.2})`}>
                   <path d="M-21 4 Q-24 0 -21 -4 H20 Q24 0 20 4 Z" fill={fill} {...thin} />
                   <path d="M-17 1.4 H8" stroke={shade} strokeWidth="1.6" strokeLinecap="round" />
                 </g>
               ))}
-              <g transform={`translate(${bx} ${by - rattle * 0.7}) rotate(${tremble * 3})`}>
+              <g transform={`translate(${bx} ${by}) rotate(${tremble * 3})`}>
                 <path d="M-10 1 V-14 Q-10 -19 -6 -20 V-24 H3 V-20 Q11 -19 11 -10 V1 Z" fill="#8566B8" {...thin} />
                 <path d="M4 -16 Q8 -15 8 -10 V-5 Q5 -5 4 -8 Z" fill={PAPER} stroke={INK} strokeWidth="1.6" />
                 <rect x="-7.6" y="-29.4" width="12" height="6.4" rx="1.6" fill={PAPER} {...thin} />
@@ -199,10 +201,10 @@ export const WasherObject: Draw = ({ t }) => {
         <path d={line([F(0.1 * W, 0.115 * H), F(0.24 * W, 0.115 * H)])} stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />
         {(() => {
           const at = (dx: number, dy: number) => F(0.485 * W + dx, 0.09 * H + dy, 3);
-          const g = ((-90 + ease(t, 14, 20) * 120) * Math.PI) / 180;
+          const g = ((-90 + soft(t, 14, 28) * 120) * Math.PI) / 180;
           return (
             <>
-              {Array.from({ length: 11 }, (_, i) => { const q = ((-210 + i * 24) * Math.PI) / 180; const [x, y] = cam.point(at(Math.cos(q) * 9.4, Math.sin(q) * 9.4)); return <circle key={i} cx={x} cy={y} r="0.75" fill={i === 6 && isOn ? RED : GREY} />; })}
+              {Array.from({ length: 11 }, (_, i) => { const q = ((-210 + i * 24) * Math.PI) / 180; const [x, y] = cam.point(at(Math.cos(q) * 9.4, Math.sin(q) * 9.4)); return <circle key={i} cx={x} cy={y} r="0.75" fill={i === 6 ? blend(on, GREY, RED) : GREY} />; })}
               <path d={circle(at, 6.8)} fill={STEEL} {...thin} />
               <path d={circle(at, 4.6)} fill={PAPER} stroke={INK} strokeWidth="1.3" />
               <path d={line([at(Math.cos(g) * 2, Math.sin(g) * 2), at(Math.cos(g) * 6, Math.sin(g) * 6)])} stroke={RED} strokeWidth="2.2" strokeLinecap="round" />
@@ -210,12 +212,12 @@ export const WasherObject: Draw = ({ t }) => {
           );
         })()}
         <path d={rect(F, 0.61 * W, 0.045 * H, 0.89 * W, 0.135 * H, 1.8)} fill="#15161A" {...thin} />
-        {isOn && (() => {
+        {on > 0 && (() => {
           const [x, y] = cam.point(F(0.75 * W, 0.112 * H));
-          const text = rpm > 40 ? String(Math.min(1400, Math.round(rpm / 100) * 100) || 100) : c > 242 ? "0:00" : time;
-          return <text x={x} y={y} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="12.4" letterSpacing="0.8" fill={c > 242 ? "#7ED6A3" : "#FF6A5E"}>{text}</text>;
+          const text = rpm > 40 ? String(Math.min(1400, Math.round(rpm / 100) * 100) || 100) : c > 242 ? "0:00" : left;
+          return <text x={x} y={y} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="12.4" letterSpacing="0.8" opacity={on} fill={blend(ready, "#FF6A5E", "#7ED6A3")}>{text}</text>;
         })()}
-        {(() => { const [x, y] = cam.point(F(0.945 * W, 0.09 * H, 1)); return <g transform={`translate(${x} ${y})`}><circle r="3.4" fill={isOn ? (c > 242 ? GREEN : t % 20 < 12 ? RED : RED_D) : PAPER_D} stroke={INK} strokeWidth="1.6" /></g>; })()}
+        {(() => { const [x, y] = cam.point(F(0.945 * W, 0.09 * H, 1)); return <g transform={`translate(${x} ${y})`}><circle r="3.4" fill={PAPER_D} /><circle r="3.4" fill={blend(0.5 - 0.5 * Math.cos(t * 0.12), RED, RED_D)} opacity={on} /><circle r="3.4" fill={GREEN} opacity={on * ready} /><circle r="3.4" fill="none" stroke={INK} strokeWidth="1.6" /></g>; })()}
 
         {/* filter flap, bottom right */}
         <path d={rect(F, 0.72 * W, 0.845 * H, 0.94 * W, 0.965 * H, 3)} fill={CASE} stroke={CASE_S} strokeWidth="2" />
@@ -231,7 +233,7 @@ export const WasherObject: Draw = ({ t }) => {
           {Array.from({ length: PIECES }, (_, i) => i).sort((a, b) => ((b * 5) % 4) - ((a * 5) % 4)).map((i) => <Cloth key={i} i={i} t={t} sx={sx} sy={sy} />)}
           {/* in the spin the ring of cloth smears */}
           {blur > 0 && [0.62, 0.76, 0.9].map((r, i) => <path key={r} d={circle(wall(-12), DRUM * r, spin + i * 90, spin + i * 90 + 200)} fill="none" stroke={[RED, BLUE_L, YELLOW][i]} strokeWidth="4" strokeLinecap="round" opacity={0.38 * blur} />)}
-          {water > 0.3 && speed > 4 && [0, 1, 2, 3, 4].map((i) => { const k = ((t * 0.05 + i * 0.21) % 1); const [x, y] = cam.point(wet((i - 2) * 11 + Math.sin(i * 9) * 4, DRUM * (0.72 - Math.sin(k * Math.PI) * (0.22 + (i % 3) * 0.12)))); return <circle key={i} cx={x} cy={y} r={1.5 + (i % 2) * 0.6} fill={SKY} stroke={INK} strokeWidth="0.9" opacity={Math.sin(k * Math.PI)} />; })}
+          {water > 0.3 && speed > 4 && [0, 1, 2, 3, 4].map((i) => { const k = ((t * 0.0225 + i * 0.21) % 1); const [x, y] = cam.point(wet((i - 2) * 11 + Math.sin(i * 9) * 4, DRUM * (0.72 - Math.sin(k * Math.PI) * (0.22 + (i % 3) * 0.12)))); return <circle key={i} cx={x} cy={y} r={1.5 + (i % 2) * 0.6} fill={SKY} stroke={INK} strokeWidth="0.9" opacity={Math.sin(k * Math.PI)} />; })}
           {/* rubber seal: folds that stand still; its inner lip follows the tub */}
           <path d={circle((x, y) => F(C[0] + x, C[1] + y, -1), HOLE - 0.4)} fill="none" stroke={SEAL} strokeWidth="6.4" />
           <path d={circle((x, y) => F(C[0] + x + sx * 0.5, C[1] + y + sy * 0.5, -5), HOLE - 1.4)} fill="none" stroke={SEAL_D} strokeWidth="3" />
@@ -239,12 +241,12 @@ export const WasherObject: Draw = ({ t }) => {
         </g>
         <path d={circle((x, y) => F(C[0] + x, C[1] + y, 0.4), HOLE + 2.6)} fill="none" stroke={INK} strokeWidth="2.4" />
         {/* water running down inside the glass while it fills */}
-        {c > 24 && c < 62 && [0, 1, 2].map((i) => { const k = Math.min(1, Math.max(0, (c - 24 - i * 5) / 24)); const [x0, y0] = cam.point(F(C[0] - 10 + i * 9, C[1] - GLASS + 5, -2)); return k > 0 && k < 1 ? <path key={i} d={`M${x0} ${y0} q${2 - i} ${k * 14} 0 ${k * 26} t0 ${k * 16}`} fill="none" stroke={SKY} strokeWidth="2.4" strokeLinecap="round" opacity={0.9 * (1 - k)} /> : null; })}
+        {c > 24 && c < 72 && [0, 1, 2].map((i) => { const k = Math.min(1, Math.max(0, (c - 24 - i * 6) / 34)); const [x0, y0] = cam.point(F(C[0] - 10 + i * 9, C[1] - GLASS + 5, -2)); return k > 0 && k < 1 ? <path key={i} d={`M${x0} ${y0} q${2 - i} ${k * 14} 0 ${k * 26} t0 ${k * 16}`} fill="none" stroke={SKY} strokeWidth="2.4" strokeLinecap="round" opacity={0.9 * puff(k)} /> : null; })}
 
         {/* ---- door ---- */}
         {seesFront ? (
           <g strokeLinejoin="round">
-            {!isShut && <path d={circle(plane(-2), RING)} fill={CASE_S} {...o} strokeWidth={4} />}
+            {back > 0 && <path d={circle(plane(-2), RING)} fill={CASE_S} {...o} strokeWidth={4} opacity={back} />}
             <path d={`${circle(plane(4), RING)} ${circle(plane(4), GLASS)}`} fillRule="evenodd" fill={PAPER} {...o} strokeWidth={4} />
             <path d={circle(plane(4), RING - 2.6, -60, 40)} fill="none" stroke={CASE_D} strokeWidth="3.4" strokeLinecap="round" />
             <path d={`${circle(plane(4.6), BLACK)} ${circle(plane(4.6), GLASS)}`} fillRule="evenodd" fill={DARK} stroke={INK} strokeWidth="2.2" />
@@ -273,7 +275,7 @@ export const WasherObject: Draw = ({ t }) => {
         {/* hinge */}
         <path d={cam.path([F(C[0] - HINGE - 2, C[1] - 11, 1), F(C[0] - HINGE + 3, C[1] - 11, 1), F(C[0] - HINGE + 3, C[1] + 11, 1), F(C[0] - HINGE - 2, C[1] + 11, 1)])} fill={STEEL} {...thin} />
         {/* the click of the latch */}
-        {(() => { const k = (c - DOOR_SHUT - 7) / 8; if (k <= 0 || k >= 1) return null; const [x, y] = cam.point(F(C[0] + RING + 3, C[1], 4)); return [-32, 0, 32].map((g) => <path key={g} d={`M${3 + k * 4} 0 H${8 + k * 7}`} {...d} strokeWidth={2.8} opacity={1 - k} transform={`translate(${x} ${y}) rotate(${g})`} />); })()}
+        {(() => { const k = (c - DOOR_SHUT - 5) / 20; if (k <= 0 || k >= 1) return null; const [x, y] = cam.point(F(C[0] + RING + 3, C[1], 4)); return [-32, 0, 32].map((g) => <path key={g} d={`M${3 + k * 4} 0 H${8 + k * 7}`} {...d} strokeWidth={2.8} opacity={puff(k)} transform={`translate(${x} ${y}) rotate(${g})`} />); })()}
       </g>
     </g>
   );

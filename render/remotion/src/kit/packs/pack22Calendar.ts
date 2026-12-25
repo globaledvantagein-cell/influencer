@@ -1,12 +1,13 @@
-import { mix, pick, ramp } from "../vfxTools";
+import { mix, pick } from "../vfxTools";
 import { type Page, type Spot, springAt } from "./pack15Page";
+import { hump, inOut, settle, soft } from "./packTiming";
 
 /**
  * A tear-off calendar with a German word for every day of one week; Sunday, the day of rest, stays on it.
- *  - A sheet is torn along its holes from the left to the right: first slowly, then the rest gives way at once.
- *  - In the air it is quick at first and is slowed down by drag (distance = 1 - e^(-kt)), and it tumbles; beside the words it
- *    turns its edge to us, so nothing lies in front of them.
- *  - On the cord it is a pendulum that swings out, and its weight pulls the cord down a little.
+ *  - A sheet is torn along its holes from the left to the right, softly, and goes on into the air from there.
+ *  - In the air it glides like paper in slow motion and turns round once; beside the words it turns its edge to us, so
+ *    nothing lies in front of them.
+ *  - On the cord it sways once and hangs still, and its weight pulls the cord down a little.
  */
 export const DAYS = [
   { day: "MONTAG", article: "der", noun: "Vertrag", english: "contract" },
@@ -23,16 +24,18 @@ export const GENDER = { der: "#1F6FEB", die: "#D93025", das: "#22A05A" } as cons
 export const COUNT = 6; // sheets that are torn off
 export const [SHEET_W, SHEET_H] = [48, 60];
 
-const EVERY = 35; // frames of one day
-const FIRST = 36;
-const RIP = 15;
-const FLY = 44;
+const EVERY = 38; // ticks of one day
+const FIRST = 42;
+const RIP = 28;
+const FLY = 60;
 export const tornAt = (i: number) => FIRST + i * EVERY;
 /** How far sheet i is torn off: 0 ... 1. */
-export const ripOf = (i: number, t: number) => { const s = ramp(t, tornAt(i) - RIP, tornAt(i)); return s < 0.6 ? 0.9 * s * s : mix(0.324, 1, ((s - 0.6) / 0.4) ** 1.5); };
+export const ripOf = (i: number, t: number) => soft(t, tornAt(i) - RIP, tornAt(i));
+/** In the air the sheet straightens again from the pose in which it came off. */
+export const straightAt = (i: number, t: number) => 1 - soft(t, tornAt(i), tornAt(i) + 26);
 export const hangsAt = (i: number) => tornAt(i) + FLY;
 /** Share of the current day that is over, for the sunlight that wanders over the desk. */
-export const dayTime = (t: number) => { const s = (t - FIRST + EVERY) / EVERY; return s < 0 || s > COUNT + 1 ? -1 : s - Math.floor(s); };
+export const dayTime = (t: number) => { const s = (t - FIRST + EVERY) / (EVERY * 2); return s < 0 || s > COUNT / 2 ? -1 : s - Math.floor(s); };
 
 /* ---------------------------------------------------------------- places */
 export type Hook = { x: number; row: number };
@@ -47,14 +50,14 @@ export const cordsOf = ({ board, isShort }: Page) => {
 export const cordY = (x: number, row: number, base: number, { hooks }: { hooks: Hook[] }, from: number, to: number, t: number) => {
   const s = (x - from) / (to - from);
   const sag = 9 * 4 * s * (1 - s);
-  return base + sag + hooks.reduce((sum, hook, i) => { if (hook.row !== row) return sum; const weight = 5 * springAt(t - hangsAt(i), 0.3, 0.1); return sum + weight * Math.max(0, 1 - Math.abs(x - hook.x) / (x < hook.x ? hook.x - from + 1 : to - hook.x + 1)); }, 0);
+  return base + sag + hooks.reduce((sum, hook, i) => { if (hook.row !== row) return sum; const weight = 5 * springAt(t - hangsAt(i) + 4, 0.13); return sum + weight * Math.max(0, 1 - Math.abs(x - hook.x) / (x < hook.x ? hook.x - from + 1 : to - hook.x + 1)); }, 0);
 };
-export const swingOf = (i: number, t: number) => { const age = t - hangsAt(i); return age < 0 ? 0 : 17 * Math.exp(-age / 34) * Math.sin(age * 0.2) * (i % 2 ? 1 : -1) + 1.6 * Math.sin(t / 19 + i * 1.7) * ramp(age, 20, 60); };
+export const swingOf = (i: number, t: number) => { const age = t - hangsAt(i); return age < 0 ? 0 : settle(age, 7, 52) * (i % 2 ? 1 : -1) + 1.6 * Math.sin(t / 23 + i * 1.7) * soft(age, 10, 70); };
 /** When all hang there, the sheets turn round one after the other: German, English, German ... `turn` = cosine of the angle. */
 export const turnedAt = (i: number, t: number) => {
   const time = t - hangsAt(COUNT - 1) - 16 - i * 6;
   if (time < 0) return 0;
-  const [pause, long] = [58, 20];
+  const [pause, long] = [84, 40];
   const n = Math.floor(time / pause);
   const s = Math.min(1, (time - n * pause) / long);
   return n + s * s * (3 - 2 * s);
@@ -63,8 +66,8 @@ export const turnedAt = (i: number, t: number) => {
 /** Flight of a sheet through its way points: place, size (0 = as on the calendar, 1 = as on the cord), tilt and turn. */
 export const flightAt = (i: number, t: number, way: readonly Spot[]) => {
   const s = Math.min(1, Math.max(0, (t - tornAt(i)) / FLY));
-  const drag = (1 - Math.exp(-3.1 * s)) / (1 - Math.exp(-3.1));
-  const run = mix(s * s * (3 - 2 * s), drag, 0.62);
+  const early = s ** 0.84; // leaves softly and has a longer landing than start
+  const run = early * early * early * (10 - 15 * early + 6 * early * early);
   const lengths = way.slice(1).map(([x, y], n) => Math.hypot(x - way[n][0], y - way[n][1]));
   const total = lengths.reduce((a, b) => a + b, 0);
   let rest = run * total;
@@ -75,13 +78,14 @@ export const flightAt = (i: number, t: number, way: readonly Spot[]) => {
   const q = Math.min(1, rest / lengths[n]);
   const spline = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * q + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * q * q + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * q ** 3);
   const air = Math.sin(Math.PI * Math.min(1, run * 1.02));
-  return { x: spline(0), y: spline(1), small: run, tilt: air * 24 * Math.sin(s * 9 + i), flip: Math.cos(Math.PI * 2 * run) };
+  return { x: spline(0), y: spline(1), small: run, tilt: air * 15 * Math.sin(s * 5 + i), flip: Math.cos(Math.PI * 2 * run) };
 };
-/** Small things on the desk hop when a sheet comes off: a throw of 0.95 up and gravity 0.16, `late` frames after it. */
-export const hopAt = (t: number, late: number) => Math.max(0, ...DAYS.map((_, i) => { const age = t - tornAt(i) - late; return i < COUNT && age > 0 ? 0.95 * age - 0.08 * age * age : 0; }));
-/** Bits of paper that jump off the holes when a sheet is torn. */
+/** Small things on the desk lift a little and sink again when a sheet comes off, `late` ticks after it. */
+export const hopAt = (t: number, late: number) => DAYS.reduce((sum, _, i) => sum + (i < COUNT ? 2 * hump(t - tornAt(i) - late, 34) : 0), 0);
+/** Bits of paper that float off the holes when a sheet is torn, and how clearly they are seen. */
+export const crumbsSeen = (i: number, t: number) => inOut(t - tornAt(i) + 14, 66, 12, 26);
 export const crumbsAt = (i: number, t: number): { x: number; y: number; turn: number }[] => {
-  const age = t - tornAt(i) + 3;
-  if (age < 0 || age > 34) return [];
-  return Array.from({ length: 7 }, (_, n) => { const own = pick(i * 7 + n, "crumb"); return { x: mix(-34, 34, n / 6) + (own - 0.5) * age * 1.7 * Math.exp(-age / 40), y: -(1.3 + own) * age + 0.075 * age * age, turn: age * 17 * (own - 0.5) }; });
+  const age = t - tornAt(i) + 14;
+  if (age < 0 || age > 66) return [];
+  return Array.from({ length: 7 }, (_, n) => { const own = pick(i * 7 + n, "crumb"); return { x: mix(-34, 34, n / 6) + (own - 0.5) * age * 0.85 * Math.exp(-age / 80), y: -(0.6 + 0.5 * own) * age + 0.0165 * age * age, turn: age * 7 * (own - 0.5) }; });
 };

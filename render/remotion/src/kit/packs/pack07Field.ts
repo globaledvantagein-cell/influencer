@@ -73,7 +73,7 @@ export const outlineOf = ({ x, y, step, cols, rows, v }: Grid, level = 0): strin
     const [i, j] = [n % cols, Math.floor(n / cols)];
     return [x + (i + (isDown ? 0 : k)) * step, y + (j + (isDown ? k : 0)) * step];
   };
-  const mid = (a: readonly number[], b: readonly number[]) => `${((a[0] + b[0]) / 2).toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}`;
+  const mid = (a: readonly number[], b: readonly number[]) => `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`;
   let d = "";
   for (const start of next.keys()) {
     if (!next.has(start)) continue;
@@ -86,7 +86,7 @@ export const outlineOf = ({ x, y, step, cols, rows, v }: Grid, level = 0): strin
       edge = to;
     }
     if (ring.length < 4) continue;
-    d += `M${mid(ring[ring.length - 1], ring[0])}${ring.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(p, ring[(i + 1) % ring.length])}`).join("")}Z`;
+    d += `M${mid(ring[ring.length - 1], ring[0])}${ring.map((p, i) => `Q${p[0].toFixed(2)} ${p[1].toFixed(2)} ${mid(p, ring[(i + 1) % ring.length])}`).join("")}Z`;
   }
   return d;
 };

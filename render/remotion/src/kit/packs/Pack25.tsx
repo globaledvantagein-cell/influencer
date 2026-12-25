@@ -4,17 +4,19 @@ import { deriveZone, type SceneZone } from "../textZone";
 import { FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
+import { hump, inOut, settle, soft as softly, standUp } from "./packTiming";
 import { arcAt, corkAt, floatAt, JOURNEY, nightAt, NIGHT, DAWN, openAt, OPENS, POPS, seaAt, travelled, windAt } from "./pack25Bottle";
 import { DONE, foldsOf, grownAt, GROWS, growthAt, LANDS, larvaAt, twigsOf } from "./pack25Coral";
-import { armAt, bellOf, bodyAt, closedAt, FIRST, HERO, litTimes, PLANKTON, type Swim, trailAt } from "./pack25Jelly";
+import { armAt, bellOf, blinkAt, bodyAt, closedAt, FIRST, HERO, litTimes, PLANKTON, type Swim, trailAt } from "./pack25Jelly";
 import { type Beach, BRING, carriedAt, edgeAt, laceOf, LETTER, type P, runOf, SHELL_SPOTS, upTime, WASH, wavesAt, wetAt, WORD, WORD_WIDE } from "./pack25Tide";
-import { boatAt, CATCH, circleAt, deepAt, FILLS, foamAt, formsAt, isHidden, LIP, lyingAt, pulledAt, RISES, SAVED, scarsAt, seen, turned, type View } from "./pack25Whirl";
+import { boatAt, CATCH, circleAt, deepAt, FILLS, foamAt, formsAt, LIP, lyingAt, pulledAt, RISES, SAVED, scarsAt, seen, turned, type View, visibleAt } from "./pack25Whirl";
 
 /**
  * Effects of the sea. Laws and numbers are in the motion file of each effect; here they are only drawn. The scene part
  * plays in the lower page and beside the words, the object part round the object; both share one clock.
  */
-const n1 = (v: number) => v.toFixed(1);
+const PACE = 0.88; // all stories of this pack run a little slower than the clock
+const n1 = (v: number) => v.toFixed(2);
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
 const open = (points: readonly P[]) => `M${points.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`;
 const poly = (points: readonly P[]) => `${open(points)}Z`;
@@ -87,11 +89,11 @@ const Find: React.FC<{ kind: number; tone: number }> = ({ kind, tone }) => {
   );
 };
 
-/** A sanderling: runs on whirring legs before the water and after it. `run` = steps of its legs, `lean` -1 .. 1. */
-const Sanderling: React.FC<{ x: number; y: number; k: number; run: number; isMoving: boolean; look: number; peck: number }> = ({ x, y, k, run, isMoving, look, peck }) => {
-  const leg = (s: number) => { const a = isMoving ? Math.sin(run * 2.4 + s * Math.PI) * 9 : s * 5 - 2; const up = isMoving ? Math.max(0, Math.cos(run * 2.4 + s * Math.PI)) * 6 : 0; return `M${s * 6 - 2} 12L${n1(s * 4 + a * 0.4 - 4)} ${n1(20 - up)}L${n1(s * 5 + a)} ${n1(31 - up)}l5 1`; };
+/** A sanderling: runs before the water and after it. `run` = angle of its legs, `go` 0 = stands .. 1 = runs. */
+const Sanderling: React.FC<{ x: number; y: number; k: number; run: number; go: number; look: number; peck: number }> = ({ x, y, k, run, go, look, peck }) => {
+  const leg = (s: number) => { const a = mix(s * 5 - 2, Math.sin(run + s * Math.PI) * 9, go); const up = go * Math.max(0, Math.cos(run + s * Math.PI)) ** 2 * 6; return `M${s * 6 - 2} 12L${n1(s * 4 + a * 0.4 - 4)} ${n1(20 - up)}L${n1(s * 5 + a)} ${n1(31 - up)}l5 1`; };
   return (
-    <g transform={`translate(${n1(x)} ${n1(y - (isMoving ? Math.abs(Math.sin(run * 2.4)) * 3 : 0))}) scale(${n1(look * k * 10)} ${n1(k * 10)}) scale(0.1)`}>
+    <g transform={`translate(${n1(x)} ${n1(y - go * Math.sin(run) ** 2 * 3)}) scale(${n1(look * k * 10)} ${n1(k * 10)}) scale(0.1)`}>
       <path d={ellipse(2, 33, 26, 5)} fill={SAND.dark} opacity="0.35" />
       <path d={leg(0) + leg(1)} fill="none" stroke={INK} strokeWidth="4.4" />
       <path d="M-34 -4C-24 -16 -4 -22 10 -14C22 -8 20 8 8 13C-8 19 -22 10 -34 -4Z" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
@@ -118,13 +120,13 @@ const BeachChair: React.FC = () => (
   </g>
 );
 
-const Crab: React.FC<{ t: number; glad: number; isMoving: boolean }> = ({ t, glad, isMoving }) => {
-  const step = isMoving ? t * 0.9 : 0;
-  const claw = (s: 1 | -1) => { const up = glad * (16 + 7 * Math.sin(t * 0.42 + (s > 0 ? 1.2 : 0))); const [x, y] = [s * 50, -18 - up]; const bite = 5 + 5 * Math.max(0, Math.sin(t * 0.21 + s)); return <g key={s}><path d={`M${s * 28} -8Q${s * 46} -4 ${x} ${n1(y + 6)}`} fill="none" stroke={INK} strokeWidth="13" /><path d={`M${s * 28} -8Q${s * 46} -4 ${x} ${n1(y + 6)}`} fill="none" stroke="#F0563C" strokeWidth="6.5" /><path d={`M${x} ${n1(y + 8)}C${x + s * 19} ${n1(y + 4)} ${x + s * 19} ${n1(y - 17)} ${n1(x + s * bite)} ${n1(y - 23)}L${x + s * 2} ${n1(y - 9)}L${n1(x - s * bite * 0.8)} ${n1(y - 21)}C${x - s * 14} ${n1(y - 10)} ${x - s * 10} ${n1(y + 7)} ${x} ${n1(y + 8)}Z`} fill="#F0563C" stroke={INK} strokeWidth="4" /></g>; };
+const Crab: React.FC<{ t: number; glad: number; go: number }> = ({ t, glad, go }) => {
+  const step = t * 0.5;
+  const claw = (s: 1 | -1) => { const up = glad * (16 + 7 * Math.sin(t * 0.17 + (s > 0 ? 1.2 : 0))); const [x, y] = [s * 50, -18 - up]; const bite = 5 + 5 * Math.max(0, Math.sin(t * 0.12 + s)) ** 2; return <g key={s}><path d={`M${s * 28} -8Q${s * 46} -4 ${x} ${n1(y + 6)}`} fill="none" stroke={INK} strokeWidth="13" /><path d={`M${s * 28} -8Q${s * 46} -4 ${x} ${n1(y + 6)}`} fill="none" stroke="#F0563C" strokeWidth="6.5" /><path d={`M${x} ${n1(y + 8)}C${x + s * 19} ${n1(y + 4)} ${x + s * 19} ${n1(y - 17)} ${n1(x + s * bite)} ${n1(y - 23)}L${x + s * 2} ${n1(y - 9)}L${n1(x - s * bite * 0.8)} ${n1(y - 21)}C${x - s * 14} ${n1(y - 10)} ${x - s * 10} ${n1(y + 7)} ${x} ${n1(y + 8)}Z`} fill="#F0563C" stroke={INK} strokeWidth="4" /></g>; };
   return (
     <g>
       <path d={ellipse(0, 24, 52, 8)} fill={SAND.dark} opacity="0.4" />
-      <path d={[-1, 1].flatMap((s) => range(3).map((i) => { const lift = isMoving ? Math.max(0, Math.sin(step + i * 2.1 + (s > 0 ? 1.5 : 0))) * 7 : 0; const wide = isMoving ? Math.cos(step + i * 2.1 + (s > 0 ? 1.5 : 0)) * 5 : 0; return `M${s * 24} ${4 + i * 4}L${n1(s * (44 + i * 2) + wide)} ${n1(-2 + i * 7 - lift)}L${n1(s * (54 - i * 3) + wide)} ${n1(18 + i * 5 - lift)}`; })).join("")} fill="none" stroke={INK} strokeWidth="6" />
+      <path d={[-1, 1].flatMap((s) => range(3).map((i) => { const lift = go * Math.max(0, Math.sin(step + i * 2.1 + (s > 0 ? 1.5 : 0))) ** 2 * 7; const wide = go * Math.cos(step + i * 2.1 + (s > 0 ? 1.5 : 0)) * 5; return `M${s * 24} ${4 + i * 4}L${n1(s * (44 + i * 2) + wide)} ${n1(-2 + i * 7 - lift)}L${n1(s * (54 - i * 3) + wide)} ${n1(18 + i * 5 - lift)}`; })).join("")} fill="none" stroke={INK} strokeWidth="6" />
       {([-1, 1] as const).map(claw)}
       <path d="M-11 -18V-32M11 -18V-32" stroke={INK} strokeWidth="5" />
       <path d="M-36 -4C-36 -24 36 -24 36 -4C36 14 20 20 0 20S-36 14 -36 -4Z" fill="#F0563C" stroke={INK} strokeWidth="4.6" /><path d="M-24 10C-10 17 12 17 26 8C22 18 -18 20 -24 10Z" fill="#B93220" /><path d="M-24 -9Q-12 -16 4 -15" fill="none" stroke="#FFB49E" strokeWidth="5" /><path d="M-7 5Q0 10 7 5" fill="none" stroke={INK} strokeWidth="3" />
@@ -135,6 +137,7 @@ const Crab: React.FC<{ t: number; glad: number; isMoving: boolean }> = ({ t, gla
 
 /** One wave on the sand: a film of water, deeper bands behind it, the lace of its foam and the thick edge with its shadow. */
 const SwashSheet: React.FC<{ plan: BeachPlan; W: number; H: number; t: number; wave: ReturnType<typeof wavesAt>[number]; isLite: boolean }> = ({ plan: { beach, k }, W, H, t, wave, isLite }) => {
+  const id = useId().replace(/:/g, "");
   const run = runOf(wave, t);
   if (run <= 0.004) return null;
   const isBack = t - wave.at > upTime(wave);
@@ -152,17 +155,17 @@ const SwashSheet: React.FC<{ plan: BeachPlan; W: number; H: number; t: number; w
   // old foam is pulled long by the water that runs back, and its bubbles burst
   const long = 1 + back * 0.9;
   const deep = 190 * k * Math.min(1, run * 1.6);
-  const holes = laceOf(W / k).filter((c) => c.d > 12).map((c) => { const y = c.d * k * long; const born = Math.min(1, (c.d * k) / Math.max(30, deep)); const s = Math.min(0.99, mix(0.62, 0.95, born) + back * 0.16); const x = c.x * k; const y0 = edge(x) + y; return y > deep * long + 40 * k || s > 0.985 ? "" : soft(c.ring.map(([a, b]): P => [x + a * s * k, y0 + b * s * k * long])); }).join("");
+  const holes = laceOf(W / k).filter((c) => c.d > 12).map((c) => { const y = c.d * k * long; const born = Math.min(1, (c.d * k) / Math.max(30, deep)); const s = Math.min(0.99, mix(0.62, 0.95, born) + back * 0.16); const x = c.x * k; const y0 = edge(x) + y; return y > deep * long + 60 * k ? "" : soft(c.ring.map(([a, b]): P => [x + a * s * k, y0 + b * s * k * long])); }).join("");
   const bore = range(Math.ceil(W / (150 * k)) + 1).map((i) => { const x = (i * 150 + 70 * pick(i + wave.seed * 9, "bore")) * k; const w = mix(34, 62, pick(i, "borew")) * k; const y = edge(x) + (252 + 26 * pick(i + wave.seed, "borey")) * k * long; return soft(range(14).map((j): P => { const a = (j / 14) * Math.PI * 2; const up = Math.sin(a) < 0 ? 15 + 5 * (j % 2) : 6; return [x + Math.cos(a) * w, y + Math.sin(a) * up * k + ((x - W / 2) / W) * 10]; })); }).join("");
   const streaks = range(Math.ceil(W / (120 * k))).map((i) => { const x = (i * 120 + 60 * pick(i + wave.seed * 5, "streak")) * k; const l = mix(20, 46, pick(i, "streakl")) * k; const y = edge(x) + mix(205, 380, pick(i + wave.seed, "streaky")) * k; return `M${n1(x - l)} ${n1(y)}q${n1(l * 0.5)} ${n1(-9 * k)} ${n1(l)} 0t${n1(l)} 0`; }).join("");
   const sheet = `${open(front)}L${open([...fine].reverse().map((x): P => [x, edge(x) + deep * long * 0.82 + 16 * k * Math.sin(x / (52 * k) + wave.seed)])).slice(1)}Z`;
   return (
     <g opacity={ramp(run, 0, 0.24).toFixed(2)}>
-      <path d={open(front)} fill="none" stroke={SAND.dark} strokeWidth={12 * k} opacity={n1(0.36 * (1 - back * 0.6))} transform={`translate(${5 * k} ${-6 * k})`} />
+      <path d={open(front)} fill="none" stroke={SAND.dark} strokeWidth={12 * k} opacity={(0.36 * (1 - back * 0.6)).toFixed(3)} transform={`translate(${5 * k} ${-6 * k})`} />
       <path d={under(0)} fill="#8FE0DC" opacity="0.62" /><path d={under(74 * k)} fill="#54C4D2" opacity="0.6" /><path d={under(190 * k)} fill="#2FA3C6" opacity="0.7" /><path d={under(300 * k)} fill="#1F86B4" opacity="0.6" />
       {/* the crest that follows, broken into pieces, and the light on its back */}
       <path d={bore} fill="#FFFFFF" stroke="#8FD3E2" strokeWidth={3 * k} /><path d={streaks} fill="none" stroke="#D8F6F8" strokeWidth={4.6 * k} />
-      {!isLite && <path d={`${sheet}${holes}`} fill="#FFFFFF" fillRule="evenodd" opacity={n1(0.92 - 0.35 * back)} />}
+      {!isLite && <><clipPath id={`${id}foam`}><path d={sheet} /></clipPath><path d={`${sheet}${holes}`} clipPath={`url(#${id}foam)`} fill="#FFFFFF" fillRule="evenodd" opacity={(0.92 - 0.35 * back).toFixed(3)} /></>}
       <path d={`${open(front)}L${open(rear).slice(1)}Z`} fill="#FFFFFF" /><path d={open(rear)} fill="none" stroke="#A9DDE6" strokeWidth={5 * k} />
       <path d={open(front)} fill="none" stroke={INK} strokeWidth={n1(mix(5, 3.4, back) * k)} />
     </g>
@@ -171,22 +174,23 @@ const SwashSheet: React.FC<{ plan: BeachPlan; W: number; H: number; t: number; w
 
 const TideBeach: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx(fx);
+  const { t: now0, W, H, isLite, isOn, seen } = useFx(fx);
   if (!isOn) return null;
+  const t = now0 * PACE;
   const page = pageOf(zone, W, H);
   const plan = beachPlan(page);
   const { k, high, left, top, beach, dune, hill } = plan;
   const { isShort } = page;
-  const come = 1 - EASE.out(ramp(t, 0, 24));
+  const come = 1 - softly(t, 0, 34);
   const xs = range(61).map((i) => (i / 60) * W);
   const waves = wavesAt(t);
   // the water smooths the letters as long as it stands on them
-  const under = ramp(t, WASH + 16, WASH + 62);
+  const under = softly(t, WASH + 14, WASH + 72);
   const wet = xs.map((x): P => [x, wetAt(beach, x, t) - 3]);
   const now = (x: number) => Math.min(beach.rest, ...waves.map((w) => edgeAt(beach, w, x, t)));
   const sheen = 0.62 * Math.exp(-Math.max(0, t - WASH - 90) / 260);
   // puddles of sky in the wet sand, each dries from its edge
-  const mirrors = range(12).map((i) => { const x = (pick(i, "mx") * (isShort ? 0.94 : 0.42) + (isShort ? 0.03 : 0.12)) * W; const y0 = wetAt(beach, x, t) + 34 * k; const y = y0 + pick(i, "my") * (beach.rest - y0); const w = mix(34, 92, pick(i, "mw")) * k * Math.min(1, sheen * 2); return y > now(x) - 14 * k || w < 6 * k ? "" : soft(range(10).map((j): P => { const a = (j / 10) * Math.PI * 2; return [x + Math.cos(a) * w * (1 + 0.2 * Math.sin(j * 2.3 + i)), y + Math.sin(a) * w * 0.13]; })); }).join("");
+  const mirrors = range(12).map((i) => { const x = (pick(i, "mx") * (isShort ? 0.94 : 0.42) + (isShort ? 0.03 : 0.12)) * W; const y0 = wetAt(beach, x, t) + 34 * k; const y = y0 + pick(i, "my") * (beach.rest - y0); const w = mix(34, 92, pick(i, "mw")) * k * Math.min(1, sheen * 2) * softly(now(x) - 14 * k - y, 0, 70 * k); return w < 1 ? "" : soft(range(10).map((j): P => { const a = (j / 10) * Math.PI * 2; return [x + Math.cos(a) * w * (1 + 0.2 * Math.sin(j * 2.3 + i)), y + Math.sin(a) * w * 0.13]; })); }).join("");
   const ground = `${open(xs.map((x): P => [x, dune(x)]))}L${W + 10} ${H + 10}H-10Z`;
   const [ab, sage] = [written(plan, 0, 2), written(plan, 2, 6)];
   const chair = isShort ? { x: W - 190, y: dune(W - 190) + 78, s: 0.84 } : { x: W - 150, y: dune(W - 150) + 66, s: 0.8 * (hill / 150) };
@@ -199,14 +203,14 @@ const TideBeach: React.FC<SceneFx> = ({ zone, ...fx }) => {
     const ease = (at: number) => range(7).reduce((sum, j) => sum + want(at + 5 - j * 2.2), 0) / 7;
     const y = Math.max(top + high + 70 * k, ease(t));
     const speed = Math.abs(ease(t + 1) - ease(t - 1));
-    const isMoving = speed > 0.9;
-    const wait = (t + i * 23) % 64;
-    return { x: x + 26 * k * Math.sin(t / 47 + i), y: y - 34 * k, isMoving, run: t * 0.5 + i, look: i === 1 ? -1 : 1, peck: isMoving ? 0 : ramp(wait, 30, 34) * (1 - ramp(wait, 40, 45)) };
+    const go = softly(speed, 0.4, 1.8);
+    const wait = (t + i * 29) % 84;
+    return { x: x + 26 * k * Math.sin(t / 47 + i), y: y - 34 * k, go, run: t * 0.55 + i, look: i === 1 ? -1 : 1, peck: (1 - go) * softly(wait, 30, 46) * (1 - softly(wait, 52, 72)) };
   });
-  const crabWay = ramp(t, 218, 250); // it stops over the Z: the U must stay open at its top
-  const glad = EASE.outBack(ramp(t, 252, 264));
+  const crabWay = softly(t, 214, 264); // it stops over the Z: the U must stay open at its top
+  const glad = softly(t, 258, 284);
   const size = high * 0.118;
-  const sun = ramp(t, 236, 262);
+  const sun = ramp(t, 244, 300);
   return (
     <Full opacity={seen}>
       <defs><linearGradient id={`${id}sand`} x2="0" y2="1"><stop offset="0" stopColor="#FBE8BC" /><stop offset="0.45" stopColor={SAND.main} /><stop offset="1" stopColor="#E5B871" /></linearGradient></defs>
@@ -231,15 +235,15 @@ const TideBeach: React.FC<SceneFx> = ({ zone, ...fx }) => {
           const s = size * mix(0.88, 1.16, pick(i, "size"));
           const kind = [0, 3, 0, 1, 0, 3, 2, 0, 1][i % 9];
           const cx = mix(x0, x1, go); const cy = mix(y0, y1, go);
-          return cy > H + 40 * k ? null : <g key={i} transform={`translate(${n1(cx)} ${n1(cy)})`}><ellipse cx={n1(s * 0.2)} cy={n1(s * 0.7)} rx={n1(s * 1.05)} ry={n1(s * 0.5)} fill={SAND.dark} opacity="0.4" /><g transform={`rotate(${n1((1 - go) * 420 * (i % 2 ? 1 : -1) + (pick(i, "turn") - 0.5) * 70)}) scale(${n1(s)})`}><Find kind={kind} tone={i} /></g></g>;
+          return cy > H + 40 * k ? null : <g key={i} transform={`translate(${n1(cx)} ${n1(cy)})`}><ellipse cx={n1(s * 0.2)} cy={n1(s * 0.7)} rx={n1(s * 1.05)} ry={n1(s * 0.5)} fill={SAND.dark} opacity="0.4" /><g transform={`rotate(${n1((1 - go) * 200 * (i % 2 ? 1 : -1) + (pick(i, "turn") - 0.5) * 70)}) scale(${n1(s)})`}><Find kind={kind} tone={i} /></g></g>;
         })}
         {/* the calm sea, then every wave on top of it */}
         <path d={`M-10 ${beach.rest}${range(12).map((i) => `Q${n1(((i + 0.5) * W) / 12)} ${n1(beach.rest + (i % 2 ? 9 : -9) * k + 5 * Math.sin(t * 0.05 + i))} ${n1(((i + 1) * W) / 12)} ${beach.rest}`).join("")}V${H + 10}H-10Z`} fill="#45B8CE" stroke="#FFFFFF" strokeWidth={9 * k} />
         {waves.map((wave) => <SwashSheet key={wave.at} plan={plan} W={W} H={H} t={t} wave={wave} isLite={isLite} />)}
         <path d={range(8).map((i) => { const x = ((i * 0.29 + 0.05) % 1) * W + 16 * Math.sin(t * 0.03 + i); const y = mix(beach.rest + 26 * k, H - 8, (i * 0.41) % 1); const l = mix(28, 62, pick(i, "sea")) * k; return `M${n1(x - l)} ${n1(y)}q${n1(l / 2)} ${n1(-9 * k)} ${n1(l)} 0t${n1(l)} 0`; }).join("")} fill="none" stroke="#E6FAFB" strokeWidth={4.4 * k} />
         {birds.map((b, i) => <Sanderling key={i} {...b} k={k * 1.12} />)}
-        {t > 212 && <g transform={`translate(${n1(mix(-90 * k, left + 0.3 * high, crabWay))} ${n1(top - 44 * k)}) scale(${k})`}><Crab t={t} glad={glad} isMoving={crabWay < 1} /></g>}
-        {sun > 0 && sun < 1 && <path d={range(9).map((i) => { const a = Math.PI * (1.08 + (i / 8) * 0.84); const [cx, cy, r] = [left + 0.95 * high, top + high * 0.5, high * mix(1.12, 1.3, EASE.out(sun))]; const l = high * 0.2 * (1 - sun); return i === 6 || i === 5 ? "" : `M${n1(cx + Math.cos(a) * r)} ${n1(cy + Math.sin(a) * r * 0.72)}l${n1(Math.cos(a) * l)} ${n1(Math.sin(a) * l)}`; }).join("")} stroke="#E2571E" strokeWidth={8 * k} fill="none" />}
+        {t > 212 && <g transform={`translate(${n1(mix(-90 * k, left + 0.3 * high, crabWay))} ${n1(top - 44 * k)}) scale(${k})`}><Crab t={t} glad={glad} go={softly(t, 212, 224) * (1 - softly(t, 250, 264))} /></g>}
+        {sun > 0 && sun < 1 && <path d={range(9).map((i) => { const a = Math.PI * (1.08 + (i / 8) * 0.84); const [cx, cy, r] = [left + 0.95 * high, top + high * 0.5, high * mix(1.1, 1.32, sun)]; const l = high * 0.17 * Math.sin(Math.PI * sun); return i === 6 || i === 5 ? "" : `M${n1(cx + Math.cos(a) * r)} ${n1(cy + Math.sin(a) * r * 0.72)}l${n1(Math.cos(a) * l)} ${n1(Math.sin(a) * l)}`; }).join("")} stroke="#E2571E" strokeWidth={8 * k} fill="none" opacity={n1(inOut(sun, 1, 0.3, 0.4))} />}
       </g>
     </Full>
   );
@@ -263,18 +267,19 @@ const POSTS = [{ x: -74, top: 152, w: 9 }, { x: -56, top: 134, w: 10 }, { x: -35
 /** Round the object: a sandbank in shallow water that breathes with the same waves, old groynes, and two gulls that wait for the good news. */
 const TideBank: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isOn, seen } = useFx({ duration, ...fx });
+  const { t: now, isOn, seen } = useFx({ duration, ...fx });
   if (!isOn) return null;
-  const come = EASE.outBack(ramp(t, 2, 20));
+  const t = now * PACE;
+  const come = softly(t, 0, 34);
   const run = Math.max(0, ...wavesAt(t).map((w) => runOf(w, t, 6) * (w.isTongue ? 1 : 0.5)));
   const ring = (rx: number, ry: number, bump: number, n = 96) => range(n).map((i): P => { const a = (i / n) * Math.PI * 2; const q = 1 + 0.02 * Math.sin(a * 3 + t * 0.03) + 0.014 * Math.sin(a * 5 - 1) + bump * Math.abs(Math.sin(a * 18)); return [100 + Math.cos(a) * rx * q, 187 + Math.sin(a) * ry * q]; });
   const dry = [mix(136, 104, run), mix(13.5, 10, run)] as const;
   const post = POSTS.map((p) => ({ ...p, foot: 189 }));
   // the second gull comes in from the right, brakes with high wings and sits down when the word is complete
-  const land = ramp(t, 222, 262);
-  const glide = EASE.out(land);
-  const guest = { x: mix(330, 238, glide), y: mix(34, 104, land) - 22 * Math.sin(land * Math.PI) };
-  const cry = (at: number) => (t > at && t < at + 44 ? Math.max(0, Math.sin(((t - at) / 11) * Math.PI)) : 0);
+  const land = softly(t, 212, 268);
+  const guest = { x: mix(330, 238, land), y: mix(34, 104, land) - 22 * Math.sin(land * Math.PI) };
+  const sits = softly(t, 262, 278); // it folds its wings when it stands
+  const cry = (at: number) => hump(t - at, 30) + hump(t - at - 32, 30);
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <defs><linearGradient id={`${id}wood`}><stop offset="0" stopColor="#8E6A48" /><stop offset="0.4" stopColor="#B99470" /><stop offset="1" stopColor="#6B4C30" /></linearGradient></defs>
@@ -293,8 +298,13 @@ const TideBank: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
             <path d={`M${p.x - 1.5} ${p.top + 5}v${n1((p.foot - p.top) * 0.4)}M${p.x + 2} ${p.top + 10}v${n1((p.foot - p.top) * 0.25)}`} stroke="#5B3F26" strokeWidth="1.2" />
           </g>
         ))}
-        <g transform={`translate(-34 ${n1(92.5 - cry(264) * 2)})`}><Gull look={7 * Math.sin(t / 19) * ramp(Math.sin(t / 31), 0, 0.5) - cry(264) * 20} cry={cry(264)} /></g>
-        {land > 0 && <g transform={`translate(${n1(guest.x)} ${n1(guest.y)}) scale(-1 1) rotate(${n1(-16 * Math.sin(land * Math.PI))})`}><Gull wing={t < 268 ? 34 + 34 * Math.sin((t - 222) * mix(0.34, 0.62, land)) : undefined} cry={cry(286)} look={-cry(286) * 20} /></g>}
+        <g transform={`translate(-34 ${n1(92.5 - cry(278) * 2)})`}><Gull look={7 * Math.sin(t / 19) * ramp(Math.sin(t / 31), 0, 0.5) - cry(278) * 20} cry={cry(278)} /></g>
+        {land > 0 && (
+          <g transform={`translate(${n1(guest.x)} ${n1(guest.y)}) scale(-1 1) rotate(${n1(-16 * Math.sin(land * Math.PI))})`}>
+            {sits > 0 && <g opacity={n1(Math.min(1, sits * 2))}><Gull cry={cry(300)} look={-cry(300) * 20} /></g>}
+            {sits < 1 && <g opacity={n1(softly(land, 0, 0.16) * Math.min(1, 2 - sits * 2))}><Gull wing={mix(34, 8, sits) + 34 * (1 - land * 0.5) * (1 - sits) * Math.sin((t - 212) * 0.27)} /></g>}
+          </g>
+        )}
       </g>
     </OnObject>
   );
@@ -327,9 +337,9 @@ const Form: React.FC<{ i: number }> = ({ i }) => {
   );
 };
 /** A paper boat with a pennant, 130 wide, its keel at 0 0. */
-const PaperBoat: React.FC<{ flap: number; isSafe: boolean }> = ({ flap, isSafe }) => (
+const PaperBoat: React.FC<{ flap: number; safe: number }> = ({ flap, safe }) => (
   <g stroke={INK} strokeWidth="5">
-    <path d="M2 -52V-104" strokeWidth="6" /><path d={`M4 -102Q${n1(18)} ${n1(-106 + flap)} 32 ${n1(-97 - flap)}L4 -84Z`} fill={isSafe ? "#22A05A" : "#DD1F26"} strokeWidth="4" />
+    <path d="M2 -52V-104" strokeWidth="6" /><path d={`M4 -102Q${n1(18)} ${n1(-106 + flap)} 32 ${n1(-97 - flap)}L4 -84Z`} fill={blend("#DD1F26", "#22A05A", safe)} strokeWidth="4" />
     <path d="M-32 -26L0 -72L34 -26Z" fill="#FFFFFF" /><path d="M0 -72L34 -26H8Z" fill="#CBD8EC" /><path d="M-18 -30L-3 -52M-9 -30L-1 -42" stroke="#93A2BC" strokeWidth="3" />
     <path d="M-66 -40L-30 -26H34L66 -40L40 2Q0 8 -38 2Z" fill="#FFFFFF" /><path d="M66 -40L40 2Q22 6 6 6L34 -26Z" fill="#CBD8EC" /><path d="M-38 2L-30 -26M40 2L34 -26" strokeWidth="3" />
     <path d="M-48 -26L-41 -10M-24 -15H2M-24 -6H-6" stroke="#93A2BC" strokeWidth="3.4" />
@@ -360,12 +370,13 @@ const Folder: React.FC<{ tick: number }> = ({ tick }) => (
 
 const Whirlpool: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen: shown } = useFx(fx);
+  const { t: now, W, H, isLite, isOn, seen: shown } = useFx(fx);
   if (!isOn) return null;
+  const t = now * PACE;
   const page = pageOf(zone, W, H);
   const { k, horizon, view, deck, rope, crane, berth } = whirlPlan(page);
   const { isShort, object } = page;
-  const come = 1 - EASE.out(ramp(t, 0, 26));
+  const come = 1 - softly(t, 0, 36);
   const q = deepAt(t);
   const feel = turned(t);
   const swell = (x: number, d: number) => Math.sin(x / (70 * k) + t * 0.06 + d) * 5 * k + Math.sin(x / (31 * k) - t * 0.045 + d * 2) * 2.4 * k;
@@ -378,30 +389,34 @@ const Whirlpool: React.FC<SceneFx> = ({ zone, ...fx }) => {
 
   // the boat: round the hole, caught, pulled to its berth, then it rides the swell
   const here = boatAt(t);
-  const last = seen(view, 1, boatAt(CATCH).r, boatAt(CATCH).a);
+  const floats = seen(view, q, here.r, here.a);
+  const last = t < CATCH ? floats : seen(view, 1, here.r, here.a);
   const out = pulledAt(t);
+  const held = softly(t, CATCH - 8, CATCH + 26); // the rope takes over
   const bob = 3.4 * k * Math.sin(t * 0.13);
-  const boat: P = t < CATCH ? seen(view, q, here.r, here.a) : [mix(last[0], berth[0], out), mix(last[1], berth[1], out) + bob * out - 16 * k * Math.sin(out * Math.PI)];
+  const boat: P = [mix(last[0], berth[0], out), mix(last[1], berth[1], out) + bob * out - 16 * k * Math.sin(out * Math.PI)];
   const far = (y: number) => mix(0.9, 1.4, ramp(y, horizon, H - 200 * k)) * (isShort ? 1 : 0.84);
-  const boatTurn = t < CATCH ? 17 * Math.cos(here.a) * q + 4 * Math.sin(t * 0.17) : (1 - out) * 9 - 13 * Math.sin(out * Math.PI) + 3.4 * Math.sin(t * 0.11);
+  const boatTurn = mix(17 * Math.cos(here.a) * q, (1 - out) * 9 - 13 * Math.sin(out * Math.PI), held) + 3.6 * Math.sin(t * 0.11);
   // the buoy: let go, it falls on its rope, hops over the water to the boat, from then on they belong together
   const top: P = [rope, deck - 128];
-  const throwAt = CATCH - 24;
-  const fly = ramp(t, throwAt, CATCH - 2);
-  const [drop, hop] = [ramp(fly, 0, 0.5), ramp(fly, 0.5, 1)]; // first down beside the words, then under them to the boat
+  const throwAt = CATCH - 50;
+  const fly = ramp(t, throwAt, CATCH + 2);
+  const [drop, hop, lay] = [softly(fly, 0, 0.66), softly(fly, 0.44, 1), softly(fly, 0.1, 1)]; // first down beside the words, then under them to the boat
   const hang: P = [rope, deck + (isShort ? 150 : 40) * k];
   const beside: P = [boat[0] + 58 * k * far(boat[1]), boat[1] - 2 * k];
-  const buoy: P = t < throwAt ? [hang[0] + 7 * k * Math.sin(t * 0.09), hang[1]] : fly < 1 ? [mix(hang[0], beside[0], hop), mix(mix(hang[1], horizon - 12 * k, drop * drop), beside[1], hop * hop) - 34 * k * Math.sin(hop * Math.PI)] : beside;
-  const tight = ramp(t, CATCH, CATCH + 12);
-  const slack = t < throwAt ? 0 : (1 - tight) * 70 * k + (t > SAVED ? 26 * k * ramp(t, SAVED, SAVED + 20) : 0);
+  const sways = 7 * k * Math.sin(t * 0.09) * (1 - softly(t, throwAt - 24, throwAt));
+  const buoy: P = [mix(hang[0], beside[0], hop) + sways, mix(mix(hang[1], horizon - 12 * k, drop), beside[1], hop * hop) - 34 * k * Math.sin(hop * Math.PI) ** 2];
+  const tight = softly(t, CATCH - 2, CATCH + 26);
+  const slack = (softly(fly, 0.3, 0.9) * (1 - tight) * 70 + 26 * softly(t, SAVED - 6, SAVED + 34)) * k;
   // outside the words the rope goes straight down, below them it turns to the boat
-  const bendY = Math.min(buoy[1] - 10, horizon - 6 * k);
-  const line = t < throwAt ? `M${n1(top[0])} ${n1(top[1])}L${n1(buoy[0])} ${n1(buoy[1] - 34 * k)}` : `M${n1(top[0])} ${n1(top[1])}L${n1(rope)} ${n1(Math.min(bendY, buoy[1]))}Q${n1(rope - slack * 0.3)} ${n1(mix(bendY, buoy[1], 0.55) + slack)} ${n1(buoy[0] + 20 * k)} ${n1(buoy[1] - 4 * k)}`;
-  const reel = t < CATCH ? fly * -220 : out * 900;
-  const strain = tight * (1 - ramp(t, SAVED - 8, SAVED)) * (0.7 + 0.3 * Math.sin(t * 0.9));
-  // what comes up again: air first, then the folder, which bounces out like every light thing and swings (damped)
+  const knot: P = [buoy[0] + 20 * k * lay, buoy[1] - mix(34, 4, lay) * k];
+  const bendY = Math.min(knot[1], horizon - 6 * k);
+  const line = `M${n1(top[0])} ${n1(top[1])}L${n1(mix(knot[0], rope, softly(fly, 0, 0.4)))} ${n1(bendY)}Q${n1(rope - slack * 0.3)} ${n1(mix(bendY, knot[1], 0.55) + slack)} ${n1(knot[0])} ${n1(knot[1])}`;
+  const reel = lay * -220 + out * 900;
+  const strain = tight * (1 - softly(t, SAVED - 24, SAVED)) * (0.8 + 0.2 * Math.sin(t * 0.2));
+  // what comes up again: air first, then the folder, slowly, like every light thing; it sways once
   const up = t - RISES;
-  const rise = up > 0 ? 1 - Math.exp(-up / 9) * Math.cos(up * 0.27) : 0;
+  const rise = Math.max(0, standUp(up, 52));
   const fileY = view.y + (1 - rise) * 190 * k + 4 * k * Math.sin(t * 0.1);
   const filed = Math.min(1.12 * k, (view.y - page.near) / 152); // never taller than the room under the words
   const rings = [0, 14, 30, 52, 80].map((d) => t - RISES + 6 - d).filter((a) => a > 0 && a < 90);
@@ -436,48 +451,53 @@ const Whirlpool: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <path d={`${open(range(46).map((i): P => { const x = (i / 45) * (W + 20) - 10; return [x, horizon + swell(x, 0) * 0.5]; }))}V${H + 20}H-10Z`} fill={`url(#${id}sea)`} stroke={INK} strokeWidth={5 * k} />
         <path d={range(isShort ? 9 : 14).map((i) => { const y = mix(horizon + 46 * k, H - 24 * k, (i * 0.618 + 0.2) % 1); const x = ((pick(i, "lensx") * (W + 400) + t * 0.8 * k) % (W + 400)) - 200; const l = mix(90, 190, pick(i, "lensl")) * k * far(y); return `M${n1(x - l)} ${n1(y)}Q${n1(x)} ${n1(y - 26 * k * far(y))} ${n1(x + l)} ${n1(y)}Q${n1(x)} ${n1(y + 7 * k)} ${n1(x - l)} ${n1(y)}Z`; }).join("")} fill="#2A97BE" opacity="0.55" />
         {/* swell of the open sea; it dies away towards the hole */}
-        <path d={range(isShort ? 20 : 26).map((i) => { const y = mix(horizon + 20 * k, H - 6, ((i * 0.618) % 1) ** 1.1); const x = ((pick(i, "swx") * W + t * (0.5 + 0.5 * far(y)) * k) % (W + 160)) - 80; const l = mix(20, 58, pick(i, "swl")) * k * far(y); const r = Math.hypot((x - view.x) / k, (y - view.y) / k / view.flat); return r < 430 && q > 0.1 ? "" : `M${n1(x - l)} ${n1(y)}q${n1(l * 0.5)} ${n1(-10 * k * far(y))} ${n1(l)} 0t${n1(l)} 0`; }).join("")} stroke="#E4F8FA" strokeWidth={4.6 * k} fill="none" />
+        <path d={range(isShort ? 20 : 26).map((i) => { const y = mix(horizon + 20 * k, H - 6, ((i * 0.618) % 1) ** 1.1); const x = ((pick(i, "swx") * W + t * (0.5 + 0.5 * far(y)) * k) % (W + 160)) - 80; const calm = mix(20, 58, pick(i, "swl")) * k * far(y); const far0 = Math.hypot((x - view.x) / k, (y - view.y) / k / view.flat); const l = calm * (1 - softly(q, 0.02, 0.3) * (1 - softly(far0, 400, 520))) * softly(x, -80, 40) * (1 - softly(x, W - 40, W + 80)); return l < 0.5 ? "" : `M${n1(x - l)} ${n1(y)}q${n1(l * 0.5)} ${n1(-10 * k * far(y))} ${n1(l)} 0t${n1(l)} 0`; }).join("")} stroke="#E4F8FA" strokeWidth={4.6 * k} fill="none" />
         {/* the hole, circle in circle, darker with the depth */}
         {q > 0.02 && radii.map((r, i) => <path key={i} d={poly(circleAt(view, q, r, feel, isLite ? 32 : 60))} fill={DEPTHS[i]} stroke={i > 1 ? "#6FCBDD" : "none"} strokeWidth={2 * k} strokeOpacity="0.45" opacity={i < 2 ? Math.min(1, q * 1.4).toFixed(2) : ramp(q, 0, 0.3).toFixed(2)} />)}
-        {q > 0.1 && <path d={scarsAt(view, q, feel, isLite ? 10 : 22).map(open).join("")} stroke="#8FE0EC" strokeWidth={2.6 * k} fill="none" opacity={n1(0.5 * q)} />}
+        {q > 0.1 && <path d={scarsAt(view, q, feel, isLite ? 10 : 22).map(open).join("")} stroke="#8FE0EC" strokeWidth={2.6 * k} fill="none" opacity={n1(0.5 * q * softly(q, 0.1, 0.3))} />}
         <path d={foam.filter((s) => s.isDark).map((s) => poly(s.line)).join("")} fill="#0B4A7C" opacity="0.5" /><path d={foam.filter((s) => !s.isDark).map((s) => poly(s.line)).join("")} fill="#F2FCFE" />
         {forms.map((f, n) => {
           const wide = mix(0.52, 1.05, ramp(f.r, 30, 330)) * k * f.fresh;
           const lie = lyingAt(view, q, f.r, f.a, f.spin, wide);
-          if (isHidden(view, q, f.r, lie.p)) return null;
-          // the file is open: the last forms jump into it, one after the other
-          const jump = ramp(t, RISES + 12 + n * 2.6, RISES + 26 + n * 2.6);
+          const shows = visibleAt(view, q, f.r, lie.p, 34);
+          if (shows < 0.01) return null;
+          // the file is open: the last forms float into it, one after the other
+          const jump = softly(t, RISES + 34 + n * 5, RISES + 72 + n * 5);
           if (jump >= 1) return null;
-          if (jump > 0) return <g key={f.i} transform={`translate(${n1(mix(lie.p[0], view.x + 14 * k, jump))} ${n1(mix(lie.p[1], view.y - 100 * filed, jump) - (isShort ? 130 : 18) * Math.sin(jump * Math.PI))}) rotate(${n1((1 - jump) * 200)}) scale(${(filed * 0.86).toFixed(2)})`}><Form i={f.i} /></g>;
-          return <g key={f.i}><path d={ellipse(lie.p[0] + 4 * k, lie.p[1] + 8 * k, 40 * wide, 20 * wide)} fill="#063A63" opacity="0.35" /><g transform={lie.matrix}><Form i={f.i} /></g></g>;
+          const upright = softly(jump, 0, 0.5); // from lying on the water to standing before the file
+          const [turn, big] = [((1 - jump) * 110 * Math.PI) / 180, filed * 0.86 * (1 - 0.3 * softly(jump, 0.7, 1))];
+          const stand = [Math.cos(turn) * big, Math.sin(turn) * big, -Math.sin(turn) * big, Math.cos(turn) * big];
+          const place = [mix(lie.p[0], view.x + 14 * k, jump), mix(lie.p[1], view.y - 100 * filed, jump) - (isShort ? 130 : 18) * Math.sin(jump * Math.PI) ** 2];
+          const matrix = `matrix(${[...lie.parts.map((part, i) => mix(part, stand[i], upright)), ...place].map((v) => v.toFixed(3)).join(" ")})`;
+          return <g key={f.i} opacity={n1(shows * (1 - softly(jump, 0.76, 1)))}><path d={ellipse(lie.p[0] + 4 * k, lie.p[1] + 8 * k, 40 * wide, 20 * wide)} fill="#063A63" opacity={n1(0.35 * (1 - softly(jump, 0, 0.3)))} /><g transform={matrix}><Form i={f.i} /></g></g>;
         })}
-        {q > 0.1 && <><path d={lipFoam(9, -7)} fill="#0B4A7C" opacity="0.5" /><path d={lipFoam(8, 0)} fill="#FFFFFF" /><path d={open(lip.slice(9, 32))} stroke="#8FD3E2" strokeWidth={n1(3 * k)} fill="none" strokeDasharray={`${30 * k} ${16 * k} ${12 * k} ${22 * k}`} strokeDashoffset={n1(-feel * 6 * k)} transform={`translate(0 ${2 * k})`} /></>}
+        {q > 0.1 && <><path d={lipFoam(9, -7)} fill="#0B4A7C" opacity={n1(0.5 * softly(q, 0.1, 0.3))} /><path d={lipFoam(8, 0)} fill="#FFFFFF" opacity={n1(softly(q, 0.1, 0.25))} /><path opacity={n1(softly(q, 0.1, 0.35))} d={open(lip.slice(9, 32))} stroke="#8FD3E2" strokeWidth={n1(3 * k)} fill="none" strokeDasharray={`${30 * k} ${16 * k} ${12 * k} ${22 * k}`} strokeDashoffset={n1(-feel * 6 * k)} transform={`translate(0 ${2 * k})`} /></>}
         {/* the water closes, rings run out, the folder comes up */}
-        {rings.map((a) => <path key={Math.round(a - t)} d={mark(view.x, view.y, (30 + a * 4.4) * k)} fill="none" stroke="#F2FCFE" strokeWidth={n1(9 * k * (1 - a / 90))} />)}
-        {t > FILLS + 14 && t < RISES + 14 && <path d={range(16).map((i) => { const age = t - FILLS - 14 - pick(i, "airt") * 20; const r = age > 0 && age < 16 ? mix(5, 14, pick(i, "airr")) * k * Math.min(1, age / 5) : 0; return r > 1 ? ellipse(view.x + (pick(i, "airx") - 0.5) * 170 * k, view.y + (pick(i, "airy") - 0.5) * 50 * k, r, r * 0.8) : ""; }).join("")} fill="#D8F6F8" stroke={INK} strokeWidth={3 * k} />}
+        {rings.map((a) => <path key={Math.round(a - t)} d={mark(view.x, view.y, (30 + a * 3.6) * k)} fill="none" stroke="#F2FCFE" strokeWidth={n1(9 * k * inOut(a, 90, 18, 45))} />)}
+        {t > FILLS + 14 && t < RISES + 52 && <path d={range(16).map((i) => { const age = t - FILLS - 14 - pick(i, "airt") * 30; const r = mix(5, 14, pick(i, "airr")) * k * inOut(age, 36, 14, 16); return r > 0.4 ? ellipse(view.x + (pick(i, "airx") - 0.5) * 170 * k, view.y + (pick(i, "airy") - 0.5) * 50 * k, r, r * 0.8) : ""; }).join("")} fill="#D8F6F8" stroke={INK} strokeWidth={3 * k} />}
         {up > 0 && (
           <g>
-            <path d={ellipse(float.x + 10 * k, view.y + 12 * k, 96 * filed, 27 * filed)} fill="#0B4A7C" opacity="0.35" />
-            <g clipPath={`url(#${id}air)`}><g transform={`translate(${view.x} ${n1(fileY + 26 * k)}) rotate(${n1(-5 + 9 * Math.exp(-up / 24) * Math.sin(up * 0.2) + 1.6 * Math.sin(t * 0.07))}) scale(${filed.toFixed(3)})`}><Folder tick={EASE.out(ramp(up, 14, 26))} /></g></g>
-            <path d={range(11).map((i) => { const a = (i / 10) * Math.PI; return ellipse(view.x + 8 * k + Math.cos(a) * float.w, view.y + 13 * k + Math.sin(a) * 9 * k, (9 + 4 * Math.sin(i * 2 + t * 0.1)) * k, 7 * k); }).join("")} fill="#FFFFFF" stroke="#8FD3E2" strokeWidth={2 * k} />
-            <path d={range(12).map((i) => { const a = -Math.PI * mix(0.2, 0.8, i / 11); const v = mix(7, 12, pick(i, "spv")) * k; const [x, y] = [Math.cos(a) * v * up * 1.1, Math.sin(a) * v * up + 0.42 * k * up * up]; return y > 8 * k || up > 46 ? "" : ellipse(view.x + x, view.y + y, mix(4, 9, pick(i, "spr")) * k); }).join("")} fill="#D8F6F8" stroke={INK} strokeWidth={3 * k} />
+            <path d={ellipse(float.x + 10 * k, view.y + 12 * k, 96 * filed, 27 * filed)} fill="#0B4A7C" opacity={n1(0.35 * softly(up, 0, 24))} />
+            <g clipPath={`url(#${id}air)`}><g transform={`translate(${view.x} ${n1(fileY + 26 * k)}) rotate(${n1(-5 + settle(up, 6, 70) + 1.6 * Math.sin(t * 0.07))}) scale(${filed.toFixed(3)})`}><Folder tick={softly(up, 38, 68)} /></g></g>
+            <path d={range(11).map((i) => { const a = (i / 10) * Math.PI; return ellipse(view.x + 8 * k + Math.cos(a) * float.w, view.y + 13 * k + Math.sin(a) * 9 * k, (9 + 4 * Math.sin(i * 2 + t * 0.1)) * k * softly(up, 0, 26), 7 * k * softly(up, 0, 26)); }).join("")} fill="#FFFFFF" stroke="#8FD3E2" strokeWidth={2 * k} />
+            <path d={up > 96 ? "" : range(12).map((i) => { const a = -Math.PI * mix(0.2, 0.8, i / 11); const v = mix(3.2, 5.4, pick(i, "spv")) * k; const [x, y] = [Math.cos(a) * v * up * 1.1, Math.sin(a) * v * up + 0.08 * k * up * up]; const r = mix(4, 9, pick(i, "spr")) * k * softly(up, 0, 12) * softly(10 * k - y, 0, 26 * k); return r < 0.4 ? "" : ellipse(view.x + x, view.y + y, r); }).join("")} fill="#D8F6F8" stroke={INK} strokeWidth={3 * k} />
           </g>
         )}
         {/* the boat, its bow wave when it is pulled, the splash of the buoy */}
         <g transform={`translate(${n1(boat[0])} ${n1(boat[1])}) scale(${(far(boat[1]) * k).toFixed(3)})`}>
           <path d={ellipse(4, 6, 74, 15)} fill="#0B4A7C" opacity="0.4" />
           {out > 0.02 && out < 0.98 && <path d={[1, 1.5, 2].map((s) => `M${n1(-50 * s)} ${n1(10 + 8 * s)}q${n1(40 * s)} ${n1(14 * s)} ${n1(96 * s)} ${n1(-6 * s)}`).join("")} stroke="#FFFFFF" strokeWidth="7" fill="none" opacity={n1(Math.sin(out * Math.PI))} />}
-          <g transform={`rotate(${n1(boatTurn)})`}><PaperBoat flap={6 * Math.sin(t * 0.5)} isSafe={t > SAVED} /></g>
+          <g transform={`rotate(${n1(boatTurn)})`}><PaperBoat flap={6 * Math.sin(t * 0.2)} safe={softly(t, SAVED - 8, SAVED + 14)} /></g>
           <path d="M-52 5q13 9 26 0t26 0t26 0t26 0" stroke="#F2FCFE" strokeWidth="6" fill="none" />
         </g>
-        {t >= CATCH - 2 && t < CATCH + 20 && <path d={range(9).map((i) => { const a = t - CATCH + 2; const x = (i - 4) * 2.2 * a * k; const y = (-(9 - Math.abs(i - 4)) * a + 0.5 * a * a) * k; return y > 6 ? "" : ellipse(buoy[0] + x, buoy[1] + y, mix(4, 8, pick(i, "bus")) * k); }).join("")} fill="#D8F6F8" stroke={INK} strokeWidth={3 * k} />}
+        {t >= CATCH - 8 && t < CATCH + 52 && <path d={range(9).map((i) => { const a = t - CATCH + 8; const x = (i - 4) * 0.95 * a * k; const y = (-(9 - Math.abs(i - 4)) * 0.42 * a + 0.086 * a * a) * k; const r = mix(4, 8, pick(i, "bus")) * k * softly(a, 0, 10) * softly(8 * k - y, 0, 18 * k); return r < 0.4 ? "" : ellipse(buoy[0] + x, buoy[1] + y, r); }).join("")} fill="#D8F6F8" stroke={INK} strokeWidth={3 * k} />}
       </g>
       {/* rope and buoy in front of everything */}
       <g transform={`translate(0 ${n1(come * (H - deck))})`}>
         <path d={line} stroke={INK} strokeWidth={n1(11 * k)} fill="none" /><path d={line} stroke="#F1D9A6" strokeWidth={n1(5.6 * k)} fill="none" /><path d={line} stroke="#B98A44" strokeWidth={n1(5.6 * k)} strokeDasharray={`${4 * k} ${9 * k}`} strokeDashoffset={n1(reel * 0.6)} fill="none" />
         {strain > 0.05 && <path d={range(3).map((i) => `M${n1(rope - 16 * k)} ${n1(page.wordsTop + 60 * k + i * 90 * k)}l${n1(-9 * k)} ${n1(-7 * k)}M${n1(rope + 14 * k)} ${n1(page.wordsTop + 90 * k + i * 90 * k)}l${n1(9 * k)} ${n1(-7 * k)}`).join("")} stroke={INK} strokeWidth={3.4 * k} opacity={n1(strain)} />}
         <g transform={`translate(${n1(rope)} ${n1(top[1])})`} stroke={INK} strokeWidth={4.4 * k}><circle r={n1(14 * k)} fill="#FFC53D" /><circle r={n1(4 * k)} fill={INK} /></g>
-        <g transform={`translate(${n1(buoy[0])} ${n1(buoy[1])}) scale(${(k * (t < throwAt ? 0.72 : 0.95)).toFixed(3)}) rotate(${n1(fly < 1 ? fly * 300 : 0)})`}><RingBuoy flat={fly < 1 ? mix(1, 0.6, fly) : 0.42} /></g>
+        <g transform={`translate(${n1(buoy[0])} ${n1(buoy[1])}) scale(${(k * mix(0.72, 0.95, lay)).toFixed(3)}) rotate(${n1(Math.sin(lay * Math.PI) ** 2 * -26)})`}><RingBuoy flat={mix(1, 0.42, lay)} /></g>
       </g>
     </Full>
   );
@@ -539,7 +559,7 @@ const BellTone: React.FC<{ id: string; skin: Skin; lit: number }> = ({ id, skin,
 const Angler: React.FC<{ t: number; lit: number; id: string }> = ({ t, lit, id }) => {
   const nod = 3 * Math.sin(t * 0.08);
   const body = blend("#0C1D45", "#6A4B7E", lit);
-  const blink = t % 74 < 4 ? 0.1 : 1;
+  const blink = blinkAt(t);
   return (
     <g stroke={blend("#081432", INK, lit)} strokeWidth="6">
       {lit > 0 && <circle cx="-92" cy={n1(-60 + nod)} r="150" fill={`url(#${id}lamp)`} stroke="none" opacity={n1(lit)} />}
@@ -569,17 +589,18 @@ const SCENE_SKINS = [0, 1, 3, 2, 4, 4] as const;
 
 const JellyDeep: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen: shown } = useFx(fx);
+  const { t: now0, W, H, isLite, isOn, seen: shown } = useFx(fx);
   if (!isOn) return null;
+  const t = now0 * PACE;
   const page = pageOf(zone, W, H);
   const { k, top, swims, lit } = deepPlan(page);
   const { isShort } = page;
-  const come = 1 - EASE.out(ramp(t, 0, 26));
+  const come = 1 - softly(t, 0, 36);
   const surface = range(61).map((i): P => { const x = (i / 60) * (W + 20) - 10; return [x, top + 7 * k * Math.sin(x / (92 * k) + t * 0.055) + 4 * k * Math.sin(x / (41 * k) - t * 0.04)]; });
-  const now = swims.map((s, i) => ({ s, i, skin: SKINS[SCENE_SKINS[i]], lit: EASE.inOut(ramp(t, lit[i], lit[i] + 16)), ...bodyAt(s, t) }));
+  const now = swims.map((s, i) => ({ s, i, skin: SKINS[SCENE_SKINS[i]], lit: softly(t, lit[i], lit[i] + 34), ...bodyAt(s, t) }));
   const mean = now.reduce((sum, j) => sum + j.lit, 0) / now.length;
   const late = Math.max(...lit);
-  const lamp = EASE.inOut(ramp(t, late + 44, late + 62));
+  const lamp = softly(t, late + 40, late + 84);
   const kelp = (x: number, high: number, seed: number) => {
     const mid = range(13).map((j): P => { const q = j / 12; return [x + (20 * Math.sin(q * 5 - t * 0.045 + seed) * q + 10 * Math.sin(seed)) * k, H + 14 - q * high]; });
     const leaves = mid.slice(1, 12).map(([a, b], j) => { const s = j % 2 ? 1 : -1; const l = (34 + 12 * pick(j + seed * 7, "kelp")) * k; const w = 6 * Math.sin(t * 0.06 + j + seed) * k; return `M${n1(a)} ${n1(b)}q${n1(s * l * 0.5)} ${n1(-16 * k)} ${n1(s * l)} ${n1(-12 * k + w)}q${n1(-s * l * 0.4)} ${n1(16 * k)} ${n1(-s * l)} ${n1(12 * k - w)}Z`; }).join("");
@@ -587,22 +608,22 @@ const JellyDeep: React.FC<SceneFx> = ({ zone, ...fx }) => {
   };
   const plants = (isShort ? [[0.03, 330, 1], [0.27, 190, 2], [0.52, 150, 3], [0.98, 360, 4]] : [[0.015, 200, 1], [0.25, 130, 2], [0.43, 90, 3], [0.6, 110, 5], [0.76, 130, 6], [0.985, 210, 4]]).map(([x, high, seed]) => kelp(x * W, high, seed));
   // a school of small fish that turns to the light, the way herring do
-  const fish = range(isLite ? 8 : 18).map((i) => { const go = ((t * 1.5 + 260 * pick(0, "school")) % (W + 700)) - 350; const row = i % 5; const x = W - go + (i * 24 + 16 * Math.sin(i * 2.3)) * k; const y = mix(top, H, isShort ? 0.79 : 0.72) + (row - 2) * 20 * k + 12 * k * Math.sin(t * 0.05 + x * 0.006) + 5 * k * Math.sin(i * 7); const wag = 3.4 * k * Math.sin(t * 0.7 + i * 1.7); return `M${n1(x - 17 * k)} ${n1(y)}Q${n1(x - 3 * k)} ${n1(y - 8 * k)} ${n1(x + 11 * k)} ${n1(y)}L${n1(x + 20 * k)} ${n1(y - 6 * k + wag)}V${n1(y + 6 * k + wag)}L${n1(x + 11 * k)} ${n1(y)}Q${n1(x - 3 * k)} ${n1(y + 8 * k)} ${n1(x - 17 * k)} ${n1(y)}Z`; });
+  const fish = range(isLite ? 8 : 18).map((i) => { const go = ((t * 1.15 + 260 * pick(0, "school")) % (W + 700)) - 350; const row = i % 5; const x = W - go + (i * 24 + 16 * Math.sin(i * 2.3)) * k; const y = mix(top, H, isShort ? 0.79 : 0.72) + (row - 2) * 20 * k + 12 * k * Math.sin(t * 0.05 + x * 0.006) + 5 * k * Math.sin(i * 7); const wag = 3.4 * k * Math.sin(t * 0.34 + i * 1.7); return `M${n1(x - 17 * k)} ${n1(y)}Q${n1(x - 3 * k)} ${n1(y - 8 * k)} ${n1(x + 11 * k)} ${n1(y)}L${n1(x + 20 * k)} ${n1(y - 6 * k + wag)}V${n1(y + 6 * k + wag)}L${n1(x + 11 * k)} ${n1(y)}Q${n1(x - 3 * k)} ${n1(y + 8 * k)} ${n1(x - 17 * k)} ${n1(y)}Z`; });
   const goal = page.object.y + page.object.size * 0.5;
   const motes = range(isLite ? 6 : 16).map((i) => {
-    const age = t - HERO + 44 - i * 4.7;
-    const p = (age % 76) / 76;
+    const age = t - HERO + 44 - i * 6.9;
+    const p = (age % 110) / 110;
     if (age < 0) return "";
     const side = i % 2 ? 1 : -1;
     const edgeX = isShort ? W / 2 + side * (W / 2 - 14 - 30 * pick(i, "motex")) : W / 2 + side * (page.wordsRight - W / 2 + 24 + 70 * pick(i, "motex"));
     const x = mix(edgeX, W / 2 + side * page.object.size * 0.62, ramp(p, 0.62, 1) ** 1.6) + 7 * k * Math.sin(p * 11 + i);
     const y = mix(top, goal, 1 - (1 - p) ** 1.5);
     const r = mix(4.5, 10, pick(i, "moter")) * k * Math.sin(Math.PI * Math.min(1, p * 1.05));
-    return r < 1 ? "" : `M${n1(x)} ${n1(y - r * 1.7)}Q${n1(x + r * 0.3)} ${n1(y - r * 0.3)} ${n1(x + r * 1.5)} ${n1(y)}Q${n1(x + r * 0.3)} ${n1(y + r * 0.3)} ${n1(x)} ${n1(y + r * 1.7)}Q${n1(x - r * 0.3)} ${n1(y + r * 0.3)} ${n1(x - r * 1.5)} ${n1(y)}Q${n1(x - r * 0.3)} ${n1(y - r * 0.3)} ${n1(x)} ${n1(y - r * 1.7)}Z`;
+    return r < 0.2 ? "" : `M${n1(x)} ${n1(y - r * 1.7)}Q${n1(x + r * 0.3)} ${n1(y - r * 0.3)} ${n1(x + r * 1.5)} ${n1(y)}Q${n1(x + r * 0.3)} ${n1(y + r * 0.3)} ${n1(x)} ${n1(y + r * 1.7)}Q${n1(x - r * 0.3)} ${n1(y + r * 0.3)} ${n1(x - r * 1.5)} ${n1(y)}Q${n1(x - r * 0.3)} ${n1(y - r * 0.3)} ${n1(x)} ${n1(y - r * 1.7)}Z`;
   }).join("");
   const floor = `M-10 ${H + 10}V${n1(H - 46 * k)}Q${W * 0.1} ${n1(H - 84 * k)} ${W * 0.2} ${n1(H - 40 * k)}T${W * 0.42} ${n1(H - 30 * k)}T${W * 0.66} ${n1(H - 34 * k)}T${W * 0.86} ${n1(H - 52 * k)}T${W + 10} ${n1(H - 60 * k)}V${H + 10}Z`;
   const angler = isShort ? { x: 770, y: H - 96, s: 0.92 } : { x: W * 0.755, y: H - 58, s: 0.52 };
-  const spark = PLANKTON.slice(0, isLite ? 24 : 64).map((p) => { const seenAt = ramp(t, FIRST + p.late + p.y * 30, FIRST + p.late + p.y * 30 + 20); const twinkle = 0.62 + 0.38 * Math.sin(t * 0.07 + p.late); return { x: p.x * W + 14 * k * Math.sin(t * 0.02 + p.late), y: mix(top + 24 * k, H - 20 * k, 1 - ((1 - p.y + (t * p.drift) / 900) % 1)), r: p.r * k * mix(0.55, 1.25, seenAt * twinkle), isOn: seenAt > 0.5 }; });
+  const spark = PLANKTON.slice(0, isLite ? 24 : 64).map((p) => { const seenAt = softly(t, FIRST + p.late + p.y * 30, FIRST + p.late + p.y * 30 + 36); const twinkle = 0.62 + 0.38 * Math.sin(t * 0.07 + p.late); return { x: p.x * W + 14 * k * Math.sin(t * 0.02 + p.late), y: mix(top + 24 * k, H - 20 * k, 1 - ((1 - p.y + (t * p.drift) / 900) % 1)), r: p.r * k * mix(0.55, 1.25, seenAt * twinkle), glows: seenAt }; });
   return (
     <Full opacity={shown}>
       <defs>
@@ -619,12 +640,12 @@ const JellyDeep: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <path d={range(6).map((i) => { const x = ((i + 0.4) / 6) * W + 22 * k * Math.sin(t * 0.02 + i * 2); const l = mix(170, 330, pick(i, "ray")) * k; return poly([[x - 16 * k, top + 6 * k], [x + 26 * k, top + 6 * k], [x + 70 * k, top + l], [x - 42 * k, top + l]]); }).join("")} fill="#8CC8F5" opacity="0.13" />
         <path d={open(surface)} stroke="#CDEBFA" strokeWidth={5 * k} fill="none" transform={`translate(0 ${8 * k})`} /><path d={range(9).map((i) => { const x = ((i * 0.23 + 0.05) % 1) * W; const y = top + 26 * k + 8 * k * Math.sin(i * 3 + t * 0.05); return `M${n1(x)} ${n1(y)}q${20 * k} ${-8 * k} ${40 * k} 0`; }).join("")} stroke="#9CD0F2" strokeWidth={4 * k} fill="none" />
         <path d={plants.map((p) => p.stem).join("")} stroke="#0A2147" strokeWidth={9 * k} fill="none" /><path d={plants.map((p) => p.leaves).join("")} fill={blend("#0E2F5E", "#1D7A72", mean)} stroke="#0A2147" strokeWidth={3 * k} />
-        <path d={spark.filter((p) => !p.isOn).map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#7FA9DC" opacity="0.7" /><path d={spark.filter((p) => p.isOn).map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#B9FFE6" />
+        <path d={spark.filter((p) => p.glows < 1).map((p) => ellipse(p.x, p.y, p.r)).join("")} fill="#7FA9DC" opacity="0.7" /><path d={spark.filter((p) => p.glows > 0).map((p) => ellipse(p.x, p.y, p.r * p.glows)).join("")} fill="#B9FFE6" />
         <path d={fish.join("")} fill={blend("#2C5796", "#BFE3FF", mean)} stroke="#0A2147" strokeWidth={2.6 * k} />
         {/* the light: a halo for everyone who glows, and the ring that carries it on */}
         <g clipPath={`url(#${id}water)`}>
         {now.map((j) => (j.lit > 0.02 ? <circle key={j.i} cx={n1(j.x)} cy={n1(j.y - j.s.r * 0.2)} r={n1(j.s.r * 3.1 * (0.6 + 0.4 * j.lit) * (1 + 0.05 * closedAt(j.s, t)))} fill={`url(#${id}halo${j.i})`} opacity={n1(j.lit)} /> : null))}
-        {now.map((j) => { const age = t - lit[j.i]; return age > 0 && age < 40 ? <circle key={j.i} cx={n1(j.x)} cy={n1(j.y - j.s.r * 0.2)} r={n1(j.s.r * 0.8 + age * 9 * k)} fill="none" stroke={j.skin.light} strokeWidth={n1(7 * k * (1 - age / 40))} opacity={n1(0.9 * (1 - age / 40))} /> : null; })}
+        {now.map((j) => { const age = t - lit[j.i]; return age > 0 && age < 60 ? <circle key={j.i} cx={n1(j.x)} cy={n1(j.y - j.s.r * 0.2)} r={n1(j.s.r * 0.8 + age * 9 * k)} fill="none" stroke={j.skin.light} strokeWidth={n1(7 * k * (1 - age / 60))} opacity={n1(0.9 * inOut(age, 60, 14, 40))} /> : null; })}
         </g>
         <path d={floor} fill={blend("#071738", "#16386B", mean)} stroke="#050F28" strokeWidth={5 * k} />
         <path d={range(12).map((i) => ellipse(((i * 0.37 + 0.03) % 1) * W, H - mix(6, 26, pick(i, "stone")) * k, mix(7, 20, pick(i, "stoner")) * k, mix(5, 11, pick(i, "stonek")) * k)).join("")} fill={blend("#0D2450", "#2B5A94", mean)} stroke="#050F28" strokeWidth={3 * k} />
@@ -638,10 +659,11 @@ const JellyDeep: React.FC<SceneFx> = ({ zone, ...fx }) => {
 /** Behind the object: a great compass jellyfish that carries it like a lamp; it gets the light last, when the deep glows. */
 const JellyLamp: React.FC<ObjectFx> = ({ size, duration, room = 40, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, isLite, isOn, seen: shown } = useFx({ duration, ...fx });
+  const { t: now0, isLite, isOn, seen: shown } = useFx({ duration, ...fx });
   if (!isOn) return null;
-  const lit = EASE.inOut(ramp(t, HERO, HERO + 26));
-  const come = EASE.out(ramp(t, 0, 34));
+  const t = now0 * PACE;
+  const lit = softly(t, HERO, HERO + 50);
+  const come = softly(t, 0, 36);
   const r = Math.min(138, 74 + room); // the top of the closed bell stays under the logo
   const swim: Swim = { x: 100, from: 128, to: 84, r, beat: 66, at: 8, sway: 5, seed: 7, settle: 26 };
   const now = bodyAt({ ...swim, r: r * 0.16 }, t);
@@ -662,8 +684,7 @@ type CoralKind = "staghorn" | "fan" | "brain" | "tubes" | "table" | "anemone";
 type Planted = { kind: CoralKind; x: number; y: number; s: number; tone: keyof typeof REEF; late: number; seed: number };
 
 /** One coral, its foot at 0 0, `s` = its height. `ink` = width of the outline. */
-const Coral: React.FC<{ plant: Planted; g: number; t: number; ink: number }> = ({ plant: { kind, s, tone, seed }, g, t, ink }) => {
-  if (g <= 0.01) return null;
+const CoralBody: React.FC<{ plant: Planted; g: number; t: number; ink: number }> = ({ plant: { kind, s, tone, seed }, g, t, ink }) => {
   const [main, dark, light] = REEF[tone];
   const up = (points: readonly P[]) => points.map(([x, y]): P => [x * s, y * s]);
   const flow = Math.sin(t * 0.045 + seed * 1.7);
@@ -695,7 +716,7 @@ const Coral: React.FC<{ plant: Planted; g: number; t: number; ink: number }> = (
   if (kind === "tubes") {
     const tubes = ([[-0.3, 0.62, -0.16], [0.28, 0.72, 0.15], [-0.08, 1, -0.04], [0.08, 0.5, 0.05]] as const).flatMap(([x, h, lean], i) => {
       const q = ramp(g, i * 0.1, 0.65 + i * 0.1);
-      const [x0, y0, y1, w] = [x * s * 0.8, i > 2 ? s * 0.05 : 0, -h * s * q, s * 0.108 * (0.6 + 0.4 * q)];
+      const [x0, y0, y1, w] = [x * s * 0.8, i > 2 ? s * 0.05 : 0, -h * s * q, s * 0.108 * (0.6 + 0.4 * q) * softly(q, 0, 0.14)];
       return q > 0 ? [{ i, x0, y0, y1, w, x1: x0 + (lean + 0.012 * flow) * s * q * 1.6 }] : [];
     });
     return (
@@ -720,6 +741,12 @@ const Coral: React.FC<{ plant: Planted; g: number; t: number; ink: number }> = (
   );
 };
 
+/** A coral comes out of the stone as a point: its foot, its lines and its first arms get their size together. */
+const Coral: React.FC<React.ComponentProps<typeof CoralBody>> = (props) => {
+  const born = softly(props.g, 0, 0.12);
+  if (born < 0.002) return null;
+  return born < 1 ? <g transform={`scale(${born.toFixed(4)})`}><CoralBody {...props} /></g> : <CoralBody {...props} />;
+};
 /** A small round fish, 60 long, looks to the right; `kind` 0 = clown fish, 1 = blue tang, 2 = yellow. */
 const ReefFish: React.FC<{ kind: number; wag: number }> = ({ kind, wag }) => {
   const [main, dark] = ([["#FF7A2E", "#D14E0D"], ["#3C78F0", "#1C3FA8"], ["#FFCB3B", "#D8920C"]] as const)[kind];
@@ -761,35 +788,37 @@ const lagoonPlan = ({ W, H, isShort, near }: Page) => {
 
 const CoralLagoon: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen: shown } = useFx(fx);
+  const { t: now, W, H, isLite, isOn, seen: shown } = useFx(fx);
   if (!isOn) return null;
+  const t = now * PACE;
   const page = pageOf(zone, W, H);
   const { isShort } = page;
   const { k, top, floor, plants, home } = lagoonPlan(page);
-  const come = 1 - EASE.out(ramp(t, 0, 26));
+  const come = 1 - softly(t, 0, 36);
   const surface = range(61).map((i): P => { const x = (i / 60) * (W + 20) - 10; return [x, top + 6 * k * Math.sin(x / (80 * k) + t * 0.06) + 3.4 * k * Math.sin(x / (37 * k) - t * 0.05)]; });
   const sand = `${open(range(61).map((i): P => { const x = (i / 60) * (W + 20) - 10; return [x, floor(x) - 10 * k]; }))}V${H + 10}H-10Z`;
   const first = plants[1];
   const larva = larvaAt(t, [first.x + 60 * k, top + 20 * k], [first.x, first.y - 8 * k]);
-  const polyp = EASE.outBack(ramp(t, LANDS + 2, LANDS + 14)) * (1 - ramp(t, GROWS + 6, GROWS + 26));
-  const year = 1 + Math.floor(ramp(t, GROWS, DONE) * 9);
-  const flip = (() => { const s = ramp(t, GROWS, DONE) * 9; return year > 1 && year < 10 ? ramp(s % 1, 0, 0.3) : 1; })();
+  const polyp = softly(t, LANDS - 2, LANDS + 22) * (1 - softly(t, GROWS + 12, GROWS + 46));
+  // the leaf with the year closes, and opens again with the next one
+  const years = Math.max(0, ((t - GROWS) / (DONE - GROWS)) * 9);
+  const year = 1 + Math.min(9, Math.floor(years));
+  const flip = (year > 1 ? softly(years - year + 1, 0, 0.32) : 1) * (year < 10 ? 1 - softly(years - year + 1, 0.68, 1) : 1);
   const board = isShort ? { x: W * 0.375, y: H - 26, s: 1 } : { x: W * 0.445, y: H - 8, s: 0.58 };
   // light that the waves focus on the floor
   const net = range(isLite ? 5 : 11).map((i) => { const x = ((i * 0.37 + 0.04) % 1) * W + 22 * k * Math.sin(t * 0.035 + i * 2); const y = mix(floor(x) + 12 * k, H - 6, (i * 0.618) % 1); const w = mix(50, 110, pick(i, "net")) * k; return `M${n1(x - w)} ${n1(y)}q${n1(w * 0.5)} ${n1(-15 * k + 5 * Math.sin(t * 0.07 + i))} ${n1(w)} 0t${n1(w)} ${n1(-4 * k)}`; }).join("");
   // the fish come when there is something to live in: first the small ones, one after the other
   const fish = range(isLite ? 3 : 5).map((i) => {
     const at = 112 + i * 13;
-    const come2 = EASE.out(ramp(t, at, at + 46));
+    const come2 = EASE.inOut(ramp(t, at, at + 72));
     const way = t * mix(0.018, 0.028, pick(i, "fw")) + i * 1.7;
     const spot: P = [W * ([0.36, 0.62, 0.8, 0.22, 0.5, 0.7, 0.12][i]) + Math.cos(way) * 84 * k, mix(top + 70 * k, floor(W / 2) - 60 * k, [0.55, 0.3, 0.62, 0.36, 0.12, 0.16, 0.7][i]) + Math.sin(way * 2) * 16 * k];
     const side = i % 2 ? 1 : -1;
     const x = mix(side > 0 ? W + 90 : -90, spot[0], come2);
-    const isLeft = come2 < 0.98 ? side > 0 : Math.sin(way) > 0;
-    const turn = come2 < 0.98 ? 1 : Math.min(1, Math.abs(Math.sin(way)) * 5 + 0.16);
-    return { i, x, y: spot[1], flip: (isLeft ? -1 : 1) * turn, kind: i % 2 ? 1 : 2, s: mix(0.62, 0.95, pick(i, "fs")) * k * (isShort ? 1 : 0.86), wag: 7 * Math.sin(t * 0.5 + i * 2), seen: come2 > 0 };
+    const look = mix(-side, -Math.tanh(4 * Math.sin(way)), softly(t, at + 44, at + 80)); // it turns round softly
+    return { i, x, y: spot[1], flip: look, kind: i % 2 ? 1 : 2, s: mix(0.62, 0.95, pick(i, "fs")) * k * (isShort ? 1 : 0.86), wag: 7 * Math.sin(t * 0.27 + i * 2), seen: come2 > 0 };
   });
-  const nemo = EASE.inOut(ramp(t, 196, 236));
+  const nemo = EASE.inOut(ramp(t, 190, 256));
   const nemoSpot: P = [mix(W + 90, home.x + 26 * k * Math.sin(t * 0.05), nemo), mix(home.y - 260 * k, home.y - home.s * 0.92 + 9 * k * Math.sin(t * 0.09), nemo)];
   const glide = ((t - 160) % 420) / 210;
   const tube = plants[2];
@@ -807,17 +836,17 @@ const CoralLagoon: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <path d={range(18).map((i) => { const x = pick(i, "shx") * W; return ellipse(x, mix(floor(x) + 14 * k, H - 6, pick(i, "shy")), mix(3, 8, pick(i, "shr")) * k, mix(2.4, 5, pick(i, "shr")) * k); }).join("")} fill="#D8A964" stroke="#A87434" strokeWidth={2 * k} />
         {/* bare stones first; the corals cover them */}
         {plants.map((p, i) => { const w = p.s * (p.kind === "brain" ? 1.05 : p.kind === "anemone" ? 0.42 : 0.3); return <g key={p.seed}><path d={ellipse(p.x + 10 * k, p.y + 12 * k, w * 1.15, 14 * k)} fill="#A87434" opacity="0.4" /><path d={`M${n1(p.x - w)} ${n1(p.y + 12 * k)}Q${n1(p.x - w * 0.92)} ${n1(p.y - 22 * k)} ${n1(p.x - w * 0.2)} ${n1(p.y - 18 * k)}T${n1(p.x + w)} ${n1(p.y + 10 * k)}Q${n1(p.x)} ${n1(p.y + 28 * k)} ${n1(p.x - w)} ${n1(p.y + 12 * k)}Z`} fill="#8F8AA0" stroke={INK} strokeWidth={4 * k} /><path d={`M${n1(p.x - w * 0.7)} ${n1(p.y - 4 * k)}Q${n1(p.x - w * 0.4)} ${n1(p.y - 13 * k)} ${n1(p.x)} ${n1(p.y - 9 * k)}`} stroke="#C9C5D6" strokeWidth={4 * k} fill="none" /><g transform={`translate(${n1(p.x)} ${n1(p.y)})`}><Coral plant={p} g={growthAt(t, p.late)} t={t} ink={4.2 * k} /></g>{i === 5 && fish.filter((f) => f.seen).map((f) => <g key={f.i} transform={`translate(${n1(f.x)} ${n1(f.y)}) scale(${(f.flip * f.s).toFixed(3)} ${f.s.toFixed(3)})`}><ReefFish kind={f.kind} wag={f.wag} /></g>)}</g>; })}
-        {nemo > 0 && <g transform={`translate(${n1(nemoSpot[0])} ${n1(nemoSpot[1])}) scale(${n1(-12 * k)} ${n1(12 * k)}) scale(0.1) rotate(${n1(5 * Math.sin(t * 0.09))})`}><ReefFish kind={0} wag={8 * Math.sin(t * 0.55)} /></g>}
+        {nemo > 0 && <g transform={`translate(${n1(nemoSpot[0])} ${n1(nemoSpot[1])}) scale(${n1(-12 * k)} ${n1(12 * k)}) scale(0.1) rotate(${n1(5 * Math.sin(t * 0.09))})`}><ReefFish kind={0} wag={8 * Math.sin(t * 0.28)} /></g>}
         {/* bubbles from the sponge */}
-        <path d={range(6).map((i) => { const age = (t * 1.0 + i * 17) % 102; const y = tube.y - tube.s - age * 2.5 * k; const r = mix(4, 8, pick(i, "spr")) * k * (0.7 + age / 200); return t < 170 || y < top + 16 * k ? "" : ellipse(tube.x - 10 * k + 9 * k * Math.sin(age * 0.13 + i), y, r); }).join("")} fill="#E9FCFB" fillOpacity="0.7" stroke={INK} strokeWidth={2.6 * k} />
+        <path d={range(6).map((i) => { const age = (t + i * 28) % 168; const y = tube.y - tube.s - age * 1.55 * k; const r = mix(4, 8, pick(i, "spr")) * k * (0.7 + age / 300) * softly(age, 0, 14) * softly(y - top - 16 * k, 0, 46 * k) * (1 - softly(age, 146, 168)); return t - age < 160 || r < 0.3 ? "" : ellipse(tube.x - 10 * k + 9 * k * Math.sin(age * 0.07 + i), y, r); }).join("")} fill="#E9FCFB" fillOpacity="0.7" stroke={INK} strokeWidth={2.6 * k} />
         {/* the board that counts the years */}
         <g transform={`translate(${n1(board.x)} ${n1(board.y)}) scale(${board.s}) rotate(-2)`} stroke={INK} strokeWidth="5">
           <path d="M-7 0V-70H7V0Z" fill="#A66C30" /><path d="M-64 -140H64V-66H-64Z" fill="#D9A15E" /><path d="M-56 -132H56" stroke="#F4CE95" strokeWidth="4" /><circle cx="-54" cy="-76" r="3" fill={INK} stroke="none" /><circle cx="54" cy="-76" r="3" fill={INK} stroke="none" />
           <text x="-20" y="-90" fontSize="34" fill={INK} {...LETTERS}>JAHR</text><g transform={`translate(34 -103) scale(1 ${mix(0.15, 1, flip).toFixed(2)})`}><path d="M-20 -25H20V25H-20Z" fill="#FFFDF4" strokeWidth="4" /><text y="14" fontSize="40" fill="#C4263B" {...LETTERS}>{year}</text></g>
         </g>
         {/* how it starts: one larva looks for a place and opens its arms */}
-        {t < LANDS + 4 && t > 8 && <g transform={`translate(${n1(larva[0])} ${n1(larva[1])}) rotate(${n1(24 * Math.sin(t * 0.3))})`}><path d={range(8).map((i) => `M${-15 + i * 4.3} ${n1(9 - Math.abs(i - 3.5))}l${n1(-3 + 2 * Math.sin(t * 0.8 + i))} 9M${-15 + i * 4.3} ${n1(-9 + Math.abs(i - 3.5))}l${n1(-3 + 2 * Math.sin(t * 0.8 + i))} -9`).join("")} stroke="#BE2E55" strokeWidth="3" /><path d={ellipse(0, 0, 21, 11)} fill="#FF6F86" stroke={INK} strokeWidth="4" /><path d="M-10 -4Q0 -8 9 -5" stroke="#FFD0D4" strokeWidth="4" fill="none" /></g>}
-        {polyp > 0.02 && <g transform={`translate(${n1(first.x)} ${n1(first.y - 14 * k)}) scale(${(polyp * k).toFixed(3)})`} stroke={INK} strokeWidth="4"><path d={range(9).map((i) => { const a = -Math.PI * mix(0.08, 0.92, i / 8); const w = 4 * Math.sin(t * 0.2 + i); return `M${n1(Math.cos(a) * 10)} -26Q${n1(Math.cos(a) * 30 + w)} ${n1(-26 + Math.sin(a) * 18)} ${n1(Math.cos(a) * 42 + w)} ${n1(-26 + Math.sin(a) * 34)}`; }).join("")} strokeWidth="13" fill="none" /><path d={range(9).map((i) => { const a = -Math.PI * mix(0.08, 0.92, i / 8); const w = 4 * Math.sin(t * 0.2 + i); return `M${n1(Math.cos(a) * 10)} -26Q${n1(Math.cos(a) * 30 + w)} ${n1(-26 + Math.sin(a) * 18)} ${n1(Math.cos(a) * 42 + w)} ${n1(-26 + Math.sin(a) * 34)}`; }).join("")} stroke="#FF9FAE" strokeWidth="6.5" fill="none" /><path d="M-15 2Q-12 -16 -17 -28H17Q12 -16 15 2Z" fill="#FF6F86" /></g>}
+        {t < LANDS + 16 && t > 4 && <g opacity={n1(softly(t, 4, 18) * (1 - softly(t, LANDS, LANDS + 16)))} transform={`translate(${n1(larva[0])} ${n1(larva[1])}) rotate(${n1(18 * Math.sin(t * 0.15))})`}><path d={range(8).map((i) => `M${-15 + i * 4.3} ${n1(9 - Math.abs(i - 3.5))}l${n1(-3 + 2 * Math.sin(t * 0.36 + i))} 9M${-15 + i * 4.3} ${n1(-9 + Math.abs(i - 3.5))}l${n1(-3 + 2 * Math.sin(t * 0.36 + i))} -9`).join("")} stroke="#BE2E55" strokeWidth="3" /><path d={ellipse(0, 0, 21, 11)} fill="#FF6F86" stroke={INK} strokeWidth="4" /><path d="M-10 -4Q0 -8 9 -5" stroke="#FFD0D4" strokeWidth="4" fill="none" /></g>}
+        {polyp > 0.02 && <g transform={`translate(${n1(first.x)} ${n1(first.y - 14 * k)}) scale(${(polyp * k).toFixed(3)})`} stroke={INK} strokeWidth="4"><path d={range(9).map((i) => { const a = -Math.PI * mix(0.08, 0.92, i / 8); const w = 4 * Math.sin(t * 0.12 + i); return `M${n1(Math.cos(a) * 10)} -26Q${n1(Math.cos(a) * 30 + w)} ${n1(-26 + Math.sin(a) * 18)} ${n1(Math.cos(a) * 42 + w)} ${n1(-26 + Math.sin(a) * 34)}`; }).join("")} strokeWidth="13" fill="none" /><path d={range(9).map((i) => { const a = -Math.PI * mix(0.08, 0.92, i / 8); const w = 4 * Math.sin(t * 0.12 + i); return `M${n1(Math.cos(a) * 10)} -26Q${n1(Math.cos(a) * 30 + w)} ${n1(-26 + Math.sin(a) * 18)} ${n1(Math.cos(a) * 42 + w)} ${n1(-26 + Math.sin(a) * 34)}`; }).join("")} stroke="#FF9FAE" strokeWidth="6.5" fill="none" /><path d="M-15 2Q-12 -16 -17 -28H17Q12 -16 15 2Z" fill="#FF6F86" /></g>}
       </g>
     </Full>
   );
@@ -832,12 +861,13 @@ const HOUSE_FRONT: readonly Planted[] = [
 ];
 /** Round the object: the same reef on a rock of its own; what is behind the object rises beside it, small ones stand at its foot. */
 const CoralRock: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const { t, isOn, seen: shown } = useFx({ duration, ...fx });
+  const { t: now, isOn, seen: shown } = useFx({ duration, ...fx });
   if (!isOn) return null;
-  const come = EASE.outBack(ramp(t, 0, 20));
-  const way = t * 0.03;
-  const round = EASE.out(ramp(t, 150, 200));
-  const guest = [0, 1].map((i) => ({ i, x: 100 + Math.cos(way + i * 0.36) * 158 * mix(1.6, 1, round), y: 96 - i * 12 + Math.sin(way * 2 + i) * 9, isLeft: Math.sin(way + i * 0.36) > 0, turn: Math.min(1, Math.abs(Math.sin(way + i * 0.36)) * 4 + 0.2) }));
+  const t = now * PACE;
+  const come = softly(t, 0, 36);
+  const way = t * 0.026;
+  const round = EASE.inOut(ramp(t, 146, 226));
+  const guest = [0, 1].map((i) => ({ i, x: 100 + Math.cos(way + i * 0.36) * 158 * mix(1.6, 1, round), y: 96 - i * 12 + Math.sin(way * 2 + i) * 9, look: -Math.tanh(4 * Math.sin(way + i * 0.36)) }));
   const rows = (list: readonly Planted[]) => list.map((p) => <g key={p.seed} transform={`translate(${p.x} ${p.y})`}><Coral plant={p} g={growthAt(t, p.late)} t={t} ink={1.7} /></g>);
   return (
     <>
@@ -845,7 +875,7 @@ const CoralRock: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <g transform={`translate(100 192) scale(${come.toFixed(3)}) translate(-100 -192)`}>
           <path d={ellipse(100, 201, 186, 6)} fill={INK} opacity="0.16" />
           {rows(HOUSE_REEF)}
-          {round > 0 && guest.map((g) => <g key={g.i} transform={`translate(${n1(g.x)} ${n1(g.y)}) scale(${((g.isLeft ? -1 : 1) * g.turn * 0.4).toFixed(3)} 0.4)`}><ReefFish kind={g.i === 1 ? 2 : 1} wag={7 * Math.sin(t * 0.5 + g.i * 2)} /></g>)}
+          {round > 0 && guest.map((g) => <g key={g.i} opacity={n1(softly(round, 0, 0.3))} transform={`translate(${n1(g.x)} ${n1(g.y)}) scale(${(g.look * 0.4).toFixed(3)} 0.4)`}><ReefFish kind={g.i === 1 ? 2 : 1} wag={7 * Math.sin(t * 0.27 + g.i * 2)} /></g>)}
           <path d="M-84 200C-86 188 -58 184 -40 187C-20 181 16 184 40 183C70 180 130 180 160 183C190 181 214 186 236 186C262 184 286 188 284 200C240 209 -40 209 -84 200Z" fill="#8F8AA0" stroke={INK} strokeWidth="2.4" /><path d="M-76 200C-30 207 230 207 276 200C240 212 -40 212 -76 200Z" fill="#625C78" />
           <path d="M-66 192Q-48 188 -34 191M20 188Q44 185 62 187M150 187Q176 185 190 189M226 191Q246 189 262 192" stroke="#C9C5D6" strokeWidth="2.2" fill="none" /><path d={range(14).map((i) => ellipse(-60 + i * 25 + 8 * pick(i, "pit"), 197 + 3 * pick(i, "pity"), 2.2, 1.2)).join("")} fill="#625C78" />
         </g>
@@ -857,14 +887,14 @@ const CoralRock: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
 
 /* ------------------------------------------------------------------ MessageBottle */
 const BOTTLE_BODY = "M-150 -34Q-152 -50 -134 -50H34C66 -50 74 -22 104 -20H146V20H104C74 22 66 50 34 50H-134Q-152 50 -150 34Z";
-/** A bottle that lies on the water, 300 long, its middle at 0 0, the neck to the right. The letter in it can be gone. */
-const Bottle: React.FC<{ hasLetter: boolean; hasCork: boolean; roll: number }> = ({ hasLetter, hasCork, roll }) => (
+/** A bottle that lies on the water, 300 long, its middle at 0 0, the neck to the right. `letter` 1 = in it, 0 = gone. */
+const Bottle: React.FC<{ letter: number; hasCork: boolean; roll: number }> = ({ letter, hasCork, roll }) => (
   <g stroke={INK} strokeWidth="6">
     <path d={BOTTLE_BODY} fill="#BFEBD6" stroke="none" opacity="0.8" />
     {/* sand from the beach where it started, and a shell in it */}
     <path d={`M-143 ${n1(28 - roll)}Q-90 ${n1(18 - roll * 0.4)} -40 ${n1(33 + roll * 0.3)}Q0 40 28 44L22 47H-134Q-146 47 -143 ${n1(28 - roll)}Z`} fill="#EFCB8A" strokeWidth="3" />
-    {hasLetter && (
-      <g transform={`rotate(${n1(-3 + roll * 0.25)})`}>
+    {letter > 0 && (
+      <g transform={`rotate(${n1(-3 + roll * 0.25)})`} opacity={n1(letter)}>
         <path d="M-104 -24H40Q48 -8 40 14H-104Z" fill="#FFF9E8" strokeWidth="4.4" /><path d="M-100 2H42Q43 8 40 14H-104Z" fill="#E4D3A8" stroke="none" /><ellipse cx="-104" cy="-5" rx="8" ry="19" fill="#F3E6C4" strokeWidth="4.4" /><path d="M-104 -14Q-98 -5 -104 4" fill="none" strokeWidth="3" />
         <path d="M-42 -25H-24V15H-42Z" fill="#DD1F26" strokeWidth="4" /><circle cx="-33" cy="-5" r="13" fill="#DD1F26" strokeWidth="4" /><path d="M-39 -5l4 5l8 -10" fill="none" stroke="#FFFFFF" strokeWidth="4" />
       </g>
@@ -885,13 +915,14 @@ const SEAS: readonly Seascape[] = [
 
 const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen: shown } = useFx(fx);
+  const { t: now, W, H, isLite, isOn, seen: shown } = useFx(fx);
   if (!isOn) return null;
+  const t = now * PACE;
   const page = pageOf(zone, W, H);
   const { isShort, near } = page;
   const k = isShort ? 1 : 0.46;
   const lift = isShort ? 0 : -96; // on 16:9 the sea begins right under the words
-  const come = 1 - EASE.out(ramp(t, 0, 26));
+  const come = 1 - softly(t, 0, 36);
   const wind = windAt(t);
   const night = nightAt(t);
   const way = travelled(t);
@@ -911,7 +942,8 @@ const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const mouth: P = [x0 + 150 * size, by + Math.sin((turn * Math.PI) / 180) * 150 * size];
   const pop = t - POPS;
   // the letter leaves the bottle, rises over the sea and opens
-  const rise = EASE.outBack(ramp(t, OPENS - 4, OPENS + 12));
+  const rise = softly(t, OPENS - 4, OPENS + 36);
+  const dark = softly(night, 0.25, 0.8); // lamps are lit
   const wide = openAt(t);
   const goal: P = [W / 2, near + (isShort ? 112 : 30)];
   const letter: P = [mix(mouth[0], goal[0], rise), mix(mouth[1], goal[1], rise) + 4 * k * Math.sin(t * 0.07) * wide];
@@ -928,7 +960,7 @@ const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const light = passing(1.25, 1, 0.13);
   const quay = passing(1, 1, isShort ? 0.74 : 0.66);
   const tail = t - 126;
-  const whale = tail > 0 && tail < 54 ? Math.sin((tail / 54) * Math.PI) : 0;
+  const whale = tail > 0 && tail < 76 ? Math.sin((tail / 76) * Math.PI) : 0;
   const km = Math.max(0, Math.round((6000 * (1 - way / JOURNEY)) / 100) * 100);
   const fill = (s: Seascape) => blend(s.tone[0], s.tone[1], night);
   const dashes = (s: Seascape, seed: number) => range(isShort ? 9 : 16).map((i) => { const gap = (W + 240) / (isShort ? 9 : 16); const x = ((((i * gap - way * s.share * k + 60 * pick(i, `dash${seed}`)) % (W + 240)) + W + 240) % (W + 240)) - 120; const y = heightAt(s, x) + mix(26, seed === 3 ? 130 : 56, pick(i, `dashy${seed}`)) * k; const l = mix(18, 46, pick(i, `dashl${seed}`)) * k; return `M${n1(x - l)} ${n1(y)}q${n1(l * 0.5)} ${n1(-9 * k)} ${n1(l)} 0t${n1(l)} 0`; }).join("");
@@ -944,7 +976,7 @@ const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
           {night > 0.05 && <path d={range(isShort ? 13 : 22).map((i) => { const x = ((i + 0.5 * pick(i, "starx")) / (isShort ? 13 : 22)) * W; const y = near + (isShort ? mix(18, 150, pick(i, "stary")) : mix(4, 24, pick(i, "stary"))); const r = mix(6, 13, pick(i, "starr")) * night * (0.85 + 0.15 * Math.sin(t * 0.08 + i * 2)) * (isShort ? 1 : 0.6); return `M${n1(x)} ${n1(y - r)}Q${n1(x)} ${n1(y)} ${n1(x + r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y + r)}Q${n1(x)} ${n1(y)} ${n1(x - r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y - r)}Z`; }).join("")} fill="#4A6BC4" stroke="#2A3F8C" strokeWidth={2 * k} />}
         </g>
         {/* a container ship on the horizon */}
-        {ship > -240 * k && ship < W + 240 * k && <g transform={`translate(${n1(ship)} ${n1(heightAt(SEAS[0], ship) + 14 * k)}) scale(${0.78 * k})`} stroke={INK} strokeWidth="6"><path d="M-108 -58h32v24h-32ZM-74 -58h32v24h-32ZM-40 -58h32v24h-32ZM-6 -58h32v24h-32ZM-74 -84h32v24h-32ZM-6 -84h32v24h-32Z" fill="#F0803C" /><path d="M-108 -34h32v20h-32ZM-40 -84h32v24h-32ZM-40 -34h32v20h-32Z" fill="#2FA36B" /><path d="M52 -96H92V-14H52Z" fill="#FFFFFF" /><path d="M58 -86H86V-72H58Z" fill={night > 0.5 ? "#FFE59A" : "#8CC3EA"} strokeWidth="4" /><path d="M-134 -18H112L98 26H-112Z" fill="#C4263B" /></g>}
+        {ship > -240 * k && ship < W + 240 * k && <g transform={`translate(${n1(ship)} ${n1(heightAt(SEAS[0], ship) + 14 * k)}) scale(${0.78 * k})`} stroke={INK} strokeWidth="6"><path d="M-108 -58h32v24h-32ZM-74 -58h32v24h-32ZM-40 -58h32v24h-32ZM-6 -58h32v24h-32ZM-74 -84h32v24h-32ZM-6 -84h32v24h-32Z" fill="#F0803C" /><path d="M-108 -34h32v20h-32ZM-40 -84h32v24h-32ZM-40 -34h32v20h-32Z" fill="#2FA36B" /><path d="M52 -96H92V-14H52Z" fill="#FFFFFF" /><path d="M58 -86H86V-72H58Z" fill={blend("#8CC3EA", "#FFE59A", dark)} strokeWidth="4" /><path d="M-134 -18H112L98 26H-112Z" fill="#C4263B" /></g>}
         <Water n={0} />
         {/* where it began: a palm island */}
         {island > -260 * k && <g transform={`translate(${n1(island)} ${n1(baseOf(SEAS[1]) + 6 * k)}) scale(${k})`} stroke={INK} strokeWidth="5"><path d="M4 -20Q-14 -90 26 -150" fill="none" strokeWidth="19" /><path d="M4 -20Q-14 -90 26 -150" fill="none" stroke="#B0783E" strokeWidth="10" /><path d={range(6).map((i) => { const a = [-3.0, -2.5, -1.9, -1.1, -0.5, 0.0][i] + 0.06 * Math.sin(t * 0.12 + i); const [ex, ey] = [26 + Math.cos(a) * 88, -150 + Math.sin(a) * 46 + 26]; return `M26 -150Q${n1(26 + Math.cos(a) * 50)} ${n1(-176 + Math.sin(a) * 40)} ${n1(ex)} ${n1(ey)}Q${n1(26 + Math.cos(a) * 40)} ${n1(-150 + Math.sin(a) * 26)} 26 -150Z`; }).join("")} fill="#3FA35C" /><path d={ellipse(18, -140, 8) + ellipse(34, -138, 8)} fill="#8F5A26" /><path d="M-120 20Q-90 -34 0 -32T124 20Z" fill="#F3D591" /></g>}
@@ -952,24 +984,24 @@ const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
         {light < W + 200 * k && <g transform={`translate(${n1(light)} ${n1(baseOf(SEAS[1]) + 18 * k)}) scale(${0.86 * k})`} stroke={INK} strokeWidth="6"><path d="M-110 10Q-60 -34 0 -30T130 10Z" fill="#8C95A8" /><path d="M-34 -26L-22 -160H22L34 -26Z" fill="#FFFFFF" /><path d="M-31 -58L-28 -92H28L31 -58ZM-25 -126L-22 -156H22L25 -126Z" fill="#DD1F26" stroke="none" /><path d="M-30 -160H30V-170H-30Z" fill="#48536B" /><path d="M-16 -170V-196H16V-170Z" fill="#FFE59A" /><path d="M-22 -196L0 -216L22 -196Z" fill="#DD1F26" /></g>}
         <Water n={1} />
         {/* a whale shows its tail in the moonlight */}
-        {whale > 0 && <g transform={`translate(${n1(W * 0.78 - tail * 2 * k)} ${n1(heightAt(SEAS[1], W * 0.78) + (150 - 150 * whale) * k)}) scale(${k}) rotate(${n1(-14 + tail * 0.6)})`} stroke={INK} strokeWidth="5"><path d="M-20 70C-16 10 -10 -20 -4 -44C-30 -84 -78 -86 -96 -72C-74 -54 -44 -34 -4 -36C36 -34 66 -58 86 -78C66 -90 22 -84 0 -46C4 -20 14 10 24 70Z" fill="#41598F" /><path d="M-84 -72C-62 -66 -34 -52 -10 -40M74 -78C54 -70 26 -56 6 -40" stroke="#9DB3E0" strokeWidth="4" fill="none" /></g>}
+        {whale > 0 && <g transform={`translate(${n1(W * 0.78 - tail * 2 * k)} ${n1(heightAt(SEAS[1], W * 0.78) + (150 - 150 * whale) * k)}) scale(${k}) rotate(${n1(-14 + tail * 0.42)})`} stroke={INK} strokeWidth="5"><path d="M-20 70C-16 10 -10 -20 -4 -44C-30 -84 -78 -86 -96 -72C-74 -54 -44 -34 -4 -36C36 -34 66 -58 86 -78C66 -90 22 -84 0 -46C4 -20 14 10 24 70Z" fill="#41598F" /><path d="M-84 -72C-62 -66 -34 -52 -10 -40M74 -78C54 -70 26 -56 6 -40" stroke="#9DB3E0" strokeWidth="4" fill="none" /></g>}
         {/* the quay at the end of the way */}
         {quay < W + 40 && <g transform={`translate(${n1(quay)} ${n1(baseOf(mine) - 60 * k)}) scale(${k})`} stroke={INK} strokeWidth="5.5"><path d="M34 0V210H62V0ZM170 0V210H198V0ZM300 0V210H328V0Z" fill="#8F5A26" /><path d={`M0 -14H${n1((W - quay) / k + 40)}V20H0Z`} fill="#D9A15E" /><path d={range(9).map((i) => `M${60 + i * 62} -14v34`).join("")} strokeWidth="3.4" /><path d="M8 -8H600" stroke="#F4CE95" strokeWidth="4" /><path d="M112 -14V-104H126V-14Z" fill="#A66C30" /><path d="M30 -166H222L244 -136L222 -106H30Z" fill="#FFC53D" /><text x="128" y="-119" fontSize="50" fill={INK} {...LETTERS}>HAMBURG</text><path d="M12 -14V-22H50V-14ZM20 -22V-44H42V-22Z" fill="#48536B" /><path d="M14 -44Q14 -54 31 -54T48 -44Z" fill="#69768F" /></g>}
         {/* the bottle: under water its colours are those of the sea */}
-        <g transform={`translate(${n1(x0)} ${n1(by)}) scale(${size.toFixed(3)}) rotate(${n1(turn)})`}><Bottle hasLetter={t < OPENS - 4} hasCork={pop < 0} roll={before * 0.5} /></g>
+        <g transform={`translate(${n1(x0)} ${n1(by)}) scale(${size.toFixed(3)}) rotate(${n1(turn)})`}><Bottle letter={1 - softly(t, OPENS - 8, OPENS + 10)} hasCork={pop < 0} roll={before * 0.5} /></g>
         <Water n={2} />
         <g opacity="0.42" clipPath={`url(#${id}under)`}><g transform={`translate(${n1(x0)} ${n1(by)}) scale(${size.toFixed(3)}) rotate(${n1(turn)})`}><path d={BOTTLE_BODY} fill="#BFEBD6" stroke={INK} strokeWidth="6" /></g></g>
         <clipPath id={`${id}under`}><path d={`${open(line(mine).map(([x, y]): P => [x, y + 8 * k]))}V${H}H-20Z`} /></clipPath>
         <path d={[-150, -96, -30, 40, 104, 152].map((d, i) => { const x = x0 + d * size; return ellipse(x, heightAt(mine, x) + 3 * k, (17 + 6 * Math.sin(t * 0.16 + i * 1.9)) * k, 6.5 * k); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth={2.4 * k} />
         <Water n={3} />
         {/* a buoy board swims along and counts the way that is left */}
-        {(() => { const bx = W * (isShort ? 0.77 : 0.2); const f = floatAt(bx / k + way * 1.5, t, wind, 4, 90); return <g transform={`translate(${n1(bx)} ${n1(heightAt(SEAS[3], bx) + 26 * k)}) rotate(${n1(f.tilt * 0.6)}) scale(${(isShort ? 0.92 : 0.7).toFixed(2)})`} stroke={INK} strokeWidth="5"><path d="M-52 -8Q-50 34 0 36T52 -8Z" fill="#DD1F26" /><path d="M-52 -8Q0 8 52 -8Q0 -24 -52 -8Z" fill="#FF7A6B" /><path d="M-5 -10V-46H5V-10Z" fill="#48536B" /><path d="M-74 -100H74V-42H-74Z" fill={INK} /><path d="M-66 -92H66V-50H-66Z" fill="#101B33" stroke="#2C3D63" strokeWidth="3" /><text y="-57" fontSize="40" fill="#FFB52E" {...LETTERS}>{km} KM</text><circle cy="-108" r="8" fill={night > 0.5 ? "#FFE59A" : "#C9D3E6"} strokeWidth="4" /><path d="M-66 8q11 -12 22 0t22 0t22 0t22 0t22 0t22 0q-10 18 -66 16T-66 8Z" fill="#FFFFFF" strokeWidth="3" /></g>; })()}
+        {(() => { const bx = W * (isShort ? 0.77 : 0.2); const f = floatAt(bx / k + way * 1.5, t, wind, 4, 90); return <g transform={`translate(${n1(bx)} ${n1(heightAt(SEAS[3], bx) + 26 * k)}) rotate(${n1(f.tilt * 0.6)}) scale(${(isShort ? 0.92 : 0.7).toFixed(2)})`} stroke={INK} strokeWidth="5"><path d="M-52 -8Q-50 34 0 36T52 -8Z" fill="#DD1F26" /><path d="M-52 -8Q0 8 52 -8Q0 -24 -52 -8Z" fill="#FF7A6B" /><path d="M-5 -10V-46H5V-10Z" fill="#48536B" /><path d="M-74 -100H74V-42H-74Z" fill={INK} /><path d="M-66 -92H66V-50H-66Z" fill="#101B33" stroke="#2C3D63" strokeWidth="3" /><text y="-57" fontSize="40" fill="#FFB52E" {...LETTERS}>{km} KM</text><circle cy="-108" r="8" fill={blend("#C9D3E6", "#FFE59A", dark)} strokeWidth="4" /><path d="M-66 8q11 -12 22 0t22 0t22 0t22 0t22 0t22 0q-10 18 -66 16T-66 8Z" fill="#FFFFFF" strokeWidth="3" /></g>; })()}
         {/* the cork and the foam of joy */}
-        {pop >= 0 && <><g transform={`translate(${n1(mouth[0] + 20 * k + cork.x * k)} ${n1(mouth[1] + cork.y * k)}) rotate(${n1(cork.turn)}) scale(${k})`}><path d="M-15 -17H15Q19 0 15 17H-15Z" fill="#D9A15E" stroke={INK} strokeWidth="5" /></g>{pop < 22 && <path d={range(9).map((i) => { const a = mix(-1.3, 0.25, i / 8); const r = (30 + pop * mix(2.4, 5, pick(i, "joy"))) * k; return ellipse(mouth[0] + Math.cos(a) * r, mouth[1] + Math.sin(a) * r + 0.12 * pop * pop * k, 7 * k * (1 - pop / 24)); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth={2.6 * k} />}</>}
+        {pop >= 0 && <><g transform={`translate(${n1(mouth[0] + 11 * size + cork.x * k)} ${n1(mouth[1] + cork.y * k)}) rotate(${n1(cork.turn + turn * (1 - softly(pop, 0, 24)))}) scale(${size.toFixed(3)})`}><path d="M-15 -17H15Q19 0 15 17H-15Z" fill="#D9A15E" stroke={INK} strokeWidth="5" /><path d="M-7 -8h6M3 4h6M-5 9h4" stroke="#8F5A26" strokeWidth="3.4" /></g>{pop < 64 && <path d={range(9).map((i) => { const a = mix(-1.3, 0.25, i / 8); const r = (26 + 110 * mix(0.5, 1, pick(i, "joy")) * (1 - Math.exp(-pop / 26))) * k; return ellipse(mouth[0] + Math.cos(a) * r, mouth[1] + Math.sin(a) * r + 0.016 * pop * pop * k, 7 * k * inOut(pop, 64, 10, 44)); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth={2.6 * k} />}</>}
       </g>
       {/* the letter opens over the sea */}
       {t > OPENS - 4 && (
-        <g transform={`translate(${n1(letter[0])} ${n1(letter[1])}) rotate(${n1((1 - rise) * 160 + 1.2 * Math.sin(t * 0.06))})`} stroke={INK} strokeWidth={n1(5 * (isShort ? 1 : 0.6))}>
+        <g opacity={n1(softly(t, OPENS - 4, OPENS + 8))} transform={`translate(${n1(letter[0])} ${n1(letter[1])}) rotate(${n1((1 - rise) * 160 + 1.2 * Math.sin(t * 0.06))})`} stroke={INK} strokeWidth={n1(5 * (isShort ? 1 : 0.6))}>
           <path d={`M${n1(-half)} ${-tall}Q0 ${n1(-tall - 7)} ${n1(half)} ${-tall}V${tall}Q0 ${n1(tall + 7)} ${n1(-half)} ${tall}Z`} fill="#FFF9E8" />
           {wide > 0.55 && <g transform={`scale(${(tall / 66).toFixed(2)})`} opacity={n1(ramp(wide, 0.55, 0.9))}><path d="M-232 -48H232M-232 48H232" stroke="#E4D3A8" strokeWidth="4" /><text x="-46" y="29" fontSize="82" fill="#14509E" {...LETTERS}>WILLKOMMEN</text><circle cx="196" cy="0" r="32" fill="#22A05A" strokeWidth="5" /><path d="M181 1l11 12l20 -25" stroke="#FFFFFF" strokeWidth="9" fill="none" /></g>}
           {[-1, 1].map((s) => <g key={s}><path d={`M${n1(s * half - tall * 0.22)} ${n1(-tall * 1.14)}h${n1(tall * 0.44)}v${n1(tall * 2.28)}h${n1(-tall * 0.44)}Z`} fill="#F3E6C4" /><path d={`M${n1(s * half + tall * 0.1)} ${n1(-tall * 1.04)}v${n1(tall * 2.08)}`} stroke="#CDB67E" strokeWidth={n1(tall * 0.12)} /><path d={ellipse(s * half, -tall * 1.14, tall * 0.22, tall * 0.09) + ellipse(s * half, tall * 1.14, tall * 0.22, tall * 0.09)} fill="#E4D3A8" /></g>)}
@@ -981,14 +1013,15 @@ const BottleSea: React.FC<SceneFx> = ({ zone, ...fx }) => {
 
 /** Round the object: a ring of sea, half behind and half before it, on which the bottle makes its way round. */
 const BottleOrbit: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
-  const { t, isOn, seen: shown } = useFx({ duration, ...fx });
+  const { t: now, isOn, seen: shown } = useFx({ duration, ...fx });
   if (!isOn) return null;
-  const come = EASE.out(ramp(t, 0, 28));
+  const t = now * PACE;
+  const come = softly(t, 0, 36);
   const [rx, ry, cy] = [146, 33, 122];
   const at = (a: number, r: number, up = 0): P => [100 + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r - up];
   const swell = (a: number) => 2 * Math.sin(a * 8 + t * 0.12) + 1 * Math.sin(a * 13 - t * 0.09);
   // it starts behind on the left; when the big one arrives, this one is in front and stays there, rocking
-  const a = mix(-2.7, 1.9 + Math.PI * 2, EASE.inOut(ramp(t, 4, OPENS - 8)) * 0.45 + ramp(t, 4, OPENS - 8) * 0.55);
+  const a = mix(-2.7, 1.9 + Math.PI * 2, softly(t, 4, OPENS + 10) * 0.6 + EASE.inOut(ramp(t, 4, OPENS - 8)) * 0.4);
   const half = (isBack: boolean) => {
     const angles = range(49).map((i) => (isBack ? Math.PI : 0) + (i / 48) * Math.PI * come);
     const outer = angles.map((b) => at(b, 1.08, -2 + swell(b)));
@@ -1011,7 +1044,7 @@ const BottleOrbit: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const small = (
     <g>
       <path d={wake} stroke="#FFFFFF" strokeWidth="3.6" fill="none" />
-      <g transform={`translate(${n1(p[0])} ${n1(p[1])}) scale(${(0.27 * depth * Math.max(-1, Math.min(1, -5 * Math.sin(a)))).toFixed(3)} ${(0.27 * depth).toFixed(3)}) rotate(${n1(-8 + 7 * Math.sin(t * 0.14) + heading * 4)})`}><Bottle hasLetter hasCork roll={4 * Math.sin(t * 0.14)} /></g>
+      <g transform={`translate(${n1(p[0])} ${n1(p[1])}) scale(${(0.27 * depth * Math.tanh(-4 * Math.sin(a))).toFixed(3)} ${(0.27 * depth).toFixed(3)}) rotate(${n1(-8 + 7 * Math.sin(t * 0.14) + heading * 4)})`}><Bottle letter={1} hasCork roll={4 * Math.sin(t * 0.14)} /></g>
       <path d={range(5).map((i) => ellipse(p[0] - 30 * depth + i * 15 * depth, p[1] + 9 * depth + 1.4 * Math.sin(t * 0.2 + i), 5.6, 2.2)).join("")} fill="#FFFFFF" stroke={INK} strokeWidth="0.9" />
     </g>
   );

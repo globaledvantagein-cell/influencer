@@ -1,5 +1,6 @@
+import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { AbsoluteFill, interpolate, random, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, random } from "remotion";
 import { clamp } from "./motion";
 import type { SceneZone } from "./textZone";
 import { useLite, type VfxProps } from "./VFX";
@@ -12,7 +13,7 @@ export const ramp = (t: number, from: number, to: number) => interpolate(t, [fro
 export const pick = (i: number, what: string) => random(`vfx-${what}-${i}`);
 
 /** Points as the inside of a path, every `every`-th of them. */
-export const line = (points: readonly (readonly [number, number])[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("L");
+export const line = (points: readonly (readonly [number, number])[], every = 1) => points.filter((_, i) => i % every === 0).map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L");
 
 /** `zone`: where the scene has its words and its object (pixels), for effects that must keep away from them. */
 export type SceneFx = VfxProps & { duration?: number; zone?: SceneZone };
@@ -20,8 +21,8 @@ export type ObjectFx = VfxProps & { size: number; duration?: number; room?: numb
 
 /** Time since `start`, the strength for drawing, and nothing before the start or after the end. */
 export const useFx = ({ start = 0, intensity = 1, lite, duration }: SceneFx, fade = 12) => {
-  const frame = useCurrentFrame();
-  const { width: W, height: H } = useVideoConfig();
+  const frame = useKitFrame();
+  const { width: W, height: H } = useKitConfig();
   const isLite = useLite(lite);
   const t = frame - start;
   const isOn = t >= 0 && intensity > 0 && (duration === undefined || t < duration);
@@ -30,7 +31,7 @@ export const useFx = ({ start = 0, intensity = 1, lite, duration }: SceneFx, fad
 };
 /** Drawing over the whole frame, behind the scene's content. */
 export const Full: React.FC<{ opacity?: number; children: React.ReactNode }> = ({ opacity, children }) => {
-  const { width, height } = useVideoConfig();
+  const { width, height } = useKitConfig();
   return <AbsoluteFill style={{ pointerEvents: "none", opacity }}><svg width={width} height={height} style={{ position: "absolute", overflow: "visible" }} strokeLinejoin="round" strokeLinecap="round">{children}</svg></AbsoluteFill>;
 };
 /** Drawing on the object's own 200 × 200 artboard; `isBehind` = under the object. */

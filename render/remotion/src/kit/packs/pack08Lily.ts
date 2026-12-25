@@ -1,4 +1,5 @@
 import { mix, pick, range } from "../vfxTools";
+import { soft } from "./softMotion";
 
 /**
  * A water lily that opens. Every petal is a bent sheet in space, seen from a little above.
@@ -7,7 +8,7 @@ import { mix, pick, range } from "../vfxTools";
  *    meet over the object like a dome. Open: they lean out, in front lower than behind, so the object stays free.
  *  - A flower opens because the inner side of the petal's foot grows faster than the outer side: outermost first, one petal
  *    after the other in the order of the golden angle (137.5 degrees), the green sepals before all petals.
- *  - The hinge is elastic: each petal swings into its place as a damped spring (damping ratio 0.62: 8 % too far, once).
+ *  - The hinge is elastic and heavy: each petal starts softly, comes to its place and stays there.
  * Lengths in units of the object's board, angles in radians, time in frames.
  */
 export type Dot = [number, number];
@@ -17,12 +18,8 @@ const STEPS = 14;
 /** Places along a petal, closer together towards the round tip. */
 const along = (i: number) => 1 - (1 - i / STEPS) ** 1.6;
 
-/** 0 to 1 with one small overshoot. */
-export const springTo = (age: number, speed: number, damping = 0.62) => {
-  if (age <= 0) return 0;
-  const free = speed * Math.sqrt(1 - damping * damping);
-  return 1 - Math.exp(-damping * speed * age) * (Math.cos(free * age) + ((damping * speed) / free) * Math.sin(free * age));
-};
+/** 0 to 1 as a plant moves: a soft start, a long soft end, never too far. */
+export const springTo = (age: number, speed: number) => (age <= 0 ? 0 : 1 - (1 + speed * age) * Math.exp(-speed * age));
 
 export type Sheet = { turn: number; long: number; wide: number; foot: number; tip: number; cup: number; from: number };
 type Point3 = [number, number, number]; // right, towards the eye, up
@@ -102,7 +99,7 @@ export const flowerAt = (rings: Ring[], age: number): Petal[] => {
     const turn = ((i + offset) / count) * Math.PI * 2 + (pick(i + r * 20, "lily-turn") - 0.5) * 0.16;
     const near = Math.cos(turn);
     const order = (i * 0.618) % 1; // golden angle
-    const open = springTo(age - at - order * count * every, 0.085, kind === "sepal" ? 0.85 : 0.62);
+    const open = springTo(age - at - order * count * every, 0.085);
     const lean = (pick(i + r * 20, "lily-lean") - 0.5) * 9;
     const openAt = (end: 0 | 1) => mix(OPEN.side[end], OPEN[near > 0 ? "front" : "back"][end], Math.abs(near) ** 1.2);
     const [foot, tip] = kind === "sepal" ? [90, mix(82, 62, Math.max(0, near))] : kind === "stamen" ? [44 + 8 * near, -14] : [openAt(0), openAt(1)];
@@ -131,14 +128,15 @@ export const padOf = ({ r, turn }: Pad, flat: number) => {
   return { rim: [...rim, at(0, 0.06)], veins, light };
 };
 /** Rings where a drop has met the water: they run out evenly and lose height as they get longer. */
-export const ringsOf = (age: number) => (age <= 0 || age > 64 ? [] : [0, 7, 14].filter((late) => age > late).map((late) => ({ r: 3 + (age - late) * 1.05, strength: Math.exp(-(age - late) / 22) * (1 - late * 0.025) })));
-export const DROP = { gravity: 0.5, first: 58, every: 48 };
+export const ringsOf = (age: number) => (age <= 0 || age > RING_LASTS ? [] : [0, 10, 20].filter((late) => age > late).map((late) => ({ r: 1 + (age - late) * 0.8, strength: soft(age, late, late + 10) * Math.exp(-(age - late) / 34) * (1 - soft(age, RING_LASTS * 0.4, RING_LASTS)) * (1 - late * 0.02) })));
+const RING_LASTS = 86;
+export const DROP = { gravity: 0.13, first: 58, every: 60 };
 /** Dew that rolls off the outer petals, left and right in turn: three drops while the flower opens, then one now and again for ever. */
 export const dewAt = (t: number, falls: number) => {
-  const startOf = (i: number) => DROP.first + (i < 3 ? i * 20 : 60 + (i - 3) * DROP.every);
+  const startOf = (i: number) => DROP.first + (i < 3 ? i * 26 : 78 + (i - 3) * DROP.every);
   const last = t < startOf(3) ? 2 : 3 + Math.floor((t - startOf(3)) / DROP.every);
   return range(last + 1).slice(-6).flatMap((i) => {
     const age = t - startOf(i);
-    return age < 0 || age > falls + 64 ? [] : [{ i, side: i % 2 ? 1 : -1, age, down: Math.min(age, falls) ** 2 * (DROP.gravity / 2), landed: age - falls }];
+    return age < 0 || age > falls + RING_LASTS ? [] : [{ i, side: i % 2 ? 1 : -1, age, down: Math.min(age, falls) ** 2 * (DROP.gravity / 2), landed: age - falls }];
   });
 };

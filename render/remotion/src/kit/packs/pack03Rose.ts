@@ -1,3 +1,4 @@
+import { grow } from "../slowMotion";
 import { pick, range } from "../vfxTools";
 import type { Point } from "./pack03Neon";
 
@@ -61,8 +62,8 @@ let panes: Pane[] | null = null;
 export const panesOf = () => (panes ??= made());
 
 const smooth = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * (3 - 2 * c); };
-/** How far a pane is set in: 0 = not there, then a small overshoot, 1 = sits in its lead. */
-export const setIn = (pane: Pane, t: number) => { const age = t - pane.bornAt; return age <= 0 ? 0 : 1 - Math.exp(-age / 3) * Math.cos(age * 0.5); };
+/** How far a pane is set in: 0 = not there, 1 = sits in its lead. */
+export const setIn = (pane: Pane, t: number) => grow(t, pane.bornAt, 24);
 /** The sun behind the window: it comes from the left, wanders and slows down; a cloud passes once. `up` = tangent of its height. */
 export const sunAt = (t: number) => {
   const way = 1 - Math.exp(-Math.max(0, t - 46) / 95);

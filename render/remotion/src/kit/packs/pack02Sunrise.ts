@@ -32,7 +32,7 @@ export const discPath = (t: number, isMirrored = false) => {
     const a = (i / 84) * Math.PI * 2;
     const up = seenHeight(high + SUN * Math.sin(a));
     const step = Math.exp(-(((up - 4) / 26) ** 2)) * (1.5 * Math.sin(up * 0.62 + t * 0.13) + 0.8 * Math.sin(up * 1.35 - t * 0.09));
-    return `${(x + SUN * Math.cos(a) + Math.sign(Math.cos(a)) * step).toFixed(1)} ${(HORIZON - (isMirrored ? 2 * MIRAGE - up : up)).toFixed(1)}`;
+    return `${(x + SUN * Math.cos(a) + Math.sign(Math.cos(a)) * step).toFixed(2)} ${(HORIZON - (isMirrored ? 2 * MIRAGE - up : up)).toFixed(2)}`;
   });
   return `M${points.join("L")}Z`;
 };
@@ -59,6 +59,6 @@ export const glitterAt = (i: number, t: number, near: number) => {
 /** Gulls beat their wings in bouts and glide between them. */
 export const gullAt = (i: number, t: number) => {
   const bout = Math.sin(t * 0.045 + i * 1.7);
-  const wing = Math.sin(t * 0.42 + i * 2.1) * Math.max(0, Math.min(1, bout * 3)) * 0.9 + 0.35;
+  const wing = Math.sin(t * 0.27 + i * 2.1) * Math.max(0, Math.min(1, bout * 3)) * 0.9 + 0.35;
   return { x: -110 + i * 15 + (i % 2) * 7 + t * 1.15, y: 34 - i * 5 + (i % 2) * 11 - t * 0.1 + Math.sin(t * 0.06 + i) * 3, wing, k: mix(0.75, 1.15, pick(i, "sgu")) };
 };

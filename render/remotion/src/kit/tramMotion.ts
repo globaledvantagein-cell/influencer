@@ -1,10 +1,10 @@
+import { during } from "./calm";
 import { simulate, spring, stateAt } from "./physics";
 
 /**
  * A tram comes to a stop. It brakes evenly at 1.2 m/s² (the value in the maker's data sheet) and lets go of the brake in
  * the last third of a second. The body stands on springs: while braking the nose dips, when the braking ends it comes up
- * and swings out in one and a half waves (1.6 Hz; 0.2 damping and the size of the dip are chosen for the eye, the real
- * one is a third of it). The doors are sliding plug doors: first 80 mm outwards, then apart along the outside of the wall;
+ * softly and does not swing on (the size of the dip is chosen for the eye, the real one is a third of it). The doors are sliding plug doors: first 80 mm outwards, then apart along the outside of the wall;
  * closing runs the other way round. The wire is lifted a little by the pantograph and trembles while it runs along.
  * 1 m = 27 units, time in frames.
  */
@@ -21,9 +21,9 @@ const ride = simulate(170, [0, FIRST, 0, 0, 0, 0, 0], (s, _time, dt) => {
   s[1] = isRolling ? Math.max(0, s[1] - s[2] * dt) : 0;
   s[0] += s[1] * dt;
   if (!isRolling) s[2] = 0;
-  s[4] += spring(s[3], s[4], 0.335, 0.2, (isRolling ? s[2] : 0) * 1.95) * dt; // pitch in degrees, + = nose down
+  s[4] += spring(s[3], s[4], 0.335, 0.8, (isRolling ? s[2] : 0) * 1.95) * dt; // pitch in degrees, + = nose down
   s[3] += s[4] * dt;
-  s[6] += spring(s[5], s[6], 0.19, 0.06, s[1] * 0.012) * dt; // wire
+  s[6] += spring(s[5], s[6], 0.19, 0.7, s[1] * 0.012) * dt; // wire
   s[5] += s[6] * dt;
 });
 const TOTAL = ride[170][0];
@@ -55,5 +55,5 @@ const doors = simulate(DOOR_LOOP, [0, 0, 0, 0], (s, time, dt) => {
 const cycle = (t: number) => (t < RELEASE ? 0 : (t - RELEASE) % DOOR_LOOP);
 export const doorOut = (t: number) => stateAt(doors, 0, cycle(t));
 export const doorApart = (t: number) => stateAt(doors, 2, cycle(t));
-/** The lamp in the button: green when released, red while the doors are about to close. */
-export const doorLamp = (t: number): "off" | "green" | "red" => { const c = cycle(t); return t < RELEASE ? "off" : c < 112 ? "green" : c < 178 ? "red" : "off"; };
+/** The lamp in the button, 0 to 1 each: green when released, a slow red swell while the doors are about to close. */
+export const doorLamp = (t: number) => { const c = cycle(t); const isOpen = t >= RELEASE; return { green: isOpen ? during(c, 0, 116, 12, 14) : 0, red: isOpen ? during(c, 108, 184, 14, 18) : 0, beat: 0.5 + 0.5 * Math.cos(c * 0.21) }; };

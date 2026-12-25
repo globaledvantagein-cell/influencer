@@ -2,6 +2,7 @@ import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import { swing } from "./pack14Board";
 import type { Coin } from "./pack19Coins";
+import { soft } from "./packTiming";
 
 /**
  * Saving a little every month. Lengths in units of the 200 x 200 board, time in frames, slow motion: gravity 0.36.
@@ -10,6 +11,8 @@ import type { Coin } from "./pack19Coins";
  * - The rail sorts as a real coin sorter does: its gaps get wider and wider. A coin falls through the first gap that is wider than
  *   itself; over a narrower one it only dips, by r - root(r² - (gap / 2)²).
  */
+/** Share of the normal speed at which this effect runs. */
+export const PACE = 0.78;
 export const GRAVITY = 0.36;
 const SLOPE = 0.14;
 const PULL = (2 / 3) * GRAVITY * SLOPE;
@@ -67,24 +70,24 @@ export const jarCoinsAt = (t: number): JarCoin[] => [
     const goal = JARS[kind] + drop.seat.x;
     const k = Math.min(1, f / drop.long);
     if (k < 1) return [{ kind, n, isIn: f > drop.long * 0.55, x: mix(drop.x, goal, 1 - (1 - k) ** 1.6), y: drop.from + (GRAVITY * f * f) / 2, r, face: mix(1, drop.seat.face, k), turn: mix(0, drop.seat.turn, k), spin: drop.a * drop.v / r + f * 0.1 }];
-    // it hits the others, hops once, rattles and lies still
+    // it comes down on the others, tips once and lies still
     const rest = f - drop.long;
-    const hop = Math.max(0, 1.7 * rest - (GRAVITY * rest * rest) / 2);
-    return [{ kind, n, isIn: true, x: goal, y: drop.seat.y - hop, r, face: Math.max(0.2, drop.seat.face + swing(rest, 0.25, 0.9, 0.12)), turn: drop.seat.turn + swing(rest, 14, 0.7, 0.13), spin: 0 }];
+    return [{ kind, n, isIn: true, x: goal, y: drop.seat.y, r, face: Math.max(0.2, drop.seat.face + swing(rest, 0.12, 0.3, 0.3)), turn: drop.seat.turn + swing(rest, 6, 0.26, 0.3), spin: drop.a * drop.v / r + drop.long * 0.1 }];
   })),
 ];
-/** A jar rings when a coin falls in: small and quick. */
-export const jarJolt = (kind: number, t: number) => range(LAST_MONTH + 1).reduce((sum, month) => sum + swing(t - landing(month, kind).at, 1.5 + kind * 0.7, 1.5, 0.1), 0);
+/** A jar gives a little when a coin falls in. */
+export const jarJolt = (kind: number, t: number) => range(LAST_MONTH + 1).reduce((sum, month) => sum + swing(t - landing(month, kind).at, 1 + kind * 0.4, 0.3, 0.25), 0);
 export const DONE = SIZES.map((_, kind) => landing(LAST_MONTH, kind).at + 8);
+export const IN_BASKET = 60; // ticks until a page has reached the basket
 /** The page that is torn off: it is pulled up at its foot until the rings let go, then sinks into the basket in wide swings. */
 export const pageAt = (n: number, t: number) => {
   const a = t - flipOf(n);
-  if (a < 0 || a > 74) return null;
-  const lift = EASE.inOut(ramp(a, 0, 10));
-  const f = Math.max(0, a - 8);
+  if (a < 0 || a > IN_BASKET + 12) return null;
+  const lift = EASE.inOut(ramp(a, 0, 16));
+  const f = Math.max(0, a - 12);
   const fall = Math.min(1, (f / 46) ** 1.25); // paper falls slowly, the air carries it
-  const side = Math.sin(f * 0.17) * 15 * (1 - fall * 0.7) * ramp(f, 0, 8);
-  return { lift, fall, side, turn: Math.cos(f * 0.17) * 26 * ramp(f, 0, 8) * (1 - fall * 0.6), isDown: fall >= 1 };
+  const side = Math.sin(f * 0.17) * 15 * (1 - fall * 0.7) * soft(f, 0, 14);
+  return { lift, loose: soft(a, 8, 20), fall, side, turn: Math.cos(f * 0.17) * 26 * soft(f, 0, 14) * (1 - fall * 0.6), fade: 1 - soft(a, IN_BASKET, IN_BASKET + 12) };
 };
 
 /* ---- above: the object in the big jar */
@@ -124,7 +127,7 @@ export const bigCoinAt = (i: number, t: number, mouth: number, left: number): Bi
     const g = Math.min(LAP, f - hop);
     const w = Math.PI + (2.5 * Math.PI) * (1 - (1 - g / LAP) ** 1.5);
     const on = { x: RIM.x + RIM.half * Math.cos(w), y: mouth + RIM.ry * Math.sin(w) - r * 0.96 };
-    if (f < hop + LAP) return { ...base, isFront: Math.sin(w) > 0, isOut: true, ...on, face: mix(0.95, 0.2, Math.abs(Math.cos(w)) ** 1.5) + 0.02, turn: 10 * Math.sin(g * 0.35) * ramp(g, LAP * 0.6, LAP), spin: (w * RIM.half) / r };
+    if (f < hop + LAP) return { ...base, isFront: Math.sin(w) > 0, isOut: true, ...on, face: mix(0.75, mix(0.95, 0.2, Math.abs(Math.cos(w)) ** 1.5) + 0.02, soft(g, 0, 11)), turn: 7 * Math.sin(g * 0.2) * soft(g, LAP * 0.4, LAP), spin: (w * RIM.half) / r };
     f -= hop + LAP;
     from = on;
   }
@@ -133,10 +136,10 @@ export const bigCoinAt = (i: number, t: number, mouth: number, left: number): Bi
   const k = f / long;
   if (k < 1) return { ...base, isFront: isFront || isLast, isOut: false, x: drift(from.x, goal.x, f, long, isLast), y: from.y + (GRAVITY * f * f) / 2, face: isLast ? 0.9 : Math.cos(f * mix(0.16, 0.26, pick(i, "bjw"))) * (1 - k) + goal.face * k, turn: goal.turn * k, spin: from.x / r + f * 0.08 };
   const rest = f - long;
-  return { ...base, isFront: isFront || isLast, isOut: false, x: goal.x, y: goal.y - Math.max(0, 1.9 * rest - (GRAVITY * rest * rest) / 2), face: Math.max(0.2, goal.face + swing(rest, 0.22, 0.8, 0.12)), turn: goal.turn + swing(rest, 12, 0.7, 0.13), spin: isLast ? 0 : 1 };
+  return { ...base, isFront: isFront || isLast, isOut: false, x: goal.x, y: goal.y, face: Math.max(0.2, goal.face + swing(rest, 0.1, 0.3, 0.3)), turn: goal.turn + swing(rest, 5, 0.26, 0.3), spin: from.x / r + long * 0.08 };
 };
 export const LAP = 36;
 const landBig = (i: number) => BIG.first + i * BIG.every + fallTime(200) + (i === BIG.count - 1 ? 9 + LAP : 0);
-/** The coins push the object up a little, and every hit shakes it. */
-export const pushedAt = (t: number, high: number) => ({ y: range(BIG.count).reduce((sum, i) => sum + EASE.outBack(ramp(t, landBig(i) - 1, landBig(i) + 7)), 0) * (high / BIG.count), turn: range(BIG.count).reduce((sum, i) => sum + swing(t - landBig(i), i % 2 ? 0.55 : -0.55, 0.8, 0.12), 0) });
+/** The coins push the object up a little, and it leans softly to and fro while they come. */
+export const pushedAt = (t: number, high: number) => ({ y: range(BIG.count).reduce((sum, i) => sum + soft(t, landBig(i) - 8, landBig(i) + 14), 0) * (high / BIG.count), turn: range(BIG.count).reduce((sum, i) => sum + swing(t - landBig(i), i % 2 ? 0.5 : -0.5, 0.24, 0.25), 0) });
 export const LAST_LAND = landBig(BIG.count - 1);

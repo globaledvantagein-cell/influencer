@@ -76,7 +76,7 @@ export const danceAt = (t: number) => {
   let [sx, sy] = [0, 0];
   for (let i = -6; i <= 6; i++) { const { way } = step(q + i); const w = 7 - Math.abs(i); sx += Math.sin(way) * w; sy += Math.cos(way) * w; }
   const v = q % (RUN + BACK);
-  return { x: DANCE[0] + (x * Math.cos(a) + y * Math.sin(a)) * UNIT, y: DANCE[1] + (x * Math.sin(a) - y * Math.cos(a)) * UNIT, way: (Math.atan2(sx, sy) * 180) / Math.PI + FLOWERS, wag: clamp01(v / 3) * clamp01((RUN - v) / 3), run: v < RUN ? v / RUN : 1, round: Math.floor((t - FIRST) / (RUN + BACK)) };
+  return { x: DANCE[0] + (x * Math.cos(a) + y * Math.sin(a)) * UNIT, y: DANCE[1] + (x * Math.sin(a) - y * Math.cos(a)) * UNIT, way: (Math.atan2(sx, sy) * 180) / Math.PI + FLOWERS, wag: minJerk(v / 8) * minJerk((RUN - v) / 8), run: v < RUN ? v / RUN : 1, round: Math.floor((t - FIRST) / (RUN + BACK)) };
 };
 
 // ------------------------------------------------------------------ bees that walk
@@ -170,7 +170,7 @@ export const honeyAt = (stage: number) => {
   const left = (0.3 / (1 - water)) * ((1 + 0.38 * 0.3) / (1 + 0.38 * (1 - water))); // volume that is left; sugar water gets denser, 1.11 to 1.31 (estimate, straight line)
   const added = (0.95 - left) * minJerk((s - 244) / 34); // ripe honey from other cells fills it up before it is closed
   const empty = minJerk((s - 402) / 18);
-  return { level: (filled * left + added) * (1 - empty), water, dry, lid: minJerk((s - 280) / 60) * (1 - minJerk((s - 392) / 10)) };
+  return { level: (filled * left + added) * (1 - empty), water, dry, lid: minJerk((s - 280) / 60) * (1 - minJerk((s - 384) / 20)) };
 };
 
 // ------------------------------------------------------------------ traffic at the slot
@@ -186,9 +186,9 @@ export const landingsAt = (t: number) => Array.from({ length: 4 }, (_, i) => {
   const p = clamp01(q / 46);
   const e = 1 - (1 - p) ** 2.4; // fast from the field, slow above the board
   const bow = 14 * Math.sin(Math.PI * e) * (1 - 0.4 * e);
-  const run = clamp01((q - 50) / 18);
-  const at: P2 = [from[0] + (down[0] - from[0]) * e, from[1] + (down[1] - from[1]) * e - bow + 0.5 * Math.sin(q / 2.6) * (1 - p)];
-  return { key: n, x: at[0], y: at[1] + (SLOT_Y - down[1]) * run * run, way: clamp01(1 - p * 1.15) * Math.atan2(down[0] - from[0], 26) * 57.3 * 0.9, fly: 1 - clamp01((q - 45) / 4), walks: q > 50, seen: clamp01(q / 8) * (1 - clamp01((q - 63) / 5)), pollen: n % 3 !== 2 ? n % 3 : -1, up: 1 - p };
+  const run = minJerk((q - 48) / 26);
+  const at: P2 = [from[0] + (down[0] - from[0]) * e, from[1] + (down[1] - from[1]) * e - bow + 0.5 * Math.sin(q / 7) * (1 - p)];
+  return { key: n, x: at[0], y: at[1] + (SLOT_Y - down[1]) * run * run, way: clamp01(1 - p * 1.15) * Math.atan2(down[0] - from[0], 26) * 57.3 * 0.9, fly: 1 - minJerk((q - 41) / 11), walks: q > 50, seen: minJerk(q / 14) * (1 - minJerk((q - 62) / 15)), pollen: n % 3 !== 2 ? n % 3 : -1, up: 1 - p };
 });
 /** And one leaves: it runs out, lifts off backwards, turns to look at the hive, flies away. */
 export const startsAt = (t: number) => Array.from({ length: 3 }, (_, i) => {
@@ -196,10 +196,10 @@ export const startsAt = (t: number) => Array.from({ length: 3 }, (_, i) => {
   const n = wrap(born) / 30;
   const q = t - born;
   const x0 = 78 + 40 * rnd(n, 51);
-  const run = clamp01(q / 14);
+  const run = minJerk(q / 18);
   const off = Math.max(0, q - 16);
   const side = rnd(n, 52) > 0.5 ? 1 : -1;
-  return { key: n, x: x0 + side * 0.016 * off * off, y: SLOT_Y + (BOARD_Y + 5 - SLOT_Y) * run - 0.42 * off - 0.004 * off * off, way: 180 - side * 96 * minJerk(off / 26), fly: clamp01(off / 3), seen: clamp01(q / 4) * (1 - clamp01((off - 46) / 10)), walks: q < 16 && q > 0 };
+  return { key: n, x: x0 + side * 0.016 * off * off, y: SLOT_Y + (BOARD_Y + 5 - SLOT_Y) * run - 0.42 * (off - 8 * (1 - Math.exp(-off / 8))) - 0.004 * off * off, way: 180 - side * 96 * minJerk(off / 26), fly: minJerk(off / 10), seen: minJerk(q / 10) * (1 - minJerk((off - 46) / 16)), walks: q < 16 && q > 0 };
 });
 /** Bees that fly around the hanging comb on closed ways (page units): behind it half of the time, in front the other half; they change over outside of its wood. */
 export const FLYERS = 9;

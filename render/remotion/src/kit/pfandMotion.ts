@@ -65,43 +65,44 @@ const drop = simulate(70, [LIE.u, LIE.v, 0, 0, 0, 0, 0], (s: State, _time, dt) =
     const foot = Math.min(WALL, s[0] + HALF * Math.cos(s[2]));
     s[5] -= ((1.5 * G) / (2 * HALF)) * Math.cos(s[2]) * dt;
     s[2] += s[5] * dt;
-    if (s[2] <= 0) { s[2] = 0; if (Math.abs(s[5]) < 0.06) { s[6] = 3; s[5] = 0; } else s[5] *= -0.22; }
+    if (s[2] <= 0) { s[2] = 0; if (Math.abs(s[5]) < 0.06) { s[6] = 3; s[5] = 0; } else s[5] *= -0.06; }
     s[0] = foot - HALF * Math.cos(s[2]); s[1] = FLOOR - HALF * Math.sin(s[2]);
   }
 });
 export const fall = (b: number) => ({ u: stateAt(drop, 0, b - LEAVE), v: stateAt(drop, 1, b - LEAVE), tilt: (stateAt(drop, 2, b - LEAVE) * 180) / Math.PI, isDown: stateAt(drop, 6, b - LEAVE) >= 3 });
 /** How far the belt has run: it runs only while a bottle has to move along. */
-export const beltRun = (c: number) => BOTTLES.reduce((sum, { start }) => sum + insert(c - start) * 20 + Math.max(0, Math.min(18, c - start - LEAVE)) * BELT, 0);
+export const beltRun = (c: number) => BOTTLES.reduce((sum, { start }) => sum + insert(c - start) * 20 + move(c - start, LEAVE - 1, LEAVE + 27) * 18 * BELT, 0);
 
 /* ------------------------------------------------ the crate and the money */
-export const crateLift = (c: number) => move(c, CRATE.start, CRATE.start + 9);
+export const crateLift = (c: number) => move(c, CRATE.start - 3, CRATE.start + 12);
 export const crateIn = (c: number) => move(c, CRATE.start + 6, CRATE.start + 34);
 const CRATE_READ = CRATE.start + 32;
 export const PRINTS = [{ at: 47, to: 59, off: 82, cents: 25 }, { at: 272, to: 288, off: 314, cents: 198 }];
-/** The next full crate is set down, `c` = frame of the loop: height above the floor, falling freely with two small bounces. */
+/** The next full crate is set down gently, `c` = frame of the loop: height above the floor. */
 export const NEXT_CRATE = 330;
-const crateDrop = simulate(50, [16, 0], (s, _time, dt) => { s[1] += G * dt; s[0] -= s[1] * dt; if (s[0] < 0) { s[0] = 0; s[1] = s[1] < 0.8 ? 0 : -s[1] * 0.28; } });
-export const crateHeight = (c: number) => stateAt(crateDrop, 0, c - NEXT_CRATE);
+export const crateHeight = (c: number) => 16 * (1 - move(c, NEXT_CRATE, NEXT_CRATE + 24));
 
+/** When the amount is on the screen; before and between it the picture that invites to put a bottle in. */
+const SHOWN = [[BOTTLES[0].start + READ - 8, PRINTS[0].off + 10], [BOTTLES[1].start + READ - 8, PRINTS[1].off + 12]];
+export const working = (c: number) => SHOWN.reduce((v, [on, off]) => v + move(c, on, on + 12) * (1 - move(c, off - 12, off)), 0);
 /** Everything the screen shows at frame `c`: amount in cents (it runs up quickly after each read) and pieces. */
 export const total = (c: number) => {
-  const isSecond = c >= PRINTS[0].off + 8;
-  if (c >= PRINTS[1].off + 8) return { cents: 0, pieces: 0 };
+  const isSecond = c >= SHOWN[1][0] - 1;
   const reads = [...BOTTLES.map((b) => ({ cents: b.cents, at: b.start + READ })), { cents: CRATE.cents, at: CRATE_READ }].filter((_, i) => (i > 0) === isSecond);
-  return { cents: Math.round(reads.reduce((sum, r) => sum + r.cents * part(c, r.at, r.at + 7), 0)), pieces: reads.filter((r) => c >= r.at).length };
+  return { cents: Math.round(reads.reduce((sum, r) => sum + r.cents * move(c, r.at, r.at + 12), 0)), pieces: reads.filter((r) => c >= r.at).length };
 };
 /** The latest thing that was accepted, for the tag above the machine. */
 export const accepted = (c: number) => {
   const all = [...BOTTLES.map((b) => ({ cents: b.cents, at: b.start + READ })), { cents: CRATE.cents, at: CRATE_READ }].filter((r) => c >= r.at);
   const last = all[all.length - 1];
-  return last && c < last.at + 32 ? { cents: last.cents, age: c - last.at } : null;
+  return last && c < last.at + 40 ? { cents: last.cents, age: c - last.at } : null;
 };
 export const euro = (cents: number) => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, "0")} €`;
 
 /** The slip: length that is out (0→1), then torn off it sinks like a leaf: side to side while it falls. */
 export const slip = (c: number) => {
-  const p = PRINTS.find((x) => c >= x.at && c < x.off + 26);
+  const p = PRINTS.find((x) => c >= x.at && c < x.off + 40);
   if (!p) return null;
   const f = Math.max(0, c - p.off);
-  return { cents: p.cents, out: part(c, p.at, p.to), x: Math.sin(f / 5) * 9 * part(f, 0, 8), y: 0.2 * f * Math.min(f, 5) + Math.max(0, f - 5) * 0.4, tilt: Math.sin(f / 5 + 0.9) * 13 * part(f, 0, 8), fade: 1 - part(f, 17, 26) };
+  return { cents: p.cents, out: move(c, p.at, p.to + 12), x: Math.sin(f / 9) * 8 * move(f, 0, 16), y: f < 18 ? 0.045 * f * f : 14.58 + 1.62 * (f - 18), tilt: Math.sin(f / 9 + 0.9) * 11 * move(f, 0, 16), fade: 1 - move(f, 18, 40) };
 };

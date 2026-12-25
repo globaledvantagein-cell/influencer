@@ -1,5 +1,6 @@
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { P } from "./pack25Tide";
+import { soft } from "./packTiming";
 
 /**
  * A reef that grows. Every coral has the size 1 and its own way to grow; `g` runs from 0 (a settled larva) to 1.
@@ -51,13 +52,14 @@ export const grownAt = (twigs: readonly Twig[], g: number, sway: (p: P) => P) =>
   }
   return { layers: layers.map((l) => l ?? []), tips };
 };
-/** Brain coral: folds as lines of equal distance that wind over a dome of radius 1; more of them the bigger it is. */
+/** Brain coral: folds as lines of equal distance that wind over a dome of radius 1; new ones come out at its edge while it grows. */
 export const foldsOf = (g: number, seed: number) => {
-  const rows = Math.max(1, Math.round(5 * g));
-  return range(rows).map((j) => {
-    const v = (j + 0.6) / rows;
+  const rows = Math.max(1, 5 * g);
+  return range(Math.ceil(rows)).filter((j) => (j + 0.6) / rows < 1.06).map((j) => {
+    const v = Math.min(1, (j + 0.6) / rows);
+    const share = j === 0 ? 1 : soft(1.06 - (j + 0.6) / rows, 0, 0.16); // from its middle to both sides
     return range(49).map((i): P => {
-      const u = mix(-1, 1, i / 48) * 1.42;
+      const u = mix(-1, 1, i / 48) * 1.42 * share;
       const w = v + (0.34 / rows) * Math.sin(u * (5 + 2 * rows * 0.6) + j * 2 + seed);
       const a = Math.min(0.98, Math.max(0.05, w)) * (Math.PI / 2);
       return [Math.sin(u) * Math.sin(a) ** 0.8 * 0.95, -Math.cos(a) * 0.8 * Math.cos(u * 0.25) - 0.02];
@@ -65,7 +67,7 @@ export const foldsOf = (g: number, seed: number) => {
   });
 };
 export const [LANDS, GROWS, DONE] = [40, 54, 236];
-/** Growth of a coral that settles at `late` (0 .. 1 of the time of the reef): quick at first, then slower as it gets big. */
-export const growthAt = (t: number, late: number) => { const s = ramp(t, mix(GROWS, DONE - 78, late), mix(GROWS, DONE - 78, late) + 78); return 1 - (1 - s) ** 1.7; };
+/** Growth of a coral that settles at `late` (0 .. 1 of the time of the reef): it starts softly, then gets slower as it gets big. */
+export const growthAt = (t: number, late: number) => { const from = mix(GROWS, DONE - 100, late); const s = ramp(t, from, from + 100); return 1 - (1 - s * s * (2 - s)) ** 1.7; };
 /** The larva: falls through the water slowly, swinging like a leaf, then sits. */
-export const larvaAt = (t: number, from: P, to: P): P => { const s = ramp(t, 8, LANDS); return [to[0] + (from[0] - to[0]) * (1 - s) + 34 * Math.sin(s * 9) * (1 - s), mix(from[1], to[1], s * (2 - s))]; };
+export const larvaAt = (t: number, from: P, to: P): P => { const s = soft(t, 2, LANDS + 4); return [to[0] + (from[0] - to[0]) * (1 - s) + 30 * Math.sin(s * 6) * (1 - s), mix(from[1], to[1], s)]; };

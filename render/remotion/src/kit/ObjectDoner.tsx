@@ -1,5 +1,7 @@
 import { type Draw, INK, PAPER, PAPER_D, RED, RED_D, YELLOW_L, back, d, ease, none, o } from "./objectStyle";
-import { CUTS, CUT_ANGLE, LOOP, MEAT, MOUTH, POINTS, RAIL, SALAD, SAUCES, SPIT_X, STRIPS, type Bit, bedded, breadAt, coneAt, cutAt, drizzle, knife, ladle, loose, saladAt, shovel, spin, strip, tongs } from "./donerMotion";
+import { BEGIN, CUTS, CUT_ANGLE, FILM, LOOP, MEAT, MOUTH, POINTS, RAIL, SALAD, SAUCES, SPIT_X, STRIPS, type Bit, bedded, breadAt, coneAt, cutAt, drizzle, knife, ladle, loose, saladAt, shovel, spin, strip, tongs } from "./donerMotion";
+import { soften } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * Döner: the grill of a Berlin snack shop. Two steel wings open like a book behind the meat, each with four glowing
@@ -106,12 +108,12 @@ const Cone = ({ t }: { t: number }) => {
       {/* a drop of fat runs down, hangs at the lower rim and falls into the pan */}
       {(() => {
         const k = t % 72;
-        const run = Math.min(1, k / 44);
+        const run = soften(k, 0, 46);
         const y = 78 + (MEAT[1] - 78) * run;
         const [x, sy] = onMeat(-30, y, turn);
         const fall = k > 50 ? 1.09 * (k - 50) ** 2 : 0;
-        if (sy + fall > 127) return k < 64 ? <path d={`M${x - 3} 125 q-2 -4 1 -7 M${x + 3} 125 q2 -3 0 -6`} fill="none" stroke={PAPER} strokeWidth="1.7" strokeLinecap="round" opacity={(64 - k) / 12} /> : null;
-        return <path d={`M${x} ${sy + fall - 3.4} q2.6 3.8 0 5.6 q-2.6 -1.8 0 -5.6 Z`} fill={YELLOW_L} stroke={INK} strokeWidth="1.1" />;
+        if (sy + fall > 127) return k < 70 ? <path d={`M${x - 3} 125 q-2 -4 1 -7 M${x + 3} 125 q2 -3 0 -6`} fill="none" stroke={PAPER} strokeWidth="1.7" strokeLinecap="round" opacity={swell((k - 54) / 16)} /> : null;
+        return <path d={`M${x} ${sy + fall - 3.4} q2.6 3.8 0 5.6 q-2.6 -1.8 0 -5.6 Z`} fill={YELLOW_L} stroke={INK} strokeWidth="1.1" opacity={soften(k, 0, 12)} />;
       })()}
     </>
   );
@@ -245,9 +247,13 @@ const Stick = () => (
   </>
 );
 
-export const DonerObject: Draw = ({ t }) => {
+/** The part of a strip that hangs free: `n` links from its upper end, the last one only as far as the blade has come. */
+const hanging = (points: Point[], n: number): Point[] => { const last = Math.min(POINTS - 1, Math.ceil(n)); const k = Math.min(1, n - last + 1); return points.slice(0, last + 1).map((q, p) => (p < last ? q : [points[p - 1][0] + (q[0] - points[p - 1][0]) * k, points[p - 1][1] + (q[1] - points[p - 1][1]) * k])); };
+
+export const DonerObject: Draw = ({ t: time }) => {
+  const t = Math.max(0, time) * FILM + BEGIN;
   const c = t % LOOP;
-  const appear = back(t, 0, 13);
+  const appear = back(time, 0, 13);
   const blade = knife(t);
   const pan = shovel(t);
   const grip = tongs(t);
@@ -260,7 +266,7 @@ export const DonerObject: Draw = ({ t }) => {
   const rim = 0.8 + 2.4 * open;
   const place = `translate(${MOUTH[0]} ${MOUTH[1] + bread.y}) translate(0 36) scale(${bread.size}) translate(0 -36)`; // grows from the foot of the holder
   return (
-    <g opacity={ease(t, 0, 5)}>
+    <g opacity={ease(time, 0, 5)}>
       <g transform={`translate(4 ${4 + (1 - appear) * 50}) scale(0.96)`}>
         {/* ---- grill: back wall, wings, hood with the motor ---- */}
         <path d="M34 122 H134 V142 H34 Z" fill={STEEL_D} {...o} strokeWidth={4} />
@@ -340,7 +346,7 @@ export const DonerObject: Draw = ({ t }) => {
         {chunks.map(({ k, place: where, points }) => {
           if (where === "tray" || where === "shovel") return <Meat key={k} points={points} i={k} />;
           const n = where === "meat" ? loose(k, c) : 0;
-          return n > 0 ? <Meat key={k} points={points.slice(0, Math.min(POINTS, n + 1))} i={k} /> : null;
+          return n > 0 ? <Meat key={k} points={hanging(points, n)} i={k} /> : null;
         })}
 
         {/* ---- counter: granite, boxes, front ---- */}

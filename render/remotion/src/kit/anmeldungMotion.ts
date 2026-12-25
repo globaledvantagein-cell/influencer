@@ -29,14 +29,14 @@ const run = simulate(LOOP, [0, 0, 0, 0], (s, time, dt) => {
   const place = stampPlace(time);
   const onPad = Math.abs(place[1] - PAD[1]) < 12 && place[0] > 60;
   const floor = onPad ? PAD_TOP : 0;
-  let force = 0.62 * (through(HAND, time) - s[0]) - 0.95 * s[1];
+  let force = 0.62 * (through(HAND, time) - s[0]) - 1.5 * s[1];
   const deep = floor - s[0];
   if (deep > 0) force += (onPad ? 0.9 : 5) * deep - (onPad ? 0.5 : 1.4) * s[1];
   s[1] += force * dt;
   s[0] += s[1] * dt;
-  // the sheet: held down while pressed, pulled up a little by the ink, then it falls back like a springy leaf
-  const tug = time > 104.5 && time < 108 ? 0.9 : 0;
-  s[3] += (tug - 0.09 * s[2] - 0.16 * s[3]) * dt;
+  // the sheet: held down while pressed, pulled up a little by the ink, then it sinks back
+  const tug = time > 104.5 && time < 114 ? 0.9 * Math.sin(((time - 104.5) / 9.5) * Math.PI) ** 2 : 0;
+  s[3] += (tug - 0.09 * s[2] - 0.5 * s[3]) * dt;
   s[2] = Math.max(0, s[2] + s[3] * dt);
 });
 export const stampHeight = (t: number) => stateAt(run, 0, t % LOOP);

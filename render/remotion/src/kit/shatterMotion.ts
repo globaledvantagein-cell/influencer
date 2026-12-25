@@ -223,7 +223,19 @@ const compute = () => {
 };
 let run: Piece[][] | null = null;
 /** Every piece of the pane in frame t, the farthest first. Before it lets go a piece stands where it was. */
-export const piecesAt = (t: number) => (run ??= compute())[Math.min(FRAMES, Math.max(0, Math.floor(t)))].slice().sort((a, b) => a.depth - b.depth);
+export const piecesAt = (t: number) => {
+  run ??= compute();
+  const at = Math.min(FRAMES, Math.max(0, t));
+  const [now, next, k] = [run[Math.floor(at)], run[Math.min(FRAMES, Math.floor(at) + 1)], at % 1];
+  // between two worked-out frames every corner is on its way from one to the other; a piece that is just breaking waits
+  const points = (a: P2[], b: P2[]) => a.map((p, i): P2 => [mix(p[0], b[i][0], k), mix(p[1], b[i][1], k)]);
+  const moved = now.map((a, i): Piece => {
+    const b = next[i];
+    if (k === 0 || a.points.length !== b.points.length) return a;
+    return { ...a, points: points(a.points, b.points), shadow: points(a.shadow, b.shadow), light: mix(a.light, b.light, k), edge: mix(a.edge, b.edge, k), depth: mix(a.depth, b.depth, k), age: mix(a.age, b.age, k), high: mix(a.high, b.high, k) };
+  });
+  return moved.sort((a, b) => a.depth - b.depth);
+};
 
 /* ------------------------------------------------------------------ the ball */
 const BALL = 8;
@@ -244,7 +256,7 @@ const flyBall = () => {
       const dt = rate / 6;
       v[1] += G * dt;
       for (let w = 0; w < 3; w++) p[w] += v[w] * dt;
-      if (p[1] > FLOOR - BALL) { p[1] = FLOOR - BALL; v[1] = v[1] > 0.35 ? -0.52 * v[1] : 0; v[0] *= v[1] ? 0.9 : 1; }
+      if (p[1] > FLOOR - BALL) { p[1] = FLOOR - BALL; v[1] = v[1] > 0.6 ? -0.3 * v[1] : 0; v[0] *= v[1] ? 0.9 : 1; }
       if (p[1] >= FLOOR - BALL - 0.01) { const slow = 1 - 0.007 * dt; v[0] *= slow; v[2] *= slow; }
     }
     out.push([...p]);
@@ -254,7 +266,9 @@ const flyBall = () => {
 /** The ball as seen: place, radius, height over the floor, and its mirror image in the pane, which comes to meet it. */
 export const ballAt = (t: number) => {
   const all = (path ??= flyBall());
-  const [x, y, z] = all[Math.min(FRAMES, Math.max(0, Math.floor(t)))];
+  const at = Math.min(FRAMES, Math.max(0, t));
+  const [from, to] = [all[Math.floor(at)], all[Math.min(FRAMES, Math.floor(at) + 1)]];
+  const [x, y, z] = from.map((v, i) => mix(v, to[i], at % 1));
   const k = EYE.far / (EYE.far - z);
   const goalZ = onPane(HIT)[2];
   const [sx, sy] = seen(x, y, z);

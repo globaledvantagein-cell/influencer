@@ -1,5 +1,6 @@
 import { mix, pick, ramp } from "../vfxTools";
-import { type Page, type Spot } from "./pack15Page";
+import { type Page } from "./pack15Page";
+import { inOut, soft } from "./packTiming";
 
 /**
  * Coloured sand that runs out of two glass globes and becomes a landscape in a bowl.
@@ -16,6 +17,8 @@ const REPOSE = Math.tan((34 * Math.PI) / 180);
 export const [FLOWS, ENDS] = [46, 268];
 export const EPOCHS = 4; // colours in each globe
 export const colourAt = (t: number) => Math.min(EPOCHS - 1, Math.max(0, Math.floor(((t - FLOWS) / (ENDS - FLOWS)) * EPOCHS)));
+/** 0 to 1 in the last ticks of a colour, while the next one comes down the hose. */
+export const nextAt = (t: number) => { const n = colourAt(t); return n < EPOCHS - 1 ? soft(((t - FLOWS) / (ENDS - FLOWS)) * EPOCHS - n, 0.76, 1) : 0; };
 /** Half the inner width of the bowl at a height, and the height at which the glass begins at x. */
 export const wallAt = (y: number) => HALF * Math.sqrt(Math.max(0.05, 1 - ((y - 50) / 80) ** 2));
 const glassAt = (x: number) => Math.max(0, 50 - 80 * Math.sqrt(Math.max(0, 1 - (x / HALF) ** 2)));
@@ -23,13 +26,13 @@ const glassAt = (x: number) => Math.max(0, 50 - 80 * Math.sqrt(Math.max(0, 1 - (
 export type Nozzle = { from: number; to: number; beat: number; late: number };
 /** In a Short both streams fill one bowl, in a wide picture every stream has its own. */
 export const nozzlesOf = (isShort: boolean): Nozzle[][] => {
-  const left: Nozzle = { from: -92, to: 2, beat: 74, late: 0 };
-  const right: Nozzle = { from: 96, to: 8, beat: 62, late: 9 };
-  return isShort ? [[left, right]] : [[{ ...left, to: 92, beat: 104 }], [{ ...right, to: -92, beat: 96 }]];
+  const left: Nozzle = { from: -92, to: 2, beat: 92, late: 0 };
+  const right: Nozzle = { from: 96, to: 8, beat: 78, late: 9 };
+  return isShort ? [[left, right]] : [[{ ...left, to: 92, beat: 130 }], [{ ...right, to: -92, beat: 120 }]];
 };
 /** The spout hangs on its hose and swings evenly from side to side. */
 export const spoutAt = ({ from, to, beat, late }: Nozzle, t: number) => mix(from, to, 0.5 - 0.5 * Math.cos((2 * Math.PI * Math.max(0, t - FLOWS + 20 - late)) / beat));
-const FALL_TIME = 7; // frames from the spout to the sand
+export const FALL_TIME = 13; // ticks from the spout to the sand
 /** Falling sand keeps the sideways speed of the spout, so it lands nearly below it; only the air holds it back a little. */
 export const landsAt = (nozzle: Nozzle, t: number) => spoutAt(nozzle, t - 2);
 export const isRunning = ({ late }: Nozzle, t: number) => t >= FLOWS + late && t < ENDS + late;
@@ -74,7 +77,14 @@ export const sandOf = (nozzles: Nozzle[]): Snapshot[] => {
   cache.set(key, shots);
   return shots;
 };
-export const shotAt = (shots: Snapshot[], t: number) => shots[Math.max(0, Math.min(shots.length - 1, Math.floor(t)))];
+/** The sand at any moment, also between two counted ticks. */
+export const shotAt = (shots: Snapshot[], t: number): Snapshot => {
+  const at = Math.max(0, Math.min(shots.length - 1, t));
+  const n = Math.min(shots.length - 2, Math.floor(at));
+  const share = at - n;
+  if (share < 1e-6) return shots[n];
+  return shots[n].map((layer, l) => layer.map((h, c) => h + (shots[n + 1][l][c] - h) * share));
+};
 /** Height of the sand at x (units, 0 = middle of the bowl). */
 export const heightAt = (shot: Snapshot, x: number) => { const at = Math.max(0, Math.min(COLUMNS - 1.001, ((x + HALF) / (HALF * 2)) * COLUMNS - 0.5)); const i = Math.floor(at); const edge = shot[shot.length - 1]; return mix(edge[i], edge[i + 1], at - i); };
 
@@ -83,17 +93,18 @@ export const restAt = ({ late }: Nozzle, t: number) => 1 - ramp(t, FLOWS + late,
 /** Height (-1 bottom ... 1 top) up to which a globe is filled when it holds this share of its volume (cap of a sphere). */
 export const levelOf = (share: number) => { let [a, b] = [-1, 1]; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; if (((1 + m) ** 2 * (2 - m)) / 4 < share) a = m; else b = m; } return (a + b) / 2; };
 
-/** Grains of the stream between the spout and the sand, and those that jump up again where it lands. */
-export const grainsAt = (nozzle: Nozzle, t: number, spoutY: number, shot: Snapshot, seed: number): Spot[] => {
-  if (!isRunning(nozzle, t - FALL_TIME)) return [];
-  return Array.from({ length: 12 }, (_, i): Spot => {
-    const time = t + i * 1.25 + pick(i + seed, "grain-t") * 4;
-    const age = time % 15;
-    const thrown = time - age;
-    const x0 = landsAt(nozzle, t) + 5 * (pick(i + seed + Math.floor(thrown), "grain-x") - 0.5);
-    const vx = 2.1 * (pick(i * 3 + seed + Math.floor(thrown), "grain-v") - 0.5);
-    return [x0 + vx * age, Math.min(-heightAt(shot, x0 + vx * age) - 0.6, -heightAt(shot, x0) - (0.9 + pick(i + seed, "grain-u")) * age + 0.13 * age * age)];
-  }).filter(([, y]) => y > spoutY);
+/** Grains that are thrown up again where the stream lands, in slow motion: each has its own place, flight and size. */
+export const grainsAt = (nozzle: Nozzle, t: number, spoutY: number, shot: Snapshot, seed: number): [number, number, number][] => {
+  const life = 34;
+  return Array.from({ length: 22 }, (_, i): [number, number, number] => {
+    const time = t + (i + pick(i + seed, "grain-t")) * (life / 22);
+    const round = Math.floor(time / life);
+    const age = time - round * life;
+    if (!isRunning(nozzle, t - age - FALL_TIME)) return [0, 0, 0];
+    const x0 = landsAt(nozzle, t - age) + 5 * (pick(i + seed + round * 31, "grain-x") - 0.5);
+    const vx = 0.9 * (pick(i * 3 + seed + round * 31, "grain-v") - 0.5);
+    return [x0 + vx * age, Math.min(-heightAt(shot, x0 + vx * age) - 0.6, -heightAt(shot, x0) - (0.42 + 0.46 * pick(i + seed + round * 7, "grain-u")) * age + 0.026 * age * age), 1.25 * inOut(age, life, 5, 9)];
+  }).filter(([, y, r]) => r > 0.05 && y > spoutY);
 };
 
 /* ---------------------------------------------------------------- places */
@@ -104,5 +115,5 @@ export const bowlsOf = ({ floor, isShort }: Page): SandBowl[] => {
   const k = Math.min(0.95, Math.max((floor.edge - floor.words - 6) / 2 / (HALF + 12), (floor.high - 26) / 156)); // beside the words or below them
   return [-1, 1].map((side, i) => ({ x: side * (floor.edge - (HALF + 9) * k), y: -20, k, nozzles: nozzles[i], sides: [side] }));
 };
-/** Small things that are set into the finished landscape; they fall, stop at once in the sand and lean a little. */
-export const landedAt = (i: number, t: number) => { const from = ENDS + 14 + i * 9; const age = t - from; const long = 15; return age < 0 ? undefined : { up: age < long ? 0.5 * 0.62 * (long - age) * (long + age) : 0, age: age - long }; };
+/** Small things that are set into the finished landscape: they come down softly, sink in and lean a little. */
+export const landedAt = (i: number, t: number) => { const age = t - ENDS - 14 - i * 14; const long = 44; return age < 0 ? undefined : { up: 62 * (1 - soft(age, 0, long)), age: age - long, seen: soft(age, 0, 16) }; };

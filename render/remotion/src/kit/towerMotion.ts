@@ -1,3 +1,5 @@
+import { curveAt } from "./physics";
+
 /**
  * A tower crane builds a house, four storeys and a roof in 470 frames; the crane climbs one mast section on the way.
  * 4.4 units = 1 m. The building is a time lapse; the crane is shown 30 times faster than life, so a rope of 20 m
@@ -111,14 +113,14 @@ const simulate = (): Sim => {
       const rope = Math.max(12, p.y - jibAt(t));
       const pull = (topX(t + e) - 2 * topX(t) + topX(t - e)) / (e * e);
       const beat = Math.sqrt(G / rope);
-      w += (-(G * Math.sin(a) + pull * Math.cos(a)) / rope - 0.5 * beat * w) / n; a += w / n;
+      w += (-(G * Math.sin(a) + pull * Math.cos(a)) / rope - 1.5 * beat * w) / n; a += w / n; // a good driver: it hardly swings on
       const target = -1 + (TONNES[loadAt(t)] * (p.r / M)) / 60;
-      v += (k * k * (target - b) - 2 * 0.13 * k * v) / n; b += v / n;
+      v += (k * k * (target - b) - 2 * 1.1 * k * v) / n; b += v / n;
     }
   }
   return (cache = { sway, bend });
 };
-const read = (list: number[], t: number) => { const c = Math.min(list.length - 1.001, Math.max(0, t)); const i = Math.floor(c); return list[i] + (list[i + 1] - list[i]) * (c - i); };
+const read = (list: number[], t: number) => curveAt((i) => list[i], list.length, t);
 export const swayAt = (t: number) => read(simulate().sway, t);
 /** Way of the mast head along the jib, 1 = the bend by the counterweight alone. */
 export const bendAt = (t: number) => read(simulate().bend, t);

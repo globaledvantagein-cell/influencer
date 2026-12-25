@@ -65,7 +65,7 @@ const feedPose = (before: number, side: number, yaw: number) => {
   const q = feedWay(before);
   if (q > -MERGE) return { x: 11 + q / Math.SQRT2, y: -R0 + q / Math.SQRT2, psi: yaw * 0.35 };
   const loose = 1 - soft((q + MERGE + 76) / 22); // the middle belt straightens the parcels
-  const kick = 7 * soft((q + MERGE + 73) / 5) * (1 - soft((q + MERGE + 58) / 12)); // pulled round at the joint
+  const kick = 5 * soft((q + MERGE + 78) / 14) * (1 - soft((q + MERGE + 62) / 18)); // pulled round at the joint
   return { x: -10 + q + MERGE, y: FEED_Y + side * 2.8 * loose, psi: yaw * (0.35 + 0.65 * loose) + kick * Math.sign(yaw) };
 };
 export const GATE_X = -32;
@@ -75,11 +75,12 @@ export const SCAN = (() => { let k = 0; while (feedPose(k, 0, 0).x > GATE_X || f
 /* ---------------------------------------------------------------- tilting, sliding, flying, the chute */
 const G = (9.81 * 26) / 900; // per frame squared
 export const TILT = 38;
+export const TILT_BACK = 22; // frames in which a tray turns level again
 export const SLOPE = 32;
 export const MOUTH = 6.5; // the chute begins this far outside the rail
 export const FOOT = 28.5;
 export const chuteZ = (eta: number) => 4.6 - (eta - MOUTH) * Math.tan(SLOPE * RAD);
-export const trayTilt = (f: number) => (f < 0 ? 0 : f < 30 ? TILT * soft(f / 13.5) : TILT * (1 - soft((f - 30) / 10)));
+export const trayTilt = (f: number) => (f < 0 ? 0 : f < 30 ? TILT * soft(f / 13.5) : TILT * (1 - soft((f - 30) / TILT_BACK)));
 
 export type Drop = { xi: number; eta: number; z: number; tilt: number; yaw: number; free: boolean }[];
 const drops = new Map<number, { rows: Drop; leave: number }>();
@@ -126,7 +127,7 @@ export const dropOf = (mu: number) => {
 
 /* ---------------------------------------------------------------- where every parcel is */
 export const rideFrames = (chute: number) => (144 + HALF - CHUTES[chute - 1] - LEAD - HAND) / SPEED;
-const SETTLE = 9;
+const SETTLE = 18;
 const restTime = (j: number) => handTime(j) + rideFrames(SLOTS[j].chute) + dropOf(SLOTS[j].mu).rows.length - 1 + SETTLE;
 /** For each chute: its parcels in the order they arrive after the cage was changed, and when the cage is changed. */
 const plans = new Map<number, { order: number[]; swap: number }>();
@@ -156,7 +157,7 @@ export const poseOf = (j: number, tau: number, t: number, under: number): Pose |
   if (tau < 0) { const p = feedPose(-tau, slot.side, slot.yaw); return { stage: "feed", x: p.x, y: p.y, z: TRAY_Z, h: 0, alpha: 0, psi: p.psi, hop: 0 }; }
   const psi = slot.yaw * 0.35;
   const ride = rideFrames(slot.chute);
-  if (tau < ride) { const p = trackAt(HAND + SPEED * tau); return { stage: "ride", x: p.x, y: p.y, z: TRAY_Z + 1.3, h: p.h, alpha: 0, psi, hop: tau < 7 ? 1.4 * Math.sin((tau / 7) * Math.PI) : 0 }; }
+  if (tau < ride) { const p = trackAt(HAND + SPEED * tau); return { stage: "ride", x: p.x, y: p.y, z: TRAY_Z + 1.3, h: p.h, alpha: 0, psi, hop: tau < 18 ? 1.1 * Math.sin((tau / 18) * Math.PI) ** 2 : 0 }; }
   const { rows, leave } = dropOf(slot.mu);
   const f = tau - ride;
   const x0 = CHUTES[slot.chute - 1] + LEAD;
@@ -170,8 +171,12 @@ export const poseOf = (j: number, tau: number, t: number, under: number): Pose |
   const place = PLACES[plan.order.indexOf(j)];
   const k = Math.min(1, g / SETTLE);
   const e = 1 - (1 - k) ** 2;
-  const rock = Math.sin(k * Math.PI) * (1 - k);
-  return { stage: "cage", x: x0 - end.xi + (CHUTES[slot.chute - 1] + place[0] - (x0 - end.xi)) * e, y: R0 + end.eta + (place[1] - end.eta) * e + (g > SETTLE ? cageAt(slot.chute, t) : 0), z: end.z + (FLOOR + place[2] * under - end.z) * e, h: Math.PI, alpha: SLOPE * (1 - e) + 9 * rock, psi: psi + end.yaw * (1 - e * 0.5), hop: 0 };
+
+  return { stage: "cage", x: x0 - end.xi + (CHUTES[slot.chute - 1] + place[0] - (x0 - end.xi)) * e, y: R0 + end.eta + (place[1] - end.eta) * e + (g > SETTLE ? cageAt(slot.chute, t) : 0), z: end.z + (FLOOR + place[2] * under - end.z) * e, h: Math.PI, alpha: SLOPE * (1 - e), psi: psi + end.yaw * (1 - e * 0.5), hop: 0 };
 };
+/** Lamp of a chute: it glows while a parcel tilts towards it and slides down. */
+export const lampAt = (chute: number, t: number) => SLOTS.reduce((v, slot, j) => { if (slot.chute !== chute) return v; const f = mod(t - handTime(j) - rideFrames(chute) + 12, LOOP); return Math.max(v, soft(f / 16) * (1 - soft((f - 40) / 26))); }, 0);
+/** The rubber flaps move while a parcel passes, 0 to 1. */
+export const flapAt = (chute: number, t: number) => SLOTS.reduce((v, slot, j) => { if (slot.chute !== chute) return v; const f = mod(t - handTime(j) - rideFrames(chute), LOOP); return Math.max(v, soft((f - 8) / 14) * (1 - soft((f - 28) / 34))); }, 0);
 /** The parcel that lies under the third one in a cage (to stand on it). */
 export const lowerOf = (j: number) => { const plan = planOf(SLOTS[j].chute); return plan.order.indexOf(j) === 2 ? plan.order[0] : -1; };

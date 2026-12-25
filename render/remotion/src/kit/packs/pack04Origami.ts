@@ -163,7 +163,7 @@ export const paperAt = (t: number): Facet[] => {
   return crane({
     corner: Math.PI * during(t, FOLD.narrow, 14),
     legs: during(t, FOLD.legs, 16),
-    head: during(t, FOLD.head, 8),
+    head: during(t, FOLD.head, 16),
     wing: t < FOLD.fly ? spread * 1.25 : beat.wing,
     bend: t < FOLD.fly ? spread * 0.2 : beat.bend,
     puff: during(t, FOLD.wings + 2, 14),

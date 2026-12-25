@@ -1,29 +1,33 @@
 import { EASE } from "../motion";
-import { mix, pick, ramp, range } from "../vfxTools";
+import { mix, pick, range } from "../vfxTools";
 import type { Page } from "./pack10Page";
+import { soft } from "./softMotion";
 
 /**
  * Seventy years of data rain down, in the units of pack10Page.ts (0.35 per millimetre: every medium has its real size next
  * to the others, only the small cards and the stick of today are drawn bigger).
  * - With drag that grows with v² a fall is vt² / g * ln cosh(g t / vt): a punched card soon floats down at its slow final
  *   speed, a hard disk keeps getting faster.
+ *   All of it is seen in slow motion, and the last stretch is slowed down once more, so that nothing hits the heap.
  * - Light sheets flutter: they swing to and fro and turn over while they fall. Heavy things only turn slowly.
  * - The heap is laid piece by piece: each one comes to rest on what is under it and leans as its ground slopes.
  */
 export type Kind = "card" | "reel" | "floppy" | "disk" | "cassette" | "disc" | "video" | "drive" | "chip" | "stick";
-type Body = { wide: number; tall: number; final: number; light: number }; // final speed in units per frame; how much it flutters
+type Body = { wide: number; tall: number; final: number; light: number }; // final speed at true speed; how much it flutters
 export const BODIES: Record<Kind, Body> = {
   card: { wide: 65, tall: 29, final: 8, light: 1 }, reel: { wide: 74, tall: 74, final: 17, light: 0 }, floppy: { wide: 46, tall: 46, final: 10, light: 0.7 },
   disk: { wide: 32, tall: 33, final: 13, light: 0.3 }, cassette: { wide: 38, tall: 25, final: 14, light: 0.15 }, disc: { wide: 42, tall: 42, final: 10, light: 0.8 },
   video: { wide: 64, tall: 35, final: 16, light: 0 }, drive: { wide: 51, tall: 36, final: 18, light: 0 }, chip: { wide: 18, tall: 23, final: 11, light: 0.4 }, stick: { wide: 44, tall: 15, final: 13, light: 0 },
 };
-const GRAVITY = 1.1;
+const SLOWED = 0.55; // share of the true speed
+const GRAVITY = 1.1 * SLOWED * SLOWED;
+const LANDING = 26; // ticks in which a piece loses its speed over the heap
 export type Piece = { kind: Kind; x: number; y: number; lean: number; lands: number; lasts: number; way: [x: number, y: number][]; spin: number; flips: number; tone: number };
 const fallen = (t: number, final: number) => ((final * final) / GRAVITY) * Math.log(Math.cosh((GRAVITY * t) / final));
 const timeFor = (way: number, final: number) => (final / GRAVITY) * Math.acosh(Math.exp((way * GRAVITY) / (final * final)));
 
-export const FROM = 160; // the first bits leave the heap
-export const SAVED = 216;
+export const FROM = 190; // the first bits leave the heap
+export const SAVED = 262;
 
 type Lot = { kinds: Kind[]; from: number; to: number; floor: number; first: number; every: number; isLow: boolean; dish: number };
 type Heap = { pieces: Piece[]; streams: [x: number, y: number][][]; stick: Piece };
@@ -39,8 +43,8 @@ const build = (page: Page): Heap => {
   const words = isShort ? [page.y(196), 330] : [200, 322];
   const foot = page.y(190);
   const lots: Lot[] = isShort
-    ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 26, every: 4.6, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 34, every: 14, isLow: false, dish: 1 }]
-    : [{ kinds: ERAS.slice(0, 15), from: -250, to: 450, floor: 386, first: 28, every: 6, isLow: true, dish: 0.8 }, { kinds: [...ERAS.slice(2, 24), "chip", "chip"], from: -290, to: 490, floor: foot, first: 24, every: 4.2, isLow: false, dish: 1 }];
+    ? [{ kinds: ERAS, from: -58, to: 258, floor: 492, first: 58, every: 4.3, isLow: true, dish: 0.95 }, { kinds: ["card", "disk", "cassette", "disc", "chip", "chip"], from: -46, to: 246, floor: foot, first: 62, every: 15, isLow: false, dish: 1 }]
+    : [{ kinds: ERAS.slice(0, 15), from: -250, to: 450, floor: 386, first: 60, every: 7, isLow: true, dish: 0.8 }, { kinds: [...ERAS.slice(2, 24), "chip", "chip"], from: -290, to: 490, floor: foot, first: 54, every: 4.6, isLow: false, dish: 1 }];
   const pieces = lots.flatMap(({ kinds, from, to, floor, first, every, isLow, dish }, l) => {
     const ground = new Float64Array(200); // height of the heap over the floor, one cell = (to - from + 80) / 200
     const cell = (to - from + 80) / 200;
@@ -73,12 +77,12 @@ const build = (page: Page): Heap => {
       const top = isShort || side < 0 ? ceiling : -34;
       const enters = top === ceiling ? start : Math.max(start, 560);
       const way: [number, number][] = isLow ? [[enters, top], [lane, words[0] - 30], [lane, words[1]], [x, y]] : [[enters, top], [x, y]];
-      return { kind, x, y, lean, lands: first + i * every + pick(seed, "mdLand") * 2, lasts: timeFor(y - top, body.final), way, spin: (pick(seed, "mdSpin") - 0.5) * mix(9, 4, body.light), flips: body.light * mix(0.07, 0.11, pick(seed, "mdFlip")), tone: seed };
+      return { kind, x, y, lean, lands: first + i * every + pick(seed, "mdLand") * 2, lasts: timeFor(y - top, body.final * SLOWED) + LANDING / 2, way, spin: (pick(seed, "mdSpin") - 0.5) * mix(9, 4, body.light), flips: body.light * mix(0.07, 0.11, pick(seed, "mdFlip")), tone: seed };
     });
   });
   const top = isShort ? 330 : 322;
   const highest = Math.min(...pieces.filter((p) => p.way.length > 2 && Math.abs(p.x - 100) < 46).map((p) => p.y - BODIES[p.kind].tall * 0.3), isShort ? 440 : 360);
-  const stick: Piece = { kind: "stick", x: 100, y: Math.max(top + 14, highest - 4), lean: -7, lands: 150, lasts: 20, way: [[100, top - 6], [100, Math.max(top + 14, highest - 4)]], spin: 0, flips: 0, tone: 0 };
+  const stick: Piece = { kind: "stick", x: 100, y: Math.max(top + 14, highest - 4), lean: -7, lands: 184, lasts: 40, way: [[100, top - 6], [100, Math.max(top + 14, highest - 4)]], spin: 0, flips: 0, tone: 0 };
   const streams = [-1, 1].map((side) => {
     const out = 100 + side * (isShort ? 166 : 402);
     const corners: [number, number][] = [[100 + side * 16, stick.y], [100 + side * (isShort ? 90 : 250), stick.y - 6], [out, stick.y - 26], [out, words[0] - 10], [100 + side * 104 * page.k, page.y(104)], [100 + side * 20, page.y(100)]];
@@ -100,32 +104,34 @@ const smooth = (corners: [number, number][], count: number): [number, number][] 
   return range(count + 1).map((i) => { const want = (i / count) * ways[ways.length - 1]; const j = Math.max(1, ways.findIndex((w) => w >= want - 1e-6)); const k = (want - ways[j - 1]) / (ways[j] - ways[j - 1] || 1); return [mix(fine[j - 1][0], fine[j][0], k), mix(fine[j - 1][1], fine[j][1], k)]; });
 };
 
-/** Where a piece is: falling, then a small bounce and a rocking that dies out. `flip` = how it stands to the eye, -1..1. */
+/** Where a piece is while it falls and when it lies. `flip` = how it stands to the eye, -1..1. */
 export const pieceAt = (piece: Piece, t: number) => {
   const { kind, way, lands, lasts, lean, spin, flips, tone } = piece;
   const body = BODIES[kind];
-  const left = lands - t;
-  if (left > 0) {
-    const fell = fallen(Math.max(0, lasts - left), body.final);
-    const y = way[0][1] + fell;
+  // the last ticks last longer and longer: the piece settles instead of stopping dead
+  const until = lands - t;
+  const left = until > LANDING ? until - LANDING / 2 : (until * until) / (2 * LANDING);
+  if (until > 0) {
+    if (kind === "stick") { const k = soft(t, lands - lasts, lands); return { x: piece.x, y: mix(way[0][1], piece.y, k), turn: lean, flip: 1 }; }
+    const y = way[0][1] + fallen(Math.max(0, lasts - LANDING / 2 - left), body.final * SLOWED);
     let i = 1;
     while (i < way.length - 1 && way[i][1] < y) i++;
     const [a, b] = [way[i - 1], way[i]];
     const k = Math.min(1, Math.max(0, (y - a[1]) / (b[1] - a[1])));
     // on its last stretch it glides in: sideways first fast, then slower
     const x = mix(a[0], b[0], way.length > 2 && i === way.length - 1 ? 1 - (1 - k) ** 1.7 : k * k * (3 - 2 * k));
-    const swing = body.light * Math.min(1, left / 14) * Math.sin(left * 0.2 + tone) * (way.length > 2 && i === 2 ? 3 : 15);
-    return { x: x + swing, y, turn: lean + spin * Math.min(left, 46) + swing * 1.2, flip: Math.cos(left * flips * Math.PI) };
+    // beside the words it keeps to its narrow lane
+    const inLane = way.length > 2 ? soft(y, way[1][1] - 60, way[1][1]) * (1 - soft(y, way[2][1], way[2][1] + 60)) : 0;
+    const swing = body.light * soft(left, 0, 34) * Math.sin(left * 0.1 + tone) * mix(15, 3, inLane);
+    return { x: x + swing, y, turn: lean + spin * 24 * (1 - Math.exp(-left / 44)) + swing * 1.2, flip: Math.cos(left * flips * SLOWED * Math.PI) };
   }
-  const age = -left;
-  const jump = (age / 7) * (1 - age / 7);
-  return { x: piece.x, y: piece.y - (age < 7 ? jump * mix(24, 9, body.light) : 0), turn: lean + 7 * Math.exp(-age / 5) * Math.sin(age * 0.9) * (tone % 2 ? 1 : -1), flip: 1 };
+  return { x: piece.x, y: piece.y, turn: lean, flip: 1 };
 };
 
 /** The bits: zeros and ones that leave the heap, run along both edges of the page and into the object. */
 export const BITS = 34;
 export const bitAt = (stream: [x: number, y: number][], i: number, t: number) => {
-  const LASTS = 62;
+  const LASTS = 104;
   const age = t - FROM - i * (LASTS / BITS);
   if (age < 0) return null;
   const k = (age % LASTS) / LASTS;
@@ -134,9 +140,9 @@ export const bitAt = (stream: [x: number, y: number][], i: number, t: number) =>
   const j = Math.min(stream.length - 2, Math.floor(f));
   const [a, b] = [stream[j], stream[j + 1]];
   const wide = Math.sin(Math.PI * k) * 5;
-  const off = Math.sin(i * 2.4 + t * 0.09) * wide;
+  const off = Math.sin(i * 2.4 + t * 0.05) * wide;
   const far = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  return { x: mix(a[0], b[0], f - j) - ((b[1] - a[1]) / far) * off, y: mix(a[1], b[1], f - j) + ((b[0] - a[0]) / far) * off, size: ramp(k, 0, 0.08) * (1 - ramp(k, 0.9, 1)), isOne: (i * 7 + (i >> 2)) % 3 === 0 };
+  return { x: mix(a[0], b[0], f - j) - ((b[1] - a[1]) / far) * off, y: mix(a[1], b[1], f - j) + ((b[0] - a[0]) / far) * off, size: soft(k, 0, 0.14) * (1 - soft(k, 0.84, 1)), isOne: (i * 7 + (i >> 2)) % 3 === 0 };
 };
 
 /** Holes of a real card code: a letter is one hole in the zone (rows 12, 11, 0) and one in the digits 1 to 9. */

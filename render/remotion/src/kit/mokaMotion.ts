@@ -60,5 +60,5 @@ export const DROPS: { from: number; side: number }[] = (() => {
 /** The gurgle: four bursts of steam throw drops out of the column; the lid keeps them in. */
 export const BURSTS = [320, 327, 334, 340];
 export const SPRAY = BURSTS.flatMap((from, b) => Array.from({ length: 7 }, (_, i) => { const a = ((38 + ((i * 53 + b * 29) % 34)) * Math.PI) / 180; const v = 1.5 + ((i * 37 + b * 17) % 10) / 9; const side = i % 2 ? 1 : -1; return { from: from + (i % 3), vx: Math.cos(a) * v * side, vy: -Math.sin(a) * v, r: 0.7 + ((i * 7 + b) % 5) * 0.16 }; }));
-export const shakeAt = (t: number) => BURSTS.reduce((v, b) => { const q = t - b; return q >= 0 && q < 16 ? v + 0.45 * Math.sin(q * 2.4) * Math.exp(-q / 4) : v; }, 0);
-export const lidAt = (t: number) => BURSTS.reduce((v, b) => { const q = t - b - 2; return q >= 0 && q < 5 ? Math.max(v, 3.2 * Math.sin((q / 5) * Math.PI)) : v; }, 0);
+/** The steam lifts the lid once, slowly, by a finger's breadth. */
+export const lidAt = (t: number) => 2.6 * Math.sin(Math.min(1, Math.max(0, (t - BURSTS[0]) / 44)) * Math.PI) ** 2;

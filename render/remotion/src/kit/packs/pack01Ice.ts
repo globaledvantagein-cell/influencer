@@ -12,7 +12,7 @@ import { GRAVITY } from "./pack01Crown";
  *  - On wet ice friction is about 0.03: a piece that lands slides far, v^2 / (2 * 0.03 g), and slows down evenly.
  */
 export const GROUND = 188;
-export const FREEZE = 15; // frames until the block stands
+export const FREEZE = 28; // frames until the block stands
 export const MELT_AT = 40;
 const MELTS = 142;
 const POINTS = 104;
@@ -113,12 +113,12 @@ export const pieceAt = (piece: Piece, age: number, floor: number, side: number, 
   const falls = Math.sqrt((2 * (floor - piece.y - lowest(turned(piece.shape, tipped, 0, 1)))) / GRAVITY);
   if (age <= falls) return { x: mix(piece.x, side, age / falls), y: piece.y + (GRAVITY / 2) * age * age, shape: turned(piece.shape, (tipped * age) / falls, 0, 1), slid: 0, down: 0 };
   const down = age - falls;
-  const hop = [[0, 1.7], [13.6, 0.8]].reduce((high, [from, up]) => { const h = down - from; return h > 0 && h < (2 * up) / GRAVITY ? up * h - (GRAVITY / 2) * h * h : high; }, 0);
+  const hop = [[0, 1.1]].reduce((high, [from, up]) => { const h = down - from; return h > 0 && h < (2 * up) / GRAVITY ? up * h - (GRAVITY / 2) * h * h : high; }, 0);
   const speed = 1.5 - 0.05 * piece.way;
   const s = Math.min(down, speed / (FRICTION * GRAVITY));
   const slid = speed * s - (FRICTION * GRAVITY * s * s) / 2;
   const melts = Math.min(1, down / 260);
-  const shape = turned(piece.shape, piece.flat * (1 + 0.3 * Math.exp(-down / 9) * Math.cos(down * 0.42)), melts ** 0.6 * 0.75, Math.sqrt(1 - 0.72 * melts));
+  const shape = turned(piece.shape, piece.flat * (1 + 0.3 * Math.exp(-down / 11) * (1 + down / 11)), melts ** 0.6 * 0.75, Math.sqrt(1 - 0.72 * melts));
   return { x: side - piece.way * inwards * slid, y: floor - lowest(shape) - hop, shape, slid, down };
 };
 
@@ -135,6 +135,24 @@ export const chipsAt = (piece: Piece, age: number) => range(CHIPS_PER_CRACK).fla
   const turn = pick(seed, "chip-turn") * 6.3 + age * mix(-0.25, 0.25, pick(seed, "chip-spin"));
   return [range(4).map((c): Spot => { const a = turn + c * 1.57; const r = size * (c % 2 ? 0.55 : 1); return [x + Math.cos(a) * r, y + Math.sin(a) * r]; })];
 });
+
+/** Between two worked-out frames the edge of the ice is on its way; when a corner has just broken off, the new edge counts at once. */
+export const iceAt = (t: number) => {
+  const { outlines, water, pieces } = iceOf();
+  const at = Math.min(outlines.length - 1, Math.max(0, t - MELT_AT));
+  const [f, next] = [Math.floor(at), Math.min(outlines.length - 1, Math.floor(at) + 1)];
+  const [a, b] = [outlines[f], outlines[next]];
+  const isBroken = at > f && BREAKS.some((crack) => crack.at === f + MELT_AT);
+  const k = isBroken ? 1 : at - f;
+  return { pieces, water: mix(water[f], water[next], at - f), outline: a.length !== b.length || k === 0 ? a : k === 1 ? b : a.map(([x, y], i): Spot => [mix(x, b[i][0], k), mix(y, b[i][1], k)]) };
+};
+
+const PARTS = 9; // ticks in which a broken corner comes apart from the block
+/** Just after a corner has broken off: the block as it was before, and how far the two have come apart (0 to 1). */
+export const partingAt = (t: number) => {
+  const crack = BREAKS.find(({ at }) => t > at && t < at + PARTS);
+  return crack ? { at: crack.at, before: iceOf().outlines[crack.at - MELT_AT], apart: ramp(t, crack.at, crack.at + PARTS) } : null;
+};
 
 /** Cracks: jagged lines that run in from the edge in a few frames; each grows from its first point. */
 export const CRACKS: { at: number; line: Spot[] }[] = [[114, -20, 214, 88, 36, 0.12], [96, -20, -12, 124, 52, 0.08], [30, 188, 84, 96, 52, 0], [178, 130, 118, 74, 74, 0], [100, -6, 88, 60, 90, 0]].map(([ax, ay, bx, by, at, from], c) => ({
@@ -162,7 +180,7 @@ export const runnersAt = (t: number, top: (x: number) => number): Runner[] => ra
   const way = (a: number) => 1.5 * a + 0.034 * a * a + 5.5 * Math.sin(a * 0.42 + seed);
   const at = (a: number): Spot => { const y = from + way(a) - way(0); return [x + 2.6 * Math.sin(y / 13 + seed) + 1.3 * Math.sin(y / 6 + seed * 2), y]; };
   const path = range(10).map((i) => at(Math.max(0, age - i * 2.2)));
-  return [{ id: seed, x: path[0][0], y: path[0][1], age, path, r: mix(2.2, 3.4, pick(seed, "ice-size")) * Math.min(1, 0.4 + age / 10), isDown: path[0][1] > GROUND - 3 }];
+  return [{ id: seed, x: path[0][0], y: path[0][1], age, path, r: mix(2.2, 3.4, pick(seed, "ice-size")) * ramp(age, 0, 14), isDown: path[0][1] > GROUND - 3 }];
 });
 
 /** Snowdrops, the first flowers after the thaw: place on their bank, height, lean and when each comes up. */

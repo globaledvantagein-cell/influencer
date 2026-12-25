@@ -1,4 +1,5 @@
-import { ramp, range } from "../vfxTools";
+import { range } from "../vfxTools";
+import { brake, soft } from "./packTiming";
 
 /**
  * Dominoes: a ring of equal ones round the object, then a row in which every one is bigger than the last.
@@ -48,13 +49,13 @@ export const fallOf = (tiles: Tile[], g: number, push: number, frames: number): 
   }
   return run;
 };
+const LAY = 7; // the last ticks of the fall take twice the time, so the last tile lies down softly
+/** When the last tile lies still. */
+export const restOf = (run: Fall) => run.end + LAY;
 export const angleAt = (run: Fall, i: number, t: number) => {
-  const c = Math.min(run.angles.length - 1.001, Math.max(0, t));
+  const c = Math.min(run.angles.length - 1.001, brake(Math.max(0, t), run.end, LAY));
   const a = Math.floor(c);
-  // the last one jumps up a little when it hits the ground
-  const since = t - run.end;
-  const hop = i === run.angles[0].length - 1 && since > 0 ? 0.06 * Math.exp(-since / 5) * Math.abs(Math.sin(since * 0.45)) : 0;
-  return run.angles[a][i] + (run.angles[a + 1][i] - run.angles[a][i]) * (c - a) - hop;
+  return run.angles[a][i] + (run.angles[a + 1][i] - run.angles[a][i]) * (c - a);
 };
 
 type V = readonly [number, number, number];
@@ -100,7 +101,7 @@ export const spotsOf = (n: number, half: 1 | -1): P[] => {
 export const ballOf = (from: P, edge: P, cup: P, g: number) => {
   const long = Math.hypot(edge[0] - from[0], edge[1] - from[1]);
   const pull = (5 / 7) * g * ((edge[1] - from[1]) / long);
-  const start = 5.5; // the last domino gives it this speed
+  const start = 3.4; // the last domino gives it this speed
   const rail = (-start + Math.sqrt(start * start + 2 * pull * long)) / pull;
   const speed = ((start + pull * rail) * (edge[0] - from[0])) / long;
   const down = ((start + pull * rail) * (edge[1] - from[1])) / long;
@@ -112,13 +113,13 @@ export const ballOf = (from: P, edge: P, cup: P, g: number) => {
       if (s <= 0) return { x: from[0], y: from[1], roll: 0 };
       if (s < rail) { const q = (start * s + (pull * s * s) / 2) / long; return { x: from[0] + (edge[0] - from[0]) * q, y: from[1] + (edge[1] - from[1]) * q, roll: q * long }; }
       const q = Math.min(fall, s - rail);
-      const after = Math.max(0, s - rail - fall);
-      return { x: edge[0] + Math.min(speed, along) * q + Math.max(0, along - speed) * q, y: edge[1] + down * q + (g * q * q) / 2 - 16 * Math.exp(-after / 6) * Math.abs(Math.sin(after * 0.4)) * (after > 0 ? 1 : 0), roll: long + q * speed };
+
+      return { x: edge[0] + Math.min(speed, along) * q + Math.max(0, along - speed) * q, y: edge[1] + down * q + (g * q * q) / 2, roll: long + q * speed };
     },
   };
 };
 /** The crank under the cup: pressed down by the ball, its other arm pushes the first small domino. */
-export const crankAt = (since: number) => (since < 0 ? 0 : 0.5 * ramp(since, 0, 5) ** 1.4 + 0.05 * Math.exp(-since / 8) * Math.sin(since * 0.7));
+export const crankAt = (since: number) => 0.5 * soft(Math.sqrt(Math.max(0, since) / 20), 0, 1);
 
 /** The ring on the object's board: one half of it, the other one is its mirror picture. */
 export const START = 24;
@@ -128,10 +129,10 @@ export const placeOf = (i: number) => Math.PI - 0.17 - i * STEP;
 const RING_TILES: Tile[] = range(RING.count).map((i) => ({ h: 23.5, d: 4.2, w: 12.5, at: i * STEP * RING.r }));
 export const RING_TILE = RING_TILES[0];
 let ringFall: Fall | undefined;
-export const ringRun = () => (ringFall ??= fallOf(RING_TILES, 1.33, 0.2, 90));
+export const ringRun = () => (ringFall ??= fallOf(RING_TILES, 0.55, 0.12, 160));
 export const ringAngle = (i: number, t: number) => angleAt(ringRun(), i, t - START);
 /** The ball leaves when the last domino of the ring is half way down. */
-export const ballStart = () => { const run = ringRun(); return START + run.hits[RING.count - 1] + 4; };
+export const ballStart = () => { const run = ringRun(); return START + run.hits[RING.count - 1] + 6; };
 
 /** A row in which every domino is bigger than the last one; `high` = height of the biggest. */
 export const rowOf = (count: number, first: number, high: number): Tile[] => {

@@ -1,51 +1,41 @@
 import { simulate, spring, stateAt } from "./physics";
+import { soften } from "./softSteps";
 
 /**
- * How a fridge door moves. The magnetic seal holds it until the pull is stronger, then it comes free with a jerk; it
- * swings with its own inertia against hinge friction and the air it pushes, knocks softly against the hinge stop, and
- * rests. When pushed back, the air trapped behind it brakes it over the last degrees, then the magnets catch it and
- * snap it shut. The bottles in the door and the note on it feel every change of speed.
- * State: angle, its speed, bottle tilt + speed, liquid tilt + speed, note tilt + speed.
+ * How a good fridge door moves: it comes free softly, swings out on its own weight and glides to rest against its damper.
+ * When pushed back, the air trapped behind it brakes it over the last degrees and the seal draws it shut without a knock.
+ * The bottles in the door, their liquid and the note on it feel every change of speed: they lean once and come back.
+ * State: bottle tilt + speed, liquid tilt + speed, note tilt + speed.
  */
-export const LOOP = 240;
-const PULL = 14; // the hand pulls from here …
-const PUSH = 150; // … and gives it a push from here
-const STOP = 127;
+export const LOOP = 270;
+const WIDE = 122;
+const [OPENS, OPENED] = [12, 74];
+const [CLOSES, CLOSED] = [172, 236];
+/** Quick to leave, long to arrive: 0 to 1. */
+const glide = (k: number) => { const q = soften(k ** 0.8, 0, 1); return q; };
+const angleAt = (c: number) => {
+  if (c <= OPENS || c >= CLOSED) return 0;
+  if (c < OPENED) return WIDE * glide((c - OPENS) / (OPENED - OPENS));
+  return c < CLOSES ? WIDE : WIDE * (1 - glide((c - CLOSES) / (CLOSED - CLOSES)));
+};
+const speedOf = (c: number) => (angleAt(c + 0.5) - angleAt(c - 0.5));
 
-const run = simulate(LOOP, [0, 0, 0, 0, 0, 0, 0, 0], (s, time, dt) => {
-  const [a, v] = s;
-  const pull = time > PULL && time < PULL + 11 ? 0.79 : 0;
-  const push = time > PUSH && time < PUSH + 9 ? -0.86 : 0;
-  const magnet = a < 9 ? -0.5 * Math.exp(-a / 1.6) : 0;
-  const friction = -0.028 * v - 0.05 * Math.tanh(v * 6); // drag, and the dry friction that lets it come to rest
-  const airCushion = v < 0 && a < 26 ? (-0.9 * v) / (a + 5) : 0;
-  const acc = pull + push + magnet + friction + airCushion;
-  const before = v;
-  s[1] += acc * dt;
+const run = simulate(LOOP, [0, 0, 0, 0, 0, 0], (s, time, dt) => {
+  const push = speedOf(time + 0.5) - speedOf(time - 0.5); // what everything on the door feels
+  s[1] += spring(s[0], s[1], 0.3, 0.75, -push * 5) * dt;
   s[0] += s[1] * dt;
-  if (s[0] < 0) {
-    s[0] = 0;
-    s[1] = s[1] < -0.25 ? -s[1] * 0.16 : 0;
-  }
-  if (s[0] > STOP) {
-    s[0] = STOP;
-    s[1] = -s[1] * 0.3;
-  }
-  const jerk = (s[1] - before) / dt; // what everything on the door feels
-  s[3] += spring(s[2], s[3], 0.95, 0.09, -jerk * 1.5) * dt;
-  s[2] = Math.max(-9, Math.min(9, s[2] + s[3] * dt));
-  s[5] += spring(s[4], s[5], 0.5, 0.07, jerk * 1.1) * dt;
-  s[4] = Math.max(-15, Math.min(15, s[4] + s[5] * dt));
-  s[7] += spring(s[6], s[7], 0.42, 0.12, -s[1] * 0.34) * dt;
-  s[6] = Math.max(-26, Math.min(26, s[6] + s[7] * dt));
+  s[3] += spring(s[2], s[3], 0.22, 0.6, push * 5) * dt;
+  s[2] += s[3] * dt;
+  s[5] += spring(s[4], s[5], 0.2, 0.7, -speedOf(time) * 0.16) * dt;
+  s[4] += s[5] * dt;
 });
 
-export const doorAngle = (t: number) => stateAt(run, 0, t % LOOP);
-export const doorSpeed = (t: number) => stateAt(run, 1, t % LOOP);
-export const bottleTilt = (t: number) => stateAt(run, 2, t % LOOP);
-export const liquidTilt = (t: number) => stateAt(run, 4, t % LOOP);
-export const noteTilt = (t: number) => stateAt(run, 6, t % LOOP);
-/** Frame of the loop in which the door falls shut. */
-export const SHUT = run.findIndex((s, i) => i > PUSH && s[0] < 0.05);
+export const doorAngle = (t: number) => angleAt(t % LOOP);
+export const doorSpeed = (t: number) => speedOf(t % LOOP);
+export const bottleTilt = (t: number) => stateAt(run, 0, t % LOOP);
+export const liquidTilt = (t: number) => stateAt(run, 2, t % LOOP);
+export const noteTilt = (t: number) => stateAt(run, 4, t % LOOP);
+/** Frame of the loop in which the door is shut again. */
+export const SHUT = CLOSED - 6;
 /** Frame in which the seal lets go. */
-export const FREE = run.findIndex((s) => s[0] > 1.5);
+export const FREE = OPENS + 8;

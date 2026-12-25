@@ -1,5 +1,5 @@
 import React from "react";
-import { ANGEL, CLICK, DASH, DEEP, HIGH, LOOP, type P3, STONE, type Swimmer, TABLET, WATER, WIDE, bubblesAt, catfishAt, clamp01, fishAt, flakeDepth, floorAt, leafAt, lightAt, minJerk, project, rnd, spineAt, tabletAt, wrap } from "./aquariumMotion";
+import { ANGEL, CLICK, DASH, DEEP, HIGH, LOOP, type P3, STONE, type Swimmer, TABLET, WATER, WIDE, bubblesAt, catfishAt, clamp01, fishAt, flakeDepth, floorAt, leafAt, lightAt, minJerk, project, readTrack, rnd, spineAt, tabletAt, wrap } from "./aquariumMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
 
 /**
@@ -11,6 +11,8 @@ const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "ro
 const TAU = Math.PI * 2;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const f = (v: number) => v.toFixed(2);
+const f3 = (v: number) => v.toFixed(3);
+const f4 = (v: number) => v.toFixed(4);
 type P2 = [number, number];
 const pt = ([x, y]: number[]) => `${f(x)} ${f(y)}`;
 /** Smooth curve through points (Catmull-Rom), open or closed. */
@@ -247,7 +249,7 @@ const Ground = (
 const Section = (
   <g>
     <path d={`M0 ${HIGH - 12}Q22 ${HIGH - 13} 45 ${HIGH - 12}T90 ${HIGH - 12}T135 ${HIGH - 12}T180 ${HIGH - 12}V${HIGH}H0Z`} fill="#CDB37C" /><path d={`M0 ${HIGH - 4.4}Q30 ${HIGH - 6} 60 ${HIGH - 4.2}T120 ${HIGH - 4.6}T180 ${HIGH - 4.4}V${HIGH}H0Z`} fill="#6E4F35" />
-    {range(150).map((i) => { const [x, y] = [1 + 178 * rnd(i, 41), HIGH - 11 + 9.6 * rnd(i, 42)]; const r = 0.6 + 0.95 * rnd(i, 43); return <ellipse key={i} cx={f(x)} cy={f(y)} rx={f(r)} ry={f(r * 0.72)} fill={(y > HIGH - 4.8 ? ["#8B6B4A", "#523A27", "#A08A6C"] : ["#EADDB8", "#A98C5C", "#D8C79C", "#8F938F", "#BFA878"])[i % (y > HIGH - 4.8 ? 3 : 5)]} stroke={INK} strokeWidth="0.3" strokeOpacity="0.55" transform={`rotate(${f(rnd(i, 44) * 60 - 30)} ${f(x)} ${f(y)})`} />; })}
+    {range(150).map((i) => { const [x, y] = [1 + 178 * rnd(i, 41), HIGH - 11 + 9.6 * rnd(i, 42)]; const r = 0.6 + 0.95 * rnd(i, 43); return <ellipse key={i} cx={f(x)} cy={f(y)} rx={f(r)} ry={f(r * 0.72)} fill={(y > HIGH - 4.8 ? ["#8B6B4A", "#523A27", "#A08A6C"] : ["#EADDB8", "#A98C5C", "#D8C79C", "#8F938F", "#BFA878"])[i % (y > HIGH - 4.8 ? 3 : 5)]} stroke={INK} strokeWidth="0.3" strokeOpacity="0.55" transform={`rotate(${f3(rnd(i, 44) * 60 - 30)} ${f3(x)} ${f3(y)})`} />; })}
     <path d={`M0 ${HIGH - 12}Q22 ${HIGH - 13} 45 ${HIGH - 12}T90 ${HIGH - 12}T135 ${HIGH - 12}T180 ${HIGH - 12}`} fill="none" stroke="#F2E4BC" strokeWidth="0.8" />
   </g>
 );
@@ -255,7 +257,7 @@ const Section = (
 const lightNet = (t: number) => {
   const step = 2.5;
   const [cols, rows] = [Math.ceil(WIDE / step) + 1, Math.ceil(DEEP / step) + 1];
-  const grid = range(rows).map((j) => range(cols).map((i) => { const p = lightAt(i * step, j * step, t); const [x, y] = project(p.x, floorAt(p.z), p.z); return { q: `${x.toFixed(1)} ${y.toFixed(1)}`, gain: p.gain }; }));
+  const grid = range(rows).map((j) => range(cols).map((i) => { const p = lightAt(i * step, j * step, t); const [x, y] = project(p.x, floorAt(p.z), p.z); return { q: `${x.toFixed(2)} ${y.toFixed(2)}`, gain: p.gain }; }));
   const levels = ["", ""];
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
     const four = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
@@ -272,24 +274,24 @@ const FEEDER = 117.4; // where the slot is seen
 /** The drum on the lid: a clockwork turns a wheel with eight pins; each pin lifts the pawl, a weight turns the drum by one pocket. */
 const Feeder: React.FC<{ t: number }> = ({ t }) => {
   const q = t - CLICK;
-  const turn = q < 0 ? 0 : 45 * minJerk(q / 6) + (q > 5 ? 3.2 * Math.sin((q - 5) * 1.1) * Math.exp(-(q - 5) / 4) : 0);
+  const turn = 45 * minJerk((q + 10) / 22);
   const pins = ((t - CLICK) / LOOP) * 45;
-  const lift = t > CLICK - 16 && t < CLICK + 7 ? (t < CLICK ? minJerk((t - CLICK + 16) / 16) : 1 - minJerk((t - CLICK) / 5)) : 0;
-  const crumbs = (n: number, w: number, h: number, seed: number) => range(n).map((i) => <path key={i} d={FLAKE} transform={`translate(${f((rnd(i, seed) - 0.5) * w)} ${f(-rnd(i, seed + 1) * h)}) rotate(${f(rnd(i, seed + 2) * 360)}) scale(1.25)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.25" />);
+  const lift = minJerk((q + 34) / 24) - minJerk((q + 4) / 20);
+  const crumbs = (n: number, w: number, h: number, seed: number) => range(n).map((i) => <path key={i} d={FLAKE} transform={`translate(${f((rnd(i, seed) - 0.5) * w)} ${f(-rnd(i, seed + 1) * h)}) rotate(${f3(rnd(i, seed + 2) * 360)}) scale(1.25)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.25" />);
   return (
     <g transform={`translate(${FEEDER} -14)`}>
       <path d="M-15 0 V-3 H24 V0 Z" fill="#59657A" {...line} strokeWidth="1.4" /><path d="M-12.4 -3 V-20 Q-12.4 -24 -9 -24 H19 Q22 -24 22 -21 V-3 Z" fill="#F2C230" {...line} strokeWidth="1.8" /><path d="M-9.6 -21.6 H18" stroke="#FFE08A" strokeWidth="1.2" strokeLinecap="round" />
       {/* funnel full of flakes */}
       <path d="M-9 -38 H9 L4.6 -24.4 V-22 H-4.6 V-24.4 Z" fill="#E8F6F8" fillOpacity="0.9" {...line} strokeWidth="1.5" /><clipPath id="aquarium-hopper"><path d="M-8.2 -34 Q0 -36.4 8.2 -34.4 L4 -24.2 V-22 H-4 V-24.2 Z" /></clipPath><g clipPath="url(#aquarium-hopper)"><path d="M-9 -38 H9 V-22 H-9 Z" fill="#D88A3A" /><g transform="translate(0 -22)">{crumbs(44, 17, 14, 51)}</g></g><path d="M-11 -40.6 H11 V-37.6 H-11 Z" fill="#E5484D" {...line} strokeWidth="1.4" /><path d="M-5.6 -36 L-3 -27" stroke={PAPER} strokeWidth="1" strokeLinecap="round" opacity="0.9" />
       {/* drum: the pocket below is empty after the turn, the one above fills up */}
-      <circle cy="-12.6" r="9.6" fill={INK} /><g transform={`translate(0 -12.6) rotate(${f(turn)})`}>
+      <circle cy="-12.6" r="9.6" fill={INK} /><g transform={`translate(0 -12.6) rotate(${f3(turn)})`}>
         <circle r="8.6" fill="#DCE6EC" />
-        {range(8).map((n) => { const filled = n === 0 ? minJerk((t - CLICK - 2) / 14) : n === 4 ? 1 : n === 3 || n > 4 ? 0 : 1; return <g key={n} transform={`rotate(${n * 45 - 45})`}><path d="M-2.4 -3.2 L-3.2 -8.4 A9 9 0 0 1 3.2 -8.4 L2.4 -3.2 Z" fill="#8FA9B8" stroke={INK} strokeWidth="0.6" />{filled > 0.03 && <g transform={`translate(0 -3.8) scale(${f(filled)})`}>{crumbs(6, 3.4, 3.6, 60 + n)}</g>}</g>; })}
+        {range(8).map((n) => { const filled = n === 0 ? minJerk((t - CLICK - 2) / 14) : n === 4 ? 1 : n === 3 || n > 4 ? 0 : 1; return <g key={n} transform={`rotate(${n * 45 - 45})`}><path d="M-2.4 -3.2 L-3.2 -8.4 A9 9 0 0 1 3.2 -8.4 L2.4 -3.2 Z" fill="#8FA9B8" stroke={INK} strokeWidth="0.6" />{filled > 0.03 && <g transform={`translate(0 -3.8) scale(${f4(filled)})`}>{crumbs(6, 3.4, 3.6, 60 + n)}</g>}</g>; })}
         <circle r="2.6" fill="#E5484D" stroke={INK} strokeWidth="0.8" />
       </g><circle cx="-2.4" cy="-15.4" r="1.4" fill={PAPER} opacity="0.7" />
       {/* clockwork: pin wheel, pawl */}
-      <g transform="translate(15.4 -9.6)"><circle r="5" fill="#C6CBD1" {...line} strokeWidth="1" /><g transform={`rotate(${f(pins)})`}>{range(8).map((n) => <circle key={n} cy="-3.7" r="0.72" fill={INK} transform={`rotate(${n * 45})`} />)}<path d="M-1.8 0 H1.8 M0 -1.8 V1.8" stroke="#8E96A3" strokeWidth="0.8" /></g><circle r="0.8" fill={INK} /></g>
-      <g transform={`rotate(${f(-14 * lift)} 18.6 -18.2)`}><path d="M18.6 -18.2 L8.4 -15.2 L7.6 -13.2" fill="none" {...line} strokeWidth="2.2" /><path d="M18.6 -18.2 L8.4 -15.2" fill="none" stroke="#C6CBD1" strokeWidth="0.9" /></g><circle cx="18.6" cy="-18.2" r="1.2" fill="#59657A" stroke={INK} strokeWidth="0.7" />
+      <g transform="translate(15.4 -9.6)"><circle r="5" fill="#C6CBD1" {...line} strokeWidth="1" /><g transform={`rotate(${f3(pins)})`}>{range(8).map((n) => <circle key={n} cy="-3.7" r="0.72" fill={INK} transform={`rotate(${n * 45})`} />)}<path d="M-1.8 0 H1.8 M0 -1.8 V1.8" stroke="#8E96A3" strokeWidth="0.8" /></g><circle r="0.8" fill={INK} /></g>
+      <g transform={`rotate(${f3(-14 * lift)} 18.6 -18.2)`}><path d="M18.6 -18.2 L8.4 -15.2 L7.6 -13.2" fill="none" {...line} strokeWidth="2.2" /><path d="M18.6 -18.2 L8.4 -15.2" fill="none" stroke="#C6CBD1" strokeWidth="0.9" /></g><circle cx="18.6" cy="-18.2" r="1.2" fill="#59657A" stroke={INK} strokeWidth="0.7" />
     </g>
   );
 };
@@ -305,9 +307,9 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
     ...LEAVES.map((leaf) => ({ z: leaf.z, node: <Leaf key={`l${leaf.i}`} leaf={leaf} t={t} /> })),
     { z: 64, node: <Sword key="sword" t={t} /> }, { z: 50, node: <React.Fragment key="root">{Root}</React.Fragment> }, { z: 47, node: <React.Fragment key="stones">{Stones}</React.Fragment> },
     ...[[38, 66, 46, 0], [46, 70, 57, 1], [30, 64, 36, 2], [51, 62, 33, 3]].map(([x, z, tall, i]) => ({ z, node: <Stem key={`s${i}`} x={x} z={z} tall={tall} t={t} i={i} /> })),
-    ...tetras.map((fish, i) => ({ z: fish.at[n][2], node: <Tetra key={`t${i}`} fish={fish} t={t} i={i} /> })), ...angels.map((fish, i) => ({ z: fish.at[n][2], node: <Angel key={`a${i}`} fish={fish} t={t} i={i} /> })),
+    ...tetras.map((fish, i) => ({ z: fish.at[n][2], node: <Tetra key={`t${i}`} fish={fish} t={t} i={i} /> })), ...angels.map((fish, i) => ({ z: i ? 54 : 46, node: <Angel key={`a${i}`} fish={fish} t={t} i={i} /> })),
     { z: cat.z, node: <Catfish key="cat" t={t} /> },
-    ...bubblesAt(t).filter((b) => b.burst < 0).map((b) => ({ z: b.z, node: (() => { const [x, y, k] = project(b.x, b.y, b.z); const r = b.r * k * 1.7; return <g key={`b${b.key}`} transform={`translate(${f(x)} ${f(y)}) rotate(${f(b.tilt)})`}><ellipse rx={f(r * 1.14)} ry={f(r / 1.14)} fill="#D8F5F7" fillOpacity="0.75" stroke={INK} strokeWidth="0.35" /><circle cx={f(-r * 0.35)} cy={f(-r * 0.3)} r={f(r * 0.28)} fill={PAPER} /></g>; })() })),
+    ...bubblesAt(t).filter((b) => b.burst < 0).map((b) => ({ z: b.z, node: (() => { const [x, y, k] = project(b.x, b.y, b.z); const r = b.r * k * 1.7; return <g key={`b${b.key}`} transform={`translate(${f(x)} ${f(y)}) rotate(${f3(b.tilt)})`}><ellipse rx={f(r * 1.14)} ry={f(r / 1.14)} fill="#D8F5F7" fillOpacity="0.75" stroke={INK} strokeWidth="0.35" /><circle cx={f(-r * 0.35)} cy={f(-r * 0.3)} r={f(r * 0.28)} fill={PAPER} /></g>; })() })),
     ...flakes.filter((k) => t > k.land - 11 && t < k.eaten).map((k, i) => {
       const p = clamp01((t - k.land) / (k.eaten - k.land));
       const go = 1 - (1 - p) ** 1.6;
@@ -315,10 +317,10 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
       const sway = down ? Math.sin((t - k.land - 40) / 6.5) * Math.min(1, (t - k.land - 40) / 12) * clamp01((k.eaten - t) / 8) : 0;
       const at: P3 = [k.from[0] + (k.to[0] - k.from[0]) * go + sway * 1.6, t < k.land ? -14 + (k.from[1] + 14) * fall(t, k.land) ** 1.6 : flakeDepth(k.land, k.sink, t) - 0.35 * Math.abs(sway), k.from[2] + (k.to[2] - k.from[2]) * go];
       const [x, y, s] = project(...at);
-      return { z: at[2] - 0.5, node: <g key={`f${k.land}-${k.eaten}`} transform={`translate(${f(t < k.land ? FEEDER + (x - FEEDER) * fall(t, k.land) : x)} ${f(y)}) rotate(${f(t < k.land ? k.turn + t * 25 : sway * 28)}) scale(${f(s * 1.35)} ${f(s * 1.35 * (t < k.land ? 1 : down ? 0.55 + 0.3 * Math.abs(sway) : 0.5))}) rotate(${f(t < k.land ? 0 : k.turn)})`}><path d={FLAKE} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.35" strokeLinejoin="round" /></g> };
+      return { z: at[2] - 0.5, node: <g key={`f${k.land}-${k.eaten}`} transform={`translate(${f(t < k.land ? FEEDER + (x - FEEDER) * fall(t, k.land) : x)} ${f(y)}) rotate(${f3(t < k.land ? k.turn + t * 25 : sway * 28)}) scale(${f4(s * 1.35)} ${f4(s * 1.35 * (t < k.land ? 1 : down ? 0.55 + 0.3 * Math.abs(sway) : 0.5))}) rotate(${f3(t < k.land ? 0 : k.turn)})`}><path d={FLAKE} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.35" strokeLinejoin="round" /></g> };
     }),
   ];
-  if (t > TABLET.from + 3 && tablet.left > 0.02) items.push({ z: tablet.z + 0.5, node: (() => { const [x, y, k] = project(tablet.x, tablet.y, tablet.z); return <g key="tablet" transform={`translate(${f(x)} ${f(y)}) rotate(${f(tablet.tilt)}) scale(${f(k * (0.35 + 0.65 * tablet.left))} ${f(k * (0.4 + 0.6 * tablet.left))})`}><path d="M-2.6 -0.9 V0.7 A2.6 1.1 0 0 0 2.6 0.7 V-0.9 Z" fill="#3F7A34" {...line} strokeWidth="0.7" /><ellipse cy="-0.9" rx="2.6" ry="1.1" fill="#7DB557" {...line} strokeWidth="0.7" /></g>; })() });
+  if (t > TABLET.from + 3 && tablet.left > 0.02) items.push({ z: tablet.z + 0.5, node: (() => { const [x, y, k] = project(tablet.x, tablet.y, tablet.z); return <g key="tablet" transform={`translate(${f(x)} ${f(y)}) rotate(${f3(tablet.tilt)}) scale(${f4(k * (0.35 + 0.65 * tablet.left))} ${f4(k * (0.4 + 0.6 * tablet.left))})`}><path d="M-2.6 -0.9 V0.7 A2.6 1.1 0 0 0 2.6 0.7 V-0.9 Z" fill="#3F7A34" {...line} strokeWidth="0.7" /><ellipse cy="-0.9" rx="2.6" ry="1.1" fill="#7DB557" {...line} strokeWidth="0.7" /></g>; })() });
   items.sort((a, b) => b.z - a.z);
   const ring = (key: string, x: number, z: number, q: number, len: number, wide: number) => { const p = q / len; if (p <= 0 || p >= 1) return null; const [px, py, k] = project(x, WATER, z); return <ellipse key={key} cx={f(px)} cy={f(py)} rx={f(wide * p * k)} ry={f(wide * p * k * 0.12)} fill="none" stroke={PAPER} strokeWidth="0.7" opacity={f((1 - p) * 0.9)} />; };
   const near = tetras.map((fish, i) => ({ fish, i })).filter(({ fish }) => fish.at[n][1] < 18);
@@ -423,14 +425,19 @@ const LOOKS = [[12, 70], [106, 216], [225, 300]];
 const lensAt = (t: number) => {
   const i = LOOKS.findIndex(([a, b]) => t > a && t < b);
   if (i < 0) return null;
-  const open = minJerk((t - LOOKS[i][0]) / 12) * minJerk((LOOKS[i][1] - t) / 10);
-  const school = () => { const all = fishAt().tetras.map((fish) => { const [x, y] = project(...fish.at[Math.floor(t)]); return [x, y]; }); return [all.reduce((sum, p) => sum + p[0], 0) / 12, all.reduce((sum, p) => sum + p[1], 0) / 12] as P2; };
+  const open = minJerk((t - LOOKS[i][0]) / 17) * minJerk((LOOKS[i][1] - t) / 15);
+  const school = () => { const all = fishAt().tetras.map((fish) => { const [x, y] = project(...readTrack(fish.at, t)); return [x, y]; }); return [all.reduce((sum, p) => sum + p[0], 0) / 12, all.reduce((sum, p) => sum + p[1], 0) / 12] as P2; };
   const eats: P2 = [119 - 9 * minJerk((t - 160) / 40), 17 + 3 * minJerk((t - 150) / 40)];
   return { open, at: i === 0 ? school() : i === 1 ? eats : [97 + 8 * minJerk((t - 231) / 14), 82] as P2 };
 };
 
+/** Slow motion: so many frames of the film for one frame of the picture. */
+const FILM = 0.75;
+/** The tank is shown from here on: food falls and the school rushes up within a scene of 5 s. */
+const BEGIN = 70;
+
 export const AquariumObject: Draw = ({ t: time }) => {
-  const t = wrap(time);
+  const t = wrap(Math.max(0, time) * FILM + BEGIN);
   const lens = lensAt(t);
   const [lx, ly, r] = LENS;
   const small = r / POWER; // the ring in the tank shows how much the glass sees
@@ -450,7 +457,7 @@ export const AquariumObject: Draw = ({ t: time }) => {
           <g clipPath="url(#aquarium-inside)"><Water t={t} />{Section}</g>
           <Front t={t} />
           {Cover}
-          {fishAt().flakes.filter((k) => t > k.land - 11 && t < k.land - 4).map((k, i) => <path key={i} d={FLAKE} transform={`translate(${f(FEEDER + (rnd(i, 7) - 0.5) * 4)} ${f(-14 + 15 * fall(t, k.land) * 1.4)}) rotate(${f(k.turn + t * 20)}) scale(1.2)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.3" />)}
+          {fishAt().flakes.filter((k) => t > k.land - 11 && t < k.land - 4).map((k, i) => <path key={i} d={FLAKE} transform={`translate(${f(FEEDER + (rnd(i, 7) - 0.5) * 4)} ${f(-14 + 15 * fall(t, k.land) * 1.4)}) rotate(${f3(k.turn + t * 8)}) scale(1.2)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.3" />)}
         </g>
         <Feeder t={t} />
       </g>
@@ -463,7 +470,7 @@ export const AquariumObject: Draw = ({ t: time }) => {
         return (
           <g>
             <g opacity={f(lens.open)} fill="none"><path d={rays} stroke={INK} strokeWidth="2.6" strokeLinecap="round" /><circle cx={f(sx)} cy={f(sy)} r={f(small)} stroke={INK} strokeWidth="3" /><path d={rays} stroke="#FFD84D" strokeWidth="1.1" strokeLinecap="round" /><circle cx={f(sx)} cy={f(sy)} r={f(small)} stroke="#FFD84D" strokeWidth="1.4" /></g>
-            <g transform={`translate(${lx} ${ly}) scale(${lens.open.toFixed(3)})`}>
+            <g transform={`translate(${lx} ${ly}) scale(${lens.open.toFixed(4)})`}>
               <path d="M27.6 27.6L42 42" {...line} strokeWidth="9" /><path d="M29 29L42 42" stroke="#C4472C" strokeWidth="4.6" strokeLinecap="round" /><path d="M31 29.6L41 39.6" stroke="#F0937C" strokeWidth="1.2" strokeLinecap="round" />
               <circle r={r + 1.6} fill={INK} /><g clipPath="url(#aquarium-lens)"><use href="#aquarium-scene" transform={`scale(${POWER * S}) translate(${f(-lens.at[0])} ${f(-lens.at[1])})`} /></g>
               <circle r={r} fill="none" stroke="#D6A544" strokeWidth="2.6" /><circle r={r - 1.6} fill="none" stroke={INK} strokeWidth="1.1" /><path d={`M${f(-r * 0.78)} ${f(-r * 0.36)}A${f(r * 0.86)} ${f(r * 0.86)} 0 0 1 ${f(-r * 0.36)} ${f(-r * 0.78)}`} fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity="0.55" />

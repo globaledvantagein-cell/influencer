@@ -1,5 +1,7 @@
-import { CRUMBS, HALF, KNOCK, LAND, LOOP, R, STOP, TIP, type CoinPose, type V3, coinAt, crumbAt, dot, shakeAt, speedAt, tableAt } from "./coinMotion";
+import { CRUMBS, HALF, KNOCK, LAND, LOOP, R, STOP, TIP, type CoinPose, type V3, coinAt, crumbAt, dot, tableAt } from "./coinMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { soften } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * A coin on a wooden table: thrown up by a knock, it lands on its edge, spins, tips over and rolls on its rim until it
@@ -43,7 +45,7 @@ const Face = ({ isFront }: { isFront: boolean }) => (
     <circle r={R} fill={BRASS_L} /><circle r={R - 2} fill={BRASS_D} /><circle cx="0.5" cy="0.7" r={R - 3} fill={BRASS} />
     {range(28).map((i) => <circle key={i} r="1.2" fill={BRASS_L} stroke={BRASS_D} strokeWidth="0.6" transform={`rotate(${(i * 360) / 28}) translate(38.4 0)`} />)}
     <circle r="33" fill={BRASS_D} /><circle r="32" fill={STEEL} />
-    <g fill="none" stroke={STEEL_D} strokeWidth="0.5" opacity="0.75">{[29, 24.5, 19].map((r, i) => <path key={r} d={wedge(i * 97 + 20, 34 + i * 8, r, r).split(" L")[0] + ` A${r} ${r} 0 0 1 ${(Math.cos(((i * 97 + 54 + i * 8) * Math.PI) / 180) * r).toFixed(1)} ${(Math.sin(((i * 97 + 54 + i * 8) * Math.PI) / 180) * r).toFixed(1)}`} />)}</g>
+    <g fill="none" stroke={STEEL_D} strokeWidth="0.5" opacity="0.75">{[29, 24.5, 19].map((r, i) => <path key={r} d={wedge(i * 97 + 20, 34 + i * 8, r, r).split(" L")[0] + ` A${r} ${r} 0 0 1 ${(Math.cos(((i * 97 + 54 + i * 8) * Math.PI) / 180) * r).toFixed(2)} ${(Math.sin(((i * 97 + 54 + i * 8) * Math.PI) / 180) * r).toFixed(2)}`} />)}</g>
     {isFront ? (
       <g strokeLinejoin="round"><path d="M-11.5 -13 L3.5 -24 H9.5 V17 H15 V24 H-9 V17 H-1 V-12 L-8 -7.4 Z" fill={STEEL_D} transform="translate(1.3 1.5)" /><path d="M-11.5 -13 L3.5 -24 H9.5 V17 H15 V24 H-9 V17 H-1 V-12 L-8 -7.4 Z" fill="#F4F7FB" stroke={INK} strokeWidth="2.4" /></g>
     ) : (
@@ -90,7 +92,6 @@ export const CoinObject: Draw = ({ t }) => {
   const s = Math.max(0, t) % LOOP;
   const c = coinAt(s);
   const jolt = tableAt(s);
-  const shake = shakeAt(s);
   const flat = (r: number) => ({ rx: r, ry: r * SIN });
   const shadow = hull([...rim(c, 1), ...rim(c, -1)].map((p) => at([p[0] - (p[2] * LIGHT[0]) / LIGHT[2], p[1] - (p[2] * LIGHT[1]) / LIGHT[2], 0])));
   const image = hull([...rim(c, 1), ...rim(c, -1)].map((p) => at([p[0], p[1], -p[2]])));
@@ -98,11 +99,11 @@ export const CoinObject: Draw = ({ t }) => {
   const foot = at([c.foot[0], c.foot[1], 0]);
   const isRolling = s > TIP && s < STOP;
   const track = isRolling ? range(15).map((i) => { const a = ((c.psi - (i / 14) * c.speed * 2.4) * Math.PI) / 180; const r = R * Math.cos((c.tilt * Math.PI) / 180); return at([c.centre[0] + Math.cos(a) * r, c.centre[1] + Math.sin(a) * r, 0]); }) : [];
-  const ghosts = s > KNOCK && s < TIP && (s < LAND || speedAt(s) > 12) ? [0.62, 0.31].map((k) => coinAt(Math.max(KNOCK, s - k))) : [];
   const crumbs = CRUMBS.map((k, i) => ({ ...k, i, p: crumbAt(i, s) }));
-  const Crumb = ({ i, p, size }: (typeof crumbs)[number]) => { const [x, y] = at(p); const low = at([p[0], p[1], 0]); return <g><ellipse cx={low[0] + 1} cy={low[1] + 0.8} rx={size * 1.1} ry={size * 0.5} fill={INK} opacity={0.28 / (1 + p[2] * 0.12)} /><path d={["M-1.3 0.5 L-0.9 -0.5 L-0.2 -0.4 L0.3 -1.1 L1.2 -0.2 L0.8 0.2 L0.9 0.8 L-0.3 0.9 Z", "M-1.2 0.7 L-1.1 -0.2 L-0.3 -1 L0.2 -0.6 L0.9 -0.8 L1.4 0.6 L0.2 1 Z", "M-1.4 0.3 L-0.4 -0.7 L0.8 -0.9 L1.1 0.1 L0.4 0.4 L0.2 1 L-0.8 0.8 Z"][i % 3]} fill={["#E3AE6B", "#C98A45", "#A8692F"][i % 3]} stroke={INK} strokeWidth={1.15 / size} strokeLinejoin="round" transform={`translate(${x.toFixed(2)} ${(y - size * 0.7).toFixed(2)}) rotate(${(i * 50 + p[2] * 34).toFixed(0)}) scale(${size})`} /></g>; };
+  const Crumb = ({ i, p, size }: (typeof crumbs)[number]) => { const [x, y] = at(p); const low = at([p[0], p[1], 0]); return <g><ellipse cx={low[0] + 1} cy={low[1] + 0.8} rx={size * 1.1} ry={size * 0.5} fill={INK} opacity={0.28 / (1 + p[2] * 0.12)} /><path d={["M-1.3 0.5 L-0.9 -0.5 L-0.2 -0.4 L0.3 -1.1 L1.2 -0.2 L0.8 0.2 L0.9 0.8 L-0.3 0.9 Z", "M-1.2 0.7 L-1.1 -0.2 L-0.3 -1 L0.2 -0.6 L0.9 -0.8 L1.4 0.6 L0.2 1 Z", "M-1.4 0.3 L-0.4 -0.7 L0.8 -0.9 L1.1 0.1 L0.4 0.4 L0.2 1 L-0.8 0.8 Z"][i % 3]} fill={["#E3AE6B", "#C98A45", "#A8692F"][i % 3]} stroke={INK} strokeWidth={1.15 / size} strokeLinejoin="round" transform={`translate(${x.toFixed(2)} ${(y - size * 0.7).toFixed(2)}) rotate(${(i * 50 + p[2] * 12).toFixed(3)}) scale(${size})`} /></g>; };
   const [gx, gy] = at([62, 38, 0]);
-  const beat = isRolling || (s >= LAND && s < TIP) ? (c.psi / 360) % 1 : 0;
+  const beat = (coinAt(Math.min(STOP - 0.01, Math.max(LAND, s))).psi / 360);
+  const ringing = soften(s, LAND, LAND + 20) * (1 - soften(s, STOP - 10, STOP + 16));
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 40 - jolt).toFixed(2)})`}>
       {/* table: a round board of five planks */}
@@ -115,26 +116,25 @@ export const CoinObject: Draw = ({ t }) => {
         {/* mirror image and shadow meet the coin only where it touches */}
         <g opacity="0.24"><path d={poly(image)} fill={BRASS_D} /><path d={poly(imageFace)} fill="#EFD48A" /></g>
         <path d={poly(shadow)} fill="#5B2F0C" opacity={(0.3 / (1 + Math.max(0, c.centre[2] - R) * 0.03)).toFixed(3)} />
-        {c.isDown && c.tilt > 0 && <ellipse cx={foot[0]} cy={foot[1]} rx="7" ry="3.4" fill="#3A1C05" opacity="0.5" />}
-        {track.length > 0 && <path d={poly(track, true)} fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity={Math.min(0.55, c.speed / 60)} />}
+        {c.gap < 7 && c.tilt > 0 && <ellipse cx={foot[0]} cy={foot[1]} rx="7" ry="3.4" fill="#3A1C05" opacity={(0.5 * (1 - soften(c.gap, 0, 7)) * soften(c.tilt, 0, 10)).toFixed(3)} />}
+        {track.length > 0 && <path d={poly(track, true)} fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity={(Math.min(0.55, c.speed / 60) * soften(s, TIP, TIP + 20) * (1 - soften(s, STOP - 26, STOP - 1))).toFixed(3)} />}
         {/* rings on the wood: where the table was hit from below, where the coin came down, where it stopped */}
-        {[KNOCK, LAND, STOP].map((h, i) => { const k = (s - h) / 14; return k > 0 && k < 1 ? <ellipse key={h} cx="100" cy="134" {...flat([48, 10, 50][i] + 34 * k * (2 - k))} fill="none" stroke={PAPER} strokeWidth={3 * (1 - k)} opacity={0.8 * (1 - k)} /> : null; })}
+        {[KNOCK, LAND, STOP].map((h, i) => { const k = (s - h) / 34; return k > 0 && k < 1 ? <ellipse key={h} cx="100" cy="134" {...flat([48, 10, 50][i] + 34 * k * (2 - k))} fill="none" stroke={PAPER} strokeWidth={3 * (1 - k)} opacity={(0.8 * swell(k ** 0.6)).toFixed(3)} /> : null; })}
       </g>
       {/* biscuit that the crumbs come from */}
-      <g transform={`translate(${at([-60, 40, 0]).join(" ")}) rotate(${(shake * 2.4 * Math.sin(s * 2.1)).toFixed(2)})`}><ellipse cy="1.6" rx="17" ry="9.4" fill={INK} opacity="0.22" /><path d="M-16 -4 V-1 A16 8.6 0 0 0 15 1.4 V-2 Z" fill="#A8692F" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><path d="M-16 -4 A16 8.8 0 0 1 8 -11.4 Q6 -8 10 -7.6 Q9.6 -4.6 15.4 -5 A16 8.8 0 0 1 -16 -4 Z" fill="#D99A55" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><g fill="#5E3417">{[[-8, -6], [-1, -9], [1, -2], [-6, -0.6], [8, -1.4]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="2" ry="1.3" />)}</g></g>
+      <g transform={`translate(${at([-60, 40, 0]).join(" ")})`}><ellipse cy="1.6" rx="17" ry="9.4" fill={INK} opacity="0.22" /><path d="M-16 -4 V-1 A16 8.6 0 0 0 15 1.4 V-2 Z" fill="#A8692F" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><path d="M-16 -4 A16 8.8 0 0 1 8 -11.4 Q6 -8 10 -7.6 Q9.6 -4.6 15.4 -5 A16 8.8 0 0 1 -16 -4 Z" fill="#D99A55" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><g fill="#5E3417">{[[-8, -6], [-1, -9], [1, -2], [-6, -0.6], [8, -1.4]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="2" ry="1.3" />)}</g></g>
       {/* water glass: its rings beat with the coin */}
       <g transform={`translate(${gx} ${gy})`} strokeLinejoin="round">
         <ellipse cx="9" cy="-3" rx="17" ry="7" fill="#5B2F0C" opacity="0.2" /><path d="M-14 -31 L-11.5 0 A11.5 6.4 0 0 0 11.5 0 L14 -31 A14 7.6 0 0 1 -14 -31 Z" fill="#DCEEFF" opacity="0.75" /><path d="M-13 -19 L-11.5 -1.5 A11.5 6.4 0 0 0 11.5 -1.5 L13 -19 Z" fill="#8FC4F5" />
         <ellipse cy="-19" rx="13" ry="7" fill="#BFE0FF" stroke="#4D8FD6" strokeWidth="1" />
-        {range(3).map((i) => { const k = (beat + i) / 3; return <ellipse key={i} cy="-19" rx={12.4 * (1 - k) + 0.6} ry={6.7 * (1 - k) + 0.3} fill="none" stroke={i % 2 ? "#4D8FD6" : PAPER} strokeWidth="1.1" opacity={Math.min(1, shake * 5) * Math.sin(Math.PI * Math.min(1, k + 0.12))} />; })}
+        {range(3).map((i) => { const k = ((beat + i) / 3) % 1; return <ellipse key={i} cy="-19" rx={12.4 * (1 - k) + 0.6} ry={6.7 * (1 - k) + 0.3} fill="none" stroke={i % 2 ? "#4D8FD6" : PAPER} strokeWidth="1.1" opacity={(ringing * Math.sin(Math.PI * k)).toFixed(3)} />; })}
         <path d="M-14 -31 L-11.5 0 A11.5 6.4 0 0 0 11.5 0 L14 -31" fill="none" stroke={INK} strokeWidth="3" /><ellipse cy="-31" rx="14" ry="7.6" fill="none" stroke={INK} strokeWidth="2.6" /><path d="M-9 -23 L-7.6 -4" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" />
       </g>
       {crumbs.filter((k) => k.p[1] >= 0).map((k) => <Crumb key={k.i} {...k} />)}
-      {ghosts.map((g, i) => <path key={i} d={poly(hull([...rim(g, 1), ...rim(g, -1)].map(at)))} fill={BRASS_L} opacity={0.2 + i * 0.12} />)}
       <Coin c={c} />
       {crumbs.filter((k) => k.p[1] < 0).map((k) => <Crumb key={k.i} {...k} />)}
       {/* a last glint wanders over the number that lies still */}
-      {s > STOP + 8 && (() => { const k = (s - STOP - 8) / 44; return k < 1 ? <path d="M0 -1 L0.16 -0.16 L1 0 L0.16 0.16 L0 1 L-0.16 0.16 L-1 0 L-0.16 -0.16 Z" fill={PAPER} stroke={INK} strokeWidth="0.14" transform={`translate(${72 + k * 50} ${116 + k * 6}) scale(${(Math.sin(k * Math.PI) * 9).toFixed(2)})`} /> : null; })()}
+      {s > STOP + 8 && (() => { const k = (s - STOP - 8) / 44; return k < 1 ? <path d="M0 -1 L0.16 -0.16 L1 0 L0.16 0.16 L0 1 L-0.16 0.16 L-1 0 L-0.16 -0.16 Z" fill={PAPER} stroke={INK} strokeWidth="0.14" transform={`translate(${72 + k * 50} ${116 + k * 6}) scale(${(Math.sin(k * Math.PI) * 9).toFixed(4)})`} /> : null; })()}
     </g>
   );
 };
