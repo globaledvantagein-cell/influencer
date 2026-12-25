@@ -1,6 +1,7 @@
 import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import { type Kitchen, swing } from "./pack14Board";
+import { soft } from "./packTiming";
 
 /**
  * Notes in the wind of a fan: out of the pay box, up the edge of the page, one and a half turns round the object, down the
@@ -10,6 +11,8 @@ import { type Kitchen, swing } from "./pack14Board";
  *   place nor speed ever jumps. Round the object it is a ring seen from 34 degrees above, at the same turning speed all the way.
  * - A strip of paper in an air stream turns over round its long side about as fast as it moves on: speed / width of the note.
  */
+/** Share of the normal speed at which this effect runs. */
+export const PACE = 0.72;
 const FAN_ON = 8;
 export const NOTES = 12;
 export const JOBS = 4;
@@ -31,7 +34,7 @@ export const fanAt = (t: number) => {
   return t < FAN_OFF ? up : up * Math.exp(-(t - FAN_OFF) / 40);
 };
 /** How far the blades have turned, in radians: the sum of the speed over time. */
-export const bladeAt = (t: number) => { const a = Math.max(0, Math.min(t, FAN_OFF) - FAN_ON); return 0.83 * (a - 9 * (1 - Math.exp(-a / 9)) + (t > FAN_OFF ? 40 * (1 - Math.exp(-(t - FAN_OFF) / 40)) : 0)); };
+export const bladeAt = (t: number) => { const a = Math.max(0, Math.min(t, FAN_OFF) - FAN_ON); return 0.42 * (a - 9 * (1 - Math.exp(-a / 9)) + (t > FAN_OFF ? 40 * (1 - Math.exp(-(t - FAN_OFF) / 40)) : 0)); };
 
 type Post = { at: number; x: number; y: number; vx: number; vy: number };
 /** Where fan, box and envelopes stand, and the two ways that join the ring. */
@@ -76,7 +79,7 @@ export type Note = { i: number; x: number; y: number; lean: number; roll: number
 export const ringNoteAt = (i: number, t: number): (Note & { deep: number }) | null => {
   const a = t - startOf(i) - OUT - UP;
   if (a < 0 || a >= ROUND) return null;
-  const wide = ramp(a, 0, 16) * (1 - ramp(a, ROUND - 16, ROUND)); // each note finds its own ring
+  const wide = soft(a, 0, 20) * (1 - soft(a, ROUND - 20, ROUND)); // each note finds its own ring
   const [p, q] = [onRing(a - 0.5), onRing(a + 0.5)];
   const own = 1 + (pick(i, "wrw") - 0.62) * 0.2 * wide;
   const here = onRing(a);
@@ -107,7 +110,7 @@ export const noteAt = (i: number, t: number, { up, down }: Whirl): Note | null =
   const pose = poseOf(i, Math.min(t, landOf(i)), Math.atan2(q.y - p.y, q.x - p.x), free);
   // it stands upright in the envelope, its front to us, a little fanned out
   const calm = EASE.inOut(ramp(f, DOWN - 16, DOWN + 2));
-  const goal = Math.round(pose.roll / (2 * Math.PI)) * 2 * Math.PI + 0.3;
+  const goal = Math.round(poseOf(i, landOf(i) - IN - 7, 0, 1).roll / (2 * Math.PI)) * 2 * Math.PI + 0.3;
   const place = along(down[job], f);
   const spread = (slot - 1) * 5.5 * calm;
   const jolt = swing(t - landOf(i), 3, 0.7, 0.16);
@@ -121,5 +124,5 @@ export const sheetOf = ({ x, y, lean, roll, bend, near }: Note, scale: number) =
   return (u: number, v: number) => { const p = u * 21.5; const q = v * across + (u * u - 0.4) * bend * up + v * Math.sign(across || 1) * 0.6; return [x + (p * c - q * s) * k, y + (p * s + q * c) * k] as const; };
 };
 export const envelopeAt = (job: number, t: number) => range(NOTES).filter((i) => jobOf(i) === job).reduce((sum, i) => sum + swing(t - landOf(i) + 4, 3.4, 0.55, 0.14), 0);
-/** The object leans with the wind and shakes when notes pass close in front of it. */
-export const windOn = (t: number) => { const on = ramp(t, startOf(0) + OUT + UP, startOf(2) + OUT + UP) * (1 - ramp(t, startOf(NOTES - 1) + OUT + UP + ROUND - 14, startOf(NOTES - 1) + FLIGHT)); return { on, turn: on * (1.5 * Math.sin(t * 0.13) + 0.35 * Math.sin(t * 0.31 + 1)), lift: on * (4 + 2 * Math.sin(t * 0.12)) }; };
+/** The object leans softly with the wind. */
+export const windOn = (t: number) => { const on = soft(t, startOf(0) + OUT + UP - 8, startOf(2) + OUT + UP + 8) * (1 - soft(t, startOf(NOTES - 1) + OUT + UP + ROUND - 14, startOf(NOTES - 1) + FLIGHT)); return { on, turn: on * (1.5 * Math.sin(t * 0.13) + 0.25 * Math.sin(t * 0.21 + 1)), lift: on * (4 + 2 * Math.sin(t * 0.12)) }; };

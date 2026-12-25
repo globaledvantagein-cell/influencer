@@ -1,6 +1,7 @@
 import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { Coin } from "./pack19Coins";
+import { hump, inOut, soft } from "./packTiming";
 
 /**
  * A fountain that throws coins. Lengths are units of the object's 200 x 200 board, time in frames, slow motion: gravity 0.36.
@@ -10,6 +11,8 @@ import type { Coin } from "./pack19Coins";
  *   width ~ 1 / root of the speed. Past the top it breaks up into drops (Plateau and Rayleigh).
  * - A water bell: water thrown out flat by a round plate falls as a closed film, y = g x² / 2 v².
  */
+/** Share of the normal speed at which this effect runs: water and coins in slow motion. */
+export const PACE = 0.72;
 export const GRAVITY = 0.36;
 export const DRAG = 0.03;
 const FASTEST = GRAVITY / DRAG;
@@ -100,29 +103,26 @@ export const wishAt = (t: number, from: { x: number; y: number }, to: { x: numbe
   const q = k < top ? 1 - k / top : (k - top) / (1 - top);
   return { x: mix(from.x, to.x, k), y: high + (k < top ? rise : fall) * q * q, r: 9, face: Math.cos(k * 15.7), turn: -12 };
 };
-/** Strength of the water, 0-1: two coughs of air first, then it is there. */
-export const flowAt = (t: number) => { const a = t - START; return a < 0 ? 0 : Math.min(1, EASE.out(ramp(a, 6, 26)) + 0.32 * Math.sin(ramp(a, 0, 7) * Math.PI)); };
-/** The basin trembles while the pipe fills. */
-export const rumbleAt = (t: number) => Math.sin(t * 2.6) * 0.8 * ramp(t, WISH + 2, START - 2) * (1 - ramp(t, START, START + 10));
-/** The object rides on the water like a ball on a jet: it is lifted, swings into its height, then dances a little. */
+/** Strength of the water, 0-1: it swells up softly. */
+export const flowAt = (t: number) => soft(t, START - 2, START + 26);
+/** The basin gives once while the pipe fills. */
+export const rumbleAt = (t: number) => 0.8 * hump(t - WISH - 2, START - WISH + 12);
+/** The object rides on the water like a ball on a jet: it is lifted, comes to rest in its height, then dances a little. */
 export const floatAt = (t: number, high: number) => {
   const a = t - START - 3;
   if (a <= 0) return { y: 0, turn: 0 };
-  const rise = 1 - Math.exp(-0.09 * a) * (Math.cos(0.2 * a) + 0.45 * Math.sin(0.2 * a));
+  const rise = 1 - Math.exp(-0.12 * a) * (1 + 0.12 * a); // the water damps it: up and no further
   return { y: high * rise + 1.3 * Math.sin(a * 0.13) * ramp(a, 20, 50), turn: 1.7 * Math.sin(a * 0.085) * ramp(a, 6, 40) };
 };
 /** The bell: how wide it is at a height `down` below its plate. */
 const BELL_V = 4.1;
 export const bellHalf = (down: number, flow: number) => 9 + flow * BELL_V * Math.sqrt((2 * Math.max(0, down)) / GRAVITY);
 
-/** The pigeon on the rim: it looks round in jerks, as pigeons do, and flutters aside at the first splash. */
+/** The pigeon on the rim: it nods now and then and flutters aside at the first splash; `open` = its wings, 0-1. */
 export const pigeonAt = (t: number, scare: number) => {
   const a = t - scare;
-  const long = 22;
-  const k = ramp(a, 0, long);
-  const isUp = a > 0 && a < long;
-  const nod = [0, 1, 0, 0, 1, 1, 0, 1][Math.floor(t / 13) % 8];
-  const settle = ramp(t % 13, 0, 3);
-  const before = [0, 1, 0, 0, 1, 1, 0, 1][(Math.floor(t / 13) + 7) % 8];
-  return { way: k, up: isUp ? 4 * 26 * k * (1 - k) : 0, wing: isUp ? Math.sin(a * 1.15) : 0, isUp, nod: mix(before, nod, settle) };
+  const long = 34;
+  const nod = [0, 1, 0, 0, 1, 1, 0, 1][Math.floor(t / 19) % 8];
+  const before = [0, 1, 0, 0, 1, 1, 0, 1][(Math.floor(t / 19) + 7) % 8];
+  return { way: soft(a, 0, long), up: 26 * hump(a, long), wing: Math.sin(a * 0.72), open: inOut(a, long, 7, 9), nod: mix(before, nod, soft(t % 19, 0, 10)) };
 };

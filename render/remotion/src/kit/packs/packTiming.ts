@@ -20,6 +20,8 @@ export const running = (t: number, from: number, to: number, long: number) => {
 };
 /** Small slow sway after a push, once there and hardly back: it starts softly, so nothing jerks. `slow` = ticks of a full swing. */
 export const settle = (age: number, size: number, slow = 40) => (age <= 0 ? 0 : size * Math.sin((age * Math.PI * 2) / slow) * Math.exp((-3 * age) / slow) * soft(age, 0, slow * 0.3));
+/** Something a spring sets up while the air brakes it: 0 to 1, hardly past the end (1 %) and then still. `slow` = ticks until it stands. */
+export const standUp = (age: number, slow = 36) => { const a = Math.max(0, age) * (36 / slow); return 1 - Math.exp(-0.13 * a) * (Math.cos(0.09 * a) + 1.444 * Math.sin(0.09 * a)); };
 /** Up and down again, soft at both ends: 1 in the middle of `long` ticks. */
 export const hump = (age: number, long: number) => (age <= 0 || age >= long ? 0 : Math.sin((Math.PI * age) / long) ** 2);
 /** Seen from 0 to 1 and back to 0 within its life: nothing appears or disappears on one tick. */

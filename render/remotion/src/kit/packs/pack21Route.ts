@@ -1,4 +1,5 @@
 import { mix, ramp, range } from "../vfxTools";
+import { running, soft, standUp } from "./packTiming";
 
 /**
  * A relief model of card plates and the best way up. Ground units: x to the right, z away from the viewer, height 0 to 1.
@@ -112,14 +113,17 @@ export const reliefOf = (format: "short" | "long", depth: number): Relief => {
   const relief = { plates, way, clock: clock.map((c) => c / whole), stops: marks.map((m) => Math.min(way.length - 1, m * 4)), heightAt };
   return (known[key] = relief);
 };
-export const TRIP = { rise: 34, walk: [96, 216], ride: [226, 272] } as const;
-/** Height of plate i on its way up: one after the other, each a little too far and back (two thirds of a swing lost at once). */
-export const liftOf = (t: number, i: number) => { const age = t - TRIP.rise - i * 4.5; return age <= 0 ? 0 : 1 - Math.exp(-age / 7) * Math.cos((age * 2 * Math.PI) / 24); };
+export const TRIP = { rise: 28, walk: [96, 220], ride: [226, 288] } as const;
+/** Height of plate i on its way up: one after the other, as soft as card on foam. */
+export const liftOf = (t: number, i: number) => standUp(t - TRIP.rise - i * 4.5, 40);
+const [OFF, WHOLE] = [18, TRIP.walk[1] - TRIP.walk[0] - 18]; // the walker needs OFF ticks to get going and to stop
+/** When the walker passes the place that is `share` of the time along the way. */
+export const passedAt = (share: number) => TRIP.walk[0] + (share <= 0 ? 0 : OFF / 2 + share * WHOLE);
 /** How far along the way (index) the point is. */
-export const walkedAt = (relief: Relief, t: number) => { const now = ramp(t, TRIP.walk[0], TRIP.walk[1]); const i = relief.clock.findIndex((c) => c > now); return i < 0 ? relief.way.length - 1 : Math.max(0, i - 1 + (now - relief.clock[i - 1]) / (relief.clock[i] - relief.clock[i - 1])); };
-/** The cabin on the rope: starts and stops softly and swings after it, a pendulum of 38 frames. */
+export const walkedAt = (relief: Relief, t: number) => { const now = running(t, TRIP.walk[0], TRIP.walk[1] - OFF, OFF) / WHOLE; const i = relief.clock.findIndex((c) => c > now); return i < 0 ? relief.way.length - 1 : Math.max(0, i - 1 + (now - relief.clock[i - 1]) / (relief.clock[i] - relief.clock[i - 1])); };
+/** The cabin on the rope: starts and stops softly and swings after it, a pendulum of 48 frames. */
 export const cabinAt = (t: number) => {
   const s = ramp(t, TRIP.ride[0], TRIP.ride[1]);
-  const after = (from: number) => { const age = t - from; return age < 0 ? 0 : Math.exp(-age / 26) * Math.sin((age * 2 * Math.PI) / 38); };
-  return { k: s ** 3 * (10 - 15 * s + 6 * s * s), swing: 7 * after(TRIP.ride[0]) - 9 * after(TRIP.ride[1] - 6) };
+  const after = (from: number) => { const age = t - from; return age < 0 ? 0 : Math.exp(-age / 24) * Math.sin((age * 2 * Math.PI) / 48) * soft(age, 0, 16); };
+  return { k: s ** 3 * (10 - 15 * s + 6 * s * s), swing: 6 * after(TRIP.ride[0]) - 6 * after(TRIP.ride[1] - 14) };
 };

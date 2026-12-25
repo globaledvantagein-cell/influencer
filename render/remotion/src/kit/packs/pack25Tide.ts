@@ -2,7 +2,7 @@ import { mix, pick, range } from "../vfxTools";
 
 /**
  * Waves that run up a beach and back, and what they do to the word in the sand. Time in frames, lengths in pixels of a Short.
- *  - Swash is a throw uphill: the edge of the water starts with a push and only the slope slows it, so the way up is a parabola.
+ *  - Swash is a throw uphill: the edge of the water swells up softly and only the slope slows it, so the way up ends like a parabola.
  *    On a slope of 1 : 8 a run of 2.5 m takes 2 s; the same water needs a third longer to run back, because the sand drinks and rubs.
  *  - Small waves take the square root of their share of that time.
  *  - The edge has tongues; the two big waves have theirs over the first two letters, so AB goes and ZU stays, SAGE is not touched.
@@ -26,8 +26,10 @@ export const upTime = (w: Swash) => UP * Math.sqrt(w.reach);
 export const runOf = (w: Swash, t: number, late = 0) => {
   const up = upTime(w);
   const age = t - w.at - late;
-  const s = age < up ? 1 - age / up : (age - up) / (up * BACK);
-  return Math.max(0, 1 - s * s);
+  if (age <= 0) return 0;
+  if (age < up) { const p = age / up; return 1 - (1 - p * p * (2 - p)) ** 2; }
+  const p = Math.min(1, (age - up) / (up * BACK));
+  return 1 - p * p * (3 - 2 * p);
 };
 /** The shape of the beach: rest = edge of the calm sea, tongue = way up over the first letters, low = way up elsewhere, split = where the tongue ends. */
 export type Beach = { rest: number; tongue: number; low: number; split: number; k: number };
@@ -95,4 +97,4 @@ export const SHELL_SPOTS = (["Z", "U"] as const).flatMap((c, n) => LETTER[c].lin
   return range(count + 1).map((i): P => { let s = (i / count) * all; let j = 0; while (j < long.length - 1 && s > long[j]) s -= long[j++]; const k = Math.min(1, s / long[j]); return [WORD[n].x + mix(l[j][0], l[j + 1][0], k), mix(l[j][1], l[j + 1][1], k)]; });
 }));
 /** A shell comes with the second big wave: carried up behind the edge, dropped where the water turns, one last roll. 0 .. 1 of its way. */
-export const carriedAt = (t: number, late: number) => { const s = Math.min(1, Math.max(0, (t - BRING - 10 - late * 16) / 34)); return 1 - (1 - s) ** 2; };
+export const carriedAt = (t: number, late: number) => { const s = Math.min(1, Math.max(0, (t - BRING - 10 - late * 16) / 42)); return 1 - (1 - s) ** 2.4; };

@@ -1,4 +1,5 @@
-import { mix, ramp } from "../vfxTools";
+import { mix } from "../vfxTools";
+import { soft, softStart, standUp } from "./packTiming";
 
 /**
  * A bottle that crosses the sea. Time in frames, lengths in pixels of a Short (90 px = 1 m).
@@ -16,7 +17,7 @@ const SPEED = 7.4;
 export const travelled = (t: number) => SPEED * Math.min(t, COAST) + (t > COAST ? SPEED * 16 * (1 - Math.exp(-(t - COAST) / 16)) : 0);
 export const JOURNEY = travelled(400);
 /** Weather: fresh wind, a storm before the night, calm at the coast. */
-export const windAt = (t: number) => 0.85 + 0.75 * ramp(t, 34, 66) * (1 - ramp(t, 92, 124)) - 0.4 * ramp(t, 178, 222);
+export const windAt = (t: number) => 0.85 + 0.75 * soft(t, 26, 74) * (1 - soft(t, 84, 132)) - 0.4 * soft(t, 170, 230);
 /** Height of the sea above its middle at the place x (world), `shift` tells the layers apart. */
 export const seaAt = (x: number, t: number, wind: number, shift: number) => TRAINS.reduce((sum, { k, high, at }) => {
   const a = high * wind;
@@ -29,14 +30,17 @@ export const floatAt = (x: number, t: number, wind: number, shift: number, long:
   return { up: (h(-0.4) + h(-0.15) + h(0.15) + h(0.4)) / 4, tilt: (Math.atan2(h(-0.4) - h(0.4), long * 0.8) * 180) / Math.PI };
 };
 /** Light of the day, 0 = day, 1 = night. */
-export const nightAt = (t: number) => { const s = ramp(t, NIGHT - 16, NIGHT + 14) * (1 - ramp(t, DAWN - 8, DAWN + 24)); return s * s * (3 - 2 * s); };
-/** The cork: shot up by the pressure, then only gravity; it falls into the sea and stays there. */
+export const nightAt = (t: number) => { return soft(t, NIGHT - 24, NIGHT + 22) * (1 - soft(t, DAWN - 16, DAWN + 32)); };
+/** The cork in slow motion: up with the pressure, then only gravity; it dips into the sea, comes up again and swims. */
+const SLOW = 0.42;
 export const corkAt = (t: number) => {
-  const a = Math.min(34, Math.max(0, t - POPS));
-  const swims = Math.max(0, t - POPS - 34);
-  return { x: 3.4 * a + 14 * Math.sin(swims / 40), y: -15 * a + 0.5 * GRAVITY * a * a + (swims ? 7 * Math.sin(swims * 0.11) - 12 * Math.exp(-swims / 7) * Math.sin(swims * 0.4) : 0), turn: a * 23 + 9 * Math.sin(swims * 0.09) };
+  const own = softStart(t - POPS, 10) * SLOW;
+  const a = Math.min(34, own);
+  const swims = Math.max(0, own - 34) / SLOW;
+  const [fall, dive] = [(GRAVITY * 34 - 15) * SLOW, Math.exp(-swims / 18)]; // it goes on as fast as it came
+  return { x: 3.4 * a + 57 * (1 - Math.exp(-swims / 40)), y: -15 * a + 0.5 * GRAVITY * a * a + (fall / 0.12) * dive * Math.sin(swims * 0.12) + 5 * Math.sin(swims * 0.08) * (1 - dive), turn: a * 11 + 83 * (1 - Math.exp(-swims / 18)) };
 };
-/** The letter opens like a spring blind: over its width once, then still. */
-export const openAt = (t: number) => { const a = t - OPENS - 8; return a < 0 ? 0 : 1 - Math.exp(-a / 6.5) * Math.cos(a * 0.24); };
+/** The letter opens like a blind that is braked: hardly over its width, then still. */
+export const openAt = (t: number) => Math.max(0, standUp(t - OPENS - 22, 50));
 /** Sun and moon rise and set on an arc: 0 = just up, 1 = down again. */
 export const arcAt = (t: number, from: number, to: number) => { const s = (t - from) / (to - from); return s < -0.1 || s > 1.1 ? null : { x: mix(0.12, 0.88, s), up: Math.sin(Math.PI * s) }; };

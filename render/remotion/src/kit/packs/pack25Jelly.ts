@@ -1,22 +1,26 @@
 import { mix, pick, range } from "../vfxTools";
 import type { P } from "./pack25Tide";
+import { soft } from "./packTiming";
 
 /**
  * Jellyfish that swim by pushing water out, and a light that goes from one to the next. Time in frames, 1 = half the width of a bell.
- *  - One beat: the bell closes quickly (22 % of the time), opens slowly. It shoots up while it closes and loses that speed in the
- *    water like exp(-4.6 x), then it sinks a little until the next beat.
+ *  - One beat: the bell closes in a third of the time and opens slowly. It glides up while it closes, loses that speed in the
+ *    water again, then it sinks a little until the next beat.
  *  - Arms and tentacles have no strength of their own: every part passes the place where the part above it was a moment ago, so
  *    the beats run down along them as waves.
  *  - The light spreads like a word: a jellyfish lights up when the ring of light of the last one reaches it.
  */
 export type Swim = { x: number; from: number; to: number; r: number; beat: number; at: number; sway: number; seed: number; settle?: number };
-const phaseOf = (s: Swim, t: number) => (((t + s.at) / s.beat) % 1 + 1) % 1;
+const SLOW = 1.35; // slow motion: every beat takes a third longer than in the sea
+const phaseOf = (s: Swim, t: number) => (((t + s.at) / (s.beat * SLOW)) % 1 + 1) % 1;
 /** 0 = open .. 1 = closed. */
-export const closedAt = (s: Swim, t: number) => { const p = phaseOf(s, t); return p < 0.22 ? Math.sin((p / 0.22) * (Math.PI / 2)) ** 2 : ((1 + Math.cos(((p - 0.22) / 0.78) * Math.PI)) / 2) ** 1.25; };
+export const closedAt = (s: Swim, t: number) => { const p = phaseOf(s, t); return p < 0.32 ? Math.sin((p / 0.32) * (Math.PI / 2)) ** 2 : ((1 + Math.cos(((p - 0.32) / 0.68) * Math.PI)) / 2) ** 1.1; };
 export const bodyAt = (s: Swim, t: number): { x: number; y: number; tilt: number } => {
   const p = phaseOf(s, t);
-  const shot = (1 - Math.exp(-4.6 * p)) / (1 - Math.exp(-4.6)) - p;
-  const come = 1 - Math.exp(-Math.max(0, t) / (s.settle ?? 90));
+  const glide = (x: number) => 1 - (1 + 7 * x) * Math.exp(-7 * x);
+  const shot = glide(p) / glide(1) - p;
+  const late = Math.max(0, t) / (s.settle ?? 90);
+  const come = 1 - (1 + 1.8 * late) * Math.exp(-1.8 * late);
   const way = t / 58 + s.seed * 2.1;
   return { x: s.x + s.sway * Math.sin(way), y: mix(s.from, s.to, come) - shot * s.r * 0.62, tilt: 9 * Math.cos(way) + 3 * Math.sin(way * 2.3) };
 };
@@ -27,7 +31,7 @@ export const trailAt = (s: Swim, t: number, side: number, long: number, seed: nu
   const now = bodyAt(s, t);
   return range(n + 1).map((j): P => {
     const k = j / n;
-    const past = t - k * long * 9;
+    const past = t - k * long * 11;
     const then = bodyAt(s, past);
     const wide = widthOf(closedAt(s, past));
     const lean = (then.tilt * Math.PI) / 180;
@@ -55,6 +59,8 @@ export const bellOf = (c: number, lobes: number) => {
 /** The light of the deep. Order and moment in which the jellyfish light up; the last one is behind the object. */
 export const FIRST = 52;
 export const HERO = 168;
+/** The lamp of the big fish, and an eye that shuts softly now and then. */
+export const blinkAt = (t: number) => { const s = ((t % 96) + 96) % 96; return 1 - 0.9 * soft(s, 0, 6) * (1 - soft(s, 7, 14)); };
 export const litTimes = (all: readonly Swim[], speed: number) => { // speed of the ring of light in pixels per frame
   const times = all.map(() => Infinity);
   times[0] = FIRST;

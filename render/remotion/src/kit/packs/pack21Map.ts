@@ -1,4 +1,5 @@
 import { mix, ramp, range } from "../vfxTools";
+import { settle } from "./packTiming";
 
 /**
  * A folded road map of the middle of Europe: six columns in a zigzag, two rows.
@@ -6,7 +7,7 @@ import { mix, ramp, range } from "../vfxTools";
  *   rivers are drawn through real places, coarse.
  * - Paper is stiff: every panel stays flat and only turns at its creases. A point X, Z (depth), Y (height) comes to
  *   x = X, y = -Z depth - Y rise, which for a flat panel is one matrix.
- * - The back half is lifted slowly; past upright it falls by its own weight and bounces twice on the air under it.
+ * - The back half is lifted slowly; past upright it goes down by its own weight, and the air under it lets it lie down softly.
  * - The creases never go quite flat: 8 degrees stay.
  */
 export const MAP = { columns: 6, wide: 52, high: 88 } as const;
@@ -31,21 +32,13 @@ export const RIVERS = [
 export const CITIES = { hamburg: [10, 53.55], berlin: [13.4, 52.52], koeln: [6.96, 50.94], frankfurt: [8.68, 50.11], muenchen: [11.58, 48.14], leipzig: [12.37, 51.34], stuttgart: [9.18, 48.78], hannover: [9.73, 52.37], dresden: [13.74, 51.05] } satisfies Record<string, LonLat>;
 export const ROADS = [["hamburg", "hannover", "frankfurt", "stuttgart", "muenchen"], ["berlin", "leipzig", "muenchen"], ["koeln", "frankfurt"], ["koeln", "hannover", "berlin", "dresden", "leipzig"], ["hamburg", "berlin"]].map((way) => pathOf(way.map((city) => CITIES[city as keyof typeof CITIES]))).join("");
 
-export const SHOW = { slide: 24, open: [30, 82], lift: [84, 106], pops: 126, fly: [164, 250] } as const;
+export const SHOW = { slide: 34, open: [32, 86], lift: [84, 146], pops: 138, fly: [178, 268] } as const;
 const jerkless = (s: number) => s ** 3 * (10 - 15 * s + 6 * s * s);
 /** Angle of the zigzag, in radians: 76 degrees when it comes, 8 stay. */
-export const zigzagAt = (t: number) => { const age = t - SHOW.open[1]; return ((8 + 68 * (1 - jerkless(ramp(t, SHOW.open[0], SHOW.open[1]))) + (age > 0 ? 2.4 * Math.exp(-age / 9) * Math.sin(age * 0.5) : 0)) * Math.PI) / 180; };
-const FALL = 13; // frames from upright to the table
-export const LANDED = SHOW.lift[1] + FALL;
+export const zigzagAt = (t: number) => { const age = t - SHOW.open[1]; return ((8 + 68 * (1 - jerkless(ramp(t, SHOW.open[0], SHOW.open[1]))) + settle(age, 1, 44)) * Math.PI) / 180; };
+export const LANDED = SHOW.lift[1] - 9; // from here on it lies as good as flat
 /** Angle of the back half: pi = folded over the front, 0 = flat on the table. */
-export const flapAt = (t: number) => {
-  const age = t - SHOW.lift[1];
-  if (age <= 0) return Math.PI * (1 - 0.5 * ramp(t, SHOW.lift[0], SHOW.lift[1]) ** 1.7);
-  if (age < FALL) return (Math.PI / 2) * (1 - (0.35 * (age / FALL) + 0.65 * (age / FALL) ** 2));
-  const back = age - FALL;
-  const hop = (from: number, long: number, high: number) => (back > from && back < from + long ? high * 4 * ((back - from) / long) * (1 - (back - from) / long) : 0);
-  return hop(0, 11, 0.13) + hop(11, 7, 0.045);
-};
+export const flapAt = (t: number) => Math.PI * (1 - jerkless(ramp(t, SHOW.lift[0], SHOW.lift[1]) ** 1.15));
 export type View = { depth: number; rise: number };
 /** Matrix, corners and light of every panel; 0, 0 = middle of the crease between the rows. */
 export const panelsAt = (t: number, view: View) => {
@@ -64,8 +57,7 @@ export const panelsAt = (t: number, view: View) => {
     return { key: `${row}-${c}`, row, c, isBack, matrix: `matrix(${step.toFixed(4)} ${slope.toFixed(4)} 0 ${deep.toFixed(4)} ${x.toFixed(2)} ${(y0 + top).toFixed(2)})`, edge: `M${at(0, 0)}L${at(wide, 0)}L${at(wide, high)}L${at(0, high)}Z`, shade: (isUp ? 0 : 0.03) + (isUp ? 0.05 : 0.45) * Math.sin(zig) + (row === 0 ? 0.22 * Math.sin(flap) : 0) };
   }));
 };
-/** A pop-up part stands up on its paper hinge: a stiff spring, 14 frames a swing, a third of it lost each time. */
-export const standAt = (t: number, from: number) => { const age = t - from; return age <= 0 ? 0 : 1 - Math.exp(-age / 6.5) * Math.cos((age * 2 * Math.PI) / 17); };
+
 /** A soft line through four places (Catmull-Rom): `k` runs evenly along the places by their distance. */
 export const throughAt = (way: readonly (readonly [number, number])[], k: number): readonly [number, number] => {
   const long = way.slice(1).map((b, i) => Math.hypot(b[0] - way[i][0], b[1] - way[i][1]));
