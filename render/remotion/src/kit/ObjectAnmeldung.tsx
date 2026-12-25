@@ -114,9 +114,9 @@ export const AnmeldungObject: Draw = ({ t }) => {
   const isOnPad = Math.abs(y - PAD[1]) < 12 && x > 60;
   const lift = sheetLift(t);
   // a finished sheet is drawn off to the left, and the next one lies ready under it
-  const leave = reach(c, [206, 232], [0, 1]);
+  const leave = reach(c, [198, 240], [0, 1]);
   const slide = -leave * 210;
-  const fresh = again || c > 206;
+  const fresh = again || c > 198;
   const pressed = c >= TOUCH && c < LEAVE ? Math.min(1, Math.max(0, 0.45 - z)) : 0;
   const dent = pressed * 0.8;
   const stamped = c >= LEAVE - 1;
@@ -215,8 +215,8 @@ export const AnmeldungObject: Draw = ({ t }) => {
               const p = Math.min(1, Math.max(0, (c - l.at) / l.len));
               return p > 0 ? <path key={i} d={sweep(l, p, 0.4)} fill="none" stroke={BLUE_D} strokeWidth={i === 4 ? 1.7 : 1.5} strokeLinecap="round" strokeLinejoin="round" /> : null;
             })}
-            {c > 16 && <path d={path([at(9, 38), at(30, 38)], true)} stroke={BLUE_D} strokeWidth="1.6" strokeDasharray="3 1.6" strokeLinecap="round" opacity={ease(c, 16, 20)} />}
-            {c > 33 && <path d={path([at(65, 38), at(66.2, 39.6), at(69, 35.4)], true)} fill="none" stroke={BLUE_D} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />}
+            {c > 16 && <path d={path([at(9, 38), at(30, 38)], true)} stroke={BLUE_D} strokeWidth="1.6" strokeDasharray="3 1.6" strokeLinecap="round" opacity={ease(c, 16, 30)} />}
+            {c > 33 && <path opacity={ease(c, 33, 45)} d={path([at(65, 38), at(66.2, 39.6), at(69, 35.4)], true)} fill="none" stroke={BLUE_D} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />}
             {stamped && (
               <g transform={`${lying(SEAL[0], SEAL[1], 0.4)} rotate(-9) scale(0.88)`}>
                 <Seal wet={wet} />
@@ -228,7 +228,7 @@ export const AnmeldungObject: Draw = ({ t }) => {
     );
   };
   const appear = back(t, 0, 13);
-  const stamp = <Stamp x={x} y={y} z={isOnPad || !isAbovePaper ? z : z + 0.4} tip={(x - DESK[0]) * 0.06 * Math.min(1, z / 14) + Math.sin(c / 7) * Math.min(1, z / 30)} inked={inked} squeeze={isOnPad ? Math.max(0, Math.min(1, (5 - z) / 3)) : pressed + (c < TOUCH && z < 0.3 ? 0 : 0)} />;
+  const stamp = <Stamp x={x} y={y} z={isOnPad || !isAbovePaper ? z : z + 0.4} tip={(x - DESK[0]) * 0.06 * Math.min(1, z / 14) + Math.sin(c / 12) * Math.min(1, z / 30)} inked={inked} squeeze={isOnPad ? Math.max(0, Math.min(1, (5 - z) / 3)) : pressed + (c < TOUCH && z < 0.3 ? 0 : 0)} />;
   const padLid = 0.24; // the lid leans back a little
   return (
     <g transform={`translate(0 ${(1 - appear) * 34})`} opacity={ease(t, 0, 5)}>
@@ -244,7 +244,7 @@ export const AnmeldungObject: Draw = ({ t }) => {
         <path d={flat(LEFT + 5, TOP - SH - 3, LEFT + SW + 5, TOP - 2, 0)} fill={INK} opacity="0.22" />
         <g transform="rotate(1.6 100 120)"><path d={flat(LEFT + 1, TOP - SH - 0.6, LEFT + SW + 1, TOP - 0.6, 0.1)} fill={PAPER_D} {...o} strokeWidth={3} /></g>
         {fresh && sheet(false)}
-        {!(c > 232) && (
+        {!(c > 240) && (
           <g transform={`translate(${slide} ${leave * 7}) rotate(${-leave * 5} 60 150)`}>
             {lift > 0.3 && <path d={path([P(LEFT + 20, 3), P(LEFT + SW + 3, 3), P(LEFT + SW, 5 + lift), P(LEFT + 24, 5 + lift)])} fill={INK} opacity="0.25" />}
             {sheet(true)}
@@ -261,7 +261,7 @@ export const AnmeldungObject: Draw = ({ t }) => {
       <path d={flat(PAD[0] - 22.5, PAD[1] - 28, PAD[0] + 21, PAD[1] + 27, 5)} fill={BLUE} {...d} strokeWidth={2.4} />
       <path d={flat(PAD[0] - 18.6, PAD[1] - 23.6, PAD[0] + 16.6, PAD[1] + 22.6, 5)} fill={INK_BLUE} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
       <path d={path([P(PAD[0] - 14, PAD[1] + 17, 5), P(PAD[0] - 2, PAD[1] + 17, 5)], true)} stroke="#5D73D6" strokeWidth="2.2" strokeLinecap="round" />
-      {c > 56 && c < 200 && (() => { const [cx, cy] = P(PAD[0] - 0.6, PAD[1], 5); return <ellipse cx={cx} cy={cy} rx={18} ry={18 * SIN} fill="none" stroke="#1D2C78" strokeWidth="1.8" opacity={0.8 * (1 - ease(c, 120, 200))} />; })()}
+      {c > 56 && c < 200 && (() => { const [cx, cy] = P(PAD[0] - 0.6, PAD[1], 5); return <ellipse cx={cx} cy={cy} rx={18} ry={18 * SIN} fill="none" stroke="#1D2C78" strokeWidth="1.8" opacity={0.8 * ease(c, 56, 72) * (1 - ease(c, 120, 200))} />; })()}
 
       {/* key to the new flat */}
       <g transform={lying(-85, 34)} opacity={ease(t, 8, 13)}>

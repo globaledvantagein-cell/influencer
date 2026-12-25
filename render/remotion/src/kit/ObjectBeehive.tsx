@@ -19,8 +19,10 @@ const mix = (a: string, b: string, p: number) => `#${[1, 3, 5].map((i) => { cons
 type Look = { fur: string; band: string; base: string };
 const WORKER: Look = { fur: "#B07A33", band: "#E3AE4C", base: "#6E4218" };
 const YOUNG: Look = { fur: "#CFC3A6", band: "#EAD7A6", base: "#93734A" };
+/** So many pictures of one stride: enough that the legs glide from one to the next. */
+const POSES = 18;
 const Legs = ({ k }: { k: number }) => { // three legs are on the comb while the other three go forward
-  const swing = 2 * Math.sin((k / 4) * TAU);
+  const swing = 2 * Math.sin((k / POSES) * TAU);
   return <path d={[-1, 1].map((s) => { const w = swing * s; return `M${s * 3} -2.4L${s * 6.4} ${f(-4.6 + w)}L${s * 7.6} ${f(-8.4 + w)}M${s * 3.8} 0.4L${s * 8.2} ${f(0.8 - w)}L${s * 10} ${f(4 - w)}M${s * 3.2} 3L${s * 7.2} ${f(6.6 + w)}L${s * 7.8} ${f(11.6 + w)}`; }).join("")} fill="none" {...line} strokeWidth="1.25" />;
 };
 const Abdomen = ({ look, long = 0 }: { look: Look; long?: number }) => (
@@ -40,14 +42,15 @@ const Baskets = ({ fill }: { fill: string }) => <g fill={fill} {...line} strokeW
 const POLLEN = ["#F2B632", "#E8743B", "#A9B07A"];
 const Defs = (
   <>
-    {range(4).map((k) => <g key={k} id={`beehive-walk${k}`}><Legs k={k} /><Abdomen look={WORKER} /><Chest look={WORKER} feel={k % 2 ? 0.7 : 0} /><FoldedWings /></g>)}
+    {range(POSES).map((k) => <g key={k} id={`beehive-walk${k}`}><Legs k={k} /><Abdomen look={WORKER} /><Chest look={WORKER} feel={0.35 - 0.35 * Math.cos((k / POSES) * TAU)} /><FoldedWings /></g>)}
     <g id="beehive-fan"><Legs k={0} /><Abdomen look={WORKER} /><Chest look={WORKER} /><BlurredWings /></g><g id="beehive-fly"><Abdomen look={WORKER} /><Chest look={WORKER} /><BlurredWings back={6} /></g>
-    <g id="beehive-young"><Legs k={1} /><Abdomen look={YOUNG} /><Chest look={YOUNG} /><FoldedWings open={9} /></g>
-    {range(4).map((k) => <g key={k} id={`beehive-queen${k}`}><Legs k={k} /><Abdomen look={{ fur: "#B5651D", band: "#F0A24A", base: "#B4561A" }} long={8} /><Chest look={{ fur: "#8F5A26", band: "", base: "#5A3414" }} /><FoldedWings short={0.8} open={10} /><circle cy="-0.8" r="2" fill={PAPER} stroke={INK} strokeWidth="0.6" /></g>)}
+    <g id="beehive-young"><Legs k={POSES / 4} /><Abdomen look={YOUNG} /><Chest look={YOUNG} /><FoldedWings open={9} /></g>
+    {range(POSES).map((k) => <g key={k} id={`beehive-queen${k}`}><Legs k={k} /><Abdomen look={{ fur: "#B5651D", band: "#F0A24A", base: "#B4561A" }} long={8} /><Chest look={{ fur: "#8F5A26", band: "", base: "#5A3414" }} /><FoldedWings short={0.8} open={10} /><circle cy="-0.8" r="2" fill={PAPER} stroke={INK} strokeWidth="0.6" /></g>)}
   </>
 );
-const gait = (steps: number) => Math.floor(wrap(steps, 6) / 1.5); // one step of all legs in 6 frames
-const Bee = ({ p, id, size = 0.2 }: { p: { x: number; y: number; way: number }; id: string; size?: number }) => <use href={`#beehive-${id}`} transform={`translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.way.toFixed(1)}) scale(${size})`} />;
+const STRIDE = 10;
+const gait = (steps: number) => Math.floor((wrap(steps, STRIDE) / STRIDE) * POSES); // one step of all legs in STRIDE frames
+const Bee = ({ p, id, size = 0.2 }: { p: { x: number; y: number; way: number }; id: string; size?: number }) => <use href={`#beehive-${id}`} transform={`translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.way.toFixed(2)}) scale(${size})`} />;
 
 // ------------------------------------------------------------------ comb: every kind of cell is one path
 const hex = (x: number, y: number, r: number) => { const w = (r * Math.sqrt(3)) / 2; return `M${f(x)} ${f(y - r)}l${f(w)} ${f(r / 2)}v${f(r)}l${f(-w)} ${f(r / 2)}l${f(-w)} ${f(-r / 2)}v${f(-r)}Z`; };
@@ -116,10 +119,10 @@ const Birth: React.FC<{ t: number }> = ({ t }) => {
   return (
     <g>
       <path d={hex(x, y, IN)} fill={closed ? "#8F5F2E" : "#2E1709"} />
-      {!closed && t > BORN + 16 && <g><clipPath id="beehive-birth"><path d={`M${f(x - AWAY)} ${f(y - 14)}H${f(x + AWAY)}V${f(y + 0.2)}L${f(x + IN * 0.87)} ${f(y + IN / 2)}L${f(x)} ${f(y + IN)}L${f(x - IN * 0.87)} ${f(y + IN / 2)}V${f(y + 0.2)}H${f(x - AWAY)}Z`} /></clipPath><g clipPath="url(#beehive-birth)"><Bee p={{ x: bx, y: by, way: way + 3 * Math.sin(t / 2.4) * (1 - out) }} id="young" /></g></g>}
+      {!closed && t > BORN + 16 && <g><clipPath id="beehive-birth"><path d={`M${f(x - AWAY)} ${f(y - 14)}H${f(x + AWAY)}V${f(y + 0.2)}L${f(x + IN * 0.87)} ${f(y + IN / 2)}L${f(x)} ${f(y + IN)}L${f(x - IN * 0.87)} ${f(y + IN / 2)}V${f(y + 0.2)}H${f(x - AWAY)}Z`} /></clipPath><g clipPath="url(#beehive-birth)"><Bee p={{ x: bx, y: by, way: way + 3 * Math.sin(t / 8) * (1 - out) }} id="young" /></g></g>}
       {(closed || cut < 1) && <g transform={closed ? undefined : `rotate(${f(cut * -10)} ${f(x)} ${f(y)})`}><path d={hex(x - 0.05, y - 0.07, IN * 0.86)} fill="#CC9A5C" />{!closed && <path d={`M${range(24).map((i) => edge((i / 24) * cut)).join("L")}`} fill="none" stroke="#2E1709" strokeWidth={f(0.12 + 0.5 * cut)} strokeLinejoin="round" />}</g>}
-      {!closed && t > BORN + 8 && t < BORN + 24 && [-1, 1].map((s) => <path key={s} d={`M${f(x + s * 0.3)} ${f(y - 0.7)}l${f(s * 0.35)} -0.6l${f(s * 0.5)} ${f(-0.3 + 0.3 * Math.sin(t / 2 + s))}`} fill="none" {...line} strokeWidth="0.19" />)}
-      {range(7).map((i) => { const q = t - BORN - 3 - i * 3.4; return q > 0 && q < 26 && <path key={i} d="M-0.2 -0.1L0.15 -0.2L0.2 0.12L-0.1 0.2Z" transform={`translate(${f(x + (rnd(i, 61) - 0.5) * 2.4)} ${f(y + 0.4 + 0.017 * q * q)}) rotate(${f(q * 20)})`} fill="#CC9A5C" stroke={INK} strokeWidth="0.06" />; })}
+      {!closed && t > BORN + 8 && t < BORN + 24 && [-1, 1].map((s) => <path key={s} d={`M${f(x + s * 0.3)} ${f(y - 0.7)}l${f(s * 0.35)} -0.6l${f(s * 0.5)} ${f(-0.3 + 0.3 * Math.sin(t / 7 + s))}`} fill="none" {...line} strokeWidth="0.19" />)}
+      {range(7).map((i) => { const q = t - BORN - 3 - i * 3.4; return q > 0 && q < 26 && <path key={i} d="M-0.2 -0.1L0.15 -0.2L0.2 0.12L-0.1 0.2Z" transform={`translate(${f(x + (rnd(i, 61) - 0.5) * 2.4)} ${f(y + 0.4 + 0.017 * q * q)}) rotate(${f(q * 8)})`} fill="#CC9A5C" stroke={INK} strokeWidth="0.06" />; })}
     </g>
   );
 };
@@ -187,7 +190,7 @@ const CombFrame: React.FC<{ t: number; look?: "court" | "dance" | "honey" }> = (
       <Bee p={{ x: VATS[1].x - 0.8, y: VATS[1].y - 3.1, way: 166 }} id={`walk${gait(t * 0.25)}`} /><Bee p={{ x: VATS[7].x + 6.4, y: VATS[7].y + 3.4, way: -62 }} id="fan" /><Bee p={nurse(0)} id={walks(nurse(0))} /><Bee p={nurse(1)} id={walks(nurse(1))} />
       {(() => { const q = wrap(t, 70) / 70; const [x, y] = [VATS[1].x, VATS[1].y - 0.55]; return <g><path d={`M${f(x)} ${f(y - 0.35)}V${f(y + 0.1)}`} stroke="#8A3E1C" strokeWidth="0.2" strokeLinecap="round" /><circle cx={f(x)} cy={f(y + 0.35)} r={f(0.12 + 0.36 * minJerk(q * 1.3) * (1 - minJerk((q - 0.84) / 0.12)))} fill="#FBE79A" stroke={INK} strokeWidth="0.09" /></g>; })()}
       {/* two bees hand a drop on, tongue to tongue */}
-      {(() => { const [x, y] = PAIR; const nod = 0.12 * Math.sin((TAU * t) / 35); return <g><Bee p={{ x: x - 2.75 + nod, y, way: 90 }} id="walk0" /><Bee p={{ x: x + 2.75 + nod, y: y + 0.2, way: -90 }} id="walk2" /><circle cx={f(x + nod)} cy={f(y + 0.1)} r={f(0.3 + 0.2 * Math.sin((TAU * t) / 70))} fill="#FBE79A" stroke={INK} strokeWidth="0.1" /></g>; })()}
+      {(() => { const [x, y] = PAIR; const nod = 0.12 * Math.sin((TAU * t) / 35); return <g><Bee p={{ x: x - 2.75 + nod, y, way: 90 }} id="walk0" /><Bee p={{ x: x + 2.75 + nod, y: y + 0.2, way: -90 }} id={`walk${POSES / 2}`} /><circle cx={f(x + nod)} cy={f(y + 0.1)} r={f(0.3 + 0.2 * Math.sin((TAU * t) / 70))} fill="#FBE79A" stroke={INK} strokeWidth="0.1" /></g>; })()}
       {/* it is dark in the hive: only the dance floor is lit for us */}
       {look === "dance" && <circle cx={DANCE[0]} cy={DANCE[1]} r="60" fill="url(#beehive-floor)" />}
       {followers.map((p, i) => <Bee key={i} p={p} id={walks(p)} />)}
@@ -204,7 +207,7 @@ const CombFrame: React.FC<{ t: number; look?: "court" | "dance" | "honey" }> = (
 const Traffic: React.FC<{ t: number }> = ({ t }) => {
   const q = t - 372; // the wasp comes
   const come = minJerk(q / 20) - 1.5 * minJerk((q - 23) / 18);
-  const rise = minJerk((q - 12) / 6) * (1 - minJerk((q - 34) / 10));
+  const rise = minJerk((q - 6) / 16) * (1 - minJerk((q - 32) / 18));
   const wasp = [158 - 26 * come, 62 + 37 * Math.min(1, come) + 0.8 * Math.sin(t / 3)];
   return (
     <g>
@@ -212,11 +215,11 @@ const Traffic: React.FC<{ t: number }> = ({ t }) => {
       {/* air: out over the fanners, in on the other side */}
       {range(16).map((i) => { const out = i % 2 === 0; const age = wrap(t + i * 13.1, 42); const p = age / 42; const x = (out ? 36 : 88) + rnd(i, 95) * 34 + (out ? -1 : 1) * 8 * (out ? p : 1 - p) ** 2; const way = 1.5 * age; const y = out ? BOARD_Y + 2 + way * 0.4 : BOARD_Y + 22 - way * 0.4; return <circle key={i} cx={f(x)} cy={f(y)} r="0.7" fill="#FFF6D8" stroke={INK} strokeWidth="0.2" opacity={f(0.85 * Math.sin(p * Math.PI))} />; })}
       {range(6).map((i) => <Bee key={i} p={{ x: 40 + i * 6.2, y: BOARD_Y + 4.6 + (i % 2) * 1.4, way: 2 * Math.sin((TAU * t) / 70 + i) }} id="fan" size={0.27} />)}
-      {startsAt(t).map((b) => b.seen > 0 && <g key={`s${b.key}`} opacity={f(b.seen)}><Bee p={b} id={b.fly > 0.4 ? "fly" : `walk${gait(t)}`} size={0.27} /></g>)}
-      {landingsAt(t).map((b) => <g key={`l${b.key}`} opacity={f(b.seen)}><g transform={`translate(${f(b.x)} ${f(b.y)}) rotate(${f(b.way)}) scale(0.27)`}>{b.fly > 0.4 && <path d={`M-3 2L-5 ${f(9 - 9 * (1 - b.up))}M3 2L5 ${f(9 - 9 * (1 - b.up))}M-3 -2L-6 ${f(-1 - 7 * (1 - b.up))}M3 -2L6 ${f(-1 - 7 * (1 - b.up))}`} {...line} strokeWidth="1.3" fill="none" />}<use href={`#beehive-${b.fly > 0.4 ? "fly" : `walk${b.walks ? gait(t) : 0}`}`} />{b.pollen >= 0 && <Baskets fill={POLLEN[b.pollen]} />}</g></g>)}
+      {startsAt(t).map((b) => b.seen > 0 && <g key={`s${b.key}`} opacity={f(b.seen)}>{b.fly < 1 && <Bee p={b} id={`walk${gait(t)}`} size={0.27} />}{b.fly > 0 && <g opacity={f(b.fly)}><Bee p={b} id="fly" size={0.27} /></g>}</g>)}
+      {landingsAt(t).map((b) => <g key={`l${b.key}`} opacity={f(b.seen)}><g transform={`translate(${f(b.x)} ${f(b.y)}) rotate(${f(b.way)}) scale(0.27)`}>{b.fly > 0 && <path opacity={f(b.fly)} d={`M-3 2L-5 ${f(9 - 9 * (1 - b.up))}M3 2L5 ${f(9 - 9 * (1 - b.up))}M-3 -2L-6 ${f(-1 - 7 * (1 - b.up))}M3 -2L6 ${f(-1 - 7 * (1 - b.up))}`} {...line} strokeWidth="1.3" fill="none" />}{b.fly < 1 && <use href={`#beehive-walk${b.walks ? gait(t) : 0}`} />}{b.fly > 0 && <use href="#beehive-fly" opacity={f(b.fly)} />}{b.pollen >= 0 && <Baskets fill={POLLEN[b.pollen]} />}</g></g>)}
       {/* guard with lifted front legs */}
-      <g transform={`translate(121 ${f(BOARD_Y + 3)}) rotate(${f(64 + 6 * rise)}) scale(0.29)`}>{rise > 0.05 && <path d={`M-3 -4L-6 ${f(-8 - 4 * rise)}L-4 ${f(-11 - 7 * rise)}M3 -4L6 ${f(-8 - 4 * rise)}L4 ${f(-11 - 7 * rise)}`} fill="none" {...line} strokeWidth="1.6" />}<use href="#beehive-walk0" /></g>
-      {q > 0 && q < 46 && <g opacity={f(minJerk(q / 6) * minJerk((46 - q) / 8))} transform={`translate(${f(wasp[0])} ${f(wasp[1])}) rotate(${f(q < 21 ? -118 : -118 + 200 * minJerk((q - 21) / 9))}) scale(0.3)`}><BlurredWings back={4} /><path d="M0 4C4.6 5 4.8 10 0 18C-4.8 10 -4.6 5 0 4Z" fill="#F6CF1E" {...line} strokeWidth="1.3" /><path d="M-3.2 7.6Q0 9.4 3.2 7.6M-3 10.8Q0 12.6 3 10.8M-1.8 14Q0 15 1.8 14" fill="none" stroke={INK} strokeWidth="1.6" /><path d="M0 2V5" {...line} strokeWidth="1.8" /><ellipse cy="-1" rx="3.2" ry="4" fill={INK} /><path d="M-1.6 -2.6V0.6M1.6 -2.6V0.6" stroke="#F6CF1E" strokeWidth="0.9" /><circle cy="-7" r="2.8" fill="#F6CF1E" {...line} strokeWidth="1.1" /><path d="M-1 -9.4L-3.6 -13M1 -9.4L3.6 -13" {...line} strokeWidth="0.9" /></g>}
+      <g transform={`translate(121 ${f(BOARD_Y + 3)}) rotate(${f(64 + 6 * rise)}) scale(0.29)`}>{rise > 0.05 && <path opacity={f(Math.min(1, rise * 3))} d={`M-3 -4L-6 ${f(-8 - 4 * rise)}L-4 ${f(-11 - 7 * rise)}M3 -4L6 ${f(-8 - 4 * rise)}L4 ${f(-11 - 7 * rise)}`} fill="none" {...line} strokeWidth="1.6" />}<use href="#beehive-walk0" /></g>
+      {q > 0 && q < 46 && <g opacity={f(minJerk(q / 12) * minJerk((46 - q) / 14))} transform={`translate(${f(wasp[0])} ${f(wasp[1])}) rotate(${f(-118 + 200 * minJerk((q - 16) / 18))}) scale(0.3)`}><BlurredWings back={4} /><path d="M0 4C4.6 5 4.8 10 0 18C-4.8 10 -4.6 5 0 4Z" fill="#F6CF1E" {...line} strokeWidth="1.3" /><path d="M-3.2 7.6Q0 9.4 3.2 7.6M-3 10.8Q0 12.6 3 10.8M-1.8 14Q0 15 1.8 14" fill="none" stroke={INK} strokeWidth="1.6" /><path d="M0 2V5" {...line} strokeWidth="1.8" /><ellipse cy="-1" rx="3.2" ry="4" fill={INK} /><path d="M-1.6 -2.6V0.6M1.6 -2.6V0.6" stroke="#F6CF1E" strokeWidth="0.9" /><circle cy="-7" r="2.8" fill="#F6CF1E" {...line} strokeWidth="1.1" /><path d="M-1 -9.4L-3.6 -13M1 -9.4L3.6 -13" {...line} strokeWidth="0.9" /></g>}
     </g>
   );
 };
@@ -323,12 +326,12 @@ const Tag = ({ x, y, children, w }: { x: number; y: number; w: number; children:
 
 const Glass: React.FC<{ t: number; stop: Stop }> = ({ t, stop }) => {
   const [x, y] = glassAt(stop, t);
-  const open = minJerk((t - stop.from) / 14) * minJerk((stop.to - t) / 11);
+  const open = minJerk((t - stop.from) / 18) * minJerk((stop.to - t) / 16);
   const { power } = stop;
   const place = placeOf(stop, t);
   const now = danceAt(t);
   const dances = stop.look === "dance";
-  const shown = dances ? minJerk((t - 174) / 10) * (1 - minJerk((t - 248) / 8)) : 0;
+  const shown = dances ? minJerk((t - 170) / 16) * (1 - minJerk((t - 244) / 14)) : 0;
   const turn = minJerk((t - 182) / 14);
   const map = dances ? minJerk((t - 198) / 14) * (1 - minJerk((t - 244) / 12)) : 0;
   const cut = stop.look === "honey" ? minJerk((t - 288) / 12) * minJerk((354 - t) / 10) : 0;
@@ -351,8 +354,11 @@ const Glass: React.FC<{ t: number; stop: Stop }> = ({ t, stop }) => {
   );
 };
 
+/** Slow motion: so many frames of the film for one frame of the picture. */
+const FILM = 0.75;
+
 export const BeehiveObject: Draw = ({ t: time }) => {
-  const t = wrap(time);
+  const t = wrap(time * FILM);
   const flyers = range(FLYERS).map((i) => ({ i, ...flyerAt(i, t) }));
   const Flyer = (b: (typeof flyers)[number]) => <g key={b.i}><g fill={INK}>{b.trail.map(([x, y], k) => <circle key={k} cx={f(x)} cy={f(y)} r="0.75" opacity={f(0.5 - k * 0.075)} />)}</g><Bee p={b} id="fly" size={0.36} /></g>;
   return (

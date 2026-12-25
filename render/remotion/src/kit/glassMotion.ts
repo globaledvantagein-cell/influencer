@@ -1,7 +1,7 @@
 /**
  * A window pane is broken by a steel ball, shown through a time lens. Glass cracks at 1500 m/s, a hundred times faster
- * than a video picture, so three clocks follow each other: real time while the ball flies in; 1/2000 while the cracks run
- * (2.5 units per frame); 1/5 while the pieces fall; and real time again for the last ones. 100 units = 1 metre.
+ * than a video picture, so clocks melt into each other: the ball flies in and slows down in the lens; 1/3000 while the cracks
+ * run (3.6 units per frame); 1/5 while the pieces fall. 100 units = 1 metre.
  * The order is that of high-speed films: thirteen rays first, then the short straight cross cracks between them, from
  * the inside out; a later crack stops at an older one. The pieces are the cells between them, so they fill the pane
  * without a gap. Then the film runs backwards and the pane heals.
@@ -9,12 +9,13 @@
 export const PANE = { x: 25, y: 16, w: 150, h: 110 };
 export const HIT: P2 = [PANE.x + 86, PANE.y + 44];
 export const FLOOR = 184;
-export const T_HIT = 38;
-export const LOOP = 420;
+export const T_HIT = 32;
+const PLAYED = 330; // frame in which everything lies still and the film turns round
+export const LOOP = 470;
 const RAYS = 13;
 const RINGS = [5, 13, 26, 46, 74, 112, 170, 330];
-const CRACK = 2.5;
-const RELEASE = 112; // frame in which the first bits come loose
+const CRACK = 3.6;
+export const RELEASE = 76; // frame in which the first bits come loose
 const G = 0.0436; // per frame² on the 1/5 clock
 type P2 = [number, number];
 const rnd = (i: number, k = 0) => { const v = Math.sin(i * 127.1 + k * 311.7 + 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -22,9 +23,9 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const jerk = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
 
 /** Frame of the story for frame t of the film: forwards, a pause, then back to the whole pane. */
-export const story = (t: number) => { const c = ((Math.max(0, t) % LOOP) + LOOP) % LOOP; return c < 330 ? c : 330 * (1 - jerk((c - 344) / 74)); };
-/** Fall clock: 1/5 of real time, speeding up to real time for the last pieces. */
-const falling = (s: number) => { const x = Math.max(0, s - RELEASE); const a = 262 - RELEASE; if (x <= a) return x; const k = Math.min(23, x - a); return a + k + (4 * k * k) / 46 + Math.max(0, x - a - 23) * 5; };
+export const story = (t: number) => { const c = ((Math.max(0, t) % LOOP) + LOOP) % LOOP; return c < PLAYED ? c : PLAYED * (1 - jerk((c - PLAYED - 8) / (LOOP - PLAYED - 10))); };
+/** Fall clock: 1/5 of real time; it starts softly out of the standstill of the cracks. */
+const falling = (s: number) => { const x = Math.max(0, s - RELEASE); return x - 16 * (1 - Math.exp(-x / 16)); };
 
 /* ------------------------------------------------------------------ cracks */
 const rays: P2[][] = Array.from({ length: RAYS }, (_, i) => {
@@ -70,8 +71,8 @@ export const shards: Shard[] = (() => {
   out.filter((s) => s.touches).sort((a, b) => a.size - (a.middle[1] - PANE.y) * 0.35 + rnd(a.id, 6) * 26 - (b.size - (b.middle[1] - PANE.y) * 0.35 + rnd(b.id, 6) * 26)).slice(0, 10).forEach((s) => { s.stays = true; s.loose = Infinity; });
   // the hole grows from the hit outwards, upwards a little faster
   const waiting = out.filter((s) => !s.stays && s.ring > 1);
-  waiting.forEach((s) => { const [dx, dy] = [s.middle[0] - HIT[0], s.middle[1] - HIT[1]]; s.loose = 6 + Math.hypot(dx, dy) * (dy < 0 ? 0.95 : 1.25) + rnd(s.id, 7) * 30; });
-  waiting.sort((a, b) => b.loose - a.loose).slice(0, 1).forEach((s) => { s.loose = 262; }); // a late last piece
+  waiting.forEach((s) => { const [dx, dy] = [s.middle[0] - HIT[0], s.middle[1] - HIT[1]]; s.loose = 4 + Math.hypot(dx, dy) * (dy < 0 ? 0.55 : 0.75) + rnd(s.id, 7) * 22; });
+  waiting.sort((a, b) => b.loose - a.loose).slice(0, 1).forEach((s) => { s.loose = 112; }); // a late last piece
   out.filter((s) => s.ring <= 1 && !s.stays).forEach((s) => { s.loose = rnd(s.id, 8) * 7; });
   return out;
 })();
@@ -135,7 +136,6 @@ export const poseAt = (s: Shard, t: number): Pose => {
   const i = Math.floor(f);
   const { pose } = trackOf(s);
   const [p, q] = [pose[i], pose[i + 1]];
-  if (q.piece >= 0 !== p.piece >= 0) return p;
   const k = f - i;
   return { x: mix(p.x, q.x, k), y: mix(p.y, q.y, k), spin: mix(p.spin, q.spin, k), tilt: mix(p.tilt, q.tilt, k), near: mix(p.near, q.near, k), piece: p.piece >= 0 ? p.piece + k : -1 };
 };
@@ -145,7 +145,7 @@ export const debris = (s: Shard, age: number) => {
   const p = pose[Math.min(LONG, land)];
   const speed = Math.sqrt(2 * G * Math.max(10, FLOOR - s.middle[1]));
   return cuts.map((c) => {
-    const up = 0.25 * speed * c.hop;
+    const up = 0.13 * speed * c.hop;
     const air = (2 * up) / G;
     const y = age < air ? up * age - (G * age * age) / 2 : 0;
     // how far a piece slides, held back so that all of them come to rest on the drawn floor
@@ -158,15 +158,21 @@ export const debris = (s: Shard, age: number) => {
     const stop = Math.abs(v) / (0.4 * G);
     const slide = Math.max(0, Math.min(stop, age - air));
     const x = v * Math.min(age, air) * 0.6 + Math.sign(v) * (Math.abs(v) * slide - 0.2 * G * slide * slide) * 0.5;
-    return { shape: c.shape, x: s.middle[0] + p.x + x, y: FLOOR - y, spin: p.spin + c.turn * Math.min(age, air + stop * 0.4), flat: Math.max(0.15, Math.abs(Math.cos(p.tilt)) * (1 - jerk(age / Math.max(6, air))) + 0.15), isLying: age > air };
+    // from the pose in which it hit to lying flat on the boards, without a step
+    const lie = jerk(age / Math.max(16, air));
+    const face = Math.cos(p.tilt);
+    const side = Math.sign(face) || 1;
+    const drop = s.middle[1] + p.y - FLOOR;
+    const turned = c.turn * 0.5 * Math.min(age, air + stop * 0.4);
+    return { shape: c.shape, x: s.middle[0] + p.x + x, y: FLOOR - y + drop * Math.exp(-age / 5), spin: p.spin + turned, flat: mix(1, 0.22, lie), face: mix(side * Math.max(0.09, Math.abs(face)), side, lie), grown: mix(1 + p.near, 1, lie), lie };
   });
 };
 export const landedAt = (s: Shard) => trackOf(s).land;
 /** The ball: in from the front, through the pane at 60 % of its speed, down behind the sill. */
 export const ballAt = (t: number) => {
   const s = story(t);
-  if (s < T_HIT) { const k = s < 27 ? 0 : ((s - 27) / 11) ** 0.94; return { x: mix(-34, HIT[0], k), y: mix(206, HIT[1], k) - Math.sin(k * Math.PI) * 9, r: mix(17, 5, k), isBehind: false, isSeen: s > 27 }; }
+  if (s < T_HIT) { const k = jerk((s - 4) / (T_HIT - 4)) ** 0.8; return { x: mix(-34, HIT[0], k), y: mix(206, HIT[1], k) - Math.sin(k * Math.PI) * 9, r: mix(17, 5, k), isBehind: false, isSeen: s > 4 }; }
   const f = falling(s);
-  if (f <= 0) return { x: HIT[0], y: HIT[1], r: mix(5, 4.6, (s - T_HIT) / 74), isBehind: true, isSeen: true };
+  if (f <= 0) return { x: HIT[0], y: HIT[1], r: mix(5, 4.6, (s - T_HIT) / (RELEASE - T_HIT)), isBehind: true, isSeen: true };
   return { x: HIT[0] + f * 0.7, y: HIT[1] - f * 0.32 + (G * f * f) / 2, r: 4.6 / (1 + f * 0.03), isBehind: true, isSeen: true };
 };

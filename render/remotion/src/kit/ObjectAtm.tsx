@@ -1,6 +1,8 @@
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, RED, RED_D, YELLOW, YELLOW_L, back, d, ease, none, o, reach } from "./objectStyle";
 import { CARD_BACK, CARD_GONE, CHOOSE, KEYS, LOOP, PAY, SHUTTER, TAKE, cardIn, noteSag, notesOut, shutterOpen } from "./atmMotion";
+import { swell } from "./motion";
 import { type Vec3, camera } from "./physics";
+import { during, soften, tint } from "./softSteps";
 
 /**
  * Cash machine, built after the ones in German bank walls: steel front, lit sign, a screen deep in a niche under a lamp
@@ -91,22 +93,23 @@ const Note = ({ kind, at, scale }: { kind: NoteKind; at: (u: number, v: number) 
 export const AtmObject: Draw = ({ t }) => {
   const c = t % LOOP;
   const swallowed = cardIn(c);
-  const cardAway = c > CARD_BACK ? reach(c, [CARD_GONE, CARD_GONE + 16], [0, 1]) : t >= LOOP ? 1 - reach(c, [0, 11], [0, 1]) : 0;
-  const isCardLit = c < 24 || (c > CARD_BACK && c < CARD_GONE + 4);
+  const cardAway = c > CARD_BACK ? reach(c, [CARD_GONE, CARD_GONE + 20], [0, 1]) : t >= LOOP ? 1 - reach(c, [0, 13], [0, 1]) : 0;
+  const cardLit = 1 - soften(c, 16, 28) + during(c, CARD_BACK - 4, CARD_GONE + 14, 10) + soften(c, LOOP - 12, LOOP);
+  const pulse = 0.5 - 0.5 * Math.cos((c / 25) * Math.PI * 2); // lamps swell and fade, they do not blink
+  const icon = (c / 25) % 1; // the small card on the screen, on its way to the reader
   const out = notesOut(c);
   const sag = noteSag(c);
   const flap = shutterOpen(c);
-  const counting = c > CARD_GONE - 4 && c < PAY + 12;
-  const hum = counting ? Math.sin(t * 2.3) * 0.1 : 0; // the note belts can be felt in the whole front
-  const digits = KEYS.filter((k) => c >= k).length;
+  const belts = 720 * soften(c, CARD_GONE - 4, PAY + 22); // the screws of the note belts turn twice
+  const digits = KEYS.filter((k) => c >= k - 1).length;
   const pressed = [4, 1, 8, 6];
-  const press = (at: number) => { const p = (c - at + 2) / 6; return p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0; };
+  const press = (at: number) => swell((c - at + 4) / 10);
   const appear = back(t, 0, 13);
 
   /* notes: pushed out flat, then drawn free, turned to face us and spread */
-  const free = reach(c, [TAKE, TAKE + 24], [0, 1]);
-  const leave = reach(c, [220, 240], [0, 1]);
-  const spread = reach(c, [TAKE + 12, TAKE + 34], [0, 1]);
+  const free = reach(c, [TAKE, TAKE + 30], [0, 1]);
+  const leave = reach(c, [212, 248], [0, 1]);
+  const spread = reach(c, [TAKE + 12, TAKE + 44], [0, 1]);
   const float = Math.sin(t / 13) * free;
   const noteAt = (kind: NoteKind, i: number) => (u: number, v: number): Vec3 => {
     const x = (u - 0.5) * kind.w;
@@ -119,7 +122,7 @@ export const AtmObject: Draw = ({ t }) => {
     const turn = ((i - 1) * 17 * spread + float * 1.6 + leave * (i - 1) * 8) * (Math.PI / 180);
     const wave = Math.sin(u * 3.1 + t / 9 + i) * 1.6 * free;
     const [px, py] = [x, (v - 1) * kind.h + 34 + 0];
-    const up: Vec3 = [98 + (i - 1) * 21 * spread + px * Math.cos(turn) - (py - 46) * Math.sin(turn), 106 + Math.abs(i - 1) * 7 * spread - i * 5 * spread + float * 1.6 - leave * 170 + px * Math.sin(turn) + (py - 46) * Math.cos(turn) + 46, 62 + i * 3 + wave];
+    const up: Vec3 = [98 + (i - 1) * 21 * spread + px * Math.cos(turn) - (py - 46) * Math.sin(turn), 106 + Math.abs(i - 1) * 7 * spread - i * 5 * spread + float * 1.6 - leave * 60 + px * Math.sin(turn) + (py - 46) * Math.cos(turn) + 46, 62 + i * 3 + wave];
     // between the two it turns up about its long side
     const k = free;
     const mid = Math.sin(k * Math.PI);
@@ -134,10 +137,9 @@ export const AtmObject: Draw = ({ t }) => {
   const screen = (x: number, y: number): Vec3 => [x, y, DEEP + 1];
   const [sx, sy] = cam.point(screen(86, 67));
   const ss = cam.scaleAt(DEEP + 1);
-  const glow = 0.86 + Math.sin(t / 3.1) * 0.02;
   return (
-    <g transform={`translate(${hum} ${(1 - appear) * 50})`} opacity={ease(t, 0, 5)}>
-      <path d="M4 186 H196" {...o} transform={`translate(${-hum} 0)`} />
+    <g transform={`translate(0 ${((1 - appear) * 50).toFixed(2)})`} opacity={ease(t, 0, 5)}>
+      <path d="M4 186 H196" {...o} />
       {/* body: steel front with screws, dark plinth */}
       <path d="M24 176 H174 V186 H24 Z" fill={INK} {...o} />
       <path d="M22 14 Q22 4 32 4 H166 Q176 4 176 14 V178 H22 Z" fill={STEEL} {...o} />
@@ -146,7 +148,7 @@ export const AtmObject: Draw = ({ t }) => {
       {/* lit sign, standing proud of the front */}
       <path d={quad([32, 32, 0], [166, 32, 0], [166, 32, 9], [32, 32, 9])} fill={STEEL_D} {...thin} />
       <path d={roundBox(31, 10, 167, 31, 4, 9)} fill={BLUE} {...o} strokeWidth={4} />
-      <path d={roundBox(35, 13.4, 163, 27.6, 2.4, 9)} fill={glow > 0.86 ? "#FFFDF4" : PAPER} stroke={INK} strokeWidth="1.8" />
+      <path d={roundBox(35, 13.4, 163, 27.6, 2.4, 9)} fill="#FFFDF4" stroke={INK} strokeWidth="1.8" />
       <g transform={`translate(${cam.point([88, 20.4, 9]).join(" ")})`}>
         <text y="5" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="14.5" letterSpacing="1.4" fill={BLUE_D}>GELDAUTOMAT</text>
       </g>
@@ -172,56 +174,56 @@ export const AtmObject: Draw = ({ t }) => {
         return (
           <g key={`${i}${x}`}>
             <path d={roundBox(x - 4, 50 + i * 11 - 3, x + 4, 50 + i * 11 + 3, 1.2, DEEP + 0.5)} fill={INK} />
-            <path d={roundBox(x - 3.4, 50 + i * 11 - 2.6, x + 3.4, 50 + i * 11 + 2.4, 1, DEEP + 3 - isHit * 2.6)} fill={isHit > 0.2 ? YELLOW : STEEL_L} stroke={INK} strokeWidth="1.3" />
+            <path d={roundBox(x - 3.4, 50 + i * 11 - 2.6, x + 3.4, 50 + i * 11 + 2.4, 1, DEEP + 3 - isHit * 2.6)} fill={tint(STEEL_L, YELLOW, isHit * 1.6)} stroke={INK} strokeWidth="1.3" />
           </g>
         );
       }))}
       <g transform={`translate(${sx} ${sy}) scale(${ss})`}>
-        {c < 24 && (
-          <>
+        {c < 27 && (
+          <g opacity={(1 - soften(c, 19, 27)) * (t < LOOP ? 1 : soften(c, 0, 8))}>
             <text y="-14" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="11" fill={PAPER}>KARTE</text>
-            <g transform={`translate(${-10 + ((t * 0.8) % 16)} 5)`}>
+            <g transform={`translate(${-10 + icon * 16} 5)`} opacity={Math.min(1, 2.4 * Math.sin(icon * Math.PI))}>
               <rect x="-14" y="-8" width="25" height="16" rx="2.4" fill={BLUE_L} stroke={PAPER} strokeWidth="1.4" />
               <path d="M-14 -3 H11" stroke={NAVY} strokeWidth="2.8" />
             </g>
-            <path d="M16 -3 l6 8 l-6 8" fill="none" stroke={MINT} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={0.5 + 0.5 * Math.sin(t / 3)} />
-          </>
+            <path d="M16 -3 l6 8 l-6 8" fill="none" stroke={MINT} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={0.35 + 0.65 * pulse} />
+          </g>
         )}
-        {c >= 24 && c < 45 && (
-          <>
+        {c > 22 && c < 48 && (
+          <g opacity={during(c, 22, 48, 7)}>
             <text y="-12" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="14" letterSpacing="2" fill={PAPER}>PIN</text>
             {[0, 1, 2, 3].map((i) => (
               <g key={i} transform={`translate(${-22.5 + i * 15} 7)`}>
-                <rect x="-6" y="-8" width="12" height="16" rx="2" fill="#24386A" stroke={i === digits ? YELLOW : BLUE_L} strokeWidth="1.5" />
-                {i < digits && <path d="M0 -4.6 V4.6 M-4 -2.3 L4 2.3 M4 -2.3 L-4 2.3" stroke={YELLOW} strokeWidth="2.2" strokeLinecap="round" transform={`scale(${back(c, KEYS[i], KEYS[i] + 5)})`} />}
+                <rect x="-6" y="-8" width="12" height="16" rx="2" fill="#24386A" stroke={tint(BLUE_L, YELLOW, during(c, i ? KEYS[i - 1] - 2 : 20, KEYS[i] + 2, 4))} strokeWidth="1.5" />
+                {i < digits && <path d="M0 -4.6 V4.6 M-4 -2.3 L4 2.3 M4 -2.3 L-4 2.3" stroke={YELLOW} strokeWidth="2.2" strokeLinecap="round" transform={`scale(${back(c, KEYS[i] - 1, KEYS[i] + 7)})`} />}
               </g>
             ))}
-          </>
+          </g>
         )}
-        {c >= 45 && c < CHOOSE + 3 && [0, 1, 2, 3].map((i) => (
-          <g key={i} transform={`translate(8 ${-17 + i * 11.8})`}>
-            <rect x="-14" y="-4.6" width="38" height="9.2" rx="1.6" fill={i === 2 && c > CHOOSE - 1 ? YELLOW : "#24386A"} stroke={BLUE_L} strokeWidth="1.1" />
-            {Array.from({ length: i + 1 }, (_, k) => <rect key={k} x={-10 + k * 8} y="-2.4" width="6" height="4.8" rx="0.8" fill={i === 2 && c > CHOOSE - 1 ? INK : MINT} />)}
+        {c > 43 && c < CHOOSE + 7 && [0, 1, 2, 3].map((i) => (
+          <g key={i} opacity={during(c, 43, CHOOSE + 7, 5)} transform={`translate(8 ${-17 + i * 11.8})`}>
+            <rect x="-14" y="-4.6" width="38" height="9.2" rx="1.6" fill={i === 2 ? tint("#24386A", YELLOW, soften(c, CHOOSE - 3, CHOOSE + 1)) : "#24386A"} stroke={BLUE_L} strokeWidth="1.1" />
+            {Array.from({ length: i + 1 }, (_, k) => <rect key={k} x={-10 + k * 8} y="-2.4" width="6" height="4.8" rx="0.8" fill={i === 2 ? tint(MINT, INK, soften(c, CHOOSE - 3, CHOOSE + 1)) : MINT} />)}
           </g>
         ))}
-        {c >= CHOOSE + 3 && c < CARD_GONE + 3 && (
-          <>
+        {c > CHOOSE + 1 && c < CARD_GONE + 7 && (
+          <g opacity={during(c, CHOOSE + 1, CARD_GONE + 7, 6)}>
             <text y="-14" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="11" fill={PAPER}>KARTE</text>
-            <rect x={-18 + ((t * 0.7) % 14)} y="-3" width="25" height="16" rx="2.4" fill={BLUE_L} stroke={PAPER} strokeWidth="1.4" />
-            <path d={`M${-18 + ((t * 0.7) % 14)} 2 h25`} stroke={NAVY} strokeWidth="2.8" />
-          </>
+            <g transform={`translate(${-18 + icon * 14} 0)`} opacity={Math.min(1, 2.4 * Math.sin(icon * Math.PI))}><rect y="-3" width="25" height="16" rx="2.4" fill={BLUE_L} stroke={PAPER} strokeWidth="1.4" />
+              <path d="M0 2 h25" stroke={NAVY} strokeWidth="2.8" /></g>
+          </g>
         )}
-        {c >= CARD_GONE + 3 && c < PAY && (
-          <>
-            {[0, 1, 2].map((i) => { const k = ((t * 0.09 + i / 3) % 1); return <g key={i} opacity={Math.sin(k * Math.PI)}><rect x={-30 + k * 42} y="-8" width="18" height="11" rx="1.4" fill={MINT} stroke={PAPER} strokeWidth="1.1" /></g>; })}
+        {c > CARD_GONE + 1 && c < PAY + 4 && (
+          <g opacity={during(c, CARD_GONE + 1, PAY + 4, 5)}>
+            {[0, 1, 2].map((i) => { const k = ((t * 0.045 + i / 3) % 1); return <g key={i} opacity={Math.sin(k * Math.PI)}><rect x={-30 + k * 42} y="-8" width="18" height="11" rx="1.4" fill={MINT} stroke={PAPER} strokeWidth="1.1" /></g>; })}
             <path d={`M-26 14 H26`} stroke="#24386A" strokeWidth="4" strokeLinecap="round" />
             <path d={`M-26 14 h${52 * Math.min(1, (c - CARD_GONE - 3) / (PAY - CARD_GONE - 4))}`} stroke={MINT} strokeWidth="4" strokeLinecap="round" />
-          </>
+          </g>
         )}
         {c >= PAY && (
-          <g transform={`scale(${back(c, PAY, PAY + 10)})`}>
+          <g transform={`scale(${back(c, PAY, PAY + 16)})`} opacity={during(c, PAY, LOOP, 9)}>
             <circle r="16" fill={GREEN} {...d} />
-            <path d="M-7 0.5 L-2 6.4 L8.4 -6" fill="none" stroke={PAPER} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ease(c, PAY + 4, PAY + 14)} />
+            <path d="M-7 0.5 L-2 6.4 L8.4 -6" fill="none" stroke={PAPER} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ease(c, PAY + 7, PAY + 24)} />
           </g>
         )}
         <path d="M-33 22 L-17 -23 h9 L-24 22 Z" fill={PAPER} opacity="0.09" />
@@ -231,7 +233,7 @@ export const AtmObject: Draw = ({ t }) => {
       <path d={roundBox(134, 42, 156, 51, 1.6, DEEP + 1)} fill={STEEL} {...thin} />
       <path d={cam.path([[138, 46.6, DEEP + 1.5], [152, 46.6, DEEP + 1.5]], true)} {...thin} strokeWidth={2.8} />
       <path d={roundBox(130, 56, 157, 93, 3, DEEP + 1)} fill={STEEL} {...thin} />
-      <path d={roundBox(131.6, 62, 155.4, 89, 9, DEEP + 7)} fill={isCardLit && Math.floor(t / 7) % 2 === 0 ? MINT : GREEN} {...d} strokeWidth={2.8} />
+      <path d={roundBox(131.6, 62, 155.4, 89, 9, DEEP + 7)} fill={tint(GREEN, MINT, Math.min(1, cardLit) * pulse)} {...d} strokeWidth={2.8} />
       <path d={cam.path([[134.6, 75, DEEP + 7.5], [152.4, 75, DEEP + 7.5]], true)} stroke={INK} strokeWidth="4.4" strokeLinecap="round" />
       {(swallowed < 0.99 && !(c > CARD_BACK && cardAway >= 0.995)) && (
         <g opacity={(1 - Math.max(0, cardAway - 0.7) / 0.3) * ease(t, 6, 10)} strokeLinejoin="round">
@@ -257,7 +259,7 @@ export const AtmObject: Draw = ({ t }) => {
         const [u0, v0] = [58.4 + col * 14, 0.13 + row * 0.2];
         const h = 2.6 - hit * 2.2;
         const top = [onShelf(u0, v0, h), onShelf(u0 + 11.4, v0, h), onShelf(u0 + 11.4, v0 + 0.145, h), onShelf(u0, v0 + 0.145, h)];
-        const color = hit > 0.25 ? YELLOW : col < 3 ? STEEL_L : [RED, "#FFC53D", STEEL_L, GREEN][row];
+        const color = tint(col < 3 ? STEEL_L : [RED, "#FFC53D", STEEL_L, GREEN][row], YELLOW, hit * 1.6);
         const [kx, ky] = cam.point(onShelf(u0 + 5.7, v0 + 0.075, h));
         return (
           <g key={i} strokeLinejoin="round">
@@ -274,16 +276,16 @@ export const AtmObject: Draw = ({ t }) => {
       <path d={quad([NR - 8, SHELF_FRONT[0] + 1.6, 12], [NR + 2.4, SHELF_FRONT[0] + 1.6, 12], [NR + 2.4, 155.4, 12], [NR - 4, 155.4, 12])} fill={STEEL} {...none} />
       <path d={roundBox(38, 135.6, 130, 152.6, 4, 12.5)} fill={BLUE} {...d} />
       <path d={roundBox(42, 139, 126, 149.2, 2, 13)} fill={INK} />
-      {[50, 84, 118].map((x) => <g key={x} transform={`translate(${cam.point([x, 140.2, 13]).join(" ")}) rotate(${counting || (c > PAY && c < PAY + 16) ? t * 33 : 0})`}><circle r="2.4" fill={GREY} stroke={INK} strokeWidth="0.9" /><path d="M-1.6 0 H1.6" stroke={INK} strokeWidth="0.9" /></g>)}
+      {[50, 84, 118].map((x) => <g key={x} transform={`translate(${cam.point([x, 140.2, 13]).join(" ")}) rotate(${belts.toFixed(2)})`}><circle r="2.4" fill={GREY} stroke={INK} strokeWidth="0.9" /><path d="M-1.6 0 H1.6" stroke={INK} strokeWidth="0.9" /></g>)}
       {/* shutter: hinged at the top, thrown up and in */}
-      {flap < 0.97 && (
-        <>
+      {flap < 0.999 && (
+        <g opacity={1 - soften(flap, 0.85, 0.999)}>
           <path d={quad([42, 139, 13.4], [126, 139, 13.4], [126, 139 + 10.2 * Math.cos(flap * 1.5), 13.4 - 9 * Math.sin(flap * 1.5)], [42, 139 + 10.2 * Math.cos(flap * 1.5), 13.4 - 9 * Math.sin(flap * 1.5)])} fill={STEEL} {...thin} />
-          {flap < 0.4 && <path d={cam.path([[48, 142, 13.6], [96, 142, 13.6]], true)} stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />}
-        </>
+          {flap < 0.4 && <path opacity={1 - soften(flap, 0.1, 0.4)} d={cam.path([[48, 142, 13.6], [96, 142, 13.6]], true)} stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />}
+        </g>
       )}
       <g transform={`translate(${cam.point([148, 143.6, 13]).join(" ")})`}>
-        <circle r="6.6" fill={c > SHUTTER && c < TAKE + 20 ? (Math.floor(t / 6) % 2 ? MINT : GREEN) : GREEN_D} {...thin} />
+        <circle r="6.6" fill={tint(GREEN_D, tint(GREEN, MINT, pulse), during(c, SHUTTER, TAKE + 26))} {...thin} />
         <rect x="-3.6" y="-2.2" width="7.2" height="4.4" rx="0.8" fill={PAPER} />
         <circle r="1.1" fill={GREEN_D} />
       </g>
@@ -294,7 +296,7 @@ export const AtmObject: Draw = ({ t }) => {
       </g>
       {/* the bundle's shadow on the front, then the notes */}
       {free > 0.05 && <ellipse cx={98} cy={150} rx={44 * free} ry={7 * free} fill={INK} opacity={0.16 * (1 - leave)} />}
-      {c > PAY - 1 && free === 0 ? <><clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></clipPath><g clipPath="url(#atm-out)">{notes}</g></> : notes}
+      {c > PAY - 1 && free === 0 ? <><clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></clipPath><g clipPath="url(#atm-out)">{notes}</g></> : <g opacity={1 - soften(leave, 0.1, 0.9)}>{notes}</g>}
     </g>
   );
 };

@@ -3,11 +3,14 @@
  * the air that hits it (pressure = ½ ρ v², along the normal of the patch), gravity pulls, threads keep their length.
  * Nothing tells it to wave: the waves start by themselves and run from the pole to the free end, as on a real flag.
  * The wind comes in three stages: calm (it hangs), a breeze, a gust, and back. 1 m = 84 units, time in frames.
- * It is computed once, when the first flag is drawn (about half a second).
+ * The camera runs in slow motion (FILM), and quick flutter is smoothed away. It is computed once, when the first flag is drawn (about half a second).
  */
 export const COLS = 20;
 export const ROWS = 12;
-export const LOOP = 420;
+/** The cloth is computed in real time and filmed in slow motion: so many computed frames per frame of the story. */
+const FILM = 0.6;
+const REAL = 420;
+export const LOOP = REAL / FILM;
 const M = 84;
 export const SIZE: [number, number] = [1.5 * M, 0.9 * M];
 const G = (9.81 * M) / 900;
@@ -17,12 +20,13 @@ const DENSITY = 0.11; // kg per m²
 const AIR = 1.2;
 const at = (c: number, r: number) => (r * (COLS + 1) + c) * 3;
 
-/** Wind in m/s; it swells and drops, never switches. */
-export const windAt = (t: number) => {
-  const c = ((t % LOOP) + LOOP) % LOOP;
+/** Wind in m/s at a computed frame; it swells and drops, never switches. */
+const windOf = (f: number) => {
+  const c = ((f % REAL) + REAL) % REAL;
   const bump = (from: number, to: number) => { const k = Math.min(1, Math.max(0, (c - from) / (to - from))); return k * k * (3 - 2 * k); };
-  return 1.1 + 5.4 * bump(20, 95) + 4.2 * (bump(170, 205) - bump(262, 310)) - 5.4 * bump(330, 400);
+  return 1.1 + 4.8 * bump(4, 74) + 2.6 * (bump(150, 205) - bump(250, 315)) - 4.8 * bump(320, 400);
 };
+export const windAt = (t: number) => windOf(t * FILM);
 
 let run: Float32Array[] | null = null;
 const compute = () => {
@@ -69,11 +73,11 @@ const compute = () => {
   };
   const out: Float32Array[] = [];
   const WARM = 60;
-  for (let f = -WARM; f <= LOOP; f++) {
+  for (let f = -WARM; f <= REAL; f++) {
     if (f >= 0) out.push(Float32Array.from(p));
     for (let k = 0; k < PARTS; k++) {
       const t = f + k * DT;
-      const wind = (windAt(Math.max(0, t)) * M) / 30;
+      const wind = (windOf(Math.max(0, t)) * M) / 30;
       force.fill(0);
       // eddies in the wind: its direction wanders, and a little differently from top to bottom
       for (let r = 0; r < ROWS; r++) {
@@ -110,19 +114,24 @@ const compute = () => {
   for (let i = 0; i < BLEND; i++) {
     const k = (i + 1) / BLEND;
     const s = k * k * (3 - 2 * k);
-    const f = LOOP - BLEND + 1 + i;
+    const f = REAL - BLEND + 1 + i;
     for (let q = 0; q < n; q++) out[f][q] += (out[0][q] - out[f][q]) * s;
+  }
+  // quick flutter goes, the slow waves stay; in a ring, so the loop stays closed
+  for (let pass = 0; pass < 5; pass++) {
+    const was = out.map((p) => Float32Array.from(p));
+    for (let f = 0; f <= REAL; f++) { const [a, b] = [was[(f + REAL - 1) % REAL], was[(f + 1) % REAL]]; for (let q = 0; q < n; q++) out[f][q] = (a[q] + 2 * was[f % REAL][q] + b[q]) / 4; }
   }
   return out;
 };
 /** All points of the cloth at time t: x to the right from the pole, y down from its upper corner, z towards us. */
 export const clothAt = (t: number): Float32Array => {
   run ??= compute();
-  const c = ((t % LOOP) + LOOP) % LOOP;
+  const c = (((t * FILM) % REAL) + REAL) % REAL;
   const a = Math.floor(c);
   const k = c - a;
-  if (k < 0.001) return run[a];
-  const [p, q] = [run[a], run[Math.min(LOOP, a + 1)]];
-  return p.map((v, i) => v + (q[i] - v) * k);
+  // a curve through four frames: between them the cloth keeps its speed
+  const [o, p, q, r] = [-1, 0, 1, 2].map((i) => run![(a + i + REAL) % REAL]);
+  return p.map((v, i) => v + 0.5 * k * (q[i] - o[i] + k * (2 * o[i] - 5 * v + 4 * q[i] - r[i] + k * (3 * (v - q[i]) + r[i] - o[i]))));
 };
 export const nodeAt = (c: number, r: number) => at(c, r);

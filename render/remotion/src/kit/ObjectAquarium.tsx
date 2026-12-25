@@ -1,5 +1,5 @@
 import React from "react";
-import { ANGEL, CLICK, DASH, DEEP, HIGH, LOOP, type P3, STONE, type Swimmer, TABLET, WATER, WIDE, bubblesAt, catfishAt, clamp01, fishAt, flakeDepth, floorAt, leafAt, lightAt, minJerk, project, rnd, spineAt, tabletAt, wrap } from "./aquariumMotion";
+import { ANGEL, CLICK, DASH, DEEP, HIGH, LOOP, type P3, STONE, type Swimmer, TABLET, WATER, WIDE, bubblesAt, catfishAt, clamp01, fishAt, flakeDepth, floorAt, leafAt, lightAt, minJerk, project, readTrack, rnd, spineAt, tabletAt, wrap } from "./aquariumMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
 
 /**
@@ -255,7 +255,7 @@ const Section = (
 const lightNet = (t: number) => {
   const step = 2.5;
   const [cols, rows] = [Math.ceil(WIDE / step) + 1, Math.ceil(DEEP / step) + 1];
-  const grid = range(rows).map((j) => range(cols).map((i) => { const p = lightAt(i * step, j * step, t); const [x, y] = project(p.x, floorAt(p.z), p.z); return { q: `${x.toFixed(1)} ${y.toFixed(1)}`, gain: p.gain }; }));
+  const grid = range(rows).map((j) => range(cols).map((i) => { const p = lightAt(i * step, j * step, t); const [x, y] = project(p.x, floorAt(p.z), p.z); return { q: `${x.toFixed(2)} ${y.toFixed(2)}`, gain: p.gain }; }));
   const levels = ["", ""];
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
     const four = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];
@@ -272,9 +272,9 @@ const FEEDER = 117.4; // where the slot is seen
 /** The drum on the lid: a clockwork turns a wheel with eight pins; each pin lifts the pawl, a weight turns the drum by one pocket. */
 const Feeder: React.FC<{ t: number }> = ({ t }) => {
   const q = t - CLICK;
-  const turn = q < 0 ? 0 : 45 * minJerk(q / 6) + (q > 5 ? 3.2 * Math.sin((q - 5) * 1.1) * Math.exp(-(q - 5) / 4) : 0);
+  const turn = 45 * minJerk((q + 10) / 22);
   const pins = ((t - CLICK) / LOOP) * 45;
-  const lift = t > CLICK - 16 && t < CLICK + 7 ? (t < CLICK ? minJerk((t - CLICK + 16) / 16) : 1 - minJerk((t - CLICK) / 5)) : 0;
+  const lift = minJerk((q + 34) / 24) - minJerk((q + 4) / 20);
   const crumbs = (n: number, w: number, h: number, seed: number) => range(n).map((i) => <path key={i} d={FLAKE} transform={`translate(${f((rnd(i, seed) - 0.5) * w)} ${f(-rnd(i, seed + 1) * h)}) rotate(${f(rnd(i, seed + 2) * 360)}) scale(1.25)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.25" />);
   return (
     <g transform={`translate(${FEEDER} -14)`}>
@@ -423,14 +423,17 @@ const LOOKS = [[12, 70], [106, 216], [225, 300]];
 const lensAt = (t: number) => {
   const i = LOOKS.findIndex(([a, b]) => t > a && t < b);
   if (i < 0) return null;
-  const open = minJerk((t - LOOKS[i][0]) / 12) * minJerk((LOOKS[i][1] - t) / 10);
-  const school = () => { const all = fishAt().tetras.map((fish) => { const [x, y] = project(...fish.at[Math.floor(t)]); return [x, y]; }); return [all.reduce((sum, p) => sum + p[0], 0) / 12, all.reduce((sum, p) => sum + p[1], 0) / 12] as P2; };
+  const open = minJerk((t - LOOKS[i][0]) / 17) * minJerk((LOOKS[i][1] - t) / 15);
+  const school = () => { const all = fishAt().tetras.map((fish) => { const [x, y] = project(...readTrack(fish.at, t)); return [x, y]; }); return [all.reduce((sum, p) => sum + p[0], 0) / 12, all.reduce((sum, p) => sum + p[1], 0) / 12] as P2; };
   const eats: P2 = [119 - 9 * minJerk((t - 160) / 40), 17 + 3 * minJerk((t - 150) / 40)];
   return { open, at: i === 0 ? school() : i === 1 ? eats : [97 + 8 * minJerk((t - 231) / 14), 82] as P2 };
 };
 
+/** Slow motion: so many frames of the film for one frame of the picture. */
+const FILM = 0.75;
+
 export const AquariumObject: Draw = ({ t: time }) => {
-  const t = wrap(time);
+  const t = wrap(time * FILM);
   const lens = lensAt(t);
   const [lx, ly, r] = LENS;
   const small = r / POWER; // the ring in the tank shows how much the glass sees
@@ -450,7 +453,7 @@ export const AquariumObject: Draw = ({ t: time }) => {
           <g clipPath="url(#aquarium-inside)"><Water t={t} />{Section}</g>
           <Front t={t} />
           {Cover}
-          {fishAt().flakes.filter((k) => t > k.land - 11 && t < k.land - 4).map((k, i) => <path key={i} d={FLAKE} transform={`translate(${f(FEEDER + (rnd(i, 7) - 0.5) * 4)} ${f(-14 + 15 * fall(t, k.land) * 1.4)}) rotate(${f(k.turn + t * 20)}) scale(1.2)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.3" />)}
+          {fishAt().flakes.filter((k) => t > k.land - 11 && t < k.land - 4).map((k, i) => <path key={i} d={FLAKE} transform={`translate(${f(FEEDER + (rnd(i, 7) - 0.5) * 4)} ${f(-14 + 15 * fall(t, k.land) * 1.4)}) rotate(${f(k.turn + t * 8)}) scale(1.2)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.3" />)}
         </g>
         <Feeder t={t} />
       </g>

@@ -1,3 +1,5 @@
+import { swell } from "./motion";
+
 /**
  * Valley station of a gondola lift. The rope never stops; every cabin lets go of it, is braked by rubber tyres, crawls
  * round the rope wheel and is sped up again until the jaw closes on the running rope. One cabin comes every 420 frames
@@ -106,18 +108,18 @@ export const towerAge = (a: number) => {
   if (!towerWays) { const find = (x: number) => { let i = 0; while (lineX(i) < x) i++; return i / LINE_SPEED; }; towerWays = [find(ROLLER_XS[0]), find(ROLLER_XS[3])]; }
   return a < 0 ? a + towerWays[1] : a - STAY - towerWays[0];
 };
-/** Four small ticks, five to six frames apart, while the grip runs over the rollers. */
+/** The grip rides up a hair while it runs over the rollers. */
 const TICK = ROLLER_GAP / LINE_SPEED;
-export const tickAt = (a: number) => { if (a > -14 && a < STAY + 8) return 0; const f = towerAge(a); const q = mod(f, TICK); return f < 0 || f > 4 * TICK ? 0 : -0.15 * Math.sin(Math.min(1, q / 4) * Math.PI) * 1.6; };
+export const tickAt = (a: number) => { if (a > -14 && a < STAY + 8) return 0; return -0.24 * swell((towerAge(a) + 2 * TICK) / (8 * TICK)); };
 export const swingAt = (a: number) => {
   const f = towerAge(a);
   const nod = f > 0 ? 1.5 * Math.sin((f / BRAKE) * 2 * Math.PI) * Math.exp(-f / 150) * (a < 0 ? soft(-a / 60) : 1) : 0;
   return stationSwing(a) + nod;
 };
 /** 0 = jaw shut, 1 = lever pressed 30 degrees down. The jaw is free before the brake begins and shuts at rope speed. */
-export const leverAt = (a: number) => soft((a + 8) / 8) - soft((a - STAY) / 8);
+export const leverAt = (a: number) => soft((a + 14) / 14) - soft((a - STAY) / 14);
 /** The cabin sits on its rail 6 frames before the jaw opens: 0 to 1. */
-export const railAt = (a: number) => soft((a + 14) / 6) - soft((a - STAY - 8) / 6);
+export const railAt = (a: number) => soft((a + 22) / 16) - soft((a - STAY - 6) / 16);
 export const doorAt = (a: number) => soft((a - 127) / 24) - soft((a - TURN_OUT - 8) / 24);
 /** How far the rope has run ahead of a cabin since its jaw opened. */
 export const slipAt = (a: number) => (a <= 0 ? 0 : a < BRAKE ? LINE_SPEED * a - brakeWay(a) : LINE_SPEED * a - brakeWay(BRAKE) - CRAWL * (a - BRAKE));

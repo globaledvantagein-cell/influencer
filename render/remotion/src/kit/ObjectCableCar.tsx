@@ -200,7 +200,7 @@ export const CableCarObject: Draw = ({ t }) => {
   const going = f + STAY - 234;
   const showIn = soft((f - 58) / 24) * (1 - soft((f - 146) / 24));
   const showOut = soft((f - 200) / 24) * (1 - soft((f - 262) / 24));
-  const lampOn = soft((f - 242) / 4) * (1 - soft((f - 330) / 8));
+  const lampOn = soft((f - 240) / 14) * (1 - soft((f - 326) / 20));
   const loop = (r: number) => `M${GRIP_X + 6} ${f2(147 + (r - R) * TILT)} H${WHEEL_X} A${f2(r)} ${f2(r * TILT)} 0 0 1 ${WHEEL_X} ${f2(147 - (R + r) * TILT)} H${GRIP_X + 6}`; // line on the floor beside the track
 
   return (

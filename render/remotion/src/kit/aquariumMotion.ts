@@ -35,8 +35,7 @@ export const lightAt = (x: number, z: number, t: number) => {
 
 // ------------------------------------------------------------------ paths of the fish
 type Track = P3[]; // one point for each frame
-const mix3 = (a: P3, b: P3, p: number): P3 => [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p];
-export const readTrack = (track: Track, t: number): P3 => { const u = wrap(t); const n = Math.floor(u); return mix3(track[n % LOOP], track[(n + 1) % LOOP], u - n); };
+export const readTrack = (track: Track, t: number): P3 => { const u = wrap(t); const n = Math.floor(u); const k = u - n; if (k < 1e-9) return track[n % LOOP]; const [a, b, c, d] = [-1, 0, 1, 2].map((i) => track[(n + i + LOOP) % LOOP]); return [0, 1, 2].map((i) => b[i] + 0.5 * k * (c[i] - a[i] + k * (2 * a[i] - 5 * b[i] + 4 * c[i] - d[i] + k * (3 * (b[i] - c[i]) + d[i] - a[i])))) as P3; };
 /** A closed smooth curve through points at given frames. */
 const curve = (keys: [number, P3][]): Track => {
   const n = keys.length;
@@ -79,11 +78,11 @@ const swim = (at: Track, len: number, home = 0): Swimmer => {
     const want = flat > 0.05 ? Math.atan2(ahead[2], ahead[0]) : now;
     let off = Math.atan2(Math.sin(want - now), Math.cos(want - now));
     if (Math.abs(off) > 2.6) off = -Math.abs(off) * (Math.cos(now) >= 0 ? 1 : -1); // a full turn goes over the side that faces us
-    rate += (off * 0.2 - rate * 0.8) * clamp01(flat / 0.16);
-    rate = Math.max(-0.42, Math.min(0.42, rate));
+    rate += (off * 0.1 - rate * 0.64) * clamp01(flat / 0.16);
+    rate = Math.max(-0.2, Math.min(0.2, rate));
     now += rate;
     const steep = Math.max(-0.6, Math.min(0.6, Math.atan2(v[t][1], Math.max(0.35, flat))));
-    pitchNow += (steep - pitchNow) * 0.22;
+    pitchNow += (steep - pitchNow) * 0.14;
     yaw[t] = now;
     pitch[t] = pitchNow;
   }
@@ -171,7 +170,7 @@ export const fishAt = () => {
       const [ahead, behind] = [out[wrap(e + 1)], out[wrap(e - 4)]];
       const d = [ahead[0] - behind[0], ahead[2] - behind[2]];
       const n = Math.hypot(...d) || 1;
-      out = out.map((p, t) => { const q = wrap(t - e + 210) - 210; const jump = q < -3 || q > 26 ? 0 : jumpFor * (q <= 0 ? minJerk((q + 3) / 3) : 1 - minJerk(q / 26)); return [p[0] + (d[0] / n) * jump, p[1], p[2] + (d[1] / n) * jump]; });
+      out = out.map((p, t) => { const q = wrap(t - e + 210) - 210; const jump = q < -9 || q > 26 ? 0 : jumpFor * (q <= 0 ? minJerk((q + 9) / 9) : 1 - minJerk(q / 26)); return [p[0] + (d[0] / n) * jump, p[1], p[2] + (d[1] / n) * jump]; });
     });
     for (let round = 0; round < 3; round++) { // the body tilts with its way, so the height of the mouth is found in rounds
       const fish = swim(out, len);
@@ -219,9 +218,9 @@ export const TABLET = { from: 88, land: 228, x: 114, z: 20 };
 export const tabletAt = (t: number) => { const p = clamp01((t - TABLET.from - 4) / (TABLET.land - TABLET.from - 4)); return { x: 121 + (TABLET.x - 121) * p + (p > 0 && p < 1 ? 2 * Math.sin(t / 5.5) : 0), y: WATER + (floorAt(TABLET.z) - 1 - WATER) * p, z: 40 + (TABLET.z - 40) * p, tilt: p < 1 ? 24 * Math.cos(t / 5.5) : 0, left: 1 - clamp01((t - 244) / 120) }; };
 export const DASH = 230;
 export const catfishAt = (t: number) => {
-  const go = minJerk((t - DASH) / 9);
-  const back = 0.5 * minJerk((t - 380) / 7) + 0.5 * minJerk((t - 394) / 7);
-  return { x: 82 + 30 * (go - back), z: TABLET.z + 3, yaw: Math.PI * (minJerk((t - 366) / 11) - minJerk((t - 404) / 11)), swing: Math.max(...[DASH + 1, 380, 394].map((a) => (t > a - 3 && t < a + 14 ? Math.sin(((t - a + 3) / 17) * Math.PI) : 0)), t > 364 && t < 418 ? 0.35 : 0), eats: clamp01((t - 243) / 6) * clamp01((364 - t) / 6) };
+  const go = minJerk((t - DASH) / 20);
+  const back = 0.5 * minJerk((t - 376) / 18) + 0.5 * minJerk((t - 392) / 18);
+  return { x: 82 + 30 * (go - back), z: TABLET.z + 3, yaw: Math.PI * (minJerk((t - 360) / 20) - minJerk((t - 400) / 20)), swing: Math.max(...[DASH + 1, 380, 394].map((a) => (t > a - 3 && t < a + 14 ? Math.sin(((t - a + 3) / 17) * Math.PI) : 0)), t > 364 && t < 418 ? 0.35 : 0), eats: minJerk((t - 246) / 14) * minJerk((366 - t) / 14) };
 };
 
 // ------------------------------------------------------------------ bubbles and plants
@@ -233,10 +232,10 @@ export const bubblesAt = (t: number) => Array.from({ length: 11 }, (_, i) => {
   const [q, size] = [t - born, rnd(n, 1)];
   const speed = 2.5 - 0.5 * size; // the wave law: the 2 mm ones are the fastest
   const top = (STONE[1] - 1 - WATER) / speed;
-  const [period, wide] = [6.4 + 1.6 * rnd(n, 2), 1.5 * clamp01(q / 7)];
+  const [period, wide] = [22 + 8 * rnd(n, 2), 1.5 * minJerk(q / 12)];
   const a = (TAU * q) / period + n * 2.4;
   const y = STONE[1] - 1 - speed * q;
-  return { key: n, x: STONE[0] + (rnd(n, 3) - 0.5) * 4 + (rnd(n, 4) - 0.5) * 5 * clamp01(q / 30) + wide * Math.sin(a), y, z: STONE[2] + (rnd(n, 5) - 0.5) * 4, r: (0.3 + 0.3 * size) * (1 + (0.01 * (STONE[1] - y)) / 90), tilt: (Math.atan2((wide * Math.cos(a) * TAU) / period, speed) * 180) / Math.PI, burst: q - top };
+  return { key: n, x: STONE[0] + (rnd(n, 3) - 0.5) * 4 + (rnd(n, 4) - 0.5) * 5 * clamp01(q / 30) + wide * Math.sin(a), y, z: STONE[2] + (rnd(n, 5) - 0.5) * 4, r: (0.3 + 0.3 * size) * minJerk(q / 7) * (1 + (0.01 * (STONE[1] - y)) / 90), tilt: (Math.atan2((wide * Math.cos(a) * TAU) / period, speed) * 180) / Math.PI, burst: q - top };
 });
 /** A ribbon leaf in the stream of the filter: it leans, waves slowly from the root to the tip and lies down along the surface. */
 export const leafAt = (x: number, z: number, long: number, lean: number, t: number, i: number): P3[] => {

@@ -1,5 +1,6 @@
 import { COLS, LOOP, ROWS, SIZE, clothAt, nodeAt, windAt } from "./flagMotion";
 import { type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, YELLOW, YELLOW_D, YELLOW_L, back, d, ease, minJerk, o } from "./objectStyle";
+import { swell } from "./motion";
 
 /**
  * The black, red and gold flag on its pole. It is hoisted while there is no wind and hangs in folds; then a breeze lifts
@@ -18,16 +19,16 @@ const blend = (a: string, b: string, k: number) => {
   const part = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
   return `#${[1, 3, 5].map((i) => Math.round(part(a, i) + (part(b, i) - part(a, i)) * k).toString(16).padStart(2, "0")).join("")}`;
 };
-const poly = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}Z`;
+const poly = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}Z`;
 
 export const FlagObject: Draw = ({ t }) => {
   const up = back(t, 0, 14);
-  const hoisted = minJerk(Math.min(1, Math.max(0, (t - 8) / 40)));
+  const hoisted = minJerk(Math.min(1, Math.max(0, (t - 6) / 54)));
   const top = 112 - 92 * hoisted;
   const cloth = clothAt(t);
   const wind = windAt(t);
   const pull = (wind - 1) / 10; // 0 calm, 1 in the gust
-  const bend = pull * 2.3 + Math.sin(t / 3.4) * 0.35 * pull; // the pole gives way, most at its top
+  const bend = pull * 2.3 + Math.sin(t / 13) * 0.35 * pull; // the pole gives way, most at its top
   const lean = (y: number) => bend * ((184 - y) / 172) ** 2;
   const X0 = POLE + 7.4;
   const depth = (z: number) => 520 / (520 - z);
@@ -67,19 +68,19 @@ export const FlagObject: Draw = ({ t }) => {
   const far = [...soft].sort((p, q) => p.z - q.z);
   const turned = (r: number, c: number) => patches[r * COLS + c].isBack;
   /** Edges of folds: where the cloth turns its other side to us. */
-  const folds = range(ROWS).flatMap((r) => range(COLS - 1).filter((c) => turned(r, c) !== turned(r, c + 1)).map((c) => `M${grid[r][c + 1].map((v) => v.toFixed(1)).join(" ")}L${grid[r + 1][c + 1].map((v) => v.toFixed(1)).join(" ")}`)).join("");
-  const seam = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}`;
+  const folds = range(ROWS).flatMap((r) => range(COLS - 1).filter((c) => turned(r, c) !== turned(r, c + 1)).map((c) => `M${grid[r][c + 1].map((v) => v.toFixed(2)).join(" ")}L${grid[r + 1][c + 1].map((v) => v.toFixed(2)).join(" ")}`)).join("");
+  const seam = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}`;
   const hem = (k: number) => range(ROWS + 1).map((r): P2 => { const [a, b] = [grid[r][COLS], grid[r][COLS - 1]]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; });
   const reach = Math.max(...grid.map((row) => row[COLS][0])) - X0;
   const shown = ease(t, 6, 12);
   const px = (y: number) => POLE + lean(y);
-  const slack = Math.sin(t / 7) * (0.6 + pull * 2.6) + pull * 5;
+  const slack = Math.sin(t / 15) * (0.6 + pull * 2.6) + pull * 5;
   return (
     <>
       {/* lawn, and the shadow of the flag wandering over it */}
       <path d="M6 184 Q50 180 100 183 T194 182" {...o} opacity={ease(t, 0, 6)} />
       <ellipse cx={POLE + 26 + reach * 0.6} cy="189" rx={Math.max(8, reach * 0.42)} ry="3.6" fill={INK} opacity={0.15 * shown * hoisted} />
-      {[[70, 9], [92, 6], [128, 8], [158, 10], [178, 6]].map(([x, h], i) => { const w = pull * 5 + Math.sin(t / 5 + i * 1.7) * (0.8 + pull * 1.6); return <path key={x} d={`M${x} 183 q${w * 0.3} ${-h * 0.6} ${w} ${-h} M${x + 4} 183 q${w * 0.3} ${-h * 0.4} ${w * 0.8} ${-h * 0.7}`} fill="none" stroke={GREEN_D} strokeWidth="2.4" strokeLinecap="round" />; })}
+      {[[70, 9], [92, 6], [128, 8], [158, 10], [178, 6]].map(([x, h], i) => { const w = pull * 5 + Math.sin(t / 11 + i * 1.7) * (0.8 + pull * 1.6); return <path key={x} d={`M${x} 183 q${w * 0.3} ${-h * 0.6} ${w} ${-h} M${x + 4} 183 q${w * 0.3} ${-h * 0.4} ${w * 0.8} ${-h * 0.7}`} fill="none" stroke={GREEN_D} strokeWidth="2.4" strokeLinecap="round" />; })}
       {/* pole, tapering, with joint rings */}
       <g opacity={Math.min(1, up * 3)} transform={`translate(0 184) scale(1 ${up}) translate(0 -184)`}>
         {(() => {
@@ -133,12 +134,12 @@ export const FlagObject: Draw = ({ t }) => {
       {/* a leaf and some dust ride on the gust */}
       {(() => {
         const c = t % LOOP;
-        const k = (c - 176) / 58;
+        const k = (c - 262) / 128;
         if (k <= 0 || k >= 1) return null;
         const [x, y] = [-10 + k * 220, 150 - Math.sin(k * 5) * 24 - k * 34];
         return (
-          <g opacity={Math.min(1, k * 8, (1 - k) * 8)}>
-            <g transform={`translate(${x} ${y}) rotate(${c * 19}) scale(1 ${0.35 + 0.65 * Math.abs(Math.cos(c / 3))})`}><path d="M0 7 C-6 3 -5 -5 0 -8 C5 -5 6 3 0 7 Z" fill={GREEN} stroke={INK} strokeWidth="1.8" /><path d="M0 6 V-5" stroke={INK} strokeWidth="1" /></g>
+          <g opacity={swell(k) ** 0.5}>
+            <g transform={`translate(${x} ${y}) rotate(${(c * 5).toFixed(2)}) scale(1 ${(0.67 + 0.33 * Math.cos(c / 9)).toFixed(3)})`}><path d="M0 7 C-6 3 -5 -5 0 -8 C5 -5 6 3 0 7 Z" fill={GREEN} stroke={INK} strokeWidth="1.8" /><path d="M0 6 V-5" stroke={INK} strokeWidth="1" /></g>
             {[0, 1, 2].map((i) => <path key={i} d={`M${x - 34 - i * 21} ${y + 14 - i * 19} q14 -4 ${24 - i * 4} 0`} fill="none" stroke="#9FB4DA" strokeWidth="2.2" strokeLinecap="round" />)}
           </g>
         );

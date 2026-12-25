@@ -1,3 +1,5 @@
+import { giveWay, soften } from "./softSteps";
+
 /**
  * A row of dominoes falls, three times slower than life: 48 mm stones, 20.6 units high, one every 24 mm.
  * The wave needs no guessing. A stone touches the next one when its top edge meets the other one's back; from then on
@@ -51,19 +53,22 @@ export const hits: number[] = (() => {
   for (let i = 0; i < SLAB; i++) out.push(out[i] + (slow[i] ?? 3 * Math.sqrt(stones[i].h / SMALL.h)));
   return out;
 })();
-export const CRASH = hits[SLAB] + 44; // the slab lies
+const FALL = 49; // ticks the slab takes
+export const CRASH = hits[SLAB] + FALL; // the slab lies
 const RAD = Math.PI / 180;
+/** The last 30 degrees of a fall are braked by the air under the stone, so it lies down softly: raw 60 to 120 becomes 60 to 90. */
+const cushion = (deg: number) => { const x = Math.min(2, Math.max(0, (deg - 60) / 30)); return Math.min(60, deg) + 30 * (x - (x * x) / 4); };
 /** The slab nearly stops at 12 degrees, then it goes. */
 const slabAt = (s: number) => {
   const table = [0, 7.6, 11.6, 13.6, 17, 25, 42, 78];
   if (s <= 0) return 0;
-  if (s >= 44) { const q = s - 44; return (90 - 1.3 * Math.abs(Math.sin(q * 0.5)) * Math.exp(-q / 4)) * RAD; }
+  if (s >= FALL) return 90 * RAD;
   const f = s / (44 / 7.32);
-  const i = Math.min(7, Math.floor(f));
+  const i = Math.floor(f);
   const get = (k: number) => (k < 0 ? 0 : k > 7 ? 78 + (k - 7) * 37 : table[k]);
   const [a, b, c, d] = [get(i - 1), get(i), get(i + 1), get(i + 2)];
   const k = f - i;
-  return Math.min(90, 0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3)) * RAD;
+  return cushion(0.5 * (2 * b + (c - a) * k + (2 * a - 5 * b + 4 * c - d) * k * k + (3 * b - a - 3 * c + d) * k ** 3)) * RAD;
 };
 /** Angle of every stone in frame t, 0 = upright. */
 export const anglesAt = (t: number): number[] => {
@@ -77,16 +82,16 @@ export const anglesAt = (t: number): number[] => {
   return out;
 };
 
-/** One stone that was left standing: the crash shakes it, much later it gives way. */
+/** One stone that was left standing: long after the crash it gives way. */
 export const LATE: Stone = { x: 24, y: 78, dir: Math.PI * 0.86, ...SMALL, run: 1, part: 1, pips: [5, 2] };
 const late = (() => {
   const out: number[] = [];
   let [a, w] = [0.004, 0];
-  for (let f = 0; f <= 90; f++) { out.push(a); for (let s = 0; s < 8; s++) { w += (0.0379 * Math.sin(a)) / 8; a += w / 8; if (a > Math.PI / 2) { a = Math.PI / 2; w = -0.16 * w; } } }
+  for (let f = 0; f <= 90; f++) { out.push(a); for (let s = 0; s < 8; s++) { w += (0.0379 * Math.sin(a)) / 8; a += w / 8; } }
   return out;
 })();
-export const lateAt = (t: number) => { const s = t - CRASH; if (s < 0) return 0; const f = Math.max(0, s - 22); const i = Math.min(89, Math.floor(f)); return late[i] + (late[i + 1] - late[i]) * Math.min(1, f - i) + 0.05 * Math.sin(s * 0.9) * Math.exp(-s / 9); };
-export const LATE_DOWN = CRASH + 22 + late.findIndex((a) => a >= Math.PI / 2 - 1e-6);
+export const lateAt = (t: number) => { const s = t - CRASH; if (s < 0) return 0; const f = Math.max(0, s - 22); const i = Math.min(89, Math.floor(f)); return cushion((late[i] + (late[i + 1] - late[i]) * Math.min(1, f - i)) / RAD) * RAD; };
+export const LATE_DOWN = CRASH + 22 + late.findIndex((a) => a >= 120 * RAD);
 
 /** Marble: down the ramp, a click, then it rolls slowly after them until a fallen stone holds it. */
 export const MARBLE = 4.2;
@@ -97,7 +102,7 @@ export const marbleAt = (t: number) => {
   if (t < HIT) { const k = ((t - 8) / (HIT - 8)) ** 2; const x = from + 28 * k; return { x, z: x < end - 9 ? 13.2 * (1 - (x - from) / 19) : 0 }; }
   return { x: end + 2.6 * (1 - Math.exp(-(t - HIT) / 9)), z: 0 };
 };
-/** Shaking of the table by the bigger stones and above all by the slab. */
-export const quakeAt = (t: number) => { let q = 0; for (let i = SLAB - 3; i <= SLAB; i++) { const at = i === SLAB ? CRASH : hits[i + 1] + 5; const s = t - at; if (s > 0) q += (i === SLAB ? 2.6 : 0.25 * (i - SLAB + 4)) * Math.exp(-s / 5) * Math.sin(s * 1.7); } return q; };
+/** The table gives way once, a little, when the slab lies down on it. */
+export const quakeAt = (t: number) => 1.8 * giveWay(t - CRASH + 6, 34);
 /** The little bell between the rows is set swinging by the crash. */
-export const bellAt = (t: number) => { const s = t - CRASH; return s < 0 ? 0 : 17 * Math.sin(s * 0.3) * Math.exp(-s / 46); };
+export const bellAt = (t: number) => { const s = t - CRASH; return s < 0 ? 0 : 14 * soften(s, 0, 14) * Math.sin(s * 0.2) * Math.exp(-s / 50); };

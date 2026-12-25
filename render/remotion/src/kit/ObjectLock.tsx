@@ -1,5 +1,7 @@
 import { BLADE, FIRST, IN, LENGTH, LINE, LOOP, NOSE, OPEN, PINS, PITCH, TURN, boltAt, depthAt, doorAt, gapAt, plugAt, profile } from "./lockMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
+import { during, soften } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * A lock, twice: above, the cylinder cut open along the key, with pins, springs and the edge line on which they have to
@@ -36,13 +38,13 @@ export const LockObject: Draw = ({ t }) => {
   const isTurning = angle > 0.5;
   const shoulder = FACE - (BLADE - depth) * K;
   const pin = range(PINS).map((i) => ({ i, x: FACE + (FIRST + PITCH * i) * K, gap: gapAt(i, s) }));
-  const lit = (i: number) => Math.min(1, Math.max(0, (s - IN - 3 - i * 2) / 4)) * (s < 292 ? 1 : 0);
+  const lit = (i: number) => soften(s, IN - 2 + i * 2, IN + 10 + i * 2) * (1 - soften(s, 300, 320));
   const bolt = boltAt(s);
   const door = doorAt(s);
   const [cx, cy] = [56, 147]; // cylinder in the door
   const pull = -28.7 * bolt;
   const shift = -7 * door;
-  const click = (at: number) => { const k = (s - at) / 9; return k > 0 && k < 1 ? k : null; };
+  const click = (at: number) => { const k = (s - at + 5) / 26; return k > 0 && k < 1 ? k : null; };
   const spring = (x: number, y0: number, y1: number) => poly(range(13).map((k): P2 => [x + (k === 0 || k === 12 ? 0 : k % 2 ? 2.9 : -2.9), y0 + ((y1 - y0) * k) / 12]), true);
   return (
     <g opacity={ease(t, 0, 5)}>
@@ -59,7 +61,7 @@ export const LockObject: Draw = ({ t }) => {
         {/* cam on the inner end */}
         <path d={`M187 ${MID - 9} H196 V${MID + 9} H187 Z`} fill={STEEL_D} {...line} strokeWidth="2.4" /><path d={`M188.6 ${MID} H195 V${(MID + 26 * flat).toFixed(2)} H188.6 Z`} fill={STEEL} {...line} strokeWidth="2.2" />
         {/* the key is a sheet of metal 2.5 mm thick: seen on its edge a bar is left */}
-        {Math.abs(flat) < 0.5 && <g {...line} strokeWidth="2.4"><rect x={shoulder} y={MID - 2.2} width={BLADE * K} height="4.4" rx="1.4" fill={STEEL_D} /><rect x={shoulder - 32.4} y={MID - 3.4} width="33" height="6.8" rx="3" fill={STEEL} strokeWidth="3" /><path d={`M${shoulder - 28} ${MID - 1} H${shoulder - 6}`} stroke={PAPER} strokeWidth="1.8" /></g>}
+        {Math.abs(flat) < 0.6 && <g {...line} strokeWidth="2.4" opacity={1 - soften(Math.abs(flat), 0.25, 0.6)}><rect x={shoulder} y={MID - 2.2} width={BLADE * K} height="4.4" rx="1.4" fill={STEEL_D} /><rect x={shoulder - 32.4} y={MID - 3.4} width="33" height="6.8" rx="3" fill={STEEL} strokeWidth="3" /><path d={`M${shoulder - 28} ${MID - 1} H${shoulder - 6}`} stroke={PAPER} strokeWidth="1.8" /></g>}
         <g transform={`translate(0 ${MID}) scale(1 ${squash.toFixed(4)}) translate(0 ${-MID})`}>
           <path d={`M${FACE - 3} ${SPINE - 1.4} H${FACE + 66} V${SPINE + 8.7 * K} H${FACE - 3} Z`} fill="#6B4A17" stroke={INK} strokeWidth="1.3" />
           {pin.map(({ i, x }) => <rect key={i} x={x - 3.95} y={SPINE + 8} width="7.9" height={EDGE - SPINE - 8} fill="#6B4A17" />)}
@@ -75,7 +77,7 @@ export const LockObject: Draw = ({ t }) => {
         {pin.map(({ i, x, gap }) => { const top = EDGE + gap * K; return <g key={i} {...line}><rect x={x - 3.4} y={top + 0.4} width="6.8" height={DRIVER * K - 0.4} rx="1" fill={STEEL} strokeWidth="1.7" /><path d={`M${x - 1.5} ${top + 3} V${top + DRIVER * K - 3}`} stroke={PAPER} strokeWidth="1.4" /></g>; })}
         {/* the edge line lights up, gap by gap */}
         {pin.map(({ i, x }) => lit(i) > 0 && <path key={i} d={`M${x - 5.2} ${EDGE} H${x + 5.2}`} stroke={INK} strokeWidth="5" strokeLinecap="round" opacity={lit(i)} />)}{pin.map(({ i, x }) => lit(i) > 0 && <path key={i} d={`M${x - 5.2} ${EDGE} H${x + 5.2}`} stroke="#FFE14D" strokeWidth="2.8" strokeLinecap="round" opacity={lit(i)} />)}
-        {click(IN) !== null && <path d={`M${FACE - 6} ${MID - 25 - 4 * click(IN)!} v-4 M${FACE - 13 - 3 * click(IN)!} ${MID - 22} l-3 -3 M${FACE + 1 + 3 * click(IN)!} ${MID - 32} l3 -3`} {...line} strokeWidth="2" opacity={1 - click(IN)!} />}
+        {click(IN) !== null && <path d={`M${FACE - 6} ${MID - 25 - 4 * click(IN)!} v-4 M${FACE - 13 - 3 * click(IN)!} ${MID - 22} l-3 -3 M${FACE + 1 + 3 * click(IN)!} ${MID - 32} l3 -3`} {...line} strokeWidth="2" opacity={swell(click(IN)!)} />}
       </g>
       {/* lower view: the same lock in its door */}
       <g transform={`translate(0 ${((1 - up) * 60).toFixed(2)})`}>
@@ -92,18 +94,18 @@ export const LockObject: Draw = ({ t }) => {
           {/* cylinder with its leg, plug and the end of the key */}
           <path d={`M${cx - 7} ${cy + 9} V${cy + 32} Q${cx} ${cy + 38} ${cx + 7} ${cy + 32} V${cy + 9} A13 13 0 1 0 ${cx - 7} ${cy + 9} Z`} fill={BRASS_D} {...line} strokeWidth="2.8" /><circle cx={cx} cy={cy} r="9.4" fill={BRASS} {...line} strokeWidth="2.2" />
           {(() => { const far = Math.min(1, Math.max(0, 1 - depth / BLADE)); return <g transform={`rotate(${(-angle).toFixed(2)} ${cx} ${cy})`}><path d={`M${cx} ${cy - 5} V${cy + 5.6}`} stroke={INK} strokeWidth="3.4" strokeLinecap="round" />{depth > 0 && <g opacity={1 - far * 0.7}><path d={`M${cx} ${cy - 14} V${cy + 14}`} stroke={INK} strokeWidth="8" strokeLinecap="round" /><path d={`M${cx} ${cy - 14} V${cy + 14}`} stroke={STEEL} strokeWidth="4" strokeLinecap="round" /><path d={`M${cx - 0.8} ${cy - 13} V${cy + 3}`} stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" /></g>}</g>; })()}
-          {isTurning && s < TURN[1] && s > TURN[0] && <path d={`M${cx + 21} ${cy + 9} A22.8 22.8 0 0 0 ${cx + 21} ${cy - 9}`} fill="none" {...line} strokeWidth="2" opacity="0.8" />}
+          {isTurning && s < TURN[1] && s > TURN[0] && <path d={`M${cx + 21} ${cy + 9} A22.8 22.8 0 0 0 ${cx + 21} ${cy - 9}`} fill="none" {...line} strokeWidth="2" opacity={0.8 * during(s, TURN[0], TURN[1], 16)} />}
           {/* lever handle */}
-          <path d="M101 152 H126 Q130 152 130 156 Q130 160 126 160 H103" fill={STEEL} {...line} strokeWidth="2.8" transform={`rotate(${(24 * (door > 0 && s < 224 ? Math.sin(Math.min(1, door) * Math.PI) : 0)).toFixed(2)} 100 156)`} /><circle cx="99" cy="156" r="7.6" fill={STEEL} {...line} strokeWidth="2.8" /><circle cx="97" cy="153.6" r="1.8" fill={PAPER} />
+          <path d="M101 152 H126 Q130 152 130 156 Q130 160 126 160 H103" fill={STEEL} {...line} strokeWidth="2.8" transform={`rotate(${(24 * (door > 0 && s < 232 ? Math.sin(Math.min(1, door) * Math.PI) : 0)).toFixed(2)} 100 156)`} /><circle cx="99" cy="156" r="7.6" fill={STEEL} {...line} strokeWidth="2.8" /><circle cx="97" cy="153.6" r="1.8" fill={PAPER} />
         </g>
         {/* frame with the strike plate */}
         <path d="M145 110 H192 V191 H145 Z" fill="#F4F6FA" {...line} strokeWidth="4.4" /><path d="M153 114 V188 M184 114 V188" stroke="#C5CEDF" strokeWidth="2.4" />
         <path d={`M145 ${cy - NOSE - 9} H166 V${cy - NOSE + 15} H145 Z`} fill={STEEL_D} {...line} strokeWidth="2.4" /><path d={`M145 ${cy - NOSE - 6} H162 V${cy - NOSE + 12} H145 Z`} fill="#2B2F3A" />
-        <g transform={`translate(${(pull + shift).toFixed(2)} 0)`}><path d={`M145 ${cy - NOSE - 5} H161 V${cy - NOSE + 11} H145 Z`} fill={STEEL} {...line} strokeWidth="2.8" opacity={pull < -15 ? 0 : 1} /></g>
+        <g transform={`translate(${(pull + shift).toFixed(2)} 0)`}><path d={`M145 ${cy - NOSE - 5} H161 V${cy - NOSE + 11} H145 Z`} fill={STEEL} {...line} strokeWidth="2.8" opacity={1 - soften(-pull, 8, 20)} /></g>
         <circle cx="156" cy={cy - NOSE + 22} r="2" fill={STEEL_D} stroke={INK} strokeWidth="1.1" />
         {door > 0.02 && <path d={`M${145 - 7 * door} 191 L${145 - 26 * door} 197 H${152} L145 191 Z`} fill="#FFD96B" opacity={0.6 * door} />}
-        {click(142) !== null && <path d={`M118 ${cy - NOSE - 14 - 3 * click(142)!} v-3.4 M110 ${cy - NOSE - 12} l-2.6 -3 M126 ${cy - NOSE - 12} l2.6 -3`} {...line} strokeWidth="1.9" opacity={1 - click(142)!} />}
-        {s > OPEN + 20 && s < 226 && (() => { const k = (s - OPEN - 20) / 22; return <path d="M0 -1 L0.17 -0.17 L1 0 L0.17 0.17 L0 1 L-0.17 0.17 L-1 0 L-0.17 -0.17 Z" fill={PAPER} stroke={INK} strokeWidth="0.16" transform={`translate(140 172) scale(${(Math.sin(Math.min(1, k) * Math.PI) * 7).toFixed(2)})`} />; })()}
+        {click(152) !== null && <path d={`M118 ${cy - NOSE - 14 - 3 * click(152)!} v-3.4 M110 ${cy - NOSE - 12} l-2.6 -3 M126 ${cy - NOSE - 12} l2.6 -3`} {...line} strokeWidth="1.9" opacity={swell(click(152)!)} />}
+        {s > OPEN + 20 && s < OPEN + 56 && (() => { const k = (s - OPEN - 20) / 36; return <path d="M0 -1 L0.17 -0.17 L1 0 L0.17 0.17 L0 1 L-0.17 0.17 L-1 0 L-0.17 -0.17 Z" fill={PAPER} stroke={INK} strokeWidth="0.16" transform={`translate(140 172) scale(${(swell(k) * 7).toFixed(2)})`} />; })()}
       </g>
     </g>
   );
