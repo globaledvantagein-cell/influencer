@@ -418,7 +418,7 @@ const BookTurn: React.FC<Props> = ({ children, presentationDirection, presentati
   );
   return (
     <AbsoluteFill style={{ ...stage, zIndex: 0 }}>
-      {turn > 1 && <AbsoluteFill style={{ clipPath: turn < 90 ? `inset(0 0 0 ${(W / 2) * (1 + Math.cos((turn * Math.PI) / 180) * 1.02)}px)` : undefined }}>{page(1, 0.14 * lift * (turn < 90 ? 1 : 0.4))}</AbsoluteFill>}
+      {turn > 1 && <AbsoluteFill style={{ clipPath: turn < 90 ? `inset(0 0 0 ${(W / 2) * (1 + Math.cos((turn * Math.PI) / 180) * 1.02)}px)` : undefined }}>{page(1, 0.14 * lift * (1 - 0.6 * EASE.inOut(ramp(turn, 40, 140))))}</AbsoluteFill>}
       {turn >= 90 && flying(180 - turn, -1)}
     </AbsoluteFill>
   );

@@ -608,8 +608,11 @@ const CubeTurn: React.FC<Props> = ({ children, presentationDirection, presentati
   const turn = (presentationDirection === "exiting" ? 0 : 90) - 90 * e;
   const back = Math.sin(Math.PI * e) * 0.34 * W; // the camera steps back, so the edge of the box stays in the picture
   const side = Math.min(1, Math.sin(Math.PI * p) * 1.5);
+  const eye = 2.2 * Math.max(W, H);
+  // the near side is see-through at both ends, so a side that is still turned away from the eye must not be drawn
+  if (Math.cos((turn * Math.PI) / 180) * (eye + W / 2 + back) <= W / 2) return null;
   return (
-    <AbsoluteFill style={{ perspective: `${2.2 * Math.max(W, H)}px`, perspectiveOrigin: "50% 44%" }}>
+    <AbsoluteFill style={{ perspective: `${eye}px`, perspectiveOrigin: "50% 44%" }}>
       <AbsoluteFill style={{ transform: `translateZ(${(-W / 2 - back).toFixed(1)}px) rotateY(${turn.toFixed(3)}deg) translateZ(${W / 2}px)`, backfaceVisibility: "hidden" }}>
         <AbsoluteFill style={{ background: `linear-gradient(90deg, ${PAPER}, #EEF2FA)`, border: `${9 * u}px solid ${INK}`, boxSizing: "border-box", opacity: side }} />
         <AbsoluteFill style={{ background: INK, opacity: 0.16 * Math.abs(Math.sin((turn * Math.PI) / 180)) }} />
@@ -628,7 +631,8 @@ const MapFold: React.FC<Props> = ({ children, presentationDirection, presentatio
   const flatness = isExiting ? 1 - e : e; // 1 = flat; a panel turned by θ looks cos θ wide
   if (flatness < 0.004) return null;
   const w = W / PANELS;
-  const steep = Math.sqrt(1 - flatness * flatness);
+  const slope = Math.sqrt(1 - flatness * flatness);
+  const steep = slope * EASE.inOut(ramp(slope, 0, 0.55)); // the folds come and go softly, a flat sheet shows none
   const lean = (steep * w * 0.32) / Math.max(1, w * flatness); // the far edges of the zigzag stand higher
   const from = isExiting ? 0 : W * (1 - flatness);
   const paper = Math.min(1, steep * 3);
