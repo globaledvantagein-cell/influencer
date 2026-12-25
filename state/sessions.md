@@ -1,4 +1,3 @@
-- 2026-12-11 backlog: eg008 public 11 Dec; eg009 12th, eg010 14th, eg011 15th, eg012 16th scheduled (overrides)
 - 2026-12-12 16:10 video-long (for 2026-12-13) → session_01G6gkTX5yLJ3fiEzCCpB3d5 · EJG · video-long · 2026-12-13 product
 - 2026-12-16 18:40 video-short (for 2026-12-17) → session_01G6gkTXei5QJmaRDbwopsEw · EJG · video-short · 2026-12-17 role-spotlight
 - 2026-12-17 18:40 video-short (for 2026-12-18) → session_01G6gkTW6N7feXtVpbD7bMQ8 · EJG · video-short · 2026-12-18 study
@@ -28,3 +27,4 @@
 - 2026-12-24 21:44 advance video-short (for 2027-01-07) → session_01G6gkTTbpaUM8gtSv6gLMir · EJG · video-short · 2027-01-07 role-spotlight (advance); 6 Jan done: eg030
 - 2026-12-24 22:20 advance batch done: eg026–eg031 scheduled (31 Dec–7 Jan), eg022–eg025 replaced; summary sent to Mind. Evening-before only: 27/28 Dec, 3/4 Jan (add motion pass to prompts)
 - 2026-12-25 07:58 advance video-short (for 2027-01-08) → session_01G6gkTWqKH49FVkG3SWGgyF · EJG · video-short · 2027-01-08 study (advance); Mind: keep going nonstop until stop time (9 Jan living, 12 career, 13 news, 14 role 10:00 IST, ...)
+- 2026-12-25 08:00 PARALLEL (Mind, stop 07:30 UTC): eg032 8 Jan study → session_01G6gkTWqKH49FVkG3SWGgyF; eg033 9 Jan living → session_01G6gkTUjXxKJGet4kqMxHSb; eg034 12 Jan career-guide → session_01G6gkTVKSQATAV3SEgAmYgx. No new advance after 07:30 UTC.
