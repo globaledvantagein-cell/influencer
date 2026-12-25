@@ -14,7 +14,7 @@ const HOLDS = 4.7;
 const PULL = 0.15;
 const FASTEST = 7.5;
 export type Glass = { left: number; right: number; top: number; bottom: number; words: readonly [number, number]; reach: number };
-export type Bead = { x: number; y: number; r: number; speed: number };
+export type Bead = { id: number; x: number; y: number; r: number; speed: number };
 export type Track = { at: number; x: number; y: number; r: number }[];
 type Line = readonly (readonly [number, number])[];
 type Stroke = { from: number; to: number; line: Line; wide: number; isWipe?: boolean };
@@ -35,12 +35,12 @@ export const strokeAt = ({ from, to, line }: Stroke, t: number): (readonly [numb
 };
 /** A sun and a rising arrow, drawn with a finger: middle, size, first frame. */
 const sunOf = (x: number, y: number, k: number, at: number): Stroke[] => [
-  { from: at, to: at + 24, wide: 8.4 * k, line: range(33).map((i) => { const a = -1.7 + (i / 32) * 6.5; return [x + Math.cos(a) * 21 * k * (1 + i * 0.0018), y + Math.sin(a) * 20 * k] as const; }) },
-  ...range(9).map((i) => { const a = -1.5 + (i / 9) * Math.PI * 2; const far = 46 + (i % 2) * 5; return { from: at + 29 + i * 6, to: at + 34 + i * 6, wide: 7.6 * k, line: [[x + Math.cos(a) * 31 * k, y + Math.sin(a) * 31 * k], [x + Math.cos(a + 0.05) * far * k, y + Math.sin(a + 0.05) * far * k]] as const }; }),
+  { from: at, to: at + 30, wide: 8.4 * k, line: range(33).map((i) => { const a = -1.7 + (i / 32) * 6.5; return [x + Math.cos(a) * 21 * k * (1 + i * 0.0018), y + Math.sin(a) * 20 * k] as const; }) },
+  ...range(9).map((i) => { const a = -1.5 + (i / 9) * Math.PI * 2; const far = 46 + (i % 2) * 5; return { from: at + 31 + i * 6, to: at + 41 + i * 6, wide: 7.6 * k, line: [[x + Math.cos(a) * 31 * k, y + Math.sin(a) * 31 * k], [x + Math.cos(a + 0.05) * far * k, y + Math.sin(a + 0.05) * far * k]] as const }; }),
 ];
 const arrowOf = (x: number, y: number, k: number, at: number): Stroke[] => [
   { from: at, to: at + 26, wide: 8.4 * k, line: [[-46, 34], [-22, 8], [-6, 22], [40, -34]].map(([a, b]) => [x + a * k, y + b * k] as const) },
-  { from: at + 31, to: at + 42, wide: 8.4 * k, line: [[15, -35], [41, -36], [42, -9]].map(([a, b]) => [x + a * k, y + b * k] as const) },
+  { from: at + 30, to: at + 46, wide: 8.4 * k, line: [[15, -35], [41, -36], [42, -9]].map(([a, b]) => [x + a * k, y + b * k] as const) },
 ];
 /** Everything that is wiped or drawn on the glass: first the place for the words is wiped free, then the finger draws. */
 export const strokesOf = (glass: Glass, isShort: boolean): Stroke[] => {
@@ -48,26 +48,33 @@ export const strokesOf = (glass: Glass, isShort: boolean): Stroke[] => {
   const ROWS = 2;
   const wide = (end - top) / ROWS + 9;
   const [l, r] = [glass.left - 34, glass.right + 34];
-  const wipes = range(ROWS).map((i): Stroke => { const y = top + ((i + 0.5) * (end - top)) / ROWS; return { from: 4 + i * 11, to: 17 + i * 11, wide, isWipe: true, line: i % 2 ? [[r, y - 2], [100, y + 2], [l, y]] : [[l, y + 1], [100, y - 2], [r, y + 1]] }; });
+  const wipes = range(ROWS).map((i): Stroke => { const y = top + ((i + 0.5) * (end - top)) / ROWS; return { from: 1 + i * 6, to: 21 + i * 7, wide, isWipe: true, line: i % 2 ? [[r, y - 2], [100, y + 2], [l, y]] : [[l, y + 1], [100, y - 2], [r, y + 1]] }; });
   const y = isShort ? (end + glass.bottom) / 2 + 2 : 92;
   const k = isShort ? Math.min(1.25, (glass.bottom - end) / 130) : 1.25;
   const away = isShort ? (glass.right - glass.left) * 0.25 : 232;
   return [...wipes, ...sunOf(100 - away, y, k, 62), ...arrowOf(100 + away, y, k, 152)];
 };
+/** The part of a way that a drop went between `from` and `to` ticks ago, with both ends exactly there. */
+export const partOf = (track: Track, t: number, from: number, to: number) => {
+  const [a, b] = [Math.max(track[0].at, t - to), Math.min(track[track.length - 1].at, t - from)];
+  if (b <= a) return [];
+  const at = (when: number) => { const i = Math.min(track.length - 2, Math.max(0, track.filter((p) => p.at <= when).length - 1)); const [p, q] = [track[i], track[i + 1]]; const k = Math.min(1, (when - p.at) / (q.at - p.at || 1)); return [mix(p.x, q.x, k), mix(p.y, q.y, k)] as const; };
+  return [at(a), ...track.filter((p) => p.at > a && p.at < b).map(({ x, y }) => [x, y] as const), at(b)];
+};
 /** The upper edge of the wiped place is lower at its ends, so water that reaches it runs along it to the sides. */
 export const edgeAt = (glass: Glass, x: number) => glass.words[0] - 5 + 11 * Math.min(1.2, Math.abs(x - 100) / glass.reach) ** 2;
 
-type Rain = { frames: Bead[][]; tracks: Track[]; beads: (Bead & { isRunning: boolean; way: number; next: number; track?: Track })[]; hits: number };
+type Rain = { frames: Bead[][]; tracks: Track[]; beads: (Omit<Bead, "id"> & { id?: number; born?: number; isRunning: boolean; way: number; next: number; track?: Track })[]; hits: number; count: number };
 const windows = new Map<string, Rain>();
 /** All beads in frame `t`, and the ways of the drops that ran. Worked out frame by frame from the first one and kept. */
 export const rainOn = (glass: Glass, isShort: boolean, t: number) => {
   const key = Object.values(glass).join();
-  if (!windows.has(key)) windows.set(key, { frames: [], tracks: [], beads: [], hits: 0 });
+  if (!windows.has(key)) windows.set(key, { frames: [], tracks: [], beads: [], hits: 0, count: 0 });
   const rain = windows.get(key) as Rain;
   const strokes = strokesOf(glass, isShort);
   const [wide, high] = [glass.right - glass.left, glass.bottom - glass.top];
   const isWords = (x: number, y: number) => Math.abs(x - 100) < glass.reach && y > edgeAt(glass, x) - 2 && y < glass.words[1] + 4;
-  while (rain.frames.length <= t) {
+  while (rain.frames.length <= Math.ceil(t)) {
     const f = rain.frames.length;
     // new drops hit the glass: many small ones, few that are big enough to run soon
     const often = (wide * high * mix(0.15, 1, ramp(f, 4, 60))) / 56000;
@@ -128,7 +135,11 @@ export const rainOn = (glass: Glass, isShort: boolean, t: number) => {
     rain.beads = [...rain.beads, ...left].filter((b) => !eaten.has(b) && b.y < glass.bottom + 12);
     const spare = rain.beads.length - (wide * high) / 680; // the oldest small beads dry up
     if (spare > 0) { let n = spare; rain.beads = rain.beads.filter((b) => b.r > 2 || n-- <= 0); }
-    rain.frames.push(rain.beads.map(({ x, y, r, speed }) => ({ x, y, r, speed })));
+    // a drop that has just come swells up on the glass, it is not there at once
+    rain.frames.push(rain.beads.map((b) => { b.id ??= rain.count++; b.born ??= f; const k = ramp(f, b.born - 1, b.born + 7); return { id: b.id, x: b.x, y: b.y, r: b.r * k * (2 - k), speed: b.speed }; }));
   }
-  return { beads: rain.frames[t], tracks: rain.tracks };
+  const [now, next, k] = [rain.frames[Math.floor(t)], rain.frames[Math.ceil(t)], t % 1];
+  if (k === 0) return { beads: now, tracks: rain.tracks };
+  const later = new Map(next.map((b) => [b.id, b]));
+  return { beads: now.map((a) => { const b = later.get(a.id); return b ? { id: a.id, x: mix(a.x, b.x, k), y: mix(a.y, b.y, k), r: mix(a.r, b.r, k), speed: mix(a.speed, b.speed, k) } : a; }), tracks: rain.tracks };
 };

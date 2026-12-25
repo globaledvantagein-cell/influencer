@@ -1,4 +1,6 @@
+import { EASE } from "../motion";
 import { mix, ramp, range } from "../vfxTools";
+import { springTo } from "./pack04Ribbon";
 
 /**
  * Two halves of a stage curtain are drawn open on their rail and tied back. Units: the object's board (1 unit ≈ 2 cm), 30 fps.
@@ -8,12 +10,12 @@ import { mix, ramp, range } from "../vfxTools";
  *    g = 9.81 m/s² = 0.545 units/frame² at this scale; the 4.5 m of cloth swing once in about 3.5 s.
  *  - The cloth does not stretch: pushed together from width w0 to w its folds get deeper. For round folds the length along the cloth is
  *    w·(1 + (π·d/λ)²/4), so the depth is d = (2λ/π)·√(c0·w0/w − 1), with 1.6 times as much cloth as width when closed.
- *  - The tie-back is a cord that pulls one point of the edge outwards, a spring with damping ratio 0.45.
+ *  - The tie-back is a cord that pulls one point of the edge outwards, a well damped spring.
  */
 export const CURTAIN = { open: 24, opened: 74, tie: 70, frames: 330 };
 export const NODES = 20; // points of the hanging edge, 0 = at the rail
 const GRAVITY = 0.545;
-const DRAG = 0.06;
+const DRAG = 0.1;
 const FULLNESS = 1.6;
 const STEPS = 16; // small steps per frame, needed by the stiff top of the chain
 
@@ -48,27 +50,26 @@ export const edgeOf = (t: number): Float32Array => {
       }
     }
   }
-  const f = Math.max(0, Math.min(CURTAIN.frames - 1, Math.floor(t)));
-  return edges.subarray(f * NODES, (f + 1) * NODES);
+  const f = Math.max(0, Math.min(CURTAIN.frames - 1, t));
+  const [a, b] = [Math.floor(f) * NODES, Math.min(CURTAIN.frames - 1, Math.floor(f) + 1) * NODES];
+  const all = edges;
+  return Float32Array.from({ length: NODES }, (_, i) => all[a + i] + (all[b + i] - all[a + i]) * (f % 1));
 };
 
 /** Depth of a fold when cloth that hung `closed` wide is pushed together to `wide`, in `folds` folds. */
 export const foldDepth = (closed: number, wide: number, folds: number) => ((2 * (wide / folds)) / Math.PI) * Math.sqrt(Math.max(0, (FULLNESS * closed) / wide - 1));
 
-/** How far the cord has drawn the cloth in, 0 … 1 with a small spring. */
+/** How far the cord has drawn the cloth in, 0 … 1 softly. */
 export const tieAt = (t: number) => {
-  const age = t - CURTAIN.tie;
-  if (age <= 0) return 0;
-  const w = (2 * Math.PI) / 30;
-  return 1 - Math.exp(-0.45 * w * age) * (Math.cos(0.893 * w * age) + 0.504 * Math.sin(0.893 * w * age));
+  return springTo(t - CURTAIN.tie, 34);
 };
-/** Tassel on the cord: a pendulum pushed by the pull, one swing in 34 frames. */
+/** Tassel on the cord: a pendulum pushed by the pull, one swing in 66 frames. */
 export const tasselAt = (t: number) => {
   const age = t - CURTAIN.tie - 5;
-  return (age <= 0 ? 0 : 34 * Math.exp(-age / 30) * Math.sin((age * 2 * Math.PI) / 34)) + 1.6 * Math.sin(t * 0.055);
+  return (age <= 0 ? 0 : 15 * Math.exp(-age / 34) * Math.sin((age * 2 * Math.PI) / 66)) + 1.6 * Math.sin(t * 0.055);
 };
-/** The lamps: glow threads need a moment, so the light rises like 1 − e^(−t/τ), one lamp after the other. */
-export const lampAt = (t: number, i: number) => (t < i * 3 ? 0 : 1 - Math.exp(-(t - i * 3) / 5));
+/** The lamps: glow threads need a moment, so the light comes up softly, one lamp after the other. */
+export const lampAt = (t: number, i: number) => EASE.camera(ramp(t, i * 3, i * 3 + 28));
 
 /** Dust in the beam: slow fall and drift, always the same specks, [x 0…1, y 0…1, size 0…1]. */
 export const dustAt = (t: number, count: number, seedOf: (i: number, what: string) => number) =>

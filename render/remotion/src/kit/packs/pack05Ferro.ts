@@ -1,4 +1,5 @@
-import { EASE } from "../motion";
+import { EASE, swell } from "../motion";
+import { stateAt } from "../slowMotion";
 import { mix, pick, ramp, range } from "../vfxTools";
 
 /**
@@ -8,8 +9,8 @@ import { mix, pick, ramp, range } from "../vfxTools";
  *   and 1200 kg/m³, whatever the size of the dish.
  * - A spike appears with a jump and then grows with sqrt(B² - Bc²): highest where the field is strongest, that is round the
  *   iron core; and it leans along the field lines, away from the core.
- * - Weight and surface tension pull it back: each spike is a damped spring (0.3 rad per frame, damping 0.3), so it
- *   shoots up a little too high and trembles for a moment.
+ * - Weight and surface tension pull it back: each spike is a damped spring (0.3 rad per frame, well damped), so it
+ *   swells up softly and stands.
  * - Iron leads the field: on an iron cone with a spiral edge the fluid climbs against gravity, because the field is
  *   strongest at the edge.
  * After the start the current in the coils goes round in a circle, so a wave of high spikes runs round for ever.
@@ -23,7 +24,7 @@ const FRAMES = SETTLED + ROUND;
 /** Strength of the field: the current is turned up in two goes. */
 export const fieldAt = (t: number) => 0.62 * EASE.inOut(ramp(t, FIELD_ON, FIELD_ON + 26)) + 0.38 * EASE.inOut(ramp(t, FIELD_ON + 46, FIELD_ON + 90));
 const waveAt = (t: number, angle: number) => 1 + 0.34 * ramp(t, FIELD_ON + 100, FIELD_ON + 150) * Math.cos(angle - (t / ROUND) * Math.PI * 2);
-const riseOf = (strength: number) => (strength <= CRITICAL ? 0 : 0.28 + 0.72 * Math.sqrt((strength ** 2 - CRITICAL ** 2) / (1 - CRITICAL ** 2)));
+const riseOf = (strength: number) => 0.28 * EASE.inOut(ramp(strength, CRITICAL - 0.1, CRITICAL + 0.08)) + (strength <= CRITICAL ? 0 : 0.72 * Math.sqrt((strength ** 2 - CRITICAL ** 2) / (1 - CRITICAL ** 2)));
 
 /** `x`, `d` = place in the dish seen from above, `high` = full height, `strong` = share of the field that arrives there. */
 export type Spike = { x: number; d: number; high: number; strong: number; angle: number; wide: number };
@@ -54,7 +55,7 @@ export const coneAt = (up: number) => ({ r: mix(CONE.foot, CONE.tip, up ** 0.85)
 export const edgeSpikes = range(EDGE_COUNT).map((i) => { const up = 0.02 + 0.96 * (i / (EDGE_COUNT - 1)) ** 0.86; return { up, ...coneAt(up), high: mix(23, 10, up) }; });
 
 const W0 = 0.3;
-const DAMPING = 0.3;
+const DAMPING = 0.95;
 type Heights = { pool: Float32Array; crown: Float32Array; edge: Float32Array };
 let film: Heights[] | undefined;
 /** Heights of all spikes for every frame, worked out once. */
@@ -80,20 +81,20 @@ const filmOf = () => {
   return (film = out);
 };
 /** After the calculated time the last turn of the wave is played again and again. */
-export const heightsAt = (t: number) => { const f = Math.max(0, Math.round(t)); return filmOf()[f <= FRAMES ? f : SETTLED + ((f - SETTLED) % ROUND)]; };
+export const heightsAt = (t: number) => { const f = t <= FRAMES ? Math.max(0, t) : SETTLED + ((t - SETTLED) % ROUND); const all = filmOf(); return (["pool", "crown", "edge"] as const).reduce((out, part) => ({ ...out, [part]: stateAt(all.map((h) => h[part]), f) }), {} as Heights); };
 
 /**
- * Small steel parts that lie outside are pulled in. The pull grows with 1/r², so a part starts slowly and arrives fast: the
- * exact way of such a fall is r = r0 (1 - s)^(2/3), s = share of the time. It hits the cone, tips over and trembles to rest.
+ * Small steel parts that lie outside are pulled in. A part starts slowly, flies over and is
+ * braked by the oil: it settles on the cone and tips over once.
  */
 export const PARTS = ([["nut", -1, 0.8, 0], ["clip", 1, 0.64, 13], ["key", -1, 0.5, 30], ["screw", 1, 0.24, 44], ["washer", -1, 0.24, 60], ["nut", 1, 0.43, 74]] as const).map(([kind, side, up, late], i) => ({ kind, side, up, from: FIELD_ON + 14 + late, i }));
-const FALL = 34;
+const FALL = 50;
 export const partAt = ({ side, up, from, i }: (typeof PARTS)[number], t: number) => {
   const s = ramp(t, from, from + FALL);
   if (s <= 0) return null;
   const { r, y } = coneAt(up);
-  const way = (1 - s) ** (2 / 3);
+  const way = 1 - EASE.camera(s);
   const after = Math.max(0, t - from - FALL);
-  const shake = s < 1 ? 0 : 24 * Math.exp(-after / 7) * Math.cos(after * 0.75);
-  return { x: side * (r + 5 + way * 168), y: y + way * mix(-16, 34, pick(i, "fpy")), turn: side * 20 + way * mix(-320, 320, pick(i, "fpt")) + shake, seen: ramp(t, from, from + 5), hit: s < 1 ? 0 : Math.exp(-after / 4) };
+  const tip = 24 * EASE.inOut(ramp(t, from + FALL - 16, from + FALL + 14));
+  return { x: side * (r + 5 + way * 168), y: y + way * mix(-16, 34, pick(i, "fpy")), turn: side * 20 + way * mix(-320, 320, pick(i, "fpt")) + tip, seen: EASE.camera(ramp(t, from, from + 14)), hit: swell((after - 0) / 22) };
 };

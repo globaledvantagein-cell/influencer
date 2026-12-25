@@ -29,7 +29,9 @@ const layers = new Map<string, Float32Array[]>();
  * is high to where it is low, the faster the thicker it is: dh/dt = k (h h')'. So it has a real front, steep at its edge,
  * that gets slower and slower. A little always mixes into the water. Solved only as far as a frame needs it.
  */
-export const layerAt = (t: number, left: number, right: number) => {
+export const layerAt = (t: number, left: number, right: number): Float32Array => {
+  const k = Math.min(LAST, Math.max(0, t)) % 1;
+  if (k > 0 && t < LAST) { const [a, b] = [layerAt(Math.floor(t), left, right), layerAt(Math.floor(t) + 1, left, right)]; return a.map((h, i) => h + (b[i] - h) * k); }
   const key = `${left.toFixed(3)} ${right.toFixed(3)}`;
   const all = layers.get(key) ?? [new Float32Array(CELLS)];
   layers.set(key, all);

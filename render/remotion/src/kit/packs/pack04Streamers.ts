@@ -1,3 +1,4 @@
+import { EASE, swell } from "../motion";
 import { mix, ramp } from "../vfxTools";
 import { type Slice, springTo } from "./pack04Ribbon";
 
@@ -5,11 +6,12 @@ import { type Slice, springTo } from "./pack04Ribbon";
  * Rolls of paper streamer fall from the top of the page and unroll, others are thrown across it. Units: the object's board, 30 fps.
  *
  *  - A roll that hangs on its own paper falls like a yo-yo: the paper holds it back by a third of its weight, a = g / (1 + ½) = ⅔·g for a
- *    solid roll. With g = 0.62 units/frame² the 520 units down a Short take √(2·520/0.413) = 50 frames.
+ *    solid roll. With g = 0.62 units/frame² the 520 units down a Short take √(2·520/0.413) = 50 frames; the paper brakes the end of
+ *    the fall, so it takes 1.3 times as long and lands softly.
  *  - What has left the roll makes it thinner: π(R² − r²) = length × thickness; it turns by length / radius.
- *  - On the floor it jumps with 0.24 of its speed, then rolls on without slipping until the friction (even braking) has used it up.
+ *  - On the floor it rolls on without slipping until the friction (even braking) has used it up.
  *  - Paper that was wound wants to be round again: once the pull is gone the straight strip curls up from the lower end. The wave runs up
- *    with 9 units per frame; each turn springs to its radius (damping ratio 0.3).
+ *    with 9 units per frame; each turn opens softly to its radius.
  *  - The free ends hang like pendulums, T = 2π√(L/g): 190 units long gives 110 frames.
  */
 const GRAVITY = 0.62;
@@ -22,32 +24,26 @@ export type Drop = { x: number; top: number; bottom: number; from: number; roll:
 /** Radius left on a roll that gave `length` of the `total` it holds. */
 const radiusLeft = (length: number, total: number) => Math.sqrt(mix(FULL * FULL, CORE * CORE, Math.min(1, length / total)));
 
-export const landAt = (drop: Drop) => drop.from + Math.sqrt((2 * (drop.bottom - drop.top)) / YOYO);
+export const landAt = (drop: Drop) => drop.from + 1.3 * Math.sqrt((2 * (drop.bottom - drop.top)) / YOYO);
 /** The roll of a falling streamer: place, radius, turn in degrees and how hard it just hit the floor. */
 const rollAt = (t: number, drop: Drop) => {
   const land = landAt(drop);
   const fall = drop.bottom - drop.top;
   const total = drop.long ? fall * 1.35 + drop.roll : fall * 1.1;
-  const speed = Math.sqrt(2 * YOYO * fall);
   if (t < land) {
-    const y = 0.5 * YOYO * Math.max(0, t - drop.from) ** 2;
+    const y = fall * EASE.camera(ramp(t, drop.from, land));
     const radius = radiusLeft(y, total);
     return { x: drop.x, y: drop.top + y, radius, turn: (y / radius) * 57.3, along: 0 };
   }
   const age = t - land;
   if (!drop.long) {
-    // it reached the end of its paper: climbs back up a little and falls again, less each time (yo-yo with much loss)
-    const back = 26 * Math.exp(-age / 24) * Math.abs(Math.sin(age * 0.115));
+    // it reached the end of its paper: climbs back up a little and sinks again, once (yo-yo with much loss)
+    const back = 14 * swell(age / 62);
     return { x: drop.x, y: drop.bottom - back, radius: CORE + 1.5, turn: ((fall - back) / (CORE + 1.5)) * 57.3, along: 0 };
   }
-  const flight = (2 * 0.24 * speed) / GRAVITY;
-  let high = 0;
-  let [start, long] = [0, flight];
-  for (let i = 0; i < 4; i++, start += long, long *= 0.24) if (age >= start && age < start + long) high = 0.5 * GRAVITY * (age - start) * (start + long - age);
-  const k = ramp(age, 0, 58);
-  const along = drop.roll * (1 - (1 - k) ** 2);
+  const along = drop.roll * EASE.inOut(ramp(age, -4, 70));
   const radius = radiusLeft(fall + Math.abs(along), total);
-  return { x: drop.x + along, y: drop.bottom - high, radius, turn: ((fall + along) / radius) * 57.3, along };
+  return { x: drop.x + along, y: drop.bottom, radius, turn: ((fall + along) / radius) * 57.3, along };
 };
 
 type Curl = { half: number; lead: (s: number) => readonly [number, number]; length: number; radius: (s: number) => number; pitch: number; phase: number };
@@ -87,7 +83,7 @@ export const curlOf = ({ half, lead, length, radius, pitch, phase }: Curl): { fr
 /** Radius of the curl at `s` from the top: the wave starts at the lower end when the pull is gone. */
 export const curlRadius = (t: number, free: number, length: number, full: number) => (s: number) => {
   const age = t - free - (length - s) / REACH;
-  return age <= 0 ? 0.25 : full * Math.max(0.05, springTo(age, 26, 0.3)) * ramp(s, 0, 24);
+  return age <= 0 ? 0.25 : full * Math.max(0.05, springTo(age, 26)) * ramp(s, 0, 24);
 };
 /** The strip from the top of the page down to its roll. */
 export const hangingAt = (t: number, drop: Drop) => {
@@ -113,11 +109,11 @@ export const thrownAt = (t: number, { from, to, apex, sag, start, long, half }: 
   // parabola from → to that is `apex` high in the middle
   const flight = (q: number) => mix(from[1], to[1], q) - 4 * (mix(from[1], to[1], 0.5) - apex) * q * (1 - q);
   const rest = (q: number) => { const c = 2.2; const deep = (Math.cosh(c * (2 * q - 1)) - 1) / (Math.cosh(c) - 1); return mix(from[1], to[1], q) + sag * (1 - deep); };
-  const sunk = (q: number) => springTo(t - start - long * q - 3, 62, 0.42); // light paper: slow and well damped
+  const sunk = (q: number) => springTo(t - start - long * q - 3, 62); // light paper: slow and well damped
   const sway = (q: number) => 1.8 * Math.sin(t * 0.045 + q * 5) * Math.sin(Math.PI * q);
   const lead = (s: number) => { const q = Math.min(1, s / wide); return [from[0] + s, mix(flight(q), rest(q), sunk(q)) + sway(q)] as const; };
   const length = Math.max(1, wide * k);
-  const radius = (s: number) => 0.3 + 6.6 * Math.max(0, springTo(t - start - long * (s / wide) - 8, 30, 0.35));
+  const radius = (s: number) => 0.3 + 6.6 * Math.max(0, springTo(t - start - long * (s / wide) - 8, 30));
   const turned = (length * 57.3) / 10;
   return { ...curlOf({ half, lead, length, radius, pitch: 21, phase: start }), roll: k < 1 ? { x: from[0] + length, y: flight(k), radius: mix(13, 6, k), turn: turned } : undefined };
 };

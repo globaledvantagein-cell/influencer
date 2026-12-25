@@ -1,10 +1,10 @@
-import { EASE } from "../motion";
+import { EASE, swell } from "../motion";
 import type { Vec3 } from "../physics";
 import { mix, pick, ramp, range } from "../vfxTools";
 
 /**
  * A hologram is written from the foot up, layer by layer like a 3D print, and a second pass from the top down makes it real.
- * - Each of the LAYERS is a short stop and a quick step: the head has to brake, so a step is an s-curve, not a jump.
+ * - The head glides up over all LAYERS in one soft move.
  * - A small town on the table below is built by the same plane of light. It is real geometry: solids with outward faces,
  *   turned about the upright axis, seen from 13 degrees above (depth is shortened by sin 13° = 0.22); a face is drawn only
  *   if it looks at the eye, and is as light as the cosine of its angle to the lamp.
@@ -13,17 +13,17 @@ import { mix, pick, ramp, range } from "../vfxTools";
 export const LAYERS = 44;
 export const BUILD = { from: 9, to: 78 };
 export const SOLID = { from: 116, to: 164 };
-const GLITCH = { from: 92, to: 99 };
+const DRIFT = { from: 82, to: 116 };
 export const TILT = 0.22;
 /** 0-1: how much is written. */
-export const writtenAt = (t: number) => {
-  const n = EASE.camera(ramp(t, BUILD.from, BUILD.to)) * LAYERS;
-  return Math.min(1, (Math.floor(n) + EASE.inOut(Math.min(1, (n % 1) * 1.6))) / LAYERS);
-};
+export const writtenAt = (t: number) => EASE.camera(ramp(t, BUILD.from, BUILD.to));
+/** 0-1: light of the writing head, and of the second pass that makes it real; both come and go softly. */
+export const headLightAt = (t: number) => EASE.camera(ramp(t, BUILD.from - 2, BUILD.from + 12)) * (1 - EASE.camera(ramp(t, BUILD.to - 8, BUILD.to + 8)));
+export const realLightAt = (t: number) => EASE.camera(ramp(t, SOLID.from - 4, SOLID.from + 12)) * (1 - EASE.camera(ramp(t, SOLID.to - 8, SOLID.to + 8)));
 /** 0-1: how much has become real, from the top down. */
 export const solidAt = (t: number) => EASE.inOut(ramp(t, SOLID.from, SOLID.to));
-/** Sideways slip of five slices while the picture is disturbed, in units; the disturbance dies in three beats. */
-export const slipsAt = (t: number) => (t < GLITCH.from || t >= GLITCH.to ? null : range(5).map((i) => (pick(i + Math.floor((t - GLITCH.from) / 2) * 5, "hgs") - 0.5) * 22 * (1 - ramp(t, GLITCH.from, GLITCH.to + 1))));
+/** Sideways drift of five slices of light, in units: one slow breath before the picture stands. */
+export const slipsAt = (t: number) => (t <= DRIFT.from || t >= DRIFT.to ? null : range(5).map((i) => (pick(i, "hgs") - 0.5) * 9 * swell((t - DRIFT.from - i * 2) / (DRIFT.to - DRIFT.from - 10))));
 
 type Face = { points: Vec3[]; paint: string; isWindow?: boolean };
 type Solid = { x: number; z: number; faces: (top: number) => Face[] };

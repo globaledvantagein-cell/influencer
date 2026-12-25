@@ -1,4 +1,6 @@
-import { range } from "../vfxTools";
+import { swell } from "../motion";
+import { grow, soft } from "../slowMotion";
+import { mix, range } from "../vfxTools";
 
 /**
  * The neon sign: its shape and its clock. Lengths on the object's 200 x 200 board (about 1.4 m wide, so 1 unit = 1 cm).
@@ -6,7 +8,7 @@ import { range } from "../vfxTools";
  *    than about its own thickness: the drawn outline is smoothed over 5 units.
  *  - The sign hangs 60 cm under its hooks: a pendulum of that length swings in 2 pi sqrt(0.6 / 9.81) = 1.55 s = 47 frames.
  *  - Glass is bent at about 800 degrees C: the end that is being bent glows orange and cools down behind it.
- *  - Switched on, cold gas lights up from both electrodes, sags once while the transformer finds its load, then stays.
+ *  - Switched on, cold gas lights up from both electrodes and gets brighter without a flicker.
  *  - Light bulbs warm up in about 0.1 s and cool down in about 0.25 s: the running light has a soft tail.
  */
 export type Point = [number, number];
@@ -66,42 +68,41 @@ const OUTLINE: Point[] = [[LEFT + 4, 188], [LEFT + TUBE_OFF, 200], ...arch(-TUBE
 export type Tube = { line: Point[]; isClosed: boolean; color: string; hot: string; litAt: number };
 /** The arrow first, then the stars; `litAt` = frame in which the gas starts to glow. */
 export const TUBES: Tube[] = [
-  { line: soften(evenly(OUTLINE, 2), 2), isClosed: false, color: "#FF2F3D", hot: "#FFD9CF", litAt: 49 },
-  { line: star(-45, -4, 21, -10), isClosed: true, color: "#FFB81F", hot: "#FFF6D2", litAt: 72 },
-  { line: star(229, -3, 16, 14), isClosed: true, color: "#2E8BFF", hot: "#DDF1FF", litAt: 80 },
-  { line: star(259, 27, 10, -6), isClosed: true, color: "#FFB81F", hot: "#FFF6D2", litAt: 88 },
+  { line: soften(evenly(OUTLINE, 2), 2), isClosed: false, color: "#FF2F3D", hot: "#FFD9CF", litAt: 54 },
+  { line: star(-45, -4, 21, -10), isClosed: true, color: "#FFB81F", hot: "#FFF6D2", litAt: 74 },
+  { line: star(229, -3, 16, 14), isClosed: true, color: "#2E8BFF", hot: "#DDF1FF", litAt: 84 },
+  { line: star(259, 27, 10, -6), isClosed: true, color: "#FFB81F", hot: "#FFF6D2", litAt: 94 },
 ];
 export const BULBS: Point[] = evenly([...arch(0).slice(0, -1), [RIGHT, 142]].map(([x, y], i): Point => [x, i ? y : 178]), 14.5);
 
 const ease = (k: number) => { const c = Math.min(1, Math.max(0, k)); return c * c * c * (10 - 15 * c + 6 * c * c); };
-export const SWITCH_AT = 46;
-export const GROWN = 34;
+export const SWITCH_AT = 52;
+export const GROWN = 44;
 /** The middle of the arrow as a path; the board and the tube grow along it, `headOf` = where the hot end is now. */
 export const SPINE = evenly([...arch(0).slice(0, -1), [RIGHT, 186]].map(([x, y], i): Point => [x, i ? y : 212]), 3);
 export const grownAt = (t: number) => { const k = Math.min(1, Math.max(0, t / GROWN)); return k * k * (3 - 2 * k); };
-export const headOf = (grown: number) => SPINE[Math.min(SPINE.length - 1, Math.round(grown * (SPINE.length - 1)))];
-/** Let go at the end of the bending: it sinks into its chains with a little bounce and swings until the swing has died out. */
+export const headOf = (grown: number): Point => { const at = grown * (SPINE.length - 1); const i = Math.min(SPINE.length - 2, Math.floor(at)); const [a, b] = [SPINE[i], SPINE[i + 1]]; return [mix(a[0], b[0], at - i), mix(a[1], b[1], at - i)]; };
+/** Let go at the end of the bending: it sinks softly into its chains and swings very slowly. */
 export const hangAt = (t: number) => {
   const after = Math.max(0, t - GROWN);
-  return { y: 3.2 * (1 - Math.exp(-after / 9) * (Math.cos(after * 0.5) + 0.22 * Math.sin(after * 0.5))), turn: 1.1 * Math.exp(-after / 62) * Math.sin((after / 47) * 2 * Math.PI) + 0.16 * Math.sin(after / 37) };
+  return { y: 3.2 * grow(after, 0, 30), turn: 0.6 * swell(after / 62) + 0.16 * Math.sin(after / 37) };
 };
-/** Stars are clipped on one after the other: a pop with one overshoot. */
-export const starAt = (i: number, t: number) => { const age = t - 26 - i * 5; return age <= 0 ? 0 : 1 - Math.exp(-age / 3.2) * Math.cos(age * 0.55); };
-/** Handle of the switch: 0 = off, 1 = on. It is pulled faster and faster and knocks against its stop. */
-export const switchAt = (t: number) => { const k = Math.min(1, Math.max(0, (t - SWITCH_AT + 8) / 8)); return k < 1 ? k * k : 1 - 0.09 * Math.exp(-(t - SWITCH_AT) / 4) * Math.abs(Math.sin((t - SWITCH_AT) * 0.9)); };
+/** Stars are clipped on one after the other: each grows softly to its size. */
+export const starAt = (i: number, t: number) => { return grow(t, 24 + i * 7, 26); };
+/** Handle of the switch: 0 = off, 1 = on. It is pulled over softly. */
+export const switchAt = (t: number) => soft(t, SWITCH_AT - 14, 16);
 /** How much of the tube glows (0..1, from both ends) and how bright. */
 export const glowAt = (tube: Tube, t: number) => {
   const age = t - tube.litAt;
   if (age <= 0) return { filled: 0, bright: 0 };
-  const sag = 0.45 * Math.exp(-(((age - 13) / 3.4) ** 2));
-  return { filled: ease(age / 14), bright: age > 30 ? 1 : Math.min(1, age / 7) * (1 - sag) };
+  return { filled: ease(age / 30), bright: soft(age, 0, 24) };
 };
-const WAVE = 46; // frames between two runs of the running light
+const WAVE = 74; // frames between two runs of the running light
 /** Brightness of bulb `i`: they come on one after the other from the tail to the head, later light keeps running that way. */
 export const bulbAt = (i: number, t: number) => {
   const age = t - 92 - i * 1.1;
   if (age <= 0) return 0;
   const phase = ((((t - 128 - i * 1.55) % WAVE) + WAVE) % WAVE);
-  const run = t < 128 + i * 1.55 ? 0 : Math.min(1, phase / 3) * Math.exp(-Math.max(0, phase - 5) / 8);
-  return Math.min(1, age / 4) * (0.55 + 0.45 * run);
+  const run = t < 128 + i * 1.55 ? 0 : swell(phase / 34);
+  return soft(age, 0, 16) * (0.55 + 0.45 * run);
 };

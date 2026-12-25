@@ -102,7 +102,15 @@ export const sandOf = (isFalling = false): Sand => {
     }
     at.push(now); was = now;
   }
-  const run = { at, born };
+  // as a slow camera sees it: the hops of a grain run together into one drift along its way
+  const SPREAD = 4;
+  const weights = Array.from({ length: SPREAD * 2 + 1 }, (_, i) => (SPREAD + 1 - Math.abs(i - SPREAD)) / (SPREAD + 1) ** 2);
+  const smoothed = at.map((_, t) => {
+    const out = new Float32Array(n * 3);
+    weights.forEach((w, i) => { const f = at[Math.min(FRAMES - 1, Math.max(0, t + i - SPREAD))]; for (let j = 0; j < out.length; j++) out[j] += f[j] * w; });
+    return out;
+  });
+  const run = { at: smoothed, born };
   runs[key] = run;
   return run;
 };

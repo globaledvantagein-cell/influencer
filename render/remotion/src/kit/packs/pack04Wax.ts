@@ -1,3 +1,4 @@
+import { swell } from "../motion";
 import { mix, ramp } from "../vfxTools";
 import { springTo } from "./pack04Ribbon";
 
@@ -36,7 +37,8 @@ export const waxAt = (t: number) => {
   const fed = Math.max(0, Math.min(t, WAX.stop + 6) - WAX.pour - 6);
   const rest = Math.max(0, t - WAX.stop - 6);
   const poured = 20.5 * Math.sqrt(fed / (WAX.stop - WAX.pour)) * (1 + rest / 5) ** (1 / 8) * 0.86;
-  const age = Math.max(0, t - WAX.press);
+  const late = Math.max(0, t - WAX.press);
+  const age = (late * late) / (late + 8); // it gives way slowly at first
   const film = 1 / Math.sqrt(1 + 0.9 * age); // thickness under the die, as a share of what it was
   const pushed = DIE * DIE * (1 - film) * 0.98;
   return { radius: Math.sqrt(poured * poured + pushed), pressed: age > 0 ? 1 - film : 0, cold: 1 - Math.exp(-Math.max(0, t - WAX.press - 2) / 16), isOn: fed > 0 };
@@ -50,13 +52,13 @@ export const edgeRadius = (angle: number, radius: number, pressed: number) => {
 /** The stamp: `out` = share of its flight, `high` = how far over the object (0 = pressed on), `turn` in degrees, `flat` 0 = seen from the side, 1 = face to the page. */
 export const stampAt = (t: number) => {
   const out = soft(ramp(t, WAX.stamp, WAX.press - 5)) - soft(ramp(t, WAX.off + 4, WAX.home));
-  const down = ramp(t, WAX.press - 6, WAX.press) ** 2; // it falls the last bit
-  // the wax holds it for a moment, then lets go with a jerk
-  const stick = 0.1 * ramp(t, WAX.peel, WAX.off) + 0.9 * soft(ramp(t, WAX.off - 1, WAX.off + 9));
-  return { out, high: t < WAX.off ? 1 - down + stick * (t >= WAX.peel ? 1 : 0) : stick, turn: 5 * Math.sin(Math.PI * ramp(t, WAX.peel - 8, WAX.peel + 2)), land: t > WAX.home ? 1 - springTo(t - WAX.home, 12, 0.3) : 0 };
+  const down = soft(ramp(t, WAX.press - 16, WAX.press + 2)); // it is set down softly
+  // the wax holds it for a moment, then lets go
+  const stick = soft(ramp(t, WAX.peel - 2, WAX.off + 18));
+  return { out, high: t < WAX.off ? 1 - down + stick * (t >= WAX.peel ? 1 : 0) : stick, turn: 5 * swell((t - WAX.peel + 16) / 26) };
 };
 /** The candle flame leans and stretches: three slow waves that never meet, so it looks alive but never flashes. */
-export const flameAt = (t: number) => ({ lean: 5 * Math.sin(t * 0.13) + 3 * Math.sin(t * 0.31 + 1), tall: 1 + 0.07 * Math.sin(t * 0.23) + 0.05 * Math.sin(t * 0.41 + 2) });
+export const flameAt = (t: number) => ({ lean: 5 * Math.sin(t * 0.08) + 3 * Math.sin(t * 0.17 + 1), tall: 1 + 0.07 * Math.sin(t * 0.13) + 0.05 * Math.sin(t * 0.21 + 2) });
 /** The ribbon ends fall onto the object (0 → 1) and flutter out. */
-export const tailsAt = (t: number, i: number) => ({ fall: springTo(t - 16 - i * 5, 26, 0.6), wag: Math.exp(-Math.max(0, t - 20) / 22) * Math.sin(t * 0.3 + i) });
+export const tailsAt = (t: number, i: number) => ({ fall: springTo(t - 16 - i * 5, 26), wag: 0.7 * Math.exp(-Math.max(0, t - 20) / 22) * Math.sin(t * 0.15 + i) });
 export const pathTo = (a: readonly [number, number], c: readonly [number, number], b: readonly [number, number], k: number) => [mix(mix(a[0], c[0], k), mix(c[0], b[0], k), k), mix(mix(a[1], c[1], k), mix(c[1], b[1], k), k)] as const;
