@@ -147,6 +147,13 @@ export const iceAt = (t: number) => {
   return { pieces, water: mix(water[f], water[next], at - f), outline: a.length !== b.length || k === 0 ? a : k === 1 ? b : a.map(([x, y], i): Spot => [mix(x, b[i][0], k), mix(y, b[i][1], k)]) };
 };
 
+const PARTS = 9; // ticks in which a broken corner comes apart from the block
+/** Just after a corner has broken off: the block as it was before, and how far the two have come apart (0 to 1). */
+export const partingAt = (t: number) => {
+  const crack = BREAKS.find(({ at }) => t > at && t < at + PARTS);
+  return crack ? { at: crack.at, before: iceOf().outlines[crack.at - MELT_AT], apart: ramp(t, crack.at, crack.at + PARTS) } : null;
+};
+
 /** Cracks: jagged lines that run in from the edge in a few frames; each grows from its first point. */
 export const CRACKS: { at: number; line: Spot[] }[] = [[114, -20, 214, 88, 36, 0.12], [96, -20, -12, 124, 52, 0.08], [30, 188, 84, 96, 52, 0], [178, 130, 118, 74, 74, 0], [100, -6, 88, 60, 90, 0]].map(([ax, ay, bx, by, at, from], c) => ({
   at,
