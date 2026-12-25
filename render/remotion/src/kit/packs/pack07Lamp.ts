@@ -1,5 +1,6 @@
 import { mix, pick, range } from "../vfxTools";
 import type { Bead } from "./pack07Field";
+import { soften } from "./softMotion";
 
 /**
  * A lava lamp. One unit = 3 pixels of a 1080 picture, time in frames.
@@ -39,7 +40,7 @@ export const BULB_ON = 40;
 const SPEED = 2.5;
 type Lump = { y: number; v: number; heat: number; side: number; out: number; r: number; turns: number };
 const RUNS = new Map<string, Lump[][]>();
-/** All lumps of a lamp at frame `t`; every run is worked out once, frame by frame, as far as it is needed. */
+/** All lumps of a lamp at tick `t` (a whole one); every run is worked out once, tick by tick, as far as it is needed. */
 const lumpsAt = (lamp: Lamp, t: number): Lump[] => {
   const key = JSON.stringify(lamp);
   let run = RUNS.get(key);
@@ -72,19 +73,25 @@ const lumpsAt = (lamp: Lamp, t: number): Lump[] => {
 };
 const SWAYS = new Map<string, number[][]>();
 /** The side a lump is on, followed slowly: -1 to 1. */
-const swayAt = (lamp: Lamp, t: number) => {
+const swaysAt = (lamp: Lamp, t: number) => {
   const key = JSON.stringify(lamp);
   let sways = SWAYS.get(key);
   if (!sways) SWAYS.set(key, (sways = [lumpsAt(lamp, 0).map(({ side }) => side)]));
   while (sways.length <= t) { const lumps = lumpsAt(lamp, sways.length); sways.push(sways[sways.length - 1].map((side, i) => side + (lumps[i].side - side) * 0.035)); }
   return sways[t];
 };
+/** Both at any moment: between two ticks everything is on a straight way from one to the other. */
+const waxStateAt = (lamp: Lamp, t: number) => {
+  const tick = Math.floor(t);
+  const k = t - tick;
+  const [now, next, swayNow, swayNext] = [lumpsAt(lamp, tick), lumpsAt(lamp, tick + 1), swaysAt(lamp, tick), swaysAt(lamp, tick + 1)];
+  return { lumps: now.map((lump, i) => ({ ...lump, y: mix(lump.y, next[i].y, k), v: mix(lump.v, next[i].v, k) })), sways: swayNow.map((sway, i) => mix(sway, swayNext[i], k)) };
+};
 
 /** The wax at frame `t`: the pool over the bulb and every lump as a string that bends and gets thin where the way is narrow. */
 export const waxAt = (lamp: Lamp, t: number): Bead[][] => {
   const [top, end] = [topOf(lamp), endOf(lamp)];
-  const sways = swayAt(lamp, t);
-  const lumps = lumpsAt(lamp, t);
+  const { lumps, sways } = waxStateAt(lamp, t);
   const strings = lumps.map(({ y, r, out, v }, i): Bead[] => {
     const sway = sways[i];
     const lane = (at: number) => (lamp.words ? (lamp.words.half + glassAt(lamp, at)) / 2 : 0);
@@ -98,10 +105,10 @@ export const waxAt = (lamp: Lamp, t: number): Bead[][] => {
       const wide = Math.max(0, glassAt(lamp, at) - thin(at) - 4);
       const free = sway * wide * mix(0.42, 0.98, out) + Math.sin(t / 23 + i * 2 + k) * 2.2;
       const x = mix(free, Math.sign(sway || 1) * lane(at), narrowAt(lamp, at));
-      return [lamp.x + Math.max(-wide - 2, Math.min(wide + 2, x)), at, thin(at) * (1 - 0.16 * k * k) * (1 + 0.05 * Math.sin(t / 8 + i * 1.7 + k * 2))];
+      return [lamp.x + Math.max(-wide - 2, Math.min(wide + 2, x)), at, thin(at) * (1 - 0.16 * k * k) * (1 + 0.05 * Math.sin(t / 15 + i * 1.7 + k * 2))];
     });
   });
-  const left = lumps.filter(({ y, r }) => y < end - r * 0.9).length / lamp.count;
+  const left = lumps.reduce((sum, { y, r }) => sum + soften((end - r * 0.6 - y) / (r * 1.2)), 0) / lamp.count;
   const wide = glassAt(lamp, end - 6);
   const pool = range(11).map((n): Bead => { const k = (n - 5) / 5; return [lamp.x + k * (wide - lamp.size * 0.5), end + 1 - Math.sin(t / 15 + n * 0.9) * 1.6, lamp.size * mix(0.95, 0.5, left) * (1 - 0.15 * k * k)]; });
   return [...strings, pool];
@@ -113,5 +120,9 @@ export const flakesAt = (lamp: Lamp, t: number, count: number) => range(count).m
   const isUp = u < 0.5;
   const y = isUp ? mix(end, top, u * 2) : mix(top, end, u * 2 - 1);
   const across = (isUp ? 0.55 : 0.93) * (pick(i, "flake-side") < 0.5 ? -1 : 1);
-  return { x: lamp.x + across * (glassAt(lamp, y) - 5) + Math.sin(t / 19 + i) * 2, y, r: mix(0.5, 1.4, pick(i, "flake-r")) * Math.min(1.7, lamp.size / 11) };
-}).filter(({ x, y }) => !lamp.words || Math.abs(x - lamp.x) > lamp.words.half || y < lamp.words.top || y > lamp.words.bottom);
+  const x = lamp.x + across * (glassAt(lamp, y) - 5) + Math.sin(t / 19 + i) * 2;
+  // small where it turns round, and gone before it comes to the words
+  const turns = soften(Math.min(u, Math.abs(u - 0.5), 1 - u) / 0.05);
+  const free = lamp.words ? soften(Math.max(Math.abs(x - lamp.x) - lamp.words.half, lamp.words.top - y, y - lamp.words.bottom) / 10) : 1;
+  return { x, y, r: mix(0.5, 1.4, pick(i, "flake-r")) * Math.min(1.7, lamp.size / 11) * turns * free };
+}).filter(({ r }) => r > 0.05);

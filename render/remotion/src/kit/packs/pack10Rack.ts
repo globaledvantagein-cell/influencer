@@ -1,19 +1,19 @@
-import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { Page } from "./pack10Page";
+import { soft } from "./softMotion";
 
 /**
  * A server rack, in the units of pack10Page.ts.
  * - Every unit is 482.6 mm wide and a multiple of 44.45 mm high ("1 U"): at 210 wide one U is 19.3 high.
  * - It rolls in on castors and is slowed by the same friction all the time: way = v² / 2a, so it eases out as a parabola,
  *   and the load on top leans on for a moment when it stands.
- * - Lamps of a disk flicker in bursts, as work comes in: short on, uneven pauses. Fans run up with 1 - exp(-t / 14).
+ * - Lamps of a disk swell and sink as work comes in, with uneven pauses. Fans run up slowly.
  * - One disk of a storage unit may fail without a break in service: it is pulled out, a new one is pushed in and filled
  *   again from the others.
  */
 export const WIDE = 210;
 export const U = 19.3;
-export const TIME = { rolls: 0, stands: 24, units: 24, plug: 58, power: 66, cable: 82, online: 112, fails: 138, out: 152, fresh: 168, whole: 206 };
+export const TIME = { rolls: 0, stands: 42, units: 34, plug: 48, power: 78, cable: 82, online: 146, fails: 168, out: 194, fresh: 216, whole: 266 };
 export type UnitKind = "patch" | "switch" | "storage" | "server" | "blade" | "power";
 export type Unit = { kind: UnitKind; y: number; high: number; born: number; wakes: number; seed: number };
 export type Rack = { x: number; y: number; k: number; units: Unit[]; high: number; from: 1 | -1; hasCat: boolean };
@@ -42,16 +42,16 @@ const cableOf = (corners: Spot[], r: number, born: number, color: string, dark: 
   for (let i = 1; i < points.length; i++) ways.push(ways[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   return { points, ways, long: ways[ways.length - 1], born, color, dark, ends };
 };
-/** How much of a cable is laid, and where its plug is: position and direction. The last bit is a push into the socket. */
+/** How much of a cable is laid, and where its plug is: position and direction. The last bit is a gentle push into the socket. */
 export const laidAt = (cable: Cable, t: number) => {
   const PUSH = 12;
-  const long = (cable.long - PUSH) * EASE.inOut(ramp(t, cable.born, cable.born + 24)) + PUSH * EASE.in(ramp(t, cable.born + 27, cable.born + 31));
+  const long = (cable.long - PUSH) * soft(t, cable.born, cable.born + 38) + PUSH * soft(t, cable.born + 32, cable.born + PLUGGED);
   const i = Math.max(1, cable.ways.findIndex((way) => way >= long - 1e-6));
   const [a, b] = [cable.points[i - 1], cable.points[i]];
   const k = (long - cable.ways[i - 1]) / (cable.ways[i] - cable.ways[i - 1] || 1);
   return { long, x: mix(a[0], b[0], k), y: mix(a[1], b[1], k), turn: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI };
 };
-export const PLUGGED = 31; // frames after a cable is born
+export const PLUGGED = 52; // ticks after a cable is born
 
 /** A mains lead: a fixed way (path) and the loose bend with the plug at its end. */
 export type Lead = { way: string; bend: [Spot, Spot, Spot]; socket: Spot };
@@ -93,31 +93,33 @@ const build = (page: Page): Scene => {
 /** Where the rack is: from outside the page to its place with even braking; and how far its load leans. */
 export const rollAt = (t: number) => {
   const left = 1 - ramp(t, TIME.rolls, TIME.stands);
-  const age = t - TIME.stands;
-  const lean = age < 0 ? -1.1 * Math.min(1, t / 4) : -1.1 * Math.exp(-age / 6) * Math.cos(age * 0.7);
+  const lean = -1.1 * soft(t, 0, 14) * (1 - soft(t, TIME.stands - 12, TIME.stands + 26));
   return { away: 330 * left * left, lean };
 };
-/** A unit is pushed in towards the page: 1 = still in front of it, 0 = in its place, with a small stop at the end. */
-export const pushedAt = (age: number) => 1 - EASE.out(ramp(age, 0, 9));
-/** One lamp for the work of a disk: 0 or 1, in bursts. */
+/** A unit is pushed in towards the page: 1 = still in front of it, 0 = in its place. */
+export const pushedAt = (age: number) => 1 - soft(age, 0, 28);
+/** One lamp for the work of a disk: it swells between 0 (dim) and 1 (bright), with uneven pauses. */
 export const worksAt = (seed: number, t: number) => {
-  const slow = Math.sin(t * 0.045 + seed * 1.9) + Math.sin(t * 0.028 + seed * 3.7);
-  return slow > -0.5 && Math.sin(t * mix(0.13, 0.19, pick(seed, "rkBeat")) + seed * 2.3) > 0.1 ? 1 : 0.25;
+  const busy = Math.sin(t * 0.045 + seed * 1.9) + Math.sin(t * 0.028 + seed * 3.7);
+  return soft(busy, -0.9, -0.1) * soft(Math.sin(t * mix(0.09, 0.14, pick(seed, "rkBeat")) + seed * 2.3), -0.45, 0.65);
 };
-export const fanAt = (age: number) => (age <= 0 ? 0 : 0.7 * (age - 14 * (1 - Math.exp(-age / 14))));
+export const fanAt = (age: number) => (age <= 0 ? 0 : 0.36 * (age - 30 * (1 - Math.exp(-age / 30))));
 
-/** The disk that fails: how far it stands out of the rack, where it goes, and how much of the new one is filled. */
+/** The disk that fails: how far the old one stands out of the rack and where it falls, and how the new one comes in and is filled. */
 export const swapAt = (t: number) => {
-  const out = EASE.inOut(ramp(t, TIME.out - 8, TIME.out));
   const falls = Math.max(0, t - TIME.out);
-  const back = pushedAt(t - TIME.fresh);
-  const isOld = t < TIME.fresh;
-  return { isOld, isFailing: t >= TIME.fails && t < TIME.whole, front: isOld ? out : back, dx: isOld ? falls * 1.6 : 0, dy: isOld ? 0.55 * falls * falls - falls * 2.2 : 0, turn: isOld ? falls * 3.2 : 0, filled: ramp(t, TIME.fresh + 9, TIME.whole) };
+  return {
+    old: { front: soft(t, TIME.out - 24, TIME.out), dx: falls * 0.7 * soft(falls, 0, 30), dy: 0.075 * falls * falls, turn: falls * 1.3 * soft(falls, 0, 40) },
+    fresh: { front: pushedAt(t - TIME.fresh), seen: soft(t, TIME.fresh, TIME.fresh + 14) },
+    fails: soft(t, TIME.fails, TIME.fails + 16),
+    filled: soft(t, TIME.fresh + 22, TIME.whole),
+    isWhole: soft(t, TIME.whole - 4, TIME.whole + 18),
+  };
 };
 /** The cat on the warm top: it breathes 24 times a minute, its tail swings slowly, and one eye opens at the alarm. */
 export const catAt = (t: number) => ({
   breath: Math.sin((t / 75) * Math.PI * 2),
   tail: Math.sin(t * 0.07) * 9 + Math.sin(t * 0.17) * 3,
-  eye: ramp(t, TIME.fails + 6, TIME.fails + 12) * (1 - ramp(t, TIME.fails + 46, TIME.fails + 54)),
-  ear: Math.max(0, Math.sin((t - 40) * 0.5)) * (t % 97 > 84 ? 1 : 0) * 16,
+  eye: soft(t, TIME.fails + 6, TIME.fails + 26) * (1 - soft(t, TIME.fails + 74, TIME.fails + 96)),
+  ear: 12 * Math.sin(Math.PI * ramp(t % 170, 120, 160)) ** 2,
 });

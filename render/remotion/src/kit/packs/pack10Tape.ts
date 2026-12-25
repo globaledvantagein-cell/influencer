@@ -1,13 +1,13 @@
-import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import type { Page } from "./pack10Page";
+import { rollOn, soft } from "./softMotion";
 
 /**
  * A teleprinter with a tape punch, in the units of pack10Page.ts.
  * - The holes are real: the five-unit code of all teleprinters (ITA2), a small feed hole between the second and the third
  *   row, a shift sign before digits and one before letters. The tape says 10 PRINT HALLO 20 GOTO 10, a loop without end.
- * - The keyboard is a German one (QWERTZ). 50 baud make 6.7 signs a second, one in 4.5 frames; the motor punch behind the
- *   red key runs at 210 a second, and needs a moment to run up and to stop.
+ * - The keyboard is a German one (QWERTZ). Here 3.7 signs a second are typed; the motor punch behind the red key runs at
+ *   130 a second, and needs half a second to run up and to stop.
  * - The tape is a strip in space: `up` is its half width as the eye sees it. Where it gets thin it stands on edge, and
  *   behind that point its other side is seen.
  */
@@ -36,31 +36,34 @@ export const TYPED: Sign[] = (() => {
 })();
 export const signOf = (n: number) => TYPED[n % TYPED.length];
 
-export const TIME = { types: 26, run: 68, stops: 138, again: 150 };
-const BEAT = 4.5; // frames for one sign typed by keys
-const FAST = 25; // units of tape per frame when the motor runs
-const slowSigns = (age: number) => { const n = Math.floor(age / BEAT); return n + EASE.out(ramp(age - n * BEAT, 0, 2)); };
+export const TIME = { types: 36, run: 76, stops: 204, again: 212 };
+const BEAT = 8; // ticks for one sign typed by keys
+const FAST = 15; // units of tape per tick when the motor runs
 const TYPED_FIRST = Math.floor((TIME.run - 6 - TIME.types) / BEAT);
-/** Tape that has left the punch: step by step while keys are typed, then as fast as the motor pulls. */
-export const fedAt = (t: number) => {
-  if (t < TIME.types) return 0;
-  const first = Math.min(TYPED_FIRST, slowSigns(t - TIME.types)) * PITCH;
-  // run-up in 10 frames, brake in 10: the way is the area under the speed
-  const length = TIME.stops - TIME.run;
-  const age = Math.min(length, Math.max(0, t - TIME.run));
-  const way = age < 10 ? (age * age) / 20 : age < length - 10 ? age - 5 : length - 10 - (length - age) ** 2 / 20;
-  return first + way * FAST + (t > TIME.again ? slowSigns(t - TIME.again) * PITCH : 0);
+/** Way at an even speed of 1 that swells up over `swells` ticks and dies away as softly: the area under the speed. */
+const wayOf = (time: number, lasts: number, swells: number) => {
+  const age = Math.min(lasts, Math.max(0, time));
+  return age < swells ? (age * age) / (2 * swells) : age < lasts - swells ? age - swells / 2 : lasts - swells - (lasts - age) ** 2 / (2 * swells);
 };
-/** The key that goes down now, and how deep it is: struck in one frame, back by a spring in three. */
+const RUNS_UP = 32;
+/** Tape that has left the punch: evenly while keys are typed, then as fast as the motor pulls. */
+export const fedAt = (t: number) => {
+  const typing = TYPED_FIRST * BEAT;
+  const first = (wayOf(t - TIME.types, typing, BEAT) / (typing - BEAT)) * TYPED_FIRST * PITCH;
+  return first + wayOf(t - TIME.run, TIME.stops - TIME.run, RUNS_UP) * FAST + (rollOn(t - TIME.again, BEAT) / BEAT) * PITCH;
+};
+/** How fast the tape goes now, in units per tick. */
+export const speedAt = (t: number) => fedAt(t + 0.5) - fedAt(t - 0.5);
+/** The key that goes down now, and how deep it is (0 to 1 to 0). */
 export const keyAt = (t: number) => {
   const part = t >= TIME.again ? { age: t - TIME.again, before: Math.round(fedAt(TIME.again) / PITCH) } : t >= TIME.types && t < TIME.types + TYPED_FIRST * BEAT ? { age: t - TIME.types, before: 0 } : null;
   if (!part) return { key: "", deep: 0 };
   const n = Math.floor(part.age / BEAT);
   const age = part.age - n * BEAT;
-  return { key: signOf(part.before + n).key, deep: age < 1 ? age : Math.max(0, 1 - (age - 1) / 2.6) };
+  return { key: signOf(part.before + n).key, deep: Math.sin((Math.PI * age) / BEAT) ** 2 };
 };
 export const ROWS = ["QWERTZUIOP", "ASDFGHJKL", ">YXCVBNM<"];
-export const runs = (t: number) => ramp(t, TIME.run, TIME.run + 4) * (1 - ramp(t, TIME.stops - 6, TIME.stops));
+export const runs = (t: number) => soft(t, TIME.run, TIME.run + 22) * (1 - soft(t, TIME.stops - 26, TIME.stops));
 
 export type Tape = { at: Vec[]; up: Vec[]; isFront: boolean[]; long: number; step: number };
 type Setting = { tape: Tape; machine: { x: number; y: number; k: number } };
@@ -119,7 +122,7 @@ export const spotOn = (tape: Tape, s: number, across: number, t: number, end: nu
   const k = f - i;
   // a wave runs along the tape and grows towards the free end
   const free = Math.exp(-(end - s) / 60);
-  const wave = Math.sin(s * 0.035 - t * 0.16) * (1.1 * Math.min(1, s / 60) + 6 * free) * (1 - Math.exp(-s / 40));
+  const wave = Math.sin(s * 0.035 - t * 0.09) * (1.1 * Math.min(1, s / 60) + 6 * free) * (1 - Math.exp(-s / 40));
   return [mix(tape.at[i][0], tape.at[i + 1][0], k) + across * HALF * mix(tape.up[i][0], tape.up[i + 1][0], k), mix(tape.at[i][1], tape.at[i + 1][1], k) + across * HALF * mix(tape.up[i][1], tape.up[i + 1][1], k) + wave];
 };
 
@@ -131,8 +134,8 @@ export const GLYPHS: Record<string, Vec[][]> = {
 };
 /** Chads: every hole leaves a dot of paper. They jump out of the punch and fall into the jar below it. */
 export const chadAt = (i: number, t: number) => {
-  const age = (t + i * 1.31) % 13;
+  const age = (t + i * 2.62) % 28;
   const speed = runs(t - age);
-  if (speed < 0.05) return null;
-  return { x: mix(-1.5, 1.5, pick(i, "tpX")) + mix(-0.5, 0.5, pick(i, "tpV")) * age, y: 0.42 * age * age * 0.62, tone: i % 3 };
+  if (speed <= 0) return null;
+  return { x: mix(-1.5, 1.5, pick(i, "tpX")) + mix(-0.25, 0.25, pick(i, "tpV")) * age, y: 0.066 * age * age, size: speed * soft(age, 0, 6) };
 };
