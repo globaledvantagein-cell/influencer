@@ -1,14 +1,16 @@
 import React, { createContext, useContext, useId } from "react";
+import { interpolateColors } from "remotion";
 import { EASE } from "../motion";
 import { COLORS, FONT } from "../theme";
 import { Full, INK, mix, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
 import { box, n1, n2, oval, placeOf, poly, type Spot, springAt, usePage, wire } from "./pack15Page";
-import { bowlsOf, colourAt, COLUMNS, DEEP, ENDS, EPOCHS, FLOWS, grainsAt, HALF, heightAt, isRunning, landedAt, landsAt, levelOf, type Nozzle, restAt, type SandBowl, sandOf, shotAt, spoutAt, wallAt } from "./pack22Sand";
-import { BASE, type Bed, bedsOf, beeAt, brightAt, butterflyAt, type Cloud, cloudsAt, DIAL, FOOT, frameOf, HIGH, hourAt, HOURS, INNER, onLine, openAt, OUTER, petalsOf, PLINTH, plotOf, seen as onGround, shadowAt, sunAt, sunSpot, TILT } from "./pack22Sundial";
+import { hump, inOut, soft } from "./packTiming";
+import { bowlsOf, colourAt, COLUMNS, DEEP, ENDS, EPOCHS, FALL_TIME, FLOWS, grainsAt, HALF, heightAt, landedAt, landsAt, levelOf, nextAt, type Nozzle, restAt, type SandBowl, sandOf, shotAt, spoutAt, wallAt } from "./pack22Sand";
+import { BASE, type Bed, bedsOf, beeAt, beeLook, brightAt, butterflyAt, type Cloud, cloudsAt, DIAL, FOOT, frameOf, HIGH, hourAt, HOURS, INNER, onLine, openAt, OUTER, petalsOf, PLINTH, plotOf, seen as onGround, shadowAt, sunAt, sunSpot, TILT } from "./pack22Sundial";
 import { camPath, crankAt, gearPath, liftAt, type Machine, machinesOf, opensAt, petalOpen, PETALS, petalsAround, petalShape, PITCH, ratchetAt, type Unit } from "./pack22Bloom";
-import { cordsOf, cordY, COUNT, crumbsAt, type Day, DAYS, dayTime, flightAt, GENDER, hangsAt, hopAt, ripOf, SHEET_H, SHEET_W, swingOf, tornAt, turnedAt } from "./pack22Calendar";
-import { archOf, calmAt, fallAt, type Flake, isSeen, leanAt, placeSeason, R as YEAR_R, type Twig, type World, worldsOf, yearAt } from "./pack22Seasons";
+import { cordsOf, cordY, COUNT, crumbsAt, crumbsSeen, type Day, DAYS, dayTime, flightAt, GENDER, hangsAt, hopAt, ripOf, SHEET_H, SHEET_W, straightAt, swingOf, tornAt, turnedAt } from "./pack22Calendar";
+import { archOf, calmAt, fallAt, type Flake, isSeen, leanAt, placeSeason, R as YEAR_R, shareAt, type Twig, type World, worldsOf, yearAt } from "./pack22Seasons";
 
 /**
  * Time passes: a garden that tells the hour, a year that turns, a calendar that teaches. The laws and numbers are in the
@@ -77,22 +79,21 @@ const Skep: React.FC<{ x: number; y: number; k: number }> = ({ x, y, k }) => {
     </g>
   );
 };
-const Bee: React.FC<{ at: Spot; before: Spot; t: number; way: string }> = ({ at: [x, y], before, t, way }) => {
-  const look = x < before[0] ? -1 : 1;
-  const lift = Math.sin(t * 2.4);
+const Bee: React.FC<{ at: Spot; before: Spot; look: number; t: number; way: string; k: number }> = ({ at: [x, y], before, look, t, way, k }) => {
+  const lift = Math.sin(t * 0.85);
   return (
-    <>
+    <g opacity={n2(k)}>
       <path d={way} fill="none" stroke={INK} strokeWidth="1.1" strokeDasharray="1.6 3" opacity="0.6" />
-      <g transform={`translate(${n1(x)} ${n1(y)}) scale(${look} 1) rotate(${n1(Math.max(-24, Math.min(24, (y - before[1]) * 9)))})`}>
+      <g transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(look)} 1) rotate(${n1(24 * Math.tanh((y - before[1]) * 0.36))})`}>
         <path d={`M-1 -3Q${n1(-7)} ${n1(-9 - lift)} -2.4 ${n1(-10.4 - lift * 2)}Q2 ${n1(-10 - lift * 2)} 0.6 -3ZM0.6 -3Q0 ${n1(-10 + lift * 2)} 4 ${n1(-9 + lift * 2)}Q6.4 ${n1(-6 + lift)} 1.6 -3Z`} fill="#DCEBFF" stroke={INK} strokeWidth="0.9" />
         <ellipse rx="5.6" ry="3.9" fill="#FFC53D" stroke={INK} strokeWidth="1.5" /><path d="M-2.6 -3.2V3.2M0.4 -3.7V3.7" stroke={INK} strokeWidth="1.7" /><circle cx="4.7" cy="-0.6" r="2.4" fill={INK} /><path d="M5.6 -2.6l2 -2.4M-5.6 0l-1.8 0.5" stroke={INK} strokeWidth="0.9" />
       </g>
-    </>
+    </g>
   );
 };
 /** Wings seen from the side to the front: `wing` = how far they are open. */
-const Butterfly: React.FC<{ at: Spot; wing: number }> = ({ at: [x, y], wing }) => (
-  <g transform={`translate(${n1(x)} ${n1(y)}) rotate(-14)`}>
+const Butterfly: React.FC<{ at: Spot; wing: number; seen: number }> = ({ at: [x, y], wing, seen }) => (
+  <g transform={`translate(${n1(x)} ${n1(y)}) rotate(-14)`} opacity={n2(seen)}>
     {[-1, 1].map((side) => (
       <g key={side} transform={`scale(${n2(side * mix(0.16, 1, wing))} 1)`}>
         <path d="M0.4 -4Q5 -15 13 -14Q15 -7 8.4 -2.4Q12.6 0 11 6.4Q6 9.4 0.4 0.6Z" fill="#F2803A" stroke={INK} strokeWidth="1.5" />
@@ -112,7 +113,6 @@ const Dial: React.FC<{ hour: number; bright: number }> = ({ hour, bright }) => {
   const [c2, a2] = [up(-3.4, FOOT + BASE, HIGH), up(-3.4, FOOT)];
   const at = (s: number, q: number): Spot => { const [lx, ly] = [mix(a[0], b[0], s), mix(a[1], b[1], s)]; return [lx + (c[0] - b[0]) * s * q, ly + (c[1] - b[1]) * s * q]; };
   const line = (h: number, from: number, to: number) => { const [e0, n0] = onLine(h, to); const k = from / Math.hypot(e0, n0 - FOOT); return wire([up(e0 * k, FOOT + (n0 - FOOT) * k), up(e0, n0)]); };
-  const now = Math.round(hour);
   return (
     <>
       <path d={drum(DIAL + 9, -step, 0)} fill={STONE.dark} stroke={INK} strokeWidth="2.4" /><path d={shade(DIAL + 9, -step, 0)} fill={STONE.deep} />
@@ -124,7 +124,7 @@ const Dial: React.FC<{ hour: number; bright: number }> = ({ hour, bright }) => {
       <path d={HOURS.map((h) => line(h, 12, DIAL - 20)).join("") + HOURS.slice(1).map((h) => line(h - 0.5, 0, DIAL - 2).replace(/^M[^L]+/, () => { const [e, n] = onLine(h - 0.5, DIAL - 7); return `M${up(e, n).map(n1).join(" ")}`; })).join("")} stroke={STONE.deep} strokeWidth="1.1" />
       <path d={range(8).map((i) => { const q = (i * Math.PI) / 4; const w = q + Math.PI / 8; const r = i % 2 ? 6 : 10; return `${i ? "L" : "M"}${up(r * Math.sin(q), FOOT + 1 + r * Math.cos(q)).map(n1).join(" ")}L${up(3 * Math.sin(w), FOOT + 1 + 3 * Math.cos(w)).map(n1).join(" ")}`; }).join("") + "Z"} fill={GOLD.body} stroke={GOLD.dark} strokeWidth="0.8" />
       <path d={poly(shadowAt(hour))} fill="#33405E" opacity={n2(0.2 + 0.58 * bright)} />
-      {HOURS.map((h) => { const [x, y] = up(...onLine(h, DIAL - 11)); const isNow = h === now; return <g key={h} transform={`translate(${n1(x)} ${n1(y)}) scale(1 0.66)`}><text {...LETTERS} y="4" fontSize={isNow ? 14 : 11} fill={isNow ? COLORS.red : INK}>{["VI", "VII", "VIII", "IX", "X", "XI", "XII", "I", "II", "III", "IV", "V", "VI"][h - 6]}</text></g>; })}
+      {HOURS.map((h) => { const [x, y] = up(...onLine(h, DIAL - 11)); const isNow = 1 - soft(Math.abs(h - hour), 0.25, 0.95); const k = mix(1, 1.28, isNow); return <g key={h} transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(k)} ${n2(0.66 * k)})`}><text {...LETTERS} y="4" fontSize="11" fill={interpolateColors(isNow, [0, 1], [INK, COLORS.red])}>{["VI", "VII", "VIII", "IX", "X", "XI", "XII", "I", "II", "III", "IV", "V", "VI"][h - 6]}</text></g>; })}
       {/* gnomon: thickness, face with a cut-out, bright edge */}
       <path d={poly([a, a2, c2, c])} fill={GOLD.lit} stroke={INK} strokeWidth="1.7" />
       <path d={poly([a, b, c])} fill={GOLD.body} stroke={INK} strokeWidth="2" />
@@ -139,7 +139,7 @@ const Flowers: React.FC<{ bed: Bed; t: number; sprout: number; sway: number }> =
   const heads = bed.blooms.map((bloom) => ({ ...bloom, open: openAt(bed, bloom, t), px: bloom.x + bloom.tilt * 7 + sway * bloom.up * 0.05, py: bloom.y - bloom.up * sprout }));
   const { kind } = bed;
   const wide = heads.reduce((sum, { open }) => sum + Math.min(1, Math.max(0, open)), 0) / heads.length;
-  const isOpen = heads.map(({ open }) => ramp(open, 0.35, 0.75));
+  const isOpen = heads.map(({ open }) => soft(open, 0.3, 0.85));
   return (
     <>
       <path d={heads.map(({ x, y, px, py }) => `M${n1(x)} ${n1(y)}Q${n1(x)} ${n1(mix(y, py, 0.5))} ${n1(px)} ${n1(py)}`).join("")} fill="none" stroke={GREEN.deep} strokeWidth="2.4" />
@@ -159,10 +159,10 @@ const FlowerClock: React.FC<{ t: number; bright: number; isLite: boolean }> = ({
   const sway = Math.sin(t / 17) + 0.5 * Math.sin(t / 7.3);
   const back = beds.filter(({ stone }) => stone[1] < 4);
   const front = beds.filter((bed) => !back.includes(bed)).sort((a, b) => a.stone[1] - b.stone[1]);
-  const sprout = (bed: Bed) => springAt(t - 8 - Math.abs(bed.hour - 12) * 1.5, 0.17, 0.13);
+  const sprout = (bed: Bed) => springAt(t - 8 - Math.abs(bed.hour - 12) * 1.5, 0.105);
   const flowers = (bed: Bed) => <Flowers key={bed.hour} bed={bed} t={t} sprout={sprout(bed)} sway={sway} />;
   const shadows = beds.flatMap(({ blooms }) => blooms.map(({ x, y, up: h }) => { const [dx, dy] = onGround(-east * long * h * 0.5, -north * long * h * 0.5); return `M${n1(x)} ${n1(y)}L${n1(x + dx)} ${n1(y + dy)}`; })).join("");
-  const young = beds.map((bed) => ({ bed, age: t - frameOf(bed.hour) + 3 })).filter(({ age }) => age > 0 && age < 34);
+  const young = beds.map((bed) => ({ bed, age: t - frameOf(bed.hour) - 4 })).filter(({ age }) => age > 0 && age < 66);
   return (
     <>
       <ellipse cx="0" cy="1" rx={OUTER + 9} ry={n1((OUTER + 9) * TILT)} fill="#E9D9B4" stroke="#A98E5C" strokeWidth="2" />
@@ -172,7 +172,7 @@ const FlowerClock: React.FC<{ t: number; bright: number; isLite: boolean }> = ({
       {back.map(flowers)}
       <Dial hour={hour} bright={bright} />
       {front.map(flowers)}
-      {!isLite && young.map(({ bed, age }) => <path key={bed.hour} d={bed.blooms.map((b, i) => { const s = age - i; if (s <= 0) return ""; const [px, py] = [b.x + b.tilt * 7 + 2.5 * Math.sin(s / 5 + i) + (pick(i, "pollen") - 0.5) * s * 0.7, b.y - b.up - 5 - 24 * (1 - Math.exp(-s / 13))]; const k = 1.7 * (1 - age / 34); return oval(px, py, k) + oval(px + 5, py + 6, k * 0.7); }).join("")} fill={GOLD.body} stroke={GOLD.dark} strokeWidth="0.5" />)}
+      {!isLite && young.map(({ bed, age }) => <path key={bed.hour} d={bed.blooms.map((b, i) => { const s = age - i; if (s <= 0) return ""; const [px, py] = [b.x + b.tilt * 7 + 2.5 * Math.sin(s / 10 + i) + (pick(i, "pollen") - 0.5) * s * 0.35, b.y - b.up - 5 - 24 * (1 - Math.exp(-s / 26))]; const k = 1.7 * inOut(s, 61, 12, 30); return oval(px, py, k) + oval(px + 5, py + 6, k * 0.7); }).join("")} fill={GOLD.body} stroke={GOLD.dark} strokeWidth="0.5" />)}
     </>
   );
 };
@@ -182,11 +182,11 @@ const Sunflower: React.FC<{ root: Spot; head: Spot; r: number; yaw: number; grow
   const along = (s: number): Spot => { const bend = Math.max(0, (s - 0.62) / 0.38) ** 2; return [mix(root[0], head[0], bend) + sway * 1.6 * s * s, mix(root[1], head[1] + 5, s)]; };
   const stem = range(15).map((i) => along((i / 14) * grown));
   const [hx, hy] = stem[14];
-  const bloom = EASE.outBack(ramp(grown, 0.72, 1));
+  const bloom = soft(grown, 0.62, 1);
   const turn = Math.cos(yaw * 1.05);
   const face = Math.sin(yaw * 1.05) * r * 0.26;
   const petal = (count: number, long: number, wide: number, off: number) => range(count).map((i) => { const a = ((i + off) / count) * Math.PI * 2; const [c, s] = [Math.cos(a), Math.sin(a)]; const l = r * long * (0.94 + 0.1 * pick(i + seed, "sun-petal")); const m = r * 0.74; return `M${n1(c * r * 0.42)} ${n1(s * r * 0.42)}Q${n1(c * m - s * wide)} ${n1(s * m + c * wide)} ${n1(c * l)} ${n1(s * l)}Q${n1(c * m + s * wide)} ${n1(s * m - c * wide)} ${n1(c * r * 0.42)} ${n1(s * r * 0.42)}Z`; }).join("");
-  const leaves = range(7).map((i) => (i + 1) / 8.4).filter((s) => s < grown - 0.06).map((s, i) => { const [x, y] = along(s); const isByWords = y > wordsTop - 6 && y < wordsBottom + 6; const k = (isByWords ? 0.42 : 1) * Math.min(1, (grown - s) * 3.4); const way = i % 2 ? side : -side; return { x, y, k, way }; });
+  const leaves = range(7).map((i) => (i + 1) / 8.4).filter((s) => s < grown - 0.06).map((s, i) => { const [x, y] = along(s); const isByWords = y > wordsTop - 6 && y < wordsBottom + 6; const k = (isByWords ? 0.42 : 1) * soft(grown - s, 0.06, 0.4); const way = i % 2 ? side : -side; return { x, y, k, way }; });
   const leaf = ({ x, y, k, way }: (typeof leaves)[number], inner = 1) => `M${n1(x)} ${n1(y)}Q${n1(x + way * 7 * k)} ${n1(y - 14 * k * inner)} ${n1(x + way * 24 * k)} ${n1(y - (5 + sway) * k)}Q${n1(x + way * 13 * k)} ${n1(y + 7 * k * inner)} ${n1(x)} ${n1(y)}Z`;
   return (
     <>
@@ -220,13 +220,14 @@ export const SundialShadow: React.FC<SceneFx> = ({ zone, ...fx }) => {
   if (!isOn) return null;
   const { board, floor, isShort } = page;
   const hour = hourAt(t);
+  const drawn = mix(5.2, 19.4, soft(t, 4, 56)); // the way of the sun appears from the morning on
   const headFar = isShort ? 0 : Math.max(128, floor.words - 16);
   const far = Math.min(isShort ? 190 : headFar + 44, (board.right - board.left) / 2 - 26);
   const highest = board.top + 38;
   const sun = sunSpot(hour, far, 104, highest);
   const clouds = cloudsAt(t, far, highest);
   const bright = brightAt(sun, clouds);
-  const come = EASE.out(ramp(t, 0, 30));
+  const come = soft(t, 0, 40);
   const corner = (floor.edge + floor.words) / 2 + 4;
   // a wide picture has room for the dial beside short words, or else below them
   const [beside, below] = [Math.min(0.86, (floor.edge - floor.words - 10) / 2 / (OUTER + 9)), Math.min(0.8, (floor.high - 14) / 124)];
@@ -247,7 +248,7 @@ export const SundialShadow: React.FC<SceneFx> = ({ zone, ...fx }) => {
     return { side, root, head: [headX, headY] as Spot, yaw: Math.max(-1, Math.min(1, (late[0] - boardX) / 210)) };
   });
   const beds = bedsOf();
-  const spikes = range(isShort ? 44 : 60).map((i) => { const q = (i + pick(i, "lavender")) / (isShort ? 44 : 60); const x = isShort ? mix(-floor.half, floor.half, q) : mix(-floor.words - 6, floor.words + 6, q); return { x, y: -lawn + 9 + 4 * pick(i, "lavender-y"), h: mix(13, 19, pick(i, "lavender-h")) * springAt(t - 6 - i * 0.4, 0.17, 0.13), lean: 5 * (pick(i, "lavender-lean") - 0.5) }; });
+  const spikes = range(isShort ? 44 : 60).map((i) => { const q = (i + pick(i, "lavender")) / (isShort ? 44 : 60); const x = isShort ? mix(-floor.half, floor.half, q) : mix(-floor.words - 6, floor.words + 6, q); return { x, y: -lawn + 9 + 4 * pick(i, "lavender-y"), h: mix(13, 19, pick(i, "lavender-h")) * springAt(t - 6 - i * 0.4, 0.105), lean: 5 * (pick(i, "lavender-lean") - 0.5) }; });
   const daisies = range(isShort ? 16 : 40).map((i): Spot => [mix(-floor.half + 4, floor.half - 4, (i + pick(i, "daisy")) / (isShort ? 16 : 40)), -4 - (isShort ? 12 + spare * 0.3 : 26) * pick(i, "daisy-y")]);
   const hive: Spot = [skep.x, skep.y - 26 * skep.k];
   const flower = (i: number, n: number): Spot => { const b = beds[i].blooms[n]; return garden([b.x, b.y - b.up - 5]); };
@@ -268,10 +269,10 @@ export const SundialShadow: React.FC<SceneFx> = ({ zone, ...fx }) => {
       <g transform={placeOf(board)}>
         <circle cx={n1(sun[0])} cy={n1(sun[1])} r="118" fill={`url(#${id}sun)`} opacity={n2(come * mix(0.5, 1, bright))} />
         {/* the way of the sun: hours behind it are gold */}
-        <path d={range(53).map((i) => mix(5.6, 18.7, i / 52)).filter((h) => h <= mix(5.6, 18.7, ramp(t, 4, 40))).map((h) => { const [x, y] = sunSpot(h, far, 104, highest); return oval(x, y, 1); }).join("")} fill="#C98B2C" />
-        <path d={HOURS.filter((h) => h <= hour).map((h) => { const [x, y] = sunSpot(h, far, 104, highest); return oval(x, y, 3.1); }).join("")} fill={GOLD.body} stroke={INK} strokeWidth="1.2" />
-        <g transform={`translate(0 ${n1((1 - come) * 30)})`} opacity={n2(ramp(t, 0, 10))}><Sun at={sun} r={21} turn={t * 0.45} bright={bright} /></g>
-        <g opacity={n2(ramp(t, 6, 22))}>{clouds.map((cloud, i) => <CloudShape key={i} {...cloud} />)}</g>
+        <path d={range(53).map((i) => mix(5.6, 18.7, i / 52)).filter((h) => h < drawn).map((h) => { const [x, y] = sunSpot(h, far, 104, highest); return oval(x, y, soft(drawn - h, 0, 0.7)); }).join("")} fill="#C98B2C" />
+        <path d={HOURS.filter((h) => h < hour).map((h) => { const [x, y] = sunSpot(h, far, 104, highest); return oval(x, y, 3.1 * soft(hour - h, 0, 1)); }).join("")} fill={GOLD.body} stroke={INK} strokeWidth="1.2" />
+        <g transform={`translate(0 ${n1((1 - come) * 30)})`} opacity={n2(soft(t, 0, 22))}><Sun at={sun} r={21} turn={t * 0.45} bright={bright} /></g>
+        <g opacity={n2(soft(t, 6, 36))}>{clouds.map((cloud, i) => <CloudShape key={i} {...cloud} />)}</g>
         <path d={oval(100 + cast * 0.62, 193, 50 + Math.abs(cast) * 0.42, 5.4) + oval(100 + cast * 0.2, 191, 50, 4)} fill="#33405E" opacity={n2(come * (0.12 + 0.2 * bright))} />
       </g>
       <g transform={`${placeOf(floor)} translate(0 ${n1((1 - come) * 170)})`}>
@@ -287,9 +288,9 @@ export const SundialShadow: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g transform={`translate(${n1(clock[0])} ${n1(clock[1])}) scale(${n2(scale)})`}><FlowerClock t={t} bright={bright} isLite={isLite} /></g>
       </g>
       <g transform={placeOf(floor)}>
-        {suns.map(({ side, root, head, yaw }) => <Sunflower key={side} root={root} head={head} r={isShort ? 27 : 30} yaw={yaw} grown={EASE.out(ramp(t, 4 + (side > 0 ? 6 : 0), 62 + (side > 0 ? 8 : 0)))} words={[wordsTop, wordsBottom]} side={-side} sway={sway * side} seed={side > 0 ? 40 : 0} />)}
+        {suns.map(({ side, root, head, yaw }) => <Sunflower key={side} root={root} head={head} r={isShort ? 27 : 30} yaw={yaw} grown={EASE.inOut(ramp(t, 4 + (side > 0 ? 8 : 0), 80 + (side > 0 ? 8 : 0)))} words={[wordsTop, wordsBottom]} side={-side} sway={sway * side} seed={side > 0 ? 40 : 0} />)}
         {butterfly && <Butterfly {...butterfly} />}
-        {t > 60 && flights.map((stops, i) => <Bee key={i} at={beeAt(stops, t - 60, i)} before={beeAt(stops, t - 62, i)} t={t + i * 3} way={wire(range(9).map((n) => beeAt(stops, t - 62 - n * 1.8, i)))} />)}
+        {t > 60 && flights.map((stops, i) => <Bee key={i} at={beeAt(stops, t - 60, i)} before={beeAt(stops, t - 62, i)} look={beeLook(stops, t - 60, i)} k={soft(t, 60, 84)} t={t + i * 3} way={wire(range(9).map((n) => beeAt(stops, t - 62 - n * 1.8, i)))} />)}
       </g>
     </Full>
   );
@@ -322,7 +323,7 @@ const Stand: React.FC<{ s: number; lean?: number; k?: number; children: React.Re
 const Cottage: React.FC<{ t: number; isWinter?: boolean }> = ({ t, isWinter }) => (
   <>
     <path d={box(10, -72, 9, 20)} fill="#B5533C" stroke={INK} strokeWidth="2" /><path d="M10.6 -66h7.8M10.6 -61h7.8M14.6 -72v6M13 -66v5" stroke="#7D3222" strokeWidth="0.9" /><path d={box(8.4, -74.4, 12.2, 3.6)} fill={isWinter ? SNOW.body : "#D9CDB8"} stroke={INK} strokeWidth="1.7" />
-    {[0, 1, 2].map((i) => { const s = ((t * 0.7 + i * 17) % 51) / 51; return <circle key={i} cx={n1(15 + 9 * s + 3 * Math.sin(s * 6))} cy={n1(-78 - 20 * s)} r={n1(2.4 + 5 * s)} fill={isWinter ? "#E9EFF8" : "none"} stroke="#7C879C" strokeWidth="1.3" opacity={n2(isWinter ? 1 - s : 0.5 * (1 - s))} />; })}
+    {[0, 1, 2].map((i) => { const s = ((t * 0.45 + i * 17) % 51) / 51; return <circle key={i} cx={n1(15 + 9 * s + 3 * Math.sin(s * 6))} cy={n1(-78 - 20 * s)} r={n1(2.4 + 5 * s)} fill={isWinter ? "#E9EFF8" : "none"} stroke="#7C879C" strokeWidth="1.3" opacity={n2((isWinter ? 1 - s : 0.5 * (1 - s)) * soft(s, 0, 0.26))} />; })}
     <path d="M-30 1V-35H30V1Z" fill="#FFF6E2" stroke={INK} strokeWidth="2.4" /><path d="M14 0V-34H29V0Z" fill="#E6D5B4" />
     <path d="M-29 -33L-17 -1M-29 -17H-9M9 -17H29M-9 -34V0M9 -34V0M29 -33L18 -1M-29 -1H29" stroke={WOOD.dark} strokeWidth="2.8" />
     <path d="M-5.6 0V-19Q0 -24 5.6 -19V0Z" fill={isWinter ? "#B23A2C" : "#2F7D5B"} stroke={INK} strokeWidth="1.8" /><path d="M0 -20V-1" stroke={INK} strokeWidth="0.8" /><circle cx="3" cy="-9.6" r="1" fill={GOLD.body} />
@@ -336,7 +337,7 @@ const Cottage: React.FC<{ t: number; isWinter?: boolean }> = ({ t, isWinter }) =
 /** A stork on its nest; now and then it throws its head back and clatters. */
 const Stork: React.FC<{ t: number }> = ({ t }) => {
   const back = Math.max(0, Math.sin(t / 15)) ** 3;
-  const clatter = back > 0.5 ? 2.4 * Math.abs(Math.sin(t * 1.6)) : 0;
+  const clatter = 2.4 * soft(back, 0.4, 0.9) * Math.sin(t * 0.3) ** 2;
   return (
     <g transform="translate(-12 -61)">
       <path d="M-13 1Q0 8 13 1L11 -5H-11Z" fill={WOOD.body} stroke={INK} strokeWidth="1.8" /><path d="M-14 -4L6 1M-6 -7L14 -1M-12 1L4 -7M14 -5L-4 2" stroke={WOOD.dark} strokeWidth="1.4" />
@@ -347,7 +348,7 @@ const Stork: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 const Lamb: React.FC<{ t: number; seed: number }> = ({ t, seed }) => {
-  const nod = 16 * Math.max(0, Math.sin(t / 13 + seed));
+  const nod = 16 * Math.max(0, Math.sin(t / 17 + seed)) ** 2;
   return (
     <>
       <path d="M-7 -6V0M-3 -6V0M4 -6V0M8 -6V0" stroke={INK} strokeWidth="2.8" />
@@ -423,7 +424,7 @@ const Autumn: React.FC<{ t: number; lean: number }> = ({ t, lean }) => {
       <Stand s={-120} k={1.1}>
         <path d="M-17 1L-14 -58H14L17 1Z" fill="#CFC5B4" stroke={INK} strokeWidth="2.6" /><path d="M5 0L7 -57H13L16 0Z" fill="#A3967F" /><path d="M-18 -58V-70H-11V-65H-3.6V-70H3.6V-65H11V-70H18V-58Z" fill="#DDD4C4" stroke={INK} strokeWidth="2.3" />
         <path d="M-12 -48h7M2 -44h7M-13 -30h6M3 -26h8M-14 -12h7M6 -10h8M-6 -20h6" stroke="#8D7B5F" strokeWidth="1.5" /><path d="M-3 -36V-42Q0 -46 3 -42V-36Z" fill={INK} /><path d="M-5 1V-9Q0 -15 5 -9V1Z" fill={WOOD.dark} stroke={INK} strokeWidth="1.6" />
-        <path d="M0 -66V-88" stroke={INK} strokeWidth="2.4" /><path d={`M0 -88Q8 ${n1(-91 + 2 * Math.sin(t / 5))} 12 ${n1(-86 + 2 * Math.sin(t / 5 + 1))}T23 ${n1(-84 + 3 * Math.sin(t / 5 + 2))}V${n1(-76 + 3 * Math.sin(t / 5 + 2))}Q16 -74 12 ${n1(-78 + 2 * Math.sin(t / 5 + 1))}T0 -78Z`} fill={COLORS.red} stroke={INK} strokeWidth="1.8" />
+        <path d="M0 -66V-88" stroke={INK} strokeWidth="2.4" /><path d={`M0 -88Q8 ${n1(-91 + 2 * Math.sin(t / 10))} 12 ${n1(-86 + 2 * Math.sin(t / 10 + 1))}T23 ${n1(-84 + 3 * Math.sin(t / 10 + 2))}V${n1(-76 + 3 * Math.sin(t / 10 + 2))}Q16 -74 12 ${n1(-78 + 2 * Math.sin(t / 10 + 1))}T0 -78Z`} fill={COLORS.red} stroke={INK} strokeWidth="1.8" />
       </Stand>
       {/* vines on wires with ripe grapes */}
       <Stand s={-46}><path d="M-34 -24H38M-34 -13H38" stroke="#6D7A94" strokeWidth="1.2" /></Stand>
@@ -443,7 +444,7 @@ const Autumn: React.FC<{ t: number; lean: number }> = ({ t, lean }) => {
       {/* roll of straw, a kite tied to it */}
       <Stand s={104} lean={lean * 0.2}>
         <path d={`M4 -28Q${n1(14 + lean)} -40 ${n1(kite[0])} ${n1(kite[1])}`} fill="none" stroke={INK} strokeWidth="1.1" />
-        <g transform={`translate(${n1(kite[0])} ${n1(kite[1])}) rotate(${n1(18 + 9 * Math.sin(t / 13))})`}><path d="M0 -17L11 -3L0 15L-11 -3Z" fill={COLORS.blue} stroke={INK} strokeWidth="2.1" /><path d="M0 -17L11 -3H0ZM0 15L-11 -3H0Z" fill={GOLD.body} /><path d="M0 -17V15M-11 -3H11" stroke={INK} strokeWidth="1.1" /><path d={`M0 15Q${n1(5 * Math.sin(t / 6))} 22 0 28T${n1(4 * Math.sin(t / 6 + 1))} 41`} fill="none" stroke={INK} strokeWidth="1.3" /><path d="M-4 20L4 24V20L-4 24ZM-4 31L4 35V31L-4 35Z" fill={COLORS.red} stroke={INK} strokeWidth="0.8" /></g>
+        <g transform={`translate(${n1(kite[0])} ${n1(kite[1])}) rotate(${n1(18 + 9 * Math.sin(t / 13))})`}><path d="M0 -17L11 -3L0 15L-11 -3Z" fill={COLORS.blue} stroke={INK} strokeWidth="2.1" /><path d="M0 -17L11 -3H0ZM0 15L-11 -3H0Z" fill={GOLD.body} /><path d="M0 -17V15M-11 -3H11" stroke={INK} strokeWidth="1.1" /><path d={`M0 15Q${n1(5 * Math.sin(t / 11))} 22 0 28T${n1(4 * Math.sin(t / 11 + 1))} 41`} fill="none" stroke={INK} strokeWidth="1.3" /><path d="M-4 20L4 24V20L-4 24ZM-4 31L4 35V31L-4 35Z" fill={COLORS.red} stroke={INK} strokeWidth="0.8" /></g>
         <circle cy="-15" r="16" fill="#E9B95A" stroke={INK} strokeWidth="2.6" /><path d="M0 -15a3 3 0 0 1 5 2a6 6 0 0 1 -11 2a9 9 0 0 1 17 -5a12 12 0 0 1 -23 4a13 13 0 0 1 13 -16" fill="none" stroke="#A8761F" strokeWidth="1.7" /><path d="M-11 -22Q-7 -28 0 -28.4" fill="none" stroke="#FFE9A8" strokeWidth="1.9" />
       </Stand>
       <Stand s={136}><path d="M-6 1V-6H-1V1ZM7 1V-4H11V1Z" fill="#F4EBDA" stroke={INK} strokeWidth="1.5" /><path d="M-12 -5Q-10 -15 -3.4 -15Q3 -15 5 -5ZM3 -3.6Q5 -10 9 -10Q13 -10 15 -3.6Z" fill={COLORS.red} stroke={INK} strokeWidth="1.8" /><path d={oval(-6, -9, 1.3) + oval(-1.6, -11, 1.4) + oval(1, -7.4, 1) + oval(9, -7, 1)} fill="#fff" /></Stand>
@@ -469,7 +470,7 @@ const Winter: React.FC<{ t: number; lean: number }> = ({ t, lean }) => (
     {/* bird table with a bullfinch */}
     <Stand s={70}>
       <path d="M0 1V-26M-8 1L0 -9L8 1" fill="none" stroke={INK} strokeWidth="4.6" /><path d="M0 1V-26M-8 1L0 -9L8 1" fill="none" stroke={WOOD.lit} strokeWidth="2" /><path d="M-15 -29H15V-25H-15ZM-11 -29V-43M11 -29V-43" fill={WOOD.lit} stroke={INK} strokeWidth="2" /><path d="M-19 -42L0 -56L19 -42Z" fill={WOOD.body} stroke={INK} strokeWidth="2" /><path d="M-20 -42Q-10 -57 0 -58.6Q11 -57 20 -42Q15 -38.6 11 -43Q6 -46 1 -42Q-4 -38 -9 -43Q-15 -46 -20 -42Z" fill={SNOW.body} stroke={INK} strokeWidth="1.8" />
-      <g transform={`translate(-2 -33) rotate(${n1(24 * Math.max(0, Math.sin(t / 6)) ** 4)})`}><path d="M-7 3L-12 6" stroke={INK} strokeWidth="2.6" /><path d="M-7 2Q-5 -6 2 -6Q8 -5 6 1Q3 5 -3 4.4Z" fill={COLORS.red} stroke={INK} strokeWidth="1.5" /><path d="M-7 2Q-4 -4 0 -4Q-1 2 -7 2ZM1 -6Q7 -7.4 7 -2Q3 -2 1 -6Z" fill={INK} /><circle cx="4.4" cy="-3.6" r="0.7" fill="#fff" /></g>
+      <g transform={`translate(-2 -33) rotate(${n1(24 * Math.max(0, Math.sin(t / 12)) ** 4)})`}><path d="M-7 3L-12 6" stroke={INK} strokeWidth="2.6" /><path d="M-7 2Q-5 -6 2 -6Q8 -5 6 1Q3 5 -3 4.4Z" fill={COLORS.red} stroke={INK} strokeWidth="1.5" /><path d="M-7 2Q-4 -4 0 -4Q-1 2 -7 2ZM1 -6Q7 -7.4 7 -2Q3 -2 1 -6Z" fill={INK} /><circle cx="4.4" cy="-3.6" r="0.7" fill="#fff" /></g>
     </Stand>
     {/* sledge on the ice */}
     <Stand s={116 + lean * 1.2}>
@@ -516,32 +517,35 @@ const YearWorld: React.FC<{ world: World; t: number; id: string }> = ({ world: {
   );
 };
 /** The arch over the object: one old branch in two pots; blossom, cherries, red leaves, snow follow each other from right to left. */
+/** The first `q` steps of a way, also a part of a step. */
+const upTo = (way: Spot[], q: number): Spot[] => { const n = Math.min(way.length - 2, Math.floor(q)); const s = Math.min(1, q - n); return [...way.slice(0, n + 1), [mix(way[n][0], way[n + 1][0], s), mix(way[n][1], way[n + 1][1], s)]]; };
 const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, wide }) => {
   const { way, twigs } = archOf(top, wide);
-  const grown = EASE.inOut(ramp(t, 4, 44));
+  const grown = EASE.inOut(ramp(t, 4, 64));
+  const shoot = ({ s }: Twig) => soft(grown - Math.min(s, 1 - s) * 2, 0, 0.16); // a twig comes out where the branch has passed
   const parts: { twig: Twig; season: number; k: number }[] = twigs.filter(({ s }) => Math.min(s, 1 - s) * 2 < grown).flatMap((twig) => {
     const { season, age } = placeSeason(t, twig.s);
-    const born = season === 0 ? springAt(t - 8 - Math.min(twig.s, 1 - twig.s) * 74, 0.24, 0.16) : springAt(age - 4, 0.24, 0.16);
-    const old = season > 0 ? 1 - ramp(age, 0, 9) : 0;
+    const born = season === 0 ? springAt(t - 14 - Math.min(twig.s, 1 - twig.s) * 90, 0.12) : springAt(age - 8, 0.12);
+    const old = season > 0 ? 1 - soft(age, 0, 22) : 0;
     return [{ twig, season: season % 4, k: born }, ...(old > 0.02 ? [{ twig, season: (season + 3) % 4, k: old }] : [])].filter(({ k }) => k > 0.02);
   });
   const of = (season: number, share = 1, rest = 0) => parts.filter((q) => q.season === season && q.twig.seed % share === rest);
   const tip = ({ x, y, out, long }: Twig, k: number, far = 1): Spot => [x + out[0] * long * k * far, y + out[1] * long * k * far];
   const spin = ([dx, dy]: Spot, a: number): Spot => [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
-  const leaves = (list: typeof parts, size: number, wag = 0) => list.map(({ twig, k }) => [-0.62, 0.62].map((a, i) => leafShape(twig.x, twig.y, spin(twig.out, a + wag * Math.sin(t / 9 + twig.seed + i)), twig.long * size * k * (i ? 0.84 : 1))).join("")).join("");
-  const veins = (list: typeof parts, size: number, wag = 0) => list.map(({ twig, k }) => [-0.62, 0.62].map((a, i) => { const [dx, dy] = spin(twig.out, a + wag * Math.sin(t / 9 + twig.seed + i)); const long = twig.long * size * k * (i ? 0.84 : 1) * 0.72; return `M${n1(twig.x + dx * long * 0.2)} ${n1(twig.y + dy * long * 0.2)}L${n1(twig.x + dx * long)} ${n1(twig.y + dy * long)}`; }).join("")).join("");
+  const leaves = (list: typeof parts, size: number, wag = 0) => list.map(({ twig, k }) => [-0.62, 0.62].map((a, i) => leafShape(twig.x, twig.y, spin(twig.out, a + wag * Math.sin(t / 15 + twig.seed + i)), twig.long * size * k * (i ? 0.84 : 1))).join("")).join("");
+  const veins = (list: typeof parts, size: number, wag = 0) => list.map(({ twig, k }) => [-0.62, 0.62].map((a, i) => { const [dx, dy] = spin(twig.out, a + wag * Math.sin(t / 15 + twig.seed + i)); const long = twig.long * size * k * (i ? 0.84 : 1) * 0.72; return `M${n1(twig.x + dx * long * 0.2)} ${n1(twig.y + dy * long * 0.2)}L${n1(twig.x + dx * long)} ${n1(twig.y + dy * long)}`; }).join("")).join("");
   // much snow stays where the branch lies flat, little where it is steep
   const snowOn = ({ x, y, seed }: Twig, k: number, grow: number, lift = 0) => { const size = k * mix(1, 0.42, ramp(y, top + 8, top + 105)); return oval(x - lift * 0.5, y - 3.4 - lift, (7.6 + (seed % 3)) * size + grow, 4.2 * size + grow); };
   const mounds = of(3).filter(({ twig }) => twig.s > 0.16 && twig.s < 0.84);
   const mound = (grow: number, lift = 0) => mounds.map(({ twig, k }) => snowOn(twig, k, grow, lift)).join("");
-  const half = Math.max(2, Math.round(grown * 30));
-  const branch = wire(way.slice(0, half + 1)) + wire(way.slice(60 - half));
+  const halves = [upTo(way, grown * 30), upTo([...way].reverse(), grown * 30)];
+  const branch = halves.map(wire).join("");
   const nest = way[41];
-  const inNest = placeSeason(t, 0.68).season % 4;
+  const inNest = (kind: number) => { const k = shareAt(t, 0.68, kind); return k > 0.02 && `translate(0 ${n1(-4 * (1 - k))}) scale(${n2(k)})`; };
   return (
     <>
-      <path d={branch} fill="none" stroke={INK} strokeWidth="8" /><path d={branch} fill="none" stroke="#8A5A34" strokeWidth="5" /><path d={wire(way.slice(0, half + 1).map(([x, y]) => [x - 0.8, y - 1.1])) + wire(way.slice(60 - half).map(([x, y]) => [x - 0.8, y - 1.1]))} fill="none" stroke="#C08A56" strokeWidth="1.5" strokeDasharray="9 4" />
-      <path d={parts.map(({ twig, k }) => { const [x, y] = tip(twig, Math.max(k, twig.seed % 2 ? 0.8 : 0.5)); return `M${n1(twig.x)} ${n1(twig.y)}L${n1(x)} ${n1(y)}`; }).join("")} stroke="#6E4320" strokeWidth="1.7" />
+      <path d={branch} fill="none" stroke={INK} strokeWidth="8" /><path d={branch} fill="none" stroke="#8A5A34" strokeWidth="5" /><path d={halves.map((half) => wire(half.map(([x, y]) => [x - 0.8, y - 1.1]))).join("")} fill="none" stroke="#C08A56" strokeWidth="1.5" strokeDasharray="9 4" />
+      <path d={parts.map(({ twig, k }) => { const [x, y] = tip(twig, Math.max(k, twig.seed % 2 ? 0.8 : 0.5) * shoot(twig)); return `M${n1(twig.x)} ${n1(twig.y)}L${n1(x)} ${n1(y)}`; }).join("")} stroke="#6E4320" strokeWidth="1.7" />
       {/* spring */}
       <path d={leaves(of(0, 3, 0), 0.9)} fill="#A5D65F" stroke={INK} strokeWidth="1.2" />
       <path d={of(0).map(({ twig, k }) => blossom(...tip(twig, k, 0.75), 5.6 * k, twig.seed)).join("")} fill="#FBB7CE" stroke={INK} strokeWidth="1.5" /><path d={of(0).map(({ twig, k }) => blossom(...tip(twig, k, 0.75), 4.4 * k, twig.seed)).join("")} fill="#FFDCE7" /><path d={of(0).map(({ twig, k }) => oval(...tip(twig, k, 0.75), 1.5 * k)).join("")} fill="#D6457B" />
@@ -558,20 +562,20 @@ const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, 
       <path d={of(3, 6, 3).map(({ twig, k }) => { const [x, y] = tip(twig, k, 1); return [oval(x - 2, y, 2 * k), oval(x + 2, y - 0.6, 2 * k), oval(x, y + 2.6, 2 * k)].join(""); }).join("")} fill={COLORS.red} stroke={INK} strokeWidth="1" />
       {/* a nest: eggs, a singing blackbird, a leaf, a cap of snow */}
       {grown > 0.72 && (
-        <g transform={`translate(${n1(nest[0])} ${n1(nest[1] - 3)}) scale(${n2(springAt(t - 38, 0.24, 0.16))})`}>
-          {inNest === 0 && <path d={oval(-4.6, -7, 3.2, 4) + oval(4.6, -7, 3.2, 4) + oval(0, -8.4, 3.2, 4.2)} fill="#8FD3E8" stroke={INK} strokeWidth="1.3" />}
-          {inNest === 1 && <g transform={`translate(0 -9) rotate(${n1(7 * Math.sin(t / 7))})`}><path d="M-9 4L-18 1L-9 -1Q-6 -8 2 -8Q10 -8 9 0Q7 6 -2 6Z" fill="#2A2530" stroke={INK} strokeWidth="1.5" /><path d={`M8.6 -4.6L16 ${n1(-5.6 - 1.8 * Math.abs(Math.sin(t / 3)))}L9 -2ZM8.8 -2L15 ${n1(-0.8 + Math.abs(Math.sin(t / 3)))}L8 -0.6Z`} fill="#F5A52A" stroke={INK} strokeWidth="0.9" /><circle cx="4.8" cy="-4" r="1.7" fill="#F5A52A" /><circle cx="4.8" cy="-4" r="0.8" fill={INK} /></g>}
-          {inNest === 2 && <path d={leafShape(-7, -3, [0.86, -0.5], 17)} fill="#F5A52A" stroke={INK} strokeWidth="1.4" />}
-          {inNest === 3 && <path d="M-13 -4Q-10 -13 0 -13Q10 -13 13 -4Q6 -1 0 -3Q-7 -1 -13 -4Z" fill={SNOW.body} stroke={INK} strokeWidth="1.7" />}
+        <g transform={`translate(${n1(nest[0])} ${n1(nest[1] - 3)}) scale(${n2(springAt(t - 46, 0.12))})`}>
+          {inNest(0) && <path transform={inNest(0) || ""} d={oval(-4.6, -7, 3.2, 4) + oval(4.6, -7, 3.2, 4) + oval(0, -8.4, 3.2, 4.2)} fill="#8FD3E8" stroke={INK} strokeWidth="1.3" />}
+          {inNest(1) && <g transform={`${inNest(1)} translate(0 -9) rotate(${n1(5 * Math.sin(t / 15))})`}><path d="M-9 4L-18 1L-9 -1Q-6 -8 2 -8Q10 -8 9 0Q7 6 -2 6Z" fill="#2A2530" stroke={INK} strokeWidth="1.5" /><path d={`M8.6 -4.6L16 ${n1(-5.6 - 1.8 * Math.sin(t / 8) ** 2)}L9 -2ZM8.8 -2L15 ${n1(-0.8 + Math.sin(t / 8) ** 2)}L8 -0.6Z`} fill="#F5A52A" stroke={INK} strokeWidth="0.9" /><circle cx="4.8" cy="-4" r="1.7" fill="#F5A52A" /><circle cx="4.8" cy="-4" r="0.8" fill={INK} /></g>}
+          {inNest(2) && <path transform={inNest(2) || ""} d={leafShape(-7, -3, [0.86, -0.5], 17)} fill="#F5A52A" stroke={INK} strokeWidth="1.4" />}
+          {inNest(3) && <path transform={inNest(3) || ""} d="M-13 -4Q-10 -13 0 -13Q10 -13 13 -4Q6 -1 0 -3Q-7 -1 -13 -4Z" fill={SNOW.body} stroke={INK} strokeWidth="1.7" />}
           <path d="M-13 -5Q-11 7 0 7Q11 7 13 -5Q0 0 -13 -5Z" fill={WOOD.body} stroke={INK} strokeWidth="1.8" /><path d="M-11 -2Q0 5 11 -1M-9 2Q2 6 9 1M-15 -5L-5 1M15 -6L4 2" fill="none" stroke={WOOD.dark} strokeWidth="1.3" />
         </g>
       )}
       {[way[0], way[60]].map(([x, y], i) => {
-        const winter = placeSeason(t, i).season % 4 === 3 ? springAt(placeSeason(t, i).age, 0.2, 0.2) : 0;
+        const winter = shareAt(t, i, 3);
         return (
-          <g key={i} transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(springAt(t, 0.2, 0.16))})`}>
+          <g key={i} transform={`translate(${n1(x)} ${n1(y)}) scale(${n2(springAt(t, 0.124))})`}>
             <ellipse cx="3" cy="20" rx="19" ry="3.4" fill={INK} opacity="0.2" /><path d="M-12 1L-9 20H9L12 1Z" fill="#D9703F" stroke={INK} strokeWidth="2.2" /><path d="M5 2L4 19H8L11 2Z" fill="#A84C24" /><path d={box(-14, -4.4, 28, 7)} fill="#E98A56" stroke={INK} strokeWidth="2.1" /><path d="M-9 8L-7.8 16" stroke="#FFC39B" strokeWidth="1.8" />
-            {winter > 0.05 && <path d={`M-15 -3Q-13 ${n1(-3 - 8 * winter)} 0 ${n1(-3 - 8.6 * winter)}Q13 ${n1(-3 - 8 * winter)} 15 -3Q9 0 4 -2.4Q-2 1 -7 -2Q-12 0 -15 -3Z`} fill={SNOW.body} stroke={INK} strokeWidth="1.7" />}
+            {winter > 0.02 && <path opacity={n2(soft(winter, 0, 0.3))} d={`M-15 -3Q-13 ${n1(-3 - 8 * winter)} 0 ${n1(-3 - 8.6 * winter)}Q13 ${n1(-3 - 8 * winter)} 15 -3Q9 0 4 -2.4Q-2 1 -7 -2Q-12 0 -15 -3Z`} fill={SNOW.body} stroke={INK} strokeWidth="1.7" />}
           </g>
         );
       })}
@@ -582,10 +586,10 @@ const YearArch: React.FC<{ t: number; top: number; wide: number }> = ({ t, top, 
 const SummerBirds: React.FC<{ t: number; wide: number; middle: number }> = ({ t, wide, middle }) => (
   <>
     {[0, 1, 2].map((i) => {
-      const a = t * (0.045 + 0.006 * i) + i * 2.2;
+      const a = t * (0.032 + 0.004 * i) + i * 2.2;
       const at = (q: number): Spot => [100 + (wide - 24 - i * 9) * Math.cos(q), middle + (34 + 7 * i) * Math.sin(q * 2 + i) * 0.8];
       const [[x, y], [u, v]] = [at(a), at(a + 0.02)];
-      const flap = Math.sin(t * 0.9 + i * 2) * Math.max(0.2, Math.sin(t / 11 + i));
+      const flap = Math.sin(t * 0.4 + i * 2) * mix(0.2, 1, soft(Math.sin(t / 19 + i), -0.6, 0.9));
       return <g key={i} transform={`translate(${n1(x)} ${n1(y)}) rotate(${n1((Math.atan2(v - y, u - x) * 180) / Math.PI)}) scale(1.25)`}><path d={`M8 0Q4 -2.6 -1 -1.6Q-5 ${n1(-9 - 4 * flap)} -12 ${n1(-11 - 6 * flap)}Q-9 -5 -6 -0.8L-14 -3L-10 0L-14 3L-6 0.8Q-9 5 -12 ${n1(11 - 6 * flap)}Q-5 ${n1(9 - 4 * flap)} -1 1.6Q4 2.6 8 0Z`} fill="#223B78" stroke={INK} strokeWidth="1.1" /><path d="M7.4 0Q5 -1.6 3 -1.4V1.4Q5 1.6 7.4 0Z" fill={COLORS.red} /></g>;
     })}
   </>
@@ -602,7 +606,7 @@ export const SeasonsTurn: React.FC<SceneFx> = ({ zone, ...fx }) => {
   if (!isOn) return null;
   const { board, floor, isShort } = page;
   const worlds = worldsOf(page);
-  const come = EASE.out(ramp(t, 0, 34));
+  const come = soft(t, 0, 42);
   const wide = isShort ? Math.min(140, (board.right - board.left) / 2 - 38) : 150;
   const [, high] = page.toFloor([0, board.top]);
   const season = Math.max(0, Math.floor(yearAt(t) + 0.5));
@@ -669,6 +673,13 @@ const Sheet: React.FC<{ day: Day; isBack?: boolean; isTorn?: boolean }> = ({ day
   );
 };
 const Peg: React.FC = () => <><path d="M-3.4 -7H3.4L2.6 7H0.6L0 1L-0.6 7H-2.6Z" fill={WOOD.lit} stroke={INK} strokeWidth="1.4" /><path d="M-3.6 -1H3.6" stroke="#8D97AA" strokeWidth="1.6" /></>;
+/** A sheet that is torn off: it hangs by its right corner and the free corner rolls up. `rip` 0 = flat, 1 = comes off. */
+const TornSheet: React.FC<{ day: Day; rip: number }> = ({ day, rip }) => (
+  <g transform={`translate(${SHEET_W / 2} 0) rotate(${n2(-19 * rip)}) skewX(${n2(9 * rip)}) translate(${-SHEET_W / 2} ${n2(2.9 * rip)}) scale(1 ${n2(1 - 0.1 * rip)})`}>
+    <Sheet day={day} isTorn />
+    {rip > 0.03 && <path d={`M${-SHEET_W / 2} ${n1(SHEET_H - 26 * rip)}Q${n1(-SHEET_W / 2 + 13 * rip)} ${n1(SHEET_H - 19 * rip)} ${n1(-SHEET_W / 2 + 23 * rip)} ${SHEET_H}Q${n1(-SHEET_W / 2 + 7 * rip)} ${n1(SHEET_H - 5 * rip)} ${-SHEET_W / 2} ${n1(SHEET_H - 26 * rip)}Z`} fill={PAPER.dark} stroke={INK} strokeWidth="1.2" />}
+  </g>
+);
 /** The calendar on its wooden stand: the block gets thinner, stubs of torn sheets stay under the clamp. */
 const TearCalendar: React.FC<{ t: number }> = ({ t }) => {
   const gone = DAYS.slice(0, COUNT).filter((_, i) => t >= tornAt(i)).length;
@@ -687,17 +698,11 @@ const TearCalendar: React.FC<{ t: number }> = ({ t }) => {
         {/* the block: edges of the sheets that are still there */}
         <path d={range(left).map((i) => box(-w + (left - i) * 0.75, (left - i) * 0.9, SHEET_W * k, h)).join("")} fill={PAPER.body} stroke={INK} strokeWidth="0.9" />
         <g transform={`scale(${k})`}><Sheet day={DAYS[Math.min(COUNT, gone + (rip > 0 ? 1 : 0))]} /></g>
-        {rip > 0 && (
-          <g transform={`translate(${n1(w)} 0) rotate(${n1(-19 * rip)}) skewX(${n1(9 * rip)}) translate(${n1(-w)} ${n1(5 * rip)}) scale(${k} ${n2(k * (1 - 0.1 * rip))})`}>
-            <Sheet day={DAYS[gone]} isTorn />
-            {/* the free corner rolls up */}
-            <path d={`M${-SHEET_W / 2} ${n1(SHEET_H - 26 * rip)}Q${n1(-SHEET_W / 2 + 13 * rip)} ${n1(SHEET_H - 19 * rip)} ${n1(-SHEET_W / 2 + 23 * rip)} ${SHEET_H}Q${n1(-SHEET_W / 2 + 7 * rip)} ${n1(SHEET_H - 5 * rip)} ${-SHEET_W / 2} ${n1(SHEET_H - 26 * rip)}Z`} fill={PAPER.dark} stroke={INK} strokeWidth="1.2" />
-          </g>
-        )}
+        {rip > 0 && <g transform={`scale(${k})`}><TornSheet day={DAYS[gone]} rip={rip} /></g>}
         {gone > 0 && <path d={`M${n1(-w)} -2${range(25).map((i) => `L${n1(-w + (i * w) / 12)} ${n1((i % 2 ? 3.4 : 1.2) + 2 * pick(i + gone, "stub"))}`).join("")}V-3Z`} fill={PAPER.dark} stroke={INK} strokeWidth="0.9" />}
         <path d={box(-w - 4, -9, SHEET_W * k + 8, 10)} fill="#8D97AA" stroke={INK} strokeWidth="2.2" /><path d={`M${n1(-w)} -6.4H${n1(w)}`} stroke="#E4EAF3" strokeWidth="1.8" /><path d={oval(-w + 5, -3.6, 2.7) + oval(w - 5, -3.6, 2.7)} fill={GOLD.body} stroke={INK} strokeWidth="1.2" />
       </g>
-      {range(COUNT).map((i) => { const bits = crumbsAt(i, t); return bits.length > 0 && <path key={i} d={bits.map(({ x, y, turn }) => { const a = (turn * Math.PI) / 180; const [c, s] = [Math.cos(a) * 2, Math.sin(a) * 2]; const [bx, by] = [x, y - h - 10]; return poly([[bx + c, by + s], [bx - s, by + c], [bx - c, by - s * 0.4]]); }).join("")} fill={PAPER.body} stroke={INK} strokeWidth="0.9" />; })}
+      {range(COUNT).map((i) => { const bits = crumbsAt(i, t); return bits.length > 0 && <path key={i} opacity={n2(crumbsSeen(i, t))} d={bits.map(({ x, y, turn }) => { const a = (turn * Math.PI) / 180; const [c, s] = [Math.cos(a) * 2, Math.sin(a) * 2]; const [bx, by] = [x, y - h - 10]; return poly([[bx + c, by + s], [bx - s, by + c], [bx - c, by - s * 0.4]]); }).join("")} fill={PAPER.body} stroke={INK} strokeWidth="0.9" />; })}
     </>
   );
 };
@@ -713,7 +718,7 @@ const BookPile: React.FC<{ t: number }> = ({ t }) => (
     <path d="M10 -41V-34Q12 -30 14 -34V-41Z" fill={GOLD.body} stroke={INK} strokeWidth="1.2" />
     <g transform="translate(-10 -40)">
       <path d="M11 -18Q21 -18 20 -10Q19 -4 11 -5" fill="none" stroke={INK} strokeWidth="5.6" /><path d="M11 -18Q21 -18 20 -10Q19 -4 11 -5" fill="none" stroke="#FFD04F" strokeWidth="2.4" /><path d="M-13 -23H13L11 -1Q0 2 -11 -1Z" fill="#FFD04F" stroke={INK} strokeWidth="2.3" /><path d="M5 -22H12L10 -1.4Q8 0 4 0Z" fill="#D9A41E" /><ellipse cy="-23" rx="13" ry="3.6" fill="#6E4320" stroke={INK} strokeWidth="2" /><path d="M-9 -17L-8 -6" stroke="#FFF0B8" strokeWidth="2.2" />
-      <path d={[0, 1].map((i) => { const x = -4 + i * 8; const b = 3.4 * Math.sin(t / 9 + i * 2); return `M${x} -29q${n1(-4 - b)} -5 0 -10t${n1(b * 0.6)} -10`; }).join("")} fill="none" stroke="#8D97AA" strokeWidth="1.9" opacity="0.75" />
+      <path d={[0, 1].map((i) => { const x = -4 + i * 8; const b = 3.4 * Math.sin(t / 14 + i * 2); return `M${x} -29q${n1(-4 - b)} -5 0 -10t${n1(b * 0.6)} -10`; }).join("")} fill="none" stroke="#8D97AA" strokeWidth="1.9" opacity="0.75" />
     </g>
   </>
 );
@@ -733,7 +738,7 @@ const LetterBlocks: React.FC<{ t: number }> = ({ t }) => (
 );
 /** A plant that gets one leaf more for every word. */
 const WordPlant: React.FC<{ t: number }> = ({ t }) => {
-  const grown = range(COUNT + 1).map((i) => (i === 0 ? 1 : springAt(t - hangsAt(i - 1) + 6, 0.2, 0.14)));
+  const grown = range(COUNT + 1).map((i) => (i === 0 ? 1 : springAt(t - hangsAt(i - 1) + 6, 0.124)));
   const high = 12 + grown.reduce((a, b) => a + b, 0) * 6.6;
   const sway = 2 * Math.sin(t / 23);
   const at = (s: number): Spot => [sway * s * s * 2 + 3 * Math.sin(s * 5), -28 - high * s];
@@ -750,14 +755,15 @@ const WordPlant: React.FC<{ t: number }> = ({ t }) => {
 /** A notebook that lies on the desk; the pencil ticks every word that has arrived. */
 const TickList: React.FC<{ t: number }> = ({ t }) => {
   const spot = (i: number): Spot => [-32 + (i % 3) * 25, i > 2 ? -8 : -19];
-  const last = range(COUNT).filter((i) => t >= hangsAt(i) - 8).pop() ?? -1;
-  const drawn = (i: number) => ramp(t, hangsAt(i), hangsAt(i) + 9);
-  const next = EASE.inOut(ramp(t, last < 0 ? 0 : hangsAt(last) - 8, last < 0 ? 1 : hangsAt(last)));
+  const move = 18; // ticks the pencil takes to the next word, the rest of the time it draws or waits
+  const last = range(COUNT).filter((i) => t >= hangsAt(i) - move).pop() ?? -1;
+  const drawn = (i: number) => soft(t, hangsAt(i), hangsAt(i) + 18);
+  const next = last < 0 ? 1 : soft(t, hangsAt(last) - move, hangsAt(last));
   const [fx, fy] = last > 0 ? spot(last - 1) : [50, -14];
   const [tx, ty] = last < 0 ? [50, -14] : spot(last);
-  const q = last < 0 ? 0 : drawn(last);
+  const q = last < 0 ? 1 : drawn(last);
   const [dx, dy] = q < 0.4 ? [mix(-4, -1, q / 0.4), mix(0, 3, q / 0.4)] : [mix(-1, 6, (q - 0.4) / 0.6), mix(3, -5, (q - 0.4) / 0.6)];
-  const [px, py] = [mix(fx + 6, tx + dx, next), mix(fy - 5, ty + dy, next) - 7 * Math.sin(Math.PI * next)];
+  const [px, py] = [mix(fx + 6, tx + dx, next), mix(fy - 5, ty + dy, next) - 7 * hump(next, 1)];
   return (
     <g transform="skewX(-16)">
       <path d="M-54 2H52V-29H-54Z" fill={INK} opacity="0.2" transform="translate(5 3)" /><path d="M-54 1H52V-30H-54Z" fill="#8D6BE8" stroke={INK} strokeWidth="2.3" /><path d="M-51 -2H50V-29H-51Z" fill={PAPER.body} stroke={INK} strokeWidth="1.4" /><path d="M-48 -24H48M-48 -13H48" stroke="#BFD2F0" strokeWidth="0.9" />
@@ -765,7 +771,7 @@ const TickList: React.FC<{ t: number }> = ({ t }) => {
       <path d={range(COUNT).map((i) => { const [x, y] = spot(i); return box(x - 5, y - 4.4, 10, 8); }).join("")} fill="#fff" stroke={INK} strokeWidth="1.3" />
       <path d={range(COUNT).filter((i) => t >= hangsAt(i)).map((i) => { const [x, y] = spot(i); const k = drawn(i); const [a, b] = [Math.min(1, k / 0.4), Math.max(0, (k - 0.4) / 0.6)]; return `M${n1(x - 4)} ${n1(y)}L${n1(x - 4 + 3 * a)} ${n1(y + 3 * a)}${b > 0 ? `L${n1(x - 1 + 7 * b)} ${n1(y + 3 - 8 * b)}` : ""}`; }).join("")} fill="none" stroke={COLORS.green} strokeWidth="2.8" />
       <path d={`M${n1(px + 5)} ${n1(py + 5)}l34 -13`} stroke={INK} strokeWidth="4" opacity="0.18" />
-      <g transform={`translate(${n1(px)} ${n1(py)}) rotate(${n1(-46 + 3 * Math.sin(t / 3) * (q > 0 && q < 1 ? 1 : 0))})`}><path d="M0 0L9 -3.6V3.6Z" fill="#F3D9B1" stroke={INK} strokeWidth="1.3" /><path d="M0 0L3.4 -1.4V1.4Z" fill={INK} /><path d="M9 -3.6H40V3.6H9Z" fill={GOLD.body} stroke={INK} strokeWidth="1.7" /><path d="M9 1H40" stroke={GOLD.dark} strokeWidth="2" /><path d="M40 -3.6H45V3.6H40Z" fill="#C9D3E3" stroke={INK} strokeWidth="1.4" /><path d="M45 -3.6H49Q51.6 0 49 3.6H45Z" fill="#F58FB4" stroke={INK} strokeWidth="1.5" /></g>
+      <g transform={`translate(${n1(px)} ${n1(py)}) rotate(${n1(-46 + 3 * hump(q, 1))})`}><path d="M0 0L9 -3.6V3.6Z" fill="#F3D9B1" stroke={INK} strokeWidth="1.3" /><path d="M0 0L3.4 -1.4V1.4Z" fill={INK} /><path d="M9 -3.6H40V3.6H9Z" fill={GOLD.body} stroke={INK} strokeWidth="1.7" /><path d="M9 1H40" stroke={GOLD.dark} strokeWidth="2" /><path d="M40 -3.6H45V3.6H40Z" fill="#C9D3E3" stroke={INK} strokeWidth="1.4" /><path d="M45 -3.6H49Q51.6 0 49 3.6H45Z" fill="#F58FB4" stroke={INK} strokeWidth="1.5" /></g>
     </g>
   );
 };
@@ -780,7 +786,7 @@ export const CalendarPages: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const page = usePage(zone);
   if (!isOn) return null;
   const { board, floor, isShort } = page;
-  const come = EASE.out(ramp(t, 0, 28));
+  const come = soft(t, 0, 38);
   const cords = cordsOf(page);
   const [from, to] = [board.left - 10, board.right + 10];
   const ratio = board.k / floor.k; // a unit of the board in units of the floor
@@ -799,7 +805,7 @@ export const CalendarPages: React.FC<SceneFx> = ({ zone, ...fx }) => {
     return isShort ? [start, [side * 104, start[1] - 28], [x, -floor.high - 6], [x, wordsTop - 14], spot] : [start, [x, wordsTop - 12], [mix(x, spot[0], 0.35), spot[1] + 34], spot];
   };
   const light = dayTime(t);
-  const pull = EASE.out(ramp(t, 6, 34));
+  const pull = soft(t, 4, 44);
   return (
     <Full opacity={seen}>
       <defs><clipPath id={`${id}desk`}><rect x={-floor.half - 8} y={-desk} width={floor.half * 2 + 16} height={desk - 10} /></clipPath></defs>
@@ -810,7 +816,7 @@ export const CalendarPages: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g transform={`translate(0 ${n1((1 - come) * 190)})`}>
           <path d={box(-floor.half - 8, -desk, floor.half * 2 + 16, desk + 8)} fill="#DDA666" stroke={INK} strokeWidth="2.6" />
           <path d={range(isShort ? 9 : 18).map((i) => { const y = -desk + 5 + ((desk - 17) * (i % 9)) / 9; const x = mix(-floor.half, floor.half, pick(i, "grain")); return `M${n1(x)} ${n1(y)}q${n1(20 + 20 * pick(i, "grain-l"))} ${i % 2 ? 2 : -2} ${n1(60 + 50 * pick(i, "grain-l"))} 0`; }).join("")} fill="none" stroke="#B97F42" strokeWidth="1.3" />
-          {light >= 0 && !isLite && <path clipPath={`url(#${id}desk)`} d={range(2).map((i) => { const x = mix(-floor.half - 60, floor.half - 40, light) + i * 46; return poly([[x, -desk], [x + 40, -desk], [x + 26, -8], [x - 22, -8]]); }).join("")} fill="#FFE9A8" opacity={n2(0.6 * Math.sin(Math.PI * light))} />}
+          {light >= 0 && !isLite && <path clipPath={`url(#${id}desk)`} d={range(2).map((i) => { const x = mix(-floor.half - 60, floor.half - 40, light) + i * 46; return poly([[x, -desk], [x + 40, -desk], [x + 26, -8], [x - 22, -8]]); }).join("")} fill="#FFE9A8" opacity={n2(0.6 * Math.sin(Math.PI * light) ** 2)} />}
           <path d={box(-floor.half - 8, -10, floor.half * 2 + 16, 18)} fill="#B97F42" stroke={INK} strokeWidth="2.2" /><path d={`M${n1(-floor.half)} -7H${n1(floor.half)}`} stroke="#F0C48A" strokeWidth="1.7" />
           <g transform={isShort ? "translate(-126 -28)" : `translate(${n1(-floor.edge + 44)} -22) scale(0.9)`}><BookPile t={t} /></g>
           <g transform={isShort ? "translate(145 -38) scale(0.94)" : `translate(${n1(-floor.edge + 116)} -24) scale(0.74)`}><WordPlant t={t} /></g>
@@ -823,13 +829,15 @@ export const CalendarPages: React.FC<SceneFx> = ({ zone, ...fx }) => {
           const way = hangs ? undefined : flightAt(i, t, wayOf(i, spot));
           const half = hangs ? Math.cos(Math.PI * turnedAt(i, t)) : 1;
           const [x, y] = way ? [way.x, way.y] : spot;
-          const isByWords = way && y > wordsTop - 66 && y < -floor.high + 6 && Math.abs(x) < floor.words + 40;
+          const byWords = way ? soft(y, wordsTop - 116, wordsTop - 66) * (1 - soft(y, -floor.high + 6, -floor.high + 50)) * (1 - soft(Math.abs(x), floor.words + 40, floor.words + 74)) : 0; // 1 = beside the words
           const k = way ? mix(1.75 * scale, cords.k * ratio, way.small) : cords.k * ratio;
-          const flat = way ? (isByWords ? 0.24 : Math.max(0.16, Math.abs(way.flip))) : Math.max(0.05, Math.abs(half));
+          const flat = way ? mix(Math.sqrt(0.03 + 0.97 * way.flip ** 2), 0.24, byWords) : Math.sqrt(0.003 + 0.997 * half ** 2);
+          const peg = soft(t, hangsAt(i) - 8, hangsAt(i) + 10);
+          const rip = straightAt(i, t);
           return (
-            <g key={i} transform={`translate(${n1(x)} ${n1(y)}) rotate(${n1(way ? way.tilt * (isByWords ? 0.12 : 1) : swingOf(i, t))}) scale(${n2(k * flat)} ${n2(k)})`}>
-              <Sheet day={DAYS[i]} isBack={hangs && half < 0} isTorn />
-              {hangs && <g transform={`scale(${n2(1 / flat)} 1) translate(0 -1)`}><Peg /></g>}
+            <g key={i} transform={`translate(${n1(x)} ${n1(y)}) rotate(${n2(way ? way.tilt * mix(1, 0.12, byWords) : swingOf(i, t))}) scale(${n2(k * flat)} ${n2(k)})`}>
+              {rip > 0 ? <TornSheet day={DAYS[i]} rip={rip} /> : <Sheet day={DAYS[i]} isBack={hangs && half < 0} isTorn />}
+              {peg > 0.02 && <g transform={`scale(${n2(1 / flat)} 1) translate(0 ${n1(-1 - 7 * (1 - peg))}) scale(${n2(peg)})`}><Peg /></g>}
             </g>
           );
         })}
@@ -951,15 +959,15 @@ export const ClockworkBloom: React.FC<SceneFx> = ({ zone, ...fx }) => {
   if (!isOn) return null;
   const { board, floor, isShort } = page;
   const turn = crankAt(t);
-  const come = EASE.out(ramp(t, 0, 30));
+  const come = soft(t, 0, 40);
   const middle: Spot = [100, 96];
   const petals = petalsAround(Math.min(136, middle[1] - board.top - 3)).map((petal) => ({ petal, open: petalOpen(petal.order, t) })).filter(({ open }) => open > 0.02);
   const machines = machinesOf(page);
   const ratchet = ratchetAt(t);
-  const full = ramp(t, opensAt(PETALS), opensAt(PETALS) + 30);
+  const full = soft(t, opensAt(PETALS), opensAt(PETALS) + 60);
   const hub = 71;
   const teeth = `M${range(80).map((i) => { const a = (Math.floor(i / 2) * 9 + (i % 2 ? 1.5 : 0)) * (Math.PI / 180); const r = i % 2 ? hub + 1 : hub + 7; return `${n1(r * Math.sin(a))} ${n1(-r * Math.cos(a))}`; }).join("L")}Z`;
-  const sparks = isLite ? [] : petals.flatMap(({ petal }) => { const age = t - opensAt(petal.order) - 5; if (age < 0 || age > 20) return []; const a = (petal.a * Math.PI) / 180; return range(5).map((i): [number, number, number] => { const b = a + (i - 2) * 0.17; const r = petal.r + 3 + 17 * (1 - Math.exp(-age / 6)); return [middle[0] + r * Math.sin(b), middle[1] - r * Math.cos(b), 2.4 * (1 - age / 20)]; }); }).filter(([, y]) => y > board.top);
+  const sparks = isLite ? [] : petals.flatMap(({ petal }) => { const age = t - opensAt(petal.order) - 8; if (age < 0 || age > 50) return []; const a = (petal.a * Math.PI) / 180; return range(5).map((i): [number, number, number] => { const b = a + (i - 2) * 0.17; const r = petal.r - 2 + 24 * (1 - Math.exp(-age / 20)); const y = middle[1] - r * Math.cos(b); return [middle[0] + r * Math.sin(b), y, 2.6 * inOut(age, 50, 14, 28) * soft(y - board.top, 0, 9)]; }); }).filter(([, , r]) => r > 0.05);
   return (
     <Full opacity={seen}>
       <defs><radialGradient id={`${id}glow`}><stop offset="0" stopColor="#FFC94A" stopOpacity="0.7" /><stop offset="0.6" stopColor="#FFD98A" stopOpacity="0.3" /><stop offset="1" stopColor="#FFE9BF" stopOpacity="0" /></radialGradient></defs>
@@ -994,12 +1002,12 @@ export const ClockworkBloom: React.FC<SceneFx> = ({ zone, ...fx }) => {
           const [, high] = page.toFloor([0, 156]);
           const top = high - 9 * lift * k;
           const elbow: Spot = [px - boardSide * 13, high - 5];
-          const grown = mix(foot, top, EASE.out(ramp(t, 10, 36)));
+          const grown = mix(foot, top, soft(t, 8, 50));
           return (
             <g key={`${mx}-${side}`}>
               <Bar d={`M${n1(px)} ${n1(foot)}V${n1(grown)}`} wide={4.4} />
-              <path d={range(3).map((i) => mix(foot, high, (i + 0.7) / 3.3)).filter((y) => y > grown).map((y) => box(px - 6, y - 4, 12, 8)).join("")} fill={BRASS.body} stroke={INK} strokeWidth="1.6" />
-              {t > 30 && <g opacity={n2(ramp(t, 30, 38))}>
+              <path d={range(3).map((i) => mix(foot, high, (i + 0.7) / 3.3)).filter((y) => y > grown).map((y) => { const k = soft(y - grown, 0, 16); return box(px - 6 * k, y - 4 * k, 12 * k, 8 * k); }).join("")} fill={BRASS.body} stroke={INK} strokeWidth="1.6" />
+              {t > 40 && <g opacity={n2(soft(t, 40, 58))}>
                 <path d={`M${n1(px)} ${n1(top)}L${n1(elbow[0])} ${n1(elbow[1])}L${n1(elbow[0] + boardSide * 3 - boardSide * 5 * lift)} ${n1(elbow[1] - 14)}`} fill="none" stroke={INK} strokeWidth="8" /><path d={`M${n1(px)} ${n1(top)}L${n1(elbow[0])} ${n1(elbow[1])}L${n1(elbow[0] + boardSide * 3 - boardSide * 5 * lift)} ${n1(elbow[1] - 14)}`} fill="none" stroke={COLORS.red} strokeWidth="4.4" />
                 <Bar d={`M${n1(elbow[0] + boardSide * 3 - boardSide * 5 * lift)} ${n1(elbow[1] - 14)}L${n1(ex - boardSide * 5 * lift)} ${n1(ey)}`} wide={3} /><circle cx={n1(elbow[0])} cy={n1(elbow[1])} r="3.8" fill={BRASS.body} stroke={INK} strokeWidth="1.6" />
               </g>}
@@ -1019,14 +1027,22 @@ const SANDS = [
 ] as const;
 const GLASS = "#BFE0F2";
 /** A globe of glass with the four colours in it, the first to run out lies below; a funnel opens in the sand. */
+/** How far the tap of a globe is open: 0 ... 1. */
+const flowAt = ({ late }: Nozzle, t: number) => soft(t, FLOWS + late - 10, FLOWS + late + 10) * (1 - soft(t, ENDS + late - 10, ENDS + late + 10));
+/** Colour of the sand that runs at the moment; one colour goes over into the next. */
+const sandAt = (which: 0 | 1, t: number) => {
+  const [now, next] = [SANDS[which][colourAt(t)], SANDS[which][Math.min(EPOCHS - 1, colourAt(t) + 1)]];
+  const blend = (part: "body" | "dark") => interpolateColors(nextAt(t), [0, 1], [now[part], next[part]]);
+  return { body: blend("body"), dark: blend("dark") };
+};
 const SandGlobe: React.FC<{ at: Spot; r: number; nozzle: Nozzle; which: 0 | 1; t: number; id: string }> = ({ at: [x, y], r, nozzle, which, t, id }) => {
   const share = restAt(nozzle, t);
   const inner = r - 3.4;
   const level = levelOf(share);
   // the globe empties from its lowest colour upwards: what is left moves down
   const bands = SANDS[which].map((sand, i) => ({ sand, top: levelOf(Math.max(0, (i + 1) / EPOCHS - 1 + share)) }));
-  const flowing = isRunning(nozzle, t);
-  const dip = flowing ? 7 * Math.min(1, share * 5) * ramp(t, FLOWS, FLOWS + 16) : 1.6 * share;
+  const open = flowAt(nozzle, t);
+  const dip = mix(1.6 * share, 7 * Math.min(1, share * 5), soft(t, FLOWS + nozzle.late, FLOWS + nozzle.late + 30));
   return (
     <g transform={`translate(${n1(x)} ${n1(y)})`}>
       <clipPath id={`${id}globe${which}`}><circle r={inner} /></clipPath>
@@ -1034,13 +1050,13 @@ const SandGlobe: React.FC<{ at: Spot; r: number; nozzle: Nozzle; which: 0 | 1; t
       <circle r={r} fill="#EEF7FC" stroke={INK} strokeWidth="2.4" />
       <g clipPath={`url(#${id}globe${which})`}>
         {[...bands].reverse().map(({ sand, top }, i) => top > -0.995 && <path key={i} d={`M${-r} ${r}V${n1(-top * inner)}Q${n1(-r * 0.3)} ${n1(-top * inner - 1)} 0 ${n1(-top * inner + (i === 0 ? dip * 1.7 : dip))}Q${n1(r * 0.3)} ${n1(-top * inner - 1)} ${r} ${n1(-top * inner)}V${r}Z`} fill={sand.body} stroke={sand.dark} strokeWidth="1.2" />)}
-        <path d={range(26).map((i) => { const [px, py] = [inner * (2 * pick(i + which * 40, "globe-x") - 1), inner * (1 - 2 * pick(i + which * 40, "globe-y"))]; return -py < level * inner - 3 ? oval(px, py, 0.8) : ""; }).join("")} fill="#fff" opacity="0.7" />
+        <path d={range(26).map((i) => { const [px, py] = [inner * (2 * pick(i + which * 40, "globe-x") - 1), inner * (1 - 2 * pick(i + which * 40, "globe-y"))]; const k = soft(level * inner - 3 + py, 0, 7); return k > 0.05 ? oval(px, py, 0.8 * k) : ""; }).join("")} fill="#fff" opacity="0.7" />
         <path d={`M${n1(r * 0.5)} ${n1(-r)}Q${n1(r * 0.62)} ${n1(r * 0.4)} ${n1(-r * 0.4)} ${r}H${r}V${-r}Z`} fill={INK} opacity="0.1" />
       </g>
       <path d={`M${n1(-r * 0.72)} ${n1(r * 0.1)}A${n1(r * 0.73)} ${n1(r * 0.73)} 0 0 1 ${n1(-r * 0.14)} ${n1(-r * 0.71)}`} fill="none" stroke="#fff" strokeWidth="4" /><circle cx={n1(r * 0.2)} cy={n1(-r * 0.7)} r="1.8" fill="#fff" />
       <path d={`M${n1(-r - 1)} 3Q0 ${n1(r * 0.36 + 3)} ${n1(r + 1)} 3`} fill="none" stroke={INK} strokeWidth="6" /><path d={`M${n1(-r - 1)} 3Q0 ${n1(r * 0.36 + 3)} ${n1(r + 1)} 3`} fill="none" stroke={BRASS.body} strokeWidth="3" />
       <path d={box(-7, -r - 6, 14, 7)} fill={WOOD.body} stroke={INK} strokeWidth="1.9" /><path d={box(-4, -r - 9, 8, 4)} fill={WOOD.lit} stroke={INK} strokeWidth="1.6" />
-      <circle cy={r + 5} r="4" fill={COLORS.red} stroke={INK} strokeWidth="1.6" /><path d={flowing ? `M0 ${r + 1.4}v7.4` : `M-3.7 ${r + 5}h7.4`} stroke="#fff" strokeWidth="1.8" />
+      <circle cy={r + 5} r="4" fill={COLORS.red} stroke={INK} strokeWidth="1.6" /><path d={`M-3.7 ${r + 5}h7.4`} transform={`rotate(${n1(90 * open)} 0 ${r + 5})`} stroke="#fff" strokeWidth="1.8" />
     </g>
   );
 };
@@ -1064,33 +1080,34 @@ const Bowl: React.FC<{ bowl: SandBowl; t: number; id: string; isLite: boolean }>
       <path d={wire(wall)} fill="#EAF5FB" />
       <ellipse cx="0" cy={-DEEP} rx={n1(mouth)} ry="9" fill="#DCEEF7" stroke={INK} strokeWidth="2.2" />
       {things.map(({ i, x, land }) => land && land.up >= 0 && (
-        <g key={i} transform={`translate(${x} ${n1(-heightAt(shot, x) - land.up + 1.5)}) rotate(${n1([2, -3, -4, 5][i] * (1 - Math.exp(-Math.max(0, land.age) / 4)))}) scale(${[0.7, 0.92, 0.8, 0.7][i]})`}>
-          {i === 0 ? <Cottage t={t} /> : i === 3 ? <><path d="M0 4V-40" stroke={INK} strokeWidth="4.4" /><path d="M0 4V-40" stroke={WOOD.lit} strokeWidth="1.8" /><path d={`M1 -40Q12 ${n1(-44 + 2 * Math.sin(t / 6))} 26 ${n1(-39 + 3 * Math.sin(t / 6 + 1))}V${n1(-24 + 3 * Math.sin(t / 6 + 1))}Q12 ${n1(-28 + 2 * Math.sin(t / 6))} 1 -24Z`} fill={COLORS.red} stroke={INK} strokeWidth="2" /></> : <TinyTree tone={i === 1 ? "#5DB65A" : "#FBB7CE"} dark={i === 1 ? GREEN.dark : "#E487A9"} lit={i === 1 ? "#B9E27F" : "#FFE6EF"} />}
+        <g key={i} transform={`translate(${x} ${n1(-heightAt(shot, x) - land.up + 1.5)}) rotate(${n1([2, -3, -4, 5][i] * soft(land.age, -14, 26))}) scale(${[0.7, 0.92, 0.8, 0.7][i]})`} opacity={n2(land.seen)}>
+          {i === 0 ? <Cottage t={t} /> : i === 3 ? <><path d="M0 4V-40" stroke={INK} strokeWidth="4.4" /><path d="M0 4V-40" stroke={WOOD.lit} strokeWidth="1.8" /><path d={`M1 -40Q12 ${n1(-44 + 2 * Math.sin(t / 11))} 26 ${n1(-39 + 3 * Math.sin(t / 11 + 1))}V${n1(-24 + 3 * Math.sin(t / 11 + 1))}Q12 ${n1(-28 + 2 * Math.sin(t / 11))} 1 -24Z`} fill={COLORS.red} stroke={INK} strokeWidth="2" /></> : <TinyTree tone={i === 1 ? "#5DB65A" : "#FBB7CE"} dark={i === 1 ? GREEN.dark : "#E487A9"} lit={i === 1 ? "#B9E27F" : "#FFE6EF"} />}
         </g>
       ))}
       <g clipPath={`url(#${id}wall)`}>
         {range(shot.length).reverse().map((l) => { const upper = edge(shot[l]); if (!shot[l].some((h, c) => h > (l ? shot[l - 1][c] : 0) + 0.4) || shot[l][COLUMNS / 2] < 0.1) return null; const { body, dark } = SANDS[count === 2 ? ((l % 2) as 0 | 1) : nozzles[0].late ? 1 : 0][Math.floor(l / count)]; return <path key={l} d={`${wire(upper)}L${HALF} 2L${-HALF} 2Z`} fill={body} stroke={dark} strokeWidth="1.5" />; })}
-        <path d={range(150).map((i) => { const x = HALF * (2 * pick(i, "speck-x") - 1); const y = 88 * pick(i, "speck-y"); return y < heightAt(shot, x) - 2 ? oval(x, -y, 0.75 + 0.4 * (i % 2)) : ""; }).join("")} fill="#FFFFFF" opacity="0.55" />
+        <path d={range(150).map((i) => { const x = HALF * (2 * pick(i, "speck-x") - 1); const y = 88 * pick(i, "speck-y"); const k = soft(heightAt(shot, x) - 2 - y, 0, 5); return k > 0.05 ? oval(x, -y, (0.75 + 0.4 * (i % 2)) * k) : ""; }).join("")} fill="#FFFFFF" opacity="0.55" />
         <path d={`${wire(wall.slice(19).map(([x, y]): Spot => [x - 16, y]))}L${HALF + 9} ${-DEEP}L${HALF + 9} 0Z`} fill={INK} opacity="0.13" />
-        {things.map(({ i, x, land }) => land && land.age > 0 && land.age < 22 && <path key={i} d={range(8).map((n) => { const a = land.age; const vx = (n - 3.5) * 0.5; return oval(x + vx * a + (n - 3.5) * 2, -heightAt(shot, x) - (1.5 + 0.7 * pick(n + i * 8, "puff")) * a + 0.12 * a * a, 1.5); }).join("")} fill="#8CCB57" stroke={INK} strokeWidth="0.6" />)}
+        {things.map(({ i, x, land }) => land && land.age > -14 && land.age < 32 && <path key={i} d={range(8).map((n) => { const a = land.age + 14; const vx = (n - 3.5) * 0.24; return oval(x + vx * a + (n - 3.5) * 2, -heightAt(shot, x) - (0.6 + 0.3 * pick(n + i * 8, "puff")) * a + 0.017 * a * a, 1.5 * inOut(a, 46, 10, 20)); }).join("")} fill="#8CCB57" stroke={INK} strokeWidth="0.6" />)}
       </g>
       {/* the streams, with grains that jump where they land */}
       {nozzles.map((nozzle, n) => {
         const which = (nozzle.late ? 1 : 0) as 0 | 1;
         const x = spoutAt(nozzle, t);
-        const { body, dark } = SANDS[which][colourAt(t)];
-        const running = isRunning(nozzle, t);
-        const old = isRunning(nozzle, t - 7);
-        const reach = running ? ramp(t, FLOWS + nozzle.late, FLOWS + nozzle.late + 8) : 1;
+        const { body, dark } = sandAt(which, t);
+        const [starts, stops] = [FLOWS + nozzle.late, ENDS + nozzle.late];
+        const reach = ramp(t, starts, starts + FALL_TIME);
+        const full = soft(t, starts, starts + 24) * (1 - soft(t, stops - 24, stops + FALL_TIME)); // the stream gets thicker and thins out
+        const thick = mix(0.25, 1, full);
         const bottom = -heightAt(shot, landsAt(nozzle, t));
         const lag = landsAt(nozzle, t);
-        const top = running ? near + 5 : mix(near + 5, bottom, ramp(t, ENDS + nozzle.late, ENDS + nozzle.late + 7));
+        const top = mix(near + 5, bottom, ramp(t, stops, stops + FALL_TIME) ** 2);
         const foot = mix(near + 5, bottom, reach * reach);
         const grains = isLite ? [] : grainsAt(nozzle, t, near + 4, shot, n * 50);
-        return (running || old) && (
+        return t > starts && t < stops + 50 && (
           <g key={n}>
-            <path d={`M${n1(x - 2.4)} ${n1(top)}Q${n1(mix(x, lag, 0.4) - 1.6)} ${n1(mix(top, foot, 0.5))} ${n1(mix(x, lag, reach) - 1.7)} ${n1(foot)}H${n1(mix(x, lag, reach) + 1.7)}Q${n1(mix(x, lag, 0.4) + 1.6)} ${n1(mix(top, foot, 0.5))} ${n1(x + 2.4)} ${n1(top)}Z`} fill={body} stroke={dark} strokeWidth="1.1" />
-            <path d={grains.map(([gx, gy]) => oval(gx, gy, 1.25)).join("")} fill={body} stroke={dark} strokeWidth="0.7" />
+            <path opacity={n2(ramp(t, starts, starts + 4) * (1 - soft(t, stops, stops + FALL_TIME)))} d={`M${n1(x - 2.4 * thick)} ${n1(top)}Q${n1(mix(x, lag, 0.4) - 1.6 * thick)} ${n1(mix(top, foot, 0.5))} ${n1(mix(x, lag, reach) - 1.7 * thick)} ${n1(foot)}H${n1(mix(x, lag, reach) + 1.7 * thick)}Q${n1(mix(x, lag, 0.4) + 1.6 * thick)} ${n1(mix(top, foot, 0.5))} ${n1(x + 2.4 * thick)} ${n1(top)}Z`} fill={body} stroke={dark} strokeWidth="1.1" />
+            <path d={grains.map(([gx, gy, r]) => oval(gx, gy, r)).join("")} fill={body} stroke={dark} strokeWidth="0.7" />
           </g>
         );
       })}
@@ -1113,7 +1130,7 @@ export const HourSand: React.FC<SceneFx> = ({ zone, ...fx }) => {
   const page = usePage(zone);
   if (!isOn) return null;
   const { board, floor, isShort } = page;
-  const come = EASE.out(ramp(t, 0, 30));
+  const come = soft(t, 0, 40);
   const bowls = bowlsOf(page);
   const r = isShort ? 34 : 40;
   const ratio = board.k / floor.k;
@@ -1134,7 +1151,7 @@ export const HourSand: React.FC<SceneFx> = ({ zone, ...fx }) => {
   return (
     <Full opacity={seen}>
       <defs><radialGradient id={`${id}glow`}><stop offset="0" stopColor="#FFD27A" stopOpacity="0.6" /><stop offset="0.65" stopColor="#FFDFA6" stopOpacity="0.24" /><stop offset="1" stopColor="#FFE9C4" stopOpacity="0" /></radialGradient></defs>
-      <g transform={placeOf(board)} opacity={n2(ramp(t, 0, 8))}>
+      <g transform={placeOf(board)} opacity={n2(soft(t, 0, 20))}>
         <ellipse cx="100" cy="92" rx="170" ry="128" fill={`url(#${id}glow)`} />
         <g transform={`translate(0 ${n1((1 - come) * -40)})`}>
           <path d={`M${n1(lineL)} ${globes[0].inBoard[1] - 2}Q100 ${globes[0].inBoard[1] + 26} ${n1(lineR)} ${globes[0].inBoard[1] - 2}`} fill="none" stroke={INK} strokeWidth="8" /><path d={`M${n1(lineL)} ${globes[0].inBoard[1] - 2}Q100 ${globes[0].inBoard[1] + 26} ${n1(lineR)} ${globes[0].inBoard[1] - 2}`} fill="none" stroke={BRASS.body} strokeWidth="4.6" /><path d={`M${n1(lineL)} ${globes[0].inBoard[1] - 3}Q100 ${globes[0].inBoard[1] + 25} ${n1(lineR)} ${globes[0].inBoard[1] - 3}`} fill="none" stroke={BRASS.lit} strokeWidth="1.4" />
@@ -1146,11 +1163,12 @@ export const HourSand: React.FC<SceneFx> = ({ zone, ...fx }) => {
         {isShort && <><path d={box(-floor.half - 8, -26, floor.half * 2 + 16, 36)} fill="#DDA666" stroke={INK} strokeWidth="2.4" /><path d={range(7).map((i) => `M${n1(mix(-floor.half, floor.half, pick(i, "board")))} ${-22 + i * 3}q30 ${i % 2 ? 2 : -2} 80 0`).join("")} fill="none" stroke="#B97F42" strokeWidth="1.2" /></>}
         {bowls.map((bowl, i) => <g key={i} transform={`translate(${n1(bowl.x)} ${n1(bowl.y + (1 - come) * 190)}) scale(${n2(bowl.k)})`}><Bowl bowl={bowl} t={t} id={`${id}${i}`} isLite={isLite} /></g>)}
         {globes.map(({ key, hose, spout: [sx, sy], nozzle, which, edge, brackets, k }) => {
-          const { body, dark } = SANDS[which][colourAt(t)];
+          const { body, dark } = sandAt(which, t + 6);
+          const flow = flowAt(nozzle, t + 10);
           return (
-            <g key={key} opacity={n2(ramp(t, 14, 26))}>
+            <g key={key} opacity={n2(soft(t, 12, 38))}>
               <path d={hose} fill="none" stroke={INK} strokeWidth="9" /><path d={hose} fill="none" stroke="#EAF5FB" strokeWidth="5.8" />
-              {isRunning(nozzle, t + 10) && <><path d={hose} fill="none" stroke={body} strokeWidth="4" /><path d={hose} fill="none" stroke={dark} strokeWidth="2" strokeDasharray="2 5 1 4" strokeDashoffset={n1(-t * 3.1)} /></>}
+              {flow > 0.01 && <g opacity={n2(flow)}><path d={hose} fill="none" stroke={body} strokeWidth="4" /><path d={hose} fill="none" stroke={dark} strokeWidth="2" strokeDasharray="2 5 1 4" strokeDashoffset={n1(-t * 1.5)} /></g>}
               <path d={hose} fill="none" stroke="#fff" strokeWidth="1.2" opacity="0.8" transform="translate(-1.7 0)" />
               <path d={brackets.map((y) => box(edge - 7, y - 3.6, 14, 7.2)).join("")} fill={BRASS.body} stroke={INK} strokeWidth="1.6" />
               <g transform={`translate(${n1(sx)} ${n1(sy)}) scale(${n2(Math.max(0.8, k))})`}><path d="M-7 -11H7L3.6 5H-3.6Z" fill={BRASS.body} stroke={INK} strokeWidth="1.9" /><path d="M-4.4 -9L-2.4 3" stroke={BRASS.lit} strokeWidth="1.6" /><path d={box(-8.4, -14, 16.8, 5)} fill={BRASS.dark} stroke={INK} strokeWidth="1.7" /></g>

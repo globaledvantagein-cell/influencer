@@ -1,5 +1,6 @@
 import { range } from "../vfxTools";
 import { n1 } from "./pack14Board";
+import { soft } from "./packTiming";
 
 /**
  * Coins of pack 19. Own design, no real currency face: a raised rim, a ring of ribs on the edge, a plain Euro sign on one side and
@@ -31,12 +32,13 @@ const drawCoin = ({ x, y, r, face, turn, spin = 0 }: Coin) => {
   const arc = (k: number, to: string) => `A${(r * k).toFixed(2)} ${(r * k * flat).toFixed(2)} ${n1(turn)} 0 1 ${to}`;
   const oval = (k: number) => `M${at(-k, 0)}${arc(k, at(k, 0))}${arc(k, at(-k, 0))}Z`;
   const [cs, ss] = [Math.cos(spin), Math.sin(spin)];
-  const mark = flat > 0.22 ? (face > 0 ? EURO : STAR).map((points) => `M${points.map(([u, v]) => at(u * cs - v * ss, u * ss + v * cs)).join("L")}`).join("") : "";
-  const light = flat > 0.16 ? (() => { const from = ((205 - turn) * Math.PI) / 180; return `M${at(Math.cos(from) * 0.87, Math.sin(from) * 0.87)}${arc(0.87, at(Math.cos(from + 1.15) * 0.87, Math.sin(from + 1.15) * 0.87))}`; })() : "";
+  const shown = soft(flat, 0.07, 0.3); // the sign shrinks to nothing before the coin is seen on its edge
+  const mark = shown > 0.05 ? (face > 0 ? EURO : STAR).map((points) => `M${points.map(([u, v]) => at((u * cs - v * ss) * shown, (u * ss + v * cs) * shown)).join("L")}`).join("") : "";
+  const light = flat > 0.1 ? (() => { const from = ((205 - turn) * Math.PI) / 180; return `M${at(Math.cos(from) * 0.87, Math.sin(from) * 0.87)}${arc(0.87, at(Math.cos(from + 1.15) * 0.87, Math.sin(from + 1.15) * 0.87))}`; })() : "";
   return {
     body: `M${at(-1, 0)}${arc(1, at(1, 0))}L${at(1, 0, deep)}${arc(1, at(-1, 0, deep))}Z`,
     ribs: r >= 9 && deep > 1.3 ? range(5).map((i) => { const a = ((i + 1) / 6) * Math.PI; return `M${at(Math.cos(a), Math.sin(a), 0.6)}L${at(Math.cos(a), Math.sin(a), deep - 0.3)}`; }).join("") : "",
-    face: oval(1), ring: flat > 0.12 ? oval(0.74) : "", mark, light,
+    face: oval(1), ring: flat > 0.08 ? oval(0.74) : "", mark, light,
   };
 };
 type CoinPaths = ReturnType<typeof drawCoin>;

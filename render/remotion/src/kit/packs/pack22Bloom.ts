@@ -1,5 +1,6 @@
-import { mix, ramp } from "../vfxTools";
+import { mix } from "../vfxTools";
 import { n1, type Page, type Spot, springAt } from "./pack15Page";
+import { soft } from "./packTiming";
 
 /**
  * An automaton of wheels and cams that opens a flower of enamel round the object, petal by petal.
@@ -10,7 +11,7 @@ import { n1, type Page, type Spot, springAt } from "./pack15Page";
  */
 export const TEETH = 20;
 export const PITCH = 28; // radius where two wheels touch
-const ROUND = 96; // frames of one turn
+const ROUND = 108; // ticks of one turn
 const START = 26;
 /** Turn of the first wheel in degrees: starts gently (even acceleration for 40 frames), then keeps its speed. */
 export const crankAt = (t: number) => { const age = Math.max(0, t - START); return (360 / ROUND) * (age < 40 ? (age * age) / 80 : age - 20); };
@@ -23,8 +24,8 @@ const camRadius = (shape: Shape, angle: number) => {
   if (shape === "lobes") return BASE + 5 * (1 - Math.cos((a * 3 * Math.PI) / 180));
   if (shape === "round") return BASE + 5.5 * (1 - Math.cos((a * Math.PI) / 180));
   if (shape === "pear") return BASE + 12 * Math.sin(Math.PI * Math.min(1, Math.max(0, (a - 70) / 220))) ** 2;
-  // snail: rises evenly for a long time, then the roller falls down a short steep step
-  return BASE + 12 * (a < 318 ? a / 318 : 0.5 + 0.5 * Math.cos((Math.PI * (a - 318)) / 42));
+  // snail: rises softly for a long time, then the roller glides down a shorter slope
+  return BASE + 12 * (a < 256 ? soft(a, 0, 256) : 1 - soft(a, 256, 360));
 };
 export const camPath = (shape: Shape) => `M${Array.from({ length: 72 }, (_, i) => { const a = (i * 5 * Math.PI) / 180; const r = camRadius(shape, -i * 5); return `${n1(r * Math.sin(a))} ${n1(-r * Math.cos(a))}`; }).join("L")}Z`;
 /** Radius of the cam under its roller when the wheel has turned by `turn`; `lift` 0 ... 1. */
@@ -67,10 +68,10 @@ export const petalsAround = (up: number): Petal[] => {
 const STROKE = ROUND / 6; // both rods together: six strokes a turn, a petal opens at the height of each
 export const PETALS = 15;
 export const opensAt = (order: number) => START + 28 + order * STROKE;
-/** 0 = folded behind the object, 1 = open; springs a little too far. */
-export const petalOpen = (order: number, t: number) => springAt(t - opensAt(order), 0.24, 0.13);
-/** The ratchet wheel goes on by one tooth with every stroke and stands still in between. */
-export const ratchetAt = (t: number) => { const s = Math.max(0, (t - opensAt(0)) / STROKE); const n = Math.min(PETALS, Math.floor(s)); return 9 * (n + (n < PETALS ? ramp(s - n, 0, 0.5) ** 2 : 0)); };
+/** 0 = folded behind the object, 1 = open. */
+export const petalOpen = (order: number, t: number) => springAt(t - opensAt(order), 0.115);
+/** The ratchet wheel goes on by one tooth with every stroke and rests for a moment in between. */
+export const ratchetAt = (t: number) => { const s = Math.max(0, (t - opensAt(0)) / STROKE); const n = Math.min(PETALS, Math.floor(s)); return 9 * (n + (n < PETALS ? soft(s - n, 0, 0.9) : 0)); };
 /** Outline of a petal of enamel, foot at the middle of the flower. */
 export const petalShape = ({ a, r, wide }: Petal, open: number, [cx, cy]: Spot, grow = 0) => {
   const turn = ((a + (1 - open) * (a < 0 ? 46 : -46)) * Math.PI) / 180;

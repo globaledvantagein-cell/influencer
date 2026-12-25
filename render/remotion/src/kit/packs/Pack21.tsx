@@ -5,17 +5,18 @@ import { deriveZone, type SceneZone } from "../textZone";
 import { FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { Pack } from "./pack";
+import { hump, settle, soft, standUp } from "./packTiming";
 import { BELT, beltAt, curtainAt, DEPTH, rockAt, rollers, runAt, stripAt, wayOf } from "./pack21Belt";
 import { errorAt, GOAL, headingAt, metAt, PER_DEGREE, TURN } from "./pack21Compass";
-import { balloonAt, BORDERS, CITIES, GERMANY, ISLANDS, LANDED, type LonLat, MAP, panelsAt, placeOf, RIVERS, ROADS, SEA, SHOW, standAt, throughAt } from "./pack21Map";
-import { cabinAt, GROUNDS, liftOf, plateOf, PLATES, reliefOf, TRIP, walkedAt } from "./pack21Route";
-import { bellAt, carouselAt, DESK, DONE, LARGE, largeAt, printedAt, stampAt, STAMPS, wetAt } from "./pack21Stamps";
+import { balloonAt, BORDERS, CITIES, GERMANY, ISLANDS, LANDED, type LonLat, MAP, panelsAt, placeOf, RIVERS, ROADS, SEA, SHOW, throughAt } from "./pack21Map";
+import { cabinAt, GROUNDS, liftOf, passedAt, plateOf, PLATES, reliefOf, TRIP, walkedAt } from "./pack21Route";
+import { bellAt, carouselAt, DESK, DONE, hangAt, LARGE, largeAt, PACE as DESK_PACE, printedAt, stampAt, STAMPS, wetAt } from "./pack21Stamps";
 
 /**
  * Travel. Laws and numbers are in the motion file of each effect; here they are only drawn. Every effect has a scene in the
  * free part under the words and a part at the object that belongs to the same story.
  */
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 const n3 = (v: number) => v.toFixed(3);
 const turnOf = (degrees: number) => (degrees * Math.PI) / 180;
 const ellipse = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
@@ -78,7 +79,7 @@ const Turbine: React.FC<{ x: number; y: number; h: number; t: number }> = ({ x, 
 const SKY_TAPE = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"];
 /** The land all round, 360 degrees = 1800 units, foot of the page at y = 0: sea, wind farm, capital, home town, Alps, forest, river, harbour. */
 const Horizon: React.FC<{ t: number; met: number; isLite: boolean }> = ({ t, met, isLite }) => {
-  const flight = (i: number) => { const flap = Math.sin(t * 0.32 + i * 1.9) * 2.6; return `m-5 ${n1(-flap)}q2.500 ${n1(-1 + flap * 0.4)} 5 ${n1(flap)}q2.500 ${n1(-flap * 0.6 - 1)} 5 ${n1(-flap)}`; };
+  const flight = (i: number) => { const flap = Math.sin(t * 0.21 + i * 1.9) * 2.6; return `m-5 ${n1(-flap)}q2.500 ${n1(-1 + flap * 0.4)} 5 ${n1(flap)}q2.500 ${n1(-flap * 0.6 - 1)} 5 ${n1(-flap)}`; };
   const shine = (x: number, y: number, i: number) => `M${n1(x + 3 * Math.sin(t * 0.05 + i))} ${n1(y)}h${n1(8 + 3 * Math.sin(t * 0.07 + i * 2))}`;
   const beam = 0.5 + 0.5 * Math.sin(t * 0.07);
   const smoke = (x: number, y: number) => range(4).map((i) => { const age = ((t * 0.011 + i / 4) % 1); return ellipse(x + age * 9 + 1.5 * Math.sin(age * 7), y - age * 24, 1.2 + age * 3.6); }).join("");
@@ -158,13 +159,13 @@ const CompassHorizon: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const k = Math.min(1.12, (foot - near) / (isShort ? 192 : 206));
   const heading = headingAt(t);
   const met = metAt(t);
-  const come = EASE.out(ramp(t, 0, 24));
+  const come = soft(t, 0, 36);
   const shift = -heading * PER_DEGREE;
   const [from, to] = [(left - 100) / k - shift, (right - 100) / k - shift];
   const copies = range(3).map((i) => (i - 1) * ROUND).filter((x) => x + ROUND > from && x < to);
   const tapeY = -(foot - near) / k + (isShort ? 13 : 9);
   const ticks = range(Math.ceil((to - from) / 50) + 1).map((i) => (Math.floor(from / 50) + i) * 50);
-  const settle = Math.sin(ramp(t, TURN.arrived, TURN.arrived + 26) * Math.PI);
+  const shine = hump(t - TURN.arrived, 48);
   return (
     <Full opacity={seen}>
       <defs>
@@ -175,7 +176,7 @@ const CompassHorizon: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
         <rect x={left - 4} y={near - 6} width={right - left + 8} height={foot - near + 10} fill={`url(#${id}s)`} opacity={come} />
         <g transform={`translate(100 ${n1(foot + (1 - come) * 150)}) scale(${k.toFixed(3)})`}>
           {/* the sun stands over the goal and comes up when it is met */}
-          <g transform={`translate(${n1(shift + GOAL * PER_DEGREE)} ${n1(mix(-96, -128, EASE.out(met)))})`}><path d={range(12).map((i) => { const a = (i / 12) * 6.283 + t * 0.006; const r = 21 + settle * 5; return `M${n1(Math.cos(a) * 18)} ${n1(Math.sin(a) * 18)}L${n1(Math.cos(a) * r)} ${n1(Math.sin(a) * r)}`; }).join("")} stroke="#F2A51F" strokeWidth="2.4" opacity={met.toFixed(2)} /><circle r="14" fill="#FFC53D" stroke={INK} strokeWidth="1.4" /><path d="M-9 -6A11 11 0 0 1 -1 -11" stroke="#FFF1B8" strokeWidth="2.200" fill="none" /></g>
+          <g transform={`translate(${n1(shift + GOAL * PER_DEGREE)} ${n1(mix(-96, -128, met))})`}><path d={range(12).map((i) => { const a = (i / 12) * 6.283 + t * 0.006; const r = 21 + shine * 5; return `M${n1(Math.cos(a) * 18)} ${n1(Math.sin(a) * 18)}L${n1(Math.cos(a) * r)} ${n1(Math.sin(a) * r)}`; }).join("")} stroke="#F2A51F" strokeWidth="2.4" opacity={met.toFixed(2)} /><circle r="14" fill="#FFC53D" stroke={INK} strokeWidth="1.4" /><path d="M-9 -6A11 11 0 0 1 -1 -11" stroke="#FFF1B8" strokeWidth="2.200" fill="none" /></g>
           {copies.map((x) => <use key={x} href={`#${id}h`} x={n1(x + shift)} />)}
           {/* the tape with the directions, and the mark that never moves */}
           <g opacity={come}>
@@ -196,10 +197,10 @@ const arc = (r: number, from: number, to: number) => { const [a, b] = [turnOf(fr
 const Compass: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const come = EASE.outBack(ramp(t, 0, 22));
+  const come = soft(t, 0, 34);
   const card = errorAt(t) - headingAt(t);
   const met = metAt(t);
-  const knock = Math.max(0, 1 - Math.abs(t - TURN.arrived - 4) / 9);
+  const knock = hump(t - TURN.arrived + 8, 34);
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <g transform={`translate(100 96) scale(${(come * (1 + 0.015 * knock)).toFixed(4)})`}>
@@ -225,7 +226,7 @@ const Compass: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         {/* the mark on the glass, the shine of the glass, both stay where they are */}
         <path d="M-6.500 -116H6.500L0 -103Z" fill={blend(met, "#DD1F26", "#22A05A")} stroke={INK} strokeWidth="1.5" />
         <path d={arc(99, 296, 338)} stroke="#FFFFFF" strokeWidth="4.500" fill="none" opacity="0.85" /><path d={arc(99, 343, 349)} stroke="#FFFFFF" strokeWidth="4.500" fill="none" opacity="0.85" /><path d={arc(98, 118, 150)} stroke="#FFFFFF" strokeWidth="2.200" fill="none" opacity="0.6" />
-        {met > 0 && met < 1 && <path d={range(9).map((i) => { const a = turnOf(-48 + i * 12); const [p, q] = [119 + met * 5, 122 + met * 12]; return Math.abs(i - 4) < 1 ? "" : `M${n1(Math.sin(a) * p)} ${n1(-Math.cos(a) * p)}L${n1(Math.sin(a) * q)} ${n1(-Math.cos(a) * q)}`; }).join("")} stroke="#22A05A" strokeWidth="2.600" opacity={(1 - met).toFixed(2)} />}
+        {met > 0 && met < 1 && <path d={range(9).map((i) => { const a = turnOf(-48 + i * 12); const [p, q] = [119 + met * 5, 122 + met * 12]; return Math.abs(i - 4) < 1 ? "" : `M${n1(Math.sin(a) * p)} ${n1(-Math.cos(a) * p)}L${n1(Math.sin(a) * q)} ${n1(-Math.cos(a) * q)}`; }).join("")} stroke="#22A05A" strokeWidth="2.600" opacity={hump(met, 1).toFixed(2)} />}
       </g>
     </OnObject>
   );
@@ -264,17 +265,17 @@ const Bag: React.FC<{ kind: number; x: number; y: number; turn?: number; lean: n
   );
 };
 /** A hatch in the wall: steel edge, dark inside, rubber strips, a yellow lamp that turns before the belt starts. */
-const Hatch: React.FC<{ x: number; y: number; w: number; h: number; past: number; isOut: boolean; t: number }> = ({ x, y, w, h, past, isOut, t }) => {
+const Hatch: React.FC<{ x: number; y: number; w: number; h: number; past: number[]; isOut: boolean; t: number }> = ({ x, y, w, h, past, isOut, t }) => {
   const count = 9;
   const wide = (w - 6) / count;
-  const strips = range(count).map((i) => { const a = turnOf(stripAt(past, pick(i, "lhs")) * Math.exp(-(((i - 4) / 3.4) ** 2))); const long = (h - 5) * (Math.cos(a) + (isOut ? 1 : -1) * DEPTH * Math.sin(a)); const wide2 = wide * (1 + (isOut ? 0.12 : -0.12) * Math.sin(a)); const mid = -w / 2 + 3 + wide * (i + 0.5); return `M${n1(mid - wide / 2 + 0.4)} ${n1(-h + 3)}H${n1(mid + wide / 2 - 0.4)}L${n1(mid + wide2 / 2)} ${n1(-h + 3 + long)}H${n1(mid - wide2 / 2)}Z`; });
-  const lamp = ramp(t, 10, 18) * (1 - ramp(t, 96, 108));
-  const ray = Math.cos((t / 45) * 2 * Math.PI + (isOut ? 0 : 2));
+  const strips = range(count).map((i) => { const a = turnOf(Math.min(64, past.reduce((sum, p) => sum + stripAt(p, pick(i, "lhs")), 0)) * Math.exp(-(((i - 4) / 3.4) ** 2))); const long = (h - 5) * (Math.cos(a) + (isOut ? 1 : -1) * DEPTH * Math.sin(a)); const wide2 = wide * (1 + (isOut ? 0.12 : -0.12) * Math.sin(a)); const mid = -w / 2 + 3 + wide * (i + 0.5); return `M${n1(mid - wide / 2 + 0.4)} ${n1(-h + 3)}H${n1(mid + wide / 2 - 0.4)}L${n1(mid + wide2 / 2)} ${n1(-h + 3 + long)}H${n1(mid - wide2 / 2)}Z`; });
+  const lamp = soft(t, 8, 28) * (1 - soft(t, 90, 116));
+  const ray = Math.cos((t / 66) * 2 * Math.PI + (isOut ? 0 : 2));
   return (
     <g transform={`translate(${n1(x)} ${n1(y)})`} stroke={INK} strokeWidth="1.500">
       <path d={strips.filter((_, i) => i % 2 === 0).join("")} fill="#4B5A80" strokeWidth="1" /><path d={strips.filter((_, i) => i % 2).join("")} fill="#5F709B" strokeWidth="1" />
       <path d={`M${-w / 2 - 5} 0V${-h - 5}H${w / 2 + 5}V0H${w / 2}V${-h}H${-w / 2}V0Z`} fill="#C9D5EA" /><path d={`M${-w / 2 - 3} -2V${-h - 3}H${w / 2}`} stroke="#FFFFFF" strokeWidth="1.500" fill="none" />
-      {lamp > 0 && <path d={`M0 ${-h - 10}L${n1(ray * 46)} ${n1(-h - 20)}V${n1(-h + 2)}Z`} fill="#FFC53D" opacity={(0.55 * lamp * Math.abs(ray)).toFixed(2)} stroke="none" />}
+      {lamp > 0 && <path d={`M0 ${-h - 10}L${n1(ray * 46)} ${n1(-h - 20)}V${n1(-h + 2)}Z`} fill="#FFC53D" opacity={(0.55 * lamp * ray * ray).toFixed(2)} stroke="none" />}
       <path d={`M-5 ${-h - 5}V${-h - 10}Q-5 ${-h - 15} 0 ${-h - 15}T5 ${-h - 10}V${-h - 5}Z`} fill={blend(lamp, "#E0A211", "#FFD75E")} /><path d={`M-7 ${-h - 5}H7`} strokeWidth="2.400" />
     </g>
   );
@@ -318,19 +319,19 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const wallFoot = front - loop.wall * DEPTH;
   const way = wayOf(loop);
   const run = runAt(t);
-  const come = EASE.out(ramp(t, 0, 22));
+  const come = soft(t, 0, 34);
   const gap = isShort ? 61 : 104;
   const all = Math.ceil((way + 60) / gap); // so many places on the ring, the back part of it is behind the wall
   const ring = all * gap;
   const middle = way / 2 - runAt(BELT.stop + 4); // the blue case has the place that ends in the middle
   const bags = range(all).map((i) => { const s = (((middle + run - i * gap) % ring) + ring) % ring - 30; return { i, s, kind: i === 0 ? 0 : 1 + ((i * 3) % 7) }; }).filter((b) => b.s > -14 && b.s < way + 12);
-  const nearest = (at: number) => bags.reduce((best, b) => { const past = b.s - at; return past > -16 && past < best ? past : best; }, 400);
+  const passing = (at: number) => bags.map((b) => b.s - at).filter((past) => past > -16 && past < 260);
   const bits = Math.ceil(way / 8);
   const edge = (side: number) => range(bits + 1).map((i) => { const q = beltAt(loop, mix(-16, way + 16, i / bits), side); return `${n1(q.x)} ${n1(q.y)}`; });
   const belt = `M${edge(-BELT.half).join("L")}L${edge(BELT.half).reverse().join("L")}Z`;
   const plates = range(Math.ceil((way + 30) / 11)).map((i) => { const s = ((run + i * 11) % (Math.ceil((way + 30) / 11) * 11)) - 14; const [a, b, c] = [beltAt(loop, s, -BELT.half), beltAt(loop, s + 7, 0), beltAt(loop, s, BELT.half)]; return `M${n1(a.x)} ${n1(a.y)}Q${n1(b.x)} ${n1(b.y)} ${n1(c.x)} ${n1(c.y)}`; }).join("");
   const lean = (i: number) => rockAt(t, i);
-  const pop = EASE.outBack(ramp(t, BELT.stop + 4, BELT.stop + 18));
+  const pop = soft(t, BELT.stop + 4, BELT.stop + 32);
   const draw = (list: typeof bags) => [...list].sort((a, b) => beltAt(loop, a.s).y - beltAt(loop, b.s).y).map((b) => { const q = beltAt(loop, b.s); return <Bag key={b.i} kind={b.kind} x={q.x} y={q.y} turn={q.turn} lean={lean(b.i)} tag={-lean(b.i) * 3 + 6 * Math.sin(t * 0.13 + b.i)} />; });
   const isInside = (b: (typeof bags)[number]) => b.s < 16 || b.s > way - 10;
   const windowSpan = isShort ? [-72, 72] : [-loop.reach + 62, loop.reach - 62];
@@ -354,7 +355,7 @@ const BaggageHall: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <path d={belt} transform="translate(0 12)" fill="#8FA0C0" stroke={INK} strokeWidth="1.600" /><path d={belt} transform="translate(0 7)" fill="#C9D5EA" /><path d={belt} transform="translate(0 2.500)" fill="#EEF3FB" />
             <path d={belt} fill="#3A4664" stroke={INK} strokeWidth="1.700" /><path d={plates} fill="none" stroke="#1B2542" strokeWidth="1.900" /><path d={plates} transform="translate(1.200 .6)" fill="none" stroke="#667599" strokeWidth=".9" />
             {draw(bags.filter(isInside))}
-            <Hatch x={-loop.reach} y={-loop.wall * DEPTH + 2} w={50} h={62} past={nearest(4)} isOut t={t} /><Hatch x={loop.reach} y={-loop.wall * DEPTH + 2} w={50} h={62} past={nearest(way - 6)} isOut={false} t={t} />
+            <Hatch x={-loop.reach} y={-loop.wall * DEPTH + 2} w={50} h={62} past={passing(4)} isOut t={t} /><Hatch x={loop.reach} y={-loop.wall * DEPTH + 2} w={50} h={62} past={passing(way - 6)} isOut={false} t={t} />
             {draw(bags.filter((b) => !isInside(b)))}
             {/* yours has come: a heart jumps up */}
             {pop > 0 && <g transform={`translate(0 ${n1(-68 - 5 * pop + 1.500 * Math.sin(t * 0.09))}) scale(${n1(pop * 2)})`}><path d={HEART} fill="#DD1F26" stroke={INK} strokeWidth=".9" /><path d="M-2.600 -2.500Q-2.300 -3.800 -1.300 -3.700" stroke="#FFB3AE" strokeWidth=".9" fill="none" /></g>}
@@ -374,11 +375,11 @@ const ArrivalBelt: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duration
   const isShort = H > W;
   const half = isShort ? 184 : 446;
   const count = isShort ? 5 : 10;
-  const come = EASE.out(ramp(t, 0, 14));
+  const come = soft(t, 0, 20);
   const run = runAt(t + 34) * 0.9;
   const strips = range(9).map((i) => { const a = turnOf(curtainAt(t, i)); const mid = 100 + (i - 4) * 19.500; const long = 192 * (Math.cos(a) + 0.35 * Math.sin(a)); const wide = 10 * (1 + 0.1 * Math.sin(a)); const drift = 2.200 * Math.sin(t * 0.05 + i * 0.8) * (0.4 + Math.exp(-t / 50)); return { i, d: `M${n1(mid - 9.700)} -20H${n1(mid + 9.700)}L${n1(mid + wide + drift)} ${n1(-20 + long)}H${n1(mid - wide + drift)}Z`, shine: `M${n1(mid - 5.500)} -14L${n1(mid - 5.500 + drift * 0.9)} ${n1(-24 + long)}` }; });
   // a strip in front of the object fades over to its place behind it while it slides off
-  const shown = strips.map((s) => { const front = t > 60 ? 0 : ramp(curtainAt(t, s.i), 12, 44); return { ...s, seen: isFront ? front : 1 - front }; }).filter((s) => s.seen > 0);
+  const shown = strips.map((s) => { const front = t > 60 ? 0 : soft(curtainAt(t, s.i), 10, 50); return { ...s, seen: isFront ? front : 1 - front }; }).filter((s) => s.seen > 0);
   const curtain = shown.map((s) => <g key={s.i} opacity={n3(s.seen)}><path d={s.d} fill="#BFDCFB" fillOpacity={isFront ? 0.45 : 0.75} stroke="#5B7DB8" strokeWidth="1.300" /><path d={s.shine} stroke="#FFFFFF" strokeWidth="2" opacity="0.9" /></g>);
   if (isFront) return shown.length ? <OnObject size={size} opacity={seen * come}>{curtain}</OnObject> : null;
   const ring = count * 98;
@@ -480,20 +481,20 @@ const RoadMap: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const large = isShort ? 1.08 : 1.32; // size of the map on the table
   const crease = -(MAP.high * view.depth * large + (isShort ? 15 : 9));
   const tableTop = -high + (isShort ? 22 : 16);
-  const come = EASE.out(ramp(t, 0, 20));
+  const come = soft(t, 0, 32);
   const slid = ramp(t, 4, 4 + SHOW.slide);
   const slide = (half + 130) * (1 - slid) ** 2; // friction stops it with an even pull
   const panels = panelsAt(t, view);
   const onMap = (q: LonLat): readonly [number, number] => { const [x, y] = placeOf(q); return [(x - 156) * large, crease + (y - MAP.high) * view.depth * large]; };
-  const route = EASE.inOut(ramp(t, 168, 232));
-  const dust = ramp(t, LANDED, LANDED + 26);
+  const route = EASE.inOut(ramp(t, SHOW.fly[0] + 4, SHOW.fly[0] + 72));
+  const dust = ramp(t, LANDED - 4, LANDED + 42);
   const start = onMap(CITIES.leipzig);
   const spotOf = ([x, y]: readonly [number, number]): readonly [number, number] => [100 + x * k, foot + y * k];
   const s = spotOf(start);
   const side = isShort ? right - 21 : Math.min(right - 34, page.wordsRight + 14);
   const way: readonly (readonly [number, number])[] = [s, [side, near + (isShort ? 6 : 12)], [side + 2, page.wordsTop], isShort ? [right - 27, 34] : [right - 215, 92]];
   const balloon = balloonAt(t, way);
-  const trail = range(27).map((i) => i / 26).filter((q) => q < balloon.k - 0.09).map((q) => { const [x, y] = throughAt(way, q); return ellipse(x, y, 1.700 + q * 0.8); }).join("");
+  const trail = range(27).map((i) => i / 26).filter((q) => q < balloon.k - 0.09).map((q) => { const [x, y] = throughAt(way, q); return ellipse(x, y, (1.700 + q * 0.8) * soft(balloon.k - 0.09 - q, 0, 0.07)); }).join("");
   const steam = range(3).map((i) => { const go = (t * 0.009 + i / 3) % 1; return { go, d: `M${n1(i * 4 - 4)} ${n1(-24 - go * 16)}q${n1(3 * Math.sin(t * 0.05 + i))} -4 0 -7t0 -7` }; });
   const planks = range(4).map((i) => tableTop * (1 - ((i + 1) / 4.300) ** 1.25));
   return (
@@ -520,14 +521,14 @@ const RoadMap: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <path d={panels.map((q) => q.edge).join("")} fill="none" stroke="#6E6248" strokeWidth=".8" opacity="0.7" />
           </g>
           {/* the half falls down: air and dust fly out at the back */}
-          {dust > 0 && dust < 1 && <path d={range(16).map((i) => { const x = (i / 15 - 0.5) * 310 * large; const out = 1 - Math.exp(-dust * 4); return ellipse(x * (1 + out * 0.08), crease - MAP.high * view.depth * large - 2 - out * mix(4, 14, pick(i, "mdy")), mix(2, 4.500, pick(i, "mdr")) * (1 - dust * 0.6)); }).join("")} fill="#FFF6E2" stroke="#B27A41" strokeWidth=".8" opacity={n3(1 - dust)} />}
-          {LANDMARKS.map((q) => <PopUp key={q.from} at={onMap(q.at)} stand={standAt(t, SHOW.pops + q.from)} k={q.k * 1.16}>{q.draw}</PopUp>)}
+          {dust > 0 && dust < 1 && <path d={range(16).map((i) => { const x = (i / 15 - 0.5) * 310 * large; const out = 1 - Math.exp(-dust * 4); return ellipse(x * (1 + out * 0.08), crease - MAP.high * view.depth * large - 2 - out * mix(4, 14, pick(i, "mdy")), mix(2, 4.500, pick(i, "mdr")) * soft(dust, 0, 0.3) * (1 - dust * 0.4)); }).join("")} fill="#FFF6E2" stroke="#B27A41" strokeWidth=".8" opacity={n3(1 - soft(dust, 0.2, 1))} />}
+          {LANDMARKS.map((q) => <PopUp key={q.from} at={onMap(q.at)} stand={standUp(t - SHOW.pops - q.from)} k={q.k * 1.16}>{q.draw}</PopUp>)}
           {/* a pencil in front */}
-          <g transform={`translate(${n1(isShort ? 120 : 260)} -7) rotate(${n1(-6 + 5 * Math.exp(-Math.max(0, t - LANDED) / 12) * Math.sin(Math.max(0, t - LANDED) * 0.4))})`} stroke={INK} strokeWidth="1.300"><path d="M-30 4H28" stroke={INK} strokeWidth="3" opacity="0.18" /><path d="M-32 -3H18L30 0L18 3H-32Z" fill="#F4DDB4" /><path d="M-26 -3H18V3H-26Z" fill="#DD1F26" /><path d="M-26 1H18V3H-26Z" fill="#A8141A" stroke="none" /><path d="M26 -1L30 0L26 1Z" fill={INK} /><path d="M-32 -3H-26V3H-32Z" fill="#FFB3AE" /></g>
+          <g transform={`translate(${n1(isShort ? 120 : 260)} -7) rotate(${n1(-6 + settle(t - LANDED, 2.500, 42))})`} stroke={INK} strokeWidth="1.300"><path d="M-30 4H28" stroke={INK} strokeWidth="3" opacity="0.18" /><path d="M-32 -3H18L30 0L18 3H-32Z" fill="#F4DDB4" /><path d="M-26 -3H18V3H-26Z" fill="#DD1F26" /><path d="M-26 1H18V3H-26Z" fill="#A8141A" stroke="none" /><path d="M26 -1L30 0L26 1Z" fill={INK} /><path d="M-32 -3H-26V3H-32Z" fill="#FFB3AE" /></g>
         </g>
         {/* the balloon, larger the nearer it comes */}
         <path d={trail} fill="#1F6FEB" />
-        {t > SHOW.pops + 22 && <PaperBalloon x={balloon.x} y={balloon.y - 32 * balloon.grow} k={balloon.grow * EASE.outBack(ramp(t, SHOW.pops + 22, SHOW.pops + 38)) * (isShort ? 0.86 : 1)} sway={3 * Math.sin(t * 0.045 + 1.5)} flame={0.5 + 0.5 * Math.sin(t * 0.21)} />}
+        {t > SHOW.pops + 22 && <PaperBalloon x={balloon.x} y={balloon.y - 32 * balloon.grow} k={balloon.grow * soft(t, SHOW.pops + 22, SHOW.pops + 52) * (isShort ? 0.86 : 1)} sway={3 * Math.sin(t * 0.045 + 1.5)} flame={0.5 + 0.5 * Math.sin(t * 0.13)} />}
       </g>
     </Full>
   );
@@ -536,9 +537,9 @@ const RoadMap: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
 const PopUpHills: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const { t, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
-  const layer = (from: number, y: number, children: React.ReactNode, sway = 0) => { const stand = standAt(t, from); return stand <= 0.02 ? null : <g transform={`translate(0 ${y}) scale(1 ${n3(stand)}) skewX(${n1(sway * Math.sin(t * 0.04))}) translate(0 ${-y})`}>{children}</g>; };
-  const base = EASE.out(ramp(t, 0, 14));
-  const card = (d: string, fill: string, shade: string, from: number) => <><path d={d} transform="translate(3.500 0)" fill={INK} opacity="0.16" /><path d={d} fill={fill} stroke={INK} strokeWidth="1.700" /><path d={d} fill="none" stroke="#FFFFFF" strokeWidth="1.200" transform="translate(100 190) scale(.965 .955) translate(-100 -190)" opacity="0.75" /><path d={d} fill={shade} opacity={n3(0.5 * (1 - Math.min(1, Math.abs(standAt(t, from)))))} /></>;
+  const layer = (from: number, y: number, children: React.ReactNode, sway = 0) => { const stand = standUp(t - from, 42); return stand <= 0.02 ? null : <g transform={`translate(0 ${y}) scale(1 ${n3(stand)}) skewX(${n1(sway * Math.sin(t * 0.04))}) translate(0 ${-y})`}>{children}</g>; };
+  const base = soft(t, 0, 24);
+  const card = (d: string, fill: string, shade: string, from: number) => <><path d={d} transform="translate(3.500 0)" fill={INK} opacity="0.16" /><path d={d} fill={fill} stroke={INK} strokeWidth="1.700" /><path d={d} fill="none" stroke="#FFFFFF" strokeWidth="1.200" transform="translate(100 190) scale(.965 .955) translate(-100 -190)" opacity="0.75" /><path d={d} fill={shade} opacity={n3(0.5 * (1 - Math.min(1, standUp(t - from, 42))))} /></>;
   const nod = 1.600 * Math.sin(t * 0.055);
   return (
     <OnObject size={size} opacity={seen} isBehind>
@@ -584,7 +585,7 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const { deep, half: reach } = GROUNDS[format];
   const relief = reliefOf(format, depth);
   const k = isShort ? (right - left) / 2 / 180 : (right - left) / 2 / 540;
-  const come = EASE.out(ramp(t, 0, 24));
+  const come = soft(t, 0, 36);
   const lifts = range(PLATES).map((i) => liftOf(t, i));
   const levelY = lifts.map((lift, i) => -i * step * lift);
   const spotOf = ({ x, z, high }: { x: number; z: number; high: number }): readonly [number, number] => [x, -z * depth + levelY[plateOf(high)]];
@@ -597,18 +598,18 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const head = threadOf({ x: mix(way[last].x, next.x, along - last), z: mix(way[last].z, next.z, along - last), high: mix(way[last].high, next.high, along - last) });
   const drawn = t < TRIP.walk[0] ? "" : `M${way.slice(0, last + 1).map((q) => threadOf(q).map(n1).join(" ")).join("L")}L${n1(head[0])} ${n1(head[1])}`;
   const ahead = `M${way.filter((_, i) => i % 2 === 0).map((q) => threadOf(q).map(n1).join(" ")).join("L")}`;
-  const flat = ramp(t, 60, 84); // when the plates stand, trees and houses come
+  const flat = soft(t, 56, 92); // when the plates stand, trees and houses come
   const trees = range(isShort ? (isLite ? 26 : 58) : isLite ? 50 : 104).flatMap((i) => {
     const [x, z] = [mix(-reach + 8, reach - 8, pick(i, "rtx")), mix(6, deep - 8, pick(i, "rtz"))];
     const high = relief.heightAt(x, z);
     const plate = plateOf(high);
     if (plate < 1 || plate > 5 || plateOf(relief.heightAt(x + 5, z)) !== plate || plateOf(relief.heightAt(x - 5, z)) !== plate || way.some((q) => Math.abs(q.x - x) < 7 && q.z - z < 4 && q.z - z > -20)) return [];
     const [px, py] = spotOf({ x, z, high });
-    return [[px, py, mix(8, 13, pick(i, "rth")) * EASE.outBack(ramp(t, 62 + pick(i, "rtt") * 26, 76 + pick(i, "rtt") * 26))] as const];
+    return [[px, py, mix(8, 13, pick(i, "rth")) * soft(t, 58 + pick(i, "rtt") * 26, 86 + pick(i, "rtt") * 26)] as const];
   }).sort((a, b) => a[1] - b[1]);
   const summit = spotOf(way[way.length - 1]);
   const words = [["START", "#FFFFFF"], ["CV", "#FFC53D"], ["INTERVIEW", "#FFC53D"], ["VERTRAG", "#FFC53D"]] as const;
-  const signs = words.map(([word, color], i) => { const at = Math.max(0, stops[i]); const passed = i === 0 ? TRIP.walk[0] - 14 : TRIP.walk[0] + relief.clock[at] * (TRIP.walk[1] - TRIP.walk[0]); return { word, color, spot: threadOf(way[at]), up: standAt(t, passed), isMet: t > passed }; });
+  const signs = words.map(([word, color], i) => { const at = Math.max(0, stops[i]); const passed = i === 0 ? TRIP.walk[0] - 24 : passedAt(relief.clock[at]); return { word, color, spot: threadOf(way[at]), up: standUp(t - passed), met: soft(t, passed, passed + 16) }; });
   // the rope, in units of the board: slack at the summit, steep at the top; on 16:9 a mast holds it clear of the words
   const from = [100 + (summit[0] - 9) * k, foot + (summit[1] - 27) * k] as const;
   const to = isShort ? [Math.max(left + 9, -64), 178] as const : [-68, 178] as const;
@@ -621,8 +622,8 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const cabin = cabinAt(t);
   const [cx, cy] = ropeAt(mix(0.03, 0.97, cabin.k));
   const [bx, by] = ropeAt(1 - mix(0.03, 0.97, cabin.k));
-  const rope = ramp(t, 78, 96);
-  const small = isShort ? Math.min(1, (page.wordsLeft - left) / 24) * 0.85 : 0.95;
+  const rope = soft(t, 74, 104);
+  const small = (isShort ? Math.min(1, (page.wordsLeft - left) / 24) * 0.85 : 0.95) * soft(t, 100, 124);
   const car = (x: number, y: number, color: string, shade: string, swing: number) => <g transform={`translate(${n1(x)} ${n1(y)}) rotate(${n1(swing)}) scale(${n3(small)})`} stroke={INK} strokeWidth="1.500"><path d="M-4 0H4M0 0V5" strokeWidth="2.400" /><path d={CABIN} fill={color} /><path d="M4 5.500H8L8.500 17Q8 19.500 6 19.500H4Z" fill={shade} stroke="none" /><path d="M-6.500 8H-1V13H-6.500ZM1 8H6.500V13H1Z" fill="#DDF0FF" strokeWidth="1" /><path d="M-8.500 15.500H8.500" stroke="#FFFFFF" strokeWidth="1.400" /></g>;
   const cloud = (i: number) => { const wide = reach * 2 + 90; const x = ((pick(i, "rcx") * wide + t * mix(0.18, 0.32, pick(i, "rcv"))) % wide) - wide / 2; return { x, z: mix(60, 150, pick(i, "rcz")) }; };
   return (
@@ -643,30 +644,30 @@ const ReliefRoute: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
               return (
                 <g key={i} transform={`translate(0 ${n1(levelY[i])})`}>
                   {thick > 0.4 && <>{isShort && <use href={`#${id}p${i}`} transform={`translate(4 ${n1(thick + 2)})`} fill={INK} opacity="0.2" />}<use href={`#${id}p${i}`} transform={`translate(0 ${n1(thick)})`} fill={side} stroke={INK} strokeWidth="1.300" /></>}
-                  <use href={`#${id}p${i}`} fill={top} stroke={thick > 0.4 ? INK : "#8A5A2E"} strokeWidth={thick > 0.4 ? 0.9 : 0.7} />
+                  <use href={`#${id}p${i}`} fill={top} stroke={blend(ramp(thick, 0.4, 2.2), "#8A5A2E", INK)} strokeWidth={n1(0.7 + 0.2 * ramp(thick, 0.4, 2.2))} />
                 </g>
               );
             })}
           </g>
           {/* a sailing boat on the lake, a landing stage */}
-          <g transform={`translate(${n1((isShort ? 8 : -40) + 12 * Math.sin(t * 0.016))} ${n1(-46 * depth + Math.sin(t * 0.08) * 0.6)}) rotate(${n1(3 * Math.sin(t * 0.06))}) scale(${n1(ramp(t, 40, 56) * 0.9)})`} stroke={INK} strokeWidth="1.200"><path d="M0 -2V-20" /><path d="M1.200 -19Q9 -11 8.500 -4H1.200Z" fill="#DD1F26" /><path d="M-1.200 -16Q-6 -9 -7 -4H-1.200Z" fill="#FFFFFF" /><path d="M-8 -2H9.500L6.500 2.500H-6Z" fill="#8A4B2A" /></g>
+          <g transform={`translate(${n1((isShort ? 8 : -40) + 12 * Math.sin(t * 0.016))} ${n1(-46 * depth + Math.sin(t * 0.08) * 0.6)}) rotate(${n1(3 * Math.sin(t * 0.06))}) scale(${n3(soft(t, 36, 62) * 0.9)})`} stroke={INK} strokeWidth="1.200"><path d="M0 -2V-20" /><path d="M1.200 -19Q9 -11 8.500 -4H1.200Z" fill="#DD1F26" /><path d="M-1.200 -16Q-6 -9 -7 -4H-1.200Z" fill="#FFFFFF" /><path d="M-8 -2H9.500L6.500 2.500H-6Z" fill="#8A4B2A" /></g>
           {/* the way: planned as a dashed line, then walked */}
           <path d={ahead} fill="none" stroke="#FFFFFF" strokeWidth="3.600" opacity={n3(0.8 * flat)} /><path d={ahead} fill="none" stroke="#35425F" strokeWidth="1.400" strokeDasharray="3 4" opacity={flat.toFixed(2)} />
           <path d={firs(trees.map(([x, y, h]) => [x + 1.600, y + 0.6, Math.max(0.1, h)] as const))} fill={INK} opacity="0.22" /><path d={firs(trees.map(([x, y, h]) => [x, y, Math.max(0.1, h)] as const), 1.150)} fill="#2E7D4F" stroke={INK} strokeWidth=".9" />
           {drawn && <><path d={drawn} fill="none" stroke={INK} strokeWidth="6.400" /><path d={drawn} fill="none" stroke="#FFFFFF" strokeWidth="4.600" /><path d={drawn} fill="none" stroke="#DD1F26" strokeWidth="3" /></>}
           {/* the village at the start, a hut under the summit, the station of the cable car */}
           <g transform={`translate(${isShort ? 158 : 500} ${n1(-26 * depth + levelY[1])}) scale(${n3(flat * 0.62)})`}><House x={-24} y={0} w={22} h={17} wall="#FFFFFF" roof="#D8553F" lit={0} /><House x={2} y={5} w={24} h={18} wall="#FFE3B0" roof="#B8432F" lit={0} /></g>
-          {signs.map((q) => <React.Fragment key={q.word}><g transform={`translate(${n1(q.spot[0])} ${n1(q.spot[1])})`}><circle r={n1(3.600 * flat)} fill={q.isMet ? "#22A05A" : "#FFFFFF"} stroke={INK} strokeWidth="1.500" /></g><Sign x={q.spot[0]} y={q.spot[1]} word={q.word} color={q.color} up={q.up} /></React.Fragment>)}
+          {signs.map((q) => <React.Fragment key={q.word}><g transform={`translate(${n1(q.spot[0])} ${n1(q.spot[1])})`}><circle r={n1(3.600 * flat)} fill={blend(q.met, "#FFFFFF", "#22A05A")} stroke={INK} strokeWidth="1.500" /></g><Sign x={q.spot[0]} y={q.spot[1]} word={q.word} color={q.color} up={q.up} /></React.Fragment>)}
           <g transform={`translate(${n1(summit[0])} ${n1(summit[1])}) scale(${n3(flat)})`} stroke={INK} strokeWidth="1.300"><path d="M-14 0V-10H4V0Z" fill="#C98F5A" /><path d="M-17 -9L-14 -17H4L7 -9Z" fill="#DD1F26" /><path d="M-10 -7H-5V0H-10Z" fill="#35425F" /><path d="M-3 -7H1.500V-3H-3Z" fill="#FFE27A" strokeWidth=".9" /><path d="M-9 -17V-27" strokeWidth="2.800" /><circle cx="-9" cy="-27" r="4" fill="#C9D5EA" /><path d={`M-9 -27l${n1(3.200 * Math.cos(cabin.k * 40))} ${n1(3.200 * Math.sin(cabin.k * 40))}M-9 -27l${n1(-3.200 * Math.cos(cabin.k * 40))} ${n1(-3.200 * Math.sin(cabin.k * 40))}`} strokeWidth="1" /></g>
           {/* the point that walks, with rings that go out from it */}
-          {t > TRIP.walk[0] - 6 && t < TRIP.ride[0] + 14 && <g transform={`translate(${n1(head[0])} ${n1(head[1])}) scale(${n3(ramp(t, TRIP.walk[0] - 6, TRIP.walk[0]) * (1 - ramp(t, TRIP.ride[0], TRIP.ride[0] + 14)))})`}><circle r={n1(5 + ((t % 45) / 45) * 11)} fill="none" stroke="#1F6FEB" strokeWidth="1.800" opacity={n3(0.8 * (1 - (t % 45) / 45))} /><circle r="5.800" fill="#FFFFFF" stroke={INK} strokeWidth="1.400" /><circle r="3.700" fill="#1F6FEB" /></g>}
+          {t > TRIP.walk[0] - 16 && t < TRIP.ride[0] + 22 && <g transform={`translate(${n1(head[0])} ${n1(head[1])}) scale(${n3(soft(t, TRIP.walk[0] - 16, TRIP.walk[0] + 2) * (1 - soft(t, TRIP.ride[0], TRIP.ride[0] + 22)))})`}><circle r={n1(5 + ((t % 45) / 45) * 11)} fill="none" stroke="#1F6FEB" strokeWidth="1.800" opacity={n3(0.8 * (1 - (t % 45) / 45))} /><circle r="5.800" fill="#FFFFFF" stroke={INK} strokeWidth="1.400" /><circle r="3.700" fill="#1F6FEB" /></g>}
           {/* clouds of card hang over the hills, their shadows go with them */}
           {range(isShort ? 2 : 4).map(cloud).map((q, i) => { const y = -q.z * depth - step * 7; return <g key={i} opacity={n3(flat * 0.96)}><path d={ellipse(q.x + 10, y + 34, 17, 4)} fill={INK} opacity="0.13" /><path d={`M${n1(q.x - 15)} ${n1(y)}q-7 0 -6 -5q1 -5 6 -4q3 -7 10 -5q7 -5 12 2q7 0 7 6q0 6 -7 6Z`} fill="#FFFFFF" stroke={INK} strokeWidth="1.200" /></g>; })}
           <path d={box(-reach - 6, 0, reach * 2 + 12, 34)} fill="#C98F5A" stroke={INK} strokeWidth="1.700" /><path d={`M${-reach} 3H${reach}`} stroke="#F4DDB4" strokeWidth="1.500" /><path d={range(isShort ? 11 : 30).map((i) => { const x = mix(-reach, reach, pick(i, "rbx")); return `M${n1(x)} ${n1(6 + pick(i, "rby") * 3)}h${n1(12 + pick(i, "rbw") * 20)}`; }).join("")} stroke="#93582E" strokeWidth="1" />
         </g>
         {/* rope and cabins: one goes up when the other comes down */}
         {mast && <g transform={`translate(${n1(mast[0])} ${n1(mast[1])}) scale(1 ${n3(rope)})`} stroke={INK}><path d={`M-7 ${n1(foot - 62 - mast[1])}L-2 0H2L7 ${n1(foot - 62 - mast[1])}Z`} fill="#DD1F26" strokeWidth="1.400" /><path d={range(6).map((i) => { const [y, y2] = [i * 22 + 3, i * 22 + 25]; const [w, w2] = [mix(2, 7, y / 150), mix(2, 7, y2 / 150)]; return `M${n1(-w)} ${y}L${n1(w2)} ${y2}M${n1(w)} ${y}L${n1(-w2)} ${y2}`; }).join("")} stroke="#FFFFFF" strokeWidth="1.300" /><path d="M-8 0H8" strokeWidth="3" /></g>}
-        {rope > 0 && <><path d={`M${range(25).map((i) => ropeAt(i / 24).map(n1).join(" ")).join("L")}`} pathLength="1" strokeDasharray="1" strokeDashoffset={n3(1 - rope)} fill="none" stroke={INK} strokeWidth="1.700" />{rope === 1 && <>{car(bx, by, "#FFC53D", "#E0A211", -cabin.swing)}{car(cx, cy, "#2B78F0", "#1554C0", cabin.swing)}</>}</>}
+        {rope > 0 && <><path d={`M${range(25).map((i) => ropeAt(i / 24).map(n1).join(" ")).join("L")}`} pathLength="1" strokeDasharray="1" strokeDashoffset={n3(1 - rope)} fill="none" stroke={INK} strokeWidth="1.700" />{small > 0 && <>{car(bx, by, "#FFC53D", "#E0A211", -cabin.swing)}{car(cx, cy, "#2B78F0", "#1554C0", cabin.swing)}</>}</>}
       </g>
     </Full>
   );
@@ -681,11 +682,11 @@ const Summit: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   if (!isOn) return null;
   const isShort = H > W;
   const plate = (rx: number, ry: number, y: number, seed: number) => smoothLoop(range(26).map((i) => { const a = (i / 26) * 2 * Math.PI; const r = 1 + 0.035 * Math.sin(a * 3 + seed) + 0.025 * Math.sin(a * 5 + seed * 2); return [100 + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r] as const; }));
-  const flag = EASE.out(ramp(t, TRIP.ride[1] - 4, TRIP.ride[1] + 16));
-  const cloth = (i: number) => { const x = i * 4.200; return [x, 2.600 * Math.sin(x * 0.17 - t * 0.17) * (i / 7)] as const; };
+  const flag = soft(t, TRIP.ride[1] - 8, TRIP.ride[1] + 34);
+  const cloth = (i: number) => { const x = i * 4.200; return [x, 2.600 * Math.sin(x * 0.17 - t * 0.14) * (i / 7)] as const; };
   const [upper, lower] = [range(8).map((i) => { const [x, y] = cloth(i); return `${n1(x)} ${n1(y)}`; }), range(8).map((i) => { const [x, y] = cloth(7 - i); return `${n1(x)} ${n1(y + 18)}`; })];
-  const rings = range(5).map((i) => { const open = EASE.out(ramp(t, 16 + i * 6, 52 + i * 6)); return { i, open, d: smoothLoop(range(36).map((q) => { const a = (q / 36) * 2 * Math.PI; const r = (76 + i * 9.500) * (0.7 + 0.3 * open) * (1 + 0.045 * Math.sin(a * 3 + 1 + i * 0.25 + t * 0.006) + 0.03 * Math.sin(a * 5 + i * 0.4)); return [100 + Math.cos(a) * r * (1.150 + i * 0.03), 94 + Math.sin(a) * r * 0.98] as const; })) }; });
-  const [high, arrive] = [isShort ? -64 : -68, Math.exp(-Math.max(0, t - TRIP.ride[1]) / 14) * Math.sin(Math.max(0, t - TRIP.ride[1]) * 0.45)];
+  const rings = range(5).map((i) => { const open = soft(t, 12 + i * 6, 56 + i * 6); return { i, open, d: smoothLoop(range(36).map((q) => { const a = (q / 36) * 2 * Math.PI; const r = (76 + i * 9.500) * (0.7 + 0.3 * open) * (1 + 0.045 * Math.sin(a * 3 + 1 + i * 0.25 + t * 0.006) + 0.03 * Math.sin(a * 5 + i * 0.4)); return [100 + Math.cos(a) * r * (1.150 + i * 0.03), 94 + Math.sin(a) * r * 0.98] as const; })) }; });
+  const [high, arrive] = [isShort ? -64 : -68, settle(t - TRIP.ride[1] + 6, 1, 42)];
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <clipPath id={`${id}k`}><path d={box(-200, -26, 600, 214)} /></clipPath>
@@ -693,15 +694,15 @@ const Summit: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         {[...rings].reverse().map((q) => <path key={q.i} d={q.d} fill={["#F9DDA6", "#F6E3A9", "#EEEBB4", "#DDEBB8", "#CBE6C0"][q.i]} stroke="#A86E34" strokeWidth={q.i === 1 ? 2.200 : 1.100} opacity={n3(q.open)} />)}
         {rings.filter((q) => q.i === 1 || q.i === 3).map((q) => <g key={q.i} opacity={n3(ramp(t, 40, 60))} transform={q.i === 1 ? "translate(2 48) rotate(-72)" : `translate(${n1(100 + (76 + q.i * 9.500) * 1.050 * 0.8)} ${n1(94 - (76 + q.i * 9.500) * 0.63)}) rotate(52)`}><path d={box(-8.500, -4.500, 17, 9)} fill={q.i === 1 ? "#F6E3A9" : "#DDEBB8"} /><text y="3.400" fontFamily={FONT.display} fontWeight="700" fontSize="9.500" textAnchor="middle" fill="#8A5A2E">{q.i === 1 ? 900 : 700}</text></g>)}
       </g>
-      {/* the plates, each falls on the one below and gives a little */}
-      {PLATEAU.map(([rx, ry, y, seed], i) => { const age = t - i * 5; if (age < 0) return null; const drop = age < 9 ? 26 * (1 - (age / 9) ** 2) : -1.600 * Math.exp(-(age - 9) / 5) * Math.sin((age - 9) * 0.7); const [top, side] = TINTS[i + 5]; return <g key={i} transform={`translate(0 ${n1(-drop + arrive * 0.6)})`} opacity={n3(ramp(age, 0, 5))}><path d={plate(rx, ry, y, seed)} transform="translate(5 8)" fill={INK} opacity="0.18" /><path d={plate(rx, ry, y, seed)} transform="translate(0 5.500)" fill={side} stroke={INK} strokeWidth="1.600" /><path d={plate(rx, ry, y, seed)} fill={top} stroke={INK} strokeWidth="1.200" /></g>; })}
+      {/* the plates, each comes down on the one below */}
+      {PLATEAU.map(([rx, ry, y, seed], i) => { const age = t - i * 5; if (age < 0) return null; const drop = 26 * (1 - soft(age, 0, 28)); const [top, side] = TINTS[i + 5]; return <g key={i} transform={`translate(0 ${n1(-drop + arrive * 0.6)})`} opacity={n3(soft(age, 0, 14))}><path d={plate(rx, ry, y, seed)} transform="translate(5 8)" fill={INK} opacity="0.18" /><path d={plate(rx, ry, y, seed)} transform="translate(0 5.500)" fill={side} stroke={INK} strokeWidth="1.600" /><path d={plate(rx, ry, y, seed)} fill={top} stroke={INK} strokeWidth="1.200" /></g>; })}
       {/* station of the cable car on the left */}
-      <g transform={`translate(${high} 178) scale(${n3(EASE.outBack(ramp(t, 24, 40)))})`} stroke={INK} strokeWidth="1.500"><path d="M12 14L4 -1M30 14L22 -3" strokeWidth="2.600" /><path d="M-9 -4L34 -9V-4L-9 1Z" fill="#DD1F26" /><circle r="4.600" fill="#C9D5EA" /><circle r="1.300" fill={INK} /></g>
+      <g transform={`translate(${high} 178) scale(${n3(soft(t, 22, 50))})`} stroke={INK} strokeWidth="1.500"><path d="M12 14L4 -1M30 14L22 -3" strokeWidth="2.600" /><path d="M-9 -4L34 -9V-4L-9 1Z" fill="#DD1F26" /><circle r="4.600" fill="#C9D5EA" /><circle r="1.300" fill={INK} /></g>
       {/* the goal: pole, chequered flag, its rope */}
-      <g transform={`translate(214 188) scale(${n3(EASE.outBack(ramp(t, 30, 46)))}) rotate(${n1(arrive * 1.500)})`} stroke={INK} strokeWidth="1.500"><path d={ellipse(4, 1, 9, 2.600)} fill={INK} opacity="0.22" stroke="none" /><path d="M-1.800 0V-104H1.800V0Z" fill="#FFFFFF" /><path d="M.4 0V-104H1.800V0Z" fill="#9FB1D4" stroke="none" /><circle cy="-107" r="3.400" fill="#FFC53D" /><path d={ellipse(0, 0, 5, 2)} fill="#8E97AB" />
+      <g transform={`translate(214 188) scale(${n3(soft(t, 28, 58))}) rotate(${n1(arrive * 1.500)})`} stroke={INK} strokeWidth="1.500"><path d={ellipse(4, 1, 9, 2.600)} fill={INK} opacity="0.22" stroke="none" /><path d="M-1.800 0V-104H1.800V0Z" fill="#FFFFFF" /><path d="M.4 0V-104H1.800V0Z" fill="#9FB1D4" stroke="none" /><circle cy="-107" r="3.400" fill="#FFC53D" /><path d={ellipse(0, 0, 5, 2)} fill="#8E97AB" />
         <g transform={`translate(2 ${n1(mix(-24, -102, flag))})`}><path d={`M${upper.join("L")}L${lower.join("L")}Z`} fill="#FFFFFF" /><path d={range(14).filter((i) => (i + Math.floor(i / 7)) % 2 === 0).map((i) => { const [c, r] = [i % 7, Math.floor(i / 7)]; const [[x, y], [x2, y2]] = [cloth(c), cloth(c + 1)]; return `M${n1(x)} ${n1(y + r * 9)}L${n1(x2)} ${n1(y2 + r * 9)}V${n1(y2 + r * 9 + 9)}L${n1(x)} ${n1(y + r * 9 + 9)}Z`; }).join("")} fill={INK} stroke="none" /></g>
       </g>
-      <path d={firs([[-22, 199, 21], [-8, 203, 26], [180, 200, 20], [240, 199, 24]].map(([x, y, h], i) => [x, y, Math.max(0.1, h * EASE.outBack(ramp(t, 26 + i * 4, 42 + i * 4)))] as const))} fill="#2E7D4F" stroke={INK} strokeWidth="1.300" />
+      <path d={firs([[-22, 199, 21], [-8, 203, 26], [180, 200, 20], [240, 199, 24]].map(([x, y, h], i) => [x, y, Math.max(0.1, h * soft(t, 24 + i * 4, 52 + i * 4))] as const))} fill="#2E7D4F" stroke={INK} strokeWidth="1.300" />
     </OnObject>
   );
 };
@@ -747,15 +748,16 @@ const PACKED = 0.47; // size of a stamp while it hangs on the carousel
 /** An office at work by itself: stamps leap from their carousel to the pad and to the open pages, then the bell rings. */
 const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const id = useId().replace(/:/g, "");
-  const { t, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
+  const { t: now, W, H, isLite, isOn, seen } = useFx({ ...fx, duration });
   if (!isOn) return null;
+  const t = now * DESK_PACE;
   const page = pageOf(zone, W, H);
   const { isShort, left, right, near, foot } = page;
   const k = isShort ? Math.min(1.08, (foot - near) / 214) : (foot - near) / 168;
   const [high, half] = [(foot - near) / k, (right - left) / 2 / k];
   const flat = isShort ? 0.74 : 0.52; // how much of the depth of the desk is seen
   const desk = -high + (isShort ? 58 : 54);
-  const come = EASE.out(ramp(t, 0, 22));
+  const come = soft(t, 0, 26);
   const book = { x: isShort ? -14 : 0, y: isShort ? -67 : -46, wide: 116, deep: 78 };
   const wheel: readonly [number, number] = isShort ? [-126, desk + 34] : [-240, desk + 30];
   const pad: readonly [number, number] = isShort ? [132, desk + 30] : [214, desk + 40];
@@ -769,14 +771,14 @@ const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const isDone = t >= DONE;
   const bell = bellAt(t);
   const bellSpot = isShort ? [138, -34] : [330, desk + 62];
-  const knock = range(STAMPS).reduce((sum, i) => { const age = t - printedAt(i); return sum + (age < 0 || age > 24 ? 0 : Math.exp(-age / 5) * Math.sin(age * 0.9)); }, 0);
+  const knock = range(STAMPS).reduce((sum, i) => sum + settle(t - printedAt(i), 0.9, 30), 0);
   const leaf = (side: 1 | -1, grow: number, dy: number) => { const [w, d] = [book.wide * grow, book.deep * flat * grow]; return `M0 ${n1(-d + 4 + dy)}Q${n1(side * w * 0.3)} ${n1(-d - 5 + dy)} ${n1(side * w * 0.97)} ${n1(-d + dy)}L${n1(side * w * 1.040)} ${n1(d + dy)}Q${n1(side * w * 0.3)} ${n1(d - 6 + dy)} 0 ${n1(d + 4 + dy)}Z`; };
   const web = (side: 1 | -1) => range(isLite ? 6 : 11).map((q) => `M${range(19).map((i) => { const x = side * mix(6, book.wide * 0.96, i / 18); const y = mix(-book.deep, book.deep, (q + 1) / (isLite ? 7 : 12)) * flat + 5 * Math.sin(i * 0.7 + q * 1.300) * (q % 2 ? 1 : -1); return `${n1(x)} ${n1(Math.max(-book.deep * flat + 5, Math.min(book.deep * flat - 4, y)))}`; }).join("L")}`).join("");
   const shelf = desk - 13;
   const files = range(isShort ? 13 : Math.floor((half * 2 - 40) / 12)).map((i) => ({ x: (isShort ? -78 : -half + 26) + i * 12, high: 34 + pick(i, "pbh") * 5, color: Math.floor(pick(i, "pbc") * 6), lean: pick(i, "pbl") > 0.86 ? 4.5 : 0 }));
   /** A part of the back of a file, `x` and `y` from its lower left corner; a file that leans is moved over at the top. */
   const partOf = (f: (typeof files)[number], x: number, y: number, w: number, h: number) => { const at = (px: number, py: number) => `${n1(f.x + px + (f.lean * py) / f.high)} ${n1(shelf - 0.5 - py)}`; return `M${at(x, y)}L${at(x + w, y)}L${at(x + w, y + h)}L${at(x, y + h)}Z`; };
-  const hanging = (list: typeof hooks) => list.map((q) => { const isAway = q.i < STAMPS && busy[q.i]; const [hx, hy] = [wheel[0] + (q.x - wheel[0]) * 0.92, wheel[1] - 50 + (q.y - wheel[1] + 19)]; return <g key={q.i}><path d={`M${n1(hx)} ${n1(hy)}v6`} stroke={INK} strokeWidth="2" />{!isAway && <g transform={`translate(${n1(q.x)} ${n1(q.y)}) rotate(${n1(4 * Math.sin(t * 0.2 + q.i) * Math.exp(-(((t - DESK.first) % DESK.every) + 1) / 16) * (isDone || t < DESK.first ? 0 : 1))})`}><Stamp mark={MARKS[q.i % 4]} k={PACKED} /></g>}</g>; });
+  const hanging = (list: typeof hooks) => list.map((q) => { const isAway = q.i < STAMPS && busy[q.i]; const [hx, hy] = [wheel[0] + (q.x - wheel[0]) * 0.92, wheel[1] - 50 + (q.y - wheel[1] + 19)]; return <g key={q.i}><path d={`M${n1(hx)} ${n1(hy)}v6`} stroke={INK} strokeWidth="2" />{!isAway && <g transform={`translate(${n1(q.x)} ${n1(q.y)}) rotate(${n1(hangAt(t) * (q.i % 2 ? 1 : 0.75))})`}><Stamp mark={MARKS[q.i % 4]} k={PACKED} /></g>}</g>; });
   return (
     <Full opacity={seen}>
       <defs><linearGradient id={`${id}w`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#D9E6DD" stopOpacity="0" /><stop offset="0.3" stopColor="#D9E6DD" stopOpacity="0.95" /><stop offset="1" stopColor="#C3D8CB" /></linearGradient></defs>
@@ -801,15 +803,15 @@ const StampOffice: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
             <path d={`M0 ${n1(-book.deep * flat + 4)}Q14 ${n1(-book.deep * flat)} 17 ${n1(-book.deep * flat - 1)}V${n1(book.deep * flat)}Q8 ${n1(book.deep * flat + 1)} 0 ${n1(book.deep * flat + 4)}Z`} fill={INK} opacity="0.1" stroke="none" /><path d={`M0 ${n1(-book.deep * flat + 4)}V${n1(book.deep * flat + 4)}`} stroke="#A99E86" strokeWidth="1.300" /><path d={`M0 ${n1(-book.deep * flat + 9)}V${n1(book.deep * flat)}`} stroke="#DD1F26" strokeWidth="1" strokeDasharray="5 5" />
             {spots.map((q, i) => <g key={i} transform={`translate(${n1(q.x - book.x)} ${n1(q.y - book.y)})`} stroke="none"><path d={`M-34 ${n1(-28 * flat)}H34V${n1(28 * flat)}H-34Z`} fill="none" stroke="#A9B4CC" strokeWidth="1" strokeDasharray="3 3" /><text x="-31" y={n1(-28 * flat + 8)} fontFamily={FONT.display} fontWeight="600" fontSize="8" fill="#8A97B5">{i + 1}</text></g>)}
           </g>
-          {spots.map((q, i) => t >= printedAt(i) + 2 && <g key={i} transform={`translate(${n1(q.x)} ${n1(q.y)}) scale(1.12 ${n3(1.12 * flat)}) rotate(${q.turn})`}><Print mark={MARKS[i]} seed={i} wet={wetAt(t - printedAt(i) - 8)} paper={paper} /></g>)}
+          {spots.map((q, i) => t >= printedAt(i) + 1 && <g key={i} opacity={n3(soft(t, printedAt(i) + 1, printedAt(i) + 9))} transform={`translate(${n1(q.x)} ${n1(q.y)}) scale(1.12 ${n3(1.12 * flat)}) rotate(${q.turn})`}><Print mark={MARKS[i]} seed={i} wet={wetAt(t - printedAt(i) - 8)} paper={paper} /></g>)}
           {/* the carousel: foot, pole, stamps behind and in front of it */}
           <g stroke={INK} strokeWidth="1.500"><path d={ellipse(wheel[0] + 5, wheel[1] + 3, 27, 7)} fill={INK} opacity="0.2" stroke="none" /><path d={ellipse(wheel[0], wheel[1], 24, 6.500)} fill="#35425F" /><path d={ellipse(wheel[0], wheel[1] - 2, 21, 5)} fill="#5F709B" strokeWidth="1" />{hanging(hooks.filter((q) => q.front < 0))}<path d={box(wheel[0] - 2, wheel[1] - 56, 4, 55)} fill="#C9D5EA" /><path d={ellipse(wheel[0], wheel[1] - 51, 27, 7)} fill="#35425F" /><path d={ellipse(wheel[0], wheel[1] - 53, 25, 5.600)} fill="#7C8DB8" strokeWidth="1" /><path d={range(3).map((i) => { const a = turnOf(turn + i * 120); return `M${wheel[0]} ${n1(wheel[1] - 53)}l${n1(Math.cos(a) * 22)} ${n1(Math.sin(a) * 4.800)}`; }).join("")} strokeWidth="1" /><circle cx={wheel[0]} cy={wheel[1] - 58} r="4" fill="#DD1F26" />{hanging(hooks.filter((q) => q.front >= 0).sort((a, b) => a.front - b.front))}</g>
           {/* the bell that says: done */}
           <g transform={`translate(${bellSpot[0]} ${n1(bellSpot[1])})`} stroke={INK} strokeWidth="1.500"><path d={ellipse(4, 2, 21, 5)} fill={INK} opacity="0.22" stroke="none" /><path d={ellipse(0, 0, 19, 5)} fill="#35425F" /><g transform={`rotate(${n1(bell.shake * 5)})`}><path d={`M-2 -17V${n1(-22 + bell.button * 3)}H2V-17Z`} fill="#C9D5EA" /><path d={ellipse(0, -23 + bell.button * 3, 5, 2.200)} fill="#C9D5EA" /><path d="M-16 -2Q-16 -18 0 -18T16 -2Q0 3 -16 -2Z" fill="#FFC53D" /><path d="M5 -17.300Q15.500 -15 15.500 -2.500Q10 -.8 4 -.5Q10 -8 5 -17.300Z" fill="#D99A12" stroke="none" /><path d="M-11.500 -7Q-10 -13.500 -4 -15" stroke="#FFF1B8" strokeWidth="2.200" fill="none" /></g>
-            {bell.age > 0 && bell.age < 54 && range(3).map((i) => { const r = 14 + ((bell.age * 0.9 + i * 11) % 33); return <path key={i} d={`M${n1(-r * 0.8)} ${n1(-14 - r * 0.6)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(r * 0.8)} ${n1(-14 - r * 0.6)}`} fill="none" stroke="#E0A211" strokeWidth="2.200" opacity={n3((1 - r / 47) * Math.min(1, (54 - bell.age) / 14) * Math.min(1, bell.age / 5))} />; })}</g>
+            {bell.age > 0 && bell.age < 54 && range(3).map((i) => { const r = 14 + ((bell.age * 0.7 + i * 11) % 33); return <path key={i} d={`M${n1(-r * 0.8)} ${n1(-14 - r * 0.6)}A${n1(r)} ${n1(r)} 0 0 1 ${n1(r * 0.8)} ${n1(-14 - r * 0.6)}`} fill="none" stroke="#E0A211" strokeWidth="2.200" opacity={n3((1 - r / 47) * 1.3 * soft(r, 14, 25) * (1 - soft(bell.age, 34, 54)) * soft(bell.age, 4, 18))} />; })}</g>
           {!isShort && <><Bag kind={7} x={-half + 70} y={desk + 38} lean={0} tag={0} k={1.1} /><Bag kind={5} x={-half + 130} y={desk + 50} lean={0} tag={3} /><Bag kind={4} x={half - 90} y={desk + 46} lean={0} tag={3} /></>}
           {/* the stamps at work, each with its shadow on the desk below */}
-          {busy.map((q, i) => { if (!q) return null; const age = t - DESK.first - i * DESK.every; const ground = age < DESK.press ? mix(wheel[1] + 4, pad[1] + 6, ramp(age, 0, DESK.ink)) : age < DESK.lift ? mix(pad[1] + 6, spots[i].y + 12, ramp(age, DESK.press, DESK.page)) : mix(spots[i].y + 12, wheel[1] + 4, ramp(age, DESK.lift, DESK.home)); const grow = age < DESK.ink ? mix(PACKED, 1, age / DESK.ink) : age > DESK.lift ? mix(1, PACKED, (age - DESK.lift) / (DESK.home - DESK.lift)) : 1; return <g key={i}><path d={ellipse(q.at[0] + 5, ground, 28 * grow, 6 * grow)} fill={INK} opacity={q.isFlying ? 0.13 : 0.26} /><g transform={`translate(${n1(q.at[0])} ${n1(q.at[1])}) rotate(${n1(q.tilt)})`}><Stamp mark={MARKS[i]} down={q.down} k={grow} /></g></g>; })}
+          {busy.map((q, i) => { if (!q) return null; const age = t - DESK.first - i * DESK.every; const ground = age < DESK.press ? mix(wheel[1] + 4, pad[1] + 6, soft(age, 0, DESK.ink)) : age < DESK.lift ? mix(pad[1] + 6, spots[i].y + 12, soft(age, DESK.press, DESK.page)) : mix(spots[i].y + 12, wheel[1] + 4, soft(age, DESK.lift, DESK.home)); const grow = mix(PACKED, 1, soft(age, 0, DESK.ink) * (1 - soft(age, DESK.lift, DESK.home))); return <g key={i}><path d={ellipse(q.at[0] + 5, ground, 28 * grow, 6 * grow)} fill={INK} opacity={n3((0.26 - 0.13 * q.high) * soft(age, 0, 7) * (1 - soft(age, DESK.home - 7, DESK.home)))} /><g transform={`translate(${n1(q.at[0])} ${n1(q.at[1])}) rotate(${n1(q.tilt)})`}><Stamp mark={MARKS[i]} down={q.down} k={grow} /></g></g>; })}
         </g>
       </g>
     </Full>
@@ -842,7 +844,7 @@ const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duratio
   const age = t - LARGE.press - 2;
   if (age < 0) return null;
   const color = blend(wetAt(age), "#5B63D6", "#1E1F86");
-  const give = 1 + 0.012 * Math.exp(-age / 6) * Math.sin(age * 0.8);
+  const give = 1 + settle(age, 0.008, 36);
   const words = "WILLKOMMEN IN DEUTSCHLAND ★ GUT ANGEKOMMEN ★ ";
   return (
     <OnObject size={size} opacity={seen} isBehind>
@@ -854,7 +856,7 @@ const WelcomeStamp: React.FC<ObjectFx & { isFront: boolean }> = ({ size, duratio
         <text fontFamily={FONT.display} fontWeight="700" fontSize="18" fill={color} textLength="560" lengthAdjust="spacing"><textPath href={`#${id}r`}>{words}</textPath></text>
         {/* waves of a postmark at both sides, a sheaf of rays, drops that sprang from the rubber */}
         <path d={range(7).map((i) => { const y = cy - 45 + i * 15; const w = Math.sqrt(80 ** 2 - (y - cy) ** 2); return `M${n1(cx - w)} ${y}q8 -5 16 0t16 0t16 0M${n1(cx + w)} ${y}q-8 5 -16 0t-16 0t-16 0`; }).join("")} fill="none" stroke={color} strokeWidth="2" opacity="0.75" />
-        <path d={range(22).map((i) => { const a = pick(i, "pwa") * 6.283; const far = 115 + 9 * pick(i, "pwr") * (1 - Math.exp(-age / 3)); return ellipse(cx + Math.cos(a) * far, cy + Math.sin(a) * far, mix(0.6, 1.900, pick(i, "pws") ** 2)); }).join("")} fill={color} />
+        <path d={range(22).map((i) => { const a = pick(i, "pwa") * 6.283; const far = 115 + 9 * pick(i, "pwr") * (1 - Math.exp(-age / 10)); return ellipse(cx + Math.cos(a) * far, cy + Math.sin(a) * far, mix(0.6, 1.900, pick(i, "pws") ** 2)); }).join("")} fill={color} />
         {wetAt(age) > 0.2 && <path d={`${range(3).map((i) => `M${n1(cx + Math.sin(turnOf(-64 + i * 22)) * 110)} ${n1(cy - Math.cos(turnOf(-64 + i * 22)) * 110)}A110 110 0 0 1 ${n1(cx + Math.sin(turnOf(-50 + i * 22)) * 110)} ${n1(cy - Math.cos(turnOf(-50 + i * 22)) * 110)}`).join("")}`} stroke="#C9CCFF" strokeWidth="1.500" fill="none" opacity={n3(wetAt(age))} />}
       </g>
     </OnObject>

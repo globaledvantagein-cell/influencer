@@ -1,6 +1,7 @@
 import { EASE } from "../motion";
 import { simulate, stateAt } from "../physics";
 import { ramp, range } from "../vfxTools";
+import { soft } from "./packTiming";
 
 /**
  * A toy gyroscope on the tip of a tower, and three rings that tumble round the object.
@@ -17,8 +18,9 @@ export const CORD = { from: 34, to: 72 }; // the weight falls and pulls the cord
 export const FREE = 84; // the fork lets go
 export const KNOCK = 212; // the hammer hits
 export const STORM = 58; // the motor of the rings starts
-const SPIN = 0.392;
-const PULL = 0.0224;
+const PACE = 0.58; // the gyroscope is filmed in slow motion
+const SPIN = 0.392 * PACE;
+const PULL = 0.0224 * PACE * PACE;
 const REST = 1.28; // lean at which the fork holds it
 
 /** Spin of the wheel, 0 to 1: the cord speeds it up evenly, then the bearing eats a little of it. */
@@ -32,9 +34,9 @@ const top = () => (topRun ??= simulate(LENGTH, [REST, 0, 0, 0], (state, time, dt
   if (time < FREE) return;
   const spin = SPIN * Math.exp(-(time - CORD.to) / 5200);
   const [s, c] = [Math.sin(lean), Math.cos(lean)];
-  const calm = 0.034;
+  const calm = 0.034 * PACE;
   const steady = PULL / spin;
-  if (time >= KNOCK && time < KNOCK + 2) state[3] += 0.036 * dt;
+  if (time >= KNOCK && time < KNOCK + 8) state[3] += 0.009 * PACE * dt;
   state[1] += (dRound * dRound * s * c - spin * dRound * s + PULL * s - calm * dLean) * dt;
   state[3] += ((spin * dLean - 2 * dRound * dLean * c) / s - calm * (dRound - steady)) * dt;
   state[0] += state[1] * dt;
@@ -43,17 +45,17 @@ const top = () => (topRun ??= simulate(LENGTH, [REST, 0, 0, 0], (state, time, dt
 /** Direction of the axis from the tip of the tower: x right, y up, z towards us; `START` = where the fork holds it. */
 const START = 0.5;
 export const axisAt = (t: number) => { const lean = stateAt(top(), 0, t); const round = START + stateAt(top(), 2, t); return { lean, round, axis: [Math.sin(lean) * Math.cos(round), Math.cos(lean), Math.sin(lean) * Math.sin(round)] as const }; };
-/** Height the weight has fallen, 0 to 1: even pull, even acceleration; it hits the bench and settles. */
-export const weightAt = (t: number) => { const s = ramp(t, CORD.from, CORD.to); const since = t - CORD.to; return since < 0 ? s * s : 1 - 0.05 * Math.exp(-since / 5) * Math.abs(Math.sin(since * 0.6)); };
+/** Height the weight has fallen, 0 to 1: even pull, then it sits down softly on the bench. */
+export const weightAt = (t: number) => soft(t, CORD.from, CORD.to);
 /** The hammer: held up at the right, falls as a pendulum, is thrown back by the knock and caught by its latch. Radians from hanging. */
 const HELD = -1.18;
 export const hammerAt = (t: number) => {
-  const fall = 14;
+  const fall = 26;
   const s = t - (KNOCK - fall);
   if (s < 0) return HELD;
   if (s < fall) return HELD * Math.cos(((s / fall) ** 1.2 * Math.PI) / 2);
   const q = s - fall;
-  return q < 24 ? HELD * Math.sin(((q / 24) * Math.PI) / 2) : HELD + 0.05 * Math.exp(-(q - 24) / 6) * Math.sin((q - 24) * 0.7);
+  return q < 44 ? HELD * Math.sin(((q / 44) * Math.PI) / 2) : HELD;
 };
 
 const SPEED = 0.036;

@@ -2,6 +2,7 @@ import { EASE } from "../motion";
 import { mix, pick, ramp, range } from "../vfxTools";
 import { type Land, wayOf } from "./pack20Board";
 import { swing } from "./pack14Board";
+import { hump, soft } from "./packTiming";
 
 /**
  * Forms that fly like a swarm of birds, home to a loft with a hole for each.
@@ -12,6 +13,8 @@ import { swing } from "./pack14Board";
  * - Uphill they beat hard, downhill they glide with raised wings.
  */
 export const FORMS = 20;
+/** The whole story in slow motion. */
+export const PACE = 0.85;
 const COLS = 5;
 const DOWN_THE_LINE = [7, 7, 6]; // so many sit on each wire
 export const STARTLE = 46;
@@ -33,17 +36,18 @@ export const wireOf = ({ left, ground, b, size, isShort }: Land) => {
   const to = b; // the next pole stands hidden behind the loft
   const at = (x: number, row: number, t: number) => {
     const q = (x - from) / (to - from);
-    const load = 1 - ramp(t, STARTLE, STARTLE + 24);
-    const bounce = swing(t - STARTLE - 6 - row * 3, 4, 0.55, 0.07);
+    const load = 1 - soft(t, STARTLE, STARTLE + 40);
+    const bounce = swing(t - STARTLE - 6 - row * 3, 3, 0.24, 0.2);
     return ground - (158 - row * 19) * size + (q < 0 ? q * 14 : q > 1 ? 26 * (q - 1) * (2 - q) : 4 * q * (1 - q) * (6 + 5 * load + bounce));
   };
   return { from, to, at };
 };
 /** The ring round the object is the same on every page: x, y, depth (-1 behind the object, 1 in front), how wide the swarm may spread. */
 const RING = [3.0, 3.6, 4.2, 4.71, 5.3, 5.9, 6.5, 7.1, 7.85, 8.6, 9.2, 9.8, 10.4, 11, 11.6, 12.2, 12.8].map((a) => [100 + Math.cos(a) * 140, 88 + Math.sin(a) * 48, Math.sin(a), 1]);
-const ringWay = wayOf(RING);
+const FINE = 90; // so many pieces between two points, or the noses of the forms turn in small steps
+const ringWay = wayOf(RING, FINE);
 /** Length of a way up to its point number `n`. */
-const lengthTo = (points: readonly (readonly number[])[], n: number) => { const [way, target] = [wayOf(points), points[n]]; let best = 0; for (let s = 0, d = Infinity; s <= way.long; s += 0.5) { const p = way.at(s); const e = Math.hypot(p[0] - target[0], p[1] - target[1], (p[2] - target[2]) * 99) + Math.abs(s / way.long - n / (points.length - 1)) * 40; if (e < d) { d = e; best = s; } } return best; };
+const lengthTo = (points: readonly (readonly number[])[], n: number) => { const [way, target] = [wayOf(points, FINE), points[n]]; let best = 0; for (let s = 0, d = Infinity; s <= way.long; s += 0.5) { const p = way.at(s); const e = Math.hypot(p[0] - target[0], p[1] - target[1], (p[2] - target[2]) * 99) + Math.abs(s / way.long - n / (points.length - 1)) * 40; if (e < d) { d = e; best = s; } } return best; };
 const RING_FROM = lengthTo(RING, 1);
 const RING_LONG = lengthTo(RING, RING.length - 2) - RING_FROM;
 /** The clock of the ring, from the speed at every height. */
@@ -80,7 +84,7 @@ const swarmOf = (land: Land): Swarm => {
   const up = isShort ? [[a - 20, ground - 172 * size, 0.2, 0.7], [lane[0], top + 6, 0.2, 0.06], [lane[0], words.top + 6, 0.1, 0.05]] : [[a - 50, 60, 0.2, 0.9], [-90, 110, 0.2, 1]];
   const down = isShort ? [[lane[1], words.top - 14, 0.2, 0.3], [lane[1], words.top + 40, 0.25, 0.05], [lane[1], top + 4, 0.3, 0.1], [b + 6, ground - 140 * size, 0.6, 0.5]] : [[b - 100, 60, 0.4, 0.9], [b, 40, 0.5, 0.7]];
   const points = [...up, ...RING, ...down];
-  known = { key, seats, way: wayOf(points), ringAt: lengthTo(points, up.length + 1) };
+  known = { key, seats, way: wayOf(points, FINE), ringAt: lengthTo(points, up.length + 1) };
   return known;
 };
 const DEEP = 120; // how far the ring reaches back and forth
@@ -126,7 +130,7 @@ export const formAt = (land: Land, i: number, t: number): Form => {
   const breeze = Math.sin(t * 0.11 + seat.x * 0.05) * 0.1;
   if (t < start) {
     // before the start it ducks
-    const duck = ramp(t, start - 7, start);
+    const duck = soft(t, start - 14, start);
     return { ...sit, y: sit.y + duck * 2, head: [seat.looks, 0, 0.12], lean: 0, flap: mix(-1.36 + breeze, -1.1, duck), tip: mix(-1.44 + breeze * 1.6, -1.5, duck), big: 1, isHome: false, seen: 1 };
   }
   const hole = holeOf(i);
@@ -136,32 +140,32 @@ export const formAt = (land: Land, i: number, t: number): Form => {
     const join = EASE.inOut(ramp(age, 0, JOIN));
     const dive = EASE.inOut(ramp(time, end - DIVE, end));
     const p = flown(swarm, i, age, 1);
-    const hop = Math.sin(ramp(age, 0, JOIN) * Math.PI) * 9;
+    const hop = hump(age, JOIN) * 9 - 2 * (1 - soft(age, 0, 14));
     const [x, y, z] = [mix(sit.x, p.x, join), mix(sit.y, p.y, join) - hop, mix(sit.z, p.z, join)];
     return besideWords(land, age < FLIGHT / 2, { x: mix(x, door.x, dive), y: mix(y, door.y, dive), z: mix(z, door.z, dive) });
   };
-  const settle = ramp(t, end - 9, end);
-  return { ...wingsOf(at, i, t, start, seat.looks, settle), isHome: t >= end, seen: 1 - ramp(t, end - 1, end + 2) };
+  const settle = soft(t, end - 18, end);
+  return { ...wingsOf(at, i, t, start, seat.looks, settle), isHome: t >= end, seen: 1 - soft(t, end - 2, end + 12) };
 };
 type Place = { x: number; y: number; z: number };
 /** How a form holds itself on its way: nose, lean and beat of the wings all follow from its movement. `settle` = it folds its wings. */
 const wingsOf = (at: (t: number) => Place, i: number, t: number, start: number, looks = 1, settle = 0) => {
   const [p, now, q] = [at(t - 1.5), at(t), at(t + 1.5)];
   const v = [(q.x - p.x) / 3, (q.y - p.y) / 3, ((q.z - p.z) * DEEP) / 3] as const;
-  const fast = Math.hypot(...v) || 1;
-  const wake = ramp(t, start, start + 6);
-  const head = [mix(looks * 6, v[0], wake) / fast, mix(0, v[1], wake) / fast - settle * 0.2, v[2] / fast + settle * 0.4] as const;
+  const fast = Math.hypot(...v, 0.4); // hanging still it has no direction of its own
+  const wake = soft(t, start, start + 16);
+  const head = [mix(looks, v[0] / fast, wake), (v[1] / fast) * wake - settle * 0.2, mix(0.12, v[2] / fast, wake) + settle * 0.4] as const;
   // pull of the bend across the direction of flight, seen from above
   const bend = [q.x - 2 * now.x + p.x, (q.z - 2 * now.z + p.z) * DEEP].map((d) => d / 2.25);
-  const flat = Math.hypot(v[0], v[2]) || 1;
+  const flat = Math.hypot(v[0], v[2], 0.4);
   const across = (bend[0] * v[2] - bend[1] * v[0]) / flat;
   const climb = Math.max(0, -v[1] / fast);
-  const beat = mix(0.24, 0.62, climb) + 0.35 * (1 - ramp(t, start, start + 30)) + settle * 0.3;
-  const phase = t * 0.46 + pick(i, "fmp") * 6.28;
+  const beat = mix(0.24, 0.62, climb) + 0.35 * (1 - soft(t, start, start + 40)) + settle * 0.3;
+  const phase = t * 0.4 + pick(i, "fmp") * 6.28;
   return {
     ...now, head, lean: Math.max(-0.9, Math.min(0.9, Math.atan(across / PULL))),
-    flap: mix(mix(-1.36, 0.2 + beat * Math.sin(phase), wake), 1.25, settle), tip: mix(mix(-1.44, 0.26 + beat * 1.35 * Math.sin(phase - 0.9), wake), 1.35, settle),
-    big: mix(1 + now.z * 0.13, 0.6, settle),
+    flap: mix(mix(-1.1, 0.2 + beat * Math.sin(phase), wake), 1.25, settle), tip: mix(mix(-1.5, 0.26 + beat * 1.35 * Math.sin(phase - 0.9), wake), 1.35, settle),
+    big: mix(1 + now.z * 0.13 * wake, 0.6, settle),
   };
 };
 const NEAR = 0.12; // so far in front that a form passes before the object
@@ -207,14 +211,14 @@ const NOTE_FLIGHT = 106; // it hurries
 /** The note on the shared way, tossed about by its small wings. */
 const noteFlown = (swarm: Swarm, age: number, calm = 0): Place => {
   const p = flown(swarm, 3, (age / NOTE_FLIGHT) * FLIGHT, 0);
-  return { x: p.x + Math.sin(age * 0.33) * 4 * (1 - calm), y: p.y + Math.sin(age * 0.47 + 1) * 5 * (1 - calm), z: p.z };
+  return { x: p.x + Math.sin(age * 0.2) * 4 * (1 - calm), y: p.y + Math.sin(age * 0.28 + 1) * 5 * (1 - calm), z: p.z };
 };
-const noteWings = (at: (t: number) => Place, t: number, settle = 0) => {
+const noteWings = (at: (t: number) => Place, t: number, settle = 0, wake = 1) => {
   const [p, now, q] = [at(t - 2), at(t), at(t + 2)];
   const v = [q.x - p.x, q.y - p.y, (q.z - p.z) * DEEP + 2] as const;
   const fast = Math.hypot(...v);
-  const phase = t * 1.05;
-  return { ...now, head: [v[0] / fast + 0.02, (v[1] / fast) * 0.7, v[2] / fast + 0.25] as const, lean: Math.sin(t * 0.3) * 0.25, flap: mix(0.2 + 0.85 * Math.sin(phase), 1.2, settle), tip: mix(0.2 + Math.sin(phase - 0.8), 1.3, settle), big: mix(0.78 * (1 + now.z * 0.13), 0.5, settle) };
+  const phase = t * 0.58;
+  return { ...now, head: [mix(1, v[0] / fast + 0.02, wake), (v[1] / fast) * 0.7 * wake, mix(0.12, v[2] / fast + 0.25, wake)] as const, lean: Math.sin(t * 0.17) * 0.22 * wake, flap: mix(mix(-0.8, 0.2 + 0.85 * Math.sin(phase), wake), 1.2, settle), tip: mix(mix(-1.1, 0.2 + Math.sin(phase - 0.8), wake), 1.3, settle), big: mix(0.78 * (1 + now.z * 0.13 * wake), 0.5, settle) };
 };
 const noteIsOnRing = (t: number) => isOnRing(((t - NOTE.wake) / NOTE_FLIGHT) * FLIGHT);
 export const isNoteInFront = (t: number, z: number) => noteIsOnRing(t) && z > NEAR;
@@ -224,31 +228,32 @@ export const noteInFront = (t: number): Form | null => {
   return note.z > NEAR ? { ...note, isHome: false, seen: 1 } : null;
 };
 /** The small yellow note overslept: it follows late, wobbles, looks for a hole that is free, and finds the one under the roof. */
-export const NOTE = { wake: STARTLE + 80, home: LAST_HOME + 42 };
-export const noteAt = (land: Land, t: number): Form & { isAsleep: boolean } => {
+export const NOTE = { wake: STARTLE + 80, home: LAST_HOME + 58 };
+export const noteAt = (land: Land, t: number): Form & { asleep: number } => {
   const swarm = swarmOf(land);
   const wire = wireOf(land);
   const x0 = Math.min(wire.to - 78 * land.size, wire.from + 128);
   const sit = { x: x0, y: wire.at(x0, 2, t), z: 0.3 };
-  const base = { lean: 0, big: 0.78, isHome: t >= NOTE.home, seen: 1 - ramp(t, NOTE.home - 1, NOTE.home + 3) };
-  if (t < NOTE.wake) { const start = ramp(t, NOTE.wake - 8, NOTE.wake); return { ...base, ...sit, y: sit.y + swing(t - NOTE.wake + 24, 1.6, 0.9, 0.1) - start, head: [1, 0, 0.12], flap: -1.3 + start * 0.5, tip: -1.4 + start * 0.3, isAsleep: t < NOTE.wake - 24 }; }
+  const base = { lean: 0, big: 0.78, isHome: t >= NOTE.home, seen: 1 - soft(t, NOTE.home - 2, NOTE.home + 14) };
+  const asleep = soft(t, 24, 42) * (1 - soft(t, NOTE.wake - 44, NOTE.wake - 26));
+  if (t < NOTE.wake) { const start = soft(t, NOTE.wake - 16, NOTE.wake); return { ...base, ...sit, y: sit.y + swing(t - NOTE.wake + 26, 1.4, 0.3, 0.25) - start, head: [1, 0, 0.12], flap: -1.3 + start * 0.5, tip: -1.4 + start * 0.3, asleep }; }
   const local = (px: number, py: number) => ({ x: land.b + px * land.size * LOFT_SCALE, y: land.ground + py * land.size * LOFT_SCALE, z: 0.8 });
   const arrive = NOTE.wake + NOTE_FLIGHT;
   // it asks at three places: left, right, then it looks up
-  const stops = [[arrive, local(-46, -118)], [arrive + 9, local(-46, -118)], [arrive + 20, local(46, -100)], [arrive + 28, local(46, -100)], [NOTE.home - 10, local(5, -146)], [NOTE.home, local(HEART.x, HEART.y)]] as const;
+  const stops = [[arrive, local(-46, -118)], [arrive + 6, local(-46, -118)], [arrive + 30, local(46, -100)], [arrive + 36, local(46, -100)], [NOTE.home - 16, local(5, -146)], [NOTE.home, local(HEART.x, HEART.y)]] as const;
   const at = (time: number): Place => {
     const age = time - NOTE.wake;
     if (time < arrive) {
       const [join, stop] = [EASE.inOut(ramp(age, 0, 22)), EASE.inOut(ramp(time, arrive - 22, arrive))];
       const p = noteFlown(swarm, age, stop);
-      const [x, y, z] = [mix(sit.x, p.x, join), mix(sit.y, p.y, join), mix(sit.z, p.z, join)];
+      const [x, y, z] = [mix(sit.x, p.x, join), mix(sit.y - 1, p.y, join), mix(sit.z, p.z, join)];
       return besideWords(land, age < NOTE_FLIGHT / 2, { x: mix(x, stops[0][1].x, stop), y: mix(y, stops[0][1].y, stop), z: mix(z, 0.8, stop) });
     }
     const i = Math.max(0, stops.findIndex(([from], q) => time >= from && time < (stops[q + 1]?.[0] ?? Infinity)));
     const [from, p] = stops[i];
     const [to, q] = stops[Math.min(stops.length - 1, i + 1)];
     const k = EASE.inOut(ramp(time, from, Math.max(from + 1, to)));
-    return { x: mix(p.x, q.x, k), y: mix(p.y, q.y, k) + Math.sin(time * 0.6) * 1.2, z: 0.8 };
+    return { x: mix(p.x, q.x, k), y: mix(p.y, q.y, k) + Math.sin(time * 0.24) * 1.4 * soft(time, arrive, arrive + 14) * (1 - soft(time, NOTE.home - 14, NOTE.home)), z: 0.8 };
   };
-  return { ...base, ...noteWings(at, t, ramp(t, NOTE.home - 7, NOTE.home)), isAsleep: false };
+  return { ...base, ...noteWings(at, t, soft(t, NOTE.home - 16, NOTE.home), soft(t, NOTE.wake, NOTE.wake + 18)), asleep };
 };

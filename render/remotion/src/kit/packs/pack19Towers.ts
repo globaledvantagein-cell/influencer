@@ -1,8 +1,10 @@
 import { EASE } from "../motion";
 import { simulate, stateAt } from "../physics";
-import { mix, pick, range } from "../vfxTools";
+import { minJerk } from "../objectStyle";
+import { mix, pick, ramp, range } from "../vfxTools";
 import { swing } from "./pack14Board";
 import { THICK } from "./pack19Coins";
+import { hump, soft } from "./packTiming";
 
 /**
  * Towers of coins, a step higher each. Lengths in units of the 200 x 200 board, time in frames, slow motion: gravity 0.36.
@@ -12,6 +14,8 @@ import { THICK } from "./pack19Coins";
  *   (w ~ 1 / root of the height).
  * - The object hops, and while it is in the air a big coin slides in under it: friction stops it, way = v t - a t² / 2.
  */
+/** Share of the normal speed at which this effect runs. */
+export const PACE = 0.88;
 export const GRAVITY = 0.36;
 export const COUNTS = [3, 5, 7, 9, 11];
 export const R = 28;
@@ -22,7 +26,7 @@ export const BASE = -27; // top of the plinths
 export const RAIL_Y = -184;
 export const OUTLET = -139; // where a coin leaves the tube
 const START = 26;
-const EVERY = 3.5;
+const EVERY = 4;
 const MOVE = 12; // frames from tower to tower
 const PUSH = 2.4; // speed of a coin when it leaves the tube
 const fallTime = (h: number, v = 0) => (Math.sqrt(v * v + 2 * GRAVITY * h) - v) / GRAVITY;
@@ -50,8 +54,8 @@ const swayAt = (tower: number, n: number, t: number) => {
   const count = COUNTS[tower];
   const big = tower === COUNTS.length - 1;
   const w = 1.15 / Math.sqrt(count);
-  const push = big ? 9 : 2.6;
-  return swing(t - DONE[tower] + 2, push, w, 0.09) * ((n + 1) / count) ** 2 + range(Math.min(n + 1, 4)).reduce((sum, k) => sum + swing(t - landOf(tower, n + k), 0.5, 1.4, 0.15), 0);
+  const push = big ? 6 : 2;
+  return swing(t - DONE[tower] + 2, push, w, 0.09) * ((n + 1) / count) ** 2 + range(Math.min(n + 1, 4)).reduce((sum, k) => sum + swing(t - landOf(tower, n + k), 0.5, 0.45, 0.25), 0);
 };
 export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) => range(count).flatMap((n): Piece[] => {
   const a = t - startOf[tower] - n * EVERY;
@@ -60,11 +64,12 @@ export const piecesAt = (t: number): Piece[] => COUNTS.flatMap((count, tower) =>
   const fly = landOf(tower, n) - startOf[tower] - n * EVERY;
   const base = { key: `${tower}-${n}`, tower, n, isCopper: (n * 5 + tower * 3) % 7 === 3 };
   const seat = (pick(n + tower * 20, "twx") - 0.5) * 3.6;
-  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET + PUSH * a + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.5 + n), turn: 5 * Math.sin(a * 0.4 + n) * (1 - a / fly), isTop: true, isFlying: true }];
-  const rest = a - fly;
+  if (a < fly) return [{ ...base, x: TOWER_X[tower] + seat * (a / fly), y: OUTLET + PUSH * a + (GRAVITY * a * a) / 2, face: FACE + 0.1 * Math.sin(a * 0.3 + n) * (1 - a / fly), turn: 4 * Math.sin(a * 0.25 + n) * (1 - a / fly), isTop: true, isFlying: true }];
   const lies = n + 1 < count && t >= landOf(tower, n + 1);
-  return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y: y - Math.max(0, 1.1 * rest - (GRAVITY * rest * rest) / 2) * (lies ? 0 : 1), face: FACE, turn: lies ? 0 : swing(rest, 3, 1, 0.16), isTop: !lies, isFlying: false }];
+  return [{ ...base, x: TOWER_X[tower] + seat + swayAt(tower, n, t), y, face: FACE, turn: 0, isTop: !lies, isFlying: false }];
 }));
+/** How far the gate of the tube is open, 0-1: open as long as coins come out. */
+export const gateAt = (t: number) => COUNTS.reduce((sum, count, i) => sum + soft(t, startOf[i] - 8, startOf[i]) * (1 - soft(t, startOf[i] + count * EVERY - 3, startOf[i] + count * EVERY + 5)), 0);
 /** Coins left in the tube, out of the last ones. */
 export const leftAt = (t: number) => COUNTS.reduce((sum, count, tower) => sum + range(count).filter((n) => t < startOf[tower] + n * EVERY).length, 0);
 export const lastDropAt = (t: number) => Math.min(...COUNTS.flatMap((count, tower) => range(count).map((n) => t - startOf[tower] - n * EVERY)).filter((a) => a >= 0), 99);
@@ -74,6 +79,7 @@ export const hitsAt = (t: number) => COUNTS.flatMap((count, tower) => range(coun
 /* ---- above: the object and the big coins under it */
 export const BIG = { r: 92, face: 0.11, high: 5.6, foot: 201 };
 const HOP = 11;
+const HOP_LONG = 27; // ticks in the air
 const stepOf = (k: number) => DONE[k] + 2;
 const SOLE = 192; // where the feet of most objects are on their board
 const liftOf = (k: number) => Math.max(0, BIG.foot - SOLE < k * BIG.high ? k * BIG.high - (BIG.foot - SOLE) + 1.5 : 0);
@@ -82,23 +88,19 @@ export const hopAt = (t: number) => {
   if (!k) return { y: 0, turn: 0, land: 99 };
   const [from, to] = [liftOf(k - 1), liftOf(k)];
   const a = t - stepOf(k - 1);
-  const top = to + HOP;
-  const v = Math.sqrt(2 * GRAVITY * (top - from));
-  const long = v / GRAVITY + fallTime(HOP);
   const side = k % 2 ? 1 : -1;
-  if (a < long) return { y: from + v * a - (GRAVITY * a * a) / 2, turn: side * 2.4 * Math.sin((a / long) * Math.PI), land: 99 };
-  return { y: to + Math.max(0, 1.2 * (a - long) - (GRAVITY * (a - long) ** 2) / 2), turn: swing(a - long, -side * 1.8, 0.6, 0.12), land: a - long };
+  return { y: mix(from, to, minJerk(ramp(a, 0, HOP_LONG))) + HOP * hump(a, HOP_LONG), turn: side * 2.4 * hump(a, HOP_LONG), land: a < HOP_LONG ? 99 : a - HOP_LONG };
 };
 /** Big coin number k: it comes from the edge of the page, alternately from both sides, and stops under the object. */
-const SLIDE = 13;
+const SLIDE = 20;
 export const bigCoinAt = (k: number, t: number, left: number, right: number) => {
   const a = t - stepOf(k) - 1;
   if (a < 0) return null;
   const side = k % 2 ? 1 : -1;
   const from = side > 0 ? right + BIG.r : left - BIG.r;
   const q = Math.min(1, a / SLIDE);
-  const slide = 1 - (1 - q) ** 2; // the same brake all the way
+  const slide = 1 - (1 - q) ** 2.4; // it brakes softly to a stand
   const seat = (pick(k, "bgx") - 0.5) * 5;
-  return { x: mix(from, 100 + seat, slide) + swing(a - SLIDE, -side * 1.6, 0.9, 0.2), y: BIG.foot - (k + 1) * BIG.high - (1 - EASE.out(q)) * 5 };
+  return { x: mix(from, 100 + seat, slide), y: BIG.foot - (k + 1) * BIG.high - (1 - EASE.out(q)) * 5 };
 };
 export const FLAG = DONE[COUNTS.length - 1] + 26;

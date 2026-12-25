@@ -36,14 +36,14 @@ export const usePage = (zone: SceneFx["zone"]): Page => {
 export const placeOf = ({ x, y, k }: { x: number; y: number; k: number }) => `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(4)})`;
 
 /* ---------------------------------------------------------------- strings for paths */
-export const n1 = (v: number) => v.toFixed(1);
+export const n1 = (v: number) => v.toFixed(2);
 export const n2 = (v: number) => v.toFixed(2);
 export const poly = (spots: readonly Spot[]) => `M${spots.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}Z`;
 export const wire = (spots: readonly Spot[]) => (spots.length < 2 ? "" : `M${spots.map(([x, y]) => `${n1(x)} ${n1(y)}`).join("L")}`);
 export const box = (x: number, y: number, w: number, h: number) => `M${n1(x)} ${n1(y)}h${n1(w)}v${n1(h)}h${n1(-w)}Z`;
 export const oval = (x: number, y: number, rx: number, ry = rx) => `M${n1(x - rx)} ${n1(y)}a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry)} 0 1 0 ${n1(-rx * 2)} 0Z`;
-/** A spring that is let go at 0 and rests at 1: `rate` = angular speed per frame, `damp` = decay per frame. */
-export const springAt = (age: number, rate: number, damp: number) => (age <= 0 ? 0 : 1 - Math.exp(-damp * age) * (Math.cos(rate * age) + (damp / rate) * Math.sin(rate * age)));
+/** From 0 to rest at 1 after a push at 0, slowed down by oil: soft start, long landing, no swing back. `rate` = how quick, 0.18 = about 0.9 s. */
+export const springAt = (age: number, rate: number) => (age <= 0 ? 0 : 1 - (1 + rate * age) * Math.exp(-rate * age));
 const SIZES: Record<string, number> = { M: 2, L: 2, T: 2, Q: 4, S: 4, C: 6, H: 1, V: 1, A: 7, Z: 0 };
 /** The same path, larger or smaller and in another place: so many things can share one path element. */
 export const moved = (d: string, x: number, y: number, kx: number, ky = kx) => d.replace(/([a-zA-Z])([^a-zA-Z]*)/g, (_, command: string, rest: string) => {

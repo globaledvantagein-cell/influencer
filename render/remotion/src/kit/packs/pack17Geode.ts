@@ -1,6 +1,7 @@
 import { mix, pick, range } from "../vfxTools";
 import { byTone, druse, type Face, jagged, lump, pathOf, prismFaces, type Spot, toneOf } from "./pack17Facets";
 import type { Page } from "./pack17Page";
+import { hump, settle, soft, softStart } from "./packTiming";
 
 /**
  * A geode: a bubble in old lava. Water left thin layers of agate on its wall, then crystals that grew inwards.
@@ -12,7 +13,8 @@ import type { Page } from "./pack17Page";
  * The small stones split into two half balls. A half ball rests on its round back, so its middle stays one radius above
  * the ground; it rocks round its rest like a pendulum and calms down.
  */
-export const HITS = [20, 38, 56] as const;
+export const HITS = [26, 52, 80] as const;
+const PACE = 0.6; // the pieces fall in slow motion
 export const BREAK = HITS[2];
 const GRAVITY = 0.45;
 const BOUNCE = 0.3;
@@ -105,7 +107,7 @@ export type Plan = { small: Small[]; landings: (side: number, order: number) => 
 export const planOf = (page: Page): Plan => {
   if (page.isShort) return {
     shrink: 0.34, middle: 480,
-    small: [{ x: -28, ground: 488, r: 25, hue: 0, opensAt: 96, seed: 2 }, { x: 229, ground: 486, r: 25, hue: 2, opensAt: 102, seed: 5 }, { x: 100, ground: 506, r: 32, hue: 1, opensAt: 118, seed: 3.4 }],
+    small: [{ x: -28, ground: 488, r: 25, hue: 0, opensAt: 128, seed: 2 }, { x: 229, ground: 486, r: 25, hue: 2, opensAt: 136, seed: 5 }, { x: 100, ground: 506, r: 32, hue: 1, opensAt: 156, seed: 3.4 }],
     landings: (side, order) => {
       const lane = side < 0 ? -66 : 266;
       // the second piece on the left hops on to the stone in the middle and off again
@@ -115,7 +117,7 @@ export const planOf = (page: Page): Plan => {
   };
   return {
     shrink: 0.36, middle: 164,
-    small: [{ x: -132, ground: 166, r: 37, hue: 1, opensAt: 84, seed: 3.4 }, { x: 340, ground: 166, r: 35, hue: 0, opensAt: 88, seed: 2 }, { x: -262, ground: 163, r: 29, hue: 2, opensAt: 116, seed: 5 }],
+    small: [{ x: -132, ground: 166, r: 37, hue: 1, opensAt: 118, seed: 3.4 }, { x: 340, ground: 166, r: 35, hue: 0, opensAt: 124, seed: 2 }, { x: -262, ground: 163, r: 29, hue: 2, opensAt: 156, seed: 5 }],
     landings: (side, order) => {
       // the piece from the very top hits the middle stone on the left and hops on to the outer one
       if (side < 0 && order === 5) return { lane: -124, first: 88, x: -248, ground: 160 };
@@ -129,8 +131,8 @@ export type Flying = { x: number; y: number; turn: number; flip: number; k: numb
 export const pieceAt = (piece: Piece, t: number, page: Page, plan: Plan): Flying => {
   const fit = fitOf(page);
   const [x0, y0] = [page.x(100 + (piece.middle[0] - 100) * fit), page.y(FOOT + (piece.middle[1] - FOOT) * fit)];
-  const age = t - BREAK - piece.delay;
-  const gap = t < BREAK ? 0 : Math.min(1, (t - BREAK) / 3) * 2.4;
+  const age = softStart(t - BREAK - piece.delay, 12) * PACE;
+  const gap = soft(t, BREAK, BREAK + 12) * 2.4;
   if (age <= 0) return { x: x0 + ((x0 - 100) / 100) * gap, y: y0 + ((y0 - page.y(MIDDLE[1])) / 100) * gap, turn: 0, flip: 1, k: page.k * fit, isLoose: false, landedFor: -1 };
   const { lane, x, ground, ...landing } = plan.landings(piece.side, piece.order);
   const first = Math.max(landing.first, y0 + 6); // a piece from low down has nothing to fall
@@ -147,11 +149,11 @@ export const pieceAt = (piece: Piece, t: number, page: Page, plan: Plan): Flying
   const drop = ground - first;
   const hop = (up + Math.sqrt(Math.max(0, up ** 2 + 2 * GRAVITY * drop))) / GRAVITY;
   const since = age - lands;
-  const s = Math.min(1, since / hop);
+  const s = 1 - (1 - Math.min(1, since / hop)) ** 1.6;
   const [flipped, turned] = [lands * 0.12, turnAt(lands)];
   // it comes to lie with its crystals up, but never quite flat
   const rest = (2 * Math.round((flipped / Math.PI + 0.6 - 1) / 2) + 1) * Math.PI + 0.5;
-  const rock = since > hop ? Math.exp(-(since - hop) / 5) * Math.sin((since - hop) * 0.9) * 9 : 0;
+  const rock = settle(since - hop, 6, 26);
   return { x: mix(lane, x, s), y: since < hop ? first - up * since + (GRAVITY / 2) * since ** 2 : ground, turn: turned + piece.spin * hop * 0.8 * s + rock, flip: Math.cos(mix(flipped, rest, s)), k: small, isLoose: true, landedFor: since };
 };
 
@@ -160,25 +162,24 @@ export const STRIKE = -30;
 export const hammerAt = (t: number) => {
   const lifted = [-7, -5, 1];
   const next = HITS.findIndex((at) => t < at);
-  const swing = 6;
-  if (next < 0) { const age = t - BREAK; return STRIKE + 150 * (1 - Math.exp(-age / 14)); } // after the last blow it swings out of the picture
+  const swing = 12;
+  if (next < 0) return STRIKE + 150 * soft(t, BREAK, BREAK + 46); // after the last blow it swings out of the picture
   const [high, until] = [lifted[next], HITS[next] - t];
   if (until <= swing) return mix(STRIKE, high, 1 - ((swing - until) / swing) ** 2);
   const from = next ? t - HITS[next - 1] : t + 8;
-  const back = 1 - Math.exp(-from / 3);
-  return mix(next ? STRIKE : 46, high, back * (1 - Math.exp(-from / 4) * 0.2));
+  return mix(next ? STRIKE : 46, high, soft(from, 0, next ? 14 : 22));
 };
 /** The stone gives a little at every blow. */
-export const jolt = (t: number) => HITS.reduce((sum, at) => (t < at ? sum : sum + Math.exp(-(t - at) / 3.2) * Math.cos((t - at) * 1.5)), 0);
+export const jolt = (t: number) => HITS.reduce((sum, at) => sum + hump(Math.sqrt(Math.max(0, t - at) / 20), 1), 0);
 /** How far the cracks have run, 0..1. */
-export const crackedAt = (t: number) => [0.3, 0.68, 1].reduce((sum, to, i) => (t < HITS[i] ? sum : mix(sum, to, 1 - Math.exp(-(t - HITS[i]) / 1.6))), 0);
+export const crackedAt = (t: number) => [0.3, 0.68, 1].reduce((sum, to, i) => (t < HITS[i] ? sum : mix(sum, to, soft(Math.sqrt((t - HITS[i]) / 16), 0, 1))), 0);
 
 /* the small stones */
 export type Half = { x: number; y: number; r: number; side: number; angle: number; slant: number };
 const TARGET = [0.36, -0.5, 0.79] as const;
 /** One half of a small stone `age` frames after it split: middle, direction of its cut face and how far that looks at us (0..1). */
 export const halfAt = (small: Small, side: number, age: number): Half => {
-  const s = age <= 0 ? 0 : 1 - Math.exp(-age / 11) * Math.cos(age * 0.21);
+  const s = soft(age, 0, 42) + settle(age - 36, 0.05, 50);
   const v = [mix(1, TARGET[0], s), mix(0, TARGET[1], s), mix(0, TARGET[2], s)];
   const long = Math.hypot(...v);
   return { x: small.x + side * small.r * Math.min(1.02, s * 0.98), y: small.ground - small.r, r: small.r, side, angle: Math.atan2(v[1], -side * v[0]), slant: v[2] / long };
@@ -188,7 +189,7 @@ export type HalfDrawing = { back: string; shade: string; layers: string[]; cryst
 const drawn = new Map<string, HalfDrawing>();
 /** The half ball: its rough back, and the cut face with its layers and crystals, as an ellipse. */
 export const drawHalf = (half: Half, seed: number): HalfDrawing => {
-  const key = [seed, half.side, half.r, half.angle.toFixed(2), half.slant.toFixed(2)].join("|");
+  const key = [seed, half.side, half.r, half.angle.toFixed(4), half.slant.toFixed(4)].join("|");
   const known = drawn.get(key);
   if (known) return known;
   const [c, s] = [Math.cos(half.angle), Math.sin(half.angle)];

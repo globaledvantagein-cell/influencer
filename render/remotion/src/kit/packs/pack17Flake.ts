@@ -1,6 +1,7 @@
 import { mix, pick, range } from "../vfxTools";
 import { byTone, type Face, pathOf, type Spot, toneOf } from "./pack17Facets";
 import type { ScenePage } from "./pack17Page";
+import { brake } from "./packTiming";
 
 /**
  * A snow crystal grows on the points of a six-sided plate, and the air it falls through decides its form (Nakaya's
@@ -97,18 +98,20 @@ const STAR: Weather = {
   sides: [{ at: 0.27, long: 0.22 }, { at: 0.42, long: 0.36 }, { at: 0.57, long: 0.42 }, { at: 0.7, long: 0.27 }, { at: 0.81, long: 0.14 }],
 };
 const drawn = new Map<string, FlakeDrawing>();
+/** Between two steps of the table the crystal goes on growing. */
+const readAt = (list: Float32Array, t: number) => { const c = Math.max(0, Math.min(FRAMES - 1.001, t)); const i = Math.floor(c); return mix(list[i], list[i + 1], c - i); };
 export const giantAt = (t: number): FlakeDrawing => {
-  const i = Math.max(0, Math.min(FRAMES - 1, Math.round(t)));
   const { arm, plate } = growthOf();
-  const key = `${arm[i].toFixed(3)}|${plate[i].toFixed(3)}`;
-  const known = drawn.get(key) ?? drawFlake(STAR, RADIUS, arm[i], plate[i]);
+  const [grown, spread] = [readAt(arm, t), readAt(plate, t)];
+  const key = `${grown.toFixed(5)}|${spread.toFixed(5)}`;
+  const known = drawn.get(key) ?? drawFlake(STAR, RADIUS, grown, spread);
   if (drawn.size > 300) drawn.clear();
   drawn.set(key, known);
   return known;
 };
 /** The flake hangs on nothing: a breath of wind turns it a little to and fro. */
 export const swayOf = (t: number) => 2.2 * Math.sin(t / 34) + 1.1 * Math.sin(t / 19 + 1);
-export const shownFrom = (t: number) => growthOf().arm[Math.max(0, Math.min(FRAMES - 1, Math.round(t)))];
+export const shownFrom = (t: number) => readAt(growthOf().arm, t);
 
 /* the collection: no two of them took the same way through the clouds */
 const KINDS: Weather[] = [
@@ -127,7 +130,7 @@ export const kindOf = (kind: number, r: number, turn: number) => {
   return known;
 };
 export const wideOf = (kind: number) => KINDS[kind % KINDS.length].wide;
-export const SPEED = 5.2; // units per frame: a snow crystal weighs so little that it falls at one steady speed
+export const SPEED = 3.9; // units per frame: a snow crystal weighs so little that it falls at one steady speed
 export type Drifting = { x: number; y: number; tilt: number; turn: number; isDown: boolean };
 /** It sinks beside the words, swinging like a leaf, then glides to its place and lies down flat. */
 export const driftAt = (flake: Flake, t: number, page: ScenePage): Drifting => {
@@ -135,13 +138,14 @@ export const driftAt = (flake: Flake, t: number, page: ScenePage): Drifting => {
   const start = -128;
   const glideFrom = page.isShort ? page.words.bottom + 4 : 40;
   const fall = start + age * SPEED;
-  const swing = Math.sin(age / 11 + flake.kind * 2);
-  if (fall < glideFrom) return { x: flake.lane + swing * 5, y: fall, tilt: mix(1, 0.55, Math.abs(Math.cos(age / 11 + flake.kind * 2))), turn: age * 0.9 + flake.kind * 20, isDown: false };
+  const swing = Math.sin(age / 17 + flake.kind * 2);
+  const lean = mix(1, 0.55, Math.cos(age / 17 + flake.kind * 2) ** 2);
+  if (fall < glideFrom) return { x: flake.lane + swing * 5, y: fall, tilt: lean, turn: age * 0.7 + flake.kind * 20, isDown: false };
   const far = Math.hypot(flake.to[0] - flake.lane, flake.to[1] - glideFrom);
-  const s = Math.min(1, (fall - glideFrom) / far);
+  const gone = brake(fall - glideFrom, far, far * 0.6); // it slows down before it lies
+  const s = gone / far;
   const soft = s * s * (3 - 2 * s);
-  const landedTurn = flake.kind * 20 + ((glideFrom - start + far) / SPEED) * 0.9;
-  return { x: mix(flake.lane + swing * 5 * (1 - s), flake.to[0], soft), y: mix(glideFrom, flake.to[1], s), tilt: mix(mix(1, 0.55, Math.abs(Math.cos(age / 11 + flake.kind * 2))), flake.flat, soft), turn: s < 1 ? age * 0.9 + flake.kind * 20 : landedTurn, isDown: s >= 1 };
+  return { x: mix(flake.lane + swing * 5 * (1 - s), flake.to[0], soft), y: mix(glideFrom, flake.to[1], s), tilt: mix(lean, flake.flat, soft), turn: flake.kind * 20 + ((glideFrom - start + gone) / SPEED) * 0.7, isDown: s >= 1 };
 };
 /** The five that are caught on the velvet, from both sides in turns. */
 export const caughtOf = (page: ScenePage): Flake[] => range(5).map((i) => {
@@ -155,9 +159,9 @@ export const crowdAt = (page: ScenePage, t: number, count: number): { x: number;
   const near = pick(i, "fcn");
   // on a wide page the brand mark is at the top on the right: there they start under it
   const [from, to] = page.isShort ? [-120, 470] : [i % 2 ? -100 : -20, 190];
-  const y = from + ((pick(i, "fcy") * (to - from) + t * mix(1.1, 2.4, near)) % (to - from));
+  const y = from + ((pick(i, "fcy") * (to - from) + t * mix(0.8, 1.7, near)) % (to - from));
   const free = page.isShort ? [page.words.left + 4 - page.left, page.right - page.words.right + 4] : [-30 - page.left, page.right - 230];
   const s = pick(i, "fcx");
   const x = i % 2 ? page.left + s * free[0] : page.right - s * free[1];
-  return { x: x + Math.sin(t / 17 + i * 2) * 4, y, r: mix(2.2, 4.6, near) * Math.min(1, (y - from) / 14), turn: t / 40 + i };
+  return { x: x + Math.sin(t / 17 + i * 2) * 4, y, r: mix(2.2, 4.6, near) * Math.min(1, (y - from) / 24) * Math.min(1, (to - y) / 24), turn: t / 40 + i };
 });
