@@ -700,6 +700,15 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 | `payClimb` | a mountain railway climbs from the valley over forest and cloud to a sunny summit, past the stations EINSTIEG, ERFAHRUNG, EXPERTE, LEITUNG; the picture rises with it and the object stands above the clouds. Needs 7 s | What It Pays: pay with experience, Ausbildung to expert, career steps, asking for a raise |
 | `goldDust` | coins and notes dissolve into dust that streams up beside the words, circles the object and comes back; on the lower page it falls together as a house, a bike, a suitcase and a train ticket, one after the other (on 16:9 left and right of the object). Needs 8 s, all four pictures 20 s | What It Pays: what your pay is for, cost of living, saving, moving, travel |
 
+**Study & First Job** (pack 27)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `chalkAlive` | chalk draws E = mc², a gear, a tied arch bridge and the caffeine molecule on a school board, dust trickles into the tray; the drawings start to glow, come off the board as line models in space, pass beside the words and circle round the object for ever. Then the chalk writes "Studium + Job". On 16:9 two boards, left and right of the object. Needs 7.2 s, good from 4 s on | Study & First Job: "English-taught degrees", student jobs, working while you study, knowledge, technical jobs |
+| `capsInTheAir` | a crowd of graduation caps is thrown up from a round square in front of a university; at the top time nearly stops and the camera walks round them, tassels swing; then they sail down, one lands beside the object, petals drift for ever. Needs 7.5 s, good from 4 s on | Study & First Job: "Your first job after graduation", the visa after a degree, good news, an exam passed |
+| `workshopBuild` | one glide along a workbench: a pillar drill, a plane, a soldering iron and a caliper at the vice make one part after the other for a model steam engine on a trolley; it starts to run and lights a lamp. Round the object an exploded drawing of a ball bearing closes at the same time. On 16:9 the object stands on the bench. Needs 8 s | Ausbildung, apprenticeships, skilled trades, "learn on the job", "step by step", how something is put together |
+| `cvAssemble` | the loose papers of a messy CV go to pieces, fly like a flock beside the words and round the object and settle row by row into one clean Lebenslauf with a green tick; a few pieces go on circling. No readable personal data. On 16:9 the heap lies left, the sheet grows right. Needs 7 s | Career Tuesday: CV, cover letter, documents, "from messy to clear", before and after |
+
 <!-- packs:end -->
 
 ## Film language: camera, speed, look (`src/kit/film.tsx`)
