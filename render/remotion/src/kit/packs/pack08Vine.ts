@@ -89,7 +89,7 @@ export const stemAt = (shoot: Shoot, t: number) => {
   const { path, way, from, to } = shoot;
   const grown = grownAt(t);
   if (grown <= from) return [];
-  const last = ((grown - from) / (to - from)) * (path.length - 1);
+  const last = Math.min(1, (grown - from) / (to - from)) * (path.length - 1);
   const stops = 0.35 + 0.65 * (1 - ramp(t, SPROUT + GROWS, SPROUT + GROWS + 50));
   // up to the last whole sample and the piece that is growing now
   const whole = Math.floor(last);

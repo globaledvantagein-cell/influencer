@@ -911,7 +911,7 @@ export const DataRain: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   const bits = streams.flatMap((stream, s) => range(isLite ? BITS / 2 : BITS).map((i) => ({ i: i + s * BITS, bit: bitAt(stream, i, t) })));
   const saved = soft(t, SAVED, SAVED + 30);
   return (
-      <Full opacity={seen}>
+      <Full opacity={seen * soft(t, 0, 20)}>
         <defs><radialGradient id={`${id}g`} gradientUnits="userSpaceOnUse" cx="100" cy="102" r="122"><stop offset="0.3" stopColor="#5B93F5" stopOpacity="0.85" /><stop offset="1" stopColor="#6FA3F7" stopOpacity="0" /></radialGradient></defs>
         <g transform={page.to}><g transform={page.object}><circle cx="100" cy="102" r="122" fill={`url(#${id}g)`} opacity={(fills * (0.85 + 0.15 * Math.sin(t * 0.06))).toFixed(3)} /></g></g>
         <g transform={page.to}>
@@ -944,7 +944,7 @@ const TRACKS = [-0.8, -0.56, -0.14, 0.1, 0.34]; // the five rows of holes, the f
 /** The part of the tape that lies behind the object, or the part before it: paper, edges, holes, print. */
 const TapeLayer: React.FC<{ tape: Tape; fed: number; t: number; isFront: boolean }> = ({ tape, fed, t, isFront }) => {
   // when the motor runs, single holes cannot be followed: as on film they melt into lines along the tape
-  const blurs = soft(speedAt(t), 2.5, 9);
+  const blurs = soft(speedAt(t), 0.8, 11);
   const end = Math.min(fed, tape.long);
   const steps = Math.floor(end / tape.step);
   const samples = range(steps + 2).map((i) => {

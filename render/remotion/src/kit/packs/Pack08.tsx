@@ -973,7 +973,7 @@ export const Dandelion: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
     <>
       <OnObject size={size} opacity={seen} isBehind>
           <path d={hillPath} transform={`translate(0 ${fine(4.5 * mound)})`} fill="#8A5A34" stroke={INK} strokeWidth="2.6" /><path d={hillPath} fill={TURF[1][1]} stroke={INK} strokeWidth="2.2" /><path d="M-30 198Q100 192 232 198" fill="none" stroke={TURF[3][1]} strokeWidth="2.4" opacity={(0.6 * mound).toFixed(2)} />
-          <Blades blades={rowOf(30, 54, -50, 250, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.5, high: blade.high * 13 }))} k={1} shade={1} line={1.2} broad={1.5} at={leaning(t, isShort, (x) => hill(x) + 2)} />
+          <Blades blades={rowOf(30, 54, -50, 250, 1).map((blade) => { const there = soft(158 * mound - Math.abs(blade.x - 100), 0, 30); return { ...blade, wide: blade.wide * 1.5 * there, high: blade.high * 13 * there }; })} k={1} shade={1} line={1.2} broad={1.5} at={leaning(t, isShort, (x) => hill(x) + 2)} />
         <FlyingSeeds seeds={seeds.filter(({ isFront }) => !isFront)} line={line} />
       </OnObject>
       <OnObject size={size} opacity={seen}>
@@ -1165,7 +1165,7 @@ const TreeOnPage: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
   return (
     <OnPage board={board} opacity={seen}>
       <Puffs tree={tree} t={t} line={line * 1.5} />
-      <Wood tree={tree} t={Math.min(t, GROWN)} k={k} line={line * 1.1} />
+      <g transform={`translate(0 ${fine((1 - rise) * 70 * k)})`}><Wood tree={tree} t={Math.min(t, GROWN)} k={k} line={line * 1.1} /></g>
       <Crown tree={tree} gone={gone} t={t} line={line * 0.75} />
       <g transform={`translate(0 ${fine((1 - rise) * 70 * k)})`}>
         <Blades blades={rowOf(41, isShort ? 44 : 84, left, right, 1).map((blade) => ({ ...blade, wide: blade.wide * 1.9 * k, high: blade.high * 15 * k }))} k={1} shade={0} line={1.2} broad={1.9 * k} at={({ x, born }) => ({ y: ground(x) + 4 * k, angle: 0.12 + Math.sin(t / 15 + x / 30) * 0.08, grown: springTo(t - born * 0.6, 0.14) })} />

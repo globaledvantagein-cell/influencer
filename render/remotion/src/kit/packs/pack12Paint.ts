@@ -1,4 +1,5 @@
 import { mix, pick, ramp, range } from "../vfxTools";
+import { rollOn, settleIn, soft } from "./softMotion";
 
 /**
  * A wall is masked, rolled and unmasked. Units: the object's board, the skirting board lies at `SKIRT`.
@@ -15,9 +16,9 @@ export const LANES = 7;
 const LANE = (FIELD.right - FIELD.left) / LANES;
 export const ROLLER = { wide: 46, r: 7.5 } as const;
 export const STRIPE = { top: 154, tall: 36 } as const;
-const GRAVITY = 1.1;
-const DRIES = 52;
-export const TIMES = { tape: [6, 38], dip: [8, 34], go: [36, 58], paint: [58, 134], back: [134, 158], small: [112, 136], stripe: [138, 164], smallBack: [164, 188], peel: [180, 216] } as const;
+const GRAVITY = 0.38;
+const DRIES = 70;
+export const TIMES = { tape: [8, 48], dip: [6, 40], go: [40, 70], paint: [70, 168], back: [168, 200], small: [138, 168], stripe: [170, 204], smallBack: [204, 236], peel: [210, 256] } as const;
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
 /** Upper edge of the field at `x`. */
@@ -61,6 +62,7 @@ const travel = (way: Way, x: number, y: number, k: number): Pick<Tool, "x" | "y"
   const out = smooth(1 - ramp(at, y, way.high));
   return { x: mix(mix(way.homeX, way.lane, inLane), x, out), y: at, yaw: (Math.PI / 2) * 0.93 * inLane * (1 - out) };
 };
+const TURNS = 0.24; // share of a stroke
 export const rollerAt = (way: Way, t: number): Tool => {
   const first = laneOf(0);
   const last = laneOf(LANES - 1);
@@ -75,9 +77,10 @@ export const rollerAt = (way: Way, t: number): Tool => {
     const i = Math.max(0, startsOf().findIndex((s) => s > t) - 1);
     const k = ramp(t, startsOf()[i], startsOf()[i + 1]);
     const lane = laneOf(i);
-    const shift = i < LANES - 1 ? smooth(ramp(k, 0.86, 1)) * LANE : 0;
+    // it goes over to the next lane in one soft movement, half of it at the end of this stroke, half at the start of the next
+    const over = i < LANES - 1 && k > 1 - TURNS ? smooth((k - 1 + TURNS) / (2 * TURNS)) : i > 0 && k < TURNS ? smooth(0.5 + k / (2 * TURNS)) - 1 : 0;
     const y = mix(lane.from, lane.to, smooth(k));
-    return { x: lane.x + shift, y, yaw: 0, spin: y / ROLLER.r, tilt: 5 * Math.sin(k * Math.PI) * (lane.isUp ? 1 : -1), isOnWall: true };
+    return { x: lane.x + over * LANE, y, yaw: 0, spin: y / ROLLER.r, tilt: 5 * Math.sin(k * Math.PI) * (lane.isUp ? 1 : -1), isOnWall: true };
   }
   const k = ramp(t, ...TIMES.back);
   return { ...travel(way, last.x, last.to, 1 - k), spin: k, tilt: 0, isOnWall: false };
@@ -120,20 +123,21 @@ export const outlineBetween = (from: number, to: number) => {
 };
 export const tapeAt = (t: number) => {
   const laid = AROUND * smooth(ramp(t, ...TIMES.tape));
-  const pulled = AROUND * ramp(t, ...TIMES.peel) ** 1.5; // it starts with a jerk and then runs
-  return { laid, pulled, roll: 11 - 3.4 * (laid / AROUND), ball: 2.6 + Math.sqrt((pulled * 0.62) / Math.PI) };
+  const pulled = AROUND * soft(t, ...TIMES.peel);
+  return { laid, pulled, roll: 11 - 3.4 * (laid / AROUND), ball: 2.6 * soft(pulled, 0, 40) + Math.sqrt((pulled * 0.62) / Math.PI) };
 };
-/** The ball of tape falls (beside the words, on a Short) into the bucket and jumps in it. */
+/** The ball of tape falls (beside the words, on a Short) into the bucket. */
 export const ballAt = (t: number, at: { x: number; y: number }, r: number) => {
   const age = t - TIMES.peel[1];
   if (age < 0) return null;
   // a bucket that stands on the same floor needs a hop
-  const hop = at.y < SKIRT + 30 ? -9.5 : 0;
-  const fall = (-hop + Math.sqrt(hop * hop + 2 * GRAVITY * (at.y - SKIRT))) / GRAVITY;
-  const from = FIELD.right + 6;
-  if (age < fall) return { x: mix(from, at.x, Math.min(1, age / Math.min(fall, hop ? 99 : 10))), y: SKIRT + hop * age + (GRAVITY / 2) * age * age, turn: age * 0.35, r };
-  const rest = age - fall;
-  return { x: at.x, y: at.y - 9 * Math.exp(-rest / 6) * Math.abs(Math.sin(rest * 0.36)), turn: fall * 0.35, r };
+  const hop = at.y < SKIRT + 30 ? -5.6 : 0;
+  // it starts where the last bit of tape was wound up
+  const [fromX, fromY, wound] = [FIELD.right + Math.cos(Math.PI / 2 - 1.2) * r * 1.8, SKIRT + Math.sin(Math.PI / 2 - 1.2) * r * 1.8, AROUND / Math.max(4, r)];
+  const fall = (-hop + Math.sqrt(Math.max(0, hop * hop + 2 * GRAVITY * (at.y - fromY)))) / GRAVITY;
+  const flown = Math.min(fall, rollOn(age, hop ? 5 : 1));
+  const rest = Math.max(0, rollOn(age, hop ? 5 : 1) - fall);
+  return { x: mix(fromX, at.x, hop ? flown / Math.max(1, fall) : smooth(ramp(flown, 0, Math.min(fall, 24)))), y: fromY + hop * flown + (GRAVITY / 2) * flown * flown + 6 * settleIn(rest, 22), turn: wound + flown * 0.12, r };
 };
 
 export type Drip = { x: number; from: number; y: number; r: number };
@@ -143,22 +147,23 @@ export const dripsAt = (t: number): Drip[] => range(9).flatMap((i) => {
   if (age < 0) return [];
   const x = laneOf(lane).x + (pick(i, "drx") - 0.5) * LANE;
   const from = mix(roofAt(x) + 14, STRIPE.top - 30, pick(i, "dry"));
-  return [{ x, from, y: from + mix(12, 36, pick(i, "drq")) * (1 - Math.exp(-age / 17)), r: mix(1.5, 2.6, pick(i, "drr")) }];
+  return [{ x, from, y: from + mix(12, 36, pick(i, "drq")) * (1 - Math.exp(-rollOn(age, 10) / 32)), r: mix(1.5, 2.6, pick(i, "drr")) * soft(age, 0, 16) }];
 });
 /** Fine drops that the quick sleeve throws off, and thick ones that fall while it is carried up. */
 export const spatterAt = (way: Way, t: number) => range(54).flatMap((i) => {
   const born = mix(TIMES.paint[0], TIMES.paint[1] - 6, i / 54);
   const age = t - born;
-  if (age < 0 || age > 15) return [];
+  if (age < 0 || age > 38) return [];
+  const flown = age * 0.45;
   const at = rollerAt(way, born);
   const side = pick(i, "spw") * 2 - 1;
-  return [{ x: at.x + side * 20 + side * age * 1.2, y: at.y - age * mix(0.4, 2.4, pick(i, "spv")) + (GRAVITY / 2) * age * age * 0.6, r: mix(0.8, 2, pick(i, "spr")) * (1 - age / 18) }];
+  return [{ x: at.x + side * 20 + side * flown * 1.2, y: at.y - flown * mix(0.4, 2.4, pick(i, "spv")) + 0.33 * flown * flown, r: mix(0.8, 2, pick(i, "spr")) * soft(age, 0, 6) * (1 - soft(age, 12, 38)) }];
 });
 export const fallingAt = (way: Way, floor: number, t: number) => range(6).map((i) => {
-  const born = TIMES.go[0] + 3 + i * 2.6;
+  const born = TIMES.go[0] + 4 + i * 3.6;
   const at = rollerAt(way, born);
   const age = t - born;
   const fall = Math.sqrt((2 * Math.max(1, floor - at.y)) / GRAVITY);
   const x = at.x + (pick(i, "fpx") - 0.5) * 20;
-  return { x, y: at.y + (GRAVITY / 2) * Math.max(0, age) ** 2, state: age < 0 ? ("none" as const) : age < fall ? ("falls" as const) : ("lies" as const), age: age - fall, r: mix(2, 3.4, pick(i, "fpr")), i };
+  return { x, y: at.y + (GRAVITY / 2) * Math.max(0, age) ** 2, state: age < 0 ? ("none" as const) : age < fall ? ("falls" as const) : ("lies" as const), age: age - fall, r: mix(2, 3.4, pick(i, "fpr")) * soft(age, 0, Math.min(10, fall)), i };
 });

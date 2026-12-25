@@ -11,10 +11,11 @@ import { nudge, rollOn, soft } from "./softMotion";
  * - A cork is light (about 9 g) for its size: the air brakes it, so it falls almost straight down in the end.
  * - The metal cap lands on its rim, rolls round on it once more and lies down.
  */
-export const BEAT = { twist: 18, off: 48, creep: 50, pop: 82, wall: 104, foam: 86, drain: 170 };
-const G = 1.45; // px per tick², gravity on this page, in slow motion
-const DRAG = 0.051; // per tick
-const SIDE_DRAG = 0.078; // it tumbles broadside to its way, so it loses its speed to the side sooner
+export const BEAT = { twist: 18, off: 48, creep: 50, pop: 82, wall: 100, foam: 86, drain: 170 };
+const G = 0.85; // px per tick², gravity on this page, in slow motion
+const DRAG = 0.012; // per tick
+const SIDE_DRAG = 0.018; // it tumbles broadside to its way, so it loses its speed to the side sooner
+const HOP_G = 0.72; // down on the table
 export type Spot = { x: number; y: number };
 export type Course = { mouth: Spot; lean: number; wall: Spot; top: number; bell: Spot; floor: number; rest: number; hop: number }; // hop = how high it jumps on the table, 1 = as written below
 
@@ -39,9 +40,9 @@ export const flightOf = (c: Course): Flight => {
   const legs: { from: number; to: number; x0: number; x1: number; y0: number; y1: number; up: number }[] = [];
   let [time, x, y] = [ding, c.bell.x, c.bell.y];
   for (const hop of HOPS) {
-    const up = Math.sqrt(2 * G * 0.5 * hop.high * c.hop);
-    const g = G * 0.5; // it is slower down here, so that the eye can follow
-    const long = (up + Math.sqrt(up * up + 2 * g * (c.floor - y))) / g;
+    const up = Math.sqrt(2 * HOP_G * hop.high * c.hop);
+    const g = HOP_G;
+    const long = (up + Math.sqrt(Math.max(0, up * up + 2 * g * (c.floor - y)))) / g;
     const next = mix(c.bell.x, c.rest, hop.share);
     legs.push({ from: time, to: time + long, x0: x, x1: next, y0: y, y1: c.floor, up });
     [time, x, y] = [time + long, next, c.floor];
@@ -54,7 +55,7 @@ export const flightOf = (c: Course): Flight => {
     if (t < BEAT.wall) { const flown = (at: number) => 1 - Math.exp(-0.022 * rollOn(at, 4)); const s = flown(t - BEAT.pop) / flown(BEAT.wall - BEAT.pop); const from = creepAt(BEAT.pop); return { x: mix(c.mouth.x - Math.sin(c.lean) * from, c.wall.x, s), y: mix(c.mouth.y - Math.cos(c.lean) * from, c.wall.y, s) }; }
     if (t < ding) return { x: c.wall.x + wide * (1 - Math.exp(-SIDE_DRAG * (t - BEAT.wall))), y: c.wall.y - heightAt(low, t - BEAT.wall) };
     const leg = legs.find((l) => t < l.to);
-    if (leg) { const s = t - leg.from; return { x: mix(leg.x0, leg.x1, s / (leg.to - leg.from)), y: leg.y0 - leg.up * s + (G * 0.5 * s * s) / 2 }; }
+    if (leg) { const s = t - leg.from; return { x: mix(leg.x0, leg.x1, s / (leg.to - leg.from)), y: leg.y0 - leg.up * s + (HOP_G * s * s) / 2 }; }
     const s = 1 - ramp(t, time, still); // rolling friction: the speed falls evenly
     return { x: mix(c.rest, x, s * s), y: c.floor };
   };
@@ -109,7 +110,7 @@ export type Lump = { x: number; y: number; r: number };
 const TRACKS = [{ side: -1, speed: 2, long: 215 }, { side: 0.12, speed: 1.55, long: 160 }, { side: 1, speed: 2.3, long: 230 }];
 const FLOW_LUMPS = 30;
 /** Frame in which the cork meets the bell, as the object part must know it without the words. */
-export const DING = { short: 137, long: 117 };
+export const DING = { short: 197, long: 172 };
 export const foamAt = (t: number, halfOf: (y: number) => number): Lump[] => {
   const age = t - BEAT.foam;
   if (age <= 0) return [];
