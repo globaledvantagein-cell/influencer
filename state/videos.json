@@ -426,6 +426,16 @@
    "publish_at": "2027-01-08T04:30:00Z",
    "url": "https://youtube.com/watch?v=BBHyDdWfkDY",
    "updated": "2026-12-25T07:50:46+00:00"
+  },
+  {
+   "id": "eg034-career-guide-notice-period",
+   "slot": "career-guide",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "rYy3ACm66_I",
+   "publish_at": "2027-01-12T04:30:00Z",
+   "url": "https://youtube.com/watch?v=rYy3ACm66_I",
+   "updated": "2026-12-25T08:13:10+00:00"
   }
  ]
 }
