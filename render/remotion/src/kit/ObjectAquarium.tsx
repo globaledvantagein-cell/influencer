@@ -255,7 +255,7 @@ const Section = (
 const lightNet = (t: number) => {
   const step = 2.5;
   const [cols, rows] = [Math.ceil(WIDE / step) + 1, Math.ceil(DEEP / step) + 1];
-  const grid = range(rows).map((j) => range(cols).map((i) => { const p = lightAt(i * step, j * step, t); const [x, y] = project(p.x, floorAt(p.z), p.z); return { q: `${x.toFixed(1)} ${y.toFixed(1)}`, gain: p.gain }; }));
+  const grid = range(rows).map((j) => range(cols).map((i) => { const p = lightAt(i * step, j * step, t); const [x, y] = project(p.x, floorAt(p.z), p.z); return { q: `${x.toFixed(2)} ${y.toFixed(2)}`, gain: p.gain }; }));
   const levels = ["", ""];
   for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
     const four = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]];

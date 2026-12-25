@@ -29,7 +29,7 @@ const heatColor = (degrees: number) => {
   const k = Math.min(1, Math.max(0, (degrees - a) / (b - a)));
   return `rgb(${from.map((v, c) => Math.round(v + (to[c] - v) * k)).join(" ")})`;
 };
-const n1 = (v: number) => v.toFixed(1);
+const n1 = (v: number) => v.toFixed(2);
 /** Closed outline of a ribbon from its centre line and half width. */
 const ribbon = (points: Point[]) => {
   const side = (s: number) => points.map((p, i) => {

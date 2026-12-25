@@ -18,7 +18,7 @@ const blend = (a: string, b: string, k: number) => {
   const part = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16);
   return `#${[1, 3, 5].map((i) => Math.round(part(a, i) + (part(b, i) - part(a, i)) * k).toString(16).padStart(2, "0")).join("")}`;
 };
-const poly = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}Z`;
+const poly = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}Z`;
 
 export const FlagObject: Draw = ({ t }) => {
   const up = back(t, 0, 14);
@@ -67,8 +67,8 @@ export const FlagObject: Draw = ({ t }) => {
   const far = [...soft].sort((p, q) => p.z - q.z);
   const turned = (r: number, c: number) => patches[r * COLS + c].isBack;
   /** Edges of folds: where the cloth turns its other side to us. */
-  const folds = range(ROWS).flatMap((r) => range(COLS - 1).filter((c) => turned(r, c) !== turned(r, c + 1)).map((c) => `M${grid[r][c + 1].map((v) => v.toFixed(1)).join(" ")}L${grid[r + 1][c + 1].map((v) => v.toFixed(1)).join(" ")}`)).join("");
-  const seam = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")}`;
+  const folds = range(ROWS).flatMap((r) => range(COLS - 1).filter((c) => turned(r, c) !== turned(r, c + 1)).map((c) => `M${grid[r][c + 1].map((v) => v.toFixed(2)).join(" ")}L${grid[r + 1][c + 1].map((v) => v.toFixed(2)).join(" ")}`)).join("");
+  const seam = (points: P2[]) => `M${points.map((p) => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join("L")}`;
   const hem = (k: number) => range(ROWS + 1).map((r): P2 => { const [a, b] = [grid[r][COLS], grid[r][COLS - 1]]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; });
   const reach = Math.max(...grid.map((row) => row[COLS][0])) - X0;
   const shown = ease(t, 6, 12);

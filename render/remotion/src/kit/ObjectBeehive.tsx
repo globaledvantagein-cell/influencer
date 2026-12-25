@@ -47,7 +47,7 @@ const Defs = (
   </>
 );
 const gait = (steps: number) => Math.floor(wrap(steps, 6) / 1.5); // one step of all legs in 6 frames
-const Bee = ({ p, id, size = 0.2 }: { p: { x: number; y: number; way: number }; id: string; size?: number }) => <use href={`#beehive-${id}`} transform={`translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.way.toFixed(1)}) scale(${size})`} />;
+const Bee = ({ p, id, size = 0.2 }: { p: { x: number; y: number; way: number }; id: string; size?: number }) => <use href={`#beehive-${id}`} transform={`translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.way.toFixed(2)}) scale(${size})`} />;
 
 // ------------------------------------------------------------------ comb: every kind of cell is one path
 const hex = (x: number, y: number, r: number) => { const w = (r * Math.sqrt(3)) / 2; return `M${f(x)} ${f(y - r)}l${f(w)} ${f(r / 2)}v${f(r)}l${f(-w)} ${f(r / 2)}l${f(-w)} ${f(-r / 2)}v${f(-r)}Z`; };

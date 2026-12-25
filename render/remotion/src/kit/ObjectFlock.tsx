@@ -51,8 +51,8 @@ export const FlockObject: Draw = ({ t }) => {
     const span = (0.5 + 0.8 * bank) * wing;
     const [nx, ny] = [-dy * span, dx * span];
     const key = `${near}${broad}`;
-    buckets[key] = (buckets[key] ?? "") + `M${(px - dx - nx).toFixed(1)} ${(py - dy - ny).toFixed(1)}L${(px + dx).toFixed(1)} ${(py + dy).toFixed(1)}L${(px - dx + nx).toFixed(1)} ${(py - dy + ny).toFixed(1)}`;
-    if (i % 2) mirror += `M${px.toFixed(1)} ${(SHORE + 3 + (SHORE - py) * 0.17 + Math.sin(py * 0.5 + s * 0.12) * 0.6).toFixed(1)}h1.6`;
+    buckets[key] = (buckets[key] ?? "") + `M${(px - dx - nx).toFixed(2)} ${(py - dy - ny).toFixed(2)}L${(px + dx).toFixed(2)} ${(py + dy).toFixed(2)}L${(px - dx + nx).toFixed(2)} ${(py - dy + ny).toFixed(2)}`;
+    if (i % 2) mirror += `M${px.toFixed(2)} ${(SHORE + 3 + (SHORE - py) * 0.17 + Math.sin(py * 0.5 + s * 0.12) * 0.6).toFixed(2)}h1.6`;
   }
   const falcon = falconAt(s);
   const wind = Math.sin(s / 31) * 1.6 + Math.sin(s / 13) * 0.6;
@@ -84,12 +84,12 @@ export const FlockObject: Draw = ({ t }) => {
         {range(9).map((i) => { const y = SHORE + 5 + i * 3.6; const x = L + ((rnd(i, 4) * W + s * (0.06 + 0.02 * i)) % W); return <path key={i} d={`M${x} ${y} h${12 + i * 2} M${x - 90} ${y + 1.4} h${9 + i * 2}`} stroke={PAPER} strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />; })}</g>
         {Object.entries(buckets).sort().map(([key, d]) => <path key={key} d={d} fill="none" stroke={key[0] === "0" ? "#4C4D68" : BIRD} strokeWidth={0.55 + Number(key[0]) * 0.18 + Number(key[1]) * 0.24} strokeLinecap="round" strokeLinejoin="round" />)}
         {/* the falcon: long pointed wings, folded in the dive */}
-        {falcon && (() => { const [x, y] = at(falcon.x, falcon.y, falcon.z); const fold = 0.45 + 0.55 * Math.abs(falcon.k - 0.5) * 2; const slope = Math.atan2(150 - 260 * falcon.k, -190); return <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((slope * 180) / Math.PI).toFixed(1)})`}><path d={`M7 0 Q4 -1.8 1 -1.6 L${-4 * fold - 3} ${-11 * fold} L-2.4 -1.4 L-8 -1.6 L-8 1.6 L-2.4 1.4 L${-4 * fold - 3} ${11 * fold} L1 1.6 Q4 1.8 7 0 Z`} fill="#4A3A3A" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" /></g>; })()}
+        {falcon && (() => { const [x, y] = at(falcon.x, falcon.y, falcon.z); const fold = 0.45 + 0.55 * Math.abs(falcon.k - 0.5) * 2; const slope = Math.atan2(150 - 260 * falcon.k, -190); return <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((slope * 180) / Math.PI).toFixed(2)})`}><path d={`M7 0 Q4 -1.8 1 -1.6 L${-4 * fold - 3} ${-11 * fold} L-2.4 -1.4 L-8 -1.6 L-8 1.6 L-2.4 1.4 L${-4 * fold - 3} ${11 * fold} L1 1.6 Q4 1.8 7 0 Z`} fill="#4A3A3A" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" /></g>; })()}
         {/* reeds in front: leaves, stalks, brown plumes */}
         <path d="M17 178 Q34 170 60 175 T104 173 T150 175 T184 177 Q180 191 150 189 Q124 195 96 190 Q62 195 42 189 Q20 190 17 178 Z" fill="#47603F" stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
         <g fill="none" strokeLinecap="round">
           {range(STALKS).map((i) => { const q = stalk(i); return <path key={i} d={`M${q.x} ${T + H + 2} Q${q.x + q.bend * 0.2} ${T + H - q.tall * 0.5} ${q.tip[0].toFixed(2)} ${q.tip[1].toFixed(2)} M${q.x + 1} ${T + H} Q${q.x + 3 + q.bend * 0.5} ${T + H - q.tall * 0.4} ${(q.x + (i % 2 ? 9 : -8) + q.bend * 0.8).toFixed(2)} ${T + H - q.tall * 0.62}`} stroke={["#5E7E4E", "#7A9A5E", "#4D6A44"][i % 3]} strokeWidth={i % 3 ? 1.7 : 2.3} />; })}
-          {range(STALKS).filter((i) => i % 2 === 0).map((i) => { const q = stalk(i); const lean = Math.atan2(q.bend, q.tall) * 1.6; return <g key={i} transform={`translate(${q.tip[0].toFixed(2)} ${q.tip[1].toFixed(2)}) rotate(${((lean * 180) / Math.PI).toFixed(1)})`}><path d="M0 4 V-6" stroke={INK} strokeWidth="4.2" /><path d="M0 4 V-6" stroke={i % 4 ? "#A86E3C" : "#8A552C"} strokeWidth="2.3" /><path d="M0 -8 V-11" stroke={INK} strokeWidth="1.2" /></g>; })}
+          {range(STALKS).filter((i) => i % 2 === 0).map((i) => { const q = stalk(i); const lean = Math.atan2(q.bend, q.tall) * 1.6; return <g key={i} transform={`translate(${q.tip[0].toFixed(2)} ${q.tip[1].toFixed(2)}) rotate(${((lean * 180) / Math.PI).toFixed(2)})`}><path d="M0 4 V-6" stroke={INK} strokeWidth="4.2" /><path d="M0 4 V-6" stroke={i % 4 ? "#A86E3C" : "#8A552C"} strokeWidth="2.3" /><path d="M0 -8 V-11" stroke={INK} strokeWidth="1.2" /></g>; })}
         </g>
       </g>
       {/* the place the pin points at */}

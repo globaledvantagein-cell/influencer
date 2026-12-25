@@ -107,7 +107,7 @@ export const HourglassObject: Draw = ({ t }) => {
 
   const specks = (list: { x: number; y: number; i: number }[]) => (
     <>
-      {[SANDY_D, SANDY_L, "#8C6A35"].map((color, k) => <path key={color} d={list.filter((q) => (q.i % 12 === 0 ? 2 : q.i % 3 === 1 ? 1 : 0) === k).map((q) => `M${q.x.toFixed(1)} ${q.y.toFixed(1)}h0.01`).join("")} stroke={color} strokeWidth={k === 2 ? 1.1 : 1.25} strokeLinecap="round" />)}
+      {[SANDY_D, SANDY_L, "#8C6A35"].map((color, k) => <path key={color} d={list.filter((q) => (q.i % 12 === 0 ? 2 : q.i % 3 === 1 ? 1 : 0) === k).map((q) => `M${q.x.toFixed(2)} ${q.y.toFixed(2)}h0.01`).join("")} stroke={color} strokeWidth={k === 2 ? 1.1 : 1.25} strokeLinecap="round" />)}
     </>
   );
   // every grain above has a share of the sand below it; the layers sink to the hole as the volume runs out

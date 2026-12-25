@@ -1,11 +1,13 @@
-import { BALLS, D, STRING, UP, angleAt, armAt, isMagnetOn, lastHit } from "./cradleMotion";
+import { BALLS, D, STRING, angleAt, lastHit, magnetAt } from "./cradleMotion";
 import { type Draw, INK, PAPER, RED, RED_D, YELLOW, back, d, ease, o } from "./objectStyle";
+import { soften } from "./softSteps";
+import { swell } from "./motion";
 
 /**
  * Newton's cradle on a desk, seen a little from the front left and above. Chrome frame of two bent rods on a beech base
  * with rubber feet; every ball hangs on a V of two strings, one from each rod, so it can only swing along the row.
  * The balls are polished steel: they mirror the light window above, the dark desk below, and each other. The movement is
- * simulated in cradleMotion.ts; a click sends short lines and a tremble through the frame.
+ * simulated in cradleMotion.ts; a click sends out short lines.
  */
 const CHROME = "#C9D1DE";
 const CHROME_D = "#7E899C";
@@ -17,11 +19,12 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 /** x along the row, y up from the base, z towards us; 1 unit = 1 mm. Small enough that the ball stays in the picture when it swings out. */
 const P = (x: number, y: number, z: number): [number, number] => [104 + x * 0.83 - z * 0.26, 167 - y * 0.87 + z * 0.21];
 const at = (x: number, y: number, z: number) => P(x, y, z).map((v) => v.toFixed(2)).join(" ");
+const nearness = (gap: number) => 1 - soften(gap, D + 1, D + 7); // how much of a neighbour is mirrored
 const DEEP = 40; // half the distance between the two rods
 const RAIL = 128;
 const HANG = RAIL - STRING * 0.93; // height of the balls' middles at rest
 
-const Ball = ({ x, y, tilt, near }: { x: number; y: number; tilt: number; near: [boolean, boolean] }) => {
+const Ball = ({ x, y, tilt, near }: { x: number; y: number; tilt: number; near: [number, number] }) => {
   const [cx, cy] = P(x, y, 0);
   const r = (D / 2) * 0.84;
   return (
@@ -34,8 +37,8 @@ const Ball = ({ x, y, tilt, near }: { x: number; y: number; tilt: number; near: 
       <path d={`M${-r * 0.6} ${-r * 0.3} Q${-r * 0.48} ${-r * 0.72} ${-r * 0.06} ${-r * 0.78} L${-r * 0.02} ${-r * 0.36} Q${-r * 0.3} ${-r * 0.32} ${-r * 0.42} ${-r * 0.08} Z`} fill={PAPER} />
       <path d={`M${-r * 0.36} ${-r * 0.7} L${-r * 0.24} ${-r * 0.2} M${-r * 0.52} ${-r * 0.42} L${-r * 0.04} ${-r * 0.56}`} stroke={CHROME} strokeWidth="0.9" />
       {/* neighbours seen in its sides */}
-      {near[0] && <ellipse cx={-r * 0.8} cy={r * 0.02} rx={r * 0.12} ry={r * 0.34} fill={INK} opacity="0.55" />}
-      {near[1] && <ellipse cx={r * 0.8} cy={r * 0.02} rx={r * 0.12} ry={r * 0.34} fill={INK} opacity="0.55" />}
+      {near[0] > 0 && <ellipse cx={-r * 0.8} cy={r * 0.02} rx={r * 0.12} ry={r * 0.34} fill={INK} opacity={0.55 * near[0]} />}
+      {near[1] > 0 && <ellipse cx={r * 0.8} cy={r * 0.02} rx={r * 0.12} ry={r * 0.34} fill={INK} opacity={0.55 * near[1]} />}
       <circle cx={r * 0.44} cy={r * 0.34} r={r * 0.1} fill={PAPER} />
       {/* eyelet screwed in at the top */}
       <g transform={`rotate(${tilt})`}><path d={`M0 ${-r} v-3.4`} stroke={INK} strokeWidth="3.6" strokeLinecap="round" /><circle cy={-r - 3.6} r="1.7" fill={YELLOW} stroke={INK} strokeWidth="1.2" /></g>
@@ -47,17 +50,13 @@ export const CradleObject: Draw = ({ t }) => {
   const up = back(t, 0, 13);
   const c = Math.max(0, t);
   const hit = lastHit(c);
-  const shock = hit ? Math.max(0, 1 - hit.age / 7) * Math.min(1, hit.speed / 22) : 0;
-  const tremble = Math.sin(c * 2.7) * shock * 0.7;
   const balls = range(BALLS).map((i) => {
     const a = angleAt(i, c);
     return { i, a, x: (i - 2) * D + STRING * Math.sin(a), y: RAIL - STRING * 0.93 * Math.cos(a) };
   });
-  const arm = armAt(c);
-  const isOn = isMagnetOn(c);
-  const held = balls[0];
+  const { angle: hold, away: arm, pull } = magnetAt(c);
   // the magnet waits up on the left; while it holds the ball it follows it
-  const magnet: [number, number] = [isOn ? held.x - D * 0.5 : -44 + STRING * Math.sin(UP) - D * 0.5 - arm * 14, isOn ? held.y + 3 : RAIL - STRING * 0.93 * Math.cos(UP) + 3 + arm * 46];
+  const magnet: [number, number] = [-2 * D + STRING * Math.sin(hold) - D * 0.5 - arm * 14, RAIL - STRING * 0.93 * Math.cos(hold) + 3 + arm * 46];
   const rod = (z: number) => `M${at(-84, 0, z)} L${at(-84, RAIL - 12, z)} Q${at(-84, RAIL, z)} ${at(-72, RAIL, z)} L${at(72, RAIL, z)} Q${at(84, RAIL, z)} ${at(84, RAIL - 12, z)} L${at(84, 0, z)}`;
   const pipe = (z: number) => (
     <g fill="none" strokeLinejoin="round">
@@ -70,11 +69,9 @@ export const CradleObject: Draw = ({ t }) => {
   const strings = (z: number) => balls.map((b) => {
     const top = P((b.i - 2) * D, RAIL - 1, z);
     const end = P(b.x - Math.sin(b.a) * (D / 2 + 3), b.y + Math.cos(b.a) * (D / 2 + 3), 0);
-    // a string hums for a moment after a hit
-    const hum = Math.sin(c * 3.1 + b.i) * shock * 1.1;
     return (
       <g key={b.i}>
-        <path d={`M${top.map((v) => v.toFixed(2)).join(" ")} Q${((top[0] + end[0]) / 2 + hum).toFixed(2)} ${((top[1] + end[1]) / 2).toFixed(2)} ${end.map((v) => v.toFixed(2)).join(" ")}`} fill="none" stroke={z > 0 ? INK : "#5F6878"} strokeWidth={z > 0 ? 1.3 : 1} />
+        <path d={`M${top.map((v) => v.toFixed(2)).join(" ")} L${end.map((v) => v.toFixed(2)).join(" ")}`} fill="none" stroke={z > 0 ? INK : "#5F6878"} strokeWidth={z > 0 ? 1.3 : 1} />
         <circle cx={top[0]} cy={top[1]} r="2.1" fill={CHROME_D} stroke={INK} strokeWidth="1.1" />
       </g>
     );
@@ -82,7 +79,7 @@ export const CradleObject: Draw = ({ t }) => {
   const slab = (y0: number, y1: number) => ({ top: `M${at(-98, y1, -56)} L${at(98, y1, -56)} L${at(98, y1, 56)} L${at(-98, y1, 56)} Z`, front: `M${at(-98, y1, 56)} L${at(98, y1, 56)} L${at(98, y0, 56)} L${at(-98, y0, 56)} Z`, side: `M${at(98, y1, 56)} L${at(98, y1, -56)} L${at(98, y0, -56)} L${at(98, y0, 56)} Z` });
   const base = slab(-14, 0);
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(${tremble.toFixed(2)} ${((1 - up) * 46).toFixed(2)})`}>
+    <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 46).toFixed(2)})`}>
       <path d="M4 190 H196" {...o} />
       <ellipse cx="104" cy="189" rx="92" ry="4" fill={INK} opacity="0.16" />
       {/* arm with its magnet, behind the frame */}
@@ -90,7 +87,7 @@ export const CradleObject: Draw = ({ t }) => {
         {(() => {
           const [mx, my] = P(magnet[0], magnet[1], 0);
           const elbow: [number, number] = [12 + arm * 1.5, (my + 168) / 2 - 14];
-          const d1 = `M15 186 L${elbow[0].toFixed(1)} ${elbow[1].toFixed(1)} L${(mx - 12).toFixed(1)} ${(my + 5).toFixed(1)}`;
+          const d1 = `M15 186 L${elbow[0].toFixed(2)} ${elbow[1].toFixed(2)} L${(mx - 12).toFixed(2)} ${(my + 5).toFixed(2)}`;
           return (
             <>
               <path d={d1} fill="none" stroke={INK} strokeWidth="9" /><path d={d1} fill="none" stroke="#5B6B8C" strokeWidth="4.6" />
@@ -99,7 +96,7 @@ export const CradleObject: Draw = ({ t }) => {
               <g transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)}) rotate(-14)`}>
                 <path d="M0 -8.6 H-9 A8.6 8.6 0 0 0 -9 8.6 H0 V3.4 H-8 A3.4 3.4 0 0 1 -8 -3.4 H0 Z" fill={RED} stroke={INK} strokeWidth="2.4" /><path d="M-9 8.6 H0 V3.4 H-8" fill={RED_D} />
                 <path d="M0 -8.6 h-4 v5.2 h4 Z M0 3.4 h-4 v5.2 h4 Z" fill={PAPER} stroke={INK} strokeWidth="1.8" />
-                {isOn && [0, 1].map((k) => { const p = ((c / 9 + k / 2) % 1); return <path key={k} d={`M${2 + p * 5} ${-6 + p * 2} q3 6 0 ${12 - p * 4}`} fill="none" stroke="#6FA3F7" strokeWidth="1.5" opacity={Math.sin(Math.PI * p) * (c < 16 && t < 340 ? 1 : 0.8)} />; })}
+                {pull > 0 && [0, 1].map((k) => { const p = ((c / 18 + k / 2) % 1); return <path key={k} d={`M${2 + p * 5} ${-6 + p * 2} q3 6 0 ${12 - p * 4}`} fill="none" stroke="#6FA3F7" strokeWidth="1.5" opacity={Math.sin(Math.PI * p) * 0.9 * Math.min(1, pull)} />; })}
               </g>
             </>
           );
@@ -117,16 +114,16 @@ export const CradleObject: Draw = ({ t }) => {
       </g>
       {pipe(-DEEP)}
       {strings(-DEEP)}
-      {balls.map((b, i) => <Ball key={i} x={b.x} y={b.y} tilt={(-b.a * 180) / Math.PI} near={[i > 0 && b.x - balls[i - 1].x < D + 3, i < BALLS - 1 && balls[i + 1].x - b.x < D + 3]} />)}
+      {balls.map((b, i) => <Ball key={i} x={b.x} y={b.y} tilt={(-b.a * 180) / Math.PI} near={[i > 0 ? nearness(b.x - balls[i - 1].x) : 0, i < BALLS - 1 ? nearness(balls[i + 1].x - b.x) : 0]} />)}
       {strings(DEEP)}
       {pipe(DEEP)}
       {/* the click: short lines at the ends of the row, stronger for a harder hit */}
-      {hit && hit.speed > 5 && hit.age < 6 && (() => {
-        const k = hit.age / 6;
+      {hit && hit.speed > 5 && hit.age < 13 && (() => {
+        const k = hit.age / 13;
         const isFirst = hit.gap < 2;
         const b = balls[isFirst ? 0 : BALLS - 1];
         const [x, y] = P((isFirst ? -2 : 2) * D + (isFirst ? 11 : -11), b.y > HANG + 8 ? HANG : b.y, 0);
-        return [-1, 1].flatMap((s) => [-34, 0, 34].map((g) => <path key={`${s}${g}`} d={`M${s * (4 + k * 5)} ${-16 - k * 4} l${s * 2.4} ${-5 * (1 - k)}`} stroke={INK} strokeWidth="2.2" strokeLinecap="round" opacity={(1 - k) * Math.min(1, hit.speed / 16)} transform={`translate(${x} ${y}) rotate(${g * 0.6})`} />));
+        return [-1, 1].flatMap((s) => [-34, 0, 34].map((g) => <path key={`${s}${g}`} d={`M${s * (4 + k * 5)} ${-16 - k * 4} l${s * 2.4} ${-5 * (1 - k)}`} stroke={INK} strokeWidth="2.2" strokeLinecap="round" opacity={swell(k) * Math.min(1, hit.speed / 16)} transform={`translate(${x} ${y}) rotate(${g * 0.6})`} />));
       })()}
     </g>
   );
