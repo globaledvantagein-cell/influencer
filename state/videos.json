@@ -330,12 +330,14 @@
    "id": "eg023-living-deutschlandticket-2027",
    "slot": "living",
    "format": "short",
-   "status": "scheduled",
+   "status": "live",
    "youtube_id": "Giz-HHOu4MA",
    "publish_at": "2026-12-26T04:30:00Z",
    "url": "https://youtube.com/watch?v=Giz-HHOu4MA",
-   "updated": "2026-12-25T19:24:02+00:00",
-   "replaced_youtube_id": "HHM9L03jN6w"
+   "updated": "2026-12-26T16:11:43+00:00",
+   "replaced_youtube_id": "HHM9L03jN6w",
+   "comment_id": "UgwZWPBRPALu13e_Di54AaABAg",
+   "live_at": "2026-12-26T16:11:43+00:00"
   },
   {
    "id": "eg024-career-guide-why-work-here",
