@@ -460,6 +460,16 @@
    "publish_at": "2026-12-27T04:30:00Z",
    "url": "https://youtube.com/watch?v=y8GWFIKnIFs",
    "updated": "2026-12-26T19:13:20+00:00"
+  },
+  {
+   "id": "eg035-product-list-your-service",
+   "slot": "product",
+   "format": "long",
+   "status": "scheduled",
+   "youtube_id": "E3XJYPp6Lsg",
+   "publish_at": "2026-12-27T04:30:00Z",
+   "url": "https://youtube.com/watch?v=E3XJYPp6Lsg",
+   "updated": "2026-12-26T19:15:13+00:00"
   }
  ]
 }
