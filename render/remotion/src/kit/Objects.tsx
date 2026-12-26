@@ -11,6 +11,8 @@ import { LIFE_OBJECTS } from "./ObjectsLife";
 import { JOB_OBJECTS } from "./ObjectsJobs";
 import { TOWN_OBJECTS } from "./ObjectsTown";
 import { PinObject } from "./ObjectPin";
+import { HOME_OBJECTS } from "./ObjectsHome";
+import { OFFICE_OBJECTS } from "./ObjectsOffice";
 import { WORK_OBJECTS } from "./ObjectsWork";
 import { Globe3D } from "./Globe3D";
 import { COLORS } from "./theme";
@@ -924,6 +926,8 @@ export const OBJECTS: Record<string, Draw> = {
   ...TOWN_OBJECTS,
   ...WORK_OBJECTS,
   ...LIFE_OBJECTS,
+  ...OFFICE_OBJECTS,
+  ...HOME_OBJECTS,
 };
 
 /**
