@@ -1,4 +1,3 @@
-- 2026-12-16 18:40 video-short (for 2026-12-17) → session_01G6gkTXei5QJmaRDbwopsEw · EJG · video-short · 2026-12-17 role-spotlight
 - 2026-12-17 18:40 video-short (for 2026-12-18) → session_01G6gkTW6N7feXtVpbD7bMQ8 · EJG · video-short · 2026-12-18 study
 - 2026-12-18 18:40 video-short (for 2026-12-19) → session_01G6gkTWH7XuGLf5Qoa9p3pP · EJG · video-short · 2026-12-19 living
 - 2026-12-19 16:10 video-long (for 2026-12-20) → session_01G6gkTVPKZkfaKKZSNjL7jn · EJG · video-long · 2026-12-20 product
@@ -28,3 +27,4 @@
 - 2026-12-25 07:58 advance video-short (for 2027-01-08) → session_01G6gkTWqKH49FVkG3SWGgyF · EJG · video-short · 2027-01-08 study (advance); Mind: keep going nonstop until stop time (9 Jan living, 12 career, 13 news, 14 role 10:00 IST, ...)
 - 2026-12-25 08:00 PARALLEL (Mind, stop 07:30 UTC): eg032 8 Jan study → session_01G6gkTWqKH49FVkG3SWGgyF; eg033 9 Jan living → session_01G6gkTUjXxKJGet4kqMxHSb; eg034 12 Jan career-guide → session_01G6gkTVKSQATAV3SEgAmYgx. No new advance after 07:30 UTC.
 - 2026-12-25 09:56 parallel batch done: eg032 (8 Jan), eg033 (9 Jan), eg034 (12 Jan) scheduled; back to daily rhythm
+- 2026-12-26 16:11 video-long (for 2026-12-27) → session_01G6gkTTHdSjCmnWZYSARnk9 · EJG · video-long · 2026-12-27 product
