@@ -34,12 +34,18 @@ const LetterArt: React.FC<{ letter: Letter; line: number }> = ({ letter: { seed,
   );
 };
 /** Where the letter has just been: the air it stirred up, only seen while time stands still. */
-const trailOf = (place: (s: number) => Plate, s: number) => { const points = range(9).map((i) => place(s - i * 1.7)); return [-0.55, 0.55].map((side) => points.map((p, i) => { const [x, y] = p.put(0, side * (1 - i / 14)); return `${i ? "L" : "M"}${fine(x)} ${fine(y)}`; }).join("")).join(""); };
+/** The part of a closed outline or of an open line that lies between two heights. A clipPath would do it too, but costs a second painting of the page. */
+const between = (points: readonly Spot[], low: number, high: number, isOpen = false): Spot[] => [[low, 1], [high, -1]].reduce<Spot[]>((shape, [edge, way]) => shape.flatMap((q, i): Spot[] => {
+  const p = shape[(i + shape.length - 1) % shape.length];
+  const [isIn, wasIn] = [(q[1] - edge) * way >= 0, (p[1] - edge) * way >= 0];
+  const cut: Spot[] = isIn !== wasIn && (i > 0 || !isOpen) ? [[p[0] + ((q[0] - p[0]) * (edge - p[1])) / (q[1] - p[1]), edge]] : [];
+  return isIn ? [...cut, q] : cut;
+}), [...points]);
+const trailOf = (place: (s: number) => Plate, s: number, low: number, high: number) => { const points = range(9).map((i) => place(s - i * 1.7)); return [-0.55, 0.55].map((side) => { const line = between(points.map((p, i) => p.put(0, side * (1 - i / 14))), low, high, true); return line.length > 1 ? poly(line, true) : ""; }).join(""); };
 
 /* ------------------------------------------------------------------ the upper half: letters round the object */
 const NAME_FOOT = 122; // on 16:9 everything stays below the site name at the top right
 export const LettersRound: React.FC<ObjectFx> = ({ size, room = 60, zone, ...fx }) => {
-  const id = `lr${useId().replace(/\W/g, "")}`;
   const { t, W, H, isOn, seen } = useFx(fx, 24);
   if (!isOn) return null;
   const isShort = H > W;
@@ -71,16 +77,16 @@ export const LettersRound: React.FC<ObjectFx> = ({ size, room = 60, zone, ...fx 
     const radius = size3 * plate.k * 0.62;
     // thin air at the top and over the words: they come and go softly
     const visible = soft(plate.y, top + radius * 0.6, top + radius * 0.6 + 26) * (1 - soft(plate.y, foot - radius - 24, foot - radius * 0.7)) * (1 - soft(plate.near, 190, 300)) * soft(t, -2, 16);
-    return visible > 0.01 ? [{ seed: i, plate, seen: visible, trail: still > 0.02 && visible > 0.4 ? trailOf(place, s) : "" }] : [];
+    return visible > 0.01 ? [{ seed: i, plate, seen: visible, trail: still > 0.02 && visible > 0.4 ? trailOf(place, s, top + 5, foot) : "" }] : [];
   }).sort((p, q) => p.plate.near - q.plate.near);
   // the front ones pass before the object, but never many at once
   const back = letters.filter(({ plate }) => plate.near < 24);
   const front = letters.filter(({ plate }) => plate.near >= 24);
-  const layer = (list: typeof letters, side: string) => <><clipPath id={`${id}${side}`}><path d={box(-600, top + 5, 1400, foot - top - 5)} /></clipPath><path clipPath={`url(#${id}${side})`} d={list.map((l) => l.trail).join("")} fill="none" stroke="#5B8DEF" strokeWidth="1.1" strokeDasharray="5 4" opacity={(still * 0.7).toFixed(3)} />{list.map((letter) => <LetterArt key={letter.seed} letter={letter} line={1.5} />)}</>;
+  const layer = (list: typeof letters) => <><path d={list.map((l) => l.trail).join("")} fill="none" stroke="#5B8DEF" strokeWidth="1.1" strokeDasharray="5 4" strokeOpacity={(still * 0.7).toFixed(3)} />{list.map((letter) => <LetterArt key={letter.seed} letter={letter} line={1.5} />)}</>;
   return (
     <>
-      <OnObject size={size} opacity={seen} isBehind>{layer(back, "back")}</OnObject>
-      <OnObject size={size} opacity={seen}>{layer(front, "front")}</OnObject>
+      <OnObject size={size} opacity={seen} isBehind>{layer(back)}</OnObject>
+      <OnObject size={size} opacity={seen}>{layer(front)}</OnObject>
     </>
   );
 };
@@ -96,9 +102,10 @@ const groundOf = (page: Page, yaw: number): Ground => {
 };
 const DOWN = 26; // letters that come down on the square
 const LAST_YAW = 3.6; // where the view comes to rest: nothing lands between us and the letter that opens
-const Square: React.FC<{ page: Page; ground: Ground; t: number; id: string }> = ({ id, page, ground: { view, horizon }, t }) => {
+const Square: React.FC<{ page: Page; ground: Ground; t: number }> = ({ page, ground: { view, horizon }, t }) => {
   const { w, h, isShort } = page;
   const rings = useMemo(() => range(isShort ? 9 : 10).map((ring) => { const count = 12 + ring * 7; const r = (isShort ? 92 : 170) + ring * (isShort ? 62 : 92); return { r, deep: isShort ? 26 : 40, count, shift: (ring % 2) * 0.5 }; }), [isShort]);
+  const front = isShort ? h + 40 : Math.min(page.text.top - 4, view.cy + 58);
   const tones = ["", "", ""];
   rings.forEach(({ r, deep, count, shift }, n) => range(count).forEach((i) => {
     const [a, b] = [((i + shift + 0.07) / count) * Math.PI * 2, ((i + shift + 0.93) / count) * Math.PI * 2];
@@ -106,15 +113,16 @@ const Square: React.FC<{ page: Page; ground: Ground; t: number; id: string }> = 
     const [p, q, c, dd] = [at(r - deep, a), at(r - deep, b), at(r + deep, b), at(r + deep, a)];
     if (Math.max(p[0], q[0], c[0], dd[0]) < -10 || Math.min(p[0], q[0], c[0], dd[0]) > w + 10 || Math.min(p[1], q[1], c[1], dd[1]) > h + 10) return;
     const m = at(r + deep * 1.12, (a + b) / 2);
+    const isCut = Math.min(p[1], q[1], c[1], dd[1]) < horizon || Math.max(p[1], q[1], c[1], dd[1], m[1]) > front;
+    if (isCut) { const shape = between([p, q, ...range(6).map((j): Spot => { const v = j / 5; return [0, 1].map((o) => (1 - v) ** 2 * c[o] + 2 * v * (1 - v) * m[o] + v * v * dd[o]) as unknown as Spot; })], horizon, front); if (shape.length > 2) tones[(i * 5 + n * 3) % 3] += poly(shape); return; }
     tones[(i * 5 + n * 3) % 3] += `M${fine(p[0])} ${fine(p[1])}L${fine(q[0])} ${fine(q[1])}L${fine(c[0])} ${fine(c[1])}Q${fine(m[0])} ${fine(m[1])} ${fine(dd[0])} ${fine(dd[1])}Z`;
   }));
   const star = (inner: number, outer: number, turn: number) => poly(range(16).map((i): Spot => { const a = (i / 16) * Math.PI * 2 + turn; const p = lookAt(view, [Math.cos(a) * (i % 2 ? inner : outer), 0, Math.sin(a) * (i % 2 ? inner : outer)]); return [p.x, p.y]; }));
   const base = isShort ? 56 : 116;
-  const front = isShort ? h + 40 : Math.min(page.text.top - 4, view.cy + 58);
   return (
     <g>
       <path d={isShort ? box(-20, horizon, w + 40, h - horizon + 40) : `M-20 ${fine(horizon)}H${w + 20}V${fine(front)}H-20Z`} fill="#CFC4D8" stroke={INK} strokeWidth="3.4" />
-      <clipPath id={`${id}ground`}><path d={box(-20, horizon, w + 40, front - horizon)} /></clipPath><g clipPath={`url(#${id}ground)`}>{["#EDE3DC", "#DFD5DD", "#F6EFE8"].map((tone, n) => <path key={tone} d={tones[n]} fill={tone} stroke="#A598B4" strokeWidth="1.8" />)}</g>
+      {["#EDE3DC", "#DFD5DD", "#F6EFE8"].map((tone, n) => <path key={tone} d={tones[n]} fill={tone} stroke="#A598B4" strokeWidth="1.8" />)}
       <path d={star(base, base, 0)} fill="#F6EFE8" stroke="#8F81A3" strokeWidth="2.4" /><path d={star(base * 0.36, base * 0.94, 0)} fill="#1F6FEB" stroke={INK} strokeWidth="2.4" /><path d={star(base * 0.12, base * 0.3, 0.2)} fill="#FFC53D" stroke={INK} strokeWidth="1.8" />
       {!isShort && <path d={`M-20 ${fine(front)}H${w + 20}`} stroke={INK} strokeWidth="4" />}
       <path d={`M-20 ${fine(horizon)}H${w + 20}`} stroke="#8F81A3" strokeWidth="3" opacity={(0.8 + 0.2 * soft(t, 0, 20)).toFixed(2)} />
@@ -123,7 +131,7 @@ const Square: React.FC<{ page: Page; ground: Ground; t: number; id: string }> = 
 };
 
 /** The letter that opens: envelope from behind, its flap turns up, the offer comes out and gets its ticks. Drawn 300 x 200 round 0 0. */
-const OpenLetter: React.FC<{ t: number; tall: number; id: string }> = ({ t, tall, id }) => {
+const OpenLetter: React.FC<{ t: number; tall: number }> = ({ t, tall }) => {
   const flap = soft(t, TIMES.opens, TIMES.opens + 26); // 0 closed, 1 open
   const out = soft(t, TIMES.letter, TIMES.letter + 38);
   const turn = Math.cos(flap * Math.PI);
@@ -135,11 +143,12 @@ const OpenLetter: React.FC<{ t: number; tall: number; id: string }> = ({ t, tall
     <g>
       <path d="M-150 -92Q-150 -100 -142 -100H142Q150 -100 150 -92V92Q150 100 142 100H-142Q-150 100 -150 92Z" fill="#C98F22" stroke={INK} strokeWidth="6" />
       {turn <= 0 && lid}
-      <g clipPath={`url(#${id}slot)`}>
+      <g>
         <g transform={`translate(0 ${fine(rise)})`}>
-          <path d="M-126 -110Q-126 -118 -118 -118H118Q126 -118 126 -110V110H-126Z" fill="#fff" stroke={INK} strokeWidth="5" /><path d="M-123.5 -110Q-123.5 -115.5 -118 -115.5H118Q123.5 -115.5 123.5 -110V-66H-123.5Z" fill="#1F6FEB" /><path d="M-123.5 -66H123.5" stroke={INK} strokeWidth="3.4" />
+          {/* its lower end stays behind the front of the envelope */}
+          <path d={`M-126 -110Q-126 -118 -118 -118H118Q126 -118 126 -110V${fine(Math.min(110, 60 - rise))}H-126Z`} fill="#fff" stroke={INK} strokeWidth="5" /><path d="M-123.5 -110Q-123.5 -115.5 -118 -115.5H118Q123.5 -115.5 123.5 -110V-66H-123.5Z" fill="#1F6FEB" /><path d="M-123.5 -66H123.5" stroke={INK} strokeWidth="3.4" />
           <text x="-104" y="-76" fontFamily={FONT.display} fontWeight="700" fontSize="44" letterSpacing="2" fill="#fff">JOB</text><path d="M66 -100h38v28h-38ZM78 -100v-7h14v7M66 -88h38" fill="none" stroke="#fff" strokeWidth="4.4" />
-          {["ENGLISH", "VISUM"].map((word, i) => <g key={word} transform={`translate(-104 ${-44 + i * 38})`}><path d={box(0, 0, 27, 27)} fill={blend("#F1F4FA", "#DDF5E6", tick(i))} stroke={INK} strokeWidth="3.6" /><path d="M5 13L12 21L28 -2" fill="none" stroke="#22A05A" strokeWidth="6" pathLength="1" strokeDasharray="1 2" strokeDashoffset={(1 - tick(i)).toFixed(3)} opacity={soft(tick(i), 0, 0.2).toFixed(3)} /><text x="42" y="25" fontFamily={FONT.display} fontWeight="700" fontSize="32" letterSpacing="1" fill={INK}>{word}</text></g>)}
+          {["ENGLISH", "VISUM"].map((word, i) => <g key={word} transform={`translate(-104 ${-44 + i * 38})`}><path d={box(0, 0, 27, 27)} fill={blend("#F1F4FA", "#DDF5E6", tick(i))} stroke={INK} strokeWidth="3.6" /><path d="M5 13L12 21L28 -2" fill="none" stroke="#22A05A" strokeWidth="6" pathLength="1" strokeDasharray="1 2" strokeDashoffset={(1 - tick(i)).toFixed(3)} strokeOpacity={soft(tick(i), 0, 0.2).toFixed(3)} /><text x="42" y="25" fontFamily={FONT.display} fontWeight="700" fontSize="32" letterSpacing="1" fill={INK}>{word}</text></g>)}
           <g transform={`translate(82 -10) rotate(-12) scale(${mix(1.25, 1, tick(2)).toFixed(3)})`} opacity={soft(tick(2), 0, 0.6).toFixed(3)}><circle r="27" fill="#22A05A" stroke={INK} strokeWidth="4" /><circle r="21" fill="none" stroke="#fff" strokeWidth="1.8" strokeDasharray="3 3" /><path d="M-11 1L-3 9L12 -9" fill="none" stroke="#fff" strokeWidth="6" /></g>
           <path d="M-104 44H100M-104 62H40" stroke="#A8B1C2" strokeWidth="6" />
         </g>
@@ -187,7 +196,7 @@ export const OfferRain: React.FC<SceneFx> = ({ zone, ...fx }) => {
     const floor = lookAt(view, [Math.cos(a) * r, 0, Math.sin(a) * r]);
     const high = Math.max(0, floor.y - plate.y);
     const shadow = visible > 0.01 && high < 260 ? { x: plate.x + high * 0.12, y: floor.y + 5, r: radius * (0.95 + high / 420), o: visible * (0.3 - 0.24 * Math.min(1, high / 240)) } : undefined;
-    return visible > 0.01 ? [{ seed: i + 11, plate, seen: visible, isDown: s >= lands, high, shadow, trail: still > 0.02 && visible > 0.4 ? trailOf(place, s) : "" }] : [];
+    return visible > 0.01 ? [{ seed: i + 11, plate, seen: visible, isDown: s >= lands, high, shadow, trail: still > 0.02 && visible > 0.4 ? trailOf(place, s, ceiling + 6, (isShort ? h : text.top) - 6) : "" }] : [];
   }).sort((p, q) => Number(q.isDown) - Number(p.isDown) || p.plate.near - q.plate.near);
   // the one that opens comes down in the middle, held by nothing, and turns its back to us
   const near = soft(t, 60, TIMES.opens);
@@ -214,13 +223,11 @@ export const OfferRain: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <Full>
           <defs>
             <linearGradient id={`${id}air`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#CFE0FB" stopOpacity="0" /><stop offset="1" stopColor="#FFE3C2" /></linearGradient>
-            <clipPath id={`${id}slot`}><path d="M-190 -420H190V60H-190Z" /></clipPath>
-            <clipPath id={`${id}sky`}><path d={box(-20, ceiling + 6, w + 40, (isShort ? h : text.top) - ceiling - 12)} /></clipPath>
           </defs>
           <g transform={`scale(${u.toFixed(4)})`}>
             <path d={box(-20, horizon - 270 * houseScale, w + 40, 270 * houseScale)} fill={`url(#${id}air)`} />
             {range(isShort ? 3 : 4).map((n) => { const x = houses * houseScale + n * HOUSE_LONG * houseScale; return x < w && x + HOUSE_LONG * houseScale > 0 && <g key={n} transform={`translate(${fine(x)} ${fine(horizon + 2)}) scale(${houseScale.toFixed(3)})`}><path d={row.ink} fill="none" stroke="#9C8FBE" strokeWidth="3.4" />{row.tones.map(({ tone, d }) => <path key={tone} d={d} fill={HAZE[tone]} />)}<path d={row.beams} fill="none" stroke="#B49DBE" strokeWidth="4" /><path d={row.panes} fill="#BFCDEB" /></g>; })}
-            <Square id={id} page={page} ground={ground} t={t} />
+            <Square page={page} ground={ground} t={t} />
             {posts.map(({ i, x, y, k, near: n }) => <g key={i} transform={`translate(${fine(x)} ${fine(y)}) scale(${((isShort ? 0.86 * scale : Math.min(1.05, (y - NAME_FOOT) / 248)) * k).toFixed(3)})`} opacity={(1 - soft(n, isShort ? 0 : 180, isShort ? 60 : 260)).toFixed(3)}>{i % 2 ? <Lamp x={0} /> : <Tree x={0} t={t} seed={i} />}</g>)}
           </g>
         </Full>
@@ -228,11 +235,11 @@ export const OfferRain: React.FC<SceneFx> = ({ zone, ...fx }) => {
       <Full>
         <g transform={`scale(${u.toFixed(4)})`}>
           <RayFan id={id} at={[hero.x, glowY]} reach={[330 * spread, Math.max(150 * spread, glowHigh)]} count={12} seed="or" turn={t * 0.14} k={lit} tint="#FFD66B" />
-          {letters.map(({ seed, shadow }) => shadow && <ellipse key={seed} cx={fine(shadow.x)} cy={fine(shadow.y)} rx={fine(shadow.r)} ry={fine(shadow.r * 0.36)} fill={INK} opacity={shadow.o.toFixed(3)} />)}
-          <path clipPath={`url(#${id}sky)`} d={letters.map((l) => l.trail).join("")} fill="none" stroke="#5B8DEF" strokeWidth="3" strokeDasharray="13 10" opacity={(still * 0.65).toFixed(3)} />
+          {letters.map(({ seed, shadow }) => shadow && <ellipse key={seed} cx={fine(shadow.x)} cy={fine(shadow.y)} rx={fine(shadow.r)} ry={fine(shadow.r * 0.36)} fill={INK} fillOpacity={shadow.o.toFixed(3)} />)}
+          <path d={letters.map((l) => l.trail).join("")} fill="none" stroke="#5B8DEF" strokeWidth="3" strokeDasharray="13 10" strokeOpacity={(still * 0.65).toFixed(3)} />
           {letters.filter((l) => l.isDown || l.plate.near < 0).map((letter) => <LetterArt key={letter.seed} letter={letter} line={3.1} />)}
-          <ellipse cx={fine(hero.x)} cy={fine(view.cy + (isShort ? 26 : 8))} rx={fine(150 * spread)} ry={fine(150 * spread * (isShort ? 0.2 : 0.09))} fill={INK} opacity={(0.24 * near - bob * 0.004).toFixed(3)} />
-          <g transform={`translate(${fine(hero.x)} ${fine(hero.y - (1 - near) * 60 + bob * near)}) rotate(${fine(-14 * (1 - near) + Math.sin(t / 43) * 1.2)}) scale(${(spread * mix(0.55, 1, near) * (Math.abs(face) < 0.04 ? 0.04 : Math.abs(face))).toFixed(4)} ${(spread * mix(0.55, 1, near)).toFixed(4)})`} opacity={soft(t, 58, 78).toFixed(3)}><OpenLetter t={t} tall={tall} id={id} /></g>
+          <ellipse cx={fine(hero.x)} cy={fine(view.cy + (isShort ? 26 : 8))} rx={fine(150 * spread)} ry={fine(150 * spread * (isShort ? 0.2 : 0.09))} fill={INK} fillOpacity={(0.24 * near - bob * 0.004).toFixed(3)} />
+          <g transform={`translate(${fine(hero.x)} ${fine(hero.y - (1 - near) * 60 + bob * near)}) rotate(${fine(-14 * (1 - near) + Math.sin(t / 43) * 1.2)}) scale(${(spread * mix(0.55, 1, near) * (Math.abs(face) < 0.04 ? 0.04 : Math.abs(face))).toFixed(4)} ${(spread * mix(0.55, 1, near)).toFixed(4)})`} opacity={soft(t, 58, 78).toFixed(3)}><OpenLetter t={t} tall={tall} /></g>
           {letters.filter((l) => !l.isDown && l.plate.near >= 0).map((letter) => <LetterArt key={letter.seed} letter={{ ...letter, seen: letter.seen * (1 - 0.75 * near * soft(letter.high, 20, 90) * bump(letter.plate.x, hero.x - 260 * spread, hero.x + 260 * spread)) }} line={3.1} />)}
         </g>
       </Full>

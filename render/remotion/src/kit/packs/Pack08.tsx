@@ -2,6 +2,7 @@ import React, { useId, useMemo } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
 import type { SceneZone } from "../textZone";
 import { COLORS } from "../theme";
+import { LayerFloor } from "./layerTools";
 import type { Pack } from "./pack";
 import { type Flight, flightAt, gustAt, leavesOffAt, lifeAt, pointsAt, SEEDS } from "./pack08Clock";
 import { BIG, dewAt, type Dot, DROP, flowerAt, type Pad, padOf, type Petal, ringsOf, SMALL, springTo } from "./pack08Lily";
@@ -45,9 +46,9 @@ const Petals = React.memo<{ id: string; petals: Petal[]; long: number; skin: Ski
           <g key={key}>
             <path d={inner + outer} fill={`url(#${id}${kind}${inner ? "i" : "o"})`} stroke={INK} strokeWidth={line * 2} paintOrder="stroke" />
             {inner && outer && <path d={outer} fill={`url(#${id}${kind}o)`} />}
-            <path d={parts.filter(({ isDark }) => isDark).map(({ d }) => closed(d)).join("")} fill={skins[kind].dark} opacity="0.16" />
-            {hasVeins && kind !== "stamen" && <path d={veins.map(open).join("")} fill="none" stroke={skins[kind].vein} strokeWidth={line * 0.42} opacity="0.5" />}
-            {kind !== "stamen" && (hasVeins || kind === "petal") && <path d={open(lit)} fill="none" stroke="#fff" strokeWidth={line * 0.6} opacity="0.75" />}
+            <path d={parts.filter(({ isDark }) => isDark).map(({ d }) => closed(d)).join("")} fill={skins[kind].dark} fillOpacity="0.16" />
+            {hasVeins && kind !== "stamen" && <path d={veins.map(open).join("")} fill="none" stroke={skins[kind].vein} strokeWidth={line * 0.42} strokeOpacity="0.5" />}
+            {kind !== "stamen" && (hasVeins || kind === "petal") && <path d={open(lit)} fill="none" stroke="#fff" strokeWidth={line * 0.6} strokeOpacity="0.75" />}
           </g>
         );
       })}
@@ -67,11 +68,11 @@ const PadBody = React.memo<{ pad: Pad; flat: number; line: number }>(function Pa
   const beads = range(3).map((i) => { const a = pad.turn + 1 + i * 1.7; const k = 0.35 + 0.18 * i; return [Math.cos(a) * pad.r * k, Math.sin(a) * pad.r * k * flat, 1.5 + (i % 2) * 0.9]; });
   return (
     <>
-      <path d={ring(1, 5.5, pad.r * 1.08, flat)} fill={WATER.deep} opacity="0.35" />
+      <path d={ring(1, 5.5, pad.r * 1.08, flat)} fill={WATER.deep} fillOpacity="0.35" />
       <path d={closed(rim)} transform="translate(0 2.8)" fill="#B9535A" stroke={INK} strokeWidth={line * 1.4} />
       <path d={closed(rim)} fill={LEAF.mid} stroke={INK} strokeWidth={line * 0.6} />
-      <path d={closed(rim.map(([x, y]): Dot => [x * 0.8 + pad.r * 0.09, y * 0.76 + pad.r * 0.06 * flat]))} fill={LEAF.dark} opacity="0.32" />
-      <path d={veins.map(open).join("")} fill="none" stroke={LEAF.light} strokeWidth={line * 0.5} opacity="0.85" />
+      <path d={closed(rim.map(([x, y]): Dot => [x * 0.8 + pad.r * 0.09, y * 0.76 + pad.r * 0.06 * flat]))} fill={LEAF.dark} fillOpacity="0.32" />
+      <path d={veins.map(open).join("")} fill="none" stroke={LEAF.light} strokeWidth={line * 0.5} strokeOpacity="0.85" />
       <path d={light.map((run) => open(run.map(([x, y]): Dot => [x * 0.93, y * 0.9 + 0.4]))).join("")} fill="none" stroke="#D8F5D2" strokeWidth={line * 0.8} />
       <path d={beads.map(([x, y, r]) => ring(x, y, r, 0.82)).join("")} fill="#D9F3FF" stroke={INK} strokeWidth={line * 0.42} />
       <path d={beads.map(([x, y, r]) => ring(x - r * 0.3, y - r * 0.3, r * 0.34, 0.8)).join("")} fill="#fff" />
@@ -94,10 +95,10 @@ const SmallLily: React.FC<{ id: string; x: number; y: number; k: number; at: num
   if (up <= 0.02) return null;
   return (
     <g transform={`translate(${fine(x)} ${fine(y + Math.sin(t / 21 + x) * 1.2)}) scale(${(k * (0.45 + 0.55 * up)).toFixed(3)})`}>
-      <path d={ring(0, 5, 62, 0.3)} fill={WATER.deep} opacity="0.4" />
+      <path d={ring(0, 5, 62, 0.3)} fill={WATER.deep} fillOpacity="0.4" />
       {/* the flower in the water: broken into bands by the small waves */}
-      <path d={range(6).map((i) => { const w = (40 - i * 5.5) * (0.5 + 0.5 * up); const off = Math.sin(t / 16 + i * 1.9 + x) * 3; return `M${fine(off - w)} ${fine(22 + i * 6)}Q${fine(off)} ${fine(24.4 + i * 6)} ${fine(off + w)} ${fine(22 + i * 6)}`; }).join("")} fill="none" stroke={skin.outer[0]} strokeWidth="3.6" opacity="0.6" />
-      <path d={ringsOf(t - at).map(({ r }) => ring(0, 5, r * 1.6, 0.3)).join("")} fill="none" stroke="#fff" strokeWidth="2" opacity={fine(0.9 * soft(t - at, 0, 14) * (1 - soft(t - at, 20, 70)))} />
+      <path d={range(6).map((i) => { const w = (40 - i * 5.5) * (0.5 + 0.5 * up); const off = Math.sin(t / 16 + i * 1.9 + x) * 3; return `M${fine(off - w)} ${fine(22 + i * 6)}Q${fine(off)} ${fine(24.4 + i * 6)} ${fine(off + w)} ${fine(22 + i * 6)}`; }).join("")} fill="none" stroke={skin.outer[0]} strokeWidth="3.6" strokeOpacity="0.6" />
+      <path d={ringsOf(t - at).map(({ r }) => ring(0, 5, r * 1.6, 0.3)).join("")} fill="none" stroke="#fff" strokeWidth="2" strokeOpacity={fine(0.9 * soft(t - at, 0, 14) * (1 - soft(t - at, 20, 70)))} />
       <g transform={`rotate(${fine(Math.sin(t / 22 + x) * 1.2)})`}><Petals id={id} petals={petals} long={84} skin={skin} line={line / k} /></g>
     </g>
   );
@@ -126,7 +127,7 @@ const Rushes: React.FC<{ x: number; y: number; way: number; high: number; words:
       ) : (
         <g key={i}>
           <path d={`M${fine(foot - 3.4)} ${fine(y)}C${fine(foot - 3)} ${fine(y - h * 0.5)} ${fine(foot + lean * 0.4 - 2)} ${fine(y - h * 0.8)} ${fine(foot + lean * 1.5)} ${fine(y - h)}C${fine(foot + lean * 0.7 + 2)} ${fine(y - h * 0.7)} ${fine(foot + 3)} ${fine(y - h * 0.4)} ${fine(foot + 3.4)} ${fine(y)}Z`} fill={i % 2 ? LEAF.dark : LEAF.mid} stroke={INK} strokeWidth={line} />
-          <path d={`M${fine(foot - 0.6)} ${fine(y)}C${fine(foot - 0.4)} ${fine(y - h * 0.5)} ${fine(foot + lean * 0.5)} ${fine(y - h * 0.74)} ${fine(foot + lean)} ${fine(y - h * 0.88)}`} fill="none" stroke={LEAF.light} strokeWidth={line * 0.6} opacity="0.8" />
+          <path d={`M${fine(foot - 0.6)} ${fine(y)}C${fine(foot - 0.4)} ${fine(y - h * 0.5)} ${fine(foot + lean * 0.5)} ${fine(y - h * 0.74)} ${fine(foot + lean)} ${fine(y - h * 0.88)}`} fill="none" stroke={LEAF.light} strokeWidth={line * 0.6} strokeOpacity="0.8" />
         </g>
       ))}
     </g>
@@ -178,10 +179,10 @@ const LilyPond: React.FC<SceneFx> = ({ duration, zone, ...fx }) => {
       <g transform={`translate(${W / 2} ${fine((1 - rise) * deep * k)}) scale(${k.toFixed(3)})`}>
         {[-1, 1].map((way) => <Rushes key={way} x={way * (half - 36)} y={top + 9} way={way} words={{ half: words.half / k, bottom: words.bottom / k }} high={isShort ? (way < 0 ? 78 : 92) : 150} t={t} line={line} />)}
         <path d={`${wave(top, 0)}L${fine(half)} ${fine(foot + 40)}L${fine(-half)} ${fine(foot + 40)}Z`} fill={`url(#${id}w)`} />
-        <path d={wave(top, 0)} fill="none" stroke={INK} strokeWidth="2.4" /><path d={wave(top + 3.4, 0)} fill="none" stroke="#fff" strokeWidth="2.2" opacity="0.85" />
-        <path d={range(isShort ? 6 : 3).map((i) => wave(top + deep * ((i + 1) / (isShort ? 7 : 4)) ** 1.25, i + 1)).join("")} fill="none" stroke={WATER.deep} strokeWidth="1.8" opacity="0.28" />
-        <path d={glints} fill="none" stroke="#fff" strokeWidth="1.9" opacity="0.7" />
-        {dew.filter(({ landed }) => landed > 0).map(({ i, side: way, landed }) => ringsOf(landed).map(({ r, strength }, q) => <path key={`${i}-${q}`} d={ring(way * side, pool, r * 1.3, flat)} fill="none" stroke="#fff" strokeWidth="2.4" opacity={strength.toFixed(2)} />))}
+        <path d={wave(top, 0)} fill="none" stroke={INK} strokeWidth="2.4" /><path d={wave(top + 3.4, 0)} fill="none" stroke="#fff" strokeWidth="2.2" strokeOpacity="0.85" />
+        <path d={range(isShort ? 6 : 3).map((i) => wave(top + deep * ((i + 1) / (isShort ? 7 : 4)) ** 1.25, i + 1)).join("")} fill="none" stroke={WATER.deep} strokeWidth="1.8" strokeOpacity="0.28" />
+        <path d={glints} fill="none" stroke="#fff" strokeWidth="1.9" strokeOpacity="0.7" />
+        {dew.filter(({ landed }) => landed > 0).map(({ i, side: way, landed }) => ringsOf(landed).map(({ r, strength }, q) => <path key={`${i}-${q}`} d={ring(way * side, pool, r * 1.3, flat)} fill="none" stroke="#fff" strokeWidth="2.4" strokeOpacity={strength.toFixed(2)} />))}
         {items.map(({ node }) => node)}
         {/* a drop swells at the tip of a petal, falls, and the water closes over it */}
         {dew.filter(({ landed }) => landed <= 7).map(({ i, side: way, age, landed, down }) => (
@@ -215,14 +216,15 @@ export const FlowerBloom: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <radialGradient id={`${id}g`}><stop offset="0" stopColor="#FFE9A3" stopOpacity="0.95" /><stop offset="0.6" stopColor="#FFD36B" stopOpacity="0.5" /><stop offset="1" stopColor="#FFC53D" stopOpacity="0" /></radialGradient>
           <radialGradient id={`${id}p`}><stop offset="0" stopColor={WATER.dark} /><stop offset="0.7" stopColor={WATER.mid} /><stop offset="1" stopColor={WATER.light} /></radialGradient>
         </defs>
+        <LayerFloor box={[-80, -20, 360, 240]} />
         <g transform="translate(100 178)">
           <path d={ring(0, 12, 172 * wet, 0.13)} fill={`url(#${id}p)`} stroke={INK} strokeWidth="2.4" />
-          {range(3).map((i) => { const a = ((t + i * 40) % 120) / 120; return <path key={i} d={ring(0, 12, 90 + 76 * a, 0.13)} fill="none" stroke="#fff" strokeWidth="1.8" opacity={fine(0.7 * swell(a) * wet)} />; })}
+          {range(3).map((i) => { const a = ((t + i * 40) % 120) / 120; return <path key={i} d={ring(0, 12, 90 + 76 * a, 0.13)} fill="none" stroke="#fff" strokeWidth="1.8" strokeOpacity={fine(0.7 * swell(a) * wet)} />; })}
           {upperPads.map((pad) => <LilyPad key={pad.x} pad={pad} t={t} flat={0.24} line={1.9} />)}
         </g>
         <g transform={flower}>
           <Petals id={`${id}b`} petals={back} long={240} skin={PINK} line={2.6} hasVeins />
-          <ellipse cy="-52" rx="128" ry="92" fill={`url(#${id}g)`} opacity={ramp(t, 40, 90).toFixed(2)} />
+          <ellipse cy="-52" rx="128" ry="92" fill={`url(#${id}g)`} fillOpacity={ramp(t, 40, 90).toFixed(2)} />
         </g>
       </OnObject>
       <OnObject size={size} opacity={seen}>

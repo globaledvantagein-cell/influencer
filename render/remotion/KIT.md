@@ -445,6 +445,8 @@ Rules when adding one:
 - **What makes a frame slow is not your code (about 5 ms) but the layers Chrome builds.** No `<canvas>` on the page (each is a layer; draw into one
   off the page and show it as `<Img>`), no `will-change` or 3-D transforms inside an effect, no SVG filter over a large area that has to be worked out every
   frame. Measure with `node tools/measureCost.mjs name`; aim for 1.3 or less.
+  Two habits help most (`packs/layerTools.tsx`): put `LayerFloor` first into a group with `opacity` < 1 whose pieces stand far apart, and use `CutOut`
+  instead of a `clipPath`, which makes Chrome paint the whole page twice.
 - Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.
 - Movement is real: free fall for coins, air drag and tumbling for paper, streaks as long as the shutter is open.
 - Expensive, so don't: `backdrop-filter`, live `feTurbulence`, one filter per particle.
@@ -783,6 +785,15 @@ per video are enough. All still planes (towns, letters, paper sheets) are drawn 
 | `mythBreaks` | the object floats in a shimmering soap bubble, below a second one holds a wobbling picture of a myth, a castle in the air; the film gets thin, a hole opens and runs round it in slow motion, droplets fly, and what was inside stands there solid and clear, with a green tick. Small bubbles rise on for ever. Needs 5 s, the bursts are at 1.6 s and 2.1 s | "Myth or fact?", common mistakes, "what people get wrong about ...", before the right answer is given |
 | `deadlineSand` | a wide land of dunes paved with calendar sheets; wind comes from the left and carries the days away, bit by bit, until only sand is left. One row of days stays and lights up as a path to the flag (DEADLINE) on the crest, an old alarm clock comes out of the sand. Round the object the days of a half circle crumble one after another, one stays under its little flag. No date is written. Needs 6.5 s | deadlines, application periods, "Do this before ...", "Don't wait too long", semester start |
 | `pointsClimb` | blocks with signs (degree, language, work, money, papers) are set down one after another and add up to a stair; a ball climbs it in soft hops, every step it stands on lights up and gets a tick, and at the top a double door opens on a bright morning. Round the object a winding stair of small blocks lights up the same way. No numbers. Needs 7 s, the door opens at 5 s | Chancenkarte points, requirements, checklists, "What do you need for ...?". It shows how things add up, never a promise: do not put it on "you will get the visa" |
+
+**Which city?** (pack 32)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `statesPuzzle` | Germany's 16 federal states as thick, softly lit pieces fly in from the sides and lock together, Berlin last; rivers and forests appear, then the cathedral of Cologne, the Elbphilharmonie, the television tower, the Frauenkirche, Neuschwanstein, the Alps and more grow out of the map; from then on one state after the other lifts and shows its name. On 16:9 the map stands left of the words, the states with name and landmark on the right. Round the object a few states float. Needs 7 s, goes on for ever | "Best cities for English speakers", regions, federal states, where to study, public holidays by state, a tour through Germany |
+| `rentScale` | a large brass balance on a marble foot: three homes are put on the pan RENT, gold coins stream on the pan SALARY; the beam swings with real damped physics, first to one side, then to the other, and comes to rest level; behind it, pale, the roofs of Munich and Leipzig. On 16:9 it hangs from above and the object is its middle. Behind the scene only; needs 6 s | salary against cost of living, rent, "Munich or Leipzig?", budget, is the offer good enough, gross and net |
+| `railNight` | a dark blue relief of Germany by night with its real mountains; the railway lights up from Berlin, Cologne and Munich, line by line, until the whole net shines; then trains run as bright beads, slow down, stop, and the station glows. On 16:9 the line Hamburg to Munich stands on the right with all its stations and the same train. Round the object a ring line with two trains. Needs 6 s, goes on for ever | commuting, moving, Deutschlandticket, travel, where the jobs are, "live here, work there" |
+| `cityMorph` | a skyline on the water: the landmarks of Hamburg flow roof by roof into those of Berlin, then Cologne, then Munich with the Alps behind; the reflection, the houses and the yellow town sign change with them, a boat passes, the sun wanders. Behind the scene only; a city every 2.8 s: 5 s for two cities, 8 s for three, 11 s for all four | city comparison, "Where should you live?", moving, best cities, a series about cities |
 
 <!-- packs:end -->
 

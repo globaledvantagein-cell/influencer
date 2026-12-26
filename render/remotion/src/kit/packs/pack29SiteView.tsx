@@ -1,6 +1,7 @@
 import React, { useId, useMemo } from "react";
 import { CITIES, LAND, RIVERS } from "../germanyMap";
 import { Full, INK, mix, type ObjectFx, OnObject, range, type SceneFx, useFx } from "../vfxTools";
+import { CutOut, LayerFloor } from "./layerTools";
 import { BRIEFCASE, CARD, JobCard, LETTERS, PIN } from "./pack29Card";
 import { ellipse, hump, n1, n2, open, type Page, pageOf, plate, poly, rnd, soft } from "./pack29Page";
 import { type Camera, cameraOf, type Kind, passAt, type Piece, pointerAt, poseOf, PRESS, ringsAt, type Site, sitesOf } from "./pack29Site";
@@ -31,7 +32,7 @@ const Print: React.FC<{ piece: Piece; t: number; lit: number; typed: number; id:
       return (
         <g>
           <path d={`M${x0 + 3} ${y0 + bar}V${y0 + 40}a37 37 0 0 1 37 -37H${-x0 - 40}a37 37 0 0 1 37 37V${y0 + bar}Z`} fill="#0C1628" />
-          <path d={ellipse(x0 + w * 0.2, h * 0.14, w * 0.24, h * 0.2)} fill="#D9E7FF" opacity="0.75" /><path d={ellipse(w * 0.2, h * 0.24, w * 0.26, h * 0.2)} fill="#FFE8CC" opacity="0.75" /><path d={ellipse(w * 0.16, -h * 0.2, w * 0.2, h * 0.14)} fill="#DDF5E6" opacity="0.8" />
+          <path d={ellipse(x0 + w * 0.2, h * 0.14, w * 0.24, h * 0.2)} fill="#D9E7FF" fillOpacity="0.75" /><path d={ellipse(w * 0.2, h * 0.24, w * 0.26, h * 0.2)} fill="#FFE8CC" fillOpacity="0.75" /><path d={ellipse(w * 0.16, -h * 0.2, w * 0.2, h * 0.14)} fill="#DDF5E6" fillOpacity="0.8" />
           {isWindow ? (
             <>
               {["#FF5F57", "#FFC53D", "#2FC460"].map((color, i) => <circle key={i} cx={x0 + 42 + i * 25} cy={y0 + 30} r="8" fill={color} />)}
@@ -42,7 +43,7 @@ const Print: React.FC<{ piece: Piece; t: number; lit: number; typed: number; id:
           ) : (
             <>
               <path d={plate(0, y0 + 26, kind === "phone" ? 104 : 14, 14, 7)} fill="#2C3D63" />
-              <path d={`M${x0 + 40} ${y0 + 28}h26M${-x0 - 68} ${y0 + 28}h28`} stroke="#8FA0BE" strokeWidth="6" strokeLinecap="round" /><path d={plate(0, h / 2 - 20, 110, 8, 4)} fill="#0C1628" opacity="0.5" />
+              <path d={`M${x0 + 40} ${y0 + 28}h26M${-x0 - 68} ${y0 + 28}h28`} stroke="#8FA0BE" strokeWidth="6" strokeLinecap="round" /><path d={plate(0, h / 2 - 20, 110, 8, 4)} fill="#0C1628" fillOpacity="0.5" />
             </>
           )}
           <path d={isWindow ? `M${x0 + 40} ${h / 2 - 34}h120M${x0 + 190} ${h / 2 - 34}h70M-40 ${h / 2 - 34}h90` : `M${x0 + 40} ${h / 2 - 52}h110M${x0 + 180} ${h / 2 - 52}h60`} stroke="#C3CEE2" strokeWidth="9" strokeLinecap="round" />
@@ -95,8 +96,8 @@ const PieceView: React.FC<{ site: Site; i: number; t: number; camera: Camera; id
       <g transform={m(on)}>
         <path d={outline} fill={top} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
         <Print piece={piece} t={t} lit={lit} typed={typed} id={id} />
-        {light > 0.01 && <path d={outline} fill="none" stroke="#FFE27A" strokeWidth={n1(5 + 5 * light)} opacity={n2(light)} strokeLinejoin="round" />}
-        {light > 0.01 && <path d={outline} fill="#FFFFFF" opacity={n2(0.2 * light)} />}
+        {light > 0.01 && <path d={outline} fill="none" stroke="#FFE27A" strokeWidth={n1(5 + 5 * light)} strokeOpacity={n2(light)} strokeLinejoin="round" />}
+        {light > 0.01 && <path d={outline} fill="#FFFFFF" fillOpacity={n2(0.2 * light)} />}
       </g>
     </g>
   );
@@ -106,17 +107,17 @@ const PieceView: React.FC<{ site: Site; i: number; t: number; camera: Camera; id
 const Shadows: React.FC<{ site: Site; t: number; camera: Camera; id: string }> = ({ site, t, camera, id }) => {
   const base = poseOf(site, 0, t);
   const { m: on } = camera.lay(base.at, base.turn);
+  const { w, h } = site.pieces[0];
   return (
     <g transform={m(on)} opacity={n2(base.there)}>
-      <clipPath id={`${id}page`}><path d={outlineOf(site.pieces[0])} /></clipPath>
-      <g clipPath={`url(#${id}page)`} fill="#0B2358">
+      <CutOut id={`${id}page`} d={outlineOf(site.pieces[0])} box={[-w / 2 - 2, -h / 2 - 2, w + 4, h + 4]}><g fill="#0B2358">
         {site.pieces.slice(1).map((piece, i) => {
           const { at, home } = poseOf(site, i + 1, t);
           const high = Math.max(0, at[2] - base.at[2]);
           const o = home * Math.exp(-high / 130);
-          return o < 0.02 ? null : [0, 1].map((soften) => <path key={`${i}${soften}`} d={outlineOf(piece)} transform={`translate(${n1(at[0] + high * 0.2)} ${n1(at[1] + high * 0.42)}) scale(${n2(1 + soften * 0.07)})`} opacity={n2(o * (soften ? 0.16 : 0.24))} />);
+          return o < 0.02 ? null : [0, 1].map((soften) => <path key={`${i}${soften}`} d={outlineOf(piece)} transform={`translate(${n1(at[0] + high * 0.2)} ${n1(at[1] + high * 0.42)}) scale(${n2(1 + soften * 0.07)})`} fillOpacity={n2(o * (soften ? 0.16 : 0.24))} />);
         })}
-      </g>
+      </g></CutOut>
     </g>
   );
 };
@@ -143,7 +144,7 @@ const Field: React.FC<{ site: Site; page: Page; t: number; camera: Camera; isLit
     plain += ellipse(px, py, r);
     if (light > 0.04) bright += ellipse(px, py - 9 * light * s, r + 4.6 * light * s * fade);
   }
-  return <><path d={plain} fill="#5E86C9" opacity="0.42" /><path d={bright} fill="#1F6FEB" opacity="0.8" /></>;
+  return <><path d={plain} fill="#5E86C9" fillOpacity="0.42" /><path d={bright} fill="#1F6FEB" fillOpacity="0.8" /></>;
 };
 
 const ARROW = "M0 0L0 46L11 36L19 54L28 50L20 32L35 32Z";
@@ -163,20 +164,20 @@ const SiteView: React.FC<{ site: Site; page: Page; t: number; id: string; isLite
     <g>
       <defs>{[["ring", "#FFCB45"], ["ring2", "#5FB4FF"]].map(([name, color]) => <linearGradient key={name} id={`${id}${name}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={n1(y0)} y2={n1(y3)}>{stops.map(([at, o]) => <stop key={at} offset={at.toFixed(3)} stopColor={color} stopOpacity={o} />)}</linearGradient>)}</defs>
       <Field site={site} page={page} t={t} camera={camera} isLite={isLite} />
-      <g transform={m(ground)} opacity={n2(base.home)}>{[1.16, 1.08, 1.02].map((s) => <path key={s} d={plate(18, 34, w * s, h * s, 60)} fill="#0B2358" opacity="0.11" />)}</g>
+      <g transform={m(ground)} opacity={n2(base.home)}>{[1.16, 1.08, 1.02].map((s) => <path key={s} d={plate(18, 34, w * s, h * s, 60)} fill="#0B2358" fillOpacity="0.11" />)}</g>
       <PieceView site={site} i={0} t={t} camera={camera} id={id} down={0} />
       <Shadows site={site} t={t} camera={camera} id={id} />
       {rings.map(({ age, r }, i) => {
         const o = soft(age, 0, 8) * (1 - soft(age, 40, 106)) * (page.isShort ? 1 : 1 - soft(r, 120, page.isWide ? 300 : 440));
         const line = (size: number) => `M${range(49).map((n) => { const a = (n / 48) * Math.PI * 2; const [x, y] = camera.point([bx + Math.cos(a) * size, by + Math.sin(a) * size, 0]); return `${n1(x)} ${n1(y)}`; }).join("L")}Z`;
         const thin = site.k * (1 - age / 130);
-        return o < 0.01 ? null : <g key={i} opacity={n2(o)} fill="none" stroke={`url(#${id}ring)`}><path d={line(r)} strokeWidth={n1(26 * thin)} opacity="0.24" /><path d={line(r)} strokeWidth={n1(9 * thin)} opacity="0.95" /><path d={line(r * 0.86)} stroke={`url(#${id}ring2)`} strokeWidth={n1(5 * thin)} opacity="0.7" /></g>;
+        return o < 0.01 ? null : <g key={i} opacity={n2(o)} fill="none" stroke={`url(#${id}ring)`}><path d={line(r)} strokeWidth={n1(26 * thin)} strokeOpacity="0.24" /><path d={line(r)} strokeWidth={n1(9 * thin)} strokeOpacity="0.95" /><path d={line(r * 0.86)} stroke={`url(#${id}ring2)`} strokeWidth={n1(5 * thin)} strokeOpacity="0.7" /></g>;
       })}
       {site.pieces.map((_, i) => i > 0 && <PieceView key={i} site={site} i={i} t={t} camera={camera} id={id} down={pointer.down} />)}
       {pointer.there > 0 && (
         <g transform={`translate(${n1(tx)} ${n1(ty)}) scale(${n2(ts * 1.28 * (1 - 0.1 * pointer.down))})`} opacity={n2(pointer.there)}>
-          <path d={ARROW} transform="translate(9 14)" fill="#0B2358" opacity="0.28" />
-          <path d={ARROW} fill="#FFFFFF" stroke={INK} strokeWidth="5" strokeLinejoin="round" /><path d="M0 0L35 32L20 32Z" fill="#CFE0FB" opacity="0.8" />
+          <path d={ARROW} transform="translate(9 14)" fill="#0B2358" fillOpacity="0.28" />
+          <path d={ARROW} fill="#FFFFFF" stroke={INK} strokeWidth="5" strokeLinejoin="round" /><path d="M0 0L35 32L20 32Z" fill="#CFE0FB" fillOpacity="0.8" />
         </g>
       )}
     </g>
@@ -197,7 +198,7 @@ export const SiteAssembly: React.FC<SceneFx> = (props) => {
       <defs><radialGradient id={`${id}air`}><stop offset="0" stopColor="#6FA3F7" stopOpacity="0.5" /><stop offset="0.55" stopColor="#8FB9FF" stopOpacity="0.22" /><stop offset="1" stopColor="#BBD4FF" stopOpacity="0" /></radialGradient></defs>
       {sites.map((site, i) => {
         const [rx, ry] = page.isShort ? [W * 0.72, (H - page.near) * 0.5] : [page.sides[0].right * 0.62, (page.isWide ? H : page.wordsTop) * 0.5];
-        return <React.Fragment key={i}><ellipse cx={n1(site.x)} cy={n1(site.y)} rx={n1(rx)} ry={n1(ry)} fill={`url(#${id}air)`} opacity={n2(soft(t, 0, 40))} /><SiteView site={site} page={page} t={t} id={`${id}${i}`} isLite={isLite} /></React.Fragment>;
+        return <React.Fragment key={i}><ellipse cx={n1(site.x)} cy={n1(site.y)} rx={n1(rx)} ry={n1(ry)} fill={`url(#${id}air)`} fillOpacity={n2(soft(t, 0, 40))} /><SiteView site={site} page={page} t={t} id={`${id}${i}`} isLite={isLite} /></React.Fragment>;
       })}
     </Full>
   );
@@ -219,7 +220,8 @@ export const SiteTokens: React.FC<ObjectFx> = (props) => {
   return (
     <>
       <OnObject size={size} opacity={seen} isBehind>
-        {rings.map(({ age }, i) => { const p = age / 110; return <g key={i} fill="none" opacity={n2(soft(age, 0, 14) * (1 - soft(age, 40, 108)))}><ellipse cx="100" cy="100" rx={n1(70 + p * 110)} ry={n1(Math.min(82 + room * 0.9, 62 + p * 78))} stroke="#FFC53D" strokeWidth={n2(5 * (1 - p))} opacity="0.75" /><ellipse cx="100" cy="100" rx={n1(62 + p * 100)} ry={n1(Math.min(78 + room * 0.9, 54 + p * 70))} stroke="#6FA3F7" strokeWidth={n2(2.6 * (1 - p))} /></g>; })}
+        <LayerFloor box={[-90, 0 - room, 380, 210 + room]} />
+        {rings.map(({ age }, i) => { const p = age / 110; return <g key={i} fill="none" opacity={n2(soft(age, 0, 14) * (1 - soft(age, 40, 108)))}><ellipse cx="100" cy="100" rx={n1(70 + p * 110)} ry={n1(Math.min(82 + room * 0.9, 62 + p * 78))} stroke="#FFC53D" strokeWidth={n2(5 * (1 - p))} strokeOpacity="0.75" /><ellipse cx="100" cy="100" rx={n1(62 + p * 100)} ry={n1(Math.min(78 + room * 0.9, 54 + p * 70))} stroke="#6FA3F7" strokeWidth={n2(2.6 * (1 - p))} /></g>; })}
       </OnObject>
       <OnObject size={size} opacity={seen}>
         {TOKENS.map((token, i) => {
@@ -237,15 +239,15 @@ export const SiteTokens: React.FC<ObjectFx> = (props) => {
           const on = `${n2(k * Math.cos(tilt))} ${(k * slant).toFixed(3)} ${(-k * slant * 0.5).toFixed(3)} ${n2(k)}`;
           return (
             <g key={i} opacity={n2(soft(t, from, from + 20))}>
-              <path d={shape} transform={`matrix(${on} ${n2(x + 2)} ${n2(y + 11)})`} fill="#0B2358" opacity="0.14" />
+              <path d={shape} transform={`matrix(${on} ${n2(x + 2)} ${n2(y + 11)})`} fill="#0B2358" fillOpacity="0.14" />
               <path d={shape} transform={`matrix(${on} ${n2(x)} ${n2(y + 5)})`} fill={token.side} stroke={INK} strokeWidth="2.6" />
               {[3.4, 1.8].map((down) => <path key={down} d={shape} transform={`matrix(${on} ${n2(x)} ${n2(y + down)})`} fill={token.side} />)}
               <g transform={`matrix(${on} ${n2(x)} ${n2(y)})`}>
                 <path d={shape} fill={token.color} stroke={INK} strokeWidth="2.6" />
                 {token.word && <text y="6.200" fontSize="17" fill={token.ink} textAnchor="middle" letterSpacing="0.6" {...LETTERS}>{token.word}</text>}
                 {token.icon && <path d={token.icon} transform={`translate(0 ${token.icon === PIN ? 0 : token.icon === BELL ? 1 : 0.5}) scale(${token.icon === PIN ? 0.68 : 0.42})`} fill={token.ink} stroke={INK} strokeWidth={token.icon === PIN ? 3 : 4.6} strokeLinejoin="round" />}
-                <path d={`M${-token.w / 2 + 10} -9.500h${n1(token.w * 0.36)}`} stroke="#FFFFFF" strokeWidth="1.8" opacity="0.6" strokeLinecap="round" />
-                {pass > 0.01 && <path d={shape} fill="none" stroke="#FFE27A" strokeWidth={n2(3.4 * pass)} opacity={n2(pass)} />}
+                <path d={`M${-token.w / 2 + 10} -9.500h${n1(token.w * 0.36)}`} stroke="#FFFFFF" strokeWidth="1.8" strokeOpacity="0.6" strokeLinecap="round" />
+                {pass > 0.01 && <path d={shape} fill="none" stroke="#FFE27A" strokeWidth={n2(3.4 * pass)} strokeOpacity={n2(pass)} />}
               </g>
             </g>
           );

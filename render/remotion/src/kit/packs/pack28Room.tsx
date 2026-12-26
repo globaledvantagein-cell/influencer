@@ -1,6 +1,7 @@
 import React, { useId } from "react";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, range, type SceneFx, useFx } from "../vfxTools";
 import { Balcony, Books, DAY, FloorLamp, HexKey, MovingBox, Plant, Radiator, Shelf, Sofa, Table, TONE, WallThings } from "./pack28Furniture";
+import { LayerFloor } from "./layerTools";
 import { box, fine, hold, keptFree, oval, poly, type Spot } from "./pack28Tools";
 import { blend, settleIn, soft } from "./softMotion";
 
@@ -84,7 +85,7 @@ export const RoomUnpacks: React.FC<SceneFx> = ({ zone, ...fx }) => {
         );
       })}
       {/* sunlight through the door wanders over the floor */}
-      {light > 0 && <path d={patch(0.02, 0.47) + patch(0.53, 0.98)} fill={blend("#FFF3C4", "#FF9E55", d * 1.4)} opacity={(light * 0.55).toFixed(3)} />}
+      {light > 0 && <path d={patch(0.02, 0.47) + patch(0.53, 0.98)} fill={blend("#FFF3C4", "#FF9E55", d * 1.4)} fillOpacity={(light * 0.55).toFixed(3)} />}
       {skirting > 0 && <path d={box(fl, line - 13, (fr - fl) * skirting, 14)} fill="#FFFDF6" stroke={INK} strokeWidth="2.8" />}
       {put(L.door, 1, <Balcony t={t} id={id} wide={L.doorW} high={L.doorH} />)}
       {put(L.heat, 1, <Radiator t={t} wide={L.ribs} />, L.k)}
@@ -132,7 +133,8 @@ export const RoomShelf: React.FC<ObjectFx> = ({ size, duration, room = 60, ...fx
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <defs><radialGradient id={`${id}g`}><stop offset="0" stopColor="#FFD66B" stopOpacity="0.8" /><stop offset="1" stopColor="#FFD66B" stopOpacity="0" /></radialGradient></defs>
-      {on > 0 && <circle cx="238" cy="48" r="92" fill={`url(#${id}g)`} opacity={on.toFixed(3)} />}
+      <LayerFloor box={[-90, -10, 380, 224]} />
+      {on > 0 && <circle cx="238" cy="48" r="92" fill={`url(#${id}g)`} fillOpacity={on.toFixed(3)} />}
       {posts.map(([x, foot, top], i) => { const k = soft(t, at + i * 7, at + i * 7 + 34); const out = x < 100 ? -1 : 1; return k <= 0 ? null : <g key={x} transform={`translate(${fine(x + out * (1 - k) * 70)} ${foot}) rotate(${fine(out * (1 - k) * 24)})`} opacity={soft(k, 0, 0.5).toFixed(3)}><path d={box(-4, top - foot, 8, foot - top)} fill={i % 2 ? TONE.woodD : TONE.wood} {...e} /><path d={`M-1 ${top - foot + 12}V-10`} stroke={TONE.woodL} strokeWidth="1.6" /></g>; })}
       {boards.map(([x, y, w], i) => { const from = at - 14 + i * 10; const k = soft(t, from, from + 34); const out = x < 100 ? -1 : 1; return k <= 0 ? null : <g key={`${x}${y}`} transform={`translate(${fine(x + (i ? out * (1 - k) * 90 : 0))} ${y}) scale(${i ? 1 : k.toFixed(3)} 1)`} opacity={soft(k, 0, 0.5).toFixed(3)}><path d={box(-w / 2, -4, w, 8)} fill={TONE.wood} {...e} /><path d={box(-w / 2 + 2, 1.4, w - 4, 1.8)} fill={TONE.woodD} /></g>; })}
       {([[-60, 138], [203, 138], [-60, 74], [260, 138], [-3, 12]] as const).map(([x, y], i) => <HexKey key={i} t={t} at={at + 48 + i * 9} x={x} y={y} k={0.7} />)}

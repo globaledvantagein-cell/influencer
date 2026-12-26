@@ -50,7 +50,7 @@ const HILL = { far: (x: number) => -92 - 7 * wave(x, 5) - 5 * wave(x, 11, 1), mi
 const House: React.FC<{ x: number; y: number; w: number; h: number; wall: string; roof: string; lit: number }> = ({ x, y, w, h, wall, roof, lit }) => (
   <g transform={`translate(${x} ${y})`} stroke={INK} strokeWidth="1.3">
     <path d={`M0 0V${-h}L${n1(w / 2)} ${n1(-h - w * 0.5)}L${w} ${-h}V0Z`} fill={wall} />
-    <path d={`M${n1(w * 0.72)} 0V${n1(-h - w * 0.2)}L${w} ${-h}V0Z`} fill={INK} opacity="0.13" stroke="none" />
+    <path d={`M${n1(w * 0.72)} 0V${n1(-h - w * 0.2)}L${w} ${-h}V0Z`} fill={INK} fillOpacity="0.13" stroke="none" />
     <path d={`M-2 ${n1(-h + 1.5)}L${n1(w / 2)} ${n1(-h - w * 0.56)}L${n1(w + 2)} ${n1(-h + 1.5)}L${n1(w - 1)} ${n1(-h + 2.6)}L${n1(w / 2)} ${n1(-h - w * 0.32)}L1 ${n1(-h + 2.6)}Z`} fill={roof} strokeWidth="1.1" />
     <path d={`${box(w * 0.18, -h * 0.8, w * 0.22, h * 0.26)}${box(w * 0.6, -h * 0.8, w * 0.22, h * 0.26)}`} fill={blend(lit, "#CFE0FB", "#FFD75E")} strokeWidth=".8" />
     <path d={box(w * 0.38, -h * 0.38, w * 0.26, h * 0.38)} fill="#8A4B2A" strokeWidth=".8" />
@@ -78,7 +78,9 @@ const Turbine: React.FC<{ x: number; y: number; h: number; t: number }> = ({ x, 
 );
 const SKY_TAPE = ["N", "NO", "O", "SO", "S", "SW", "W", "NW"];
 /** The land all round, 360 degrees = 1800 units, foot of the page at y = 0: sea, wind farm, capital, home town, Alps, forest, river, harbour. */
-const Horizon: React.FC<{ t: number; met: number; isLite: boolean }> = ({ t, met, isLite }) => {
+const Horizon: React.FC<{ t: number; met: number; isLite: boolean; from: number; to: number }> = ({ t, met, isLite, from, to }) => {
+  /** Is a detail at `x` that reaches `wide` to both sides in the picture? What nobody sees would become a layer of its own beside the page. */
+  const isIn = (x: number, wide: number) => x + wide > from && x - wide < to;
   const flight = (i: number) => { const flap = Math.sin(t * 0.21 + i * 1.9) * 2.6; return `m-5 ${n1(-flap)}q2.500 ${n1(-1 + flap * 0.4)} 5 ${n1(flap)}q2.500 ${n1(-flap * 0.6 - 1)} 5 ${n1(-flap)}`; };
   const shine = (x: number, y: number, i: number) => `M${n1(x + 3 * Math.sin(t * 0.05 + i))} ${n1(y)}h${n1(8 + 3 * Math.sin(t * 0.07 + i * 2))}`;
   const beam = 0.5 + 0.5 * Math.sin(t * 0.07);
@@ -95,16 +97,16 @@ const Horizon: React.FC<{ t: number; met: number; isLite: boolean }> = ({ t, met
       <path d={`M0 -88H146Q172 -86 200 -66V-30H-2V-88ZM${ROUND + 1} -88H${ROUND - 196}Q${ROUND - 222} -86 ${ROUND - 250} -66V-30H${ROUND + 1}Z`} fill="#4F9BEA" /><path d={`M0 -88H146Q172 -86 200 -66M${ROUND} -88H${ROUND - 196}Q${ROUND - 222} -86 ${ROUND - 250} -66`} fill="none" stroke={INK} strokeWidth="1.2" />
       <path d={`M0 -87.500H146Q160 -86.500 172 -80.500H-3V-87.500ZM${ROUND + 1} -87.500H${ROUND - 196}Q${ROUND - 210} -86.500 ${ROUND - 222} -80.500H${ROUND + 1}Z`} fill="#2F7BD3" />
       <path d={range(isLite ? 8 : 16).map((i) => shine(i % 2 ? ROUND - 12 - pick(i, "csx") * 130 : 8 + pick(i, "csx") * 100, mix(-78, -48, pick(i, "csy")), i)).join("")} stroke="#CFE6FF" strokeWidth="1.3" fill="none" />
-      {[[18, -74, "#DD1F26", 1], [92, -78, "#FFC53D", 0.8], [1738, -73, "#FFFFFF", 1.05]].map(([x, y, color, k], i) => <g key={i} transform={`translate(${n1(Number(x) + t * 0.05)} ${n1(Number(y) + Math.sin(t * 0.09 + i) * 0.7)}) rotate(${n1(2.5 * Math.sin(t * 0.07 + i * 2))}) scale(${k})`} stroke={INK} strokeWidth="1.1"><path d="M0 0V-19" /><path d="M1 -19Q9 -11 8.500 -3H1Z" fill={String(color)} /><path d="M-1 -16Q-6 -9 -7 -3H-1Z" fill="#FFFFFF" /><path d="M-8 -1H9.500L6.500 3H-6Z" fill="#8A4B2A" /></g>)}
+      {[[18, -74, "#DD1F26", 1], [92, -78, "#FFC53D", 0.8], [1738, -73, "#FFFFFF", 1.05]].map(([x, y, color, k], i) => isIn(Number(x) + t * 0.05, 16) && <g key={i} transform={`translate(${n1(Number(x) + t * 0.05)} ${n1(Number(y) + Math.sin(t * 0.09 + i) * 0.7)}) rotate(${n1(2.5 * Math.sin(t * 0.07 + i * 2))}) scale(${k})`} stroke={INK} strokeWidth="1.1"><path d="M0 0V-19" /><path d="M1 -19Q9 -11 8.500 -3H1Z" fill={String(color)} /><path d="M-1 -16Q-6 -9 -7 -3H-1Z" fill="#FFFFFF" /><path d="M-8 -1H9.500L6.500 3H-6Z" fill="#8A4B2A" /></g>)}
       {/* lighthouse on its dune, the light goes round every three seconds */}
       <path d="M22 -30Q46 -52 74 -54T132 -30Z" fill="#F1D9A0" stroke={INK} strokeWidth="1.3" />
-      <path d="M71 -114L132 -124V-101L71 -110Z" fill="#FFE27A" opacity={(0.75 * beam).toFixed(2)} /><path d="M69 -114L8 -124V-101L69 -110Z" fill="#FFE27A" opacity={(0.75 * (1 - beam)).toFixed(2)} />
-      <g stroke={INK} strokeWidth="1.3"><path d="M63 -52L66 -104H74L77 -52Z" fill="#FFFFFF" /><path d="M63.700 -64L64.500 -77H75.500L76.300 -64ZM65.200 -89L65.900 -101H74.100L74.800 -89Z" fill="#DD1F26" /><path d="M73 -52L71.500 -104H74L77 -52Z" fill={INK} opacity="0.16" stroke="none" /><path d="M66 -107H74V-117H66Z" fill="#FFE27A" /><path d="M64 -104H76V-107H64ZM65 -117L70 -123L75 -117Z" fill="#35425F" /></g>
+      <path d="M71 -114L132 -124V-101L71 -110Z" fill="#FFE27A" fillOpacity={(0.75 * beam).toFixed(2)} /><path d="M69 -114L8 -124V-101L69 -110Z" fill="#FFE27A" fillOpacity={(0.75 * (1 - beam)).toFixed(2)} />
+      <g stroke={INK} strokeWidth="1.3"><path d="M63 -52L66 -104H74L77 -52Z" fill="#FFFFFF" /><path d="M63.700 -64L64.500 -77H75.500L76.300 -64ZM65.200 -89L65.900 -101H74.100L74.800 -89Z" fill="#DD1F26" /><path d="M73 -52L71.500 -104H74L77 -52Z" fill={INK} fillOpacity="0.16" stroke="none" /><path d="M66 -107H74V-117H66Z" fill="#FFE27A" /><path d="M64 -104H76V-107H64ZM65 -117L70 -123L75 -117Z" fill="#35425F" /></g>
       <path d="M36 -39q-1 -8 -5 -10M36 -39q0 -8 1 -12M36 -39q1 -7 5 -9M104 -40q-1 -8 -5 -10M104 -40q0 -8 1 -12M104 -40q1 -7 5 -9" stroke="#6E8F3A" strokeWidth="1.3" fill="none" />
       <Ridge from={100} to={ROUND - 40} edge={HILL.middle} fill="#86BE82" line={1.3} />
       {/* fields and the wind farm in the north-east */}
       <path d="M210 -66Q250 -78 292 -72L276 -56L214 -52Z" fill="#F4CF5B" /><path d="M300 -71Q340 -70 372 -64L364 -52L286 -56Z" fill="#B7D86A" /><path d="M222 -64L268 -57M238 -69L282 -62M256 -72L288 -67" stroke="#D3A62E" strokeWidth="1.1" />
-      {[[222, -70, 44], [262, -74, 54], [312, -70, 48], [352, -66, 38]].map(([x, y, h]) => <Turbine key={x} x={x} y={y} h={h} t={t} />)}
+      {[[222, -70, 44], [262, -74, 54], [312, -70, 48], [352, -66, 38]].map(([x, y, h]) => isIn(x, 36) && <Turbine key={x} x={x} y={y} h={h} t={t} />)}
       {/* east: the big city with its television tower, at a lake */}
       <g stroke={INK} strokeWidth="1.2">
         <path d={`${box(398, -106, 14, 42)}${box(434, -112, 12, 48)}${box(474, -104, 16, 40)}${box(516, -100, 14, 36)}`} fill="#9FB7E6" />
@@ -125,27 +127,27 @@ const Horizon: React.FC<{ t: number; met: number; isLite: boolean }> = ({ t, met
       <Ridge edge={HILL.near} fill="#5DA861" line={1.4} over={4} />
       <path d={range(26).map((i) => `M${n1(pick(i, "cgx") * ROUND)} ${n1(-mix(8, 34, pick(i, "cgy")))}q2 -5 5 -5M${n1(pick(i, "cgx") * ROUND + 5)} ${n1(-mix(8, 34, pick(i, "cgy")))}q0 -5 2 -7`).join("")} stroke="#3B8447" strokeWidth="1.2" fill="none" />
       <path d={range(16).map((i) => { const x = 236 + i * 17; const y = HILL.near(x) + 11; return `M${x} ${n1(y + 5)}v-13h3v13ZM${x + 1.5} ${n1(y - 5)}L${x + 18.500} ${n1(HILL.near(x + 17) + 6)}M${x + 1.5} ${n1(y)}L${x + 18.500} ${n1(HILL.near(x + 17) + 11)}`; }).join("")} fill="#C98F5A" stroke={INK} strokeWidth="1.1" />
-      {[[52, -20, 1, 1], [262, -16, 1.15, 2], [338, -24, 0.95, 3], [446, -14, 1.2, 4], [1130, -18, 1.1, 5], [1210, -24, 0.9, 6], [1480, -14, 1.1, 7]].map(([x, y, q, i]) => <Cow key={i} x={x} y={y} k={i % 2 ? q : -q} t={t + i * 37} />)}
+      {[[52, -20, 1, 1], [262, -16, 1.15, 2], [338, -24, 0.95, 3], [446, -14, 1.2, 4], [1130, -18, 1.1, 5], [1210, -24, 0.9, 6], [1480, -14, 1.1, 7]].map(([x, y, q, i]) => isIn(x, 24) && <Cow key={i} x={x} y={y} k={i % 2 ? q : -q} t={t + i * 37} />)}
       <path d={`${ellipse(386, -20, 9)}${ellipse(404, -16, 9)}${ellipse(1040, -16, 9)}`} fill="#F4CF5B" stroke={INK} strokeWidth="1.3" /><path d={[[386, -20], [404, -16], [1040, -16]].map(([x, y]) => `${ellipse(x, y, 5.5)}${ellipse(x, y, 2)}`).join("")} fill="none" stroke="#B98A1F" strokeWidth="1.1" />
       {/* north: a picnic on its cloth, flowers in the dunes */}
       <path d={range(20).map((i) => ellipse((1650 + pick(i, "cnx") * 290) % ROUND, -4 - pick(i, "cny") * 22, 1.800)).join("")} fill="#FFC53D" stroke={INK} strokeWidth=".8" />
-      <g transform="translate(1732 -17)" stroke={INK} strokeWidth="1.200"><path d="M-20 -5H16L22 6H-24Z" fill="#FFFFFF" /><path d="M-12 -5L-14 6H-5L-4 -5ZM4 -5L4 6H13L10 -5Z" fill="#DD1F26" stroke="none" /><path d="M-22 1.500H19" stroke="#DD1F26" strokeWidth="1.600" /><path d="M-6 -4V-12H9V-4Z" fill="#C98F5A" /><path d="M-6 -8H9M-1 -12V-4M4 -12V-4" stroke="#7D4E28" strokeWidth=".9" /><path d="M-4 -12Q1.500 -22 7 -12" fill="none" strokeWidth="1.600" /><path d="M-14 0V-9H-13V-12H-11V-9H-10V0Z" fill="#35A06B" /></g>
+      {isIn(1732, 30) && <g transform="translate(1732 -17)" stroke={INK} strokeWidth="1.200"><path d="M-20 -5H16L22 6H-24Z" fill="#FFFFFF" /><path d="M-12 -5L-14 6H-5L-4 -5ZM4 -5L4 6H13L10 -5Z" fill="#DD1F26" stroke="none" /><path d="M-22 1.500H19" stroke="#DD1F26" strokeWidth="1.600" /><path d="M-6 -4V-12H9V-4Z" fill="#C98F5A" /><path d="M-6 -8H9M-1 -12V-4M4 -12V-4" stroke="#7D4E28" strokeWidth=".9" /><path d="M-4 -12Q1.500 -22 7 -12" fill="none" strokeWidth="1.600" /><path d="M-14 0V-9H-13V-12H-11V-9H-10V0Z" fill="#35A06B" /></g>}
       {/* a hooded beach chair looks at the sea */}
-      <g transform="translate(-4 -24)" stroke={INK} strokeWidth="1.3"><path d="M-12 8V-12Q-11 -22 0 -22T12 -12V8Z" fill="#E8C98A" /><path d="M-9 0V-11Q-8 -18 0 -18T9 -11V0Z" fill="#1F6FEB" /><path d="M-5.500 0V-16.500M-1 0V-18M3.500 0V-17.500" stroke="#FFFFFF" strokeWidth="2" /><path d="M-10 0H10V5H-10Z" fill="#FFFFFF" /><path d="M-12 8H12M-9 11H9" /></g>
+      {isIn(-4, 18) && <g transform="translate(-4 -24)" stroke={INK} strokeWidth="1.3"><path d="M-12 8V-12Q-11 -22 0 -22T12 -12V8Z" fill="#E8C98A" /><path d="M-9 0V-11Q-8 -18 0 -18T9 -11V0Z" fill="#1F6FEB" /><path d="M-5.500 0V-16.500M-1 0V-18M3.500 0V-17.500" stroke="#FFFFFF" strokeWidth="2" /><path d="M-10 0H10V5H-10Z" fill="#FFFFFF" /><path d="M-12 8H12M-9 11H9" /></g>}
       <path d="M650 40Q656 -2 690 -14T676 -29T668 -42L682 -42Q686 -34 701 -29T712 -11Q726 12 724 40Z" fill={blend(met, "#EBD9AE", "#FFD75E")} stroke={INK} strokeWidth="1.3" />
       <path d={smoke(630, -84)} fill="#FFFFFF" stroke="#9DB2DA" strokeWidth=".9" />
-      <House x={592} y={-46} w={22} h={18} wall="#FFE3B0" roof="#D8553F" lit={met} /><House x={720} y={-48} w={24} h={17} wall="#FFFFFF" roof="#B8432F" lit={met} />
-      <path d="M628 -72V-83H633V-72Z" fill="#B8432F" stroke={INK} strokeWidth="1.1" /><House x={614} y={-42} w={25} h={21} wall="#FFFFFF" roof="#D8553F" lit={met} />
-      <g stroke={INK} strokeWidth="1.3"><path d="M656 -44V-66H690V-44Z" fill="#FFF4D6" /><path d="M653 -65L660 -77H686L693 -65Z" fill="#D8553F" /><path d="M668 -44V-92H682V-44Z" fill="#FFFFFF" /><path d="M677.500 -44V-92H682V-44Z" fill={INK} opacity="0.14" stroke="none" /><path d="M666 -92Q667 -99 672 -102Q669 -107 675 -114Q681 -107 678 -102Q683 -99 684 -92Z" fill="#4FA08A" /><path d="M675 -114V-121M672.500 -118.500H677.500" /><circle cx="675" cy="-83" r="4" fill="#FFFFFF" strokeWidth="1" /><path d="M675 -83V-86M675 -83L677 -82" strokeWidth=".9" /><path d="M672 -44V-52Q675 -56 678 -52V-44Z" fill="#8A4B2A" /></g>
-      <House x={694} y={-42} w={25} h={20} wall="#CFE7D6" roof="#C24A33" lit={met} /><House x={742} y={-44} w={20} h={15} wall="#FFD9C2" roof="#D8553F" lit={met} />
+      {isIn(604, 18) && <House x={592} y={-46} w={22} h={18} wall="#FFE3B0" roof="#D8553F" lit={met} />}{isIn(732, 18) && <House x={720} y={-48} w={24} h={17} wall="#FFFFFF" roof="#B8432F" lit={met} />}
+      <path d="M628 -72V-83H633V-72Z" fill="#B8432F" stroke={INK} strokeWidth="1.1" />{isIn(626, 18) && <House x={614} y={-42} w={25} h={21} wall="#FFFFFF" roof="#D8553F" lit={met} />}
+      <g stroke={INK} strokeWidth="1.3"><path d="M656 -44V-66H690V-44Z" fill="#FFF4D6" /><path d="M653 -65L660 -77H686L693 -65Z" fill="#D8553F" /><path d="M668 -44V-92H682V-44Z" fill="#FFFFFF" /><path d="M677.500 -44V-92H682V-44Z" fill={INK} fillOpacity="0.14" stroke="none" /><path d="M666 -92Q667 -99 672 -102Q669 -107 675 -114Q681 -107 678 -102Q683 -99 684 -92Z" fill="#4FA08A" /><path d="M675 -114V-121M672.500 -118.500H677.500" /><circle cx="675" cy="-83" r="4" fill="#FFFFFF" strokeWidth="1" /><path d="M675 -83V-86M675 -83L677 -82" strokeWidth=".9" /><path d="M672 -44V-52Q675 -56 678 -52V-44Z" fill="#8A4B2A" /></g>
+      {isIn(706, 18) && <House x={694} y={-42} w={25} h={20} wall="#CFE7D6" roof="#C24A33" lit={met} />}{isIn(752, 16) && <House x={742} y={-44} w={20} h={15} wall="#FFD9C2" roof="#D8553F" lit={met} />}
       <path d={firs([[580, -40, 26], [588, -36, 20], [770, -38, 28], [782, -36, 22], [520, -40, 24], [540, -34, 30], [820, -36, 30], [838, -32, 24]])} fill="#2E7D4F" stroke={INK} strokeWidth="1.2" />
       <path d={range(14).map((i) => { const x = 560 + i * 17 + pick(i, "cbx") * 8; const y = -4 - pick(i, "cby") * 20; return x > 640 && x < 725 ? "" : ellipse(x, y, 1.7); }).join("")} fill="#FFFFFF" stroke={INK} strokeWidth=".8" />
       <path d={range(12).map((i) => { const x = 545 + i * 21 + pick(i, "cbz") * 8; const y = -3 - pick(i, "cbw") * 18; return x > 640 && x < 725 ? "" : ellipse(x, y, 1.9); }).join("")} fill="#DD1F26" stroke={INK} strokeWidth=".8" />
       {/* the signpost: its arms come loose in the wind and swing home when the goal is met */}
-      <g transform="translate(748 6)" stroke={INK} strokeWidth="1.5">
+      {isIn(748, 44) && <g transform="translate(748 6)" stroke={INK} strokeWidth="1.5">
         <path d="M-10 0Q-4 -7 0 -6T12 0Z" fill="#8E97AB" /><path d="M-2.500 -4V-62H2.500V-4Z" fill="#A9713F" /><path d="M1 -4V-62H2.500V-4Z" fill="#7D4E28" stroke="none" /><path d="M-3.500 -62L0 -66L3.500 -62Z" fill="#7D4E28" />
-        {[["JOB", -55, -1, "#FFC53D"], ["HAUS", -41, -1, "#FFFFFF"], ["MEER", -27, 1, "#CFE0FB"]].map(([word, y, side, color], i) => <g key={i} transform={`translate(0 ${y}) rotate(${n1(3.5 * Math.sin(t * 0.09 + i * 2) * (1 - 0.7 * met))}) scale(${side} 1)`}><path d="M-5 -5.500H29L36 0L29 5.500H-5Z" fill={String(color)} /><path d="M-5 3.200H31L29 5.500H-5Z" fill={INK} opacity="0.16" stroke="none" /><circle r="1.1" fill={INK} stroke="none" /><text transform={`scale(${side} 1)`} x={Number(side) * 16} y="3.500" fontFamily={FONT.display} fontWeight="700" fontSize="10" textAnchor="middle" fill={INK} stroke="none">{word}</text></g>)}
-      </g>
+        {[["JOB", -55, -1, "#FFC53D"], ["HAUS", -41, -1, "#FFFFFF"], ["MEER", -27, 1, "#CFE0FB"]].map(([word, y, side, color], i) => <g key={i} transform={`translate(0 ${y}) rotate(${n1(3.5 * Math.sin(t * 0.09 + i * 2) * (1 - 0.7 * met))}) scale(${side} 1)`}><path d="M-5 -5.500H29L36 0L29 5.500H-5Z" fill={String(color)} /><path d="M-5 3.200H31L29 5.500H-5Z" fill={INK} fillOpacity="0.16" stroke="none" /><circle r="1.1" fill={INK} stroke="none" /><text transform={`scale(${side} 1)`} x={Number(side) * 16} y="3.500" fontFamily={FONT.display} fontWeight="700" fontSize="10" textAnchor="middle" fill={INK} stroke="none">{word}</text></g>)}
+      </g>}
     </g>
   );
 };
@@ -164,25 +166,24 @@ const CompassHorizon: React.FC<SceneFx> = ({ zone, duration, ...fx }) => {
   const [from, to] = [(left - 100) / k - shift, (right - 100) / k - shift];
   const copies = range(3).map((i) => (i - 1) * ROUND).filter((x) => x + ROUND > from && x < to);
   const tapeY = -(foot - near) / k + (isShort ? 13 : 9);
-  const ticks = range(Math.ceil((to - from) / 50) + 1).map((i) => (Math.floor(from / 50) + i) * 50);
+  const ticks = range(Math.ceil((to - from) / 50) + 1).map((i) => (Math.floor(from / 50) + i) * 50).filter((x) => x > from && x < to);
   const shine = hump(t - TURN.arrived, 48);
   return (
     <Full opacity={seen}>
       <defs>
         <linearGradient id={`${id}s`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#BFDCFB" stopOpacity="0" /><stop offset="0.3" stopColor="#BFDCFB" stopOpacity="0.85" /><stop offset="1" stopColor="#FFE9C9" /></linearGradient>
-        <g id={`${id}h`}><Horizon t={t} met={met} isLite={isLite} /></g>
       </defs>
       <g transform={page.place}>
-        <rect x={left - 4} y={near - 6} width={right - left + 8} height={foot - near + 10} fill={`url(#${id}s)`} opacity={come} />
+        <rect x={left - 4} y={near - 6} width={right - left + 8} height={foot - near + 10} fill={`url(#${id}s)`} fillOpacity={come} />
         <g transform={`translate(100 ${n1(foot + (1 - come) * 150)}) scale(${k.toFixed(3)})`}>
           {/* the sun stands over the goal and comes up when it is met */}
           <g transform={`translate(${n1(shift + GOAL * PER_DEGREE)} ${n1(mix(-96, -128, met))})`}><path d={range(12).map((i) => { const a = (i / 12) * 6.283 + t * 0.006; const r = 21 + shine * 5; return `M${n1(Math.cos(a) * 18)} ${n1(Math.sin(a) * 18)}L${n1(Math.cos(a) * r)} ${n1(Math.sin(a) * r)}`; }).join("")} stroke="#F2A51F" strokeWidth="2.4" opacity={met.toFixed(2)} /><circle r="14" fill="#FFC53D" stroke={INK} strokeWidth="1.4" /><path d="M-9 -6A11 11 0 0 1 -1 -11" stroke="#FFF1B8" strokeWidth="2.200" fill="none" /></g>
-          {copies.map((x) => <use key={x} href={`#${id}h`} x={n1(x + shift)} />)}
+          {copies.map((x) => <g key={x} transform={`translate(${n1(x + shift)} 0)`}><Horizon t={t} met={met} isLite={isLite} from={from - x} to={to - x} /></g>)}
           {/* the tape with the directions, and the mark that never moves */}
-          <g opacity={come}>
+          <g strokeOpacity={come} fillOpacity={come}>
           <path d={`M${n1((left - 100) / k - 4)} ${n1(tapeY)}H${n1((right - 100) / k + 4)}`} stroke={INK} strokeWidth="1.8" />
           <path d={ticks.map((x) => `M${n1(x + shift)} ${n1(tapeY)}v${x % 225 === 0 ? 9 : 5}`).join("")} stroke={INK} strokeWidth="1.5" />
-          {ticks.length > 0 && range(Math.ceil((to - from) / 225) + 1).map((i) => Math.floor(from / 225) + i).map((q) => <text key={q} x={n1(q * 225 + shift)} y={n1(tapeY + 20)} fontFamily={FONT.display} fontWeight="700" fontSize="13" textAnchor="middle" fill={((q % 8) + 8) % 8 === 0 ? "#C4161D" : INK}>{SKY_TAPE[((q % 8) + 8) % 8]}</text>)}
+          {ticks.length > 0 && range(Math.ceil((to - from) / 225) + 1).map((i) => Math.floor(from / 225) + i).filter((q) => q * 225 > from - 20 && q * 225 < to + 20).map((q) => <text key={q} x={n1(q * 225 + shift)} y={n1(tapeY + 20)} fontFamily={FONT.display} fontWeight="700" fontSize="13" textAnchor="middle" fill={((q % 8) + 8) % 8 === 0 ? "#C4161D" : INK}>{SKY_TAPE[((q % 8) + 8) % 8]}</text>)}
           <path d={`M-6 ${n1(tapeY - 9)}H6L0 ${n1(tapeY + 1)}Z`} fill={blend(met, "#DD1F26", "#22A05A")} stroke={INK} strokeWidth="1.4" />
           </g>
         </g>
@@ -204,7 +205,7 @@ const Compass: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   return (
     <OnObject size={size} opacity={seen} isBehind>
       <g transform={`translate(100 96) scale(${(come * (1 + 0.015 * knock)).toFixed(4)})`}>
-        <circle cx="5" cy="7" r="116" fill="#8D93B8" opacity="0.3" />
+        <circle cx="5" cy="7" r="116" fill="#8D93B8" fillOpacity="0.3" />
         {/* the ring to hang it up, the brass case: dark edge, lit and shaded side */}
         <path d="M-7 -115V-122H7V-115Z" fill="#C98F1D" stroke={INK} strokeWidth="1.7" /><circle cy="-123" r="6" fill="none" stroke={INK} strokeWidth="4.6" /><circle cy="-123" r="6" fill="none" stroke="#FFD75E" strokeWidth="1.8" />
         <circle r="116" fill="#E0A211" stroke={INK} strokeWidth="2.2" /><path d={arc(111.5, 100, 200)} stroke="#A8700C" strokeWidth="7" fill="none" strokeLinecap="butt" /><path d={arc(112, 285, 350)} stroke="#FFF1B8" strokeWidth="3" fill="none" />
@@ -218,14 +219,14 @@ const Compass: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <path d={roseOf(4, 80, 30, Math.PI / 4, 1)} fill="#1F4FA8" stroke={INK} strokeWidth="1" /><path d={roseOf(4, 80, 30, Math.PI / 4, -1)} fill="#BFD3F8" stroke={INK} strokeWidth="1" />
           <path d={roseOf(4, 88, 26, 0, 1)} fill="#C98F1D" stroke={INK} strokeWidth="1.1" /><path d={roseOf(4, 88, 26, 0, -1)} fill="#FFD75E" stroke={INK} strokeWidth="1.1" />
           <path d="M0 -102L10 -78L0 -60Z" fill="#A8141A" stroke={INK} strokeWidth="1.3" /><path d="M0 -102L-10 -78L0 -60Z" fill="#F0343B" stroke={INK} strokeWidth="1.3" />
-          {["N", "O", "S", "W"].map((q, i) => <g key={q} transform={`rotate(${i * 90 + (i === 0 ? 14 : 11)}) translate(0 -85)`}><circle r="8" fill="#FFFDF4" opacity="0.9" /><text y="5.600" fontFamily={FONT.display} fontWeight="700" fontSize="17" textAnchor="middle" fill={i ? INK : "#C4161D"}>{q}</text></g>)}
+          {["N", "O", "S", "W"].map((q, i) => <g key={q} transform={`rotate(${i * 90 + (i === 0 ? 14 : 11)}) translate(0 -85)`}><circle r="8" fill="#FFFDF4" fillOpacity="0.9" /><text y="5.600" fontFamily={FONT.display} fontWeight="700" fontSize="17" textAnchor="middle" fill={i ? INK : "#C4161D"}>{q}</text></g>)}
           {/* the goal, marked with a flag on the edge of the card */}
           <g transform={`rotate(${GOAL}) translate(0 -96)`}><circle r="8.500" fill={blend(met, "#8FD3AC", "#22A05A")} stroke={INK} strokeWidth="1.5" /><path d="M-4.500 1L0 -4L4.500 1M-3 .4V4.500H3V.4" fill="none" stroke="#FFFFFF" strokeWidth="1.7" /></g>
         </g>
-        <circle cx="4" cy="8" r="58" fill="#35425F" opacity="0.14" />
+        <circle cx="4" cy="8" r="58" fill="#35425F" fillOpacity="0.14" />
         {/* the mark on the glass, the shine of the glass, both stay where they are */}
         <path d="M-6.500 -116H6.500L0 -103Z" fill={blend(met, "#DD1F26", "#22A05A")} stroke={INK} strokeWidth="1.5" />
-        <path d={arc(99, 296, 338)} stroke="#FFFFFF" strokeWidth="4.500" fill="none" opacity="0.85" /><path d={arc(99, 343, 349)} stroke="#FFFFFF" strokeWidth="4.500" fill="none" opacity="0.85" /><path d={arc(98, 118, 150)} stroke="#FFFFFF" strokeWidth="2.200" fill="none" opacity="0.6" />
+        <path d={arc(99, 296, 338)} stroke="#FFFFFF" strokeWidth="4.500" fill="none" strokeOpacity="0.85" /><path d={arc(99, 343, 349)} stroke="#FFFFFF" strokeWidth="4.500" fill="none" strokeOpacity="0.85" /><path d={arc(98, 118, 150)} stroke="#FFFFFF" strokeWidth="2.200" fill="none" strokeOpacity="0.6" />
         {met > 0 && met < 1 && <path d={range(9).map((i) => { const a = turnOf(-48 + i * 12); const [p, q] = [119 + met * 5, 122 + met * 12]; return Math.abs(i - 4) < 1 ? "" : `M${n1(Math.sin(a) * p)} ${n1(-Math.cos(a) * p)}L${n1(Math.sin(a) * q)} ${n1(-Math.cos(a) * q)}`; }).join("")} stroke="#22A05A" strokeWidth="2.600" opacity={hump(met, 1).toFixed(2)} />}
       </g>
     </OnObject>

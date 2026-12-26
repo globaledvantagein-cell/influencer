@@ -1,6 +1,7 @@
 import React, { useId, useMemo } from "react";
 import { useKitConfig } from "../clock";
 import { Full, INK, mix, type ObjectFx, OnObject, range, type SceneFx, useFx } from "../vfxTools";
+import { CutOut, LayerFloor } from "./layerTools";
 import { boxOf, f1, f2, f4, ovalOf, type P2, type Page, pageOf, shapeOf, wireOf } from "./pack24Page";
 import { type Curve, headOf, PRINT, ribbonOf, rosetteAt } from "./pack24Weave";
 import { blend, blendAlong, bump, rollOn, settleIn, soft, soften } from "./softMotion";
@@ -132,12 +133,12 @@ const PressScene: React.FC<{ page: Page; t: number }> = ({ page, t }) => {
       <path d={shapeOf([table(-half * 1.9, 0), table(half * 1.9, 0), table(half * 1.9, long * 0.16), table(-half * 1.9, long * 0.16)])} fill="#5F6D88" />
       <path d={[-0.9, -0.62, -0.34, -0.06, 0.22, 0.5, 0.78].map((u) => shapeOf([table(half * u, 0), table(half * (u + 0.12), 0), table(half * (u + 0.12), long * 1.06), table(half * u, long * 1.06)])).join("")} fill="#C9D3E3" stroke={INK} strokeWidth="2.5" />
       {[-1, 1].map((s) => <path key={s} d={shapeOf([table(s * half * 1.05, 0), table(s * half * 1.13, 0), table(s * half * 1.13, long * 1.06), table(s * half * 1.05, long * 1.06)])} fill="#F0B93A" stroke={INK} strokeWidth="4" />)}
-      <path d={papers.map((q) => shapeOf(q.map(([x, y]) => [x + 9, y + 9]))).join("")} fill={INK} opacity="0.28" />
+      <path d={papers.map((q) => shapeOf(q.map(([x, y]) => [x + 9, y + 9]))).join("")} fill={INK} fillOpacity="0.28" />
       <path d={papers.map(shapeOf).join("")} fill={PAPER.body} stroke={INK} strokeWidth="4" />
       <g fill="none" strokeWidth={isShort ? 1.7 : 1.3}>{prints}</g>
       {bars.map(([d, tone], i) => <path key={i} d={d} fill={tone} />)}
       <path d={marks.join("")} stroke={INK} strokeWidth="1.8" fill="none" />
-      <path d={shapeOf([table(-half * 1.9, 0), table(half * 1.9, 0), table(half * 1.9, long * 0.13), table(-half * 1.9, long * 0.13)])} fill={INK} opacity="0.2" />
+      <path d={shapeOf([table(-half * 1.9, 0), table(half * 1.9, 0), table(half * 1.9, long * 0.13), table(-half * 1.9, long * 0.13)])} fill={INK} fillOpacity="0.2" />
       {/* side frames */}
       {[0, 1].map((s) => (
         <g key={s} transform={s ? `translate(${W} 0) scale(-1 1)` : undefined}>
@@ -155,19 +156,18 @@ const PressScene: React.FC<{ page: Page; t: number }> = ({ page, t }) => {
       <Roller x0={x0} x1={x1} y={yc} r={R} tone={COPPER}>
         <g fill="none" stroke="#4A1F0C" strokeWidth={isShort ? 1.6 : 1.2}>{engraved}</g>
         <path d={clamps} stroke={INK} strokeWidth="9" /><path d={clamps} stroke={STEEL.lit} strokeWidth="4" strokeDasharray="22 14" />
-        <path d={boxOf(x0 + 3, yc - R * 0.62, x1 - x0 - 6, R * 0.1)} fill="#FFF1E2" opacity="0.75" />
+        <path d={boxOf(x0 + 3, yc - R * 0.62, x1 - x0 - 6, R * 0.1)} fill="#FFF1E2" fillOpacity="0.75" />
       </Roller>
       <Gear x={x0 - 32} w={24} y={yc} r={R * 1.06} turn={travel} /><Gear x={x1 + 8} w={24} y={yc} r={R * 1.06} turn={travel} />
       <Gear x={x0 - 26} w={18} y={ink.y} r={ink.r * 1.1} turn={-travel} /><Gear x={x1 + 8} w={18} y={ink.y} r={ink.r * 1.1} turn={-travel} />
       {/* a magnifier on its arm: macro view of the wet lines */}
       <g opacity={f2(see)} transform={`translate(${f1((1 - see) * 60)} 0)`}>
-        <defs><clipPath id={`${id}l`}><circle cx={f1(lens.x)} cy={f1(lens.y)} r={lens.r - 8} /></clipPath></defs>
         <path d={wireOf([[lens.x + lens.r * 0.86, lens.y - lens.r * 0.5], [W + 20, lens.y - lens.r * 1.02]])} stroke={INK} strokeWidth="21" /><path d={wireOf([[lens.x + lens.r * 0.86, lens.y - lens.r * 0.5], [W + 20, lens.y - lens.r * 1.02]])} stroke={STEEL.body} strokeWidth="11" />
-        <circle cx={f1(lens.x + 8)} cy={f1(lens.y + 12)} r={lens.r} fill={INK} opacity="0.22" />
+        <circle cx={f1(lens.x + 8)} cy={f1(lens.y + 12)} r={lens.r} fill={INK} fillOpacity="0.22" />
         <circle cx={f1(lens.x)} cy={f1(lens.y)} r={lens.r} fill={PAPER.body} stroke={INK} strokeWidth="5" />
-        <g clipPath={`url(#${id}l)`} fill="none" strokeWidth={isShort ? 4.2 : 1.9}>{zoomed}</g>
+        <CutOut id={`${id}l`} d={ovalOf(lens.x, lens.y, lens.r - 8)} box={[lens.x - lens.r, lens.y - lens.r, 2 * lens.r, 2 * lens.r]}><g fill="none" strokeWidth={isShort ? 4.2 : 1.9}>{zoomed}</g></CutOut>
         <circle cx={f1(lens.x)} cy={f1(lens.y)} r={lens.r - 6} fill="none" stroke="#F0B93A" strokeWidth="12" /><circle cx={f1(lens.x)} cy={f1(lens.y)} r={lens.r} fill="none" stroke={INK} strokeWidth="5" /><circle cx={f1(lens.x)} cy={f1(lens.y)} r={lens.r - 13} fill="none" stroke={INK} strokeWidth="3" />
-        <path d={`M${f1(lens.x - lens.r * 0.7)} ${f1(lens.y - lens.r * 0.1)}A${f1(lens.r * 0.7)} ${f1(lens.r * 0.7)} 0 0 1 ${f1(lens.x - lens.r * 0.1)} ${f1(lens.y - lens.r * 0.7)}`} fill="none" stroke="#FFFFFF" strokeWidth={f1(lens.r * 0.09)} opacity="0.85" />
+        <path d={`M${f1(lens.x - lens.r * 0.7)} ${f1(lens.y - lens.r * 0.1)}A${f1(lens.r * 0.7)} ${f1(lens.r * 0.7)} 0 0 1 ${f1(lens.x - lens.r * 0.1)} ${f1(lens.y - lens.r * 0.7)}`} fill="none" stroke="#FFFFFF" strokeWidth={f1(lens.r * 0.09)} strokeOpacity="0.85" />
       </g>
     </g>
   );
@@ -197,10 +197,10 @@ export const WeaveScene: React.FC<SceneFx> = (props) => {
         <radialGradient id={`${id}g`}><stop offset="0" stopColor="#FFFFFF" stopOpacity="0.9" /><stop offset="0.62" stopColor="#FFF9E8" stopOpacity="0.65" /><stop offset="1" stopColor="#FFF9E8" stopOpacity="0" /></radialGradient>
       </defs>
       <g transform={`translate(${f1(x + 100 * k)} ${f1(y + 100 * k)}) scale(${f4(k)})`} fill="none">
-        <ellipse rx={f1(plan.rx * 1.12)} ry="112" fill={`url(#${id}g)`} opacity={f2(soft(t, 0, 50))} />
+        <ellipse rx={f1(plan.rx * 1.12)} ry="112" fill={`url(#${id}g)`} fillOpacity={f2(soft(t, 0, 50))} />
         <g stroke={`url(#${id}1)`} strokeWidth={f2(Math.max(0.5, 1.5 / k))} opacity="0.62">{plan.rails.flatMap((r, i) => r.map((c, j) => <Line key={`${i}-${j}`} d={c.d} p={lineShare(t, 10, c.wait, 74)} />))}</g>
         {plan.ribbons.map((r, i) => <g key={i} stroke={`url(#${id}${i % 2 ? 2 : 0})`} strokeWidth={f2(Math.max(0.55, 1.5 / k))} opacity="0.8">{r.map((c, j) => <Line key={j} d={c.d} p={lineShare(t, 40, c.wait, 66)} />)}</g>)}
-        {plan.sides.map((r, i) => <g key={i} transform={`translate(${f1(r.x)} ${f1(r.y)}) rotate(${f2((i ? 1 : -1) * t * 0.05)})`}><ellipse rx="52" ry="48" fill={`url(#${id}g)`} opacity={f2(soft(t, 50, 90))} />{r.bands.map(({ band, curves }) => <g key={band.ink} stroke={`url(#${id}${(band.ink + 1) % 4})`} strokeWidth="0.7">{curves.map((c, j) => <Line key={j} d={c.d} p={lineShare(t, band.from * 0.6 + r.late, c.wait)} />)}</g>)}</g>)}
+        {plan.sides.map((r, i) => <g key={i} transform={`translate(${f1(r.x)} ${f1(r.y)}) rotate(${f2((i ? 1 : -1) * t * 0.05)})`}><ellipse rx="52" ry="48" fill={`url(#${id}g)`} fillOpacity={f2(soft(t, 50, 90))} />{r.bands.map(({ band, curves }) => <g key={band.ink} stroke={`url(#${id}${(band.ink + 1) % 4})`} strokeWidth="0.7">{curves.map((c, j) => <Line key={j} d={c.d} p={lineShare(t, band.from * 0.6 + r.late, c.wait)} />)}</g>)}</g>)}
         {plan.big.bands.map(({ band, curves }) => <g key={band.ink} transform={`scale(${f4(1 - 0.012 * tilt * (band.ink + 1))} 1)`} stroke={`url(#${id}${band.ink})`} strokeWidth={f2(Math.max(band.weight, 1.55 / k))}>{curves.map((c, j) => <Line key={j} d={c.d} p={lineShare(t, band.from, c.wait)} />)}</g>)}
         {heads.length > 0 && <path d={heads.map(([[a, b], s]) => ovalOf(a, b, 1.9 * s)).join("")} fill="#FFC53D" stroke={INK} strokeWidth="0.7" />}
       </g>
@@ -232,14 +232,15 @@ export const WeaveFoil: React.FC<ObjectFx> = (props) => {
   const edge = `${range(48).map((i) => { const a = (i / 48) * Math.PI * 2; const r = R + (i % 2 ? 1.6 : 3.4); return `${i ? "L" : "M"}${f2(r * Math.cos(a))} ${f2(r * Math.sin(a))}`; }).join("")}Z`;
   return (
     <OnObject size={size} opacity={seen}>
+      <LayerFloor box={[-14, Math.min(-14, at[1] - 44), at[0] + 58, 236]} />
       <g transform={`translate(${f1(at[0])} ${f1(at[1])}) rotate(${f2(-10 + tilt * 3)}) scale(${f4(mix(1.35, 1, come) * (1 - 0.05 * Math.abs(tilt)))} ${f4(mix(1.35, 1, come))})`} opacity={f2(soft(t, 62, 78))}>
-        <path d={edge} transform="translate(1.6 2.4)" fill={INK} opacity="0.22" />
+        <path d={edge} transform="translate(1.6 2.4)" fill={INK} fillOpacity="0.22" />
         <path d={edge} fill="#F0B93A" stroke={INK} strokeWidth="1.8" />
         {range(24).map((i) => <path key={i} d={wedge(i, 13.4, 24.4, 24)} fill={tone(i, 24, 0)} />)}
         {range(16).map((i) => <path key={i} d={wedge(i, 0, 13.6, 16)} fill={tone(i, 16, 1)} />)}
-        <path d={range(4).map((i) => ovalOf(0, 0, 13.6 + i * 3.5)).join("")} fill="none" stroke="#FFFFFF" strokeWidth="0.5" opacity="0.8" />
+        <path d={range(4).map((i) => ovalOf(0, 0, 13.6 + i * 3.5)).join("")} fill="none" stroke="#FFFFFF" strokeWidth="0.5" strokeOpacity="0.8" />
         <circle r="13.6" fill="none" stroke={INK} strokeWidth="0.9" /><circle r="24.4" fill="none" stroke={INK} strokeWidth="1.2" />
-        <path d={shapeOf(STAR)} fill={blendAlong(FOIL, 0.5 + 0.45 * tilt)} stroke={INK} strokeWidth="1.2" /><path d={range(4).map((i) => shapeOf([[0, 0], STAR[i * 2], STAR[i * 2 + 1]])).join("")} fill="#FFFFFF" opacity="0.65" />
+        <path d={shapeOf(STAR)} fill={blendAlong(FOIL, 0.5 + 0.45 * tilt)} stroke={INK} strokeWidth="1.2" /><path d={range(4).map((i) => shapeOf([[0, 0], STAR[i * 2], STAR[i * 2 + 1]])).join("")} fill="#FFFFFF" fillOpacity="0.65" />
       </g>
     </OnObject>
   );
