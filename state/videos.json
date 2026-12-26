@@ -450,6 +450,16 @@
    "publish_at": "2027-01-09T04:30:00Z",
    "url": "https://youtube.com/watch?v=pO4uniBkBdU",
    "updated": "2026-12-25T08:54:05+00:00"
+  },
+  {
+   "id": "eg035-product-list-your-service-teaser",
+   "slot": "product",
+   "format": "short",
+   "status": "scheduled",
+   "youtube_id": "y8GWFIKnIFs",
+   "publish_at": "2026-12-27T04:30:00Z",
+   "url": "https://youtube.com/watch?v=y8GWFIKnIFs",
+   "updated": "2026-12-26T19:13:20+00:00"
   }
  ]
 }
