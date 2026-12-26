@@ -1,0 +1,15 @@
+{"series": "Life & Work in Germany", "source": "bundesregierung.de · vdv.de · bahn.de",
+ "slides": [
+  {"type": "cover", "kicker": "Life & work", "headline": "Deutschlandticket: what *changes* in 2027", "sub": "Commuting in Germany. Save this. Prices can change.", "chips": ["Deutschlandticket", "Jobticket", "2027"]},
+  {"type": "numbers", "title": "The price a month", "tiles": [
+    {"value": "€63", "label": "Until 31 Dec 2026", "icon": "euro"},
+    {"value": "€66.80", "label": "From 1 Jan 2027", "icon": "trend"},
+    {"value": "€46.76", "label": "Max. as a Jobticket, 2027", "icon": "briefcase"},
+    {"value": "25%", "label": "Employer pays at least this for the Jobticket deal", "icon": "check"}]},
+  {"type": "mythfact", "title": "Myth or fact?", "myth": "The Deutschlandticket works on the ICE.", "fact": "No. It covers local and regional transport (2nd class), not ICE, IC, EC or FlixTrain."},
+  {"type": "checklist", "title": "Good to know", "steps": [
+    {"text": "Buses, trams, U-Bahn, S-Bahn", "sub": "And regional trains, all over Germany."},
+    {"text": "It's personal", "sub": "You can't pass it on to someone else."},
+    {"text": "Check your subscription", "sub": "Some providers need your OK to continue in 2027."},
+    {"text": "Ask about a Jobticket", "sub": "Your employer may pay part of it."}]},
+  {"type": "cta", "line": "Settled in? Find English-speaking jobs"}]}
