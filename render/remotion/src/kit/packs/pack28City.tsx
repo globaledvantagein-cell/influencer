@@ -97,7 +97,7 @@ const Timber: React.FC<Look> = (look) => {
       {!haze && <path d={shutters.join("")} fill={trim} stroke={c(INK)} strokeWidth="1.4" />}
       <Windows at={windows} ww={bay * 0.44} wh={fh * 0.42} look={look} frame="#FFFFFF" />
       <Windows at={[[0, y1 + gable * 0.34]]} ww={bay * 0.4} wh={gable * 0.24} look={{ ...look, seed: seed + 3 }} frame="#FFFFFF" />
-      {!haze && <><path d={range(floors - 1).map((f) => `M${fine(-a)} ${fine(-(f + 1) * fh + 8)}h${fine(w)}`).join("")} stroke={INK} strokeWidth="4" opacity="0.2" fill="none" />
+      {!haze && <><path d={range(floors - 1).map((f) => `M${fine(-a)} ${fine(-(f + 1) * fh + 8)}h${fine(w)}`).join("")} stroke={INK} strokeWidth="4" strokeOpacity="0.2" fill="none" />
       {/* geraniums under the windows */}
       <path d={flowers.map(([x, y]) => box(x - bay * 0.23, y + 1, bay * 0.46, 5)).join("")} fill={c("#8A5A2B")} />
       <path d={flowers.map(([x, y]) => [-0.16, -0.05, 0.06, 0.17].map((d) => oval(x + bay * d, y - 1, 3.6)).join("")).join("")} fill={c("#DD1F26")} /></>}
@@ -130,10 +130,10 @@ const OldHouse: React.FC<Look> = (look) => {
   return (
     <g>
       <path d={poly([[-a, -eaves], [-a + 16, -h], [a - 16, -h], [a, -eaves]])} fill={roof} stroke={c(INK)} strokeWidth="4.5" />
-      <path d={range(3).map((i) => `M${fine(-a + 8 + i * 4)} ${fine(-eaves - 12 - i * 11)}H${fine(a - 8 - i * 4)}`).join("")} stroke={INK} strokeWidth="1.6" opacity="0.35" fill="none" />
-      <path d={box(-a, -eaves, w, eaves)} fill={c(wall)} /><path d={box(a - 16, -eaves, 16, eaves) + box(-a, -eaves, w, 9)} fill={INK} opacity={0.12 * (1 - haze)} />
+      <path d={range(3).map((i) => `M${fine(-a + 8 + i * 4)} ${fine(-eaves - 12 - i * 11)}H${fine(a - 8 - i * 4)}`).join("")} stroke={INK} strokeWidth="1.6" strokeOpacity="0.35" fill="none" />
+      <path d={box(-a, -eaves, w, eaves)} fill={c(wall)} /><path d={box(a - 16, -eaves, 16, eaves) + box(-a, -eaves, w, 9)} fill={INK} fillOpacity={0.12 * (1 - haze)} />
       {/* corner stones, cornices */}
-      {!haze && <path d={range(Math.floor((eaves - shop) / 13)).map((i) => box(-a, -shop - 13 * (i + 1) + 2, i % 2 ? 12 : 8, 10) + box(a - (i % 2 ? 12 : 8), -shop - 13 * (i + 1) + 2, i % 2 ? 12 : 8, 10)).join("")} fill={c("#FFFDF6")} opacity="0.75" />}
+      {!haze && <path d={range(Math.floor((eaves - shop) / 13)).map((i) => box(-a, -shop - 13 * (i + 1) + 2, i % 2 ? 12 : 8, 10) + box(a - (i % 2 ? 12 : 8), -shop - 13 * (i + 1) + 2, i % 2 ? 12 : 8, 10)).join("")} fill={c("#FFFDF6")} fillOpacity="0.75" />}
       {/* a shop below: glass, blind, sign */}
       <path d={box(-a + 10, -shop + 26, w * 0.52, shop - 32)} fill={c(blend(GLASS, LAMP, look.lit))} stroke={c(INK)} strokeWidth="2.6" /><path d={box(a - w * 0.3, -shop + 20, w * 0.18, shop - 20)} fill={c("#7A4A2A")} stroke={c(INK)} strokeWidth="2.6" />
       <path d={`M${fine(-a + 10 + w * 0.26)} ${fine(-shop + 26)}v${fine(shop - 32)}M${fine(-a + 14)} -7h${fine(w * 0.5)}`} stroke={c("#FFFFFF")} strokeWidth="2.4" fill="none" />
@@ -190,7 +190,7 @@ const Tower: React.FC<Look> = ({ w, h, haze, lit }) => {
   const top = h * 0.62;
   return (
     <g>
-      <path d={box(-a, -top, w, top)} fill={c("#E3D3B4")} stroke={c(INK)} strokeWidth="4" /><path d={box(a - 16, -top, 16, top)} fill={c(INK)} opacity="0.12" />
+      <path d={box(-a, -top, w, top)} fill={c("#E3D3B4")} stroke={c(INK)} strokeWidth="4" /><path d={box(a - 16, -top, 16, top)} fill={c(INK)} fillOpacity="0.12" />
       <path d={poly([[-a - 5, -top], [-a * 0.3, -top - h * 0.12], [0, -h], [a * 0.3, -top - h * 0.12], [a + 5, -top]])} fill={c("#5FA88E")} stroke={c(INK)} strokeWidth="4" />
       <path d={`M0 ${fine(-h)}v-14M-5 ${fine(-h - 9)}h10`} stroke={c(INK)} strokeWidth="3" fill="none" />
       <path d={[-0.45, 0.45].map((x) => `M${fine(a * x - 8)} ${fine(-top + 40)}v-16q8 -12 16 0v16Z`).join("")} fill={c(blend("#4A5672", LAMP, lit))} stroke={c(INK)} strokeWidth="2" />
@@ -244,7 +244,7 @@ const Standing: React.FC<{ house: House; bent: Bent; z: number; deep: number; gr
         return (
           <React.Fragment key={i}>
             <path d={poly([q, r, r2, q2])} fill={c(blend(isWall ? wall : roof, INK, isWall ? 0.24 : 0.1))} stroke={c(INK)} strokeWidth={4 * p.f} />
-            {!isWall && !haze && <path d={[0.25, 0.5, 0.75].map((k) => poly([[mix(q[0], r[0], k), mix(q[1], r[1], k)], [mix(q2[0], r2[0], k), mix(q2[1], r2[1], k)]], true)).join("") + [0.3, 0.6].map((k) => poly([[mix(q[0], q2[0], k), mix(q[1], q2[1], k)], [mix(r[0], r2[0], k), mix(r[1], r2[1], k)]], true)).join("")} stroke={INK} strokeWidth="1.8" opacity="0.4" fill="none" />}
+            {!isWall && !haze && <path d={[0.25, 0.5, 0.75].map((k) => poly([[mix(q[0], r[0], k), mix(q[1], r[1], k)], [mix(q2[0], r2[0], k), mix(q2[1], r2[1], k)]], true)).join("") + [0.3, 0.6].map((k) => poly([[mix(q[0], q2[0], k), mix(q[1], q2[1], k)], [mix(r[0], r2[0], k), mix(r[1], r2[1], k)]], true)).join("")} stroke={INK} strokeWidth="1.8" strokeOpacity="0.4" fill="none" />}
           </React.Fragment>
         );
       })}
@@ -300,7 +300,7 @@ const Lamp: React.FC<{ s: number; bent: Bent; lit: number }> = ({ s, bent, lit }
   const p = bent.at(s, -118);
   return (
     <g transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${((-p.turn * 180) / Math.PI).toFixed(3)}) scale(${p.f.toFixed(4)})`} stroke={INK} strokeWidth="3">
-      {lit > 0 && <circle cy="-128" r="46" fill={LAMP} opacity={fine(lit * 0.34)} stroke="none" />}
+      {lit > 0 && <circle cy="-128" r="46" fill={LAMP} fillOpacity={fine(lit * 0.34)} stroke="none" />}
       <path d="M-9 0h18l-5 -14h-8Z" fill="#2C3D63" /><path d="M0 -12V-116" strokeWidth="7" /><path d="M0 -12V-116" stroke="#4A5672" strokeWidth="2.4" />
       <path d="M-8 -116h16l5 -24h-26Z" fill={blend("#EAF2FD", LAMP, lit)} /><path d="M-15 -140h30l-10 -11h-10Z" fill="#2C3D63" />
     </g>

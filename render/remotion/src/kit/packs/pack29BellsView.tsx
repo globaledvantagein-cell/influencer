@@ -1,6 +1,7 @@
 import React, { useId, useMemo } from "react";
 import { useKitConfig } from "../clock";
 import { Full, INK, mix, type ObjectFx, OnObject, range, type SceneFx, useFx } from "../vfxTools";
+import { LayerFloor } from "./layerTools";
 import { type Bell, COUNT, enterOf, FLIGHT, type Garland, garlandOf, lightsOf, type State, stateOf } from "./pack29Bells";
 import { CARD, JobCard, LETTERS } from "./pack29Card";
 import { ellipse, hump, n1, n2, nudge, open, type P, type Page, pageOf, plate, poly, rnd, soft } from "./pack29Page";
@@ -29,11 +30,11 @@ const BellView: React.FC<{ bell: Bell; hang: P; turn: number; clap: number; id: 
         <path d={ellipse(0, 0.02, 0.96, 0.2)} fill="#5A3606" stroke={INK} strokeWidth={line} />
         <g transform={`rotate(${n2((-(clap - turn) * 180) / Math.PI)} 0 -1.150)`}><path d="M0 -0.300V0.120" stroke={INK} strokeWidth="0.12" /><circle cy="0.2" r="0.17" fill="#B7C3D8" stroke={INK} strokeWidth={line} /><circle cx="-0.05" cy="0.15" r="0.05" fill="#FFFFFF" /></g>
         <path d={BODY} fill={`url(#${id}brass)`} stroke={INK} strokeWidth={line * 1.15} />
-        <path d={SHADE} fill="#7A4A06" opacity="0.28" /><path d={SHINE} fill="#FFF7D6" opacity="0.8" />
+        <path d={SHADE} fill="#7A4A06" fillOpacity="0.28" /><path d={SHINE} fill="#FFF7D6" fillOpacity="0.8" />
         <path d={band(-0.33, 0.8, 0.2) + band(-0.24, 0.84, 0.2) + band(-1.12, 0.62, 0.14)} fill="none" stroke="#8D5A0C" strokeWidth={0.036} />
-        {isBig ? <text y="-0.440" fontSize="0.46" textAnchor="middle" fill="#7A4A06" letterSpacing="0.03" {...LETTERS}>JOBS</text> : <path d="M0 -0.930L0.080 -0.720L0.300 -0.710L0.130 -0.570L0.190 -0.350L0 -0.480L-0.190 -0.350L-0.130 -0.570L-0.300 -0.710L-0.080 -0.720Z" fill="#A86F0E" opacity="0.75" />}
-        <path d={band(0.01, 0.97, 0.26)} fill="none" stroke="#FFE9A8" strokeWidth={0.06} opacity="0.9" />
-        {glow > 0.01 && <path d={BODY} fill="#FFF3BF" opacity={n2(0.5 * glow)} />}
+        {isBig ? <text y="-0.440" fontSize="0.46" textAnchor="middle" fill="#7A4A06" letterSpacing="0.03" {...LETTERS}>JOBS</text> : <path d="M0 -0.930L0.080 -0.720L0.300 -0.710L0.130 -0.570L0.190 -0.350L0 -0.480L-0.190 -0.350L-0.130 -0.570L-0.300 -0.710L-0.080 -0.720Z" fill="#A86F0E" fillOpacity="0.75" />}
+        <path d={band(0.01, 0.97, 0.26)} fill="none" stroke="#FFE9A8" strokeWidth={0.06} strokeOpacity="0.9" />
+        {glow > 0.01 && <path d={BODY} fill="#FFF3BF" fillOpacity={n2(0.5 * glow)} />}
         {/* the bow at the crown */}
         <g stroke={INK} strokeWidth={line} fill={main}><path d="M0 -1.600C-0.200 -1.900 -0.560 -1.880 -0.520 -1.640C-0.500 -1.440 -0.180 -1.460 0 -1.600Z" /><path d="M0 -1.600C0.200 -1.900 0.560 -1.880 0.520 -1.640C0.500 -1.440 0.180 -1.460 0 -1.600Z" fill={dark} /><circle cy="-1.600" r="0.120" /></g>
       </g>
@@ -91,12 +92,12 @@ const Dusk: React.FC<{ page: Page; t: number; id: string; isLite: boolean }> = (
   return (
     <g opacity={n2(come)}>
       <rect x="-10" y={n1(top)} width={W + 20} height={n1(H - top + 10)} fill={`url(#${id}dusk)`} />
-      <path d={far.d} fill="#6A5591" opacity="0.85" />
-      {range(3).map((part) => <path key={part} d={pane(far.panes, 9 * k, 13 * k, part)} fill="#FFC46B" opacity={n2(0.5 + 0.25 * Math.sin(t * 0.021 + part * 2))} />)}
+      <path d={far.d} fill="#6A5591" fillOpacity="0.85" />
+      {range(3).map((part) => <path key={part} d={pane(far.panes, 9 * k, 13 * k, part)} fill="#FFC46B" fillOpacity={n2(0.5 + 0.25 * Math.sin(t * 0.021 + part * 2))} />)}
       {/* bokeh: every far lamp is a disc with a brighter edge, as a wide open lens draws it */}
-      {lights.map(({ x, y, r, tone, o }, i) => <g key={i} opacity={n2(o)}><circle cx={n1(x)} cy={n1(y)} r={n1(r)} fill={LIGHTS[tone]} opacity="0.72" /><circle cx={n1(x)} cy={n1(y)} r={n1(r - 1.5)} fill="none" stroke="#FFF1CF" strokeWidth={n1(1.5 + r * 0.05)} opacity="0.9" /></g>)}
+      {lights.map(({ x, y, r, tone, o }, i) => <g key={i} opacity={n2(o)}><circle cx={n1(x)} cy={n1(y)} r={n1(r)} fill={LIGHTS[tone]} fillOpacity="0.72" /><circle cx={n1(x)} cy={n1(y)} r={n1(r - 1.5)} fill="none" stroke="#FFF1CF" strokeWidth={n1(1.5 + r * 0.05)} strokeOpacity="0.9" /></g>)}
       <path d={front.d} fill="#231B45" />
-      {range(3).map((part) => <path key={part} d={pane(front.panes, 13 * k, 18 * k, part)} fill="#FFD58A" opacity={n2(0.7 + 0.25 * Math.sin(t * 0.027 + part * 2.1))} />)}
+      {range(3).map((part) => <path key={part} d={pane(front.panes, 13 * k, 18 * k, part)} fill="#FFD58A" fillOpacity={n2(0.7 + 0.25 * Math.sin(t * 0.027 + part * 2.1))} />)}
     </g>
   );
 };
@@ -125,7 +126,7 @@ const Rings: React.FC<{ g: Garland; state: State; t: number; page: Page }> = ({ 
         const o = soft(age, 0, 8) * (1 - soft(age, 14, 58)) * (0.25 + 0.75 * s.hard);
         // flat rings in space: they never rise to the words, nor sink into them on 16:9
         const ry = Math.min(rx * 0.3, y - floor, isShort ? 999 : page.isWide ? 200 : Math.max(20, wordsTop - 22 - y));
-        return <g key={`${s.bell}-${s.at}`} opacity={n2(o)}><ellipse cx={n1(x)} cy={n1(y)} rx={n1(rx)} ry={n1(ry)} stroke={soft2} strokeWidth={n1(20 * (1 - age / 66))} opacity="0.32" /><ellipse cx={n1(x)} cy={n1(y)} rx={n1(rx)} ry={n1(ry)} stroke={main} strokeWidth={n1(6.5 * (1 - age / 66))} /><ellipse cx={n1(x)} cy={n1(y)} rx={n1(rx * 0.76)} ry={n1(ry * 0.76)} stroke="#FFFFFF" strokeWidth={n1(2.6 * (1 - age / 66))} opacity="0.8" /></g>;
+        return <g key={`${s.bell}-${s.at}`} opacity={n2(o)}><ellipse cx={n1(x)} cy={n1(y)} rx={n1(rx)} ry={n1(ry)} stroke={soft2} strokeWidth={n1(20 * (1 - age / 66))} strokeOpacity="0.32" /><ellipse cx={n1(x)} cy={n1(y)} rx={n1(rx)} ry={n1(ry)} stroke={main} strokeWidth={n1(6.5 * (1 - age / 66))} /><ellipse cx={n1(x)} cy={n1(y)} rx={n1(rx * 0.76)} ry={n1(ry * 0.76)} stroke="#FFFFFF" strokeWidth={n1(2.6 * (1 - age / 66))} strokeOpacity="0.8" /></g>;
       })}
       {range(COUNT).map((b) => {
         const first = strikes.find((s) => s.bell === b);
@@ -148,9 +149,9 @@ const Rings: React.FC<{ g: Garland; state: State; t: number; page: Page }> = ({ 
         const fill = soft(age, 18, 36);
         return (
           <g key={b} transform={`translate(${n1(x)} ${n1(y)}) rotate(${n1((g.bells[b].slot < 3 ? -1 : 1) * 16 * hump(p, 1))})`} opacity={n2(soft(age, 0, 7))}>
-            <path d={plate(0, 0, w + 14, h + 14, mix(r * 1.2, 26 * size, morph))} stroke="#FFD98A" strokeWidth="9" opacity={n2(0.55 * (1 - 0.6 * fill))} />
+            <path d={plate(0, 0, w + 14, h + 14, mix(r * 1.2, 26 * size, morph))} stroke="#FFD98A" strokeWidth="9" strokeOpacity={n2(0.55 * (1 - 0.6 * fill))} />
             {fill > 0 && <g transform={`scale(${n2(w / CARD.w)} ${n2(h / CARD.h)})`} opacity={n2(fill)}><JobCard n={g.bells[b].slot} tick={0} tone={[0, 1, 2, 3, 4, 0, 1][g.bells[b].slot]} /></g>}
-            <path d={plate(0, 0, w, h, mix(r, 18 * size, morph))} stroke={isShort ? "#FFF3C9" : "#F0A21C"} strokeWidth="5" opacity={n2(1 - fill)} />
+            <path d={plate(0, 0, w, h, mix(r, 18 * size, morph))} stroke={isShort ? "#FFF3C9" : "#F0A21C"} strokeWidth="5" strokeOpacity={n2(1 - fill)} />
           </g>
         );
       })}
@@ -207,6 +208,8 @@ export const BellPetals: React.FC<ObjectFx> = (props) => {
   const unit = 200 / size;
   const [rx, ry] = [118, Math.min(100, 74 + room)];
   const scale = 0.36;
+  const edge = (W / 2) * unit; // of the page, from the middle of the object
+  const half = Math.min(edge + 90, 230);
   const petals = range(COUNT).map((b) => {
     const slot = isShort ? [1, 5, 2, 4, 0, 6, 3][b] : b;
     const deg = -210 + slot * 40;
@@ -221,13 +224,14 @@ export const BellPetals: React.FC<ObjectFx> = (props) => {
     const bend: P = isShort ? [100 + side * 190, goal[1] - 30] : [goal[0] + side * 24, goal[1] - 110];
     const v = 1 - p;
     return { b, slot, p, pulse, x: v * v * start[0] + 2 * v * p * bend[0] + p * p * goal[0], y: Math.max(isShort ? 26 - room : -999, v * v * start[1] + 2 * v * p * bend[1] + p * p * goal[1]), turn: (deg + 90) * 0.42 * soft(p, 0.35, 1) + sway - side * 22 * hump(p, 1), landed: t - from - FLIGHT };
-  }).filter(({ p }) => p > 0);
+  }).filter(({ p, x }) => p > 0 && Math.abs(x - 100) < edge + 46);
   return (
     <OnObject size={size} opacity={seen} isBehind>
+      <LayerFloor box={[100 - half, 10 - room, 2 * half, 190 + room]} />
       {petals.map(({ slot, x, y, turn, landed, pulse }) => (
         <g key={slot} transform={`translate(${n2(x)} ${n2(y)}) rotate(${n2(turn)}) scale(${n2(scale * (1 + 0.05 * pulse))})`}>
-          {landed > -8 && landed < 50 && <path d={plate(0, 0, CARD.w + 14 + landed * 1.1, CARD.h + 14 + landed * 1.1, 26)} fill="none" stroke="#FFC53D" strokeWidth={n1(9 * (1 - (landed + 8) / 58))} opacity={n2(soft(landed, -8, 4) * (1 - soft(landed, 10, 50)))} />}
-          {pulse > 0.01 && <path d={plate(0, 0, CARD.w + 16, CARD.h + 16, 26)} fill="none" stroke="#FFC53D" strokeWidth="9" opacity={n2(pulse * 0.8)} />}
+          {landed > -8 && landed < 50 && <path d={plate(0, 0, CARD.w + 14 + landed * 1.1, CARD.h + 14 + landed * 1.1, 26)} fill="none" stroke="#FFC53D" strokeWidth={n1(9 * (1 - (landed + 8) / 58))} strokeOpacity={n2(soft(landed, -8, 4) * (1 - soft(landed, 10, 50)))} />}
+          {pulse > 0.01 && <path d={plate(0, 0, CARD.w + 16, CARD.h + 16, 26)} fill="none" stroke="#FFC53D" strokeWidth="9" strokeOpacity={n2(pulse * 0.8)} />}
           <JobCard n={slot} tick={soft(landed, 0, 20)} tone={[0, 1, 2, 3, 4, 0, 1][slot]} />
         </g>
       ))}

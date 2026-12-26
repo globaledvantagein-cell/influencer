@@ -1,6 +1,7 @@
 import React from "react";
 import { INK, mix, pick, range } from "../vfxTools";
 import { FONT } from "../theme";
+import { CutOut } from "./layerTools";
 import { box, fine, oval, poly, type Spot } from "./pack28Tools";
 import { blend, settleIn, soft } from "./softMotion";
 
@@ -88,7 +89,7 @@ export const Shelf: React.FC<{ t: number; from: Spot; high: number; swing?: numb
   const back = soft(t, at + 44, at + 70);
   return (
     <g>
-      <path d={box(-w / 2, -4, w + 26, 8)} fill={INK} opacity={fine(0.14 * soft(t, at + 20, at + 40))} />
+      <path d={box(-w / 2, -4, w + 26, 8)} fill={INK} fillOpacity={fine(0.14 * soft(t, at + 20, at + 40))} />
       {back > 0 && <path d={box(-w / 2 + 4, -h + 4, w - 8, (h - 14) * back)} fill="#F6E3C2" stroke={INK} strokeWidth="2" />}
       {range(boards + 1).map((i) => <Part key={i} way={fly(t, at + 14 + i * 7, from, [0, -14 - i * gap], (i % 2 ? 26 : -22) * swing)}>{wood(box(-w / 2 + b, -b / 2, w - b * 2, b))}<path d={box(-w / 2 + b + 2, b / 2 - 3, w - b * 2 - 4, 2.4)} fill={TONE.woodD} /></Part>)}
       <Part way={fly(t, at, from, [-w / 2 + b / 2, 0], -70 * swing)}>{wood(box(-b / 2, -h, b, h))}<path d={`M0 ${fine(-h + 24)}V-24`} stroke={TONE.woodL} strokeWidth="2" /></Part>
@@ -112,7 +113,7 @@ export const Sofa: React.FC<{ t: number; from: Spot }> = ({ t, from }) => {
   const e = { stroke: INK, strokeWidth: 3.2 };
   return (
     <g>
-      <path d={box(-140, -3, 300, 7)} fill={INK} opacity={(0.14 * soft(t, at + 20, at + 40)).toFixed(3)} />
+      <path d={box(-140, -3, 300, 7)} fill={INK} fillOpacity={(0.14 * soft(t, at + 20, at + 40)).toFixed(3)} />
       {[-118, 118].map((x, i) => <Part key={x} way={fly(t, at + i * 4, from, [x, 0], 80)}><path d="M-5 -16H5L3 0H-3Z" fill={TONE.woodD} {...e} /></Part>)}
       <Part way={fly(t, at + 10, from, [0, -14], -24)}><path d="M-128 0V-26H128V0Z" fill="#1554C0" {...e} /></Part>
       <Part way={fly(t, at + 18, from, [0, -36], 20)}><path d="M-112 0V-66Q-112 -80 -98 -80H98Q112 -80 112 -66V0Z" fill="#1F6FEB" {...e} /><path d="M0 -76V-2M-98 -72H-10M10 -72H98" stroke="#1554C0" strokeWidth="2.6" fill="none" /></Part>
@@ -131,7 +132,7 @@ export const FloorLamp: React.FC<{ t: number; id: string; high: number }> = ({ t
   const top = -high * k;
   return (
     <g stroke={INK} strokeWidth="3" opacity={soft(k, 0, 0.3).toFixed(3)}>
-      {on > 0 && <><circle cy={fine(-high + 30)} r="190" fill={`url(#${id}l)`} opacity={(on * (0.94 + 0.06 * Math.sin(t / 17))).toFixed(3)} stroke="none" /><path d={poly([[-30, -high + 40], [30, -high + 40], [92, 0], [-92, 0]])} fill="#FFE08A" opacity={(on * 0.28).toFixed(3)} stroke="none" /></>}
+      {on > 0 && <><circle cy={fine(-high + 30)} r="190" fill={`url(#${id}l)`} fillOpacity={(on * (0.94 + 0.06 * Math.sin(t / 17))).toFixed(3)} stroke="none" /><path d={poly([[-30, -high + 40], [30, -high + 40], [92, 0], [-92, 0]])} fill="#FFE08A" fillOpacity={(on * 0.28).toFixed(3)} stroke="none" /></>}
       <path d="M-24 0Q-24 -8 0 -8T24 0Z" fill="#2C3D63" /><path d={`M0 -7V${fine(Math.min(-8, top + 40))}`} strokeWidth="7" /><path d={`M0 -7V${fine(Math.min(-8, top + 40))}`} stroke="#9AA3B2" strokeWidth="2.6" />
       <g transform={`translate(0 ${fine(Math.min(-54, top))})`}><path d="M-20 0H20L36 46H-36Z" fill={blend("#F7EBD3", "#FFD66B", on)} /><path d="M-31 34H31" stroke="#E0A211" strokeWidth="2.6" /><path d="M14 46v14" strokeWidth="1.8" /><circle cx="14" cy="62" r="3" fill="#FFC53D" strokeWidth="1.8" /></g>
     </g>
@@ -167,20 +168,20 @@ export const Balcony: React.FC<{ t: number; id: string; wide: number; high: numb
   const leaves = box(-w + 8, -h + 8, w - 8, h - 10) + box(0, -h + 8, w - 8, h - 10);
   return (
     <g transform={`translate(0 ${fine((1 - k) * 26)})`} opacity={soft(k, 0, 0.7).toFixed(3)}>
-      <defs><clipPath id={`${id}d`}><path d={box(-w + 9, -h + 9, wide - 18, h - 12)} /></clipPath><linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={up} /><stop offset="1" stopColor={down} /></linearGradient></defs>
+      <defs><linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={up} /><stop offset="1" stopColor={down} /></linearGradient></defs>
       <path d={box(-w - 8, -h - 8, wide + 16, h + 8)} fill="#FFFDF6" stroke={INK} strokeWidth="3.6" />
-      <g clipPath={`url(#${id}d)`}>
+      <CutOut id={`${id}d`} d={box(-w + 9, -h + 9, wide - 18, h - 12)} box={[-w, -h, wide, h]}>
         <path d={box(-w, -h, wide, h)} fill={`url(#${id}s)`} />
-        <path d={range(9).map((i) => oval(-w + 14 + pick(i, "stx") * (wide - 28), -h + 14 + pick(i, "sty") * h * 0.3, 1.8)).join("")} fill="#FFF6D8" opacity={(soft(d, 0.6, 1) * (0.86 + 0.14 * Math.sin(t / 21))).toFixed(3)} />
+        <path d={range(9).map((i) => oval(-w + 14 + pick(i, "stx") * (wide - 28), -h + 14 + pick(i, "sty") * h * 0.3, 1.8)).join("")} fill="#FFF6D8" fillOpacity={(soft(d, 0.6, 1) * (0.86 + 0.14 * Math.sin(t / 21))).toFixed(3)} />
         <circle cx={fine(mix(-w * 0.2, w * 0.86, sun))} cy={fine(-h * 0.5 - Math.sin(Math.PI * mix(0.32, 1.02, sun)) * h * 0.4)} r="19" fill={blend("#FFF1B8", "#F0703A", d)} stroke={blend("#FFC53D", "#C8492F", d)} strokeWidth="2.6" />
-        <path d={`M${fine(-w - 60 + sun * 90)} ${fine(-h * 0.82)}q10 -16 26 -8q14 -14 28 2q18 0 14 14h-72q-8 -4 4 -8Z`} fill={blend("#FFFFFF", "#F7C6B0", d)} opacity="0.9" />
+        <path d={`M${fine(-w - 60 + sun * 90)} ${fine(-h * 0.82)}q10 -16 26 -8q14 -14 28 2q18 0 14 14h-72q-8 -4 4 -8Z`} fill={blend("#FFFFFF", "#F7C6B0", d)} fillOpacity="0.9" />
         <path d={poly([[-w, -40], [-w, -h * 0.4], [-w * 0.62, -h * 0.52], [-w * 0.24, -h * 0.4], [-w * 0.24, -h * 0.34], [w * 0.2, -h * 0.34], [w * 0.2, -h * 0.46], [w, -h * 0.46], [w, -40]])} fill={blend("#B9C6E6", "#4B5688", d)} stroke={blend("#8E9BC4", "#2C3D63", d)} strokeWidth="2.4" />
         <path d={[[-0.78, 0.36], [-0.5, 0.36], [-0.78, 0.26], [-0.5, 0.26], [0.32, 0.38], [0.56, 0.38], [0.8, 0.38], [0.32, 0.28], [0.56, 0.28], [0.8, 0.28], [-0.1, 0.27]].map(([x, y]) => box(w * x - 5, -h * y - 6, 10, 13)).join("")} fill={blend("#DDEBFF", "#FFD66B", soft(d, 0.55, 0.9))} />
         <path d={oval(w * 0.02, -h * 0.27, 25) + oval(-w * 0.18, -h * 0.22, 20)} fill={blend("#3DBB74", "#1E5B4A", d)} stroke={blend("#17804A", "#163C3A", d)} strokeWidth="2.6" />
         {/* railing with a flower box */}
         <path d={`M${-w} -62H${w}M${-w} -10H${w}` + range(9).map((i) => `M${fine(-w + 6 + (i * (wide - 12)) / 8)} -62V-6`).join("")} stroke={INK} strokeWidth="3" fill="none" />
         <path d={box(-w * 0.62, -70, w * 1.1, 17)} fill="#8A5A2B" stroke={INK} strokeWidth="2.6" /><path d={range(9).map((i) => oval(-w * 0.56 + i * w * 0.122, -74 - (i % 2) * 5, 6.5)).join("")} fill="#DD1F26" stroke={INK} strokeWidth="1.6" />
-      </g>
+      </CutOut>
       <path d={leaves} fill="none" stroke={INK} strokeWidth="11" /><path d={leaves} fill="none" stroke="#FFFDF6" strokeWidth="6" />
       <path d={poly([[-w + 22, -h * 0.62], [-w + 48, -h * 0.88]], true) + poly([[-w + 22, -h * 0.5], [-w + 64, -h * 0.9]], true) + poly([[18, -h * 0.62], [44, -h * 0.88]], true)} stroke="#FFFFFF" strokeWidth="5" opacity="0.5" />
       <path d="M8 -132v-16M8 -140h12" stroke={INK} strokeWidth="5" fill="none" />
@@ -217,12 +218,12 @@ export const MovingBox: React.FC<{ t: number; word: string; late: number; k: num
   const right: Spot[] = [[w, -h], [w + dx, -h - dy], [w + dx - c * 66, -h - dy - s * 18], [w - c * 66, -h - s * 18]];
   return (
     <g transform={`translate(0 ${fine(flat * 40)}) scale(${k})`} opacity={(1 - soft(flat, 0.45, 1)).toFixed(3)} stroke={INK} strokeWidth="3.4">
-      <path d={poly([[-w, 4], [w + 30, 4], [w + dx + 30, -dy + 4], [w, -dy]])} fill={INK} opacity="0.16" stroke="none" />
+      <path d={poly([[-w, 4], [w + 30, 4], [w + dx + 30, -dy + 4], [w, -dy]])} fill={INK} fillOpacity="0.16" stroke="none" />
       <path d={poly(behind)} fill={TONE.cardD} />
       <path d={poly([[-w, -h], [-w + dx, -h - dy], [w + dx, -h - dy], [w, -h]])} fill="#8A5A2B" />
       <path d={poly([[w, 0], [w + dx, -dy], [w + dx, -h - dy], [w, -h]])} fill={TONE.cardD} />
       <path d={poly([[-w, 0], [w, 0], [w, -h], [-w, -h]])} fill={TONE.card} />
-      <path d={poly([[-10, 0], [10, 0], [10, -h], [-10, -h]])} fill={TONE.cardL} stroke="none" opacity="0.9" />
+      <path d={poly([[-10, 0], [10, 0], [10, -h], [-10, -h]])} fill={TONE.cardL} stroke="none" fillOpacity="0.9" />
       <g opacity={(1 - soft(flat, 0.05, 0.4)).toFixed(3)}>
         <path d="M-17 -66h34v13h-34Z" fill="#8A5A2B" /><text x="-8" y="-18" textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize="30" fill={INK} stroke="none">{word}</text>
         <path d={icon === "up" ? "M42 -52V-72M42 -74l-7 9M42 -74l7 9M58 -52V-72M58 -74l-7 9M58 -74l7 9" : "M42 -76H58Q58 -62 50 -61V-51M43 -50H57M42 -76Q42 -62 50 -61"} fill="none" strokeWidth="2.8" />
@@ -253,7 +254,7 @@ export const WallThings: React.FC<{ t: number; high: number }> = ({ t, high }) =
           <path d="M0 4V-14" strokeWidth="5" transform={`rotate(${fine(hour * 30)})`} /><path d="M0 5V-21" strokeWidth="3" stroke="#DD1F26" transform={`rotate(${fine(hour * 90)})`} /><circle r="3" fill={INK} />
         </g>
       )}
-      {string > 0 && <g opacity={string.toFixed(3)}><path d={poly(sag, true)} fill="none" strokeWidth="2.4" />{lights > 0 && <path d={bulbs.map(([x, y]) => oval(x, y + 8, 15)).join("")} fill="#FFD66B" opacity={(0.34 * lights).toFixed(3)} stroke="none" />}<path d={bulbs.map(([x, y]) => oval(x, y + 8, 5, 6.4)).join("")} fill={blend("#F7EBD3", "#FFD66B", lights)} strokeWidth="2" /></g>}
+      {string > 0 && <g opacity={string.toFixed(3)}><path d={poly(sag, true)} fill="none" strokeWidth="2.4" />{lights > 0 && <path d={bulbs.map(([x, y]) => oval(x, y + 8, 15)).join("")} fill="#FFD66B" fillOpacity={(0.34 * lights).toFixed(3)} stroke="none" />}<path d={bulbs.map(([x, y]) => oval(x, y + 8, 5, 6.4)).join("")} fill={blend("#F7EBD3", "#FFD66B", lights)} strokeWidth="2" /></g>}
     </g>
   );
 };
@@ -269,7 +270,7 @@ export const Table: React.FC<{ t: number; from: Spot }> = ({ t, from }) => {
       {mug > 0 && (
         <g transform={`translate(-12 ${fine(-46 - (1 - mug) * 18)})`} opacity={soft(mug, 0, 0.6).toFixed(3)}>
           <path d="M9 -16q12 0 10 8t-12 6" fill="none" strokeWidth="3.4" /><path d="M-10 -20H10V-2Q0 3 -10 -2Z" fill="#1F6FEB" /><path d={oval(0, -20, 10, 3)} fill="#7A4A2A" strokeWidth="2" />
-          <path d={[-4, 4].map((x, i) => `M${x} -27q${fine(5 * Math.sin(t / 15 + i))} -7 0 -13t0 -11`).join("")} fill="none" stroke="#FFFFFF" strokeWidth="3" opacity={(0.7 * soft(t, at + 60, at + 84) * (0.8 + 0.2 * Math.sin(t / 19))).toFixed(3)} />
+          <path d={[-4, 4].map((x, i) => `M${x} -27q${fine(5 * Math.sin(t / 15 + i))} -7 0 -13t0 -11`).join("")} fill="none" stroke="#FFFFFF" strokeWidth="3" strokeOpacity={(0.7 * soft(t, at + 60, at + 84) * (0.8 + 0.2 * Math.sin(t / 19))).toFixed(3)} />
         </g>
       )}
     </g>

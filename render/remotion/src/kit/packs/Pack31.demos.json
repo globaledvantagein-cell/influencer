@@ -1,0 +1,6 @@
+[
+  {"vfx": "scannerGate", "text": "Why your CV gets no answer", "icon": "cv", "dur": 210},
+  {"vfx": "doorsOpen", "text": "Your second chance", "icon": "briefcase", "dur": 195},
+  {"vfx": "callComesIn", "text": "You got the interview", "icon": "phone", "dur": 225},
+  {"vfx": "answerPuzzle", "text": "What they really want to hear", "icon": "question", "dur": 240}
+]

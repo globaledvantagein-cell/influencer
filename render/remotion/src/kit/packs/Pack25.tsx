@@ -3,6 +3,7 @@ import { EASE } from "../motion";
 import { deriveZone, type SceneZone } from "../textZone";
 import { FONT } from "../theme";
 import { Full, INK, mix, type ObjectFx, OnObject, pick, ramp, range, type SceneFx, useFx } from "../vfxTools";
+import { CutOut } from "./layerTools";
 import type { Pack } from "./pack";
 import { hump, inOut, settle, soft as softly, standUp } from "./packTiming";
 import { arcAt, corkAt, floatAt, JOURNEY, nightAt, NIGHT, DAWN, openAt, OPENS, POPS, seaAt, travelled, windAt } from "./pack25Bottle";
@@ -94,7 +95,7 @@ const Sanderling: React.FC<{ x: number; y: number; k: number; run: number; go: n
   const leg = (s: number) => { const a = mix(s * 5 - 2, Math.sin(run + s * Math.PI) * 9, go); const up = go * Math.max(0, Math.cos(run + s * Math.PI)) ** 2 * 6; return `M${s * 6 - 2} 12L${n1(s * 4 + a * 0.4 - 4)} ${n1(20 - up)}L${n1(s * 5 + a)} ${n1(31 - up)}l5 1`; };
   return (
     <g transform={`translate(${n1(x)} ${n1(y - go * Math.sin(run) ** 2 * 3)}) scale(${n1(look * k * 10)} ${n1(k * 10)}) scale(0.1)`}>
-      <path d={ellipse(2, 33, 26, 5)} fill={SAND.dark} opacity="0.35" />
+      <path d={ellipse(2, 33, 26, 5)} fill={SAND.dark} fillOpacity="0.35" />
       <path d={leg(0) + leg(1)} fill="none" stroke={INK} strokeWidth="4.4" />
       <path d="M-34 -4C-24 -16 -4 -22 10 -14C22 -8 20 8 8 13C-8 19 -22 10 -34 -4Z" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
       <path d="M-36 -4C-24 -17 -6 -22 8 -14C10 -4 -6 4 -18 1Z" fill="#8E97A8" stroke={INK} strokeWidth="3" /><path d="M-22 -6L-4 -11M-16 -2L0 -6" stroke="#5C6579" strokeWidth="2.4" fill="none" />
@@ -106,13 +107,13 @@ const Sanderling: React.FC<{ x: number; y: number; k: number; run: number; go: n
 /** The roofed wicker chair of German beaches, 220 wide, its feet at 0 0. */
 const BeachChair: React.FC = () => (
   <g stroke={INK} strokeWidth="6">
-    <path d="M-118 2C-60 -10 150 -10 176 6C120 20 -70 20 -118 2Z" fill={SAND.dark} stroke="none" opacity="0.4" />
+    <path d="M-118 2C-60 -10 150 -10 176 6C120 20 -70 20 -118 2Z" fill={SAND.dark} stroke="none" fillOpacity="0.4" />
     <path d="M96 -150L122 -138V-8L98 0Z" fill="#A86F32" />
     <path d="M-98 0V-164Q-98 -224 -40 -224H40Q98 -224 98 -164V0Z" fill="#E2AC62" />
     <path d={`${range(5).map((i) => `M-92 ${-30 - i * 13}H-80M80 ${-30 - i * 13}H92`).join("")}${range(9).map((i) => `M${-64 + i * 16} -218v12`).join("")}${range(6).map((i) => `M-94 ${-108 - i * 14}h14M80 ${-108 - i * 14}h14`).join("")}`} stroke="#A86F32" strokeWidth="5" />
     <path d="M-76 -78V-160Q-76 -204 -36 -204H36Q76 -204 76 -160V-78Z" fill="#FFFFFF" />
     <path d="M-60 -80V-190L-42 -202V-80ZM-26 -80V-202H-8V-80ZM10 -80V-202H28V-80ZM46 -80V-201L62 -190V-80Z" fill="#2B6FD6" stroke="none" />
-    <path d="M-76 -160Q-76 -204 -36 -204H36Q76 -204 76 -160Q50 -184 0 -184T-76 -160Z" fill={INK} stroke="none" opacity="0.22" />
+    <path d="M-76 -160Q-76 -204 -36 -204H36Q76 -204 76 -160Q50 -184 0 -184T-76 -160Z" fill={INK} stroke="none" fillOpacity="0.22" />
     <path d="M-80 -84Q0 -98 80 -84V-56H-80Z" fill="#F4F7FC" /><path d="M-52 -90V-58M-18 -93V-58M18 -93V-58M52 -90V-58" stroke="#DD1F26" strokeWidth="9" />
     <path d="M-104 -92H-74V-80H-104ZM74 -92H104V-80H74Z" fill="#C98A45" />
     <path d="M-84 -52H-6V-8H-84ZM6 -52H84V-8H6Z" fill="#C98A45" /><path d="M-76 -40H-14M-76 -30H-14M-76 -20H-14M14 -40H76M14 -30H76M14 -20H76" stroke="#8F5A26" strokeWidth="3.4" /><path d="M-54 -32h18M36 -32h18" stroke="#F4F7FC" strokeWidth="7" />
@@ -125,7 +126,7 @@ const Crab: React.FC<{ t: number; glad: number; go: number }> = ({ t, glad, go }
   const claw = (s: 1 | -1) => { const up = glad * (16 + 7 * Math.sin(t * 0.17 + (s > 0 ? 1.2 : 0))); const [x, y] = [s * 50, -18 - up]; const bite = 5 + 5 * Math.max(0, Math.sin(t * 0.12 + s)) ** 2; return <g key={s}><path d={`M${s * 28} -8Q${s * 46} -4 ${x} ${n1(y + 6)}`} fill="none" stroke={INK} strokeWidth="13" /><path d={`M${s * 28} -8Q${s * 46} -4 ${x} ${n1(y + 6)}`} fill="none" stroke="#F0563C" strokeWidth="6.5" /><path d={`M${x} ${n1(y + 8)}C${x + s * 19} ${n1(y + 4)} ${x + s * 19} ${n1(y - 17)} ${n1(x + s * bite)} ${n1(y - 23)}L${x + s * 2} ${n1(y - 9)}L${n1(x - s * bite * 0.8)} ${n1(y - 21)}C${x - s * 14} ${n1(y - 10)} ${x - s * 10} ${n1(y + 7)} ${x} ${n1(y + 8)}Z`} fill="#F0563C" stroke={INK} strokeWidth="4" /></g>; };
   return (
     <g>
-      <path d={ellipse(0, 24, 52, 8)} fill={SAND.dark} opacity="0.4" />
+      <path d={ellipse(0, 24, 52, 8)} fill={SAND.dark} fillOpacity="0.4" />
       <path d={[-1, 1].flatMap((s) => range(3).map((i) => { const lift = go * Math.max(0, Math.sin(step + i * 2.1 + (s > 0 ? 1.5 : 0))) ** 2 * 7; const wide = go * Math.cos(step + i * 2.1 + (s > 0 ? 1.5 : 0)) * 5; return `M${s * 24} ${4 + i * 4}L${n1(s * (44 + i * 2) + wide)} ${n1(-2 + i * 7 - lift)}L${n1(s * (54 - i * 3) + wide)} ${n1(18 + i * 5 - lift)}`; })).join("")} fill="none" stroke={INK} strokeWidth="6" />
       {([-1, 1] as const).map(claw)}
       <path d="M-11 -18V-32M11 -18V-32" stroke={INK} strokeWidth="5" />
@@ -161,11 +162,11 @@ const SwashSheet: React.FC<{ plan: BeachPlan; W: number; H: number; t: number; w
   const sheet = `${open(front)}L${open([...fine].reverse().map((x): P => [x, edge(x) + deep * long * 0.82 + 16 * k * Math.sin(x / (52 * k) + wave.seed)])).slice(1)}Z`;
   return (
     <g opacity={ramp(run, 0, 0.24).toFixed(2)}>
-      <path d={open(front)} fill="none" stroke={SAND.dark} strokeWidth={12 * k} opacity={(0.36 * (1 - back * 0.6)).toFixed(3)} transform={`translate(${5 * k} ${-6 * k})`} />
-      <path d={under(0)} fill="#8FE0DC" opacity="0.62" /><path d={under(74 * k)} fill="#54C4D2" opacity="0.6" /><path d={under(190 * k)} fill="#2FA3C6" opacity="0.7" /><path d={under(300 * k)} fill="#1F86B4" opacity="0.6" />
+      <path d={open(front)} fill="none" stroke={SAND.dark} strokeWidth={12 * k} strokeOpacity={(0.36 * (1 - back * 0.6)).toFixed(3)} transform={`translate(${5 * k} ${-6 * k})`} />
+      <path d={under(0)} fill="#8FE0DC" fillOpacity="0.62" /><path d={under(74 * k)} fill="#54C4D2" fillOpacity="0.6" /><path d={under(190 * k)} fill="#2FA3C6" fillOpacity="0.7" /><path d={under(300 * k)} fill="#1F86B4" fillOpacity="0.6" />
       {/* the crest that follows, broken into pieces, and the light on its back */}
       <path d={bore} fill="#FFFFFF" stroke="#8FD3E2" strokeWidth={3 * k} /><path d={streaks} fill="none" stroke="#D8F6F8" strokeWidth={4.6 * k} />
-      {!isLite && <><clipPath id={`${id}foam`}><path d={sheet} /></clipPath><path d={`${sheet}${holes}`} clipPath={`url(#${id}foam)`} fill="#FFFFFF" fillRule="evenodd" opacity={(0.92 - 0.35 * back).toFixed(3)} /></>}
+      {!isLite && <CutOut id={`${id}foam`} d={sheet} box={[-60, 0, W + 120, H + 20]} opacity={(0.92 - 0.35 * back).toFixed(3)}><path d={`M-60 0H${W + 60}V${H + 20}H-60Z${holes}`} fill="#FFFFFF" fillRule="evenodd" /></CutOut>}
       <path d={`${open(front)}L${open(rear).slice(1)}Z`} fill="#FFFFFF" /><path d={open(rear)} fill="none" stroke="#A9DDE6" strokeWidth={5 * k} />
       <path d={open(front)} fill="none" stroke={INK} strokeWidth={n1(mix(5, 3.4, back) * k)} />
     </g>
@@ -223,9 +224,9 @@ const TideBeach: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <path d={blades(1)} fill="#5DA45C" stroke={INK} strokeWidth={2.4 * k} /><path d={blades(2)} fill="#A5D27A" stroke={INK} strokeWidth={2.4 * k} />
         <g transform={`translate(${chair.x} ${n1(chair.y)}) scale(${chair.s}) rotate(-3)`}><BeachChair /></g>
         {/* wet sand is darker, and as long as a film of water stands on it, it mirrors the sky */}
-        <path d={`${open(wet)}L${W + 10} ${H}H-10Z`} fill={SAND.wet} opacity="0.62" /><path d={open(wet)} fill="none" stroke="#FFF6DC" strokeWidth={3.4 * k} strokeDasharray={`${16 * k} ${7 * k} ${4 * k} ${9 * k}`} opacity="0.9" />
-        {t > WASH && <path d={`${open(xs.map((x, i): P => [x, wet[i][1] + 14 * k]))}L${open([...xs].reverse().map((x): P => [x, Math.max(now(x), wetAt(beach, x, t) + 14 * k)])).slice(1)}Z`} fill="#D8ECF4" opacity={(sheen * 0.5).toFixed(2)} />}
-        {t > WASH + 40 && <path d={mirrors} fill="#F3FBFF" opacity={(0.75 * Math.min(1, sheen * 1.8)).toFixed(2)} />}
+        <path d={`${open(wet)}L${W + 10} ${H}H-10Z`} fill={SAND.wet} fillOpacity="0.62" /><path d={open(wet)} fill="none" stroke="#FFF6DC" strokeWidth={3.4 * k} strokeDasharray={`${16 * k} ${7 * k} ${4 * k} ${9 * k}`} strokeOpacity="0.9" />
+        {t > WASH && <path d={`${open(xs.map((x, i): P => [x, wet[i][1] + 14 * k]))}L${open([...xs].reverse().map((x): P => [x, Math.max(now(x), wetAt(beach, x, t) + 14 * k)])).slice(1)}Z`} fill="#D8ECF4" fillOpacity={(sheen * 0.5).toFixed(2)} />}
+        {t > WASH + 40 && <path d={mirrors} fill="#F3FBFF" fillOpacity={(0.75 * Math.min(1, sheen * 1.8)).toFixed(2)} />}
         <Groove {...ab} high={high} left={1 - under} /><Groove {...sage} high={high} left={1} />
         {/* what the second wave carries in */}
         {t > BRING + 8 && SHELL_SPOTS.map(([x, y], i) => {
@@ -235,7 +236,7 @@ const TideBeach: React.FC<SceneFx> = ({ zone, ...fx }) => {
           const s = size * mix(0.88, 1.16, pick(i, "size"));
           const kind = [0, 3, 0, 1, 0, 3, 2, 0, 1][i % 9];
           const cx = mix(x0, x1, go); const cy = mix(y0, y1, go);
-          return cy > H + 40 * k ? null : <g key={i} transform={`translate(${n1(cx)} ${n1(cy)})`}><ellipse cx={n1(s * 0.2)} cy={n1(s * 0.7)} rx={n1(s * 1.05)} ry={n1(s * 0.5)} fill={SAND.dark} opacity="0.4" /><g transform={`rotate(${n1((1 - go) * 200 * (i % 2 ? 1 : -1) + (pick(i, "turn") - 0.5) * 70)}) scale(${n1(s)})`}><Find kind={kind} tone={i} /></g></g>;
+          return cy > H + 40 * k ? null : <g key={i} transform={`translate(${n1(cx)} ${n1(cy)})`}><ellipse cx={n1(s * 0.2)} cy={n1(s * 0.7)} rx={n1(s * 1.05)} ry={n1(s * 0.5)} fill={SAND.dark} fillOpacity="0.4" /><g transform={`rotate(${n1((1 - go) * 200 * (i % 2 ? 1 : -1) + (pick(i, "turn") - 0.5) * 70)}) scale(${n1(s)})`}><Find kind={kind} tone={i} /></g></g>;
         })}
         {/* the calm sea, then every wave on top of it */}
         <path d={`M-10 ${beach.rest}${range(12).map((i) => `Q${n1(((i + 0.5) * W) / 12)} ${n1(beach.rest + (i % 2 ? 9 : -9) * k + 5 * Math.sin(t * 0.05 + i))} ${n1(((i + 1) * W) / 12)} ${beach.rest}`).join("")}V${H + 10}H-10Z`} fill="#45B8CE" stroke="#FFFFFF" strokeWidth={9 * k} />
@@ -243,7 +244,7 @@ const TideBeach: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <path d={range(8).map((i) => { const x = ((i * 0.29 + 0.05) % 1) * W + 16 * Math.sin(t * 0.03 + i); const y = mix(beach.rest + 26 * k, H - 8, (i * 0.41) % 1); const l = mix(28, 62, pick(i, "sea")) * k; return `M${n1(x - l)} ${n1(y)}q${n1(l / 2)} ${n1(-9 * k)} ${n1(l)} 0t${n1(l)} 0`; }).join("")} fill="none" stroke="#E6FAFB" strokeWidth={4.4 * k} />
         {birds.map((b, i) => <Sanderling key={i} {...b} k={k * 1.12} />)}
         {t > 212 && <g transform={`translate(${n1(mix(-90 * k, left + 0.3 * high, crabWay))} ${n1(top - 44 * k)}) scale(${k})`}><Crab t={t} glad={glad} go={softly(t, 212, 224) * (1 - softly(t, 250, 264))} /></g>}
-        {sun > 0 && sun < 1 && <path d={range(9).map((i) => { const a = Math.PI * (1.08 + (i / 8) * 0.84); const [cx, cy, r] = [left + 0.95 * high, top + high * 0.5, high * mix(1.1, 1.32, sun)]; const l = high * 0.17 * Math.sin(Math.PI * sun); return i === 6 || i === 5 ? "" : `M${n1(cx + Math.cos(a) * r)} ${n1(cy + Math.sin(a) * r * 0.72)}l${n1(Math.cos(a) * l)} ${n1(Math.sin(a) * l)}`; }).join("")} stroke="#E2571E" strokeWidth={8 * k} fill="none" opacity={n1(inOut(sun, 1, 0.3, 0.4))} />}
+        {sun > 0 && sun < 1 && <path d={range(9).map((i) => { const a = Math.PI * (1.08 + (i / 8) * 0.84); const [cx, cy, r] = [left + 0.95 * high, top + high * 0.5, high * mix(1.1, 1.32, sun)]; const l = high * 0.17 * Math.sin(Math.PI * sun); return i === 6 || i === 5 ? "" : `M${n1(cx + Math.cos(a) * r)} ${n1(cy + Math.sin(a) * r * 0.72)}l${n1(Math.cos(a) * l)} ${n1(Math.sin(a) * l)}`; }).join("")} stroke="#E2571E" strokeWidth={8 * k} fill="none" strokeOpacity={n1(inOut(sun, 1, 0.3, 0.4))} />}
       </g>
     </Full>
   );
@@ -287,7 +288,7 @@ const TideBank: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <path d={poly(ring(186, 17.5, 0))} fill="#2FA3C6" stroke={INK} strokeWidth="2.2" />
         <path d={poly(ring(170, 15.6, 0))} fill="#6CCFD8" /><path d={poly(ring(dry[0] + 19, dry[1] + 3, 0))} fill="#B5ECE6" />
         <path d={range(9).map((i) => { const a = i * 0.7 + 0.35; return `M${n1(100 + Math.cos(a) * 172 - 8)} ${n1(188 + Math.sin(a) * 14)}q4 -1.6 8 0t8 0`; }).join("")} stroke="#E9FBFB" strokeWidth="1.7" fill="none" />
-        <path d={poly(ring(140, 13.8, 0))} fill={SAND.wet} opacity="0.75" />
+        <path d={poly(ring(140, 13.8, 0))} fill={SAND.wet} fillOpacity="0.75" />
         <path d={`${poly(ring(dry[0] + 7, dry[1] + 1.4, 0.022))}${poly(ring(dry[0], dry[1], 0))}`} fill="#FFFFFF" stroke={INK} strokeWidth="1.1" fillRule="evenodd" />
         <path d="M2 188C20 178 50 175 100 175S182 178 198 188C176 196 24 196 2 188Z" fill={SAND.main} /><path d="M20 184C50 177 146 176 178 184" stroke="#FFF3D0" strokeWidth="2.4" fill="none" /><path d="M30 189q8 -2 16 0t16 0M136 189q8 -2 16 0t16 0" stroke={SAND.shade} strokeWidth="1.8" fill="none" />
         {post.map((p) => (

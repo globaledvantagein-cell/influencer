@@ -1,6 +1,7 @@
 import React, { useId, useMemo } from "react";
 import { Full, INK, mix, pick, range, type SceneFx, useFx } from "../vfxTools";
 import { FONT } from "../theme";
+import { CutOut } from "./layerTools";
 import { Drawn } from "./pack28City";
 import type { House } from "./pack28Bend";
 import { box, fine, hold, keptFree, oval, poly, type Rect, type Spot } from "./pack28Tools";
@@ -30,7 +31,7 @@ const Cafe: React.FC<{ t: number; w: number; h: number; lit: number }> = ({ t, w
   return (
     <g stroke={INK} strokeWidth="3.4">
       <path d={poly([[-a - 14, -wall], [-a + 34, -h], [a - 34, -h], [a + 14, -wall]])} fill="#B5402C" />
-      <path d={range(Math.floor(roof / 13)).map((i) => { const u = (i + 0.6) / (roof / 13); return `M${fine(-a - 12 + 46 * u)} ${fine(-wall - roof * u)}H${fine(a + 12 - 46 * u)}`; }).join("")} strokeWidth="1.8" opacity="0.4" fill="none" />
+      <path d={range(Math.floor(roof / 13)).map((i) => { const u = (i + 0.6) / (roof / 13); return `M${fine(-a - 12 + 46 * u)} ${fine(-wall - roof * u)}H${fine(a + 12 - 46 * u)}`; }).join("")} strokeWidth="1.8" strokeOpacity="0.4" fill="none" />
       {roof > 56 && <><path d={`M-24 ${-wall - 8}V${fine(-wall - roof * 0.5)}L0 ${fine(-wall - roof * 0.82)}L24 ${fine(-wall - roof * 0.5)}V${-wall - 8}Z`} fill="#FFFDF6" /><path d={box(-11, -wall - roof * 0.5, 22, roof * 0.4)} fill={glass} strokeWidth="2.4" /><path d={`M0 ${fine(-wall - roof * 0.5)}v${fine(roof * 0.4)}`} stroke="#fff" strokeWidth="2.4" /></>}
       <path d={box(-a, -wall, w, wall)} fill="#F7EBD3" />
       <path d={box(-a, -wall, w, 27 * q)} fill="#1F6FEB" /><text y={fine(-wall + 21.5 * q)} textAnchor="middle" fontFamily={FONT.display} fontWeight="700" fontSize={fine(24 * q)} fill="#FFFFFF" stroke="none" letterSpacing="5">CAFÉ</text>
@@ -64,7 +65,7 @@ const Chair: React.FC<{ k: number; side: number }> = ({ k, side }) => {
 const CafeTable: React.FC<{ cup: number; t: number }> = ({ cup, t }) => (
   <g stroke={INK} strokeWidth="2.8">
     <path d="M0 -4V-54M-17 0Q0 -10 17 0" fill="none" strokeWidth="5" /><path d={oval(0, -54, 34, 8)} fill="#DDAA6A" /><path d={oval(0, -57, 34, 8)} fill="#FFFDF6" />
-    {cup > 0 && <g opacity={cup.toFixed(3)}><path d="M-15 -62h14v-8h-14ZM8 -60q0 -15 6 -15t6 15Z" fill="#FFFDF6" strokeWidth="2" /><path d="M-1 -68q6 1 0 5" fill="none" strokeWidth="2" /><path d={oval(14, -77, 4)} fill="#DD1F26" strokeWidth="1.6" /><path d={`M-10 -74q${fine(4 * Math.sin(t / 14))} -6 0 -11t0 -9`} fill="none" stroke="#FFFFFF" strokeWidth="2.6" opacity="0.8" /></g>}
+    {cup > 0 && <g opacity={cup.toFixed(3)}><path d="M-15 -62h14v-8h-14ZM8 -60q0 -15 6 -15t6 15Z" fill="#FFFDF6" strokeWidth="2" /><path d="M-1 -68q6 1 0 5" fill="none" strokeWidth="2" /><path d={oval(14, -77, 4)} fill="#DD1F26" strokeWidth="1.6" /><path d={`M-10 -74q${fine(4 * Math.sin(t / 14))} -6 0 -11t0 -9`} fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeOpacity="0.8" /></g>}
   </g>
 );
 /** A parasol grows up its pole and opens rib by rib. */
@@ -280,7 +281,6 @@ export const RainToSun: React.FC<SceneFx> = ({ zone, ...fx }) => {
   return (
     <Full opacity={seen}>
       <defs>
-        <clipPath id={`${id}p`}><path d={puddles.map((p) => pool(p, 1)).join("")} /></clipPath>
         <linearGradient id={`${id}s`} gradientUnits="userSpaceOnUse" x1="0" y1={top} x2="0" y2={H}><stop offset="0" stopColor="#FFE08A" stopOpacity="0" /><stop offset="0.3" stopColor="#FFE9A8" stopOpacity="0.62" /><stop offset="1" stopColor="#FFF3C4" stopOpacity="0.1" /></linearGradient>
         <radialGradient id={`${id}r`} gradientUnits="userSpaceOnUse" cx={sunAt[0]} cy={sunAt[1]} r={os * 0.98}><stop offset="0" stopColor="#FFD66B" stopOpacity="0.95" /><stop offset="0.6" stopColor="#FFD98A" stopOpacity="0.45" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></radialGradient>
         <radialGradient id={`${id}u`} gradientUnits="userSpaceOnUse" cx={sunAt[0]} cy={sunAt[1]} r={upTo}><stop offset="0" stopColor="#FFD66B" stopOpacity="0.95" /><stop offset="0.6" stopColor="#FFD98A" stopOpacity="0.45" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></radialGradient>
@@ -289,8 +289,8 @@ export const RainToSun: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g id={`${id}h`}>{houses}</g>
       </defs>
       {/* the light of the day: a grey veil over everything that lifts, then warmth; it comes once the scene stands, so no edge of the page shows */}
-      <path d={box(0, 0, W, H)} fill={`url(#${id}g)`} opacity={soft(t, 14, 44).toFixed(3)} /><path d={box(0, 0, W, H)} fill={`url(#${id}w)`} opacity={warm.toFixed(3)} />
-      {sun > 0 && <g opacity={sun.toFixed(3)}><path d={range(14).filter((i) => !isUp(i)).map((i) => ray(i, os * 0.16, os * 0.98)).join("")} fill={`url(#${id}r)`} /><path d={range(14).filter(isUp).map((i) => ray(i, os * 0.16, upTo)).join("")} fill={`url(#${id}u)`} /><circle cx={sunAt[0]} cy={sunAt[1]} r={fine(os * 0.31)} fill="#FFE9B0" opacity="0.7" /><circle cx={sunAt[0]} cy={sunAt[1]} r={fine(os * 0.25)} fill="#FFC53D" stroke={INK} strokeWidth="5" /></g>}
+      <path d={box(0, 0, W, H)} fill={`url(#${id}g)`} fillOpacity={soft(t, 14, 44).toFixed(3)} /><path d={box(0, 0, W, H)} fill={`url(#${id}w)`} fillOpacity={warm.toFixed(3)} />
+      {sun > 0 && <g opacity={sun.toFixed(3)}><path d={range(14).filter((i) => !isUp(i)).map((i) => ray(i, os * 0.16, os * 0.98)).join("")} fill={`url(#${id}r)`} /><path d={range(14).filter(isUp).map((i) => ray(i, os * 0.16, upTo)).join("")} fill={`url(#${id}u)`} /><circle cx={sunAt[0]} cy={sunAt[1]} r={fine(os * 0.31)} fill="#FFE9B0" fillOpacity="0.7" /><circle cx={sunAt[0]} cy={sunAt[1]} r={fine(os * 0.25)} fill="#FFC53D" stroke={INK} strokeWidth="5" /></g>}
       <g opacity={soft(t, 0, 14).toFixed(3)}>
         <Cloud x={ox + open * 0.55 + breeze * 4} y={cloudY - os * 0.07 - clear * 24} k={os / 760} clear={clear} balls={PUFF} seen={1 - soft(clear, 0.3, 0.9)} />
         <Cloud x={ox - os * 0.3 - open + breeze * 5} y={cloudY} k={os / 520} clear={clear} balls={BANK} />
@@ -307,27 +307,27 @@ export const RainToSun: React.FC<SceneFx> = ({ zone, ...fx }) => {
         <g opacity={(0.3 * (1 - dry * 0.85)).toFixed(3)}>{row.map((r) => <path key={r.x} d={glow(r)} fill={GLOW[r.kind]} />)}</g>
         <path d={box(fl, walkY, fr - fl, kerbY - walkY)} fill={blend("#A9B1C0", "#F4ECDC", warm)} stroke={INK} strokeWidth="2.6" /><path d={box(fl, kerbY, fr - fl, roadY - kerbY)} fill={blend("#5C677D", "#A3977F", warm)} stroke={INK} strokeWidth="2.6" />
         {/* puddles: the sky, its clouds and the houses upside down */}
-        <path d={puddles.map((p) => pool(p, 1.05)).join("")} fill={INK} opacity="0.22" />
-        <g clipPath={`url(#${id}p)`}>
-          <path d={box(0, line, W, H - line + 10)} fill={sky} />
+        <path d={puddles.map((p) => pool(p, 1.05)).join("")} fill={INK} fillOpacity="0.22" />
+        <CutOut id={`${id}m`} d={puddles.map((p) => pool(p, 1)).join("")} box={[-60, line, W + 120, H - line + 60]}>
+          <path d={box(-60, line, W + 120, H - line + 60)} fill={sky} />
           <g transform={`translate(${fine(cx - 150 + away * 2)} ${fine(H - (isShort ? 40 : 14))}) scale(1.3 -0.6)`} opacity={(0.5 + 0.4 * clear).toFixed(3)}><path d={PUFF.map(([a, b, r]) => oval(a, b, r) + oval(a + 380, b + 14, r * 0.9) + oval(a - 330, b + 8, r)).join("")} fill={blend("#8592AC", "#FFFFFF", clear)} /></g>
-          <use href={`#${id}h`} transform={`translate(0 ${line * 2}) scale(1 -1)`} opacity={(0.72 + 0.18 * clear).toFixed(3)} />
-          {sun > 0 && <path d={shaft(1) + shaft(3)} fill="#FFF3C4" opacity={(sun * 0.3).toFixed(3)} />}
-          <path d={range(9).map((i) => { const [x, y] = spot(cx + (pick(i, "wx") - 0.5) * W * 0.8, depth(0.4 + (i / 9) * 0.58)); const w = 30 + pick(i, "ww") * 50; return `M${fine(x - w + Math.sin(t / 26 + i) * 9)} ${fine(y)}q${fine(w * 0.5)} ${fine(3 * Math.sin(t / 19 + i))} ${fine(w)} 0t${fine(w)} 0`; }).join("")} fill="none" stroke="#FFFFFF" strokeWidth="2.6" opacity={fine(0.36 + 0.3 * sun)} />
-        </g>
+          <g opacity={(0.72 + 0.18 * clear).toFixed(3)}><use href={`#${id}h`} transform={`translate(0 ${line * 2}) scale(1 -1)`} /></g>
+          {sun > 0 && <path d={shaft(1) + shaft(3)} fill="#FFF3C4" fillOpacity={(sun * 0.3).toFixed(3)} />}
+          <path d={range(9).map((i) => { const [x, y] = spot(cx + (pick(i, "wx") - 0.5) * W * 0.8, depth(0.4 + (i / 9) * 0.58)); const w = 30 + pick(i, "ww") * 50; return `M${fine(x - w + Math.sin(t / 26 + i) * 9)} ${fine(y)}q${fine(w * 0.5)} ${fine(3 * Math.sin(t / 19 + i))} ${fine(w)} 0t${fine(w)} 0`; }).join("")} fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeOpacity={fine(0.36 + 0.3 * sun)} />
+        </CutOut>
         <path d={puddles.map((p) => pool(p, 1)).join("")} fill="none" stroke={blend("#33415F", "#5E6F92", warm)} strokeWidth="3" />
       </g>
       {things.map((x) => x.node)}
-      {rings.map(({ x, y, r, strong }, i) => (strong < 0.02 ? null : <ellipse key={i} cx={fine(x)} cy={fine(y)} rx={fine(r)} ry={fine(r * 0.34)} fill="none" stroke="#F1F6FF" strokeWidth="2.4" opacity={(0.85 * strong).toFixed(3)} />))}
+      {rings.map(({ x, y, r, strong }, i) => (strong < 0.02 ? null : <ellipse key={i} cx={fine(x)} cy={fine(y)} rx={fine(r)} ry={fine(r * 0.34)} fill="none" stroke="#F1F6FF" strokeWidth="2.4" strokeOpacity={(0.85 * strong).toFixed(3)} />))}
       {rain && <g fill="none" opacity={soft(t, 0, 10).toFixed(3)}>{rain.map((path, i) => <path key={i} d={path} stroke={["#9FB0CE", "#7F93B8", "#5F77A6"][i]} strokeWidth={2 + i * 0.9} />)}</g>}
-      {sun > 0 && <path d={range(4).map(shaft).join("")} fill={`url(#${id}s)`} opacity={(sun * 0.8).toFixed(3)} />}
+      {sun > 0 && <path d={range(4).map(shaft).join("")} fill={`url(#${id}s)`} fillOpacity={(sun * 0.8).toFixed(3)} />}
       {/* steam rises from the stones where the sun falls on them */}
       {steam > 0 && range(isLite ? 5 : 10).map((i) => {
         const life = 120;
         const k = ((t + pick(i, "vp") * life) % life) / life;
         const [x, y] = spot(cx + (pick(i, "vx") - 0.5) * W * 0.92, depth(0.36 + pick(i, "vy") * 0.56));
         const q = 0.7 + 0.5 * k;
-        return <path key={i} d={`M${fine(x + Math.sin(t / 24 + i) * 5)} ${fine(y - k * 66)}q${fine(16 * q)} ${fine(-17 * q)} 0 ${fine(-34 * q)}t0 ${fine(-32 * q)}`} fill="none" stroke="#FFFFFF" strokeWidth="9" opacity={(0.5 * steam * bump(k, 0, 1)).toFixed(3)} />;
+        return <path key={i} d={`M${fine(x + Math.sin(t / 24 + i) * 5)} ${fine(y - k * 66)}q${fine(16 * q)} ${fine(-17 * q)} 0 ${fine(-34 * q)}t0 ${fine(-32 * q)}`} fill="none" stroke="#FFFFFF" strokeWidth="9" strokeOpacity={(0.5 * steam * bump(k, 0, 1)).toFixed(3)} />;
       })}
       {/* glints that wander over the wet stones */}
       {sun > 0 && <path d={range(12).map((i) => { const k = bump(((t + i * 17) % 96) / 96, 0, 0.7) * sun; const [x, y] = spot(cx + (pick(i, "hx") - 0.5) * W * 0.9, depth(0.34 + pick(i, "hy") * 0.62)); const r = 13 * k; return r < 0.6 ? "" : `M${fine(x)} ${fine(y - r)}Q${fine(x)} ${fine(y)} ${fine(x + r)} ${fine(y)}Q${fine(x)} ${fine(y)} ${fine(x)} ${fine(y + r)}Q${fine(x)} ${fine(y)} ${fine(x - r)} ${fine(y)}Q${fine(x)} ${fine(y)} ${fine(x)} ${fine(y - r)}Z`; }).join("")} fill="#FFFFFF" />}

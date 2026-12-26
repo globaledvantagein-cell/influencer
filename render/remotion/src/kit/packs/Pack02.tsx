@@ -3,6 +3,7 @@ import { interpolateColors } from "remotion";
 import { EASE, swell } from "../motion";
 import { grow, soft, stateAt, useSlowFx } from "../slowMotion";
 import { INK, mix, type ObjectFx, OnObject, pick, ramp, range } from "../vfxTools";
+import { LayerFloor } from "./layerTools";
 import type { Pack } from "./pack";
 import { type Curtain, hemAt, lightAt, rayHeight, stormAt, ZENITH } from "./pack02Aurora";
 import { CANOPY, canopyDrop, dentAt, FRAMES as HAIL_FRAMES, GIANT, groundOf, hailOf, type Hit, kickAt, LAWN_HALF, meltedSize, MELTS, openedAt, POT, sunAfterHail } from "./pack02Hail";
@@ -613,10 +614,10 @@ const AuroraCurtain: React.FC<{ curtain: Curtain; t: number; strips: number; id:
   return (
     <g>
       <linearGradient id={ends} gradientUnits="userSpaceOnUse" y1="0" y2="0" x1={100 - curtain.long / 2} x2={100 + curtain.long / 2}><stop offset="0.04" stopColor="#0B8E63" stopOpacity="0" /><stop offset="0.16" stopColor="#0B8E63" /><stop offset="0.84" stopColor="#0B8E63" /><stop offset="0.96" stopColor="#0B8E63" stopOpacity="0" /></linearGradient>
-      {sheets.map(({ i, d, opacity, hot }) => <React.Fragment key={i}><path d={d} fill={`url(#${id}calm)`} opacity={(opacity * (1 - hot * 0.5)).toFixed(3)} />{hot > 0.04 && <path d={d} fill={`url(#${id}storm)`} opacity={(opacity * hot).toFixed(3)} />}</React.Fragment>)}
-      <path d={threads} stroke="#EFFFF6" strokeWidth="0.9" opacity={(0.5 * strength).toFixed(3)} fill="none" />
-      <path d={line} fill="none" stroke={`url(#${ends})`} strokeWidth="2" opacity={(0.8 * strength ** 2).toFixed(3)} />
-      <g fill="none" stroke="#D93A9A" strokeWidth="2.6" strokeLinecap="round" opacity={(0.9 * strength * stormAt(t)).toFixed(3)}>{folds.map(({ d, much }, i) => <path key={i} d={d} opacity={much.toFixed(3)} />)}</g>
+      {sheets.map(({ i, d, opacity, hot }) => <React.Fragment key={i}><path d={d} fill={`url(#${id}calm)`} fillOpacity={(opacity * (1 - hot * 0.5)).toFixed(3)} />{hot > 0.04 && <path d={d} fill={`url(#${id}storm)`} fillOpacity={(opacity * hot).toFixed(3)} />}</React.Fragment>)}
+      <path d={threads} stroke="#EFFFF6" strokeWidth="0.9" strokeOpacity={(0.5 * strength).toFixed(3)} fill="none" />
+      <path d={line} fill="none" stroke={`url(#${ends})`} strokeWidth="2" strokeOpacity={(0.8 * strength ** 2).toFixed(3)} />
+      <g fill="none" stroke="#D93A9A" strokeWidth="2.6" strokeLinecap="round" opacity={(0.9 * strength * stormAt(t)).toFixed(3)}>{folds.map(({ d, much }, i) => <path key={i} d={d} strokeOpacity={much.toFixed(3)} />)}</g>
     </g>
   );
 };
@@ -637,7 +638,7 @@ const Spruce: React.FC<{ x: number; y: number; h: number; t: number; glow: strin
 };
 const Cabin: React.FC<{ x: number; y: number; k: number; t: number; snow: string }> = ({ x, y, k, t, snow }) => (
   <g transform={`translate(${n1(x)} ${n1(y)}) scale(${k})`} stroke={INK} strokeWidth="2.4">
-    {range(5).map((i) => { const age = (t * 0.55 + i * 13) % 65; return <circle key={i} cx={n1(17 + age * 0.16 + Math.sin(age * 0.12 + i) * 2.4)} cy={n1(-53 - age * 0.75)} r={n1(2.5 + age * 0.09)} fill="#C9D6F2" stroke="none" opacity={(0.8 * (1 - age / 65) * ramp(age, 0, 6)).toFixed(3)} />; })}
+    {range(5).map((i) => { const age = (t * 0.55 + i * 13) % 65; return <circle key={i} cx={n1(17 + age * 0.16 + Math.sin(age * 0.12 + i) * 2.4)} cy={n1(-53 - age * 0.75)} r={n1(2.5 + age * 0.09)} fill="#C9D6F2" stroke="none" fillOpacity={(0.8 * (1 - age / 65) * ramp(age, 0, 6)).toFixed(3)} />; })}
     <path d="M12 -34V-52H22V-26Z" fill="#8D5B45" /><path d="M10 -52H24V-56Q17 -60 10 -56Z" fill={snow} strokeWidth="1.8" />
     <path d="M-28 0V-24L0 -45L28 -24V0Z" fill="#A9502F" />
     <path d="M-27 -18H27M-28 -12H28M-28 -6H28" strokeWidth="1.2" opacity="0.5" />
@@ -645,7 +646,7 @@ const Cabin: React.FC<{ x: number; y: number; k: number; t: number; snow: string
     <path d="M-34 -20L0 -46L34 -20" fill="none" stroke={NIGHT.snowShade} strokeWidth="2" transform="translate(0 -1.500)" />
     <path d="M-20 -17H-4V-5H-20Z" fill={interpolateColors(Math.sin(t / 15), [-1, 1], ["#FFCB45", "#FFD255"])} /><path d="M-12 -17V-5M-20 -11H-4" strokeWidth="1.6" />
     <path d="M6 0V-18H18V0Z" fill="#5A2E22" /><circle cx="15" cy="-8" r="1.100" fill="#FFCB45" stroke="none" />
-    <path d="M-23 3L-1 3L3 13H-31Z" fill="#FFD255" stroke="none" opacity="0.55" />
+    <path d="M-23 3L-1 3L3 13H-31Z" fill="#FFD255" stroke="none" fillOpacity="0.55" />
   </g>
 );
 /** Northern lights hang round the object: a quiet arc, a surge, big folds, then slow patches. Below, a winter night with a lake that mirrors them. */
@@ -677,13 +678,15 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
   const front = mountains(ridge("auF", isShort ? 4 : 9, 0.44, 0.27), 0.44);
   const water = down(0.43);
   const lakeEnd = down(0.86);
+  const inLake = (x: number) => Math.min(right + 10, Math.max(left - 10, x));
   const mirrorStrips = isLite ? 20 : 36;
   const mirror = range(mirrorStrips).map((i) => {
     const s = (i + 0.5) / mirrorStrips;
     const light = lightAt(main, s, t);
     const x = mix(left - 10, right + 10, s) + Math.sin(t * 0.04 + i) * 1.4 + (hemAt(main, s, t).x - 100 - (s - 0.5) * main.long) * 0.4;
     const w = ((half * 2 + 20) / mirrorStrips) * 0.95;
-    return { d: `M${n1(x - w)} ${n1(water)}H${n1(x + w)}V${n1(water + (lakeEnd - water) * (0.55 + 0.5 * light))}H${n1(x - w)}Z`, opacity: (light * 0.72 * come * mix(0.6, 1, storm)).toFixed(3) };
+    const [a, b] = [inLake(x - w), inLake(x + w)];
+    return { d: `M${n1(a)} ${n1(water)}H${n1(b)}V${n1(water + (lakeEnd - water) * (0.55 + 0.5 * light))}H${n1(a)}Z`, opacity: (light * 0.72 * come * mix(0.6, 1, storm)).toFixed(3) };
   });
   const ripples = range(isShort ? 78 : 130).map((i) => { const k = pick(i, "auy"); const w = mix(6, 34, k) * (0.8 + 0.2 * Math.sin(t * 0.07 + i)); return `M${n1(mix(left, right, pick(i, "aux")) - w / 2 + Math.sin(t * 0.045 + i * 2) * 4)} ${n1(water + 3 + k * (lakeEnd - water))}h${n1(w)}`; });
   const shore = `M${n1(left - 10)} ${n1(down(0.68))}Q${n1(left + half * 0.32)} ${n1(down(0.64))} ${n1(left + half * 0.66)} ${n1(down(0.8))}T${n1(100 + half * 0.36)} ${n1(down(0.86))}Q${n1(right - half * 0.25)} ${n1(down(0.83))} ${n1(right + 10)} ${n1(down(0.7))}V${n1(foot + SPARE)}H${n1(left - 10)}Z`;
@@ -699,8 +702,8 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
           <linearGradient id={`${id}mirror`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#8BFFD0" /><stop offset="0.35" stopColor="#35E0A0" stopOpacity="0.9" /><stop offset="0.7" stopColor="#5B86F0" stopOpacity="0.55" /><stop offset="1" stopColor="#A35BF0" stopOpacity="0" /></linearGradient>
           <linearGradient id={`${id}lake`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#1B2C62" /><stop offset="1" stopColor={NIGHT.lake} /></linearGradient>
           <linearGradient id={`${id}haze`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#22C98C" stopOpacity="0" /><stop offset="1" stopColor="#22C98C" stopOpacity="0.55" /></linearGradient>
-          <clipPath id={`${id}l`}><rect x={left - 10} width={half * 2 + 20} y={water} height={lakeEnd - water + 12} /></clipPath>
         </defs>
+        <LayerFloor box={[left - 10, ceiling, half * 2 + 20, foot - ceiling + 20]} />
         <path d={stars.map(({ x, y, r }) => `M${n1(x)} ${n1(y - r)}Q${n1(x)} ${n1(y)} ${n1(x + r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y + r)}Q${n1(x)} ${n1(y)} ${n1(x - r)} ${n1(y)}Q${n1(x)} ${n1(y)} ${n1(x)} ${n1(y - r)}Z`).join("")} fill="#2C3F86" />
         <AuroraCurtain curtain={far} t={t} strips={isLite ? 22 : 40} id={id} strength={0.62 * come} top={ceiling + 4} />
         <AuroraCurtain curtain={main} t={t} strips={isLite ? 40 : 80} id={id} strength={1.12 * come} top={ceiling + 3} />
@@ -708,24 +711,24 @@ export const Aurora: React.FC<ObjectFx> = ({ size, duration, ...fx }) => {
         <g opacity={soft(t, 0, 16)}>
           <path d="M-22 190Q-12 177 24 179Q100 172 176 179Q212 177 222 190Q214 200 100 200.500Q-14 200 -22 190Z" fill={shade} stroke={INK} strokeWidth="2.4" />
           <path d="M-18 188Q-8 179 26 181Q100 174 174 181Q208 179 218 188Q200 193 150 191T60 192T-18 188Z" fill={glow} />
-          <ellipse cx="100" cy="185" rx="70" ry="5" fill="#2A3E78" opacity="0.4" />
+          <ellipse cx="100" cy="185" rx="70" ry="5" fill="#2A3E78" fillOpacity="0.4" />
           <path d="M-4 186h14M26 189h9M176 187h15M196 184h8" stroke="#fff" strokeWidth="2" />
         </g>
         <g transform={`translate(0 ${n1(rise(0))})`}>
-          <rect x={left - 10} width={half * 2 + 20} y={down(0) - 4} height={zone * 0.4} fill={`url(#${id}haze)`} opacity={(come * mix(0.45, 1, storm)).toFixed(3)} />
-          <path d={back.body.join("")} fill={NIGHT.far} stroke={INK} strokeWidth="2" /><path d={back.body.join("")} fill={NIGHT.far} /><path d={back.snow} fill={shade} opacity="0.85" />
+          <rect x={left - 10} width={half * 2 + 20} y={down(0) - 4} height={zone * 0.4} fill={`url(#${id}haze)`} fillOpacity={(come * mix(0.45, 1, storm)).toFixed(3)} />
+          <path d={back.body.join("")} fill={NIGHT.far} stroke={INK} strokeWidth="2" /><path d={back.body.join("")} fill={NIGHT.far} /><path d={back.snow} fill={shade} fillOpacity="0.85" />
           <rect x={left - 10} width={half * 2 + 20} y={down(0.4) - 1} height={zone} fill={NIGHT.far} />
         </g>
         <g transform={`translate(0 ${n1(rise(1))})`}>
           {front.body.map((d, i) => <path key={i} d={d} fill={NIGHT.ridge} stroke={INK} strokeWidth="2.2" />)}
-          <rect x={left - 10} width={half * 2 + 20} y={down(0.44) - 1} height={zone} fill={NIGHT.ridge} /><path d={front.dark} fill="#1D2856" opacity="0.6" /><path d={front.snow} fill={glow} stroke={INK} strokeWidth="1.2" />
+          <rect x={left - 10} width={half * 2 + 20} y={down(0.44) - 1} height={zone} fill={NIGHT.ridge} /><path d={front.dark} fill="#1D2856" fillOpacity="0.6" /><path d={front.snow} fill={glow} stroke={INK} strokeWidth="1.2" />
         </g>
         <g transform={`translate(0 ${n1(rise(2))})`}>
           <rect x={left - 10} width={half * 2 + 20} y={water} height={foot - water + 12} fill={`url(#${id}lake)`} />
-          <g clipPath={`url(#${id}l)`}>
-            {mirror.map(({ d, opacity }, i) => <path key={i} d={d} fill={`url(#${id}mirror)`} opacity={opacity} />)}
-            <path d={ripples.filter((_, i) => i % 3 !== 0).join("")} fill="none" stroke={NIGHT.lake} strokeWidth="2.2" opacity="0.7" />
-            <path d={ripples.filter((_, i) => i % 3 === 0).join("")} fill="none" stroke="#D8FFF0" strokeWidth="1.5" opacity={(0.35 + 0.5 * storm).toFixed(3)} />
+          <g>
+            {mirror.map(({ d, opacity }, i) => <path key={i} d={d} fill={`url(#${id}mirror)`} fillOpacity={opacity} />)}
+            <path d={ripples.filter((_, i) => i % 3 !== 0).join("")} fill="none" stroke={NIGHT.lake} strokeWidth="2.2" strokeOpacity="0.7" />
+            <path d={ripples.filter((_, i) => i % 3 === 0).join("")} fill="none" stroke="#D8FFF0" strokeWidth="1.5" strokeOpacity={(0.35 + 0.5 * storm).toFixed(3)} />
           </g>
           <path d={`M${n1(left - 10)} ${n1(water)}H${n1(right + 10)}`} stroke={INK} strokeWidth="2.2" />
         </g>

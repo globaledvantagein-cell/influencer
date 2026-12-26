@@ -1,5 +1,5 @@
-import React, { useId, useLayoutEffect, useMemo, useRef } from "react";
-import { random } from "remotion";
+import React, { useId, useLayoutEffect, useMemo, useState } from "react";
+import { Img, random, useDelayRender } from "remotion";
 import { EASE } from "../motion";
 import { mix, ramp, type SceneFx, useFx } from "../vfxTools";
 
@@ -56,21 +56,29 @@ const SPARE = 80;
  * stones, tiles and leaves cost nothing from then on.
  */
 export const StillPlane: React.FC<{ t: number; view: View; from?: number; sheet: Sheet }> = ({ t, view, from = 0, sheet }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const { delayRender, continueRender } = useDelayRender();
+  const [src, setSrc] = useState<string | null>(null);
   const [wide, picture] = [Math.round(view.w * view.s), view.isShort ? 1920 : 1080];
   const high = Math.ceil((view.R * view.s) / 10) * 10 + SPARE; // whole tens, so that its dots lie on those of the picture at every size
   useLayoutEffect(() => {
-    const canvas = ref.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
-    const dots = window.devicePixelRatio || 1;
-    canvas.width = Math.round((wide + 2 * SPARE) * dots);
-    canvas.height = Math.round((high + SPARE) * dots);
-    const k = view.s * dots;
-    context.setTransform(k, 0, 0, k, (SPARE + wide / 2) * dots, high * dots);
-    paint(context, sheet);
-  }, [sheet, wide, high, view.s]);
-  return <canvas ref={ref} style={{ position: "absolute", left: -SPARE, top: picture - high, width: wide + 2 * SPARE, height: high + SPARE, transform: riseOf(t, from) }} />;
+    const handle = delayRender("Drawing a still plane of a calm scenery");
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (context) {
+      const dots = window.devicePixelRatio || 1;
+      canvas.width = Math.round((wide + 2 * SPARE) * dots);
+      canvas.height = Math.round((high + SPARE) * dots);
+      const k = view.s * dots;
+      context.setTransform(k, 0, 0, k, (SPARE + wide / 2) * dots, high * dots);
+      paint(context, sheet);
+      setSrc(canvas.toDataURL("image/png"));
+    }
+    continueRender(handle);
+    return () => continueRender(handle);
+  }, [sheet, wide, high, view.s, delayRender, continueRender]);
+  // a picture and not the canvas itself: the browser blends every canvas in as a layer of its own, which takes longer than all the paths
+  if (!src) return null;
+  return <Img src={src} style={{ position: "absolute", left: -SPARE, top: picture - high, width: wide + 2 * SPARE, height: high + SPARE, maxWidth: "none", transform: riseOf(t, from) }} />;
 };
 
 /* ------------------------------------------------------------------ colours: tints near the page's white */

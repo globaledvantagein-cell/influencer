@@ -1,0 +1,11 @@
+**First second and last second** (pack 34)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `portalOpen` | a tunnel of layered paper rings stands open round the object and widens; through it, far away in the sun, an old German town under its castle. The inner rings turn slowly against each other, the outer ones frame the page and carry a town cut out of blue paper with lit windows, a tram, trees. Light, letters, sheets and paper planes stream out and part before the words. Finished picture on frame 0, fully open after 2.6 s, never stops | opener: "Moving to Germany", "Your new life", visa, arrival, first weeks. For `hook`, works in `quote` too. From 3 s |
+| `giantLetters` | a workshop with crane, scaffold, paint and tools builds the word JOB from sheet metal in black, red and gold: a hanging roller paints the O, the crane sets down the B, the bulbs come on one after the other and stay on. The object stands on the girder over it, lit by two lamps. On 16:9 the letters stand beside the object and an arrow with bulbs points at it. JOB can be read on frame 0; all is lit after 2.9 s, then a slow wave of light | opener: "Jobs of the week", new jobs, "now hiring", career news. For `hook`, works in `quote` too. From 3.5 s |
+| `threadsHome` | threads of light run in from all edges with job cards, half-timbered houses, red trains and globes hanging on them, come together below and beside the address bar and are tied to one web that breathes slowly; pearls of light go on running home. Everything has arrived after 3.5 s, never stops | ending: "Find it on our website", "all in one place". Made for `cta`; also `list`, `stat`, `steps` |
+| `sunriseTown` | dawn over an old town: the sun comes up, the blue goes off the roofs, windows and street lamps go out one by one, a paper plane flies a loop with a dotted trail and lands on the wall below the button, over a sign VIEL GLÜCK (good luck). Birds, clouds and the church clock go on. The plane lands after 4.7 s | ending: "Good luck!", "See you in Germany", a friendly goodbye. Made for `cta`; also `list`, `stat`, `steps`. From 5.5 s |
+
+The two openers have a part behind the scene and one at the object, the two endings only the part behind the scene. One opener and one ending
+per video are enough. All still planes (towns, letters, paper sheets) are drawn once when the scene opens.

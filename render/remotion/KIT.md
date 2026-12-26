@@ -442,6 +442,11 @@ Rules when adding one:
 - Nothing flashes more than once a second.
 - **Blur only with `softBlur(px)` / `blurOf(px)`** (`src/kit/softBlur.tsx`), never `filter: "blur(...)"` for a blur that changes: the
   browser rounds that one to whole pixels (nothing below 0.8 px, then 1.4, 1.9, 2.4 ...), so focus snaps in one frame.
+- **What makes a frame slow is not your code (about 5 ms) but the layers Chrome builds.** No `<canvas>` on the page (each is a layer; draw into one
+  off the page and show it as `<Img>`), no `will-change` or 3-D transforms inside an effect, no SVG filter over a large area that has to be worked out every
+  frame. Measure with `node tools/measureCost.mjs name`; aim for 1.3 or less.
+  Two habits help most (`packs/layerTools.tsx`): put `LayerFloor` first into a group with `opacity` < 1 whose pieces stand far apart, and use `CutOut`
+  instead of a `clipPath`, which makes Chrome paint the whole page twice.
 - Same input, same picture: `random(seed)` with a seed per piece, never `Math.random()` and never the frame in the seed.
 - Movement is real: free fall for coins, air drag and tumbling for paper, streaks as long as the shutter is open.
 - Expensive, so don't: `backdrop-filter`, live `feTurbulence`, one filter per particle.
@@ -750,6 +755,45 @@ lower part of a Short and keeps clear of the words and the logo. One per scene, 
 All six are backgrounds: tints near the page colour, thin blue-grey lines, no text, no story to follow. They take the room below the words, whatever
 is left of it: 500 to 830 px on a Short, down to a strip of 130 px on 16:9. Made for `list`, `steps`, `jobs`, `compare`, `bars`, `salary` and `cta`; in
 `hook`, `stat` and `quote` they work too, but there an effect that plays with the object says more. One per scene, not twice in one video.
+
+**First second and last second** (pack 34)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `portalOpen` | a tunnel of layered paper rings stands open round the object and widens; through it, far away in the sun, an old German town under its castle. The inner rings turn slowly against each other, the outer ones frame the page and carry a town cut out of blue paper with lit windows, a tram, trees. Light, letters, sheets and paper planes stream out and part before the words. Finished picture on frame 0, fully open after 2.6 s, never stops | opener: "Moving to Germany", "Your new life", visa, arrival, first weeks. For `hook`, works in `quote` too. From 3 s |
+| `giantLetters` | a workshop with crane, scaffold, paint and tools builds the word JOB from sheet metal in black, red and gold: a hanging roller paints the O, the crane sets down the B, the bulbs come on one after the other and stay on. The object stands on the girder over it, lit by two lamps. On 16:9 the letters stand beside the object and an arrow with bulbs points at it. JOB can be read on frame 0; all is lit after 2.9 s, then a slow wave of light | opener: "Jobs of the week", new jobs, "now hiring", career news. For `hook`, works in `quote` too. From 3.5 s |
+| `threadsHome` | threads of light run in from all edges with job cards, half-timbered houses, red trains and globes hanging on them, come together below and beside the address bar and are tied to one web that breathes slowly; pearls of light go on running home. Everything has arrived after 3.5 s, never stops | ending: "Find it on our website", "all in one place". Made for `cta`; also `list`, `stat`, `steps` |
+| `sunriseTown` | dawn over an old town: the sun comes up, the blue goes off the roofs, windows and street lamps go out one by one, a paper plane flies a loop with a dotted trail and lands on the wall below the button, over a sign VIEL GLÜCK (good luck). Birds, clouds and the church clock go on. The plane lands after 4.7 s | ending: "Good luck!", "See you in Germany", a friendly goodbye. Made for `cta`; also `list`, `stat`, `steps`. From 5.5 s |
+
+The two openers have a part behind the scene and one at the object, the two endings only the part behind the scene. One opener and one ending
+per video are enough. All still planes (towns, letters, paper sheets) are drawn once when the scene opens.
+
+**Getting the interview** (pack 31)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `scannerGate` | the software that reads applications as a machine: a long row of CVs comes in on a grey belt from far left, runs through the blue portal CV SCAN; a curtain of light reads each sheet from its edge on, the words ENGLISH, TEAM, SKILLS light up on the good ones, they get a green tick and are lifted onto the bright upper track; the others go grey, get three dots (no answer) and roll on. Round the object a ring of the same machine glides down and up, tags with green ticks come out beside it. Needs 6 s, good from 3 s on, goes on for ever | Career Tuesday: "Why your CV gets no answer", ATS, keywords in a CV, how companies sort applications, before you press send |
+| `doorsOpen` | a cold blue corridor of an office floor in true perspective; the camera glides past shut doors, then one after the other opens, warm morning light falls out across the floor, the signs JOB, TEAM, ENGLISH, START go green, at last the double door WILLKOMMEN at the end opens. Behind the object a double door swings open to us. On 16:9 the camera glides past one side of the corridor. Needs 6 s | interviews, a second chance, a new start, career change, "companies that hire in English", after a rejection |
+| `callComesIn` | a round table from above: the telephone rings, rings of light run out over the wood, and what they reach goes to its place: papers become a pile, the list lies straight, the coffee ripples and steams. A red pen draws a ring round one day of the calendar INTERVIEW (no date), then CV, QUESTIONS, ROUTE get their ticks. Round the object the ringing arcs, then three signs for the same points. On 16:9 also a laptop and glasses. Needs 7.5 s, good from 4 s on | interview invitation, phone or video interview, how to prepare, "you got the interview", a checklist before the day |
+| `answerPuzzle` | loose jigsaw pieces hang over a river, turn and come down one after the other and lock into a bridge from both banks to the middle, on a timber frame as real arches are built; the yellow last piece clicks in with a soft ring of light, the frame sinks away, a road rolls out and suitcases roll from SKILLS to JOB for ever. Round the object a frame of larger pieces closes at the same moment. On 16:9 three arches, five when the headline leaves little room. Needs 6 s, with the suitcase 8 s | interview questions and answers, "what they really want to hear", matching your skills to the advert, strengths, recognition of a degree |
+
+**Rules & Deadlines** (pack 33)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `paperMachine` | a big chain reaction on a workbench: a form (ANTRAG) rolls in on a cart, trips a switch, a marble runs down its track, tips a row of dominoes, a pedal pulls the cord, the stamp comes down, wheels carry the paper on, it slides down a chute into the press, and a finished card (FERTIG) lands in the tray. Every cause makes the next thing happen. Round the object marbles run on a rail with a chain lift for ever. Needs 7 s (Short), 9 s (16:9, the way is longer) | "How the visa process works, step by step", "What happens after you apply?", any process with stages. It shows a way through the stages, never a promise of the result |
+| `mythBreaks` | the object floats in a shimmering soap bubble, below a second one holds a wobbling picture of a myth, a castle in the air; the film gets thin, a hole opens and runs round it in slow motion, droplets fly, and what was inside stands there solid and clear, with a green tick. Small bubbles rise on for ever. Needs 5 s, the bursts are at 1.6 s and 2.1 s | "Myth or fact?", common mistakes, "what people get wrong about ...", before the right answer is given |
+| `deadlineSand` | a wide land of dunes paved with calendar sheets; wind comes from the left and carries the days away, bit by bit, until only sand is left. One row of days stays and lights up as a path to the flag (DEADLINE) on the crest, an old alarm clock comes out of the sand. Round the object the days of a half circle crumble one after another, one stays under its little flag. No date is written. Needs 6.5 s | deadlines, application periods, "Do this before ...", "Don't wait too long", semester start |
+| `pointsClimb` | blocks with signs (degree, language, work, money, papers) are set down one after another and add up to a stair; a ball climbs it in soft hops, every step it stands on lights up and gets a tick, and at the top a double door opens on a bright morning. Round the object a winding stair of small blocks lights up the same way. No numbers. Needs 7 s, the door opens at 5 s | Chancenkarte points, requirements, checklists, "What do you need for ...?". It shows how things add up, never a promise: do not put it on "you will get the visa" |
+
+**Which city?** (pack 32)
+
+| Effect | What you see | When to use |
+|---|---|---|
+| `statesPuzzle` | Germany's 16 federal states as thick, softly lit pieces fly in from the sides and lock together, Berlin last; rivers and forests appear, then the cathedral of Cologne, the Elbphilharmonie, the television tower, the Frauenkirche, Neuschwanstein, the Alps and more grow out of the map; from then on one state after the other lifts and shows its name. On 16:9 the map stands left of the words, the states with name and landmark on the right. Round the object a few states float. Needs 7 s, goes on for ever | "Best cities for English speakers", regions, federal states, where to study, public holidays by state, a tour through Germany |
+| `rentScale` | a large brass balance on a marble foot: three homes are put on the pan RENT, gold coins stream on the pan SALARY; the beam swings with real damped physics, first to one side, then to the other, and comes to rest level; behind it, pale, the roofs of Munich and Leipzig. On 16:9 it hangs from above and the object is its middle. Behind the scene only; needs 6 s | salary against cost of living, rent, "Munich or Leipzig?", budget, is the offer good enough, gross and net |
+| `railNight` | a dark blue relief of Germany by night with its real mountains; the railway lights up from Berlin, Cologne and Munich, line by line, until the whole net shines; then trains run as bright beads, slow down, stop, and the station glows. On 16:9 the line Hamburg to Munich stands on the right with all its stations and the same train. Round the object a ring line with two trains. Needs 6 s, goes on for ever | commuting, moving, Deutschlandticket, travel, where the jobs are, "live here, work there" |
+| `cityMorph` | a skyline on the water: the landmarks of Hamburg flow roof by roof into those of Berlin, then Cologne, then Munich with the Alps behind; the reflection, the houses and the yellow town sign change with them, a boat passes, the sun wanders. Behind the scene only; a city every 2.8 s: 5 s for two cities, 8 s for three, 11 s for all four | city comparison, "Where should you live?", moving, best cities, a series about cities |
 
 <!-- packs:end -->
 

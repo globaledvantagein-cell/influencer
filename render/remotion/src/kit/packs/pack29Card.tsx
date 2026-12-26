@@ -18,7 +18,7 @@ export const JobCard: React.FC<{ n: number; shown?: number; tick?: number; tone?
   const { w, h } = CARD;
   return (
     <g stroke={INK}>
-      <path d={plate(5, 8, w, h, 18)} fill={INK} stroke="none" opacity="0.2" />
+      <path d={plate(5, 8, w, h, 18)} fill={INK} stroke="none" fillOpacity="0.2" />
       <path d={plate(0, 0, w, h, 18)} fill="#FFFFFF" strokeWidth="5" />
       <path d={`M${-w / 2 + 2.5} ${-h / 2 + 36}v-18a15.5 15.5 0 0 1 15.5 -15.5h${w - 36}a15.5 15.5 0 0 1 15.5 15.5v18Z`} fill={main} stroke="none" />
       <path d={`M${-w / 2 + 2.5} ${-h / 2 + 36}h${w - 5}`} stroke={dark} strokeWidth="4" />

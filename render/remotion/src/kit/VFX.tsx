@@ -1,8 +1,8 @@
 import { useKitConfig, useKitFrame } from "./clock";
 import { CameraMotionBlur, Trail } from "@remotion/motion-blur";
 import { noise2D, noise3D } from "@remotion/noise";
-import React, { createContext, useContext, useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, interpolate, random } from "remotion";
+import React, { createContext, useContext, useLayoutEffect, useState } from "react";
+import { AbsoluteFill, interpolate, random, useDelayRender } from "remotion";
 import { clamp, EASE, swell } from "./motion";
 import { MORE_DRAWERS, type MoreParticles } from "./particleDrawings";
 import { clearOfWords, flight, keepIn, liftOf, type ParticleScene, slowAge, softAbs } from "./particleTools";
@@ -374,8 +374,8 @@ export const DepthBlur: React.FC<VfxProps & { children: React.ReactNode }> = ({ 
 /* ------------------------------------------------------------------ film look */
 const TILE = 192;
 const GRAIN_PX = 2; // one speck: finer ones are lost when the platform encodes the video again
-let grainTile: HTMLCanvasElement | null = null;
-/** One tile of noise, made once per page from @remotion/noise: dark and light specks around nothing. */
+let grainTile: string | null = null;
+/** One tile of noise as a picture, made once per page from @remotion/noise: dark and light specks around nothing. */
 const getGrainTile = () => {
   if (grainTile) return grainTile;
   const canvas = document.createElement("canvas");
@@ -391,44 +391,39 @@ const getGrainTile = () => {
     image.data.set([v, v, v, Math.min(255, Math.abs(n) * 255)], i * 4);
   }
   paint.putImageData(image, 0, 0);
-  grainTile = canvas;
-  return canvas;
+  grainTile = canvas.toDataURL("image/png");
+  return grainTile;
 };
 /**
  * Very light film grain. Every fifth of a second one pattern melts into the next, so it lives without a flicker. Lay it over the background, under the content, so text keeps
  * clean edges. Moving grain cannot be compressed well and makes the video file larger; `lite` keeps it still.
+ * The sheets are tiled pictures, not canvases: the browser blends every canvas in as a layer of its own, a fifth of a plain scene's time.
  */
 export const Grain: React.FC<VfxProps> = ({ start = 0, intensity = 1, lite }) => {
   const frame = useKitFrame();
-  const { width, height } = useKitConfig();
   const isLite = useLite(lite);
-  const sheets = [useRef<HTMLCanvasElement>(null), useRef<HTMLCanvasElement>(null)];
-  const [first, second] = sheets;
-  const [w, h] = [Math.ceil(width / GRAIN_PX) + TILE, Math.ceil(height / GRAIN_PX) + TILE];
-  const isOn = frame >= start && intensity > 0;
-  // painted once; afterwards the whole sheet only jumps to another place
+  const { delayRender, continueRender, cancelRender } = useDelayRender();
+  const [tile, setTile] = useState<string | null>(null);
   useLayoutEffect(() => {
-    const tile = getGrainTile();
-    for (const sheet of [first, second]) {
-      const paint = sheet.current?.getContext("2d");
-      const pattern = paint && tile && paint.createPattern(tile, "repeat");
-      if (!paint || !pattern) continue;
-      paint.clearRect(0, 0, w, h);
-      paint.fillStyle = pattern;
-      paint.fillRect(0, 0, w, h);
-    }
-  }, [w, h, isOn, isLite, first, second]);
-  if (!isOn) return null;
+    const handle = delayRender("Painting the film grain");
+    const noise = getGrainTile();
+    const image = new Image();
+    if (noise) image.src = noise;
+    (noise ? image.decode() : Promise.resolve()).then(() => { setTile(noise); continueRender(handle); }, cancelRender);
+    return () => continueRender(handle);
+  }, [delayRender, continueRender, cancelRender]);
+  if (frame < start || intensity <= 0 || !tile) return null;
   const at = isLite ? 0 : (frame - start) / 6;
   const step = Math.floor(at);
   const jump = (axis: string, n: number) => -Math.floor(random(`grain${axis}${n}`) * TILE) * GRAIN_PX;
   return (
     <AbsoluteFill style={{ ...cover, overflow: "hidden", opacity: Math.min(0.12, 0.035 * intensity) }}>
       {/* sheet i carries pattern number `step` or `step + 1`, in turn; sine and cosine keep the strength of the sum the same */}
-      {(isLite ? [first] : [first, second]).map((ref, i) => {
+      {(isLite ? [0] : [0, 1]).map((i) => {
         const n = step + ((step + i) % 2);
         const seen = isLite ? 1 : n === step ? Math.cos(((at - step) * Math.PI) / 2) : Math.sin(((at - step) * Math.PI) / 2);
-        return <canvas key={i} ref={ref} width={w} height={h} style={{ position: "absolute", left: 0, top: 0, width: w * GRAIN_PX, height: h * GRAIN_PX, imageRendering: "pixelated", opacity: seen, translate: `${jump("x", n)}px ${jump("y", n)}px` }} />;
+        // eslint-disable-next-line @remotion/no-background-image -- the tile is decoded before the first frame is taken
+        return <AbsoluteFill key={i} style={{ backgroundImage: `url(${tile})`, backgroundSize: TILE * GRAIN_PX, backgroundPosition: `${jump("x", n)}px ${jump("y", n)}px`, imageRendering: "pixelated", opacity: seen }} />;
       })}
     </AbsoluteFill>
   );

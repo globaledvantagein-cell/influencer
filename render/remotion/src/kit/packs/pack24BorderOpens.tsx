@@ -15,7 +15,7 @@ const MIST = "#F7F3FB";
 const TREE = { body: "#5DB06A", lit: "#9AD67F", dark: "#2F8355" };
 const Tree: React.FC<{ i: number }> = ({ i }) => (
   <>
-    <ellipse cx="50" cy="2" rx="130" ry="14" fill={INK} opacity="0.16" />
+    <ellipse cx="50" cy="2" rx="130" ry="14" fill={INK} fillOpacity="0.16" />
     <path d="M-15 0Q-8 -60 -13 -130L-50 -190L-38 -198L-4 -150L6 -210L18 -208L12 -146L46 -186L56 -176L17 -112Q12 -50 18 0Z" fill="#8A5A3A" stroke={INK} strokeWidth="9" />
     <path d="M-100 -168Q-138 -196 -112 -238Q-122 -288 -70 -296Q-46 -346 10 -330Q60 -352 88 -304Q136 -292 124 -240Q142 -194 98 -172Q66 -144 28 -162Q-8 -142 -40 -160Q-72 -146 -100 -168Z" fill={TREE.body} stroke={INK} strokeWidth="10" />
     <path d="M-96 -176Q-40 -168 6 -178Q70 -170 112 -208Q124 -186 96 -178Q66 -152 28 -169Q-8 -150 -40 -167Q-72 -154 -96 -176Z" fill={TREE.dark} />
@@ -67,7 +67,7 @@ const Barrier: React.FC<{ see: See; road: Road; t: number; side: number }> = ({ 
       <g transform={`translate(${f1(bx)} ${f1(by)}) scale(${f4(u * tall)})`}>
         <path d="M-6 0V-250H6V0Z" fill="#9AA3B2" stroke={INK} strokeWidth="6" /><path d="M2 0V-250" stroke="#66708A" strokeWidth="4" /><path d="M-18 2H18V-10H-18Z" fill="#66708A" stroke={INK} strokeWidth="5" />
         <rect x="-23" y="-318" width="46" height="92" rx="12" fill="#1C2436" stroke={INK} strokeWidth="6" /><path d="M-19 -306V-240" stroke="#3E4B69" strokeWidth="5" />
-        <circle cy="-294" r={f1(24 + 12 * (1 - go))} fill="#FF4A3D" opacity={f2(0.35 * (1 - go))} /><circle cy="-250" r={f1(24 + 16 * go)} fill="#3BE07F" opacity={f2(0.42 * go)} />
+        <circle cy="-294" r={f1(24 + 12 * (1 - go))} fill="#FF4A3D" fillOpacity={f2(0.35 * (1 - go))} /><circle cy="-250" r={f1(24 + 16 * go)} fill="#3BE07F" fillOpacity={f2(0.42 * go)} />
         <circle cy="-294" r="15" fill={lamp("#FF3B30", 1 - go)} stroke={INK} strokeWidth="4" /><circle cy="-250" r="15" fill={lamp("#2EE07A", go)} stroke={INK} strokeWidth="4" />
         <path d="M-17 -300Q0 -318 17 -300M-17 -256Q0 -274 17 -256" stroke={INK} strokeWidth="7" fill="none" />
       </g>
@@ -79,7 +79,7 @@ const Barrier: React.FC<{ see: See; road: Road; t: number; side: number }> = ({ 
       <path d={shapeOf([on(0, wide(0)), on(arm, wide(arm)), on(arm, -wide(arm)), on(0, -wide(0))])} fill="#FFFFFF" stroke={INK} strokeWidth={f1(line * 1.7)} />
       {range(fields).map((i) => <path key={i} d={field(i)} fill={i % 2 ? "#FFFFFF" : "#DD1F26"} />)}
       <path d={wireOf([on(0.05, wide(0) * 0.45), on(arm * 0.98, wide(arm) * 0.45)])} stroke="#FFFFFF" strokeWidth={f1(line * 0.4)} opacity="0.55" />
-      {[0.3, 0.64, 0.97].map((q) => { const [x, y] = on(arm * q, wide(arm * q) + 0.05); return <g key={q}><circle cx={f1(x)} cy={f1(y)} r={f1(m * 0.13)} fill={blend("#FF4A3D", "#3BE07F", go)} opacity="0.35" /><circle cx={f1(x)} cy={f1(y)} r={f1(m * 0.055)} fill={blend("#FF3B30", "#2EE07A", go)} stroke={INK} strokeWidth={f1(line * 0.6)} /></g>; })}
+      {[0.3, 0.64, 0.97].map((q) => { const [x, y] = on(arm * q, wide(arm * q) + 0.05); return <g key={q}><circle cx={f1(x)} cy={f1(y)} r={f1(m * 0.13)} fill={blend("#FF4A3D", "#3BE07F", go)} fillOpacity="0.35" /><circle cx={f1(x)} cy={f1(y)} r={f1(m * 0.055)} fill={blend("#FF3B30", "#2EE07A", go)} stroke={INK} strokeWidth={f1(line * 0.6)} /></g>; })}
       {/* housing with motor: front and inner side */}
       <path d={shapeOf([p(pivot - 0.12, 0), p(pivot - 0.12, 1.12), p(pivot - 0.12, 1.12, d), p(pivot - 0.12, 0, d)])} fill="#B07C0E" stroke={INK} strokeWidth={f1(line)} />
       <path d={shapeOf([p(pivot - 0.16, 1.12), p(pivot + 0.56, 1.12), p(pivot + 0.5, 1.22, d), p(pivot - 0.12, 1.22, d)])} fill="#FFE08A" stroke={INK} strokeWidth={f1(line)} />
@@ -93,7 +93,7 @@ const Barrier: React.FC<{ see: See; road: Road; t: number; side: number }> = ({ 
 /** A small booth beside the barrier, its lamp is on. (0, 0) = foot, 100 units = 1 m. */
 const Booth: React.FC<{ t: number }> = ({ t }) => (
   <>
-    <ellipse cx="0" cy="4" rx="120" ry="14" fill={INK} opacity="0.2" />
+    <ellipse cx="0" cy="4" rx="120" ry="14" fill={INK} fillOpacity="0.2" />
     <path d="M-84 0V-210H84V0Z" fill="#1F6FEB" stroke={INK} strokeWidth="7" /><path d="M52 -3V-207H81V-3Z" fill="#1554C0" /><path d="M-68 -90V-186H40V-90Z" fill="#FFE9A8" stroke={INK} strokeWidth="6" />
     <path d="M-14 -90V-186M-68 -140H40" stroke={INK} strokeWidth="5" /><path d="M-60 -100L-30 -176M-46 -100L-26 -150" stroke="#FFFFFF" strokeWidth="6" />
     <path d="M-100 -206L-88 -236H88L104 -206Z" fill="#FFC53D" stroke={INK} strokeWidth="7" /><path d="M-74 -78H46V-68H-74Z" fill="#DDE3EE" stroke={INK} strokeWidth="5" />
@@ -129,7 +129,7 @@ const PaintedTown: React.FC<{ t: number }> = ({ t }) => {
           {i % 3 === 0 && <path d={`M${f1(w * 0.5)} 0V${f1(-h)}M0 ${f1(-h * 0.45)}H${f1(w)}M0 0L${f1(w * 0.5)} ${f1(-h * 0.45)}L${f1(w)} 0`} stroke="#7A4E2A" strokeWidth="1.8" fill="none" />}
         </g>
       ))}
-      <path d={[[-88, -34], [64, -40]].map(([x, y], n) => `M${x} ${y}q${f1(5 + 3 * Math.sin(t / 31 + n))} -12 -2 -22t${f1(4 + 4 * Math.sin(t / 37 + n))} -24`).join("")} stroke="#FFFFFF" strokeWidth="6" fill="none" opacity="0.55" />
+      <path d={[[-88, -34], [64, -40]].map(([x, y], n) => `M${x} ${y}q${f1(5 + 3 * Math.sin(t / 31 + n))} -12 -2 -22t${f1(4 + 4 * Math.sin(t / 37 + n))} -24`).join("")} stroke="#FFFFFF" strokeWidth="6" fill="none" strokeOpacity="0.55" />
     </>
   );
 };
@@ -150,7 +150,7 @@ const Beams: React.FC<{ id: string; at: P2; t: number; count: number; from: numb
   return (
     <g opacity={f2(see)}>
       <defs>{([["n", near], ["f", far]] as const).map(([n, r]) => <radialGradient key={n} id={`${id}${n}`} gradientUnits="userSpaceOnUse" cx={f1(at[0])} cy={f1(at[1])} r={f1(r)}><stop offset="0" stopColor="#FFD766" stopOpacity="0.95" /><stop offset="0.45" stopColor="#FFE39A" stopOpacity="0.55" /><stop offset="0.95" stopColor="#FFF0C4" stopOpacity="0" /></radialGradient>)}</defs>
-      {beams.map(({ d, isFar, light }, i) => <path key={i} d={d} fill={`url(#${id}${isFar ? "f" : "n"})`} opacity={f2(light)} />)}
+      {beams.map(({ d, isFar, light }, i) => <path key={i} d={d} fill={`url(#${id}${isFar ? "f" : "n"})`} fillOpacity={f2(light)} />)}
     </g>
   );
 };
@@ -159,7 +159,7 @@ const Mist: React.FC<{ puffs: readonly { x: number; y: number; r: number }[]; dx
   if (see <= 0.004) return null;
   const heap = (k: number, off: number) => puffs.map(({ x, y, r }, i) => ovalOf(x + dx + 7 * Math.sin(t / 60 + i * 1.3), y + off * r + 3 * Math.sin(t / 47 + i), r * k * 1.35, r * k * 0.62)).join("");
   // each heap has its own transparency: one for the whole bank would cost a layer
-  return <g><path d={heap(1.16, 0.05)} fill={tone} opacity={f2(0.4 * see)} /><path d={heap(1, 0)} fill={tone} opacity={f2(0.75 * see)} /><path d={heap(0.7, -0.16)} fill="#FFFFFF" opacity={f2(0.75 * see)} /></g>;
+  return <g><path d={heap(1.16, 0.05)} fill={tone} fillOpacity={f2(0.4 * see)} /><path d={heap(1, 0)} fill={tone} fillOpacity={f2(0.75 * see)} /><path d={heap(0.7, -0.16)} fill="#FFFFFF" fillOpacity={f2(0.75 * see)} /></g>;
 };
 
 const paintOf = ({ W, H, isShort, words }: Page, horizon: number) => {
@@ -221,12 +221,12 @@ export const BorderScene: React.FC<SceneFx> = (props) => {
         <radialGradient id={`${id}h`}><stop offset="0" stopColor="#FFE9A8" stopOpacity="1" /><stop offset="0.4" stopColor="#FFDF94" stopOpacity="0.6" /><stop offset="1" stopColor="#FFF0C4" stopOpacity="0" /></radialGradient>
       </defs>
       {/* light behind the object */}
-      <ellipse cx={f1(mx)} cy={f1(my)} rx={f1(150 * k)} ry={f1(106 * k)} fill={`url(#${id}h)`} opacity={f2(0.9 * soft(t, 50, 120))} />
+      <ellipse cx={f1(mx)} cy={f1(my)} rx={f1(150 * k)} ry={f1(106 * k)} fill={`url(#${id}h)`} fillOpacity={f2(0.9 * soft(t, 50, 120))} />
       <Beams id={`${id}o`} at={[mx, my]} t={t} count={15} from={Math.PI * 0.97} to={Math.PI * 2.03} isLong={(a) => Math.abs(Math.cos(a)) > 0.72} far={210 * k} near={isShort ? 128 * k : 160 * k} see={0.9 * soft(t, 56, 128)} name="bo-o" />
       <g opacity={f2(come)}>
-        <path d={boxOf(-10, horizon - paint.free * 1.05, W + 20, paint.free * 1.05 + 6)} fill={`url(#${id}s)`} opacity={f2(mix(0.4, 1, day))} />
+        <path d={boxOf(-10, horizon - paint.free * 1.05, W + 20, paint.free * 1.05 + 6)} fill={`url(#${id}s)`} fillOpacity={f2(mix(0.4, 1, day))} />
         <Beams id={`${id}b`} at={sun} t={t} count={17} from={Math.PI * 0.99} to={Math.PI * 2.01} isLong={wordsAngle} far={isShort ? 1050 : 900} near={Math.max(60, sun[1] - words.bottom - 8)} see={day} name="bo-b" />
-        <circle cx={f1(sun[0])} cy={f1(sun[1])} r={f1((isShort ? 118 : 90) * mix(0.7, 1, day))} fill={`url(#${id}h)`} opacity={f2(day)} /><circle cx={f1(sun[0])} cy={f1(sun[1])} r={isShort ? 40 : 28} fill={blend("#FFF3DC", "#FFD23D", day)} stroke={INK} strokeWidth="4" strokeOpacity={f2(0.25 + 0.75 * day)} /><path d={`M${f1(sun[0] - (isShort ? 26 : 18))} ${f1(sun[1] - 6)}q4 ${isShort ? -19 : -13} ${isShort ? 22 : 15} ${isShort ? -21 : -14}`} stroke="#FFFFFF" strokeWidth="5" fill="none" opacity={f2(day)} />
+        <circle cx={f1(sun[0])} cy={f1(sun[1])} r={f1((isShort ? 118 : 90) * mix(0.7, 1, day))} fill={`url(#${id}h)`} fillOpacity={f2(day)} /><circle cx={f1(sun[0])} cy={f1(sun[1])} r={isShort ? 40 : 28} fill={blend("#FFF3DC", "#FFD23D", day)} stroke={INK} strokeWidth="4" strokeOpacity={f2(0.25 + 0.75 * day)} /><path d={`M${f1(sun[0] - (isShort ? 26 : 18))} ${f1(sun[1] - 6)}q4 ${isShort ? -19 : -13} ${isShort ? 22 : 15} ${isShort ? -21 : -14}`} stroke="#FFFFFF" strokeWidth="5" fill="none" strokeOpacity={f2(day)} />
         {/* painted hills: each with its lit edge and brush strokes */}
         <g transform={layer(0.05)}>
           <path d={paint.far.d} fill={blend("#D9D8EC", "#A9B4DE", day)} stroke={blend("#C6C4DD", "#6E7DB5", day)} strokeWidth="3.4" /><path d={wireOf(paint.far.edge.map(([x, y]): P2 => [x - 3, y + 7]))} stroke={blend("#E6E4F3", "#D3DBF5", day)} strokeWidth="5" fill="none" />
@@ -252,9 +252,9 @@ export const BorderScene: React.FC<SceneFx> = (props) => {
         <path d={strip(road.half, -road.half, near, 105)} fill={`url(#${id}r)`} />
         <path d={strip(road.half - 0.18, road.half - 0.34, near, 100) + strip(-road.half + 0.18, -road.half + 0.34, near, 100) + range(20).map((i) => dash(i * step)).join("")} fill="#FFFFFF" />
         <path d={range(44).map((i) => { const z = 2 + 78 * pick(i, "bo-rz"); if (z < way + near) return ""; const X = (pick(i, "bo-rx") - 0.5) * road.half * 1.7; return wireOf([flat(X, z), flat(X, z + 0.5 + pick(i, "bo-rl"))]); }).join("")} stroke="#A9ABBF" strokeWidth="2.6" opacity="0.7" />
-        {gate > near && <path d={shapeOf([flat(-road.half + 0.4, road.barrier - 1.6), flat(road.half - 0.4, road.barrier - 1.6), flat(road.half - 0.4, road.barrier - 1.2), flat(-road.half + 0.4, road.barrier - 1.2)])} fill="#FFFFFF" opacity={f2(soft(gate, 3, 7))} />}
+        {gate > near && <path d={shapeOf([flat(-road.half + 0.4, road.barrier - 1.6), flat(road.half - 0.4, road.barrier - 1.6), flat(road.half - 0.4, road.barrier - 1.2), flat(-road.half + 0.4, road.barrier - 1.2)])} fill="#FFFFFF" fillOpacity={f2(soft(gate, 3, 7))} />}
         {/* long shadows towards us, the light comes from behind */}
-        <path d={drawn.filter(({ thing, d }) => thing.kind === "tree" && d > near).map(({ thing: { X, z, k: q } }) => shapeOf([flat(X - 0.25, z), flat(X + 0.25, z), flat(X - 1.2 * q, Math.max(way + near, z - 5)), flat(X - 2.6 * q, Math.max(way + near, z - 5))])).join("")} fill="#23604A" opacity={f2(0.24 * day)} />
+        <path d={drawn.filter(({ thing, d }) => thing.kind === "tree" && d > near).map(({ thing: { X, z, k: q } }) => shapeOf([flat(X - 0.25, z), flat(X + 0.25, z), flat(X - 1.2 * q, Math.max(way + near, z - 5)), flat(X - 2.6 * q, Math.max(way + near, z - 5))])).join("")} fill="#23604A" fillOpacity={f2(0.24 * day)} />
         {behind.map(({ thing }, n) => node(thing, n))}
         {stands(road.half + (isShort ? 1.75 : 2.4), 53, 2.3, <TownSign />, "sign", isShort ? 1 : 0.72)}
       </g>
@@ -262,12 +262,13 @@ export const BorderScene: React.FC<SceneFx> = (props) => {
       {!isShort && bank(0)}
       <g opacity={f2(come)}>
         {stands(road.post + (isShort ? 1.65 : 2.4), road.barrier + 1.4, 2.6, <Booth t={t} />, "booth", isShort ? 1 : 0.72)}
-        {gateSeen > 0.004 && <g opacity={gateSeen < 1 ? f2(gateSeen) : undefined}><Barrier see={see} road={road} t={t} side={-1} /><Barrier see={see} road={road} t={t} side={1} /></g>}
+        {/* one transparency for both would be a layer for each, as they stand far apart */}
+        {gateSeen > 0.004 && [-1, 1].map((side) => <g key={side} opacity={gateSeen < 1 ? f2(gateSeen) : undefined}><Barrier see={see} road={road} t={t} side={side} /></g>)}
         {before.map(({ thing }, n) => node(thing, n))}
       </g>
       {isShort && bank(0)}
       {/* birds */}
-      <path d={range(5).map((i) => { const p = (((t - 120) / 620 + i * 0.05) % 1 + 1) % 1; const x = mix(-60, W + 60, p) + i * 16; const y = horizon - paint.free * (isShort ? 0.72 : 0.6) + 14 * Math.sin(p * 9 + i) + i * 7; const w = 9 + 4 * Math.sin(t / 5.5 + i * 1.7); return `M${f1(x - 13)} ${f1(y - w * 0.4)}Q${f1(x - 5)} ${f1(y - w)} ${f1(x)} ${f1(y)}Q${f1(x + 5)} ${f1(y - w)} ${f1(x + 13)} ${f1(y - w * 0.4)}`; }).join("")} stroke={INK} strokeWidth="3" fill="none" opacity={f2(0.8 * soft(t, 130, 170))} />
+      <path d={range(5).map((i) => { const p = (((t - 120) / 620 + i * 0.05) % 1 + 1) % 1; const x = mix(-60, W + 60, p) + i * 16; const y = horizon - paint.free * (isShort ? 0.72 : 0.6) + 14 * Math.sin(p * 9 + i) + i * 7; const w = 9 + 4 * Math.sin(t / 5.5 + i * 1.7); return `M${f1(x - 13)} ${f1(y - w * 0.4)}Q${f1(x - 5)} ${f1(y - w)} ${f1(x)} ${f1(y)}Q${f1(x + 5)} ${f1(y - w)} ${f1(x + 13)} ${f1(y - w * 0.4)}`; }).join("")} stroke={INK} strokeWidth="3" fill="none" strokeOpacity={f2(0.8 * soft(t, 130, 170))} />
     </Full>
   );
 };
@@ -285,6 +286,7 @@ export const BorderMist: React.FC<ObjectFx> = (props) => {
   const see = soft(t, 2, 22) * (1 - soft(p, 0.35, 0.96));
   return (
     <OnObject size={size} opacity={seen}>
+      <path d={boxOf(100 - side, 20, 2 * side, 176)} fill="#FFFFFF" fillOpacity="0.003" />{/* as wide as the page: all banks are painted into one layer */}
       <g transform="translate(100 0)">
         {PUFFS.map((puffs, i) => <Mist key={i} t={t} puffs={puffs.map((q) => ({ ...q, r: q.r * mix(1, 0.8, p) }))} dx={(i ? 1 : -1) * p * Math.min(150, side)} see={0.86 * see} tone="#EFE9F7" />)}
         {WISPS.map((puffs, i) => <Mist key={`w${i}`} t={t} puffs={puffs} dx={(i ? 1 : -1) * mix(-20, 12, p) + 5 * Math.sin(t / 70 + i * 2)} see={0.62 * soft(t, 20, 60)} tone="#FFF1DA" />)}
