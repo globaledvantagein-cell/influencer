@@ -1,0 +1,76 @@
+{
+ "id": "eg035-product-list-your-service-teaser",
+ "format": "short",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Do you help people",
+   "kicker": "For businesses",
+   "headline": "Help people *move to Germany*?",
+   "flap": "GET LISTED",
+   "icon": "handshake",
+   "vfx": "neonSign"
+  },
+  {
+   "type": "quote",
+   "on": "Newcomers need a",
+   "text": "A flat, insurance, a tax adviser: *in English*",
+   "by": "And they need it fast",
+   "icon": "flat",
+   "vfx": "roomUnpacks"
+  },
+  {
+   "type": "quote",
+   "on": "Our Services page",
+   "text": "Checked by us *before* it goes live",
+   "by": "English-speaking services for the move",
+   "icon": "shield",
+   "vfx": "scan",
+   "transition_in": "phoneSwipe"
+  },
+  {
+   "type": "steps",
+   "on": "Getting listed takes",
+   "title": "Get listed in *4 steps*",
+   "transition_in": "routeGrow",
+   "items": [
+    {
+     "text": "Short form: about 1 minute",
+     "on": "You fill in"
+    },
+    {
+     "text": "We call within 2 working days",
+     "on": "We call you"
+    },
+    {
+     "text": "Add details via a private link",
+     "on": "You add your"
+    },
+    {
+     "text": "Shown in your cities",
+     "on": "Then you're shown"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Run one? Go",
+   "line": "List your service",
+   "url": "englishjobsgermany.com/for-businesses",
+   "sub": "Short form · we call you · go live",
+   "transition_in": "doorsOpen"
+  },
+  {
+   "type": "quote",
+   "on": "So, what does",
+   "text": "What does your business *help with*?",
+   "by": "Tell us in the comments",
+   "icon": "question"
+  }
+ ],
+ "thumbnail": {
+  "words": "GET LISTED",
+  "accent": "Help people move to Germany",
+  "icon": "handshake"
+ }
+}

@@ -1,0 +1,259 @@
+{
+ "id": "eg035-product-list-your-service",
+ "format": "long",
+ "scenes": [
+  {
+   "type": "hook",
+   "on": "Do you help people",
+   "kicker": "This week on English Jobs Germany",
+   "headline": "Help people *move to Germany*?",
+   "flap": "GET LISTED",
+   "sub": "Relocation · visas · tax · housing",
+   "icon": "suitcase",
+   "vfx": "worldRoutes"
+  },
+  {
+   "type": "list",
+   "on": "Today, how to",
+   "title": "In this video",
+   "items": [
+    {
+     "text": "How to list your business",
+     "on": "Today, how to",
+     "icon": "check"
+    },
+    {
+     "text": "Our week in numbers",
+     "on": "Plus our week",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "stat",
+   "on": "16,422 new English-speaking",
+   "value": "16,422",
+   "label": "new English-speaking jobs in 7 days",
+   "sub": "On englishjobsgermany.com · 26 Dec",
+   "icon": "briefcase",
+   "vfx": "jobMagnet",
+   "transition_in": "calendarFlip"
+  },
+  {
+   "type": "stat",
+   "on": "21,423 jobs are",
+   "value": "21,423",
+   "label": "jobs live right now",
+   "sub": "On englishjobsgermany.com",
+   "icon": "trend"
+  },
+  {
+   "type": "bars",
+   "on": "Berlin added the",
+   "title": "New jobs this week",
+   "transition_in": "mapHop",
+   "bars": [
+    {
+     "label": "Berlin",
+     "value": 1157,
+     "display": "1,157",
+     "highlight": true,
+     "on": "Berlin added the"
+    },
+    {
+     "label": "Munich",
+     "value": 920,
+     "display": "920",
+     "on": "Munich came second"
+    },
+    {
+     "label": "Hamburg",
+     "value": 676,
+     "display": "676",
+     "on": "Then Hamburg"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "Moving from abroad",
+   "title": "Jobs that help you *move*",
+   "items": [
+    {
+     "text": "308 with visa sponsorship",
+     "on": "308 jobs offer",
+     "icon": "check"
+    },
+    {
+     "text": "11 of them new this week",
+     "on": "11 of them",
+     "icon": "check"
+    },
+    {
+     "text": "678 with relocation support",
+     "on": "678 jobs offer",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "911 jobs are",
+   "title": "More ways in",
+   "items": [
+    {
+     "text": "911 remote",
+     "on": "911 jobs are",
+     "icon": "check"
+    },
+    {
+     "text": "1,659 entry level",
+     "on": "And 1,659 are",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "hook",
+   "on": "No new business",
+   "kicker": "For businesses",
+   "headline": "List your *service* with us",
+   "flap": "SERVICES",
+   "icon": "handshake",
+   "vfx": "neonSign",
+   "transition_in": "curtain"
+  },
+  {
+   "type": "quote",
+   "on": "Here's the thing. People",
+   "text": "A flat, insurance, a lawyer: *in English*",
+   "by": "What newcomers need, fast",
+   "icon": "flat",
+   "vfx": "roomUnpacks"
+  },
+  {
+   "type": "list",
+   "on": "Our Services page",
+   "title": "The *Services* page",
+   "transition_in": "phoneSwipe",
+   "items": [
+    {
+     "text": "Checked before it goes live",
+     "on": "We check every",
+     "icon": "check"
+    },
+    {
+     "text": "Filter by the city they move to",
+     "on": "People pick the",
+     "icon": "check"
+    },
+    {
+     "text": "In person or online",
+     "on": "They can choose",
+     "icon": "check"
+    },
+    {
+     "text": "“I don't speak German yet”",
+     "on": "And they can",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "on": "So who can",
+   "title": "Who can *list*?",
+   "items": [
+    {
+     "text": "Relocation agencies",
+     "on": "So who can",
+     "icon": "check"
+    },
+    {
+     "text": "Immigration lawyers, tax advisers",
+     "on": "immigration lawyers and",
+     "icon": "check"
+    },
+    {
+     "text": "Housing, health insurance, German courses",
+     "on": "Housing, health insurance",
+     "icon": "check"
+    },
+    {
+     "text": "Translation, moving with pets, CV coaching",
+     "on": "Even certified translation",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "on": "Getting listed takes",
+   "title": "Get listed in *4 steps*",
+   "transition_in": "routeGrow",
+   "items": [
+    {
+     "text": "Short form: about 1 minute",
+     "on": "Step one"
+    },
+    {
+     "text": "We call you within 2 working days",
+     "on": "Step two"
+    },
+    {
+     "text": "A private link: add your details",
+     "on": "Step three"
+    },
+    {
+     "text": "Go live in your cities",
+     "on": "Step four"
+    }
+   ]
+  },
+  {
+   "type": "quote",
+   "on": "Your card shows",
+   "text": "Your name, what you offer, *where*",
+   "by": "Plus a one-line pitch, shaped together",
+   "icon": "card",
+   "vfx": "siteBuilds",
+   "transition_in": "doorsOpen"
+  },
+  {
+   "type": "list",
+   "on": "Honestly? A listing",
+   "title": "Good to know",
+   "items": [
+    {
+     "text": "Not a promise of clients",
+     "on": "Honestly? A listing",
+     "icon": "cross"
+    },
+    {
+     "text": "Where newcomers look for help",
+     "on": "But it puts",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "cta",
+   "on": "Run one of these",
+   "line": "List your service on English Jobs Germany",
+   "url": "englishjobsgermany.com/for-businesses",
+   "sub": "Short form · we call you · go live"
+  },
+  {
+   "type": "quote",
+   "on": "And if you're moving",
+   "text": "Which help do you need *most*?",
+   "by": "Tell us in the comments",
+   "icon": "question"
+  }
+ ],
+ "thumbnail": {
+  "words": "GET LISTED",
+  "accent": "For businesses that help newcomers",
+  "icon": "handshake"
+ }
+}
