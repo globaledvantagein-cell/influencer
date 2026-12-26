@@ -1,117 +1,16 @@
 import { blend, during, lamp, loop, puff, soft } from "./calm";
 import { swell } from "./motion";
+import { CheckObject } from "./ObjectCheck";
+export { CHECK_TOUCH } from "./ObjectCheck";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, beat, d, ease, none, o, reach } from "./objectStyle";
 
 /**
  * The six objects our videos use most: check, euro, shield, chat, cross, briefcase. Each one plays a small story
  * in four beats: it assembles, winds up, does the thing it means, then stays alive with quiet secondary motion.
  */
-const WOOD = "#C98B52";
-const WOOD_D = "#9C6334";
-const WOOD_L = "#E8B47E";
 const LEATHER = "#A65E33";
 const LEATHER_D = "#7E421F";
 const LEATHER_L = "#CC8453";
-
-/**
- * Check: a form on a clipboard gets approved. Its rows tick themselves off, a wooden hand stamp glides in, is
- * pressed down (the wood gives a little, the board nods, ink spreads), lifts off the green seal and is set down
- * beside the board. After that the paper corner lifts and the seal gleams.
- */
-/** The moment of its story when the stamp of `check` touches the paper. */
-export const CHECK_TOUCH = 38;
-const CheckObject: Draw = ({ t }) => {
-  const HIT = CHECK_TOUCH;
-  const x = reach(t, [4, 28, 48, 82], [168, 80, 80, 165]);
-  const y = reach(t, [4, 24, HIT, 45, 60, 84], [52, 100, 146, 146, 92, 183]);
-  const size = reach(t, [50, 84], [1.26, 0.9]);
-  const tilt = reach(t, [4, 26, HIT, 48, 64, 84], [26, -4, 0, 0, -8, 0]);
-  const squash = 1 - 0.06 * swell((t - HIT + 5) / 18);
-  const jolt = 2 * swell((t - HIT + 3) / 24);
-  const isInked = t >= HIT;
-  const spread = soft(t, HIT, HIT + 20); // the ink runs out from under the rubber to the edge of the seal
-  const tick = soft(t, 50, 70);
-  const gleam = beat(t, 84, 110, 44);
-  const curl = 9 + Math.sin(t / 19) * 3;
-  const edge = Array.from({ length: 20 }, (_, i) => {
-    const at = (k: number, r: number) => `${(Math.cos((k / 20) * Math.PI * 2) * r).toFixed(1)} ${(Math.sin((k / 20) * Math.PI * 2) * r).toFixed(1)}`;
-    return `${i === 0 ? `M${at(0, 43)}` : ""} Q${at(i + 0.5, 50)} ${at(i + 1, 43)}`;
-  }).join(" ");
-  return (
-    <>
-      <path d="M4 186 H196" {...o} />
-      <g transform={`translate(0 ${jolt}) rotate(${-jolt * 0.35} 80 186)`}>
-        {/* clipboard: board, its lit edge and shaded side */}
-        <rect x="12" y="20" width="136" height="164" rx="11" fill={WOOD} {...o} />
-        <path d="M136 23 Q145 23 145 32 V172 Q145 181 136 181 Z" fill={WOOD_D} {...none} />
-        <path d="M18 34 V168" stroke={WOOD_L} strokeWidth="3.5" strokeLinecap="round" />
-        {/* second sheet, then the form with a corner that keeps lifting */}
-        <rect x="26" y="36" width="112" height="140" rx="3" fill={PAPER_D} {...d} />
-        <path d={`M23 33 H134 V${172 - curl} L${134 - curl} 172 H23 Z`} fill={PAPER} {...d} />
-        <path d={`M134 ${172 - curl} L${134 - curl} 172 L${133 - curl * 1.05} ${171 - curl * 1.05} Z`} fill={PAPER_D} {...d} strokeWidth={2} />
-        {/* clip */}
-        <path d="M52 34 V24 Q52 18 58 18 H66 Q68 8 80 8 Q92 8 94 18 H102 Q108 18 108 24 V34 Z" fill={GREY} {...o} strokeWidth={4} />
-        <path d="M57 29 H103" stroke={PAPER} strokeWidth="2.5" strokeLinecap="round" opacity="0.8" />
-        <circle cx="80" cy="17" r="3.6" fill={WOOD} {...d} strokeWidth={2.5} />
-        {/* three rows, ticked off one after another */}
-        {[0, 1, 2].map((i) => {
-          const row = soft(t, i * 4, 20 + i * 4);
-          const done = soft(t, 10 + i * 5, 26 + i * 5);
-          return (
-            <g key={i} transform={`translate(0 ${i * 13})`}>
-              <rect x="33" y="43" width="9" height="9" rx="2" fill={blend(done * 1.5, PAPER, GREEN)} {...d} strokeWidth={2} />
-              <path d="M35 47.5 l2.2 2.4 l3.6 -4.6" fill="none" stroke={PAPER} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - done} opacity={Math.min(1, done * 5)} />
-              <path d={`M49 47.5 h${[70, 52, 62][i] * row}`} stroke={i === 0 ? INK : GREY} strokeWidth="4" strokeLinecap="round" opacity={Math.min(1, row * 6)} />
-            </g>
-          );
-        })}
-        {/* the seal the stamp leaves behind */}
-        {isInked && (
-          <g transform={`translate(80 125) rotate(-9) scale(${0.5 + 0.5 * spread + 0.025 * swell((t - 56) / 34)})`} opacity={soft(t, HIT, HIT + 6)}>
-            <path d={`${edge} Z`} fill={GREEN} {...o} strokeWidth={4} />
-            <circle r="37" fill={GREEN_D} {...none} />
-            <circle r="37" fill="none" stroke={PAPER} strokeWidth="1.8" />
-            <circle r="32.5" fill="none" stroke={PAPER} strokeWidth="2.2" strokeDasharray="0.1 5" strokeLinecap="round" />
-            <circle r="28" fill={GREEN} {...none} />
-            <path d="M-23 -10 A25 25 0 0 1 -6 -24" fill="none" stroke="#7ED6A3" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M-17 2 L-5 14 L19 -15" fill="none" stroke={INK} strokeWidth="16" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tick} opacity={Math.min(1, tick * 6)} />
-            <path d="M-17 2 L-5 14 L19 -15" fill="none" stroke={PAPER} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - tick} opacity={Math.min(1, tick * 6)} />
-            <clipPath id="core-seal">
-              <circle r="42" />
-            </clipPath>
-            {gleam > 0 && <path d={`M${-70 + gleam * 140} -50 h13 l-26 100 h-13 Z`} fill={PAPER} opacity="0.45" clipPath="url(#core-seal)" />}
-          </g>
-        )}
-      </g>
-      {/* ink flecks and fine lines that float out from under the stamp */}
-      {t >= HIT && t < HIT + 46 &&
-        Array.from({ length: 14 }, (_, i) => {
-          const a = (i / 14) * Math.PI * 2 + 0.2;
-          const p = soft(t, HIT, HIT + 46);
-          const there = puff((t - HIT) / 46, 0.35);
-          const r = 40 + p * (30 + (i % 3) * 9);
-          return i % 2 ? (
-            <circle key={i} cx={80 + Math.cos(a) * r} cy={125 + Math.sin(a) * r * 0.8 + p * p * 8} r={(5.6 - (i % 3) * 1.2) * (1 - p * 0.6)} fill={GREEN_D} opacity={there} />
-          ) : (
-            <path key={i} d={`M${80 + Math.cos(a) * (r - 6 * (1 - p))} ${125 + Math.sin(a) * (r - 6 * (1 - p)) * 0.8} L${80 + Math.cos(a) * r} ${125 + Math.sin(a) * r * 0.8}`} {...d} opacity={there} />
-          );
-        })}
-      {/* the hand stamp: rubber, wood block with a brass band, turned neck, ball grip */}
-      <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${size * (2 - squash)} ${size * squash})`} opacity={soft(t, 2, 16)}>
-        <rect x="-24" y="-8" width="48" height="8" rx="2" fill={GREEN_D} {...o} strokeWidth={4} />
-        <path d="M-28 -9 V-24 Q-28 -29 -23 -29 H23 Q28 -29 28 -24 V-9 Z" fill={WOOD} {...o} strokeWidth={4} />
-        <path d="M14 -27 H22 Q26 -27 26 -23 V-11 H14 Z" fill={WOOD_D} {...none} />
-        <path d="M-22 -14 q10 -4 20 0 M-20 -20 q7 -3 14 0" fill="none" stroke={WOOD_D} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M-9 -30 Q-4 -42 -8 -54 H8 Q4 -42 9 -30 Z" fill={WOOD} {...o} strokeWidth={4} />
-        <path d="M1 -31 Q2 -42 2 -53 H6.5 Q3 -42 7 -31 Z" fill={WOOD_D} {...none} />
-        <rect x="-12" y="-34" width="24" height="7" rx="2" fill={YELLOW} {...d} />
-        <ellipse cx="0" cy="-64" rx="17" ry="15" fill={RED} {...o} strokeWidth={4} />
-        <path d="M5 -77 Q15 -73 15 -64 Q15 -55 5 -51 Q11 -64 5 -77 Z" fill={RED_D} {...none} />
-        <path d="M-10 -67 Q-8 -73 -2 -74" fill="none" stroke="#FF8A8F" strokeWidth="3.6" strokeLinecap="round" />
-      </g>
-    </>
-  );
-};
 
 /**
  * Euro: two banknotes fan up, two coin stacks grow coin by coin, then a big two-metal coin sinks in, turning on
@@ -498,8 +397,8 @@ const CrossObject: Draw = ({ t }) => {
   const pulse = 1 + swell(beat(t, 92, 90, 44)) * 0.04;
   const oct = (r: number) => Array.from({ length: 8 }, (_, i) => `${(Math.cos(((i + 0.5) / 8) * Math.PI * 2) * r).toFixed(1)},${(Math.sin(((i + 0.5) / 8) * Math.PI * 2) * r).toFixed(1)}`).join(" ");
   const warning = (x: number, glow: number) => (
-    <g transform={`translate(${x} 14)`}>
-      <g opacity={glow}>{[-60, -30, 0, 30, 60].map((a) => <path key={a} d={`M0 ${-15 - glow * 2} V${-17 - glow * 6}`} stroke={RED} strokeWidth="3.4" strokeLinecap="round" transform={`rotate(${a})`} />)}</g>
+    <g transform={`translate(${x} 25)`}>
+      <g opacity={glow}>{[-60, -30, 0, 30, 60].map((a) => <path key={a} d={`M0 ${-16.4 - glow} V${-18 - glow * 4}`} stroke={RED} strokeWidth="3.4" strokeLinecap="round" transform={`rotate(${a})`} />)}</g>
       <circle r="12.5" fill={INK} {...o} strokeWidth={4} />
       <circle r="8.5" fill={blend(glow, "#5C1216", "#FF4B52")} {...none} />
       <path d="M-4.5 -2 Q-3.5 -5 -0.5 -5.4" fill="none" stroke={blend(glow, "#8E2A30", PAPER)} strokeWidth="2.4" strokeLinecap="round" />
@@ -519,11 +418,11 @@ const CrossObject: Draw = ({ t }) => {
       ))}
       <g transform={`rotate(${(1 - up) * 60} 100 178)`} opacity={soft(t, 0, 14)}>
         {/* lamp bracket and the two lamps */}
-        <path d="M44 16 H156" {...o} strokeWidth={8} />
-        <path d="M44 16 H156" stroke={GREY} strokeWidth="3" />
+        <path d="M44 27 H156" {...o} strokeWidth={8} />
+        <path d="M44 27 H156" stroke={GREY} strokeWidth="3" />
         {warning(40, left)}
         {warning(160, right)}
-        <g transform={`translate(100 74) scale(${pulse})`}>
+        <g transform={`translate(100 80) scale(${pulse * 0.94})`}>
           <polygon points={oct(59)} fill={PAPER} {...o} />
           <polygon points={oct(51)} fill={RED} stroke={RED_D} strokeWidth="2" strokeLinejoin="round" />
           <path d="M19.5 -47 L47 -19.5 V19.5 L19.5 47 H8 Q36 0 8 -47 Z" fill={RED_D} {...none} opacity="0.75" />
@@ -552,20 +451,8 @@ const CrossObject: Draw = ({ t }) => {
           })}
         </g>
       </g>
-      {/* flakes loosened by the two strokes */}
-      {[
-        [A + 10, 1],
-        [B + 10, -1],
-      ].map(([at, m]) =>
-        t >= at && t < at + 48
-          ? [0, 1, 2, 3, 4].map((i) => {
-              const p = (t - at) / 48;
-              return <path key={`${at}${i}`} d="M-5 -3 L4 -5 L5 4 L-2 5 Z" fill={i % 2 ? RED : PAPER} {...d} strokeWidth={2.2} opacity={puff(p, 0.25)} transform={`translate(${100 + m * (30 + p * (24 + i * 11))} ${100 - p * (46 - i * 9) + p * p * 76}) rotate(${p * 150 + i * 60}) scale(${1 - i * 0.1})`} />;
-            })
-          : null,
-      )}
       {/* rest post for the arm */}
-      <g transform={`translate(0 ${(1 - soft(t, 10, 34)) * 52})`} opacity={soft(t, 10, 24)}>
+      <g transform={`translate(0 ${185 * (1 - soft(t, 10, 34))}) scale(1 ${Math.max(0.02, soft(t, 10, 34))})`} opacity={soft(t, 10, 24)}>
         <path d="M180 185 V158 M172 150 V156 Q172 160 180 160 Q188 160 188 156 V150" fill="none" {...o} strokeWidth={7} />
         <path d="M180 183 V161" stroke={GREY} strokeWidth="2.4" />
       </g>
@@ -574,7 +461,7 @@ const CrossObject: Draw = ({ t }) => {
         {Array.from({ length: 9 }, (_, i) => (
           <path key={i} d="M0 4 V19" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={Math.max(0, 1 + arm / 40)} transform={`translate(${30 + i * 13.5} 0) rotate(${-arm + trail * (0.6 + i * 0.05)})`} />
         ))}
-        <path d="M-22 -9 H-2 V9 H-22 Q-26 9 -26 5 V-5 Q-26 -9 -22 -9 Z" fill={GREY} {...o} strokeWidth={4} />
+        <path d="M-14 -9 H-2 V9 H-14 Q-18 9 -18 5 V-5 Q-18 -9 -14 -9 Z" fill={GREY} {...o} strokeWidth={4} />
         <rect x="0" y="-7" width={LEN} height="14" rx="3" fill={PAPER} {...o} strokeWidth={4} />
         <clipPath id="core-arm">
           <rect x="1.5" y="-5.5" width={LEN - 3} height="11" rx="2" />
@@ -667,8 +554,7 @@ const BriefcaseObject: Draw = ({ t }) => {
         <rect x="-32" y="-46" width="64" height="92" rx="3" fill={PAPER} {...o} strokeWidth={4} />
         <path d="M23 -44 H28 Q30 -44 30 -42 V44 H23 Z" fill={PAPER_D} {...none} />
         <rect x="-25" y="-38" width="21" height="24" rx="2" fill={SKY} {...d} strokeWidth={2.4} />
-        <circle cx="-14.5" cy="-29" r="4.6" fill={BLUE} />
-        <path d="M-23 -15 Q-14.5 -27 -6 -15 Z" fill={BLUE} />
+        <path d="M-23.4 -21 L-9 -36.4 H-5.6 V-33 L-20 -15.6 H-23.4 Z" fill={PAPER} opacity="0.55" />
         {[0, 1, 2, 3, 4].map((i) => {
           const p = soft(t, 56 + i * 3, 72 + i * 3);
           return p > 0 ? <path key={i} d={i < 2 ? `M3 ${-32 + i * 10} h${[17, 12][i] * p}` : `M-23 ${-5 + (i - 2) * 9} h${[42, 34, 40][i - 2] * p}`} stroke={i === 0 ? INK : GREY} strokeWidth="4" strokeLinecap="round" opacity={Math.min(1, p * 5)} /> : null;

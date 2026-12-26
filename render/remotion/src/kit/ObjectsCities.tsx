@@ -127,7 +127,7 @@ const BerlinObject: Draw = ({ t }) => {
           );
         })}
         {/* entablature, frieze, attic steps */}
-        <g transform={`translate(0 ${(1 - roof) * -50})`} opacity={Math.min(1, roof * 3)}>
+        <g transform={`translate(0 ${(1 - roof) * -14})`} opacity={Math.min(1, roof * 3)}>
           <rect x="27" y="78" width="108" height="14" rx="1" fill={STONE} {...o} strokeWidth={4} />
           {Array.from({ length: 12 }, (_, i) => (
             <path key={i} d={`M${33 + i * 8.7} 81.5 v7`} stroke={STONE_D} strokeWidth="3" />
@@ -335,7 +335,7 @@ const HamburgObject: Draw = ({ t }) => {
         </g>
       </g>
       {/* its glass wave */}
-      <g transform={`translate(0 ${(1 - glass) * -50})`} opacity={Math.min(1, glass * 3)}>
+      <g transform={`translate(0 ${(1 - glass) * -14})`} opacity={Math.min(1, glass * 3)}>
         <path d="M8 93 V40 Q20 58 33 45 Q46 30 57 46 Q72 62 92 30 V93 Z" fill={SKY} {...o} strokeWidth={4} />
         <path d="M78 47 Q86 42 90 35 V91 H78 Z" fill="#A9C4F5" {...none} />
         <clipPath id="city-glass">
@@ -396,7 +396,7 @@ const HamburgObject: Draw = ({ t }) => {
       )}
       <River t={t} y={166} h={21} />
       {/* ship */}
-      <g transform={`translate(${(1 - soft(t, 4, 42)) * 60} ${swell}) rotate(${roll} 166 170)`} opacity={ease(t, 4, 20)}>
+      <g transform={`translate(${(1 - soft(t, 4, 42)) * 22} ${swell}) rotate(${roll} 166 170)`} opacity={ease(t, 4, 20)}>
         {/* the container the crane has set down on the deck cargo */}
         {isLoaded && (
           <g transform="translate(162 126)" opacity={1 - soft(c, LOOP - 34, LOOP - 4)}>
@@ -520,7 +520,7 @@ const CologneObject: Draw = ({ t }) => {
         <rect x="-30" y="-60" width="260" height="247" />
       </clipPath>
       <g clipPath="url(#city-pier)">
-        <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * 50})`} opacity={ease(t, 10, 24)}>
+        <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * -9})`} opacity={ease(t, 10, 24)}>
           {/* arches behind the train */}
           {[0, 1, 2].map((i) => {
             const x = 100 + i * 32;
@@ -665,7 +665,7 @@ const FrankfurtObject: Draw = ({ t }) => {
       </g>
       <River t={t} y={160} h={27} />
       {/* old stone bridge */}
-      <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * 40})`} opacity={ease(t, 10, 24)}>
+      <g transform={`translate(0 ${(1 - soft(t, 10, 38)) * -9})`} opacity={ease(t, 10, 24)}>
         <path d="M2 158 Q100 146 198 158 V164 H190 Q176 160 176 178 H166 Q166 158 143 157 Q120 158 120 178 H108 Q108 156 86 156 Q62 157 62 178 H50 Q50 159 28 160 Q12 161 10 178 H2 Z" fill={BRICK} {...o} strokeWidth={4} />
         <path d="M4 159.6 Q100 148 196 159.6" fill="none" stroke="#E2826C" strokeWidth="2.6" />
         {[56, 114, 171].map((x) => (

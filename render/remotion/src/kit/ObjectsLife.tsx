@@ -1,9 +1,9 @@
 import React from "react";
-import { interpolate } from "remotion";
 import { blend, during, loop, puff, roll, soft, toss } from "./calm";
-import { clamp, swell } from "./motion";
+import { swell } from "./motion";
 import { AquariumObject } from "./ObjectAquarium";
 import { BeehiveObject } from "./ObjectBeehive";
+import { BooksObject } from "./ObjectBooks";
 import { CradleObject } from "./ObjectCradle";
 import { ElevatorObject } from "./ObjectElevator";
 import { FlagObject } from "./ObjectFlag";
@@ -50,6 +50,7 @@ import { VendingObject } from "./ObjectVending";
 import { WaterLockObject } from "./ObjectWaterLock";
 import { WatchObject } from "./ObjectWatch";
 import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o, type Draw } from "./objectStyle";
+import { RocketObject } from "./ObjectRocket";
 
 /** Object library, part: moving and living objects (suitcase, train, keys, flat …). Same drawing style as Objects.tsx (see objectStyle.tsx). */
 const TYRE = "#2B2F38";
@@ -866,7 +867,7 @@ const UniversityObject: Draw = ({ t }) => {
       {wing(10, 1, 0)}
       {wing(130, -1, 6)}
       {/* ---- clock tower: belfry, dial, copper dome, lantern, weather cock ---- */}
-      <g transform={`translate(0 ${(1 - tower) * -38})`} opacity={Math.min(1, tower * 2.5)}>
+      <g transform={`translate(0 ${(1 - tower) * 34})`} opacity={Math.min(1, tower * 2.5)}>
         <path d="M100 18 V5 M95 9 H105" stroke={INK} strokeWidth="2" strokeLinecap="round" />
         <g transform={`translate(100 5) scale(${Math.cos(t / 28)} 1)`}>
           <path d="M-8 0 L6 -3.4 L3.4 0 L6 3.4 Z" fill={YELLOW} stroke={INK} strokeWidth="1.4" strokeLinejoin="round" />
@@ -947,191 +948,6 @@ const UniversityObject: Draw = ({ t }) => {
       {thrownCap(84, 0, -26)}
       {thrownCap(100, 5, 8)}
       {thrownCap(116, 10, 28)}
-    </>
-  );
-};
-
-/**
- * Books: three cloth-bound volumes drop onto a pile, a fourth opens on top and its pages turn over one by one,
- * letters of the German alphabet lifting off as they pass. A ribbon hangs from the open book and a pencil leans
- * against the pile.
- */
-const BooksObject: Draw = ({ t }) => {
-  const drop = (delay: number) => {
-    const p = soft(t, delay, delay + 19);
-    return { transform: `translate(0 ${(1 - p) * -52}) rotate(${(1 - p) * -7} 100 150)`, opacity: Math.min(1, p * 3) };
-  };
-  const open = soft(t, 26, 48);
-  const live = soft(t, 40, 59);
-  const breath = Math.sin(t / 14) * 0.8 * live;
-  // a closed book lying flat, spine towards us
-  const volume = (x: number, y: number, width: number, height: number, cover: string, shade: string, light: string, bands: number[]) => (
-    <g>
-      <path d={`M${x + 6} ${y + 3} H${x + width} V${y + height - 3} H${x + 6} Z`} fill={PAPER} stroke={INK} strokeWidth="2.4" />
-      {[0.34, 0.5, 0.66].map((k) => (
-        <path key={k} d={`M${x + width - 26} ${y + height * k} H${x + width - 1.4}`} stroke={GREY} strokeWidth="1" />
-      ))}
-      <path d={`M${x + width + 3} ${y} H${x + 9} Q${x} ${y} ${x} ${y + height / 2} Q${x} ${y + height} ${x + 9} ${y + height} H${x + width + 3}`} fill="none" stroke={INK} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={`M${x + width + 2} ${y} H${x + 9} Q${x} ${y} ${x} ${y + height / 2} Q${x} ${y + height} ${x + 9} ${y + height} H${x + width + 2}`} fill="none" stroke={cover} strokeWidth="2.8" strokeLinecap="round" />
-      <path d={`M${x + 9} ${y} H${x + width - 28} V${y + height} H${x + 9} Q${x} ${y + height} ${x} ${y + height / 2} Q${x} ${y} ${x + 9} ${y} Z`} fill={cover} />
-      <path d={`M${x + 2.4} ${y + height * 0.62} H${x + width - 28} V${y + height} H${x + 9} Q${x + 3.4} ${y + height} ${x + 2.4} ${y + height * 0.62} Z`} fill={shade} />
-      <path d={`M${x + 10} ${y + 3.2} H${x + width - 34}`} stroke={light} strokeWidth="2" strokeLinecap="round" />
-      <path d={`M${x + width - 28} ${y} V${y + height}`} stroke={INK} strokeWidth="2.2" />
-      {bands.map((dx) => (
-        <g key={dx}>
-          <path d={`M${x + dx} ${y + 1} V${y + height - 1} M${x + dx + 4} ${y + 1} V${y + height - 1}`} stroke={YELLOW} strokeWidth="1.8" />
-        </g>
-      ))}
-      <rect x={x + width * 0.34} y={y + height * 0.28} width={width * 0.24} height={height * 0.44} rx="1.6" fill={PAPER} stroke={INK} strokeWidth="1.5" />
-      <path d={`M${x + width * 0.38} ${y + height / 2} h${width * 0.16}`} stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-    </g>
-  );
-  const pageLines = (from: number, to: number, y: number) =>
-    [0, 1, 2, 3, 4].map((i) => <path key={i} d={`M${from} ${y + i * 6.4} Q${(from + to) / 2} ${y - 3.4 + i * 6.4} ${i === 4 ? (from + to) / 2 : to} ${y - 0.6 + i * 6.4}`} fill="none" stroke={GREY} strokeWidth="1.9" strokeLinecap="round" />);
-  // the page in the air: 0 = lying on the right, 1 = lying on the left
-  const flip = loop(t, 48, 88);
-  const angle = Math.cos(EASE_FLIP(flip) * Math.PI);
-  const lift = Math.sin(EASE_FLIP(flip) * Math.PI) * 26;
-  const tipX = 100 + angle * 72;
-  return (
-    <>
-      <path d="M12 184 H188" {...o} opacity={soft(t, 0, 14)} />
-      <g {...drop(0)}>{volume(26, 162, 142, 19, RED, RED_D, "#FF8A8F", [14, 98])}</g>
-      <g {...drop(7)}>{volume(36, 142, 126, 17, GREEN, "#17804A", "#7FD3A2", [12, 84])}</g>
-      <g {...drop(14)}>{volume(30, 122, 134, 17, BLUE, BLUE_D, BLUE_L, [13, 92])}</g>
-      {/* pencil */}
-      <g opacity={soft(t, 30, 44)}>
-        <path d="M170 180 L186 146" stroke={INK} strokeWidth="8.4" strokeLinecap="round" />
-        <path d="M171.4 177 L184 150" stroke={YELLOW} strokeWidth="4.6" />
-        <path d="M172.4 177.4 L185 150.4" stroke={YELLOW_D} strokeWidth="1.6" />
-        <path d="M184 150 L186 146" stroke={RED} strokeWidth="4.6" strokeLinecap="round" />
-      </g>
-      <g {...drop(21)}>
-        <g transform={`translate(0 ${breath})`}>
-          {/* cover boards, page blocks, pages */}
-          <path d={`M100 116 Q${64} ${108 - open * 2} ${24 + (1 - open) * 60} 114 V${58 + (1 - open) * 6} Q64 50 100 60 Q136 50 ${176 - (1 - open) * 60} ${58 + (1 - open) * 6} V114 Q136 ${108 - open * 2} 100 116 Z`} fill={YELLOW} {...o} />
-          <g opacity={soft(t, 34, 48)}>
-            <path d="M100 113 Q64 102 29 108 V54 Q64 45 100 58 Z" fill={PAPER} {...d} strokeWidth={2.4} />
-            <path d="M100 113 Q136 102 171 108 V54 Q136 45 100 58 Z" fill={PAPER} {...d} strokeWidth={2.4} />
-            <path d="M100 112 Q136 101 171 107 M100 110 Q136 98.6 171 104.4 M100 112 Q64 101 29 107 M100 110 Q64 98.6 29 104.4" fill="none" stroke={GREY} strokeWidth="1.1" />
-            <path d="M100 58 Q92 54.4 86 53 V104 Q94 107 100 111 Z" fill={PAPER_D} />
-            <path d="M100 58 Q103 56.6 106 55.4 V108 Q103 109.6 100 111 Z" fill={PAPER_D} />
-            {/* left page: drawn initial and text; right page: a small picture and text */}
-            <rect x="37" y="57" width="15" height="16" rx="1.6" fill={RED} stroke={INK} strokeWidth="1.6" />
-            <text x="44.5" y="70" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="14" fill={PAPER}>
-              Ä
-            </text>
-            <path d="M57 60 Q70 57 82 59 M57 66.6 Q70 63.6 78 65" fill="none" stroke={GREY} strokeWidth="1.9" strokeLinecap="round" />
-            {pageLines(37, 81, 80)}
-            <rect x="133" y="56" width="29" height="20" rx="1.6" fill={SKY} stroke={INK} strokeWidth="1.6" />
-            <path d="M134 75 L142 65 L148 71 L153 66 L161 75 Z" fill={GREEN} stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
-            <circle cx="156" cy="61" r="2.4" fill={YELLOW} stroke={INK} strokeWidth="0.9" />
-            <path d="M112 61 Q120 57.6 127 57.4 M112 67.4 Q120 64 127 63.8 M112 73.8 Q118 71.4 124 70.8" fill="none" stroke={GREY} strokeWidth="1.9" strokeLinecap="round" />
-            {pageLines(112, 163, 82)}
-            {/* the turning page */}
-            {flip > 0 && flip < 1 && (
-              // once it has landed it becomes the left page: it dissolves into it instead of snapping back
-              <g opacity={interpolate(flip, [0, 0.08, 0.64, 0.9], [0, 1, 1, 0], clamp)}>
-                <path d={`M100 111 Q${(100 + tipX) / 2} ${104 - lift} ${tipX} ${107 - lift} V${53 - lift} Q${(100 + tipX) / 2} ${50 - lift} 100 58 Z`} fill={angle > 0 ? PAPER : "#F1F4F9"} {...d} strokeWidth={2.2} />
-                {Math.abs(angle) > 0.2 &&
-                  [0, 1, 2, 3].map((i) => (
-                    <path key={i} d={`M${100 + (tipX - 100) * 0.2} ${70 + i * 9 - lift * 0.4} L${100 + (tipX - 100) * 0.82} ${66 + i * 9 - lift * 0.9}`} stroke={GREY} strokeWidth="1.8" strokeLinecap="round" opacity={soft(Math.abs(angle), 0.2, 0.6)} />
-                  ))}
-              </g>
-            )}
-            <path d="M100 58 V113" stroke={INK} strokeWidth="2.6" />
-          </g>
-          {/* ribbon */}
-          <path d={`M104 112 Q${108 + Math.sin(t / 14) * 2} 124 ${105 + Math.sin(t / 14) * 3} 140 L${109 + Math.sin(t / 14) * 3} 136 L${113 + Math.sin(t / 14) * 3} 140 Q${115 + Math.sin(t / 14) * 2} 124 110 110.6 Z`} fill={RED} stroke={INK} strokeWidth="1.9" strokeLinejoin="round" opacity={open} />
-        </g>
-      </g>
-      {/* letters lifting off the page */}
-      {["ä", "ß", "ö", "ü"].map((letter, i) => {
-        const p = loop(t, 46 + i * 14, 112);
-        if (p <= 0) return null;
-        return (
-          <text key={letter} x={62 + i * 26 + Math.sin(p * 6 + i) * 7} y={52 - p * 38} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={15 + i} fill={[BLUE, RED, "#17804A", INK][i]} opacity={Math.min(1, swell(p) * 1.4)} transform={`rotate(${Math.sin(p * 5 + i) * 14} ${62 + i * 26} ${52 - p * 38})`}>
-            {letter}
-          </text>
-        );
-      })}
-    </>
-  );
-};
-/** A page is slow to lift, falls quickly, then rests before the next one. */
-const EASE_FLIP = (p: number) => {
-  const k = Math.min(1, p / 0.62);
-  return k * k * (3 - 2 * k);
-};
-
-
-/** Rocket: a small launcher stands up on its pad (stage, fins, nose cone assemble), the engine lights with a flickering
- *  flame and smoke puffs, then it lifts a little and hovers. Drawn generic: no company markings. */
-const RocketObject: Draw = ({ t }) => {
-  const stand = soft(t, 0, 26);
-  const fins = soft(t, 8, 30);
-  const nose = soft(t, 12, 34);
-  const window_ = soft(t, 18, 37);
-  const ignite = soft(t, 30, 46);
-  const lift = soft(t, 40, 88);
-  const live = soft(t, 52, 71);
-  const y = -14 * lift + Math.sin(t / 10) * 1.4 * live;
-  const flick = 1 + Math.sin(t * 0.19) * 0.09 + Math.sin(t * 0.31) * 0.05;
-  const flameLen = 30 * ignite * flick;
-  const cloud = (i: number) => {
-    const p = loop(t, 32 + i * 18, 72);
-    const dir = i % 2 === 0 ? -1 : 1;
-    return (
-      <circle key={i} cx={100 + dir * (14 + p * 46)} cy={182 - p * 10} r={Math.max(0, 6 + p * 9)} fill={PAPER} stroke={INK} strokeWidth="2.5" opacity={puff(p, 0.28)} />
-    );
-  };
-  return (
-    <>
-      {/* launch pad */}
-      <path d="M30 188 H170" stroke={INK} strokeWidth="3" strokeLinecap="round" opacity={Math.min(1, stand * 2)} />
-      <rect x="70" y="176" width="60" height="10" rx="2" fill={GREY} {...d} opacity={Math.min(1, stand * 2)} />
-      {[0, 1, 2, 3].map((i) => cloud(i))}
-      <g transform={`translate(0 ${y})`}>
-        {/* flame */}
-        <g opacity={ignite}>
-          <path d={`M88 160 Q100 ${160 + flameLen * 1.25} 112 160 Z`} fill={RED} {...o} strokeWidth={3} />
-          <path d={`M93 160 Q100 ${160 + flameLen * 0.85} 107 160 Z`} fill={YELLOW} {...none} />
-          <path d={`M97 160 Q100 ${160 + flameLen * 0.45} 103 160 Z`} fill={PAPER} {...none} />
-        </g>
-        <g transform={`translate(100 160) scale(1 ${stand}) translate(-100 -160)`}>
-          {/* nozzle */}
-          <path d="M90 150 H110 L114 162 H86 Z" fill={GREY} {...o} strokeWidth={4} />
-          <path d="M106 150 L110 162 H114 L110 150 Z" fill={INK} opacity="0.25" {...none} />
-          {/* fins */}
-          <g opacity={Math.min(1, fins * 2)}>
-            <path d={`M82 ${120 + (1 - fins) * 20} L62 152 L62 160 L82 150 Z`} fill={RED} {...o} />
-            <path d={`M118 ${120 + (1 - fins) * 20} L138 152 L138 160 L118 150 Z`} fill={RED_D} {...o} />
-          </g>
-          {/* body */}
-          <rect x="80" y="62" width="40" height="92" rx="4" fill={PAPER} {...o} />
-          <rect x="108" y="64" width="10" height="88" fill={PAPER_D} {...none} />
-          <path d="M86 70 V146" stroke={PAPER} strokeWidth="3" strokeLinecap="round" opacity="0.9" />
-          {/* stage band and flag-colour stripe */}
-          <path d="M80 118 H120" stroke={INK} strokeWidth="3" />
-          <rect x="80" y="128" width="40" height="5" fill={INK} {...none} />
-          <rect x="80" y="133" width="40" height="5" fill={RED} {...none} />
-          <rect x="80" y="138" width="40" height="5" fill={YELLOW} {...none} />
-          <rect x="80" y="62" width="40" height="92" rx="4" fill="none" {...o} />
-          {/* window */}
-          <g transform={`translate(100 92) scale(${window_})`}>
-            <circle r="10" fill={BLUE} {...o} strokeWidth={4} />
-            <circle r="6" fill={BLUE_D} {...none} />
-            <path d="M-4 -4 Q-1 -7 3 -6" stroke={BLUE_L} strokeWidth="2.5" strokeLinecap="round" fill="none" />
-          </g>
-        </g>
-        {/* nose cone drops on */}
-        <g transform={`translate(0 ${(1 - nose) * -30})`} opacity={Math.min(1, nose * 2)}>
-          <path d="M80 64 Q82 34 100 16 Q118 34 120 64 Z" fill={BLUE} {...o} />
-          <path d="M104 22 Q114 36 116 62 H120 Q118 34 104 22 Z" fill={BLUE_D} {...none} />
-          <path d="M80 64 Q82 34 100 16 Q118 34 120 64 Z" fill="none" {...o} />
-          <path d="M91 52 Q92 40 98 30" stroke={BLUE_L} strokeWidth="3" strokeLinecap="round" fill="none" />
-        </g>
-      </g>
     </>
   );
 };

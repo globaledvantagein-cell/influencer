@@ -1,5 +1,9 @@
 import { interpolate } from "remotion";
-import { blend, during, puff, roll, soft } from "./calm";
+import { ContractObject } from "./ObjectContract";
+import { CvObject } from "./ObjectCv";
+import { MailObject } from "./ObjectMail";
+import { PayslipObject } from "./ObjectPayslip";
+import { blend, during, roll, soft } from "./calm";
 import { clamp, swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 
@@ -9,157 +13,6 @@ const SKIN_D = "#DDA877";
 const SKIN_DEEP = "#C68B5E";
 const SKIN_DEEP_D = "#A86F45";
 const fine = { stroke: INK, strokeWidth: 2, strokeLinejoin: "round" as const, strokeLinecap: "round" as const }; // seams and tiny marks
-
-/** Cv: a résumé sheet slides up, a paperclip lands on it, the skill bars fill one by one and a green tick badge is pressed on the corner. */
-const CvObject: Draw = ({ t }) => {
-  const sheet = soft(t, 0, 22);
-  const paperclip = soft(t, 10, 29);
-  const tick = soft(t, 44, 60);
-  const sway = Math.sin(t / 22) * 1.1;
-  const skills: [string, number][] = [
-    [BLUE, 52],
-    [YELLOW, 38],
-    [GREEN, 46],
-    [BLUE, 28],
-  ];
-  return (
-    <g transform={`translate(0 ${(1 - sheet) * 60}) rotate(${sway - 3} 100 104)`} opacity={Math.min(1, sheet * 3)}>
-      {/* second sheet behind, then the page with its shaded right edge */}
-      <rect x="46" y="28" width="118" height="158" rx="5" fill={PAPER_D} {...o} />
-      <path d="M58 180 H156" stroke={GREY} strokeWidth="2" strokeLinecap="round" />
-      <rect x="34" y="20" width="118" height="158" rx="5" fill={PAPER} {...o} />
-      <path d="M141 23 H146 Q149.5 23 149.5 26 V172 Q149.5 175.5 146 175.5 H141 Z" fill={PAPER_D} {...none} />
-      {/* photo */}
-      <rect x="44" y="36" width="34" height="42" rx="3" fill={SKY} {...d} />
-      <path d="M47 76.5 Q49 62 61 62 Q73 62 75 76.5 Z" fill={BLUE} {...fine} />
-      <path d="M57 63 L61 69 L65 63" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="61" cy="52" r="8" fill={SKIN} {...fine} />
-      <path d="M53 52 Q52 42 61 42.5 Q70 42 69 52 Q64 46 53 52 Z" fill={INK} {...none} />
-      {/* "CV" ribbon label */}
-      <path d="M106 14 H142 V42 L124 36 L106 42 Z" fill={BLUE} {...d} />
-      <path d="M134 15.5 H140.5 V40 L134 38 Z" fill={BLUE_D} {...none} />
-      <text x="122" y="33" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="19" fill={PAPER}>
-        CV
-      </text>
-      {/* name and contact lines */}
-      <path d={`M88 54 h${46 * soft(t, 8, 22)}`} stroke={INK} strokeWidth="6" strokeLinecap="round" opacity={soft(t, 8, 8 + 12)} />
-      <path d={`M88 66 h${38 * soft(t, 11, 25)} M88 75 h${26 * soft(t, 13, 27)}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" opacity={soft(t, 13, 13 + 12)} />
-      <path d="M44 88 H138" stroke={PAPER_D} strokeWidth="3" strokeLinecap="round" />
-      <path d="M44 98 H72" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
-      {/* skill bars */}
-      {skills.map(([color, width], i) => {
-        const fill = soft(t, 18 + i * 6, i * 6 + 37);
-        const y = 107 + i * 14;
-        return (
-          <g key={i}>
-            <path d={`M44 ${y + 4} h${[20, 16, 22, 14][i]}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" />
-            <rect x="74" y={y} width="56" height="8" rx="4" fill={PAPER_D} {...fine} />
-            {fill > 0.02 && <rect x="74" y={y} width={8 + (width - 8) * fill} height="8" rx="4" fill={color} {...fine} opacity={soft(fill, 0.02, 0.25)} />}
-            {fill > 0.5 && <path d={`M78 ${y + 2.6} h${width * fill - 12}`} stroke={PAPER} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />}
-          </g>
-        );
-      })}
-      <path d="M44 166 H104 M44 172 H86" stroke={PAPER_D} strokeWidth="3" strokeLinecap="round" />
-      {/* paperclip */}
-      <g transform={`translate(36 ${(1 - paperclip) * -40}) rotate(-8 56 30) translate(56 20) scale(0.82) translate(-56 -20)`} opacity={Math.min(1, paperclip * 3)}>
-        <path d="M49 42 V18 Q49 9 56.5 9 Q64 9 64 18 V48 Q64 53 59.5 53 Q55 53 55 48 V22" fill="none" stroke={INK} strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M49 42 V18 Q49 9 56.5 9 Q64 9 64 18 V48 Q64 53 59.5 53 Q55 53 55 48 V22" fill="none" stroke={GREY} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-      {/* approval tick */}
-      <g transform={`translate(150 164) scale(${tick === 0 ? 0 : (2 - tick) * (1 + Math.sin(t / 15) * 0.02)}) rotate(-10)`} opacity={Math.min(1, tick * 2)}>
-        <circle r="21" fill={GREEN} {...o} />
-        <path d="M0 -21 A21 21 0 0 1 0 21 A13 21 0 0 0 0 -21 Z" fill={GREEN_D} {...none} />
-        <circle r="15.5" fill="none" stroke={PAPER} strokeWidth="1.6" strokeDasharray="2 4" />
-        <path d="M-9 0 L-3 7 L10 -7" fill="none" stroke={PAPER} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </g>
-  );
-};
-
-/** Contract: stacked pages fan out, a fountain pen writes the signature along the dotted line, lifts away, and a red seal with ribbons is pressed on. */
-const ContractObject: Draw = ({ t }) => {
-  const rise = soft(t, 0, 22);
-  const fan = soft(t, 4, 26);
-  const penIn = soft(t, 6, 28);
-  const sign = (soft(t, 24, 62) + interpolate(t, [24, 62], [0, 1], clamp)) / 2;
-  const lift = soft(t, 60, 82);
-  const seal = soft(t, 62, 84);
-  const impact = interpolate(t, [80, 112], [0, 1], clamp);
-  const signaturePoint = (u: number): [number, number] => [50 + 46 * u, 150 - Math.sin(u * Math.PI * 4.5) * 7 * (1 - 0.35 * u) - u * 2];
-  const inked: string[] = [];
-  for (let i = 0; i <= 44; i++) {
-    const u = Math.min(sign, i / 44);
-    const [x, y] = signaturePoint(u);
-    inked.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
-  }
-  const [tipX, tipY] = signaturePoint(sign);
-  const penX = tipX + (1 - penIn) * 50 + lift * 36;
-  const penY = tipY - (1 - penIn) * 50 - lift * 44 + Math.sin(t / 19) * 1.5 * lift;
-  const scallop = Array.from({ length: 28 })
-    .map((_, i) => {
-      const angle = (i / 28) * Math.PI * 2;
-      const radius = i % 2 ? 16.5 : 20;
-      return `${(Math.cos(angle) * radius).toFixed(1)} ${(Math.sin(angle) * radius).toFixed(1)}`;
-    })
-    .join(" L");
-  const page = "M30 18 H112 L140 46 V180 H30 Z";
-  return (
-    <g transform={`translate(0 ${(1 - rise) * 50})`} opacity={Math.min(1, rise * 3)}>
-      {/* pages behind */}
-      <path d={page} fill={PAPER_D} {...o} transform={`rotate(${fan * 8} 30 180)`} />
-      <path d={page} fill={PAPER} {...o} transform={`rotate(${fan * 4} 30 180)`} />
-      {/* front page with folded corner */}
-      <path d={page} fill={PAPER} {...o} />
-      <path d="M128 60 H137.5 V177.5 H128 Z" fill={PAPER_D} {...none} />
-      <path d="M112 18 V46 H140 Z" fill={PAPER_D} {...o} strokeWidth={4} />
-      {/* letterhead */}
-      <circle cx="48" cy="38" r="8" fill={BLUE} {...d} />
-      <path d="M44 38 L47 41 L52 35" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M62 34 H100" stroke={INK} strokeWidth="5.5" strokeLinecap="round" />
-      <path d="M62 44 H90" stroke={GREY} strokeWidth="3.5" strokeLinecap="round" />
-      {/* clauses */}
-      {[82, 76, 84, 58].map((width, i) => (
-        <path key={i} d={`M42 ${62 + i * 9} h${width * soft(t, 6 + i * 2, i * 2 + 20)}`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" opacity={soft(t, 6 + i * 2, 6 + i * 2 + 12)} />
-      ))}
-      <path d="M42 102 H66" stroke={INK} strokeWidth="4" strokeLinecap="round" />
-      {[80, 64].map((width, i) => (
-        <path key={i} d={`M42 ${112 + i * 9} h${width * soft(t, 14 + i * 2, i * 2 + 28)}`} stroke={GREY} strokeWidth="3.5" strokeLinecap="round" opacity={soft(t, 14 + i * 2, 14 + i * 2 + 12)} />
-      ))}
-      {/* signature line */}
-      <path d="M41 150 l5 5 M46 150 l-5 5" {...fine} />
-      <path d="M50 157 H102" {...fine} strokeDasharray="1 5" />
-      <path d="M50 166 H78" stroke={GREY} strokeWidth="3" strokeLinecap="round" />
-      {sign > 0 && <path d={`M${inked.join(" L")}`} fill="none" stroke={BLUE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
-      {/* wax seal with ribbon tails */}
-      <g transform={`translate(122 152) scale(${seal === 0 ? 0 : 2 - seal}) rotate(-12)`} opacity={Math.min(1, seal * 2)}>
-        <path d="M-10 10 L-15 36 L-7 30 L-1 38 L2 12 Z" fill={RED_D} {...d} />
-        <path d="M10 10 L15 36 L8 30 L3 38 L-1 12 Z" fill={RED_D} {...d} />
-        <path d={`M${scallop} Z`} fill={RED} {...d} />
-        <path d="M0 -17 A17 17 0 0 1 0 17 A10 17 0 0 0 0 -17 Z" fill={RED_D} {...none} />
-        <circle r="11.5" fill="none" stroke={PAPER} strokeWidth="1.6" />
-        <path d="M0 -7 L2 -2.4 L7 -2 L3.2 1.2 L4.4 6 L0 3.4 L-4.4 6 L-3.2 1.2 L-7 -2 L-2 -2.4 Z" fill={PAPER} {...none} />
-        <path d="M-13 -9 Q-9 -15 -2 -16" fill="none" stroke="#FF8A8F" strokeWidth="2.4" strokeLinecap="round" />
-      </g>
-      {impact > 0 && impact < 1 && (
-        <path d="M94 128 l-7 -6 M150 128 l7 -6 M152 160 l9 3 M122 124 v-9" {...d} opacity={puff(impact)} transform={`translate(${0} ${-impact * 2})`} />
-      )}
-      {/* fountain pen (tip at the origin, pointing up, then leaned over) */}
-      <g transform={`translate(${penX} ${penY}) rotate(${40 - lift * 8})`} opacity={Math.min(1, penIn * 3)}>
-        <path d="M0 0 L-5.5 -15 H5.5 Z" fill={YELLOW} {...fine} />
-        <path d="M0 -2 V-11" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
-        <circle cx="0" cy="-11.5" r="1.3" fill={INK} />
-        <path d="M-5.5 -15 H5.5 L7 -31 H-7 Z" fill={INK} {...fine} />
-        <rect x="-7.5" y="-36" width="15" height="6" rx="1.5" fill={YELLOW} {...fine} />
-        <path d="M-7.5 -36 H7.5 V-66 Q7.5 -76 0 -76 Q-7.5 -76 -7.5 -66 Z" fill={BLUE} {...d} />
-        <path d="M2.5 -36 H6 V-66 Q6 -72 2.5 -74 Z" fill={BLUE_D} {...none} />
-        <path d="M-4 -40 V-66" stroke={BLUE_L} strokeWidth="2" strokeLinecap="round" />
-        <path d="M-7.5 -58 H7.5" {...fine} />
-        <path d="M5 -72 Q11 -70 10 -62 V-46" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
-        <path d="M5 -72 Q11 -70 10 -62 V-46" fill="none" stroke={YELLOW} strokeWidth="1.8" strokeLinecap="round" />
-      </g>
-    </g>
-  );
-};
 
 /** Handshake: a blue-sleeved and a yellow-sleeved arm come in from both sides, the hands clasp, shake twice with motion ticks above, then rest with a gentle bob. */
 const HandshakeObject: Draw = ({ t }) => {
@@ -222,68 +75,6 @@ const HandshakeObject: Draw = ({ t }) => {
         </g>
       </g>
     </>
-  );
-};
-
-/** Payslip: a pay sheet drops in, three deduction rows turn red and slide out to the right one after another while the net bar shortens, then the highlighted net row pulses. */
-const PayslipObject: Draw = ({ t }) => {
-  const sheet = soft(t, 0, 22);
-  const slides = [0, 1, 2].map((i) => soft(t, 22 + i * 9, 48 + i * 9));
-  const gone = slides.reduce((sum, slide) => sum + Math.min(1, slide), 0);
-  const pulse = 1 + swell((t - 62) / 32) * 0.05 + Math.sin(t / 15) * 0.01 * soft(t, 80, 110);
-  const teeth = Array.from({ length: 8 })
-    .map((_, i) => `L${150 - i * 14.5 - 7.25} 186 L${150 - (i + 1) * 14.5} 179`)
-    .join(" ");
-  return (
-    <g transform={`translate(0 ${(1 - sheet) * -60}) rotate(-2 100 100)`} opacity={Math.min(1, sheet * 3)}>
-      {/* sheet with a torn-off bottom edge, shaded right side */}
-      <path d={`M34 16 H150 V179 ${teeth} Z`} fill={PAPER} {...o} />
-      <path d="M139 42 H147.5 V176 H139 Z" fill={PAPER_D} {...none} />
-      {/* header strip */}
-      <path d="M34 16 H150 V42 H34 Z" fill={BLUE} {...o} />
-      <path d="M136 18.5 H147.5 V39.5 H136 Z" fill={BLUE_D} {...none} />
-      <rect x="42" y="22" width="14" height="14" rx="3" fill={PAPER} {...fine} />
-      <path d="M46 31 V27 M49 31 V25 M52 31 V28" stroke={BLUE} strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M64 26 H104" stroke={PAPER} strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M64 34 H90" stroke={BLUE_L} strokeWidth="3" strokeLinecap="round" />
-      {/* who and when: plain lines */}
-      <path d="M44 52 H86 M44 60 H72" stroke={GREY} strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M110 52 H132 M118 60 H132" stroke={PAPER_D} strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M42 69 H134" {...fine} strokeDasharray="1 5" />
-      {/* gross row */}
-      <path d="M44 80 H70" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />
-      <rect x="92" y="75.5" width="42" height="9" rx="4.5" fill={INK} {...none} />
-      {/* deduction rows */}
-      {slides.map((slide, i) => {
-        const y = 92 + i * 16;
-        const out = soft(slide, 0, 0.35);
-        const barWidth = [22, 16, 12][i];
-        return (
-          <g key={i}>
-            <rect x="42" y={y} width="92" height="12" rx="4" fill="none" stroke={GREY} strokeWidth="1.6" strokeDasharray="3 4" opacity={out} />
-            <g transform={`translate(${slide * 40} 0)`}>
-              <g opacity={out}>
-                <rect x="40" y={y - 1.5} width="98" height="15" rx="5" fill={PAPER} stroke={RED} strokeWidth="3" strokeLinejoin="round" />
-                <path d={`M128 ${y} h5 q3.5 0 3.5 3.5 v5 q0 3.5 -3.5 3.5 h-5 Z`} fill={RED} opacity="0.25" />
-                <path d={`M46 ${y + 6} h6`} stroke={RED} strokeWidth="3" strokeLinecap="round" />
-              </g>
-              <path d={`M${44 + 14 * out} ${y + 6} h${[24, 30, 20][i]}`} stroke={blend(out, GREY, RED)} strokeWidth="4" strokeLinecap="round" />
-              <rect x={134 - barWidth - out * 4} y={y + 2} width={barWidth} height="8" rx="4" fill={blend(out, GREY, RED)} {...none} />
-            </g>
-          </g>
-        );
-      })}
-      <path d="M42 142 H134" {...d} />
-      {/* net row */}
-      <g transform={`translate(89 160) scale(${pulse}) translate(-89 -160)`}>
-        <rect x="40" y="149" width="98" height="22" rx="6" fill={YELLOW} {...d} />
-        <path d="M128 150.5 H132 Q136.5 150.5 136.5 155 V165 Q136.5 169.5 132 169.5 H128 Z" fill={YELLOW_D} {...none} />
-        <path d="M46 154 H70" stroke={YELLOW_L} strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M48 162 H72" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-        <rect x={132 - (42 - gone * 6)} y="155" width={42 - gone * 6} height="10" rx="5" fill={GREEN} {...fine} />
-        <path d={`M${136 - (42 - gone * 6)} 158 h${30 - gone * 6}`} stroke={PAPER} strokeWidth="1.4" strokeLinecap="round" opacity="0.7" />
-      </g>
-    </g>
   );
 };
 
@@ -371,72 +162,6 @@ const PhoneObject: Draw = ({ t }) => {
   );
 };
 
-/** Mail: an envelope lands, its flap swings open, a letter with lines and a blue seal rises out, and a red badge dot pops on the corner. */
-const MailObject: Draw = ({ t }) => {
-  const land = soft(t, 0, 22);
-  const open = soft(t, 14, 36);
-  const rise = soft(t, 26, 52);
-  const badge = soft(t, 46, 62);
-  const flapApex = 136 - open * 94;
-  const isOpen = flapApex < 78;
-  const letterTop = 90 - rise * 72 + Math.sin(t / 20) * 1.5 * soft(t, 44, 60);
-  const badgePulse = 1 + Math.sin(t / 12) * 0.05;
-  return (
-    <g transform={`translate(0 ${(1 - land) * -70}) rotate(${(1 - land) * -8} 100 120)`} opacity={Math.min(1, land * 3)}>
-      {/* inside of the envelope and the opened flap */}
-      <rect x="20" y="78" width="160" height="98" rx="4" fill={BLUE_D} {...o} />
-      {isOpen && (
-        <>
-          <path d={`M20 78 L100 ${flapApex} L180 78 Z`} fill={BLUE} {...o} />
-          <path d={`M100 ${flapApex} L180 78 H100 Z`} fill={BLUE_D} {...none} />
-          <path d={`M20 78 L100 ${flapApex} L180 78 Z`} fill="none" {...o} />
-        </>
-      )}
-      {/* the letter */}
-      <clipPath id="work-mail-letter">
-        <path d="M0 -60 H200 V78 H180 L100 136 L20 78 H0 Z" />
-      </clipPath>
-      <g clipPath="url(#work-mail-letter)">
-        <g transform={`translate(0 ${letterTop})`}>
-          <rect x="40" y="0" width="120" height="140" rx="4" fill={PAPER} {...o} />
-          <rect x="149" y="2.5" width="8.5" height="135" fill={PAPER_D} {...none} />
-          <path d={`M52 20 h${40 * soft(t, 34, 48)}`} stroke={INK} strokeWidth="5.5" strokeLinecap="round" opacity={soft(t, 34, 34 + 12)} />
-          {[84, 92, 70, 50].map((width, i) => (
-            <path key={i} d={`M52 ${40 + i * 11} h${width * soft(t, 37 + i * 3, i * 3 + 51)}`} stroke={GREY} strokeWidth="4" strokeLinecap="round" opacity={soft(t, 37 + i * 3, 37 + i * 3 + 12)} />
-          ))}
-          {/* blue seal */}
-          <g transform={`translate(132 22) scale(${soft(t, 40, 56)})`}>
-            <circle r="12" fill={BLUE} {...d} />
-            <path d="M0 -12 A12 12 0 0 1 0 12 A7 12 0 0 0 0 -12 Z" fill={BLUE_D} {...none} />
-            <circle r="8" fill="none" stroke={PAPER} strokeWidth="1.4" strokeDasharray="1.5 3" />
-            <path d="M-4.5 0 L-1.5 3.5 L5 -3.5" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        </g>
-      </g>
-      {/* front pocket: side folds and bottom fold */}
-      <path d="M20 78 L100 136 L180 78 V172 Q180 176 176 176 H24 Q20 176 20 172 Z" fill={PAPER} {...o} />
-      <path d="M180 78 L118 123 L177.5 173.5 Z" fill={PAPER_D} {...none} />
-      <path d="M22 174 L84 124 M178 174 L116 124" {...d} />
-      <path d="M28 90 L52 107" stroke={PAPER_D} strokeWidth="3" strokeLinecap="round" />
-      <path d="M20 78 L100 136 L180 78 V172 Q180 176 176 176 H24 Q20 176 20 172 Z" fill="none" {...o} />
-      {/* closed flap, in front until it has swung past the fold */}
-      {!isOpen && (
-        <>
-          <path d={`M20 78 L100 ${flapApex} L180 78 Z`} fill={PAPER} {...o} />
-          <path d={`M100 ${flapApex} L180 78 H100 Z`} fill={PAPER_D} {...none} />
-          <path d={`M20 78 L100 ${flapApex} L180 78 Z`} fill="none" {...o} />
-        </>
-      )}
-      {/* unread badge */}
-      <g transform={`translate(172 84) scale(${badge * badgePulse})`}>
-        <circle r="14" fill={RED} {...o} strokeWidth={4} />
-        <path d="M0 -14 A14 14 0 0 1 0 14 A8 14 0 0 0 0 -14 Z" fill={RED_D} {...none} />
-        <circle r="4.5" fill={PAPER} />
-      </g>
-    </g>
-  );
-};
-
 /** Bank: a columned office building in elevation; steps settle, four columns rise one by one, the pediment with its laurel emblem drops on, and a flag unfurls and keeps waving. */
 const BankObject: Draw = ({ t }) => {
   const base = soft(t, 0, 19);
@@ -498,7 +223,7 @@ const BankObject: Draw = ({ t }) => {
         );
       })}
       {/* entablature and pediment drop on */}
-      <g transform={`translate(0 ${(1 - roof) * -70})`} opacity={Math.min(1, roof * 3)}>
+      <g transform={`translate(0 ${(1 - roof) * -12})`} opacity={Math.min(1, roof * 3)}>
         <rect x="30" y="78" width="140" height="14" fill={PAPER} {...o} />
         <rect x="150" y="80.5" width="17.5" height="9" fill={PAPER_D} {...none} />
         <path d="M76 85 H124" stroke={GREY} strokeWidth="3" strokeLinecap="round" />
@@ -627,9 +352,11 @@ const ToolsObject: Draw = ({ t }) => {
   return (
     <>
       <path d="M12 184 H188" {...o} opacity={soft(t, 0, 14)} />
-      {/* meshed cogs: 12 and 8 teeth, so the small one turns half as fast again the other way */}
-      <g opacity={Math.min(1, cogs * 2)}>
-        <g transform={`translate(42 46) scale(${cogs}) rotate(${turn})`}>
+      {/* meshed cogs: 12 and 8 teeth, so the small one turns half as fast again the other way; both run on a holder that comes up out of the box */}
+      <g opacity={Math.min(1, cogs * 6)} transform={`translate(${12 + (1 - cogs) * 24} ${(1 - cogs) * 108})`}>
+        <path d={`M72 ${Math.min(150, 170 - (1 - cogs) * 108)} V60 L42 46 M72 60 L82.4 27`} fill="none" stroke={INK} strokeWidth="10" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={`M72 ${Math.min(150, 170 - (1 - cogs) * 108)} V60 L42 46 M72 60 L82.4 27`} fill="none" stroke={STEEL_L} strokeWidth="4.4" strokeLinejoin="round" strokeLinecap="round" />
+        <g transform={`translate(42 46) rotate(${turn})`}>
           <path d={cogPath(12, 24)} fill={YELLOW} {...o} strokeWidth={4} />
           <path d="M0 -23 A23 23 0 0 1 0 23 A15 23 0 0 0 0 -23 Z" fill={YELLOW_D} transform={`rotate(${-turn})`} />
           <circle r="15" fill="none" stroke={INK} strokeWidth="1.4" strokeDasharray="2 3" />
@@ -638,7 +365,7 @@ const ToolsObject: Draw = ({ t }) => {
           ))}
           <circle r="7" fill={GREY} {...d} />
         </g>
-        <g transform={`translate(82.4 27) scale(${cogs}) rotate(${-turn * 1.5 + 14})`}>
+        <g transform={`translate(82.4 27) rotate(${-turn * 1.5 + 14})`}>
           <path d={cogPath(8, 15)} fill={BLUE} {...o} strokeWidth={4} />
           <path d="M0 -14 A14 14 0 0 1 0 14 A9 14 0 0 0 0 -14 Z" fill={BLUE_D} transform={`rotate(${turn * 1.5 - 14})`} />
           <circle r="5" fill={PAPER} {...d} strokeWidth={2.6} />
@@ -701,9 +428,9 @@ const ToolsObject: Draw = ({ t }) => {
             <circle cx={x} cy="142.6" r="1.7" fill={INK} />
           </g>
         ))}
-        <rect x="78" y="151" width="44" height="17" rx="2.4" fill={PAPER} {...d} strokeWidth={2.4} />
-        <path d="M84 157 H107 M84 162 H100" stroke={GREY} strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M110 160 l3 3 l5.4 -6.4" fill="none" stroke={GREEN} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="68" y="151" width="44" height="17" rx="2.4" fill={PAPER} {...d} strokeWidth={2.4} />
+        <path d="M74 157 H97 M74 162 H90" stroke={GREY} strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M100 160 l3 3 l5.4 -6.4" fill="none" stroke={GREEN} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
         {[
           [37, 134],
           [163, 134],
@@ -714,7 +441,7 @@ const ToolsObject: Draw = ({ t }) => {
         ))}
       </g>
       {/* safety helmet dropped over the corner */}
-      <g transform={`translate(${152} ${150 - (1 - helmet) * 80}) rotate(${9 + (1 - helmet) * 30}) translate(-152 -150)`} opacity={Math.min(1, helmet * 2.5)}>
+      <g transform={`translate(${152} ${150 - (1 - helmet) * 80}) rotate(${3 + (1 - helmet) * 24}) translate(-152 -151)`} opacity={Math.min(1, helmet * 2.5)}>
         <path d="M126 176 Q124 146 152 144 Q181 146 179 176 Z" fill={YELLOW} {...o} strokeWidth={4} />
         <path d="M160 146 Q177 150 176.6 174 H166 Q168 156 160 146 Z" fill={YELLOW_D} />
         <path d="M145 175 V148 Q152 141 159 148 V175" fill={YELLOW} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
@@ -835,13 +562,13 @@ const MedicalObject: Draw = ({ t }) => {
 const CoffeeObject: Draw = ({ t }) => {
   const mug = soft(t, 0, 21);
   const fill = soft(t, 20, 58);
-  const isPouring = t > 10 && t < 68;
+  const isPouring = t > 4 && t < 76;
   const cake = soft(t, 22, 44);
   const lit = soft(t, 40, 54);
   const live = soft(t, 54, 78);
   const flicker = Math.sin(t * 0.11) * 0.06 + Math.sin(t * 0.17) * 0.04;
   const surface = 128 - fill * 30;
-  const stream = [8 + soft(t, 50, 68) * (surface - 8), 8 + soft(t, 10, 26) * (surface - 8)]; // upper and lower end
+  const stream = [14 + soft(t, 50, 68) * (surface - 14), 14 + soft(t, 10, 26) * (surface - 14)]; // upper and lower end
   return (
     <>
       <path d="M8 182 H192" {...o} opacity={soft(t, 0, 14)} />
@@ -857,6 +584,10 @@ const CoffeeObject: Draw = ({ t }) => {
         <>
           <path d={`M60 ${stream[1]} V${stream[0]}`} stroke={INK} strokeWidth="9" strokeLinecap="round" opacity={during(t, 10, 68, 10, 12)} />
           <path d={`M60 ${stream[1]} V${stream[0]}`} stroke="#6B3F22" strokeWidth="4.6" strokeLinecap="round" opacity={during(t, 10, 68, 10, 12)} />
+          {/* outlet of the machine it comes from */}
+          <g opacity={during(t, 4, 76, 10, 14)}>
+            <path d="M45 3 H75 V9 L68 16 H52 L45 9 Z" fill={GREY} {...d} strokeWidth={3} /><path d="M49 6 H64" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />
+          </g>
         </>
       )}
       <g transform={`translate(0 ${(1 - mug) * -50})`} opacity={Math.min(1, mug * 3)}>

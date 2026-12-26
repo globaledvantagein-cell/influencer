@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { EdgeFade } from "./EdgeFade";
 import { blend, during, lamp, loop, puff, roll, soft, toAndFro, toss } from "./calm";
 import { swell } from "./motion";
@@ -277,7 +278,7 @@ const ChefObject: Draw = ({ t }) => {
         <path d="M108 0 H116 V15.6 L150 32 H126 Q112 22 108 14 Z" fill={STEEL_D} {...none} />
         <rect x="36" y="32" width="128" height="9" rx="3" fill={GREY} {...o} strokeWidth={4} />
         <path d="M50 30 L84 14.6" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" />
-        {[[52, 0], [66, 1], [80, 2]].map(([x, k]) => (
+        {[[50, 0], [67, 1], [83, 2]].map(([x, k]) => (
           <g key={x} transform={`rotate(${Math.sin(t / 22 + k * 0.7) * 4} ${x} 43)`}>
             <path d={`M${x} 43 V62`} {...o} strokeWidth={5} />
             <path d={`M${x} 44 V62`} stroke={STEEL} strokeWidth="1.8" />
@@ -499,7 +500,7 @@ const EngineerObject: Draw = ({ t }) => {
         <path d="M0 -12 L10.4 -6 V6 L0 12 Z" fill={RED_D} {...none} />
         <circle r="3.6" fill={INK} />
       </g>
-      <g transform={`translate(166 ${184 - (1 - soft(t, 26, 45)) * 50}) scale(0.92)`} opacity={soft(t, 26, 40)}>
+      <g transform={`translate(166 ${184 - (1 - soft(t, 26, 45)) * 14}) scale(0.92)`} opacity={soft(t, 26, 40)}>
         <Helmet fill={PAPER} shade={PAPER_D} light={SKY} />
       </g>
     </>
@@ -537,7 +538,7 @@ const BuilderObject: Draw = ({ t }) => {
       <g transform={`translate(0 ${(1 - soft(t, 0, 21)) * -50})`}>
         <path d="M4 14 H196 M4 24 H196" {...o} strokeWidth={5.4} />
         <path d="M4 14 H196 M4 24 H196" stroke={YELLOW} strokeWidth="2.2" />
-        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${8 + i * 16} 24 L${16 + i * 16} 14 L${24 + i * 16} 24`} fill="none" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />)}
+        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${6 + i * 15.6} 24 L${13.8 + i * 15.6} 14 L${21.6 + i * 15.6} 24`} fill="none" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />)}
         <g transform={`translate(${sweep * (1 - rest) + 118 * rest} 0)`}>
           <rect x="-13" y="20" width="26" height="10" rx="3" fill={RED} {...d} />
           <circle cx="-7" cy="31" r="3" fill={INK} />
@@ -669,7 +670,7 @@ const DriverObject: Draw = ({ t }) => {
           <path d="M58 98 L84 34 H96 L70 98 Z M78 98 L104 34 H108 L82 98 Z" fill={PAPER} opacity="0.3" />
         </g>
         <path d="M54 40 Q55 35 60 35 H140 Q145 35 146 40 L150 93 Q150 98 145 98 H55 Q50 98 50 93 Z" fill="none" {...o} strokeWidth={4} />
-        {[72, 118].map((x) => (
+        {[97, 140].map((x) => (
           <g key={x} transform={`rotate(${-80 + wipe} ${x} 100)`}>
             <path d={`M${x} 100 V66`} stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
             <path d={`M${x + 1.6} 86 V58`} stroke={INK} strokeWidth="3.8" strokeLinecap="round" />
@@ -747,7 +748,7 @@ const ScientistObject: Draw = ({ t }) => {
         <path d="M122 84 H148" {...o} strokeWidth={8} />
         <path d="M124 84 H146" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" />
         <path d="M106 156 L121 130" stroke={PAPER} strokeWidth="4.4" strokeLinecap="round" />
-        {[0, 1, 2, 3].map((i) => <path key={i} d={`M${157 + i * 4.6} ${124 + i * 9} h-8`} stroke={INK} strokeWidth="2" strokeLinecap="round" />)}
+        {[0, 1, 2, 3].map((i) => <path key={i} d={`M${149.4 + i * 4.6} ${124 + i * 9} h-6.6`} stroke={INK} strokeWidth="2" strokeLinecap="round" />)}
       </g>
       {/* stream and tube */}
       {flow > 0 && <path d={`M147 53 Q136 50 135 66 V${66 + flow * (level - 64)}`} fill="none" stroke={YELLOW} opacity={flow} strokeWidth={5.2 * flow} strokeLinecap="round" />}
@@ -789,6 +790,7 @@ const ScientistObject: Draw = ({ t }) => {
  * pointer goes from word to word and each one is underlined in turn. Dust falls; books, an apple and a bell wait.
  */
 const TeacherObject: Draw = ({ t }) => {
+  const id = useId();
   const words: [string, string][] = [["der", "#8DB7F5"], ["die", "#FF8A8F"], ["das", MINT]];
   const at = (i: number) => 12 + i * 25;
   const write = (i: number) => reach(t, [at(i), at(i) + 16], [0, 1]);
@@ -819,11 +821,11 @@ const TeacherObject: Draw = ({ t }) => {
           const u = isNow ? soft(turn % 1, 0, 0.36) * (1 - k) : 0;
           return (
             <g key={word}>
-              <clipPath id={`job-word-${i}`}><rect x="38" y={lineY(i) - 30} width={14 + p * 62} height="42" /></clipPath>
-              <text x="50" y={lineY(i) + 8} fontFamily="Barlow Condensed" fontWeight="700" fontSize="39" letterSpacing="2" fill={color} clipPath={`url(#job-word-${i})`} opacity={Math.min(1, p * 12)}>
+              <clipPath id={`${id}${i}`}><rect x="38" y={lineY(i) - 30} width={14 + p * 62} height="42" /></clipPath>
+              <text x="50" y={lineY(i) + 8} fontFamily="Barlow Condensed" fontWeight="700" fontSize="34" letterSpacing="2" fill={color} clipPath={`url(#${id}${i})`} opacity={Math.min(1, p * 12)}>
                 {word}
               </text>
-              <path d={`M50 ${lineY(i) + 13} h${54 * u}`} stroke={PAPER} strokeWidth="3" strokeLinecap="round" opacity={Math.min(1, u * 8)} />
+              <path d={`M50 ${lineY(i) + 12} h${46 * u}`} stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity={Math.min(1, u * 8)} />
               <circle cx="152" cy={lineY(i) - 4} r={(7 + u * 2.4) * soft(t, at(i) + 12, at(i) + 26)} fill={color} stroke={PAPER} strokeWidth="2" />
             </g>
           );
@@ -848,8 +850,8 @@ const TeacherObject: Draw = ({ t }) => {
       )}
       {/* pointer */}
       <g opacity={soft(t, WRITTEN - 4, WRITTEN + 10)}>
-        <path d={`M${tip[0]} ${tip[1]} L198 178`} {...o} strokeWidth={7} />
-        <path d={`M${tip[0]} ${tip[1]} L198 178`} stroke={WOOD_L} strokeWidth="2.8" strokeLinecap="round" />
+        <path d={`M${tip[0]} ${tip[1]} L156 181`} {...o} strokeWidth={7} />
+        <path d={`M${tip[0]} ${tip[1]} L156 181`} stroke={WOOD_L} strokeWidth="2.8" strokeLinecap="round" />
         <circle cx={tip[0]} cy={tip[1]} r="4.4" fill={RED} {...d} strokeWidth={2.4} />
       </g>
       {/* books and apple, brass bell */}
@@ -1133,7 +1135,7 @@ const InterviewObject: Draw = ({ t }) => {
       {bubble(152, -1, !isLeft, YELLOW, YELLOW_L)}
       {yes > 0.02 && (
         <>
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <path key={i} d={`M0 -30 V${-36 - Math.sin(t / 12 + i) * 1.8}`} stroke={YELLOW} strokeWidth="4.6" strokeLinecap="round" transform={`translate(100 36) rotate(${i * 45}) scale(${yes})`} />)}
+          {[0, 1, 2, 6, 7].map((i) => <path key={i} d={`M0 -30 V${-36 - Math.sin(t / 12 + i) * 1.8}`} stroke={YELLOW} strokeWidth="4.6" strokeLinecap="round" transform={`translate(100 36) rotate(${i * 45}) scale(${yes})`} />)}
           <Tick x={100} y={36} r={23} p={yes} draw={soft(c, 90, 112)} />
         </>
       )}
@@ -1162,16 +1164,17 @@ const UsersObject: Draw = ({ t }) => {
       <path d="M10 6 H190" stroke={WOOD} strokeWidth="4" strokeLinecap="round" />
       {cards.map(([x, y, s, fill, shade, light, at], i) => {
         const p = soft(t, at, at + 30);
+        const hang = y - (1 - p) * 58; // the badge sinks as its lanyard runs out from the rail
         const swing = (1 - soft(t, at + 8, at + 64)) * (i === 1 ? -9 : 9) + Math.sin(t / 28 + i * 2) * 1.6;
         const tick = soft(t, 44 + i * 9, 62 + i * 9);
         return (
           <g key={x} transform={`rotate(${swing} ${x} 6)`} opacity={Math.min(1, p * 3)}>
-            <g transform={`translate(0 ${(1 - p) * -90})`}>
+            <g>
               {/* lanyard and clip */}
-              <path d={`M${x - 8} 6 L${x} ${y - 14} L${x + 8} 6`} fill="none" {...o} strokeWidth={8} />
-              <path d={`M${x - 8} 6 L${x} ${y - 14} L${x + 8} 6`} fill="none" stroke={fill} strokeWidth="3.8" />
-              <rect x={x - 5} y={y - 18} width="10" height="13" rx="2.6" fill={STEEL} {...d} strokeWidth={2.6} />
-              <g transform={`translate(${x} ${y}) scale(${s}) rotate(${-swing * 0.35})`}>
+              <path d={`M${x - 8} 6 L${x} ${hang - 14} L${x + 8} 6`} fill="none" {...o} strokeWidth={8} />
+              <path d={`M${x - 8} 6 L${x} ${hang - 14} L${x + 8} 6`} fill="none" stroke={fill} strokeWidth="3.8" />
+              <rect x={x - 5} y={hang - 18} width="10" height="13" rx="2.6" fill={STEEL} {...d} strokeWidth={2.6} />
+              <g transform={`translate(${x} ${hang}) scale(${s}) rotate(${-swing * 0.35})`}>
                 <rect x="-31" y="-6" width="62" height="88" rx="7" fill={PAPER} {...o} />
                 <path d="M22 -3.4 H24 Q28.4 -3.4 28.4 1 V75 Q28.4 79.4 24 79.4 H22 Z" fill={PAPER_D} {...none} />
                 <path d="M-28.4 6 V1 Q-28.4 -3.4 -24 -3.4 H24 Q28.4 -3.4 28.4 1 V6 Z" fill={fill} {...none} />

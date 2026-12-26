@@ -1,6 +1,8 @@
 import { EdgeFade } from "./EdgeFade";
 import { blend, lamp, loop, puff, soft } from "./calm";
 import { swell } from "./motion";
+import { CalculatorObject } from "./ObjectCalculator";
+import { HealthcardObject } from "./ObjectHealthcard";
 import { PfandObject } from "./ObjectPfand";
 import { WasherObject } from "./ObjectWasher";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, beat, d, ease, none, o, reach } from "./objectStyle";
@@ -27,193 +29,6 @@ const arc = (p: number, a: [number, number], b: [number, number], h: number): [n
 const Twinkle = ({ x, y, r, p }: { x: number; y: number; r: number; p: number }) => {
   const s = swell(p);
   return s < 0.03 ? null : <path d="M0 -10 Q1.4 -1.4 10 0 Q1.4 1.4 0 10 Q-1.4 1.4 -10 0 Q-1.4 -1.4 0 -10 Z" fill={PAPER} {...d} strokeWidth={2.4} transform={`translate(${x} ${y}) rotate(${p * 45}) scale(${(s * r) / 10})`} />;
-};
-
-/**
- * Calculator (tax, net pay, costs): keys go down one after another, the sum appears on the display, the drive wheels
- * turn and the result is printed on a paper roll that curls up out of the top.
- */
-const CalculatorObject: Draw = ({ t }) => {
-  const LOOP = 200;
-  const c = t < 8 ? -99 : (t - 8) % LOOP;
-  const keys = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", "%", "=", "+"];
-  const presses: [string, number][] = [["7", 14], ["×", 26], ["8", 38], ["=", 52]];
-  const typed = ["7", "7×", "7×8", "56"][presses.filter(([, at]) => c >= at).length - 1] ?? "";
-  const feed = reach(c, [58, 76, 80, 98, 102, 126], [0, 11, 11, 24, 24, 42]);
-  const isTorn = c > 168;
-  const fly = soft(c, 168, 198);
-  const curl = Math.sin(t / 19) * 2;
-  return (
-    <>
-      <Ground />
-      {/* paper strip, then the printer it comes from */}
-      <g transform={isTorn ? `translate(${fly * 26} ${-fly * 18}) rotate(${fly * 24} 100 30)` : undefined} opacity={1 - fly}>
-        {feed > 1 && (
-          <>
-            <path d={`M76 60 V${60 - feed} Q${88 + curl} ${55 - feed} 100 ${59 - feed} T124 ${58 - feed} V60 Z`} fill={PAPER} {...d} />
-            <clipPath id="daily-strip">
-              <rect x="77" y={60 - feed} width="46" height={feed} />
-            </clipPath>
-            <g clipPath="url(#daily-strip)" fontFamily="Barlow Condensed" fontWeight="700" fontSize="12" fill={INK} textAnchor="end">
-              <text x="117" y={73 - feed}>7 × 8</text>
-              <path d={`M84 ${77 - feed} H118`} stroke={GREY} strokeWidth="1.6" />
-              <text x="117" y={90 - feed} fill={RED}>= 56</text>
-              <path d={`M84 ${96 - feed} h12 M84 ${100 - feed} h20`} stroke={GREY} strokeWidth="2" strokeLinecap="round" />
-            </g>
-          </>
-        )}
-      </g>
-      <g>
-        {[62, 138].map((x) => (
-          <g key={x} transform={`translate(${x} 57) rotate(${feed * 8.2})`}>
-            <circle r="7" fill={GREY} {...d} />
-            <path d="M-4 0 H4 M0 -4 V4" stroke={INK} strokeWidth="1.8" />
-          </g>
-        ))}
-        <path d="M66 52 H134 L138 66 H62 Z" fill={STEEL} {...d} />
-        <path d="M72 59 H128" {...o} strokeWidth={4} />
-        {/* case */}
-        <rect x="44" y="62" width="112" height="122" rx="13" fill={NAVY} {...o} />
-        <path d="M144 65 Q153 65 153 75 V171 Q153 181 143 181 H138 Q146 170 144 65 Z" fill="#0D1830" {...none} />
-        <path d="M50 80 Q50 68 60 67.6 H92" fill="none" stroke="#3B5488" strokeWidth="3" strokeLinecap="round" />
-        {/* display */}
-        <rect x="53" y="73" width="94" height="28" rx="5" fill="#CFE8D5" {...d} />
-        <path d="M56 78 H144" stroke="#A9CDB4" strokeWidth="4" />
-        <text x="141" y="96" textAnchor="end" fontFamily="Barlow Condensed" fontWeight="700" fontSize="24" fill={INK} opacity={1 - soft(c, 182, 198)}>
-          {typed}
-        </text>
-        <path d="M60 94 h7" stroke={INK} strokeWidth="2.6" strokeLinecap="round" opacity={lamp(t, 40)} />
-        <text x="59" y="88" fontFamily="Inter" fontWeight="700" fontSize="8" fill={GREEN_D}>€</text>
-        {/* keys, each with a travel of its own */}
-        {keys.map((key, i) => {
-          const at = presses.find(([k]) => k === key)?.[1];
-          const down = at === undefined || c < 0 ? 0 : swell((c - at + 9) / 18);
-          const x = 53 + (i % 4) * 24;
-          const y = 107 + Math.floor(i / 4) * 18.4;
-          const isOp = i % 4 === 3;
-          const [fill, shade] = key === "=" ? [RED, RED_D] : isOp ? [YELLOW, YELLOW_D] : key === "%" ? [BLUE_L, BLUE] : [PAPER, PAPER_D];
-          const inP = soft(t, i * 0.8, 18 + i * 0.8);
-          return (
-            <g key={key} opacity={Math.min(1, inP * 3)}>
-              <rect x={x} y={y + 2.6} width="21.4" height="13.4" rx="3.6" fill={shade} {...d} strokeWidth={2.6} />
-              <g transform={`translate(0 ${down * 2.6 - (1 - inP) * 6})`}>
-                <rect x={x} y={y} width="21.4" height="13" rx="3.6" fill={fill} {...d} strokeWidth={2.6} />
-                <text x={x + 10.7} y={y + 10.6} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="12" fill={key === "=" ? PAPER : INK}>
-                  {key}
-                </text>
-              </g>
-              {down > 0 && <rect x={x - 2.4} y={y - 1} width="26.2" height="19" rx="5.6" fill="none" stroke={YELLOW_L} strokeWidth="2" opacity={down} />}
-            </g>
-          );
-        })}
-      </g>
-      {/* coins beside it, one more after every sum */}
-      {[0, 1, 2].map((i) => {
-        const p = soft(t, 4 + i * 5, 28 + i * 5);
-        return (
-          <g key={i} transform={`translate(0 ${(1 - p) * -40})`} opacity={soft(p, 0, 0.5)}>
-            <path d={`M8 ${172 - i * 8} v8 a15 5 0 0 0 30 0 v-8 Z`} fill={YELLOW_D} {...d} />
-            <ellipse cx="23" cy={172 - i * 8} rx="15" ry="5" fill={YELLOW} {...d} />
-          </g>
-        );
-      })}
-      <g transform={`translate(23 ${136 + Math.sin(t / 18) * 2.4}) scale(${Math.max(0.08, Math.abs(Math.cos(t / 28)))} 1)`} opacity={ease(t, 24, 40)}>
-        <circle r="13" fill={YELLOW} {...d} />
-        <path d="M4 -4.6 A6 6 0 1 0 4 4.6 M-7 -1.8 H2 M-7 1.8 H1" fill="none" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-      </g>
-      {/* pencil leaning on the other side */}
-      <g transform="rotate(12 176 184)">
-        <path d="M171 178 V112 L176 100 L181 112 V178 Q181 183 176 183 Q171 183 171 178 Z" fill={GREEN} {...d} />
-        <path d="M177.6 112 V180 Q180 180 180 177 V112 Z" fill={GREEN_D} {...none} />
-        <path d="M171 112 L176 100 L181 112 Z" fill="#F4D6AE" {...d} />
-        <path d="M174.4 104 L176 100 L177.6 104 Z" fill={INK} />
-        <path d="M171 172 H181" stroke={INK} strokeWidth="2.6" />
-        <path d="M171.8 173.6 H180.2 V178 Q180 182 176 182 Q172 182 171.8 178 Z" fill="#FF8A8F" />
-      </g>
-    </>
-  );
-};
-
-/**
- * Health card: slides into the reader at the doctor's. The slot light turns from amber to green, a pulse line runs
- * over the screen, a tick confirms it, and the heart beside it keeps beating.
- */
-const HealthcardObject: Draw = ({ t }) => {
-  const IN = 42;
-  const down = reach(t, [4, IN], [0, 44]);
-  const read = soft(t, IN - 4, IN + 12); // the reader has seen the card
-  const ok = soft(t, 72, 92);
-  const PULSE = 68;
-  const run = loop(t, IN, PULSE);
-  const throb = (at: number) => swell((run * PULSE - at) / 22);
-  const thump = 1 + throb(14) * 0.08 + throb(28) * 0.05;
-  const light = blend(read, blend(lamp(t, 36), YELLOW, YELLOW_D), GREEN);
-  return (
-    <>
-      <Ground />
-      {/* the card, its lower part hidden in the slot */}
-      <clipPath id="daily-slot">
-        <rect x="0" y="-60" width="200" height="154" />
-      </clipPath>
-      <g clipPath="url(#daily-slot)">
-        <g transform={`translate(0 ${down}) rotate(${(1 - soft(t, 0, 24)) * -7} 100 60)`}>
-          <rect x="44" y="6" width="112" height="72" rx="8" fill={PAPER} {...o} />
-          <path d="M46.5 30 V14 Q46.5 8.5 52 8.5 H148 Q153.5 8.5 153.5 14 V30 Q124 40 96 30 T46.5 30 Z" fill="#2FA7A0" {...none} />
-          <path d="M120 8.5 H148 Q153.5 8.5 153.5 14 V30 Q140 34.4 128 34 Q134 20 120 8.5 Z" fill="#1F7F7A" {...none} />
-          <path d="M52 17 h30 M52 24 h18" stroke={PAPER} strokeWidth="3.6" strokeLinecap="round" />
-          <g transform="translate(139 20)">
-            <circle r="7.6" fill={PAPER} {...d} strokeWidth={2} />
-            <path d="M0 -4.4 V4.4 M-4.4 0 H4.4" stroke={RED} strokeWidth="3.2" />
-          </g>
-          {/* chip with its contact fields */}
-          <rect x="54" y="42" width="24" height="19" rx="3.4" fill={YELLOW} {...d} strokeWidth={2.6} />
-          <path d="M54 48 H62 V55 H54 M78 48 H70 V55 H78 M62 42 V48 M70 42 V48 M62 55 V61 M70 55 V61" fill="none" stroke={YELLOW_D} strokeWidth="1.7" />
-          {/* holder */}
-          <rect x="124" y="40" width="22" height="26" rx="2.6" fill={SKY} {...d} strokeWidth={2.4} />
-          <circle cx="135" cy="49" r="4.6" fill={BLUE} />
-          <path d="M126.4 64.6 Q135 50 143.6 64.6 Z" fill={BLUE} />
-          <path d="M86 46 h30 M86 54 h22 M86 62 h27" stroke={GREY} strokeWidth="3.4" strokeLinecap="round" />
-          <path d="M48 74 H152" stroke={PAPER_D} strokeWidth="3" />
-          <rect x="44" y="6" width="112" height="72" rx="8" fill="none" {...o} />
-        </g>
-      </g>
-      {/* reader */}
-      <path d="M34 94 H166 Q174 94 175 102 L182 176 Q183 184 175 184 H25 Q17 184 18 176 L25 102 Q26 94 34 94 Z" fill={STEEL} {...o} />
-      <path d="M158 97 H166 Q171.6 97 172.4 103 L179.4 176 Q180 181.4 174 181.4 H162 Q168 140 158 97 Z" fill={STEEL_D} {...none} />
-      <path d="M31 112 L32.4 102 Q33 99.4 36 99.4 H60" fill="none" stroke={PAPER} strokeWidth="3" strokeLinecap="round" />
-      <path d="M40 95 H160" {...o} strokeWidth={9} />
-      <path d="M44 95 H156" stroke={light} strokeWidth="2.6" strokeLinecap="round" />
-      {/* screen */}
-      <rect x="38" y="107" width="86" height="46" rx="5" fill={NAVY} {...d} />
-      {[0, 1, 2, 3].map((i) => (
-        <path key={i} d={`M40 ${116 + i * 10} H122`} stroke="#2A4175" strokeWidth="1" />
-      ))}
-      <clipPath id="daily-pulse">
-        <rect x="40" y="108" width={82 * run} height="44" />
-      </clipPath>
-      <path d="M40 131 H60 L65 122 L71 144 L79 113 L86 138 L90 131 H122" fill="none" stroke="#7ED6A3" strokeWidth="3.6" strokeLinejoin="round" clipPath="url(#daily-pulse)" opacity={(1 - ok * 0.75) * (1 - soft(run, 0.75, 1))} />
-      {run > 0 && ok < 1 && <circle cx={40 + 82 * run} cy="131" r="3" fill={PAPER} opacity={(1 - ok) * puff(run, 0.15)} />}
-      {read < 1 && [0, 1, 2].map((i) => <circle key={i} cx={69 + i * 12} cy="130" r="3.4" fill={blend(swell(((t / 42 + 1 - i / 3) % 1) * 1.5), "#2A4175", YELLOW)} opacity={1 - read} />)}
-      {ok > 0.02 && (
-        <g transform={`translate(81 130) scale(${ok})`}>
-          <circle r="16" fill={GREEN} {...d} />
-          <path d="M-7 0.5 L-2 6 L8 -6" fill="none" stroke={PAPER} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - soft(t, 82, 98)} />
-        </g>
-      )}
-      {/* keypad */}
-      {Array.from({ length: 9 }, (_, i) => (
-        <rect key={i} x={132 + (i % 3) * 11.4} y={108 + Math.floor(i / 3) * 10.6} width="8.8" height="7.6" rx="2" fill={PAPER} stroke={INK} strokeWidth="1.8" />
-      ))}
-      <rect x="132" y="141" width="14.6" height="9.6" rx="2.4" fill={RED} stroke={INK} strokeWidth="1.8" />
-      <rect x="150" y="141" width="14.6" height="9.6" rx="2.4" fill={blend(read, GREEN, "#7ED6A3")} stroke={INK} strokeWidth="1.8" />
-      {/* heart on the case, and rings when it beats */}
-      <g transform="translate(52 170)">
-        {run > 0 && <path d="M0 8 C-13 -1 -8 -10 0 -4.4 C8 -10 13 -1 0 8 Z" fill="none" stroke={RED} strokeWidth="1.8" opacity={puff(run, 0.3)} transform={`scale(${1 + run * 1.2})`} />}
-        <path d="M0 8 C-13 -1 -8 -10 0 -4.4 C8 -10 13 -1 0 8 Z" fill={RED} {...d} strokeWidth={2.4} transform={`scale(${thump})`} />
-      </g>
-      <path d="M70 169 h44 M70 175 h28" stroke={STEEL_D} strokeWidth="3" strokeLinecap="round" />
-    </>
-  );
 };
 
 /**
@@ -306,9 +121,9 @@ const BakeryObject: Draw = ({ t }) => {
         <path d="M8 70 H192" {...d} />
       </g>
       {/* the pretzel sign */}
-      <path d="M82 4 H118" {...o} strokeWidth={6} />
-      <g transform={`rotate(${swing} 100 5) translate(100 29) scale(0.86)`}>
-        <path d="M-16 -20 L-10 -28 M16 -20 L10 -28" {...d} strokeDasharray="1 4" strokeWidth={3.6} />
+      <path d="M60 46 V6 H140 V46" fill="none" {...o} strokeWidth={7.4} /><path d="M60 46 V6 H140 V46" fill="none" stroke={GREY} strokeWidth="2.6" strokeLinejoin="round" />
+      <g transform={`rotate(${swing} 100 6) translate(100 35) scale(0.72)`}>
+        <path d="M-17 -24 V-37 M17 -24 V-37" {...d} strokeWidth={4.4} /><path d="M-17 -25 V-36 M17 -25 V-36" stroke={GREY} strokeWidth="1.8" strokeDasharray="2.4 2" />
         <path d={PRETZEL} fill="none" stroke={INK} strokeWidth="17" strokeLinecap="round" />
         <path d={PRETZEL} fill="none" stroke={CRUST} strokeWidth="10" strokeLinecap="round" />
         <path d={PRETZEL} fill="none" stroke={CRUST_D} strokeWidth="3" strokeLinecap="round" transform="translate(1.4 3)" opacity="0.8" />
