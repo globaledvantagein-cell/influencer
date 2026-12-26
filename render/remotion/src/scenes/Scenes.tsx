@@ -99,7 +99,7 @@ const zoneOf = (s: SceneBase, format: "short" | "long") => {
   return deriveZone(format, null);
 };
 /** Scenery that stands on the lower edge of the picture. */
-const SCENERY = ["skyline", "autobahn", "harbour", "alps", "christmasMarket", "forest", "trainView", "calmTown", "calmTrain", "calmRiver", "calmDesk", "calmMeadow", "calmCrane"];
+const SCENERY = ["skyline", "autobahn", "harbour", "alps", "christmasMarket", "forest", "trainView", "calmTown", "calmTrain", "calmRiver", "calmDesk", "calmMeadow", "calmCrane", "sunriseTown"];
 const isScenery = (v: unknown) => SCENERY.some((name) => name === v);
 /** What the film crew (kit/film.tsx) has to know about a scene: where things stand, what is behind them, when the action comes. */
 export const placeOf = (s: SceneBase, format: "short" | "long"): FilmPlace => {
