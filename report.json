@@ -1,0 +1,337 @@
+{
+ "id": "eg035-product-list-your-service",
+ "pass": true,
+ "errors": [],
+ "warnings": [
+  "longest stretch without a visual change: 10.0s (aim ≤ 4)"
+ ],
+ "info": {
+  "duration": 134.59,
+  "size_mb": 65.45,
+  "lufs": -14.3,
+  "true_peak": -2.9,
+  "numbers_on_screen": 15
+ },
+ "voice": {
+  "engine": "kokoro",
+  "attempts": [
+   {
+    "engine": "chatterbox",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.918,
+    "misheard": [
+     {
+      "said": "week in",
+      "heard": "weekend",
+      "at": 8.32
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 10.42
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 12.52
+     },
+     {
+      "said": "twenty",
+      "heard": "",
+      "at": 12.52
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 16.98
+     },
+     {
+      "said": "twenty",
+      "heard": "",
+      "at": 16.98
+     },
+     {
+      "said": "eleven",
+      "heard": "one one hundred",
+      "at": 21.52
+     },
+     {
+      "said": "seventy",
+      "heard": "",
+      "at": 27.0
+     },
+     {
+      "said": "moving",
+      "heard": "looting",
+      "at": 28.48
+     },
+     {
+      "said": "sixteen fifty",
+      "heard": "one thousand sixty",
+      "at": 41.06
+     },
+     {
+      "said": "a tax adviser an",
+      "heard": "the detox advisor and",
+      "at": 53.92
+     },
+     {
+      "said": "every one",
+      "heard": "everyone",
+      "at": 63.22
+     },
+     {
+      "said": "advisers",
+      "heard": "advisors",
+      "at": 76.02
+     },
+     {
+      "said": "pets",
+      "heard": "putts",
+      "at": 81.94
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 87.06
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 123.26
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 2,
+    "result": "ok",
+    "ratio": 0.9286,
+    "misheard": [
+     {
+      "said": "help",
+      "heard": "hope",
+      "at": 0.24
+     },
+     {
+      "said": "week in",
+      "heard": "weekend",
+      "at": 8.62
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 10.84
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 13.06
+     },
+     {
+      "said": "twenty",
+      "heard": "",
+      "at": 13.06
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 17.58
+     },
+     {
+      "said": "eleven",
+      "heard": "one one hundred",
+      "at": 21.7
+     },
+     {
+      "said": "seventy",
+      "heard": "",
+      "at": 27.66
+     },
+     {
+      "said": "hundred",
+      "heard": "and",
+      "at": 36.6
+     },
+     {
+      "said": "sixteen fifty",
+      "heard": "one thousand sixty",
+      "at": 40.98
+     },
+     {
+      "said": "adviser",
+      "heard": "advisor",
+      "at": 53.66
+     },
+     {
+      "said": "every one",
+      "heard": "everyone",
+      "at": 61.56
+     },
+     {
+      "said": "advisers",
+      "heard": "advisors",
+      "at": 74.92
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 85.96
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 121.26
+     }
+    ]
+   },
+   {
+    "engine": "chatterbox",
+    "seed": 3,
+    "result": "ok",
+    "ratio": 0.9074,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 10.2
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 12.62
+     },
+     {
+      "said": "twenty one thousand four hundred twenty three",
+      "heard": "2t1043",
+      "at": 17.7
+     },
+     {
+      "said": "eleven fifty",
+      "heard": "one one hundred",
+      "at": 21.52
+     },
+     {
+      "said": "seventy",
+      "heard": "",
+      "at": 27.52
+     },
+     {
+      "said": "hundred seventy",
+      "heard": "seven",
+      "at": 36.22
+     },
+     {
+      "said": "sixteen fifty",
+      "heard": "one thousand sixty",
+      "at": 40.68
+     },
+     {
+      "said": "adviser",
+      "heard": "advisor",
+      "at": 52.96
+     },
+     {
+      "said": "every one",
+      "heard": "everyone",
+      "at": 60.74
+     },
+     {
+      "said": "advisers",
+      "heard": "advisors",
+      "at": 74.68
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 86.26
+     },
+     {
+      "said": "get",
+      "heard": "got",
+      "at": 98.82
+     },
+     {
+      "said": "run",
+      "heard": "were on",
+      "at": 119.54
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 121.74
+     },
+     {
+      "said": "help do",
+      "heard": "helped",
+      "at": 126.44
+     }
+    ]
+   },
+   {
+    "engine": "kokoro",
+    "seed": 1,
+    "result": "ok",
+    "ratio": 0.9418,
+    "misheard": [
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 9.74
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 12.18
+     },
+     {
+      "said": "thousand",
+      "heard": "",
+      "at": 17.92
+     },
+     {
+      "said": "eleven",
+      "heard": "one one hundred",
+      "at": 23.62
+     },
+     {
+      "said": "sixteen",
+      "heard": "one six hundred",
+      "at": 45.76
+     },
+     {
+      "said": "adviser",
+      "heard": "advisor",
+      "at": 58.54
+     },
+     {
+      "said": "every one",
+      "heard": "everyone",
+      "at": 66.88
+     },
+     {
+      "said": "advisers",
+      "heard": "advisors",
+      "at": 80.06
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 91.34
+     },
+     {
+      "said": "english jobs germany dot",
+      "heard": "englishjobsgermany",
+      "at": 126.66
+     },
+     {
+      "said": "help do",
+      "heard": "helped",
+      "at": 131.14
+     }
+    ]
+   }
+  ]
+ }
+}

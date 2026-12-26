@@ -1,0 +1,135 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.932,
+   "misheard": [
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 5.78
+    },
+    {
+     "said": "every one",
+     "heard": "everyone",
+     "at": 13.56
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishdropsterminity",
+     "at": 28.72
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9126,
+   "misheard": [
+    {
+     "said": "help",
+     "heard": "hope",
+     "at": 0.24
+    },
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 5.46
+    },
+    {
+     "said": "every one",
+     "heard": "everyone",
+     "at": 12.54
+    },
+    {
+     "said": "run",
+     "heard": "on",
+     "at": 25.74
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 26.82
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9126,
+   "misheard": [
+    {
+     "said": "adviser",
+     "heard": "advisor",
+     "at": 5.2
+    },
+    {
+     "said": "every one",
+     "heard": "everyone",
+     "at": 13.56
+    },
+    {
+     "said": "through",
+     "heard": "to",
+     "at": 22.88
+    },
+    {
+     "said": "run",
+     "heard": "",
+     "at": 26.1
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 27.8
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9223,
+   "misheard": [
+    {
+     "said": "adviser fast",
+     "heard": "advisor vast",
+     "at": 5.58
+    },
+    {
+     "said": "every one",
+     "heard": "everyone",
+     "at": 13.04
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 27.84
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "adviser",
+   "heard": "advisor",
+   "at": 5.78
+  },
+  {
+   "said": "every one",
+   "heard": "everyone",
+   "at": 13.56
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishdropsterminity",
+   "at": 28.72
+  }
+ ],
+ "seconds": 33.88
+}

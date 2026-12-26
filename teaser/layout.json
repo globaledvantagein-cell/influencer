@@ -1,0 +1,80 @@
+{
+ "id": "eg035-product-list-your-service-teaser",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 35.3,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 3.75,
+   "events": [],
+   "texts": [
+    "Help people *move to Germany*?",
+    "For businesses",
+    "GET LISTED"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 2.85,
+   "t1": 9.783333333333333,
+   "events": [],
+   "texts": [
+    "A flat, insurance, a tax adviser: *in English*",
+    "And they need it fast"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 8.883333333333333,
+   "t1": 16.016666666666666,
+   "events": [],
+   "texts": [
+    "Checked by us *before* it goes live",
+    "English-speaking services for the move"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 15.116666666666667,
+   "t1": 27.966666666666665,
+   "events": [
+    17.466666666666665,
+    20.216666666666665,
+    22.233333333333334,
+    24.583333333333332
+   ],
+   "texts": [
+    "Get listed in *4 steps*",
+    "Short form: about 1 minute",
+    "We call within 2 working days",
+    "Add details via a private link",
+    "Shown in your cities"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 27.066666666666666,
+   "t1": 32.56666666666667,
+   "events": [],
+   "texts": [
+    "Menu → For businesses · short form · we call you",
+    "List your service",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 31.666666666666668,
+   "t1": 35.3,
+   "events": [],
+   "texts": [
+    "What does your business *help with*?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "id": "eg035-product-list-your-service",
+ "format": "long",
+ "renderer": "remotion",
+ "W": 1920,
+ "H": 1080,
+ "duration": 134.58333333333334,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 4.933333333333334,
+   "events": [],
+   "texts": [
+    "Help people *move to Germany*?",
+    "This week on English Jobs Germany",
+    "GET LISTED",
+    "Relocation · visas · tax · housing"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 4.033333333333333,
+   "t1": 11.966666666666667,
+   "events": [
+    4.516666666666667,
+    7.016666666666667
+   ],
+   "texts": [
+    "In this video",
+    "How to list your business",
+    "Our week in numbers"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 11.066666666666666,
+   "t1": 17.85,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com · 26 Dec",
+    "16,422",
+    "new English-speaking jobs in 7 days"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 16.95,
+   "t1": 22.366666666666667,
+   "events": [],
+   "texts": [
+    "On englishjobsgermany.com",
+    "21,423",
+    "jobs live right now"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 21.466666666666665,
+   "t1": 32.03333333333333,
+   "events": [
+    21.966666666666665,
+    26.383333333333333,
+    28.516666666666666
+   ],
+   "texts": [
+    "New jobs this week",
+    "Berlin",
+    "1,157",
+    "Munich",
+    "920",
+    "Hamburg",
+    "676"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 31.133333333333333,
+   "t1": 43.85,
+   "events": [
+    34.766666666666666,
+    37.81666666666667,
+    40.166666666666664
+   ],
+   "texts": [
+    "Jobs that help you *move*",
+    "308 with visa sponsorship",
+    "11 of them new this week",
+    "678 with relocation support"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 42.95,
+   "t1": 49.21666666666667,
+   "events": [
+    43.43333333333333,
+    45.61666666666667
+   ],
+   "texts": [
+    "More ways in",
+    "911 remote",
+    "1,659 entry level"
+   ]
+  },
+  {
+   "type": "hook",
+   "t0": 48.31666666666667,
+   "t1": 53.21666666666667,
+   "events": [],
+   "texts": [
+    "List your *service* with us",
+    "For businesses",
+    "SERVICES"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 52.31666666666667,
+   "t1": 63.21666666666667,
+   "events": [],
+   "texts": [
+    "A flat, insurance, a lawyer: *in English*",
+    "What newcomers need, fast"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 62.31666666666667,
+   "t1": 76.15,
+   "events": [
+    66.53333333333333,
+    68.76666666666667,
+    70.83333333333333,
+    73.41666666666667
+   ],
+   "texts": [
+    "The *Services* page",
+    "Checked before it goes live",
+    "Filter by the city they move to",
+    "In person or online",
+    "“I don't speak German yet”"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 75.25,
+   "t1": 88.48333333333333,
+   "events": [
+    75.73333333333333,
+    78.56666666666666,
+    81.08333333333333,
+    83.63333333333334
+   ],
+   "texts": [
+    "Who can *list*?",
+    "Relocation agencies",
+    "Immigration lawyers, tax advisers",
+    "Housing, health insurance, German courses",
+    "Translation, moving with pets, CV coaching"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 87.58333333333333,
+   "t1": 112.48333333333333,
+   "events": [
+    90.1,
+    97.48333333333333,
+    102.51666666666667,
+    108.38333333333334
+   ],
+   "texts": [
+    "Get listed in *4 steps*",
+    "Short form: about 1 minute",
+    "We call you within 2 working days",
+    "A private link: add your details",
+    "Go live in your cities"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 111.58333333333333,
+   "t1": 119.28333333333333,
+   "events": [],
+   "texts": [
+    "Your name, what you offer, *where*",
+    "Plus a one-line pitch, shaped together"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 118.38333333333334,
+   "t1": 124.95,
+   "events": [
+    118.88333333333334,
+    122.0
+   ],
+   "texts": [
+    "Good to know",
+    "Not a promise of clients",
+    "Where newcomers look for help"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 124.05,
+   "t1": 130.35,
+   "events": [],
+   "texts": [
+    "Menu → For businesses · short form · we call you",
+    "List your service on English Jobs Germany",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 129.45,
+   "t1": 134.58333333333334,
+   "events": [],
+   "texts": [
+    "Which help do you need *most*?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}

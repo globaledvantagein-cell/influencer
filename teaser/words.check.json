@@ -1,0 +1,20 @@
+{
+ "ratio": 0.932,
+ "misheard": [
+  {
+   "said": "adviser",
+   "heard": "advisor",
+   "at": 5.78
+  },
+  {
+   "said": "every one",
+   "heard": "everyone",
+   "at": 13.56
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishdropsterminity",
+   "at": 28.72
+  }
+ ]
+}
