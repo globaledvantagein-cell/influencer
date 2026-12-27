@@ -69,7 +69,8 @@ export const HealthcardObject: Draw = ({ t }) => {
   const down = reach(t, [4, IN], [0, 45]);
   const lean = (1 - soft(t, 0, 24)) * -7;
   const read = soft(t, IN - 4, IN + 12); // the reader has seen the card
-  const ok = soft(t, 72, 92);
+  const ok = soft(t, 80, 96);
+  const line = 1 - soft(t, 70, 80); // the pulse is gone before the answer comes
   const PULSE = 68;
   const run = loop(t, IN, PULSE);
   const throb = (at: number) => swell((run * PULSE - at) / 22);
@@ -77,7 +78,8 @@ export const HealthcardObject: Draw = ({ t }) => {
   const light = blend(read, blend(lamp(t, 36), YELLOW, YELLOW_D), GREEN);
   const [s, c] = [Math.sin((lean * Math.PI) / 180), Math.cos((lean * Math.PI) / 180)];
   const on: Place = (u, v) => { const [x, y] = [u - CW / 2, v - CH]; return [100 + x * c - y * s, 7 + down + CH + x * s + y * c]; };
-  const head = pulseUpTo(run).slice(-1)[0];
+  const trace = Math.min(1, Math.max(0, (t - IN) / 30)); // the pulse crosses the whole screen before it goes out
+  const head = pulseUpTo(trace).slice(-1)[0];
   return (
     <>
       <path d="M179 170 Q190 168 188.6 157 Q187 148 193 143" fill="none" stroke={INK} strokeWidth="6" strokeLinecap="round" />
@@ -99,8 +101,8 @@ export const HealthcardObject: Draw = ({ t }) => {
       <rect x="36.4" y="106.6" width="89" height="49" rx="5.4" fill="#39404F" stroke={INK} strokeWidth="2.8" />
       <rect x="40" y="110.2" width="81.8" height="41.8" rx="2.4" fill={NAVY} />
       {[119, 127, 135, 143].map((y) => <path key={y} d={`M40.6 ${y} H121.2`} stroke={LINE} strokeWidth="0.9" />)}
-      {run > 0 && ok < 1 && <Stroke on={plain} dots={pulseUpTo(run)} stroke="#7ED6A3" width={2.8} opacity={(1 - ok) * (1 - soft(run, 0.75, 1))} />}
-      {run > 0 && ok < 1 && <circle cx={head[0]} cy={head[1]} r="2.8" fill={PAPER} opacity={(1 - ok) * puff(run, 0.15)} />}
+      {trace > 0 && ok < 1 && <Stroke on={plain} dots={pulseUpTo(trace)} stroke="#7ED6A3" width={2.8} opacity={line} />}
+      {trace > 0 && trace < 1 && <circle cx={head[0]} cy={head[1]} r={(2.8 * puff(trace, 0.12)).toFixed(2)} fill={PAPER} />}
       {read < 1 && (
         <g opacity={1 - read}>
           <Words on={plain} u={81} v={129} size={10.6} anchor="middle" fill={PAPER} spacing={0.6}>KARTE STECKEN</Words>
@@ -109,9 +111,9 @@ export const HealthcardObject: Draw = ({ t }) => {
       )}
       {ok > 0.02 && (
         <g opacity={Math.min(1, ok * 2)}>
-          <g transform={`translate(57 131) scale(${(0.6 + 0.4 * ok).toFixed(4)})`}>
+          <g transform={`translate(57 131) scale(${(0.2 + 0.8 * ok).toFixed(4)})`}>
             <circle r="12.4" fill={GREEN} stroke={INK} strokeWidth="2.4" />
-            <path d="M-5.4 0.4 L-1.6 4.4 L6 -4.6" fill="none" stroke={PAPER} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - soft(t, 82, 98)} />
+            <path d="M-5.4 0.4 L-1.6 4.4 L6 -4.6" fill="none" stroke={PAPER} strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - soft(t, 88, 104)} />
           </g>
           <Words on={plain} u={74.6} v={136} size={14.6} fill="#7ED6A3" length={39}>GÜLTIG</Words>
         </g>

@@ -2,6 +2,7 @@
 // Usage: node tools/showObjects.mjs build/look.png passport card [--at=0.4,1,2,4,6,9] [--cell=320] [--crop=-20,-20,240] [--page=#F3EEE9]
 //   one row per object, one column per moment (seconds after it appeared); --cell = px of one field
 //   --crop=x,y,size  the part of the 200 x 200 artboard that is shown; --crop=120,20,50 --cell=900 --at=6 shows one corner large
+//   --at=still  every object once, at the moment its thumbnail shows (STILL_AT)
 //   --page=#FF00FF   a loud page shows white bits and gaps that nobody sees on a pale one
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
@@ -14,7 +15,7 @@ const [output, ...rest] = process.argv.slice(2);
 const option = (name, fallback) => rest.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const inputProps = {
   names: rest.filter((a) => !a.startsWith("--")),
-  moments: option("at", "0.4,1,2,4,6,9").split(",").map(Number),
+  moments: option("at") === "still" ? [] : option("at", "0.4,1,2,4,6,9").split(",").map(Number),
   cell: Number(option("cell", 320)),
   crop: option("crop", "-20,-20,240").split(",").map(Number),
   page: option("page", "#F3EEE9"),

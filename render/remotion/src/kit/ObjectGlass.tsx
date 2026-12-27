@@ -1,5 +1,11 @@
 import { BEGIN, FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, stayInside, story } from "./glassMotion";
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import React from "react";
+import { soft } from "./calm";
+import { PlateBase, frontWall, rect, tonesOf } from "./cityParts";
+import { type Draw, INK, PAPER, RED, RED_D } from "./objectStyle";
+import { type Dot, createView, linePath, ring } from "./paperShapes";
+import { Block, Line, Tube } from "./SolidParts";
+import { growFrom, growUp } from "./solidShapes";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
 import { Own } from "./ownIds";
@@ -9,9 +15,11 @@ import { Own } from "./ownIds";
  * backwards and it is whole again. Whole glass is hardly seen, only its tint and a slanting reflection; broken glass is
  * seen by its dark green edges, and by the reflection that falls apart into facets before anything drops. Teeth stay in
  * the putty. Which piece moves when and how comes from glassMotion.ts.
+ * The window is a German casement in the wall of a room: outer frame, sash with its handle and hinges, sill with a plant,
+ * the radiator below it on its two pipes, skirting board and floor boards. All of it is seen a little from the right and
+ * from above without perspective, so the flat pane of the simulation is laid into it with one matrix.
  */
-const WOOD = "#F4F6FA";
-const WOOD_D = "#C5CEDF";
+const WHITE = tonesOf("#F4F6FA", "#C5CEDF", "#FFFFFF");
 const EDGE = "#2F7A63";
 const GLASS = "#BFE0D4";
 type P2 = [number, number];
@@ -19,6 +27,77 @@ const poly = (p: P2[], isOpen = false) => `M${p.map((q) => `${q[0].toFixed(2)} $
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const rnd = (i: number, k: number) => { const v = Math.sin(i * 91.7 + k * 47.3) * 23421.631; return v - Math.floor(v); };
 const { x: X, y: Y, w: PW, h: PH } = PANE;
+
+const [TILT, TURN, ZOOM, CX, CY] = [13, 23, 0.9, 98, 171];
+const at = createView({ tilt: TILT, turn: TURN, far: 1e8, zoom: ZOOM, at: [CX, CY] });
+/** From the pane of the simulation (100 = middle, FLOOR = floor) into the picture. */
+const LAID = (() => {
+  const [st, ct, sr, cr] = [TILT, TILT, TURN, TURN].map((v, i) => (i % 2 ? Math.cos : Math.sin)((v * Math.PI) / 180));
+  const [a, b, e] = [cr * ZOOM, sr * st * ZOOM, ct * ZOOM];
+  return `matrix(${[a, b, 0, e, CX - 100 * a, CY - 100 * b - FLOOR * e].map((v) => v.toFixed(5)).join(" ")})`;
+})();
+const [LEFT, RIGHT, LOW, HIGH] = [X - 100, X + PW - 100, FLOOR - Y - PH, FLOOR - Y]; // the pane in the room: x to the right, height above the floor
+const IN = 6; // the sash stands this far in front of the glass
+const [WALL, WALL_D, WALL_L] = ["#F3D9B4", "#D3AE7C", "#FBEBD0"];
+const BOARDS = ["#C98B52", "#BE7F47", "#D29860"];
+
+/** The wall with its paper, skirting, the outside behind the opening. */
+const Room = () => {
+  const front = frontWall(at, -1);
+  const [x0, x1, top] = [LEFT - 21, RIGHT + 21, HIGH + 19];
+  return (
+    <>
+      <Block on={at} at={[x0, -1, 0]} size={[x1 - x0, 13, top]} tones={tonesOf(WALL, WALL_D, WALL_L)} line={4.8} inner={1.6} />
+      {Array.from({ length: 12 }, (_, i) => x0 + 8 + i * 16.2).map((x) => <Line key={x} dots={[front(x, 1), front(x, 40)]} isOpen stroke="#E8C799" width={2.2} />)}
+      {Array.from({ length: 11 }, (_, i) => x0 + 16.1 + i * 16.2).flatMap((x, i) => [14, 34, 54].map((z) => <Line key={`${x}${z}`} dots={[[0, 3], [2, 0], [0, -3], [-2, 0]].map(([u, v]) => front(x + u, z + v + (i % 2) * 10))} fill="#E8C799" />))}
+      <Block on={at} at={[x0, -3, 0]} size={[x1 - x0, 2, 7]} tones={WHITE} line={2} inner={0.8} />
+    </>
+  );
+};
+/** Ribbed radiator on two pipes with its valve. */
+const Radiator = () => {
+  const [x0, wide, z0, z1] = [-46, 8.4, 9, 37];
+  const ribs = Array.from({ length: 11 }, (_, i) => x0 + i * wide);
+  return (
+    <>
+      {[-41, 41].map((x) => <Tube key={x} dots={[at(x, -5, 0), at(x, -5, 13)]} fill="#C98B52" light="#F0C48E" width={2.4} line={1.4} />)}
+      {ribs.map((x) => <Block key={x} on={at} at={[x, -9, z0]} size={[wide - 1.2, 7, z1 - z0]} tones={WHITE} line={2.4} inner={0.8} />)}
+      {ribs.map((x) => <Line key={x} dots={[at(x + 2.4, -9, z0 + 4), at(x + 2.4, -9, z1 - 4)]} isOpen stroke="#C5CEDF" width={1.4} />)}
+      <Tube dots={[at(47, -6, 33), at(54, -6, 33)]} fill="#AEB8C8" light="#E6EAF1" width={3} line={1.6} /><Line dots={ring(...at(56, -7, 33), 4.4, 24)} fill={PAPER} stroke={INK} width={2} /><Line dots={[at(56, -7, 35.6), at(56, -7, 33)]} isOpen stroke={RED} width={1.6} />
+    </>
+  );
+};
+/** Frame and sash in front of the pane, with an opening through which the glass is seen. */
+const Sash = () => {
+  const plane = (y: number) => (x: number, z: number): Dot => at(x, y, z);
+  const [f0, f1] = [plane(-IN + 2), plane(-IN)];
+  const frame = (on: typeof f0, outer: number, inner: number) => `${linePath(rect(on, LEFT - outer, LOW - outer, RIGHT + outer, HIGH + outer))} ${linePath(rect(on, LEFT - inner, LOW - inner, RIGHT + inner, HIGH + inner))}`;
+  const corners = [[LEFT, LOW, -1, -1], [RIGHT, LOW, 1, -1], [LEFT, HIGH, -1, 1], [RIGHT, HIGH, 1, 1]];
+  const look = { stroke: INK, strokeLinejoin: "round" as const };
+  return (
+    <>
+      {/* the sides of the opening that look at us: left and below */}
+      <Line dots={[at(LEFT, -IN, LOW), at(LEFT, 0, LOW), at(LEFT, 0, HIGH), at(LEFT, -IN, HIGH)]} fill="#C5CEDF" stroke={INK} width={1.2} /><Line dots={[at(LEFT, -IN, LOW), at(LEFT, 0, LOW), at(RIGHT, 0, LOW), at(RIGHT, -IN, LOW)]} fill="#FFFFFF" stroke={INK} width={1.2} />
+      <path d={frame(f0, 15, 6)} fill="#DCE3EE" fillRule="evenodd" {...look} strokeWidth="2.6" /><path d={frame(f1, 8, 0)} fill="#F4F6FA" fillRule="evenodd" {...look} strokeWidth="2.6" />
+      {corners.map(([x, z, h, v]) => <Line key={`${x}${z}`} dots={[f1(x, z), f1(x + h * 8, z + v * 8)]} isOpen stroke={INK} width={1.2} />)}
+      <Line dots={[f1(LEFT - 6, LOW - 4), f1(LEFT - 6, HIGH + 6), f1(RIGHT + 4, HIGH + 6)]} isOpen stroke="#FFFFFF" width={1.8} /><Line dots={[f1(RIGHT + 6, HIGH + 3), f1(RIGHT + 6, LOW - 6), f1(LEFT - 3, LOW - 6)]} isOpen stroke="#C5CEDF" width={2} />
+      {/* hinges at the left, handle at the right */}
+      {[LOW + 12, HIGH - 20].map((z) => <Tube key={z} dots={[at(LEFT - 11.5, -IN - 1, z), at(LEFT - 11.5, -IN - 1, z + 9)]} fill="#AEB8C8" light="#E6EAF1" width={2.6} line={1.4} />)}
+      <Line dots={rect(f1, RIGHT + 1.8, 108, RIGHT + 6.2, 122)} fill="#AEB8C8" stroke={INK} width={1.6} /><Tube dots={[at(RIGHT + 4, -IN - 4, 117), at(RIGHT + 4, -IN - 5, 98)]} fill="#C9D1DE" light="#FFFFFF" width={3.2} line={1.6} /><Line dots={ring(...at(RIGHT + 4, -IN - 4, 117), 2.2, 16)} fill="#E6EAF1" stroke={INK} width={1.2} />
+      <Block on={at} at={[LEFT - 18, -IN - 5, LOW - 19]} size={[PW + 36, IN + 4, 4]} tones={WHITE} line={3} inner={1} />
+    </>
+  );
+};
+/** A pot with a geranium on the sill. */
+const Plant = ({ t }: { t: number }) => {
+  const [x, y] = at(LEFT - 1, -IN - 2, LOW - 15);
+  return (
+    <g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)})`} strokeLinejoin="round" strokeLinecap="round">
+      <g transform={`rotate(${(Math.sin(t / 27) * 1.6).toFixed(2)} 0 -10)`}><path d="M0 -9 Q-1 -16 -6 -19 M0 -9 Q1 -18 5 -22" fill="none" stroke={INK} strokeWidth="2" />{[[-9, -13, -30], [8, -14, 30], [-4, -17, 10], [4, -15, -14]].map(([u, v, turn]) => <ellipse key={u} cx={u} cy={v} rx="5" ry="3.4" fill="#4FAE73" stroke={INK} strokeWidth="1.5" transform={`rotate(${turn} ${u} ${v})`} />)}{[[-7, -21], [-3.6, -23.4], [-5, -18.6], [5, -24], [8, -21.6], [3, -20.6]].map(([u, v], i) => <circle key={u} cx={u} cy={v} r="2.7" fill={i % 2 ? RED_D : RED} stroke={INK} strokeWidth="1.1" />)}</g>
+      <path d="M-6.4 -9.4 H6.4 L5 -0.4 Q0 1 -5 -0.4 Z" fill="#C4643B" stroke={INK} strokeWidth="2" /><path d="M2.6 -8.4 H5.6 L4.4 -0.8 Q3.4 -0.4 2.2 -0.2 Z" fill="#934323" /><path d="M-7 -9.6 H7" stroke={INK} strokeWidth="4" /><path d="M-7 -9.6 H7" stroke="#DB8258" strokeWidth="1.6" />
+    </g>
+  );
+};
 
 /** What is outside: hills, a tree, a house. Seen through glass it is a little paler than through the hole. */
 const Outside = ({ t }: { t: number }) => (
@@ -33,7 +112,7 @@ const Outside = ({ t }: { t: number }) => (
 
 export const GlassObject: Draw = ({ t: time }) => {
   const t = Math.max(0, time) + BEGIN;
-  const up = back(time, 0, 13);
+  const up = soft(time, 0, 16);
   const s = story(t);
   const c = Math.max(0, t) % LOOP;
   const since = s - T_HIT;
@@ -55,13 +134,13 @@ export const GlassObject: Draw = ({ t: time }) => {
     <g transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)}) scale(${(ball.r / 10).toFixed(4)})`}><circle r="10" fill="#AEB8C8" stroke={INK} strokeWidth="3" /><path d="M-7 2 Q0 7.6 7 2 A7.4 7.4 0 0 1 -7 2 Z" fill="#6F7A8E" /><path d="M-5.4 -3.6 Q-3.6 -6.8 0 -7" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" /></g>
   );
   return (
-    <g opacity={ease(time, 0, 5)}>
-      <path d={`M6 ${FLOOR + 2} H194`} {...o} />
-      <g transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
-        {/* frame: outer case, mitred corners, sill */}
-        <rect x={X - 15} y={Y - 15} width={PW + 30} height={PH + 30} rx="2" fill={WOOD} {...o} strokeWidth={4.4} />
-        <path d={`M${X - 15} ${Y - 15} L${X} ${Y} M${X + PW + 15} ${Y - 15} L${X + PW} ${Y} M${X - 15} ${Y + PH + 15} L${X} ${Y + PH} M${X + PW + 15} ${Y + PH + 15} L${X + PW} ${Y + PH}`} stroke={INK} strokeWidth="1.6" />
-        <path d={`M${X + PW + 3} ${Y + 2} L${X + PW + 12} ${Y - 9} V${Y + PH + 9} L${X + PW + 3} ${Y + PH} Z M${X + 3} ${Y + PH + 4} H${X + PW - 2} L${X + PW + 9} ${Y + PH + 12} H${X - 9} Z`} fill={WOOD_D} opacity="0.7" />
+    <>
+      <PlateBase on={at} box={[LEFT - 25, -40, RIGHT + 25, 14]} top={BOARDS[0]} front="#8A5A30" right="#6F4522" high={6}>
+        {[0, 1, 2, 3, 4].map((i) => <React.Fragment key={i}><Line dots={[at(LEFT - 24.4, -39.6 + i * 9), at(RIGHT + 24.4, -39.6 + i * 9), at(RIGHT + 24.4, -31 + i * 9), at(LEFT - 24.4, -31 + i * 9)]} fill={BOARDS[(i * 2) % 3]} /><Line dots={[at(LEFT - 25, -31 + i * 9), at(RIGHT + 25, -31 + i * 9)]} isOpen stroke="#8A5A30" width={1.2} />{[-50, 34].map((x) => <Line key={x} dots={[at(x + i * 13, -40 + i * 9), at(x + i * 13, -31 + i * 9)]} isOpen stroke="#8A5A30" width={1.1} />)}</React.Fragment>)}
+      </PlateBase>
+      <g {...growUp(up, CY)}>
+        <Room />
+        <g transform={LAID}>
         <Own.clipPath id="glass-pane"><rect x={X} y={Y} width={PW} height={PH} /></Own.clipPath>
         <Own.g clipPath="url(#glass-pane)">
           <Outside t={c} />
@@ -91,13 +170,15 @@ export const GlassObject: Draw = ({ t: time }) => {
           )}
         </Own.g>
         {ball.isBehind && s <= RELEASE && steel}
-        {/* putty and the inner edge of the frame */}
-        <rect x={X} y={Y} width={PW} height={PH} fill="none" stroke={INK} strokeWidth="3" /><rect x={X + 2} y={Y + 2} width={PW - 4} height={PH - 4} fill="none" stroke="#E4DFCF" strokeWidth="1.4" opacity="0.8" />
-        <path d={`M${X - 21} ${Y + PH + 14} H${X + PW + 21} V${Y + PH + 22} H${X - 21} Z`} fill={WOOD} {...o} strokeWidth={3.8} /><path d={`M${X - 18} ${Y + PH + 19.4} H${X + PW + 18}`} stroke={WOOD_D} strokeWidth="2.6" />
+        </g>
+        <Sash />
+        <Radiator />
       </g>
+      <g {...growFrom(soft(time, 8, 24), ...at(LEFT - 1, -IN - 2, LOW - 15))}><Plant t={time} /></g>
+      <g transform={LAID}>
       {/* pieces on the floor: broken again, sliding apart, lying flat */}
       {fallen.map(({ q, p }) => debris(q, p.piece).map((d, i) => (
-        <g key={`${q.id}-${i}`} transform={`translate(${d.x.toFixed(2)} ${(d.y - rnd(q.id, 6) * 3.4 * d.lie).toFixed(2)}) scale(1 ${d.flat.toFixed(4)}) rotate(${d.spin.toFixed(3)}) scale(${d.grown.toFixed(4)} ${(d.face * d.grown).toFixed(4)})`} strokeLinejoin="round">{d.lie < 1 && <path d={poly(d.shape)} fill="none" stroke={INK} strokeWidth="2.6" vectorEffect="non-scaling-stroke" opacity={1 - d.lie} />}<path d={poly(d.shape)} fill="#DDF0E9" stroke={EDGE} strokeWidth={1.5} vectorEffect="non-scaling-stroke" opacity={0.8 + 0.15 * d.lie} /></g>
+        <g key={`${q.id}-${i}`} transform={`translate(${d.x.toFixed(2)} ${(d.y + (5.6 - rnd(q.id, 6) * 5) * d.lie).toFixed(2)}) scale(1 ${d.flat.toFixed(4)}) rotate(${d.spin.toFixed(3)}) scale(${d.grown.toFixed(4)} ${(d.face * d.grown).toFixed(4)})`} strokeLinejoin="round">{d.lie < 1 && <path d={poly(d.shape)} fill="none" stroke={INK} strokeWidth="2.6" vectorEffect="non-scaling-stroke" opacity={1 - d.lie} />}<path d={poly(d.shape)} fill="#DDF0E9" stroke={EDGE} strokeWidth={1.5} vectorEffect="non-scaling-stroke" opacity={0.8 + 0.15 * d.lie} /></g>
       )))}
       {/* pieces in the air; edge-on they are for a moment nothing but a bright green line */}
       {inAir.map(({ q, p }) => {
@@ -121,6 +202,7 @@ export const GlassObject: Draw = ({ t: time }) => {
       {/* one sparkle at a time on the broken edges */}
       {s > 52 && glint < 24 && (() => { const n = Math.floor(c / 26); const q = shards[Math.floor(rnd(n, 10) * shards.length)]; const p = poseAt(q, t); if (p.piece >= 0) return null; const [x, y] = [q.shape[0][0] + p.x, q.shape[0][1] + p.y]; const k = swell(glint / 24) * 5.6; return <path d="M0 -1 L0.17 -0.17 L1 0 L0.17 0.17 L0 1 L-0.17 0.17 L-1 0 L-0.17 -0.17 Z" fill={PAPER} stroke={INK} strokeWidth="0.16" transform={`translate(${x} ${y}) scale(${k})`} />; })()}
       {!ball.isBehind && <g opacity={soften(s, 5, 14)}>{steel}</g>}
-    </g>
+      </g>
+    </>
   );
 };

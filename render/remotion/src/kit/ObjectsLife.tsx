@@ -1,4 +1,4 @@
-import { blend, loop, puff, roll, soft } from "./calm";
+import { blend, roll, soft } from "./calm";
 import { swell } from "./motion";
 import { AquariumObject } from "./ObjectAquarium";
 import { BeehiveObject } from "./ObjectBeehive";
@@ -48,243 +48,19 @@ import { TypewriterObject } from "./ObjectTypewriter";
 import { VendingObject } from "./ObjectVending";
 import { WaterLockObject } from "./ObjectWaterLock";
 import { WatchObject } from "./ObjectWatch";
-import { BLUE, BLUE_D, BLUE_L, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, o, type Draw } from "./objectStyle";
+import { BLUE, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_L, d, o, type Draw } from "./objectStyle";
 import { RocketObject } from "./ObjectRocket";
-import { Own } from "./ownIds";
 import { SuitcaseObject } from "./ObjectSuitcase";
 import { TrainObject } from "./ObjectTrain";
 import { UmbrellaObject } from "./ObjectUmbrella";
 import { UniversityObject } from "./ObjectUniversity";
+import { FlatObject } from "./ObjectFlat";
 
 /** Object library, part: moving and living objects (suitcase, train, keys, flat …). Same drawing style as Objects.tsx (see objectStyle.tsx). */
 const TYRE = "#2B2F38";
 
 
-const STUCCO = "#F6E3B4";
-const STUCCO_D = "#E3C98C";
-const STONE = "#D9C39A";
 const WOOD = "#8A5A3A";
-
-/**
- * Flat: a Berlin tenement house, built floor by floor the way these houses are laid out: a rusticated ground
- * floor with a corner shop, a street door and cellar lights, an ornate first floor (pediments, an iron balcony),
- * a plainer second floor, a dentil cornice and a slate mansard with dormers. Lamps come on room by room, then the
- * empty flat's hanging sign turns over to a green tick. A cat's tail swings on a sill and the street tree sways.
- */
-const FlatObject: Draw = ({ t }) => {
-  const floor = (delay: number) => {
-    const p = soft(t, delay, delay + 21);
-    return { transform: `translate(0 ${(1 - p) * -34})`, opacity: Math.min(1, p * 3) };
-  };
-  const live = soft(t, 50, 69);
-  const sway = Math.sin(t / 22) * 2.2;
-  const leaf = loop(t, 56, 110);
-  const turn = Math.cos(soft(t, 48, 67) * Math.PI); // 1 = blank side, -1 = tick side
-  const lamp = (delay: number) => soft(t, delay, delay + 14);
-  // a double casement window with its lamp, curtain, glazing bars, frame and sill
-  const casement = (x: number, y: number, h: number, delay: number, hasCurtain = true) => (
-    <g>
-      <rect x={x - 2} y={y - 2} width="20" height={h + 4} fill={PAPER} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
-      <rect x={x} y={y} width="16" height={h} fill={BLUE_D} />
-      <path d={`M${x + 1.5} ${y + h * 0.55} L${x + 9} ${y + 1.5} H${x + 13} L${x + 1.5} ${y + h * 0.82} Z`} fill={BLUE_L} opacity="0.75" />
-      <g opacity={lamp(delay)}>
-        <rect x={x} y={y} width="16" height={h} fill={YELLOW} />
-        <path d={`M${x + 16} ${y} V${y + h} H${x + 12} Z`} fill={YELLOW_D} opacity="0.6" />
-        {hasCurtain && <path d={`M${x} ${y} H${x + 6} Q${x + 5} ${y + h * 0.6} ${x} ${y + h * 0.85} Z M${x + 16} ${y} H${x + 10} Q${x + 11} ${y + h * 0.6} ${x + 16} ${y + h * 0.85} Z`} fill={PAPER} opacity="0.92" />}
-      </g>
-      <path d={`M${x + 8} ${y} V${y + h} M${x} ${y + h * 0.32} H${x + 16}`} stroke={INK} strokeWidth="1.8" />
-      <rect x={x - 4} y={y + h + 1} width="24" height="3.6" rx="1" fill={PAPER} stroke={INK} strokeWidth="1.6" />
-    </g>
-  );
-  // geraniums in a sill box
-  const flowers = (x: number, y: number) => (
-    <g>
-      {[0, 5, 10, 15].map((dx, i) => (
-        <g key={dx}>
-          <circle cx={x + dx + 1.5} cy={y - 1.5} r="3.2" fill={GREEN} />
-          <circle cx={x + dx + 1.5 + Math.sin(t / 15 + i) * 0.4} cy={y - 4} r="2" fill={i % 2 ? RED : YELLOW} stroke={INK} strokeWidth="0.8" />
-        </g>
-      ))}
-      <rect x={x - 2} y={y - 0.5} width="22" height="5.5" rx="1.2" fill={WOOD} stroke={INK} strokeWidth="1.6" />
-    </g>
-  );
-  return (
-    <>
-      <defs>
-        <Own.clipPath id="life-flat-shop">
-          <rect x="39" y="142" width="45" height="29" />
-        </Own.clipPath>
-      </defs>
-      {/* pavement and kerb */}
-      <g opacity={soft(t, 0, 14)}>
-        <path d="M10 180 H192" {...o} />
-        <path d="M22 186 H46 M62 186 H98 M116 186 H152 M168 186 H182" stroke={INK} strokeWidth="1.8" strokeLinecap="round" opacity="0.4" />
-      </g>
-
-      {/* ---- roof: slate mansard, dormers, chimneys, aerial ---- */}
-      <g {...floor(20)}>
-        <path d="M52 24 V9 H64 V24 M120 24 V12 H130 V24" fill={RED} {...d} strokeWidth={2.6} />
-        <path d="M60 10 V23 M126.5 13 V23" stroke={RED_D} strokeWidth="3.4" />
-        <path d="M50 9 H66 M118 12 H132" stroke={INK} strokeWidth="3.4" strokeLinecap="round" />
-        <path d="M96 22 V6 M90 9 H102 M92 13 H100" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-        {[0, 1].map((i) => {
-          const p = ((t + i * 46) % 92) / 92;
-          return <circle key={i} cx={58 + Math.sin(p * 5) * 3} cy={6 - p * 12} r={2 + p * 3.4} fill={PAPER} stroke={INK} strokeWidth="1.2" opacity={puff(p) * live} />;
-        })}
-        <path d="M42 20 H140 L149 47 H33 Z" fill="#46526B" {...o} />
-        <path d="M128 22.5 H138.5 L146 44.5 H131 Z" fill="#333D52" />
-        {[27, 33, 39].map((y, r) => (
-          <path key={y} d={`M${40 - r * 2} ${y} H${142 + r * 2}`} stroke="#6B7893" strokeWidth="1.3" strokeDasharray="6 2" strokeDashoffset={r * 4} />
-        ))}
-        {[56, 108].map((x, i) => (
-          <g key={x}>
-            <path d={`M${x - 2} 45 V31 Q${x + 9} 20 ${x + 20} 31 V45 Z`} fill={PAPER} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-            <rect x={x + 3} y="32" width="12" height="11" fill={BLUE_D} />
-            <rect x={x + 3} y="32" width="12" height="11" fill={YELLOW} opacity={lamp(44 + i * 3)} />
-            <path d={`M${x + 9} 32 V43 M${x + 3} 37 H${x + 15}`} stroke={INK} strokeWidth="1.5" />
-          </g>
-        ))}
-      </g>
-
-      {/* ---- second floor: plain casements ---- */}
-      <g {...floor(14)}>
-        <rect x="37" y="52" width="108" height="36" fill={STUCCO} {...o} />
-        <rect x="132" y="54.5" width="10.5" height="31" fill={STUCCO_D} />
-        {casement(46, 60, 20, 38)}
-        {casement(83, 60, 20, 35)}
-        {casement(120, 60, 20, 41)}
-        {/* the cat on the middle sill */}
-        <g>
-          <path d="M86 81 Q85.5 74 90 73.5 L90 70.5 L92 72 H94.5 L96.5 70.5 V74 Q97.5 78 96.5 81 Z" fill={INK} />
-          <circle cx="92" cy="74.4" r="0.7" fill={YELLOW} />
-          <circle cx="94.8" cy="74.4" r="0.7" fill={YELLOW} />
-          <path d={`M88 81 Q${84 + Math.sin(t / 17) * 2.5} 87 ${87 + Math.sin(t / 17) * 3} 92`} fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-        </g>
-        {/* main cornice with dentils */}
-        <rect x="30" y="45" width="122" height="7.5" fill={PAPER} {...d} />
-        <path d="M34 55 H148" stroke={INK} strokeWidth="3.6" strokeDasharray="3 3.6" />
-      </g>
-
-      {/* ---- first floor: pediments, pilasters, iron balcony ---- */}
-      <g {...floor(8)}>
-        <rect x="37" y="90" width="108" height="42" fill={STUCCO} {...o} />
-        <rect x="132" y="92.5" width="10.5" height="37" fill={STUCCO_D} />
-        {[40, 72.5, 104.5, 139].map((x) => (
-          <g key={x}>
-            <rect x={x - 1} y="93" width="5" height="37" fill={PAPER} stroke={INK} strokeWidth="1.2" />
-            <path d={`M${x - 2.5} 94 H${x + 5.5}`} stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-          </g>
-        ))}
-        {casement(50, 102, 22, 28)}
-        {casement(116, 102, 22, 32)}
-        {/* balcony door behind the railing */}
-        <rect x="80" y="100" width="22" height="31" fill={PAPER} stroke={INK} strokeWidth="2.2" />
-        <rect x="82.5" y="102" width="17" height="29" fill={BLUE_D} />
-        <rect x="82.5" y="102" width="17" height="29" fill={YELLOW} opacity={lamp(30)} />
-        <path d="M91 102 V131 M82.5 109 H99.5" stroke={INK} strokeWidth="1.8" />
-        {[
-          [46, 74],
-          [77, 105],
-          [112, 140],
-        ].map(([a, b]) => (
-          <path key={a} d={`M${a} 99 L${(a + b) / 2} 92.5 L${b} 99 Z`} fill={PAPER} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        ))}
-        {flowers(49, 126)}
-        {/* balcony: slab on scroll brackets, scrollwork railing, a box of greenery */}
-        <path d="M76 134 q0 6 6 6 V134 Z M106 134 q0 6 -6 6 V134 Z" fill={PAPER} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-        <rect x="71" y="130" width="40" height="4.6" rx="1" fill={PAPER} {...d} strokeWidth={2.4} />
-        {[76, 81, 86, 91, 96, 101, 106].map((x, i) => (
-          <path key={x} d={i % 2 ? `M${x} 119 q3 2.6 0 5.4 q-3 2.6 0 5.4` : `M${x} 118 V130`} fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
-        ))}
-        <path d="M72.5 117.5 H109.5 M73 117.5 V130 M109 117.5 V130" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
-        {[77, 82, 100, 105].map((x, i) => (
-          <circle key={x} cx={x} cy={115.6 + (i % 2)} r="3.4" fill={i % 2 ? "#17804A" : GREEN} stroke={INK} strokeWidth="1" />
-        ))}
-      </g>
-
-      {/* ---- ground floor: rusticated stone, shop, street door, cellar lights ---- */}
-      <g {...floor(0)}>
-        <rect x="33" y="136" width="116" height="42" fill={STONE} {...o} />
-        <rect x="136" y="138.5" width="10.5" height="37" fill="#BFA675" />
-        <path d="M36 146 H146 M36 156 H146 M36 166 H146" stroke="#B79C6B" strokeWidth="1.4" />
-        <path d="M90 137 V146 M94 146 V156 M90 156 V166 M94 166 V176 M133 137 V146 M138 146 V156 M133 156 V166" stroke="#B79C6B" strokeWidth="1.4" />
-        <rect x="31" y="132.5" width="120" height="5.4" fill={PAPER} {...d} strokeWidth={2.6} />
-        {/* shop window with loaves on a shelf, a lamp and a scalloped awning */}
-        <rect x="38" y="141" width="47" height="31" fill={SKY} {...d} />
-        <Own.g clipPath="url(#life-flat-shop)">
-          <rect x="39" y="142" width="45" height="29" fill={YELLOW_L} opacity={lamp(24)} />
-          <path d="M39 165 H84" stroke={WOOD} strokeWidth="2.6" />
-          {[46, 57, 68].map((x) => (
-            <g key={x}>
-              <path d={`M${x - 4.5} 163.6 Q${x - 4.5} 157 ${x} 157 Q${x + 4.5} 157 ${x + 4.5} 163.6 Z`} fill="#C98B4A" stroke={INK} strokeWidth="1.3" />
-              <path d={`M${x - 2} 160.6 l1.6 -2 M${x + 0.8} 160.6 l1.6 -2`} stroke={PAPER} strokeWidth="1" strokeLinecap="round" />
-            </g>
-          ))}
-          <path d="M42 171 L54 142 H60 L48 171 Z" fill={PAPER} opacity="0.4" />
-        </Own.g>
-        <path d="M75 142 V172" stroke={INK} strokeWidth="2.2" />
-        <circle cx="79" cy="159" r="1.1" fill={INK} />
-        <path d="M39 140 H84 L89 151 H34 Z" fill={PAPER} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path key={i} d={`M${39 + i * 9.6} 140.8 h4.6 l0.6 9.4 h-5.6 Z`} fill={BLUE} transform={`translate(${(i - 2) * 0.7} 0)`} />
-        ))}
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <path key={i} d={`M${34 + i * 7.86} 151 a3.93 ${3.4 + Math.sin(t / 14 + i) * 0.5} 0 0 0 7.86 0 Z`} fill={i % 2 ? PAPER : BLUE} stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
-        ))}
-        {/* street door: stone arch with keystone, fanlight, panels, steps */}
-        <path d="M99 178 V152 A13.5 13.5 0 0 1 126 152 V178 Z" fill={PAPER} {...d} />
-        <path d="M102.5 178 V153 A10 10 0 0 1 122.5 153 V178 Z" fill={GREEN} stroke={INK} strokeWidth="2" />
-        <path d="M103.5 153 A9 9 0 0 1 121.5 153 Z" fill={BLUE_D} />
-        <path d="M103.5 153 A9 9 0 0 1 121.5 153 Z" fill={YELLOW} opacity={lamp(26)} />
-        <path d="M112.5 153 V144 M112.5 153 L106 146.6 M112.5 153 L119 146.6 M102.5 153 H122.5 M112.5 153 V178" stroke={INK} strokeWidth="1.5" />
-        <path d="M105 157 h5 v7 h-5 Z M115 157 h5 v7 h-5 Z M105 167.5 h5 v7 h-5 Z M115 167.5 h5 v7 h-5 Z" fill="#17804A" stroke={INK} strokeWidth="1" />
-        <circle cx="114.8" cy="166" r="1.3" fill={YELLOW} stroke={INK} strokeWidth="0.8" />
-        <path d="M110.4 135.4 h4.2 l1.2 6.6 h-6.6 Z" fill={PAPER} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" />
-        <rect x="96" y="175.5" width="33" height="4.5" rx="1" fill={PAPER_D} {...d} strokeWidth={2.2} />
-        {/* bell panel with name strips; one button glows when the flat is taken */}
-        <rect x="129" y="151" width="8.5" height="14" rx="1" fill={GREY} stroke={INK} strokeWidth="1.6" />
-        {[153.6, 156.4, 159.2, 162].map((y, i) => (
-          <g key={y}>
-            <path d={`M130.6 ${y} h3.4`} stroke={PAPER} strokeWidth="1.3" />
-            <circle cx="135.6" cy={y} r="0.8" fill={i === 1 ? blend(live, INK, YELLOW) : INK} />
-          </g>
-        ))}
-        <path d="M44 175.5 h9 M66 175.5 h9" stroke={INK} strokeWidth="3.4" />
-      </g>
-
-      {/* ---- hanging sign: blank card turns over to a tick ---- */}
-      <g opacity={soft(t, 30, 44)} transform={`rotate(${Math.sin(t / 17) * 2.4} 24 96)`}>
-        <path d="M37 96 H14" stroke={INK} strokeWidth="3" strokeLinecap="round" />
-        <path d="M37 104 Q30 103 28 96" fill="none" stroke={INK} strokeWidth="1.8" />
-        <path d="M17 97 V102 M31 97 V102" stroke={INK} strokeWidth="1.6" />
-        <g transform={`translate(24 0) scale(${Math.max(0.06, Math.abs(turn))} 1) translate(-24 0)`}>
-          <rect x="11" y="102" width="26" height="24" rx="3" fill={turn > 0 ? PAPER : GREEN} {...d} />
-          {turn > 0 ? (
-            <path d="M16 110 H32 M16 115.5 H32 M16 121 H26" stroke={RED} strokeWidth="2.6" strokeLinecap="round" />
-          ) : (
-            <path d="M17 114 L22 119.5 L31 108.5" fill="none" stroke={PAPER} strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" />
-          )}
-        </g>
-      </g>
-
-      {/* ---- street tree with its guard ---- */}
-      <g opacity={Math.min(1, soft(t, 24, 46) * 2)} transform={`translate(172 180) scale(${soft(t, 24, 46)}) translate(-172 -180)`}>
-        <path d="M172 180 V132 M172 150 L163 140 M172 146 L180 136" stroke={INK} strokeWidth="8" strokeLinecap="round" />
-        <path d="M172 180 V132 M172 150 L163 140 M172 146 L180 136" stroke={WOOD} strokeWidth="3.6" strokeLinecap="round" />
-        <g transform={`rotate(${sway} 172 146)`}>
-          <path d="M160 142 Q150 140 154 129 Q148 117 160 113 Q163 101 175 105 Q187 104 187 116 Q195 125 187 133 Q185 144 173 141 Q166 146 160 142 Z" fill={GREEN} {...o} strokeWidth={4} />
-          <path d="M173 139 Q183 141 185 132 Q192 125 185 117 Q184 129 173 139 Z" fill="#17804A" />
-          <path d="M159 122 Q160 114 167 111 M165 131 q4 -5 8 -1 M172 121 q4 -4 7 0" fill="none" stroke="#7FD3A2" strokeWidth="2.2" strokeLinecap="round" />
-        </g>
-        <path d="M165 180 V166 M179 180 V166 M164 168 H180" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-      </g>
-      {/* one leaf comes down now and then */}
-      {leaf > 0 && (
-        <path d="M0 0 q3 -4 6 0 q-3 3 -6 0 Z" fill={YELLOW} stroke={INK} strokeWidth="1" opacity={Math.min(1, puff(leaf) * 2)} transform={`translate(${160 + Math.sin(t / 15) * 5} ${144 + leaf * 32}) rotate(${Math.sin(t / 13) * 40})`} />
-      )}
-    </>
-  );
-};
 
 /**
  * Bike: a Dutch-style city bike put together part by part (wheels, step-through frame, saddle and bars, basket
@@ -461,7 +237,7 @@ const BikeObject: Draw = ({ t }) => {
 };
 
 /** Objects with a long story: the story tick (102 or later) that says most when only one picture is shown (thumbnails, covers). */
-export const STILL_AT: Record<string, number> = { builder: 180, chef: 166, hourglass: 150, glass: 136, coin: 330, drop: 150, snowglobe: 135, flock: 124, sunflower: 356, domino: 174, cuckoo: 108, lock: 120, paperplane: 270, ferriswheel: 139, typewriter: 380, harbour: 102, canallock: 240, soapbubble: 180, candle: 236, marblerun: 130, thunderstorm: 236, daynight: 122, scale: 292, elevator: 114, popupbook: 230, hotairballoon: 152, steamloco: 250, lighthouse: 222, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 260, windturbine: 436, recordplayer: 185, vendingmachine: 294, safe: 420, cablecar: 102, drawbridge: 180, letterjourney: 750, towercrane: 462, aquarium: 143, beehive: 146, airport: 396, breadoven: 132, flag: 118, interview: 150, ringbinder: 260, noticeboard: 215, timeclock: 104, diploma: 215, filingcabinet: 185, videocall: 200, datestamp: 200, shredder: 135, officechair: 72, bookshelf: 230, whiteboard: 230, labbench: 215, robotarm: 205, applicationfolder: 180, microscope: 200, forklift: 170, turnstile: 48, serverrack: 74, printer3d: 113, cementmixer: 95, doorbell: 215, movingbox: 340, tiltwindow: 246, keybundle: 165, beachchair: 240, powersocket: 250, supermarketbelt: 160, bikeparking: 200, schoolcone: 270, adventwreath: 270, barbecue: 240, trailsign: 210, rotarydryer: 330, raclette: 250, snowshovel: 258 };
+export const STILL_AT: Record<string, number> = { builder: 180, chef: 166, hourglass: 150, glass: 136, coin: 330, drop: 150, snowglobe: 135, flock: 124, sunflower: 356, domino: 174, cuckoo: 108, lock: 120, paperplane: 270, ferriswheel: 139, typewriter: 380, harbour: 102, canallock: 240, soapbubble: 180, candle: 236, marblerun: 130, thunderstorm: 236, daynight: 122, scale: 292, elevator: 114, popupbook: 230, hotairballoon: 152, steamloco: 250, lighthouse: 222, musicbox: 170, orrery: 440, mokapot: 262, printingpress: 282, parcelsorter: 296, pinball: 260, windturbine: 436, recordplayer: 185, vendingmachine: 294, safe: 420, cablecar: 102, drawbridge: 180, letterjourney: 750, towercrane: 462, aquarium: 143, beehive: 146, airport: 396, breadoven: 132, flag: 118, interview: 150, ringbinder: 260, noticeboard: 215, timeclock: 104, diploma: 215, filingcabinet: 185, videocall: 200, datestamp: 200, shredder: 135, officechair: 72, bookshelf: 230, whiteboard: 230, labbench: 215, robotarm: 205, applicationfolder: 180, microscope: 200, forklift: 170, turnstile: 114, serverrack: 74, printer3d: 113, cementmixer: 95, doorbell: 166, movingbox: 266, tiltwindow: 191, keybundle: 126, beachchair: 186, powersocket: 194, supermarketbelt: 122, bikeparking: 154, schoolcone: 210, adventwreath: 210, barbecue: 186, trailsign: 162, rotarydryer: 258, raclette: 194, snowshovel: 201, mailboxkey: 210, sbahndoor: 186, ticketmachine: 258, kitchenette: 330, washingmachine: 162, christmasmarket: 210, bakerycounter: 220, allotment: 306, sleepertrain: 306, firstaidbox: 222, smokedetector: 135, photobooth: 205, ticketnumber: 200, departureboard: 175, drone: 130, lecturehall: 100, hospitalbed: 125, languageapp: 80, solarroof: 120, toolboxcart: 48, weldingbench: 115, bluecollarbench: 205, careroom: 118, hotelreception: 180, cncmachine: 165, paycheckphone: 255, probationcalendar: 300, salarytable: 290, examhall: 290 };
 
 export const LIFE_OBJECTS: Record<string, Draw> = {
   cablecar: CableCarObject,

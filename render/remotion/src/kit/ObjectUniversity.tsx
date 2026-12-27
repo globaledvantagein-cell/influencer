@@ -3,7 +3,7 @@ import { blend, lamp, loop, puff, roll, soft, toss } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createView, ring } from "./paperShapes";
 import { Block, Line, Mark, Tube, Turned } from "./SolidParts";
-import { type Ring, type Side, type Space, createProfile } from "./solidShapes";
+import { type Ring, type Side, type Space, createProfile, growUp } from "./solidShapes";
 
 /**
  * University: a classicist main building goes up from the middle outwards (steps, portico with its gable, then the two
@@ -48,7 +48,7 @@ const Wing = ({ x0, up, glow, hasEnd }: { x0: number; up: number; glow: (i: numb
   const [a, b, c] = slope(0);
   const [d, e, g] = slope(1);
   return (
-    <g transform={`translate(0 ${f((1 - up) * 20)})`} opacity={soft(up, 0, 0.03)}>
+    <g {...growUp(up, at(x0 + 27, 0, 0)[1])}>
       <Block on={at} at={[x0, 0, 0]} size={[54, DEEP, EAVES]} tones={stucco} line={4} inner={1.4} />
       <Line dots={front(x0, 0, x1, 7, 0)} fill={STONE_D} stroke={INK} width={1.2} />{[1, 2, 3, 4, 5].map((i) => <Line key={i} dots={[at(x0 + i * 9, 0, 0.6), at(x0 + i * 9, 0, 6.6)]} isOpen stroke="#8E8674" width={0.9} />)}{hasEnd && <Line dots={side(0, 0, DEEP, 7, x1)} fill="#978B73" stroke={INK} width={1.2} />}
       <Line dots={front(x0, 27.6, x1, 30.2, 0)} fill={STONE_L} stroke={INK} width={0.9} />{hasEnd && <Line dots={side(0, 27.6, DEEP, 30.2, x1)} fill={STONE_D} stroke={INK} width={0.9} />}
@@ -88,13 +88,13 @@ const Tree = ({ x, up }: { x: number; up: number }) => {
   );
 };
 
-/** A graduate's cap flying up from the steps and down again. */
-const FlyingCap = ({ t, x, delay, drift }: { t: number; x: number; delay: number; drift: number }) => {
+/** A graduate's cap flying up from the steps and down again; the three ways pass beside and below the clock. */
+const FlyingCap = ({ t, x, delay, drift, high }: { t: number; x: number; delay: number; drift: number; high: number }) => {
   const p = loop(t, 48 + delay * 1.8, 116) * 1.3;
   if (p <= 0 || p >= 1) return null;
   const size = 1.2 * Math.min(1, puff(p, 0.5) * 6);
   return (
-    <g transform={`translate(${f(x + drift * p)} ${f(170 - toss(p) * 98)}) rotate(${f(Math.sin(p * 6) * 26 * Math.sign(drift))}) scale(${f(size)})`} strokeLinejoin="round" strokeLinecap="round">
+    <g transform={`translate(${f(x + drift * p)} ${f(170 - toss(p) * high)}) rotate(${f(Math.sin(p * 6) * 26 * Math.sign(drift))}) scale(${f(size)})`} strokeLinejoin="round" strokeLinecap="round">
       <path d="M-10.5 -1 L0 -6.4 L10.5 -1 L5.6 2 V6 Q0 9.4 -5.6 6 V2 Z" fill={PAPER} stroke={PAPER} strokeWidth="5" />
       <path d="M-5.6 0 V5.6 Q0 9 5.6 5.6 V0 Z" fill="#20283A" stroke={INK} strokeWidth="1.6" /><path d="M-10.5 -1 L0 -6.4 L10.5 -1 L0 4.4 Z" fill="#3B4660" stroke={INK} strokeWidth="1.8" /><path d="M-7 -1.2 L0 -4.8" stroke={SLATE_L} strokeWidth="1.1" /><path d={`M0 -1 L7.4 1.4 q${f(Math.sin(t / 5 + x) * 1)} 2 0.4 4.4`} fill="none" stroke={INK} strokeWidth="2.6" /><path d={`M0 -1 L7.4 1.4 q${f(Math.sin(t / 5 + x) * 1)} 2 0.4 4.4`} fill="none" stroke={YELLOW} strokeWidth="1.3" /><circle cy="-1" r="1" fill={YELLOW} />
     </g>
@@ -128,7 +128,7 @@ export const UniversityObject: Draw = ({ t }) => {
       <Line dots={[at(-92, -34, 0), at(94, -34, 0), at(98, 38, 0), at(-86, 38, 0)]} fill={INK} opacity={0.15} />
       {/* clock tower: shaft with corner stones, dial on two sides, cornice, copper dome, lantern, weather vane */}
       {tower > 0.01 && (
-        <g transform={`translate(0 ${f((1 - tower) * 40)})`} opacity={soft(tower, 0, 0.03)}>
+        <g {...growUp(tower, at(0, TOWER_Y, 60)[1])}>
           <Block on={at} at={[-14, TOWER_Y, 50]} size={[28, 26, TOWER_TOP - 50]} tones={stucco} line={4} inner={1.4} />
           {[-14, 10.6].map((x) => Array.from({ length: 8 }, (_, i) => <Line key={`${x} ${i}`} dots={front(x < 0 ? x : x + (i % 2 ? 0 : -1.4), 72 + i * 4.8, x < 0 ? x + (i % 2 ? 3.4 : 4.8) : 14, 76 + i * 4.8, TOWER_Y)} fill={STONE} stroke="#A79E8A" width={0.7} />))}
           <Dial on={(u, v) => at(u, TOWER_Y - 0.4, DIAL_Z - v)} t={t} sweep={sweep} />{[78, 90, 102].map((z) => <Line key={z} dots={side(TOWER_Y + 9, z - 3, TOWER_Y + 17, z + 3, 14)} fill="#8C7443" stroke={INK} width={0.9} />)}
@@ -149,7 +149,7 @@ export const UniversityObject: Draw = ({ t }) => {
         {[0, 1, 2].map((k) => <Block key={k} on={at} at={[-44 + k * 4, -31 + k * 4, k * 2.8]} size={[88 - k * 8, 30 - k * 4, 2.8]} tones={stone} line={3.4} inner={1.1} />)}
       </g>
       {middle > 0.01 && (
-        <g transform={`translate(0 ${f((1 - middle) * -24)})`} opacity={soft(middle, 0, 0.03)}>
+        <g {...growUp(middle, at(0, NEAR, 8.4)[1])}>
           <Block on={at} at={[-34, HALL, 8.4]} size={[68, 12, 46]} tones={{ ...stucco, front: "#E3CD98" }} line={3} inner={1.2} />
           {[-22, 0, 22].map((x, i) => <React.Fragment key={x}><Window on={(v, z) => at(x + v, HALL, z)} z={36} glow={glow(12)(i)} wide={5} /><Line dots={[at(x - 6.4, HALL, 8.6), ...Array.from({ length: 11 }, (_, k) => { const a = Math.PI - (k * Math.PI) / 10; return at(x + Math.cos(a) * 6.4, HALL, 23 + Math.sin(a) * 6.6); }), at(x + 6.4, HALL, 8.6)]} fill={i === 1 ? WOOD : blend(glow(2)(i), "#24427E", LIT)} stroke={INK} width={1.8} /></React.Fragment>)}
           {/* door: fanlight, two leaves with panels and handles */}
@@ -173,7 +173,7 @@ export const UniversityObject: Draw = ({ t }) => {
         </g>
       )}
       <Tree x={-62} up={wings} /><Tree x={62} up={wings} />
-      <FlyingCap t={t} x={78} delay={0} drift={-26} /><FlyingCap t={t} x={94} delay={5} drift={8} /><FlyingCap t={t} x={110} delay={10} drift={28} />
+      <FlyingCap t={t} x={76} delay={0} drift={-38} high={98} /><FlyingCap t={t} x={94} delay={5} drift={10} high={56} /><FlyingCap t={t} x={112} delay={10} drift={38} high={90} />
     </>
   );
 };

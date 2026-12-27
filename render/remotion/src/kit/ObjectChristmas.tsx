@@ -4,7 +4,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createView, linePath } from "./paperShapes";
 import { Line } from "./SolidParts";
-import { curveDots } from "./solidShapes";
+import { curveDots, growFrom } from "./solidShapes";
 
 /**
  * Christmas: a fir with six whorls of drooping branches in its iron stand, hung with glass balls, straw stars and
@@ -158,14 +158,14 @@ export const ChristmasObject: Draw = ({ t }) => {
       <Line dots={[floor(-97, -2), [3, 188.4], [6, 191], [194, 191], [197, 188.4], floor(97, -2), floor(88, 56), floor(-88, 56)]} stroke={INK} width={4} />
       <path d="M3.6 185.8 H196.4" stroke={INK} strokeWidth="1.8" />
 
-      <g opacity={soft(t, 0, 10)}><Stand /></g>
+      <g {...growFrom(soft(t, 0, 10), MID, 178)}><Stand /></g>
       {/* the fir */}
       <g transform={`rotate(${f(Math.sin(t / 34) * 0.45)} ${MID} 168)`}>
         {star > 0 && <circle cx={MID} cy="22" r={(18 + Math.sin(t / 24) * 1.2) * star} fill={YELLOW_L} opacity="0.5" />}
         {WHORLS.map(({ y }, i) => {
           const p = soft(t, i * 3, 14 + i * 3);
           return p > 0 && (
-            <g key={i} transform={`translate(${MID} ${y}) scale(${f(0.25 + 0.75 * p)} ${f(0.4 + 0.6 * p)}) rotate(${f(Math.sin(t / 29 + i * 0.7) * 0.35)})`} opacity={soft(p, 0, 0.3)}>
+            <g key={i} transform={`translate(${MID} ${y}) scale(${f(0.25 + 0.75 * p)} ${f(0.4 + 0.6 * p)}) rotate(${f(Math.sin(t / 29 + i * 0.7) * 0.35)})`} opacity={Math.min(1, p * 90)}>
               <path d={OUTLINES[i]} fill={FIR_D} stroke={INK} strokeWidth="5.4" strokeLinejoin="round" />
               {TWIGS[i].map((twig, k) => {
                 const shade = twig.angle > 0.75 ? FIR_D : twig.angle > 0.25 ? blend(0.45, FIR, FIR_D) : twig.angle < -0.8 ? blend(0.25, FIR, FIR_D) : FIR;
@@ -206,7 +206,7 @@ export const ChristmasObject: Draw = ({ t }) => {
         const up = i === 0 ? open * 6.4 : 0;
         const top = floor(box.x + box.w / 2, box.y + box.dp / 2, box.h + 5 + up);
         return p > 0 && (
-          <g key={i} transform={`translate(${f((1 - p) * (i === 1 ? -10 : 10))} 0)`} opacity={soft(p, 0, 0.4)}>
+          <g key={i} {...growFrom(p, floor(box.x + box.w / 2, box.y)[0], floor(box.x + box.w / 2, box.y)[1])}>
             <Line dots={[floor(box.x - 2, box.y - 2), floor(box.x + box.w + 7, box.y - 2), floor(box.x + box.w + 10, box.y + box.dp), floor(box.x, box.y + box.dp)]} fill={INK} opacity={0.24} />
             <Box {...box} />
             {up > 0.05 && <><Line dots={[floor(box.x + 1, box.y + box.dp - 1, box.h), floor(box.x + box.w - 1, box.y + box.dp - 1, box.h), floor(box.x + box.w - 1, box.y + 1, box.h), floor(box.x + 1, box.y + 1, box.h)]} fill="#FFF3C4" stroke={INK} width={1.4} /></>}

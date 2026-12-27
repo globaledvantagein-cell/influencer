@@ -4,7 +4,7 @@ import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, PAPER_D, RED,
 import { type Dot, createTurn } from "./paperShapes";
 import { SCREEN, Smartphone, StatusBar } from "./Smartphone";
 import { Box, Disc, Floor, Line, Mark, Patch, Tube } from "./SolidParts";
-import { curveDots, floorView } from "./solidShapes";
+import { curveDots, floorView, growFrom } from "./solidShapes";
 
 /**
  * Phone: it comes down into its wooden charging stand with a job app open. The cards of the jobs slide in one by one, a
@@ -26,7 +26,7 @@ export const PhoneObject: Draw = ({ t }) => {
   const rise = soft(t, 0, 20);
   const banner = soft(t, 30, 49);
   const buzz = swell((t - 40) / 64);
-  const on = createTurn({ at: [96 + Math.sin((t - 40) / 9) * 0.5 * buzz, 89 - (1 - rise) * 24], yaw: -17, pitch: 4, far: 620 });
+  const on = createTurn({ at: [96 + Math.sin((t - 40) / 9) * 0.5 * buzz, 89 - (1 - rise) * 2], yaw: -17, pitch: 4, far: 620 });
   const down = -40 * (1 - banner); // the notice waits above the upper edge
   const bell = (Math.sin(t / 12) * (2 + 10 * buzz) * Math.PI) / 180;
   const swing = (x: number, y: number): Dot => [-24 + Math.cos(bell) * x - Math.sin(bell) * y, -51 + down + Math.sin(bell) * x + Math.cos(bell) * y];
@@ -46,7 +46,7 @@ export const PhoneObject: Draw = ({ t }) => {
       <Line dots={[floorView(-20, 32, 8), floorView(20, 32, 8), floorView(18, 38, 66), floorView(-18, 38, 66)]} fill={OAK_D} stroke={INK} width={4} />
       <Line dots={[floorView(-33, 25, 8), floorView(31, 25, 8), floorView(31, 19, 8), floorView(-33, 19, 8)]} fill="#5E3A1E" stroke={INK} width={1.2} />
 
-      <g opacity={soft(t, 0, 6)}>
+      <g {...growFrom(rise, 96, 172)}>
         {/* hum in the air on both sides */}
         {buzz > 0.01 && [-1, 1].map((s) => [0, 1].map((k) => { const p = soft(buzz, k * 0.2, 0.6 + k * 0.4); const x = 96 + s * (54 + k * 12 + p * 2); const h = (15 + k * 8) * p; return <path key={`${s}${k}`} d={`M${f(x)} ${f(84 - h)} Q${f(x + s * (5 + k * 2) * p)} 84 ${f(x)} ${f(84 + h)}`} fill="none" stroke={k ? BLUE_L : BLUE} strokeWidth={f(4.4 * p)} strokeLinecap="round" />; }))}
         <Smartphone on={on} id="phone-screen">

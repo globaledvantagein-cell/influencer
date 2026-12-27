@@ -1,4 +1,4 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, INK, PAPER, YELLOW, YELLOW_D, ease } from "./objectStyle";
+import { BLUE, BLUE_D, BLUE_L, type Draw, INK, PAPER, YELLOW, YELLOW_D } from "./objectStyle";
 import { soft } from "./calm";
 import { ContactChip, MachineLines, PhotoField, PrintedLines, SecurityWaves, Shape, Stroke, Words } from "./PaperParts";
 import { type Dot, type Place, createTurn, depths, drawOn, ring, roundRect } from "./paperShapes";
@@ -31,8 +31,8 @@ const Front = ({ on, t, light }: { on: Place; t: number; light: number }) => (
     <PrintedLines on={on} lines={[[70, 7.6, 30], [70, 12.8, 21]]} stroke={BLUE_L} width={1.6} />
     {/* the sign of a chip card read without contact */}
     {[2.6, 5, 7.4].map((r) => <Stroke key={r} on={on} dots={Array.from({ length: 9 }, (_, i): Dot => { const a = ((-48 + i * 12) * Math.PI) / 180; return [146 + Math.cos(a) * r, 9.6 + Math.sin(a) * r]; })} stroke={PAPER} width={1.5} />)}
-    <g opacity={ease(t, 14, 30)}><PhotoField on={on} u={9} v={29} width={36} height={46} t={t} radius={2.4} line={2.4} /></g>
-    <g opacity={ease(t, 20, 36)}><ContactChip on={on} u={54} v={30} width={27} height={21.4} /></g>
+    <PhotoField on={on} u={9} v={29} width={36} height={46} t={t} radius={2.4} line={2.4} />
+    <ContactChip on={on} u={54} v={30} width={27} height={21.4} />
     {/* fields: small label, the value under it */}
     {[0, 1, 2].map((i) => {
       const p = soft(t, 26 + i * 5, 46 + i * 5);

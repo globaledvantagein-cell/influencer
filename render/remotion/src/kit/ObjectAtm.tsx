@@ -1,4 +1,9 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, RED, RED_D, YELLOW, YELLOW_L, back, d, ease, none, o, reach } from "./objectStyle";
+import { soft } from "./calm";
+import { PlateBase, rect, sideWall, tonesOf } from "./cityParts";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_L, back, d, ease, none, o, reach } from "./objectStyle";
+import { layOn, ring } from "./paperShapes";
+import { Block, Line } from "./SolidParts";
+import { type Space, growFrom, growUp } from "./solidShapes";
 import { BEGIN, CARD_BACK, CARD_GONE, CHOOSE, KEYS, LOOP, PAY, SHUTTER, TAKE, cardIn, noteSag, notesOut, shutterOpen } from "./atmMotion";
 import { swell } from "./motion";
 import { type Vec3, camera } from "./physics";
@@ -6,7 +11,8 @@ import { during, soften, tint } from "./softSteps";
 import { Own } from "./ownIds";
 
 /**
- * Cash machine, built after the ones in German bank walls: steel front, lit sign, a screen deep in a niche under a lamp
+ * Cash machine in a free-standing housing, as they stand on German squares: canopy, side wall with a service door and
+ * vents, paving with the yellow line behind which the next one waits. Built after real machines: steel front, lit sign, a screen deep in a niche under a lamp
  * with keys down both sides, the green see-through mouth for the card, a steel keypad on a sloping shelf, and the cash
  * slot with its shutter below. Card, shutter and notes are simulated (atmMotion.ts).
  * The order is the real one: card in, PIN, amount, card back, then the money: a 10, a 20 and a 50 in their true
@@ -18,7 +24,52 @@ const STEEL_D = "#8D97A8";
 const STEEL_L = "#E6EBF3";
 const MINT = "#7ED6A3";
 
-const cam = camera(98, 66, 420);
+const lens = camera(98, 100, 760);
+const cam = (() => {
+  const [ys, yc, ps, pc] = [-22, 9].flatMap((v) => [Math.sin((v * Math.PI) / 180), Math.cos((v * Math.PI) / 180)]);
+  /** The machine is turned to show its right side, seen a little from above, and made smaller to leave room for the ground. */
+  const point = ([x, y, z]: Vec3) => {
+    const [u, w] = [(x - 98) * yc + z * ys, z * yc - (x - 98) * ys];
+    const [v, near] = [(y - 100) * pc + w * ps, w * pc - (y - 100) * ps];
+    return lens.point([91.5 + u * 0.88, 98.5 + v * 0.88, near * 0.88]);
+  };
+  const path = (points: Vec3[], isOpen = false) => `M${points.map((p) => point(p).map((n) => n.toFixed(2)).join(" ")).join(" L")}${isOpen ? "" : " Z"}`;
+  return { point, path };
+})();
+/** The same place with x to the right, y away from us and z up from the ground, for the solid parts. */
+const at: Space = (x, y, z = 0) => cam.point([x, 186 - z, -y]);
+/** Lays a flat drawing (text, a lamp) onto the front, z in front of it. */
+const onFront = (x: number, y: number, z: number) => layOn((u, v) => cam.point([x + u, y + v, z]), 0, 0);
+const HOUSE = tonesOf(STEEL, "#7C8799", STEEL_L);
+const DEEP_HOUSE = 58; // depth of the housing
+
+/** Ground, housing and canopy. */
+const Housing = ({ t }: { t: number }) => {
+  const side = sideWall(at, 176);
+  return (
+    <>
+      <Line dots={[at(24, -4), at(172, -4), at(192, 10), at(192, DEEP_HOUSE), at(172, DEEP_HOUSE)]} fill={INK} opacity={0.18} />
+      <Block on={at} at={[24, 2, 0]} size={[150, DEEP_HOUSE - 4, 12]} tones={tonesOf("#3A3F4B", "#262A34", "#5A6172")} line={4} inner={1.4} />
+      <Block on={at} at={[22, 0, 9]} size={[154, DEEP_HOUSE, 171]} tones={HOUSE} line={4.8} inner={1.8} />
+      {/* side: blue band, service door with hinges and lock, vents, rivets */}
+      <Line dots={rect(side, 0.8, 128, DEEP_HOUSE - 0.8, 142)} fill={BLUE_D} /><Line dots={rect(side, 8, 18, DEEP_HOUSE - 7, 120)} fill="#8995A8" stroke={INK} width={1.8} /><Line dots={[side(10, 20), side(10, 118), side(DEEP_HOUSE - 9, 118)]} isOpen stroke="#B6C0CF" width={1.4} />
+      {[34, 98].map((z) => <Line key={z} dots={rect(side, 5.4, z, 9.6, z + 9)} fill={STEEL_L} stroke={INK} width={1.4} />)}<Line dots={ring(...side(DEEP_HOUSE - 12, 70), 2.4, 18)} fill={YELLOW} stroke={INK} width={1.3} /><Line dots={[side(DEEP_HOUSE - 12, 71.4), side(DEEP_HOUSE - 12, 68.8)]} isOpen stroke={INK} width={1} />
+      {[96, 101, 106, 111].map((z) => <Line key={z} dots={[side(16, z), side(DEEP_HOUSE - 14, z)]} isOpen stroke="#3A3F4B" width={2} />)}{[26, 31, 36].map((z) => <Line key={z} dots={[side(16, z), side(DEEP_HOUSE - 14, z)]} isOpen stroke="#3A3F4B" width={2} />)}
+      {/* canopy with its lamps */}
+      <Block on={at} at={[17, -15, 178]} size={[164, DEEP_HOUSE + 18, 9]} tones={tonesOf(BLUE, BLUE_D, BLUE_L)} line={4.4} inner={1.6} /><Line dots={[at(19, -15, 184.6), at(179, -15, 184.6)]} isOpen stroke={BLUE_L} width={1.6} />
+      <Line dots={[at(26, -11, 178), at(172, -11, 178)]} isOpen stroke={tint(YELLOW_L, YELLOW, 0.5 + 0.5 * Math.sin(t / 30))} width={1.8} />
+    </>
+  );
+};
+/** Bin for receipts and a bollard. */
+const Street = () => {
+  const [bx, by] = at(13, -28);
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round" transform={`translate(${bx.toFixed(2)} ${by.toFixed(2)})`}>
+      <ellipse cx="2" cy="0" rx="8" ry="2.6" fill={INK} opacity="0.24" /><path d="M-5 0 V-30 A5 2.4 0 0 1 5 -30 V0 A5 2 0 0 1 -5 0 Z" fill={PAPER} stroke={INK} strokeWidth="2.6" /><path d="M1.6 -31.4 Q4 -31 4 -29.6 V0.4 Q3 1 1.6 1.2 Z" fill={PAPER_D} />{[-26, -16].map((v) => <path key={v} d={`M-4 ${v} Q0 ${v + 1.6} 4 ${v} V${v + 5} Q0 ${v + 6.6} -4 ${v + 5} Z`} fill={RED} />)}<path d="M-5 -30 A5 2 0 0 0 5 -30" fill="none" stroke={INK} strokeWidth="1.2" />
+    </g>
+  );
+};
 const quad = (a: Vec3, b: Vec3, c: Vec3, e: Vec3) => cam.path([a, b, c, e]);
 const roundBox = (x0: number, y0: number, x1: number, y1: number, r: number, z: number) => {
   const points: Vec3[] = [];
@@ -106,7 +157,7 @@ export const AtmObject: Draw = ({ t: time }) => {
   const digits = KEYS.filter((k) => c >= k - 1).length;
   const pressed = [4, 1, 8, 6];
   const press = (at: number) => swell((c - at + 4) / 10);
-  const appear = back(time, 0, 13);
+  const appear = soft(time, 0, 18);
 
   /* notes: pushed out flat, then drawn free, turned to face us and spread */
   const free = reach(c, [TAKE, TAKE + 30], [0, 1]);
@@ -136,25 +187,26 @@ export const AtmObject: Draw = ({ t: time }) => {
   const CX = 143;
   const CY = 75;
   const card = (u: number, v: number): Vec3 => [CX + (u - 0.5) * 23 + cardAway * 26 * cardAway, CY + v * 6.4 * (1 - swallowed) + cardAway * 38 * cardAway - Math.sin(cardAway * Math.PI) * 6, DEEP + 7 + (1 - swallowed) * 28 * v + cardAway * 74 + v * cardAway * 6 + 1];
-  const screen = (x: number, y: number): Vec3 => [x, y, DEEP + 1];
-  const [sx, sy] = cam.point(screen(86, 67));
-  const ss = cam.scaleAt(DEEP + 1);
+  const gone = 1 - 1.25 * soft(cardAway, 0.45, 1); // the card is taken: it gets small on its way, below 0 nothing is left
   return (
-    <g transform={`translate(0 ${((1 - appear) * 50).toFixed(2)})`} opacity={ease(time, 0, 5)}>
-      <path d="M4 186 H196" {...o} />
-      {/* body: steel front with screws, dark plinth */}
-      <path d="M24 176 H174 V186 H24 Z" fill={INK} {...o} />
-      <path d="M22 14 Q22 4 32 4 H166 Q176 4 176 14 V178 H22 Z" fill={STEEL} {...o} />
-      <path d="M164 7 H166 Q173.4 7 173.4 14 V175.4 H160 Q168 90 164 7 Z" fill={STEEL_D} {...none} />
-      <path d="M27 172 V16 Q27 9.4 34 9.4" fill="none" stroke={STEEL_L} strokeWidth="2.6" strokeLinecap="round" />
+    <>
+      <PlateBase on={at} box={[0, -46, 196, DEEP_HOUSE + 8]} top="#CBD2DE" front="#8A95A9" right="#6F7A8E" high={7}>
+        {[28, 56, 84, 112, 140, 168].map((x) => <Line key={x} dots={[at(x, -46), at(x, DEEP_HOUSE + 8)]} isOpen stroke="#AEB8C8" width={1.2} />)}{[-22, 2, 26, 50].map((y) => <Line key={y} dots={[at(0, y), at(196, y)]} isOpen stroke="#AEB8C8" width={1.2} />)}
+        <Line dots={[at(34, -41), at(170, -41), at(170, -27), at(34, -27)]} fill={YELLOW} />
+      </PlateBase>
+      <g {...growFrom(soft(time, 8, 24), ...at(13, -28))}><Street /></g>
+      <g {...growUp(appear, at(98, 0)[1])}>
+      <Housing t={time} />
+      <path d={cam.path([[25, 172, 0], [25, 9, 0], [172, 9, 0]], true)} fill="none" stroke={STEEL_L} strokeWidth="2.2" strokeLinecap="round" />
+      {[[27, 13], [171, 13], [27, 170], [171, 170]].map(([x, y]) => <g key={`${x}${y}`} transform={onFront(x, y, 0)}><circle r="1.8" fill={STEEL_D} stroke={INK} strokeWidth="0.9" /><path d="M-1 0.4 L1 -0.4" stroke={INK} strokeWidth="0.7" /></g>)}
       {/* lit sign, standing proud of the front */}
       <path d={quad([32, 32, 0], [166, 32, 0], [166, 32, 9], [32, 32, 9])} fill={STEEL_D} {...thin} />
       <path d={roundBox(31, 10, 167, 31, 4, 9)} fill={BLUE} {...o} strokeWidth={4} />
       <path d={roundBox(35, 13.4, 163, 27.6, 2.4, 9)} fill="#FFFDF4" stroke={INK} strokeWidth="1.8" />
-      <g transform={`translate(${cam.point([88, 20.4, 9]).join(" ")})`}>
+      <g transform={onFront(88, 20.4, 9)}>
         <text y="5" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="14.5" letterSpacing="1.4" fill={BLUE_D}>GELDAUTOMAT</text>
       </g>
-      <g transform={`translate(${cam.point([148, 20.5, 9]).join(" ")})`}>
+      <g transform={onFront(148, 20.5, 9)}>
         <circle r="6.2" fill={YELLOW} {...thin} />
         <path d="M2.4 -2.8 A3.5 3.5 0 1 0 2.4 2.8 M-4 -1 H1.2 M-4 1 H0.6" fill="none" stroke={INK} strokeWidth="1.5" strokeLinecap="round" />
       </g>
@@ -180,7 +232,7 @@ export const AtmObject: Draw = ({ t: time }) => {
           </g>
         );
       }))}
-      <g transform={`translate(${sx} ${sy}) scale(${ss})`}>
+      <g transform={onFront(86, 67, DEEP + 1)}>
         {c < 27 && (
           <g opacity={(1 - soften(c, 19, 27)) * (t < LOOP ? 1 : soften(c, 0, 8))}>
             <text y="-14" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="11" fill={PAPER}>KARTE</text>
@@ -237,8 +289,8 @@ export const AtmObject: Draw = ({ t: time }) => {
       <path d={roundBox(130, 56, 157, 93, 3, DEEP + 1)} fill={STEEL} {...thin} />
       <path d={roundBox(131.6, 62, 155.4, 89, 9, DEEP + 7)} fill={tint(GREEN, MINT, Math.min(1, cardLit) * pulse)} {...d} strokeWidth={2.8} />
       <path d={cam.path([[134.6, 75, DEEP + 7.5], [152.4, 75, DEEP + 7.5]], true)} stroke={INK} strokeWidth="4.4" strokeLinecap="round" />
-      {(swallowed < 0.99 && !(c > CARD_BACK && cardAway >= 0.995)) && (
-        <g opacity={(1 - Math.max(0, cardAway - 0.7) / 0.3) * ease(time, 2, 16)} strokeLinejoin="round">
+      {(swallowed < 0.99 && !(c > CARD_BACK && cardAway >= 0.995)) && gone > -0.2 && (
+        <g {...growFrom(gone, ...cam.point(card(0.5, 0.5)))} strokeLinejoin="round">
           <path d={cam.path([card(0, 0), card(1, 0), card(1, 1), card(0, 1)])} fill={RED} {...d} strokeWidth={2.6} />
           <path d={cam.path([card(0.74, 0.02), card(0.98, 0.02), card(0.98, 0.98), card(0.74, 0.98)])} fill={RED_D} />
           <path d={cam.path([card(0.16, 0.3), card(0.42, 0.3), card(0.42, 0.62), card(0.16, 0.62)])} fill={YELLOW} stroke={INK} strokeWidth="1" />
@@ -262,13 +314,13 @@ export const AtmObject: Draw = ({ t: time }) => {
         const h = 2.6 - hit * 2.2;
         const top = [onShelf(u0, v0, h), onShelf(u0 + 11.4, v0, h), onShelf(u0 + 11.4, v0 + 0.145, h), onShelf(u0, v0 + 0.145, h)];
         const color = tint(col < 3 ? STEEL_L : [RED, "#FFC53D", STEEL_L, GREEN][row], YELLOW, hit * 1.6);
-        const [kx, ky] = cam.point(onShelf(u0 + 5.7, v0 + 0.075, h));
+        const label = layOn((a, b) => cam.point(onShelf(u0 + 5.7 + a, v0 + 0.1 + b / 46, h)), 0, 0);
         return (
           <g key={i} strokeLinejoin="round">
             <path d={cam.path([onShelf(u0, v0 + 0.145, 0), onShelf(u0 + 11.4, v0 + 0.145, 0), top[2], top[3]])} fill={STEEL_D} stroke={INK} strokeWidth="1.2" />
             <path d={cam.path(top)} fill={color} stroke={INK} strokeWidth="1.3" />
-            {col < 3 && row < 3 && <text x={kx} y={ky + 1.5} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="4.4" fill={INK}>{number + 1}</text>}
-            {col === 1 && row === 3 && <text x={kx} y={ky + 1.5} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="4.4" fill={INK}>0</text>}
+            {col < 3 && row < 3 && <g transform={label}><text y="0.6" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="6.4" fill={INK}>{number + 1}</text></g>}
+            {col === 1 && row === 3 && <g transform={label}><text y="0.6" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="6.4" fill={INK}>0</text></g>}
           </g>
         );
       })}
@@ -278,7 +330,7 @@ export const AtmObject: Draw = ({ t: time }) => {
       <path d={quad([NR - 8, SHELF_FRONT[0] + 1.6, 12], [NR + 2.4, SHELF_FRONT[0] + 1.6, 12], [NR + 2.4, 155.4, 12], [NR - 4, 155.4, 12])} fill={STEEL} {...none} />
       <path d={roundBox(38, 135.6, 130, 152.6, 4, 12.5)} fill={BLUE} {...d} />
       <path d={roundBox(42, 139, 126, 149.2, 2, 13)} fill={INK} />
-      {[50, 84, 118].map((x) => <g key={x} transform={`translate(${cam.point([x, 140.2, 13]).join(" ")}) rotate(${belts.toFixed(3)})`}><circle r="2.4" fill={GREY} stroke={INK} strokeWidth="0.9" /><path d="M-1.6 0 H1.6" stroke={INK} strokeWidth="0.9" /></g>)}
+      {[50, 84, 118].map((x) => <g key={x} transform={`${onFront(x, 140.2, 13)} rotate(${belts.toFixed(3)})`}><circle r="2.4" fill={GREY} stroke={INK} strokeWidth="0.9" /><path d="M-1.6 0 H1.6" stroke={INK} strokeWidth="0.9" /></g>)}
       {/* shutter: hinged at the top, thrown up and in */}
       {flap < 0.999 && (
         <g opacity={1 - soften(flap, 0.85, 0.999)}>
@@ -286,19 +338,20 @@ export const AtmObject: Draw = ({ t: time }) => {
           {flap < 0.4 && <path opacity={1 - soften(flap, 0.1, 0.4)} d={cam.path([[48, 142, 13.6], [96, 142, 13.6]], true)} stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />}
         </g>
       )}
-      <g transform={`translate(${cam.point([148, 143.6, 13]).join(" ")})`}>
+      <g transform={onFront(148, 143.6, 13)}>
         <circle r="6.6" fill={tint(GREEN_D, tint(GREEN, MINT, pulse), during(c, SHUTTER, TAKE + 26))} {...thin} />
         <rect x="-3.6" y="-2.2" width="7.2" height="4.4" rx="0.8" fill={PAPER} />
         <circle r="1.1" fill={GREEN_D} />
       </g>
-      <path d="M34 165 H104 M34 170.6 H88" stroke={STEEL_D} strokeWidth="2.6" strokeLinecap="round" />
-      <g transform="translate(154 167)">
+      <path d={`${cam.path([[34, 165, 0], [104, 165, 0]], true)} ${cam.path([[34, 170.6, 0], [88, 170.6, 0]], true)}`} stroke={STEEL_D} strokeWidth="2.4" strokeLinecap="round" />
+      <g transform={onFront(154, 167, 0)}>
         <circle r="5.4" fill={STEEL_L} {...thin} />
         <path d="M0 -1.6 V3" {...thin} />
       </g>
       {/* the bundle's shadow on the front, then the notes */}
-      {free > 0.05 && <ellipse cx={98} cy={150} rx={44 * free} ry={7 * free} fill={INK} opacity={0.16 * (1 - leave)} />}
-      {c > PAY - 1 && free === 0 ? <><Own.clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></Own.clipPath><Own.g clipPath="url(#atm-out)">{notes}</Own.g></> : <g opacity={1 - soften(leave, 0.1, 0.9)}>{notes}</g>}
-    </g>
+      {free > 0.05 && <ellipse cx={cam.point([98, 150, 12])[0]} cy={cam.point([98, 150, 12])[1]} rx={40 * free} ry={6 * free} fill={INK} opacity={0.16 * (1 - leave)} />}
+      {c > PAY - 1 && free === 0 ? <><Own.clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></Own.clipPath><Own.g clipPath="url(#atm-out)">{notes}</Own.g></> : leave < 0.99 && <g {...growFrom(1 - 1.25 * leave, ...cam.point([98, 80, 62]))}>{notes}</g>}
+      </g>
+    </>
   );
 };

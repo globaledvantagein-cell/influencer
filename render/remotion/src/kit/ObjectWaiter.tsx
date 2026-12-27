@@ -149,7 +149,7 @@ export const WaiterObject: Draw = ({ t }) => {
   return (
     <>
       <ellipse cx="102" cy="188" rx="80" ry="4" fill={INK} opacity="0.2" />
-      <g opacity={soft(t, 0, 7)}>
+      <g opacity={soft(t, -6, 3)}>
         <g transform={`translate(0 ${f((1 - soft(t, 0, 18)) * 14)})`}>
           <Table t={t} />
           <g transform="translate(25 117)"><Candle t={t} /></g>

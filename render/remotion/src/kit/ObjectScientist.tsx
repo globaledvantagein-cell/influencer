@@ -4,7 +4,7 @@ import { BLUE, BLUE_L, type Draw, GREEN_D, GREY, INK, PAPER, RED, RED_D, SKY, YE
 import { Own } from "./ownIds";
 import { type Dot, createView, cutTo, linePath, refine, roundRect } from "./paperShapes";
 import { Line, Tube, Turned } from "./SolidParts";
-import { type Ring, arcDots, createProfile, curveDots, cutProfile, turnedDots } from "./solidShapes";
+import { type Ring, arcDots, createProfile, curveDots, cutProfile, growFrom, growUp, turnedDots } from "./solidShapes";
 
 /**
  * Laboratory: a test tube in its clamp tips and pours a yellow liquid into the conical flask on the stirrer; the little
@@ -115,15 +115,15 @@ export const ScientistObject: Draw = ({ t }) => {
       <path d="M3.6 184 H196.4" stroke={INK} strokeWidth="1.8" />
 
       {/* stand with rod, boss and clamp */}
-      <g opacity={soft(t, 0, 12)}>
+      <g {...growUp(soft(t, 0, 16), 177)}>
         <path d="M150 168 L190 168 L195 175 H153 Z" fill={DARK} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><path d="M153 175 H195 V177.4 H153 Z" fill={INK} stroke={INK} strokeWidth="2" strokeLinejoin="round" /><path d="M155 170.2 H176" stroke={DARK_L} strokeWidth="1.3" strokeLinecap="round" />
         <Tube dots={[[185, 170], [185, 12]]} fill={STEEL} light={STEEL_L} width={3.4} line={1.9} />
       </g>
 
-      <g transform={`translate(${((1 - soft(t, 4, 22)) * -12).toFixed(2)} 0)`} opacity={soft(t, 4, 15)}><Microscope t={t} /></g>
+      <g {...growFrom(soft(t, 4, 22), 42, 178)}><Microscope t={t} /></g>
 
       {/* stirrer: plate, housing with its knob, lamp and scale */}
-      <g opacity={soft(t, 0, 12)}>
+      <g {...growFrom(soft(t, 0, 16), FX, 181)}>
         <ellipse cx={FX + 2} cy="180" rx="42" ry="5" fill={INK} opacity="0.2" />
         <path d="M90 164 H166 L170 178 Q170 181 167 181 H89 Q86 181 86 178 Z" fill={BODY} stroke={INK} strokeWidth="3.6" strokeLinejoin="round" />
         <path d="M156 166 H164.4 L168 178 Q168 179 167 179 H158 Z" fill={BODY_D} /><path d="M92 167 H120" stroke={BODY_L} strokeWidth="1.8" strokeLinecap="round" />
@@ -136,7 +136,7 @@ export const ScientistObject: Draw = ({ t }) => {
       </g>
 
       {/* the flask */}
-      <g transform={`translate(0 ${((1 - soft(t, 0, 18)) * -8).toFixed(2)})`} opacity={soft(t, 0, 12)}>
+      <g {...growFrom(soft(t, 0, 16), FX, 181)}>
         <Line dots={outline} fill="#EAF3FB" opacity={0.62} />
         <Line dots={arcDots(FX, FLASK[0], FLAT, 90, 270)} isOpen stroke={INK} width={2} />
         {/* liquid: body, darker right side, bottom, the turning funnel */}
@@ -158,7 +158,7 @@ export const ScientistObject: Draw = ({ t }) => {
         <Line dots={arcDots(FX, surface, FLAT, -180, 176)} fill={blend(0.45, liquid, "#FFFFFF")} stroke={deep} width={1.3} />
         {[0.72, 0.48, 0.26].map((r, i) => <Line key={r} dots={arcDots(FX, [surface[0] * r, level + (3 - r * 3) * spin], FLAT, -180, 180)} stroke={i === 1 ? PAPER : deep} width={1.3} dash={`${14 - i * 3} ${8 + i * 2}`} shift={-t * (0.5 + i * 0.22)} opacity={spin * 0.85} />)}
         {/* the stream, inside the neck too */}
-        {flow > 0 && <g opacity={flow}><Line dots={stream} isOpen stroke={INK} width={5.4} /><Line dots={stream} isOpen stroke={YELLOW} width={3} /></g>}
+        {flow > 0 && <g opacity={Math.min(1, flow * 8)}><Line dots={stream} isOpen stroke={INK} width={2.4 + 3 * flow} /><Line dots={stream} isOpen stroke={YELLOW} width={0.6 + 2.4 * flow} /></g>}
         {/* scale and the field to write on */}
         {MARKS.map((y, i) => { const row = cutProfile(FLASK, y, BASE)[0]; return <Line key={y} dots={arcDots(FX, row, FLAT, 14, i % 2 ? 24 : 32, 6)} isOpen stroke={INK} width={1.2} />; })}
         <Line dots={turnedDots(FX, cutProfile(FLASK, 128, 142), FLAT, -26, 6)} fill={PAPER} stroke={INK} width={1.1} opacity={0.92} />
@@ -174,7 +174,7 @@ export const ScientistObject: Draw = ({ t }) => {
       </g>
 
       {/* clamp and the tube that pours */}
-      <g opacity={soft(t, 2, 14)}>
+      <g {...growFrom(soft(t, 8, 24), 185, 45)}>
         <path d={`M185 45 H${PIVOT[0] + 8}`} stroke={INK} strokeWidth="6.4" strokeLinecap="round" /><path d={`M184 45 H${PIVOT[0] + 8}`} stroke={STEEL} strokeWidth="2.6" strokeLinecap="round" />
         <rect x="179.6" y="38.6" width="11" height="13" rx="2.4" fill={RED} stroke={INK} strokeWidth="2.4" /><path d="M187 41 V49.4" stroke={RED_D} strokeWidth="2.6" strokeLinecap="round" /><path d="M190.6 45 H192.4" stroke={INK} strokeWidth="4.4" strokeLinecap="round" />
         <g transform={`translate(${PIVOT[0]} ${PIVOT[1]}) rotate(${angle.toFixed(2)})`}>

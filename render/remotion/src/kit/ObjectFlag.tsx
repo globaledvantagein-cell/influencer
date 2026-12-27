@@ -102,7 +102,7 @@ export const FlagObject: Draw = ({ t }) => {
   const layers = [...pieces, ...folds].sort((p, q) => p.z - q.z);
   const hem = (k: number) => range(ROWS + 1).map((r): P2 => { const [a, b] = [grid[r][COLS], grid[r][COLS - 1]]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; });
   const reach = Math.max(...grid.map((row) => row[COLS][0])) - X0;
-  const shown = ease(t, 6, 12);
+  const shown = ease(t, 7, 10);
   const px = (y: number) => POLE + lean(y);
   const slack = Math.sin(t / 15) * (0.6 + pull * 2.6) + pull * 5;
   return (

@@ -112,3 +112,11 @@ export const partOf = (dots: Dot[], p: number): Dot[] => {
   }
   return shown;
 };
+
+/**
+ * How things come into a picture: solid from the first moment, small at the spot where they stand (or hang), then full size.
+ * Nothing shines through them, and nothing starts outside the artboard. `p` from 0 to 1, for example `soft(t, 4, 18)`; spread it on a `<g>`.
+ */
+export const growFrom = (p: number, x: number, y: number) => ({ transform: `translate(${x} ${y}) scale(${(0.2 + 0.8 * p).toFixed(4)}) translate(${-x} ${-y})`, opacity: Math.min(1, p * 90) });
+/** The same for things that grow upwards out of the ground at height `y`: walls, masts, towers. */
+export const growUp = (p: number, y: number) => ({ transform: `translate(0 ${y}) scale(1 ${Math.max(0.01, p).toFixed(4)}) translate(0 ${-y})`, opacity: Math.min(1, p * 90) });

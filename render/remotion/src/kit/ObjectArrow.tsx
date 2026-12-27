@@ -21,7 +21,6 @@ export const ArrowObject: Draw = ({ t }) => {
   const p = soft(t, 0, 28);
   const way = Math.min(1, loop(t, 70, 160) * 3);
   const stir = Math.sin(t / 18);
-  const isHeld = soft(t, 16, 28);
   return (
     <>
       {/* post: cap, light side, dark side, footing */}
@@ -63,7 +62,7 @@ export const ArrowObject: Draw = ({ t }) => {
         {[[84, 34.8], [116, 34.8], [84, 113.2], [116, 113.2]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="2" fill={STEEL} stroke={INK} strokeWidth="1.2" />)}
       </g>
       {/* clamp under the plate that holds it to the post */}
-      <g opacity={isHeld} {...line}>
+      <g {...line}>
         <rect x="86" y="122.6" width="28" height="8.4" rx="2" fill={STEEL} strokeWidth="2.8" /><path d="M104 124 H112.4 V129.6 H104 Z" fill={STEEL_D} stroke="none" />
         {[90.4, 109.6].map((x) => <circle key={x} cx={x} cy="126.8" r="1.8" fill={PAPER} strokeWidth="1.2" />)}
       </g>

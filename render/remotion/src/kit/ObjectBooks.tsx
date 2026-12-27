@@ -3,6 +3,7 @@ import { loop, soft } from "./calm";
 import { swell } from "./motion";
 import { FoldShade, PrintedLines, Shape, Words } from "./PaperParts";
 import { type Dot, type Place, backOf, createLeaf, createView, cutTo, linePath, refine, ring, roundRect } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * Books (learning German): three cloth-bound volumes come to rest on one another, a fourth is laid on top, opens in the
@@ -89,7 +90,7 @@ const SHEETS = [0, 1, 2, 3];
 const EVERY = 96; // ticks from one turned page to the next
 
 export const BooksObject: Draw = ({ t }) => {
-  const settle = (delay: number) => { const p = soft(t, delay, delay + 20); return { transform: `translate(0 ${((1 - p) * -46).toFixed(2)}) rotate(${((1 - p) * -5).toFixed(2)} 100 150)`, opacity: soft(p, 0, 0.35) }; };
+  const settle = (delay: number) => { const p = soft(t, delay, delay + 20); return { transform: `translate(100 ${(150 - (1 - p) * 46).toFixed(2)}) rotate(${((1 - p) * -5).toFixed(2)}) scale(${(0.2 + 0.8 * soft(p, 0, 0.7)).toFixed(4)}) translate(-100 -150)`, opacity: Math.min(1, p * 90) }; };
   const lay = soft(t, 16, 36);
   const open = soft(t, 26, 52);
   const breath = Math.sin(t / 23) * 0.5 * soft(t, 50, 90);
@@ -100,7 +101,8 @@ export const BooksObject: Draw = ({ t }) => {
     return side > 0 ? from : backOf(from, wide);
   };
   const isUp = open > 0.5;
-  const cover = place(-1, CW, CH, 0, 1.4, false);
+  const coverLift = 1.4 + 8.2 * (1 - open); // closed it rests on the pages, open on the volume below: one way down, no hop at the turning point
+  const cover = place(-1, CW, CH, 0, coverLift, false);
   const spread = open > 0.02;
   const turning = createLeaf(view, { angle: 180 * going, lift: 7, bend: 34 * swell(flip / 0.62) * (going < 0.5 ? 1 : 0.6), bottom: IN, wide: W, height: H, rise: (u) => arch(u) * (1 - Math.sin(Math.PI * going)) });
   const [rx, ry] = view(2, 0, 1);
@@ -109,18 +111,18 @@ export const BooksObject: Draw = ({ t }) => {
     <>
       <path d="M12 184.5 H188" stroke={INK} strokeWidth="5" strokeLinecap="round" opacity={soft(t, 0, 12)} />
       {/* pencil: six-sided, sharpened end up, leaning against the pile */}
-      <g opacity={soft(t, 30, 46)} transform="translate(176.5 181.5) rotate(17)">
+      <g {...growFrom(soft(t, 28, 48), 176.5, 184)}><g transform="translate(176.5 181.5) rotate(17)">
         <path d="M-4.4 0 V-44 L0 -56 L4.4 -44 V0 Q4.4 2 2.4 2 H-2.4 Q-4.4 2 -4.4 0 Z" fill={INK} stroke={INK} strokeWidth="4.4" strokeLinejoin="round" />
         <path d="M-4.4 -44 L0 -56 L4.4 -44 Q3 -46.4 1.5 -44 Q0 -46.4 -1.5 -44 Q-3 -46.4 -4.4 -44 Z" fill="#F4D6AE" />
         <path d="M-1.5 -52 L0 -56 L1.5 -52 Z" fill={INK} />
         <path d="M-4.4 -44 Q-3 -46.4 -1.5 -44 V-10 H-4.4 Z" fill={YELLOW_L} /><path d="M-1.5 -44 Q0 -46.4 1.5 -44 V-10 H-1.5 Z" fill={YELLOW} /><path d="M1.5 -44 Q3 -46.4 4.4 -44 V-10 H1.5 Z" fill={YELLOW_D} />
         <path d="M-4.4 -10 H4.4 V-4.6 H-4.4 Z" fill="#C3CBD8" /><path d="M-4.4 -8.2 H4.4 M-4.4 -6.2 H4.4" stroke="#8D97A8" strokeWidth="0.9" />
         <path d="M-4.4 -4.6 H4.4 V0 Q4.4 2 2.4 2 H-2.4 Q-4.4 2 -4.4 0 Z" fill="#FF8A8F" />
-      </g>
+      </g></g>
       {PILE.map((volume, i) => <g key={i} {...settle(i * 6)}><Closed {...volume} /></g>)}
 
       {/* the open book */}
-      <g transform={`translate(${((1 - open) * -34).toFixed(2)} ${((1 - lay) * -40 + breath).toFixed(2)})`} opacity={soft(lay, 0, 0.35)}>
+      <g transform={`translate(${(100 - (1 - open) * 34).toFixed(2)} ${(110 - (1 - lay) * 40 + breath).toFixed(2)}) scale(${(0.2 + 0.8 * soft(lay, 0, 0.7)).toFixed(4)}) translate(-100 -110)`} opacity={Math.min(1, lay * 90)}>
         <path d={linePath([view(-CW * open + 6, -2), view(CW - 3, -2), view(CW - 3, 6), view(-CW * open + 6, 6)])} fill={INK} opacity="0.2" transform="translate(1 3)" />
         {/* boards and the round back between them */}
         <Shape on={place(1, CW, CH, 0, 0, false)} dots={board} fill={YELLOW} stroke={INK} width={4.6} />
@@ -136,7 +138,7 @@ export const BooksObject: Draw = ({ t }) => {
         {spread && isUp && <LeftPage on={place(-1, W, H, IN, 6.8, true)} />}
         {/* the cover while it still stands on the right: front with title and corners */}
         {!isUp && (() => {
-          const front = createLeaf(view, { angle: 180 * open, lift: 9.6, bend: 8 * swell(open), bottom: 0, wide: CW, height: CH });
+          const front = createLeaf(view, { angle: 180 * open, lift: coverLift, bend: 8 * swell(open), bottom: 0, wide: CW, height: CH });
           return (
             <>
               <Shape on={front} dots={board} fill={YELLOW} />
@@ -155,7 +157,7 @@ export const BooksObject: Draw = ({ t }) => {
             : <LeftPage on={backOf(turning, W)} />
         )}
         {/* ribbon: out of the gutter, over the edge of the board, down in front of the pile */}
-        <g opacity={soft(open, 0.75, 1)}>
+        <g transform={`translate(0 ${ry - 4}) scale(1 ${soft(open, 0.75, 1).toFixed(4)}) translate(0 ${4 - ry})`}>
           <path d={`M${rx - 2.6} ${ry - 4} H${rx + 3.4} Q${rx + 5 + wave * 0.5} ${ry + 9} ${rx + 4 + wave} ${ry + 25} L${rx + 0.6 + wave} ${ry + 21} L${rx - 2.8 + wave} ${ry + 25} Q${rx - 1 + wave * 0.5} ${ry + 9} ${rx - 2.6} ${ry - 4} Z`} fill={RED} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
           <path d={`M${rx + 1.8} ${ry - 1} Q${rx + 3.2 + wave * 0.5} ${ry + 9} ${rx + 2.4 + wave} ${ry + 20}`} fill="none" stroke={RED_D} strokeWidth="1.5" strokeLinecap="round" />
         </g>
@@ -165,7 +167,7 @@ export const BooksObject: Draw = ({ t }) => {
         const p = loop(t, 52 + i * 15, 120);
         if (p <= 0) return null;
         const [x, y] = [58 + i * 27 + Math.sin(p * 5 + i) * 5, 44 - p * 30];
-        return <text key={letter} x={x} y={y} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={18} fill={[BLUE, RED, GREEN_D, INK][i]} opacity={Math.min(1, swell(p) * 1.5)} transform={`rotate(${(Math.sin(p * 4 + i) * 9).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`}>{letter}</text>;
+        return <text key={letter} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize={18} fill={[BLUE, RED, GREEN_D, INK][i]} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(Math.sin(p * 4 + i) * 9).toFixed(2)}) scale(${Math.min(1, swell(p) * 1.8).toFixed(4)})`}>{letter}</text>;
       })}
     </>
   );

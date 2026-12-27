@@ -109,7 +109,7 @@ export const DeveloperObject: Draw = ({ t }) => {
       {tick > 0.02 && (
         <>
           <Slab on={monitor} dots={ring(55, -38, 15 * tick, 40)} back={2} front={6} fill={GREEN} dark={GREEN_D} light={MINT} line={2.2 * tick}><Mark on={monitor} z={6} dots={ring(55, -38, 11.6 * tick, 32).slice(17, 25)} stroke={MINT} width={1.8} /></Slab>
-          {stroke > 0.02 && ([[INK, 7.4], [PAPER, 4.2]] as const).map(([colour, width]) => <Mark key={colour} on={monitor} z={6} dots={partOf([[48.4, -37.4], [53, -32.4], [62, -43]], stroke)} stroke={colour} width={width * tick} />)}
+          {stroke > 0.02 && ([[INK, 7.4], [PAPER, 4.2]] as const).map(([colour, width]) => <Mark key={colour} on={monitor} z={6} dots={partOf([[48.4, -37.4], [53, -32.4], [62, -43]], stroke).map(([x, y]): Dot => [55 + (x - 55) * tick, -38 + (y + 38) * tick])} stroke={colour} width={width * tick} />)}
         </>
       )}
 

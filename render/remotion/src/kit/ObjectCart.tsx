@@ -4,7 +4,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createTurn, createView, ring, straight } from "./paperShapes";
 import { Line, Tube, Turned } from "./SolidParts";
-import { curveDots, hullOf } from "./solidShapes";
+import { curveDots, growFrom, hullOf } from "./solidShapes";
 
 /**
  * Shopping cart: a basket of welded wire on a frame of steel tube, wider and higher at the handle, with a flap for a
@@ -151,7 +151,7 @@ export const CartObject: Draw = ({ t }) => {
   return (
     <>
       <Shop gone={gone} />
-      <g transform={`translate(${f((1 - come) * -30)} 0)`} opacity={soft(t, 0, 12)}>
+      <g {...growFrom(soft(t, 0, 20), 90, 178)}>
         <Line dots={hullOf(linear([[-42, 68, -22], [42, 68, -18], [48, 68, 17], [-34, 68, 25]]))} fill={INK} opacity={0.2} />
         {castor(-32, -21)}{castor(38, -16)}
         <Tube dots={FRAMES.far} fill={STEEL_D} width={2.6} line={1.7} />
@@ -174,7 +174,7 @@ export const CartObject: Draw = ({ t }) => {
           {GROCERIES.map(({ at, spot, turn, size, Item }, i) => {
             const p = soft(t, at, at + SINK);
             const [x, y] = on(...spot);
-            return p > 0 && <g key={i} transform={`translate(${f(x)} ${f(y - (1 - p) * 50 + Math.sin(t / 13 + i * 1.7) * 0.4 * live)}) rotate(${f(turn + (1 - p) * 16 * (i % 2 ? 1 : -1) + Math.sin(t / 15 + i * 1.7) * 0.8 * live)}) scale(${size})`} opacity={soft(p, 0, 0.4)}><Item /></g>;
+            return p > 0 && <g key={i} transform={`translate(${f(x)} ${f(y - (1 - p) * 50 + Math.sin(t / 13 + i * 1.7) * 0.4 * live)}) rotate(${f(turn + (1 - p) * 16 * (i % 2 ? 1 : -1) + Math.sin(t / 15 + i * 1.7) * 0.8 * live)}) scale(${f(size * (0.3 + 0.7 * soft(p, 0, 0.45)))})`} opacity={Math.min(1, p * 90)}><Item /></g>;
           })}
 
           <Wires of={WIRES.rear} isNear /><Wires of={WIRES.near} isNear />
@@ -197,7 +197,7 @@ export const CartObject: Draw = ({ t }) => {
         <g transform={`translate(${f(lockX)} ${f(lockY)}) rotate(9)`}>
           <path d={`M2 6 Q${f(-5 + Math.sin(t / 21) * 0.8)} 20 ${f(1 + Math.sin(t / 21) * 1.2)} 27`} fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" /><path d={`M2 6 Q${f(-5 + Math.sin(t / 21) * 0.8)} 20 ${f(1 + Math.sin(t / 21) * 1.2)} 27`} fill="none" stroke={STEEL_L} strokeWidth="1.6" strokeDasharray="2.2 1.3" />
           <g transform={`translate(${f(1 + Math.sin(t / 21) * 1.2)} 27)`}><rect x="-2.6" y="-1" width="5.2" height="4" rx="1" fill={YELLOW} stroke={INK} strokeWidth="1.3" /><path d="M-1.2 3 H1.2 V7.4 H-1.2 Z" fill={STEEL} stroke={INK} strokeWidth="1.1" /></g>
-          <g transform={`translate(${f(-9 - (1 - coin) * 16)} -1)`} opacity={soft(coin, 0, 0.3)}><circle r="5.2" fill={YELLOW} stroke={INK} strokeWidth="1.9" /><circle r="3.2" fill={STEEL_L} stroke={YELLOW_D} strokeWidth="1" /><path d="M-3.8 -1.6 Q-3 -3.6 -1.2 -4" fill="none" stroke={YELLOW_L} strokeWidth="1" strokeLinecap="round" /></g>
+          <g transform={`translate(${f(-9 - (1 - coin) * 16)} -1)`} opacity={Math.min(1, coin * 90)}><circle r="5.2" fill={YELLOW} stroke={INK} strokeWidth="1.9" /><circle r="3.2" fill={STEEL_L} stroke={YELLOW_D} strokeWidth="1" /><path d="M-3.8 -1.6 Q-3 -3.6 -1.2 -4" fill="none" stroke={YELLOW_L} strokeWidth="1" strokeLinecap="round" /></g>
           <rect x="-8" y="-8.4" width="16" height="14.8" rx="2.6" fill={RUBBER} stroke={INK} strokeWidth="2.4" /><path d="M-5.6 -6 H4.6" stroke={RUBBER_L} strokeWidth="1.5" strokeLinecap="round" />
           <path d="M-8.4 -5 V3.4" stroke={INK} strokeWidth="2.6" strokeLinecap="round" /><circle cx="1.4" cy="-0.6" r="3.2" fill={STEEL} stroke={INK} strokeWidth="1.1" /><path d="M0 -0.6 H2.8" stroke={INK} strokeWidth="1.1" strokeLinecap="round" />
         </g>

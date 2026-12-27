@@ -1,53 +1,107 @@
 import React from "react";
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
-import { lamp, toAndFro } from "./calm";
+import { blend, lamp, soft, toAndFro } from "./calm";
+import { frontWall, rect, sideWall, tonesOf } from "./cityParts";
+import { BLUE, BLUE_D, BLUE_L, type Draw, INK, PAPER, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
+import { type Dot, type Place, createTurn, createView, layOn, ring, roundRect } from "./paperShapes";
+import { Block, Line, Plate } from "./SolidParts";
+import { growFrom, growUp } from "./solidShapes";
 
 /**
- * Language: two speech cards, "Hello" and "Hallo", take turns in front. On the way they move clear of one another, one up,
- * one down, so that the order can change without the one showing through the other. Each card has a thickness, a tab with
- * its language, a loudspeaker whose waves come and go while it is in front; the small round sign turns with every change.
+ * Language: over a thick dictionary two speech bubbles, "Hello" and "Hallo", take turns in front. On the way one passes
+ * above and one below, so that neither shows through the other. Each bubble is a solid plate with a tab for its language
+ * and a loudspeaker whose waves come and go while it is in front; the two arrows on the book turn with every change.
  */
-const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-const BUBBLE = "M-66 -36 H66 Q77 -36 77 -25 V22 Q77 33 66 33 H-6 L-29 53 L-24 33 H-66 Q-77 33 -77 22 V-25 Q-77 -36 -66 -36 Z";
-type CardProps = { label: string; tag: string; fill: string; shade: string; light: string; ink: string; front: number; side: 1 | -1; apart: number; t: number };
-const Card: React.FC<CardProps> = ({ label, tag, fill, shade, light, ink, front, side, apart, t }) => {
-  const scale = 0.84 + front * 0.16 - apart * 0.1;
-  const [x, y] = [100 + side * (15 - front * 9), 92 + side * -(17 - front * 15) * (1 - apart) - side * 37 * apart];
+const at = createView({ tilt: 24, far: 700, at: [93, 179], turn: 24 });
+const BOOK = { x0: -66, x1: 60, y0: 0, y1: 54, high: 22 };
+const f = (n: number) => n.toFixed(2);
+
+/** Speech bubble round (0, 0): round corners, the tail at the bottom left. */
+const BUBBLE: Dot[] = (() => {
+  const box = roundRect(-64, -26, 64, 26, 11, 6);
+  const lowerRight = box.slice(0, 21); // from the left of the top round to the end of the lower right corner
+  return [...lowerRight, [-20, 26], [-34, 25.9], [-45, 40], [-41, 26], ...box.slice(21)];
+})();
+
+/** The other one speaks from the other side: tail and tab on the right. */
+const MIRRORED: Dot[] = BUBBLE.map(([u, v]): Dot => [-u, v]).reverse();
+
+type BubbleProps = { side: 1 | -1; label: string; tag: string; fill: string; dark: string; light: string; ink: string; front: number; spot: [x: number, y: number, z: number]; yaw: number; t: number };
+const Bubble: React.FC<BubbleProps> = ({ side, label, tag, fill, dark, light, ink, front, spot: [x, y, z], yaw, t }) => {
+  const turn = createTurn({ at: [100, 78], yaw, pitch: -4, far: 560 });
+  const on = (u: number, v: number, w = 0): Dot => turn(u + x, v + y, w + z);
+  const face: Place = (u, v) => on(u, v, 5);
+  const wave = (r: number) => Array.from({ length: 9 }, (_, i): Dot => { const a = ((-46 + (i * 92) / 8) * Math.PI) / 180; return face(43 + Math.cos(a) * r, 1 + Math.sin(a) * r); });
   return (
-    <g transform={`translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${scale.toFixed(4)})`} {...line}>
-      <path d={BUBBLE} fill={shade} strokeWidth="5" transform="translate(2.4 3.4)" />
-      <path d={BUBBLE} fill={fill} strokeWidth="5" />
-      <path d="M57 -33.4 H66 Q74.4 -33.4 74.4 -25 V22 Q74.4 30.4 66 30.4 H57 Q62 -2 57 -33.4 Z" fill={shade} stroke="none" />
-      <path d="M-24 -29.6 H30 M37 -29.6 h3" stroke={light} strokeWidth="3" />
-      <text x="-12" y="15.6" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="45" fill={ink} stroke="none">{label}</text>
+    <>
+      <Plate on={on} dots={side > 0 ? BUBBLE : MIRRORED} back={-5} front={5} fill={fill} dark={dark} line={5} slices={7}>
+        <Line dots={[[52, -24.6], ...roundRect(-62.6, -24.6, 62.6, 24.6, 10, 6).slice(7, 21), [52, 24.6]].map(([u, v]) => face(u, v))} fill={dark} opacity={0.55} />
+        <Line dots={[[-20, -21], [14, -21]].map(([u, v]) => face(u, v))} isOpen stroke={light} width={2.6} /><Line dots={[[20, -21], [22, -21]].map(([u, v]) => face(u, v))} isOpen stroke={light} width={2.6} />
+      </Plate>
+      <g transform={layOn(face, -12, 14.6)}><text textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="42" fill={ink}>{label}</text></g>
       {/* loudspeaker */}
-      <g transform="translate(42 2)" stroke={ink} fill="none">
-        <path d="M-9 -4 H-5 L1.6 -10 V10 L-5 4 H-9 Z" fill={ink} strokeWidth="2.4" />
-        <path d="M6 -4.6 Q8.6 0 6 4.6" strokeWidth="2.6" opacity={0.35 + 0.65 * front * lamp(t, 40)} />
-        <path d="M10 -8.4 Q14.6 0 10 8.4" strokeWidth="2.6" opacity={0.25 + 0.75 * front * lamp(t - 8, 40)} />
-      </g>
-      {/* tab with the language */}
-      <rect x="-70" y="-47" width="38" height="21" rx="4.4" fill={INK} strokeWidth="3" /><rect x="-68.6" y="-45.6" width="35.2" height="18.2" rx="3.2" fill="none" stroke="#5E6878" strokeWidth="1.2" />
-      <text x="-51" y="-31.2" textAnchor="middle" fontFamily="Inter" fontWeight="700" fontSize="14.6" fill={PAPER} stroke="none">{tag}</text>
-    </g>
+      <Line dots={[[33, -3], [37, -3], [43, -8.6], [43, 10.6], [37, 5], [33, 5]].map(([u, v]) => face(u, v))} fill={ink} stroke={ink} width={2} />
+      {[5, 9.4].map((r, i) => <Line key={r} dots={wave(r)} isOpen stroke={ink} width={2.4} opacity={0.3 + 0.7 * front * lamp(t - i * 9, 48)} />)}
+      {/* tab with the language, a small plate of its own */}
+      <Plate on={on} dots={roundRect(-side * 44 - 16, -37, -side * 44 + 16, -18, 4, 4)} back={4} front={9} fill={INK} dark={INK} line={2} slices={3} />
+      <Line dots={roundRect(-side * 44 - 14.4, -35.4, -side * 44 + 14.4, -19.6, 3, 4).map(([u, v]) => on(u, v, 9))} stroke="#7F8AA2" width={1.1} />
+      <g transform={layOn((u, v) => on(u, v, 9), -side * 44, -22.6)}><text textAnchor="middle" fontFamily="Inter" fontWeight="700" fontSize="13.4" fill={PAPER}>{tag}</text></g>
+    </>
+  );
+};
+
+/** The dictionary lies with its spine to us; ribbon, bands on the spine, two arrows on the cover. */
+const Book = ({ swap, t }: { swap: number; t: number }) => {
+  const { x0, x1, y0, y1, high } = BOOK;
+  const [spine, head] = [frontWall(at, y0), sideWall(at, x1)];
+  const cover = tonesOf(RED, RED_D, "#F4767B");
+  const lid = (u: number, v: number): Dot => at((x0 + x1) / 2 + u, (y0 + y1) / 2 + v, high);
+  const angle = swap * Math.PI;
+  const arrow = (from: number) => {
+    const spot = (a: number, r: number) => lid(Math.cos(a) * r, Math.sin(a) * r);
+    const arc = Array.from({ length: 17 }, (_, i) => from + angle + (i / 16) * 2.05);
+    const end = arc[16];
+    return <React.Fragment key={from}><Line dots={arc.map((a) => spot(a, 11.6))} isOpen stroke={INK} width={2} cap="butt" /><Line dots={[spot(end - 0.04, 6.6), spot(end + 0.74, 11.6), spot(end - 0.04, 16.6)]} fill={INK} /></React.Fragment>;
+  };
+  const sway = Math.sin(t / 25) * 1.2;
+  return (
+    <>
+      <Line dots={[at(x0 - 3, y0 - 3), at(x1 + 6, y0 - 3), at(x1 + 9, y1 - 6), at(x0 + 2, y1)]} fill={INK} opacity={0.18} />
+      {/* the closed book: cover, spine, and at the head the pages between the two boards */}
+      <Block on={at} at={[x0, y0, 0]} size={[x1 - x0, y1 - y0, high]} tones={cover} line={4.4} inner={2} />
+      <Line dots={rect(head, y0 + 5, 3.4, y1 - 2.6, high - 3.4)} fill="#F4EFE4" stroke={INK} width={1.6} /><Line dots={rect(head, y0 + 5.6, high - 6.4, y1 - 3.2, high - 4)} fill="#CFC3A6" />
+      {[5.6, 7.8, 10, 12.2, 14.4].map((z) => <Line key={z} dots={[head(y0 + 6.4, z), head(y1 - 4, z)]} isOpen stroke="#BFB295" width={0.8} />)}
+      <Line dots={rect(spine, x0 + 1, 1, x1 - 1, 5)} fill={RED_D} /><Line dots={[spine(x0 + 11, high - 2.6), spine(x1 - 26, high - 2.6)]} isOpen stroke="#F4767B" width={1.4} />
+      {[x0 + 4, x0 + 7.4, x1 - 7.4, x1 - 4].map((x) => <Line key={x} dots={[spine(x, 0.8), spine(x, high - 0.8)]} isOpen stroke={YELLOW} width={1.9} cap="butt" />)}<Line dots={rect(spine, x0, 0, x1, high)} stroke={INK} width={2} />
+      <g transform={layOn((u, v) => spine(u, -v), (x0 + x1) / 2, -6.4)}><text textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="13" letterSpacing="0.2" fill={PAPER}>Deutsch – Englisch</text></g>
+      {/* cover: a gold line round it, the two arrows on a round label */}
+      <Line dots={[at(x0 + 5, y0 + 5, high), at(x1 - 5, y0 + 5, high), at(x1 - 5, y1 - 5, high), at(x0 + 5, y1 - 5, high)]} stroke={YELLOW} width={1.3} />
+      <Line dots={ring(0, 0, 20.4).map(([u, v]) => lid(u, v))} fill={PAPER} stroke={INK} width={2.4} />{arrow(0.15)}{arrow(0.15 + Math.PI)}
+      {/* ribbon that hangs out of the pages, with a cut end */}
+      <Line dots={[head(24, 12), head(33.6, 12), head(34 + sway, -4), head(29.2 + sway, -1), head(24.4 + sway, -4)]} fill={BLUE} stroke={INK} width={1.2} />
+    </>
   );
 };
 
 export const LanguageObject: Draw = ({ t }) => {
-  const swap = toAndFro(t, 60); // 0 = Hello in front, 1 = Hallo in front
-  const apart = Math.sin(Math.PI * swap) ** 1.4;
-  const hello = <Card key="hello" label="Hello" tag="EN" fill={BLUE} shade={BLUE_D} light={BLUE_L} ink={PAPER} front={1 - swap} side={-1} apart={apart} t={t} />;
-  const hallo = <Card key="hallo" label="Hallo" tag="DE" fill={YELLOW} shade={YELLOW_D} light={YELLOW_L} ink={INK} front={swap} side={1} apart={apart} t={t} />;
+  const swap = toAndFro(t - 26, 74); // 0 = Hello in front, 1 = Hallo in front
+  const angle = swap * Math.PI;
+  const [book, first, second] = [soft(t, 0, 18), soft(t, 8, 26), soft(t, 22, 39)];
+  const yaw = Math.sin(t / 53) * 5;
+  /* they go round one another: in front low, behind high; side by side they pass above and below */
+  const place = (side: 1 | -1): [number, number, number] => {
+    const near = side * Math.cos(angle); // 1 in front, -1 behind
+    const apart = Math.sin(angle);
+    return [-near * 7 + side * -2, near * 9 - side * apart * 31 - 4, near * 26];
+  };
+  const [hello, hallo] = [place(1), place(-1)];
+  const cards = [
+    <g key="hello" {...growFrom(first, 60, 128)}><Bubble side={1} label="Hello" tag="EN" fill={BLUE} dark={BLUE_D} light={BLUE_L} ink={PAPER} front={1 - swap} spot={hello} yaw={yaw} t={t} /></g>,
+    <g key="hallo" {...growFrom(second, 104, 78)}><Bubble side={-1} label="Hallo" tag="DE" fill={YELLOW} dark={blend(0.2, YELLOW_D, INK)} light={YELLOW_L} ink={INK} front={swap} spot={hallo} yaw={yaw} t={t} /></g>,
+  ];
   return (
     <>
-      {swap < 0.5 ? [hallo, hello] : [hello, hallo]}
-      <g transform="translate(168 170)" {...line}>
-        <circle r="17.4" fill={GREY} strokeWidth="4" transform="translate(1.4 2)" /><circle r="17.4" fill={PAPER} strokeWidth="4" />
-        <g transform={`rotate(${(swap * 180).toFixed(3)})`} fill="none" strokeWidth="3.2">
-          <path d="M-9.4 -2.6 A9.8 9.8 0 0 1 8.4 -5 M9.4 2.6 A9.8 9.8 0 0 1 -8.4 5" />
-          <path d="M9.6 -10.4 V-4 H3.4 M-9.6 10.4 V4 H-3.4" />
-        </g>
-      </g>
+      <g {...growUp(book, Number(f(at(0, 0)[1])))}><Book swap={swap} t={t} /></g>
+      {swap < 0.5 ? [cards[1], cards[0]] : cards}
     </>
   );
 };

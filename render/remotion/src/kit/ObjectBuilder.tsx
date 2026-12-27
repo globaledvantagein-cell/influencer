@@ -166,7 +166,6 @@ export const BuilderObject: Draw = ({ t }) => {
           <path d="M-6 -7 H6 V0 Q6 3 3 3 H-3 Q-6 3 -6 0 Z" fill={YELLOW} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" /><path d="M-4 0.6 L0 -5 M0 1.4 L4 -4.4" stroke={INK} strokeWidth="1.5" />
           <path d="M0 3 V5.4 Q5.6 6 4.6 10 Q3 13.6 -1 12.6 Q-4.4 11.4 -4 8.4" fill="none" stroke={INK} strokeWidth="4.6" strokeLinecap="round" /><path d="M0 3 V5.4 Q5.6 6 4.6 10 Q3 13.6 -1 12.6 Q-4.4 11.4 -4 8.4" fill="none" stroke={STEEL} strokeWidth="1.6" strokeLinecap="round" />
         </g>
-        {low < 1 && <g transform={`translate(${levelX.toFixed(2)} ${levelY.toFixed(2)})`}><Level bubble={bubble} /></g>}
       </g>
 
       {/* pallet and what is still on it: far ones first, lower ones first */}
@@ -193,10 +192,11 @@ export const BuilderObject: Draw = ({ t }) => {
         <Line dots={[view(LEFT - 4.6, -3, lineZ), view(RIGHT + 4.6, -3, lineZ)]} isOpen stroke="#FF7AB8" width={0.9} />
         {[LEFT - 4.6, RIGHT + 4.6].map((x) => { const [cx, cy] = view(x, -3, lineZ); return <rect key={x} x={cx - 3.4} y={cy - 2.4} width="6.8" height="4.8" rx="1" fill={RED} stroke={INK} strokeWidth="1.4" />; })}
       </g>
-      {low >= 1 && <g transform={`translate(${levelX.toFixed(2)} ${levelY.toFixed(2)})`}><Level bubble={bubble} /></g>}
+      {/* the level is always in front of the wall it comes down to: it never changes its place in the order */}
+      <g transform={`rotate(${(low < 1 ? sway : 0).toFixed(3)} ${levelX.toFixed(2)} 26) translate(${levelX.toFixed(2)} ${levelY.toFixed(2)})`}><Level bubble={bubble} /></g>
 
-      {/* bricks on their way: whole from the first moment */}
-      {BRICKS.filter((b) => t >= b.start - 4 && t < b.start + LANDING).map((b) => {
+      {/* bricks on their way: whole from the first moment; the one that left first stays in front */}
+      {BRICKS.filter((b) => t >= b.start - 4 && t < b.start + LANDING).reverse().map((b) => {
         const p = (t - b.start + 4) / (LANDING + 4);
         const way = soft(p, 0.05, 1);
         const from = stackSpot(b.n);
@@ -212,7 +212,7 @@ export const BuilderObject: Draw = ({ t }) => {
         <Turned cx={35} profile={[[21, 162], [17, 178]]} flat={0.26} fill="#4A505E" dark="#23262E" light="#858D9D" line={3.4} top="#23262E" />
         <path d="M17.4 161.6 Q22 156.6 29 157.8 Q35 153.6 42 157 Q50 156.8 52.6 161.6 Q46 166.4 35 166.4 Q23 166.4 17.4 161.6 Z" fill={MORTAR} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" /><path d="M23 160.8 Q30 158.6 34 160.4 M38 159 Q44 158.6 47 161" fill="none" stroke={MORTAR_D} strokeWidth="1.3" strokeLinecap="round" /><path d="M25 162.8 Q32 164.6 40 163.4" fill="none" stroke={PAPER} strokeWidth="1.2" strokeLinecap="round" opacity="0.8" />
       </g>
-      <g transform={`translate(${trowelX.toFixed(2)} ${trowelY.toFixed(2)}) rotate(${turn.toFixed(2)})`} opacity={soft(t, 6, 18)}><Trowel load={(1 - rest) * (0.6 + 0.4 * lamp(swept, EVERY * 8))} /></g>
+      <g transform={`translate(${trowelX.toFixed(2)} ${trowelY.toFixed(2)}) rotate(${turn.toFixed(2)})`}><Trowel load={(1 - rest) * (0.6 + 0.4 * lamp(swept, EVERY * 8))} /></g>
       {rest > 0.6 && <path d="M24.4 163.6 Q30 166.4 38 166 Q34 160.8 27 160.6 Z" fill={blend(0.3, MORTAR, PAPER_D)} opacity={soft(rest, 0.6, 1)} />}
     </>
   );

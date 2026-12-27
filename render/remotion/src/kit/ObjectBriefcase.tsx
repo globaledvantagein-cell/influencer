@@ -52,30 +52,34 @@ const Flap = ({ open }: { open: number }) => {
     const area = dots.reduce((sum, a, k) => { const b = dots[(k + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0);
     return { s0, s1, dots, isOut: area > 0, a: line[i + 1][2] };
   });
-  const seesOut = pieces.filter(({ isOut }) => isOut).length > PARTS / 2;
-  const strap = (x: number) => (
+  // the hinge turns over first: up to `turn` we see the lining, from there to the tip still the leather, so nothing jumps
+  const turn = pieces.reduce((last, { isOut, s1 }) => (isOut ? last : s1), 0);
+  const out = (s: number) => Math.max(s, Math.min(LONG, turn));
+  const inner = (s: number) => Math.min(s, turn);
+  const strap = (x: number) => turn < LONG - 7 && (
     <g key={x}>
-      <Line dots={[...[4, 14, 24, 34, 44].map((s) => on(x - 7, s)), on(x - 7, LONG - 6), on(x + 7, LONG - 6), ...[44, 34, 24, 14, 4].map((s) => on(x + 7, s))]} fill={HIDE_D} stroke={INK} width={2} />
-      {[-4.6, 4.6].map((u) => <Line key={u} dots={[6, 18, 30, 42, LONG - 9].map((s) => on(x + u, s))} isOpen stroke={HIDE_L} width={1.1} dash="2.6 2.4" />)}
+      <Line dots={[...[4, 14, 24, 34, 44].map((s) => on(x - 7, out(s))), on(x - 7, LONG - 6), on(x + 7, LONG - 6), ...[44, 34, 24, 14, 4].map((s) => on(x + 7, out(s)))]} fill={HIDE_D} stroke={INK} width={2} />
+      {[-4.6, 4.6].map((u) => <Line key={u} dots={[6, 18, 30, 42, LONG - 9].map((s) => on(x + u, out(s)))} isOpen stroke={HIDE_L} width={1.1} dash="2.6 2.4" />)}
     </g>
   );
   return (
     <>
       <path d={pieces.map(({ dots }) => linePath(dots)).join("")} fill={INK} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       {pieces.map(({ dots, isOut, a, s0 }) => { const colour = isOut ? blend(Math.min(1, Math.max(0, -a / 1.5)) * 0.9, blend(0.4, HIDE, HIDE_L), HIDE) : LINING; return <Line key={s0} dots={dots} fill={colour} stroke={colour} width={0.7} />; })}
-      {seesOut ? (
+      {turn < LONG - 6 && (
         <>
-          <Line dots={[...[DEEP + 2, 44, 56, 66, 76].map((s) => on(halfAt(s) - 13, s)), ...[76, 66, 56, 44, DEEP + 2].map((s) => on(halfAt(s) - 1, s))]} fill={HIDE_D} opacity={0.75} />
-          <Line dots={[4, 14, 24, 34, 46, 58, 68, 72, 75.4].map((s) => on(-halfAt(s + 3) + 4, s))} isOpen stroke={HIDE_L} width={1.4} dash="3.6 3" /><Line dots={[4, 14, 24, 34, 46, 58, 68, 72, 75.4].map((s) => on(halfAt(s + 3) - 4, s))} isOpen stroke={HIDE_L} width={1.4} dash="3.6 3" /><Line dots={[on(-68, LONG - 4), on(68, LONG - 4)]} isOpen stroke={HIDE_L} width={1.4} dash="3.6 3" />
-          <Line dots={[on(-WIDE + 9, DEEP + 3), on(20, DEEP + 3)]} isOpen stroke={HIDE_L} width={2.4} />
+          <Line dots={[...[DEEP + 2, 44, 56, 66, 76].map((s) => on(halfAt(s) - 13, out(s))), ...[76, 66, 56, 44, DEEP + 2].map((s) => on(halfAt(s) - 1, out(s)))]} fill={HIDE_D} opacity={0.75} />
+          <Line dots={[4, 14, 24, 34, 46, 58, 68, 72, 75.4].map((s) => on(-halfAt(s + 3) + 4, out(s)))} isOpen stroke={HIDE_L} width={1.4} dash="3.6 3" /><Line dots={[4, 14, 24, 34, 46, 58, 68, 72, 75.4].map((s) => on(halfAt(s + 3) - 4, out(s)))} isOpen stroke={HIDE_L} width={1.4} dash="3.6 3" /><Line dots={[on(-68, LONG - 4), on(68, LONG - 4)]} isOpen stroke={HIDE_L} width={1.4} dash="3.6 3" />
+          {turn < DEEP + 3 && <Line dots={[on(-WIDE + 9, DEEP + 3), on(20, DEEP + 3)]} isOpen stroke={HIDE_L} width={2.4} />}
           {[-46, 46].map(strap)}
           {/* grip on two rings in the middle of the top */}
-          {open < 0.45 && <>{[-22, 22].map((x) => <Line key={x} dots={[on(x - 4, 14), on(x + 4, 14), on(x + 4, 20), on(x - 4, 20)]} fill={BRASS} stroke={INK} width={1.8} />)}<Tube dots={curveDots([[-22, 0], [-20, 11], [-11, 15], [11, 15], [20, 11], [22, 0]].map(([x, z]) => { const [px, py] = on(x, 17); return [px, py - z * (1 - open)]; }), 6)} fill={HIDE_D} light={HIDE_L} width={5} line={2.4} /></>}
+          {open < 0.45 && turn < 14 && <>{[-22, 22].map((x) => <Line key={x} dots={[on(x - 4, 14), on(x + 4, 14), on(x + 4, 20), on(x - 4, 20)]} fill={BRASS} stroke={INK} width={1.8} />)}<Tube dots={curveDots([[-22, 0], [-20, 11], [-11, 15], [11, 15], [20, 11], [22, 0]].map(([x, z]) => { const [px, py] = on(x, 17); return [px, py - z * (1 - open)]; }), 6)} fill={HIDE_D} light={HIDE_L} width={5} line={2.4} /></>}
         </>
-      ) : (
+      )}
+      {turn > 9 && (
         <>
-          <Line dots={[...[8, 24, 40, 56, 66, 73].map((s) => on(-halfAt(s + 5) + 6, s)), ...[73, 66, 56, 40, 24, 8].map((s) => on(halfAt(s + 5) - 6, s))]} stroke={LINING_D} width={1.6} />
-          {Array.from({ length: 24 }, (_, i) => { const [x, y] = on(-63 + (i % 8) * 18, 20 + Math.floor(i / 8) * 18 + (i % 2) * 8); return <path key={i} d={`M${f(x)} ${f(y - 2)} l2 2 l-2 2 l-2 -2 Z`} fill={LINING_D} />; })}
+          <Line dots={[...[8, 24, 40, 56, 66, 73].map((s) => on(-halfAt(s + 5) + 6, inner(s))), ...[73, 66, 56, 40, 24, 8].map((s) => on(halfAt(s + 5) - 6, inner(s)))]} stroke={LINING_D} width={1.6} />
+          {Array.from({ length: 24 }, (_, i) => { const s = 20 + Math.floor(i / 8) * 18 + (i % 2) * 8; const [x, y] = on(-63 + (i % 8) * 18, s); return s < turn - 2 && <path key={i} d={`M${f(x)} ${f(y - 2)} l2 2 l-2 2 l-2 -2 Z`} fill={LINING_D} />; })}
         </>
       )}
     </>
@@ -124,7 +128,7 @@ const PAPERS: { x: number; y: number; from: number; start: number; up: number; t
 ];
 
 export const BriefcaseObject: Draw = ({ t }) => {
-  const open = soft(t, 16, 48);
+  const open = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (t - 14) / 36))); // a softer middle than `soft`: the flap is as wide as the picture
   const isBehind = open > 0.5;
   const [shut, tick] = [soft(t, 68, 86), soft(t, 78, 94)];
   const bob = (seed: number) => Math.sin(t / 21 + seed) * 1.4;
@@ -167,7 +171,7 @@ export const BriefcaseObject: Draw = ({ t }) => {
         {!isBehind && <Flap open={open} />}
         {[-46, 46].map(lock)}
         {/* key tag on its ring */}
-        <g transform={`translate(${f(tagX)} ${f(tagY)}) rotate(${f(swing)})`} strokeLinejoin="round" strokeLinecap="round" opacity={soft(open, 0.12, 0.3)}>
+        <g transform={`translate(${f(tagX)} ${f(tagY)}) rotate(${f(swing)}) scale(${f(soft(open, 0.05, 0.5))})`} strokeLinejoin="round" strokeLinecap="round">
           <circle cy="4" r="4.6" fill="none" stroke={INK} strokeWidth="4" /><circle cy="4" r="4.6" fill="none" stroke={STEEL} strokeWidth="1.7" /><path d="M0 9 V14" stroke={INK} strokeWidth="3.4" /><path d="M0 9.4 V13.6" stroke={STEEL_L} strokeWidth="1.2" />
           <path d="M-8 20 L0 12.4 L8 20 V43 Q8 45.6 5.4 45.6 H-5.4 Q-8 45.6 -8 43 Z" fill={RED} stroke={INK} strokeWidth="2.6" /><path d="M4 18 L6.4 20.6 V43.6 H3.4 Z" fill={RED_D} /><circle cy="19" r="1.9" fill={PAPER} stroke={INK} strokeWidth="1.1" /><path d="M-4 27 H2 M-4 32 H2 M-4 37 H0" stroke={PAPER} strokeWidth="1.7" />
         </g>

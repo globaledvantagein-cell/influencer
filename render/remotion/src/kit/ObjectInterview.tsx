@@ -4,7 +4,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L, reach } from "./objectStyle";
 import { type Dot, createTurn, ring } from "./paperShapes";
 import { Block, Disc, Floor, Line, Mark, Patch, Slab, Tube, Turned } from "./SolidParts";
-import { type Ring, type Space, arcDots, curveDots, floorView, turnedDots } from "./solidShapes";
+import { type Ring, type Space, arcDots, curveDots, floorView, growFrom, turnedDots } from "./solidShapes";
 import { Bubble, bubbleDots } from "./SpeechBubble";
 
 /**
@@ -108,7 +108,7 @@ export const InterviewObject: Draw = ({ t }) => {
     const on = createTurn({ at: [x, 44], yaw: side * -12, pitch: 6, far: 420 });
     const tip = on(side * -34, 21);
     return (
-      <g transform={`translate(${f(tip[0])} ${f(tip[1])}) scale(${f(0.15 + 0.85 * p)}) translate(${f(-tip[0])} ${f(-tip[1])})`} opacity={soft(p, 0, 0.14)}>
+      <g transform={`translate(${f(tip[0])} ${f(tip[1])}) scale(${f(p)}) translate(${f(-tip[0])} ${f(-tip[1])})`}>
         <Bubble on={on} dots={isAsking ? ASK : ANSWER} fill={isAsking ? BLUE : YELLOW} dark={isAsking ? BLUE_D : YELLOW_D} light={isAsking ? BLUE_L : YELLOW_L} deep={6} line={3.8}>
           {[0, 1, 2].map((i) => <Disc key={i} on={on} cx={-13 + i * 13} cy={-Math.sin(t / 6 - i * 0.9) * 2} r={3.9} fill={PAPER} stroke={INK} width={1.7} />)}
         </Bubble>
@@ -124,12 +124,12 @@ export const InterviewObject: Draw = ({ t }) => {
       <Floor fill="#BFD0EA" edge="#7F93B4">
         <Line dots={[floorView(-92, 4), floorView(92, 4), floorView(85, 54), floorView(-85, 54)]} stroke="#93AACC" width={1.6} /><Line dots={[floorView(-89, 7), floorView(89, 7), floorView(83, 51), floorView(-83, 51)]} stroke="#DCE6F5" width={1.1} />
       </Floor>
-      <g transform={`translate(${f((1 - left) * -16)} 0)`} opacity={soft(t, 0, 7)}><Chair x={-68} y={33} side={1} lean={lean(true)} fill={BLUE} dark={BLUE_D} light={BLUE_L} /></g>
-      <g transform={`translate(${f((1 - right) * 16)} 0)`} opacity={soft(t, 4, 11)}><Chair x={68} y={33} side={-1} lean={lean(false)} fill={RED} dark={RED_D} light="#F0797E" /></g>
-      <g opacity={soft(t, 0, 7)}><Table /><Glass t={t} x={-33} y={26} /><Glass t={t} x={33} y={26} /></g>
+      <g {...growFrom(left, 26, 176)}><Chair x={-68} y={33} side={1} lean={lean(true)} fill={BLUE} dark={BLUE_D} light={BLUE_L} /></g>
+      <g {...growFrom(right, 174, 176)}><Chair x={68} y={33} side={-1} lean={lean(false)} fill={RED} dark={RED_D} light="#F0797E" /></g>
+      <g {...growFrom(soft(t, 0, 16), 100, 176)}><Table /><Glass t={t} x={-33} y={26} /><Glass t={t} x={33} y={26} /></g>
 
       {/* clipboard on its little stand */}
-      <g opacity={soft(t, 12, 18)}>
+      <g {...growFrom(soft(t, 12, 28), ...board(0, 40))}>
         <Slab on={board} dots={[[-30, -38], [30, -38], [30, 40], [-30, 40]]} back={-4} front={0} fill={WOOD} dark={WOOD_D} light={WOOD_L} line={2.9}>
           <Mark on={board} dots={[[-24, -31], [28, -31], [28, 38], [-24, 38]]} isClosed fill={WOOD_D} />
           <Mark on={board} dots={[[-25, -32], [27, -31], [26, 37], [-26, 36]]} isClosed fill={PAPER_D} stroke={INK} width={1.4} />
@@ -155,14 +155,14 @@ export const InterviewObject: Draw = ({ t }) => {
         <g transform={`translate(${f((1 - cv) * -34)} 0)`}><path d={`M${f(bx - 27)} ${f(by - 0.6)} H${f(bx + 27)} L${f(bx + 29)} ${f(by + 5)} H${f(bx - 29)} Z`} fill="#3B414E" stroke={INK} strokeWidth="2.8" strokeLinejoin="round" /><path d={`M${f(bx - 24)} ${f(by + 1)} H${f(bx + 12)}`} stroke="#8790A0" strokeWidth="1.2" strokeLinecap="round" /></g>
       </g>
       {penShown > 0.01 && (
-        <g transform={`translate(${f(pen[0])} ${f(pen[1])}) rotate(34)`} opacity={penShown} strokeLinejoin="round">
+        <g transform={`translate(${f(pen[0])} ${f(pen[1])}) rotate(34) scale(${f(penShown)})`} strokeLinejoin="round">
           <path d="M0 0 L-1.4 -3.6 H1.4 Z" fill={STEEL} stroke={INK} strokeWidth="1.6" /><path d="M-1.4 -3.4 L-3.4 -10 H3.4 L1.4 -3.4 Z" fill={STEEL} stroke={INK} strokeWidth="2" /><path d="M-3.4 -10 H3.4 V-36 H-3.4 Z" fill={YELLOW} stroke={INK} strokeWidth="2.6" /><path d="M1 -11.2 H2.4 V-35 H1 Z" fill={YELLOW_D} /><path d="M-1.6 -12 V-24" stroke={YELLOW_L} strokeWidth="1.2" strokeLinecap="round" />
           <path d="M-3.4 -24 H3.4" stroke={INK} strokeWidth="1.4" /><path d="M-2 -36 V-39.4 H2 V-36 Z" fill={STEEL} stroke={INK} strokeWidth="1.8" /><path d="M3.4 -34.6 H6 V-22" fill="none" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
         </g>
       )}
       {talk(48, true)}{talk(152, false)}
       {yes > 0.02 && (
-        <g transform={`translate(100 29) scale(${f(0.15 + 0.85 * yes)}) translate(-100 -29)`} opacity={soft(yes, 0, 0.14)}>
+        <g transform={`translate(100 29) scale(${f(yes)}) translate(-100 -29)`}>
           {[0, 1, 2, 6, 7].map((i) => <path key={i} d={`M0 -27 V${f(-31 - Math.sin(t / 14 + i) * 1.4)}`} stroke={YELLOW} strokeWidth="4" strokeLinecap="round" transform={`translate(100 32) rotate(${i * 45})`} />)}
           <Slab on={stamp} dots={ring(0, 0, 21.5, 44)} back={-6} front={0} fill={GREEN} dark={GREEN_D} light="#8EDBAF" face={GREEN} line={2.9}>
             <Mark on={stamp} dots={ring(0, 0, 19.4, 40)} isClosed stroke={PAPER} width={1.5} /><Mark on={stamp} dots={ring(0, 0, 16, 40).slice(22, 31)} stroke="#8EDBAF" width={2} />

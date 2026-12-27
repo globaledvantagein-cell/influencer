@@ -179,7 +179,13 @@ export const ChefObject: Draw = ({ t }) => {
       {VEGETABLES.map(({ x, y, Item }, i) => {
         const p = Math.min(1, Math.max(0, (c - 27 - i * 1.3) / (17 + (i % 3) * 4)));
         if (p <= 0 || p >= 1) return null;
-        return <g key={i} transform={`translate(${f(PAN_X + x + swell(p) * (i - 3) * 2.6)} ${f(PAN_Y + y + dip * (1 - p) - toss(p) * (30 + ((i * 13) % 17)))}) rotate(${f(p * 360 * (i % 2 ? 1 : -1) + i * 40)})`}><Item /></g>;
+        // it leaves and lands exactly where the tilted pan holds it: no hop at the change from pan to air
+        const held = 1 - toss(p);
+        const a = (angle * held * Math.PI) / 180;
+        const [dx, dy] = [x - 60, y + 20];
+        const [px, py] = [60 + dx * Math.cos(a) - dy * Math.sin(a), -20 + dx * Math.sin(a) + dy * Math.cos(a)];
+        const drift = Math.sin(Math.PI * swell(p)) * (i - 3) * 2.6;
+        return <g key={i} transform={`translate(${f(PAN_X + px + drift)} ${f(PAN_Y + py + dip * held - toss(p) * (30 + ((i * 13) % 17)))}) rotate(${f(angle * held + swell(p) * 360 * (i % 2 ? 1 : -1) + i * 40)})`}><Item /></g>;
       })}
     </>
   );

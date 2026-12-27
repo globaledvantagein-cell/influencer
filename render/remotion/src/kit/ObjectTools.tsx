@@ -5,7 +5,7 @@ import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, RED, RED_D, Y
 import { Own } from "./ownIds";
 import type { Dot } from "./paperShapes";
 import { Block, Box, Floor, Line } from "./SolidParts";
-import { type Side, type Space, floorView } from "./solidShapes";
+import { type Side, type Space, floorView, growFrom } from "./solidShapes";
 
 /**
  * Tools (Ausbildung, skilled trades): a steel box lands, its two catches spring open and the lid swings back; hammer,
@@ -106,7 +106,7 @@ export const ToolsObject: Draw = ({ t }) => {
         {[[-80, 26], [-30, 52], [30, 6], [78, 40], [84, 12]].map(([x, y]) => { const [gx, gy] = floorView(x, y); return <path key={x} d={`M${f(gx)} ${f(gy)} h8 M${f(gx + 11)} ${f(gy)} h2`} stroke="#A9B4C6" strokeWidth="1.3" strokeLinecap="round" />; })}
         <Line dots={[at(-3, -2, -LIFT), at(WIDE + 8, -2, -LIFT), at(WIDE + 26, 24, -LIFT), at(WIDE + 6, DEEP, -LIFT), at(4, DEEP, -LIFT)]} fill={INK} opacity={0.2 * land} />
       </Floor>
-      <g transform={`translate(0 ${f((1 - land) * -40)})`} opacity={soft(t, 0, 7)}>
+      <g {...growFrom(land, 90, 182)}>
         {open > 0.55 && handle}
         {[8, WIDE - 14].map((x) => <Line key={x} dots={[at(x, 1, 0), at(x + 6, 1, 0), at(x + 5.4, 1, -LIFT), at(x + 0.6, 1, -LIFT)]} fill="#3B414E" stroke={INK} width={2.2} />)}
         {/* back and inside of the box, then the lid behind everything that comes out */}
@@ -160,7 +160,7 @@ export const ToolsObject: Draw = ({ t }) => {
         {open <= 0.02 && <Block on={lid} at={[0, -DEEP, 0]} size={[WIDE, DEEP, LID]} tones={LID_TONES} line={5} inner={1.5} />}
         {open <= 0.55 && handle}
       </g>
-      <g transform={`translate(163 ${f(184.6 - (1 - helmet) * 40)}) rotate(${f((1 - helmet) * 14)}) scale(0.98)`} opacity={soft(helmet, 0, 0.18)}><HardHat /></g>
+      <g transform={`translate(163 ${f(184.6 - (1 - helmet) * 40)}) rotate(${f((1 - helmet) * 14)}) scale(${f(0.98 * (0.2 + 0.8 * soft(helmet, 0, 0.6)))})`} opacity={Math.min(1, helmet * 90)}><HardHat /></g>
     </>
   );
 };

@@ -3,7 +3,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW } from "./objectStyle";
 import { type Dot, createTurn, createView, cutTo, layOn, ring, roundRect, straight } from "./paperShapes";
 import { Line, Slab, Tube } from "./SolidParts";
-import { curveDots } from "./solidShapes";
+import { curveDots, growFrom } from "./solidShapes";
 import { breathAt, ecgAt, pulseAt } from "./vitalSigns";
 
 /**
@@ -185,19 +185,19 @@ export const MedicalObject: Draw = ({ t }) => {
       <Line dots={[floor(-97, 0), [3, 188], [6, 190.6], [194, 190.6], [197, 188], floor(97, 0), floor(88, 58), floor(-88, 58)]} stroke={INK} width={4} />
       <path d="M3.6 184 H196.4" stroke={INK} strokeWidth="1.8" />
 
-      <g transform={`translate(${((1 - monitor) * 22).toFixed(2)} 0)`} opacity={soft(monitor, 0, 0.4)}>
+      <g {...growFrom(monitor, 145, 178)}>
         <ellipse cx="145" cy="178" rx="26" ry="5" fill={INK} opacity="0.18" />
         <Monitor t={t} live={live} />
       </g>
-      <g transform={`translate(0 ${((1 - bag) * -12).toFixed(2)})`} opacity={soft(bag, 0, 0.4)}>
+      <g {...growFrom(bag, 56, 178)}>
         <Line dots={[floor(-88, 3), floor(-2, 4), floor(16, 26), floor(-60, 30)]} fill={INK} opacity={0.22} />
         <Bag />
       </g>
-      <g transform={`translate(0 ${((1 - scope) * -18).toFixed(2)})`} opacity={soft(scope, 0, 0.4)}><Stethoscope swing={Math.sin(t / 24) * 2 * scope} /></g>
+      <g {...growFrom(scope, 34, 100)}><Stethoscope swing={Math.sin(t / 24) * 2 * scope} /></g>
 
       {/* thermometer and plaster */}
       {small > 0 && (
-        <g opacity={small}>
+        <g {...growFrom(small, 146, 180)}>
           <g transform={`translate(${(158 + (1 - small) * 10).toFixed(2)} 180.6) rotate(-6)`}>
             <path d="M-25 4 H24 L26 6 H-20 Z" fill={INK} opacity="0.2" />
             <path d="M-21 -2.6 L-13 -4.4 H20 Q24.4 -4.4 24.4 0 Q24.4 4.4 20 4.4 H-13 L-21 2.6 Q-27 3.4 -27 0 Q-27 -3.4 -21 -2.6 Z" fill={PAPER} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" />

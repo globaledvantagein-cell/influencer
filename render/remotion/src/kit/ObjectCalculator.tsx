@@ -3,6 +3,7 @@ import { lamp, soft } from "./calm";
 import { swell } from "./motion";
 import { Shape } from "./PaperParts";
 import { type Dot, type Place, linePath, roundRect } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * Calculator with a printer (tax, net pay, costs), as it stands on an office desk: a paper roll between two arms, the strip comes out of
@@ -52,7 +53,8 @@ const StackedCoin = ({ y, dx }: { y: number; dx: number }) => (
 
 export const CalculatorObject: Draw = ({ t }) => {
   const c = t < 8 ? -99 : (t - 8) % LOOP;
-  const typed = SHOWN[PRESSES.filter(([, at]) => c >= at).length - 1] ?? "0";
+  const pressed = PRESSES.filter(([, at]) => c >= at).length;
+  const change = pressed ? soft(c, PRESSES[pressed - 1][1], PRESSES[pressed - 1][1] + 6) : 1; // liquid crystals need a moment to turn
   const feed = reach(c, [58, 76, 80, 98, 102, 126], [0, 11, 11, 24, 24, 43]);
   const fly = soft(c, 168, 198);
   const curl = Math.sin(t / 21) * 1.8;
@@ -65,7 +67,7 @@ export const CalculatorObject: Draw = ({ t }) => {
       <path d="M5 186.4 H195" stroke={INK} strokeWidth="5" strokeLinecap="round" />
       {/* the strip: bends a little, its end is cut by the teeth; the print stays on the paper that has come out */}
       {feed > 1 && (
-        <g transform={`translate(${(fly * 24).toFixed(2)} ${(-fly * 16).toFixed(2)}) rotate(${(fly * 20).toFixed(2)} 100 ${SLOT})`} opacity={1 - fly}>
+        <g transform={`translate(${(fly * 24).toFixed(2)} ${(-fly * 16).toFixed(2)}) rotate(${(fly * 20).toFixed(2)} 100 ${SLOT}) translate(100 ${SLOT - 20}) scale(${(1 - fly).toFixed(4)}) translate(-100 ${20 - SLOT})`}>
           <path d={`M77 ${SLOT + 3} Q${77 + curl * 0.6} ${SLOT - feed * 0.5} ${77 + curl} ${top} ${Array.from({ length: 15 }, (_, i) => `L${(77 + curl + (i + 1) * (46 / 15)).toFixed(2)} ${(top + (i % 2 ? 0 : 1.6)).toFixed(2)}`).join(" ")} Q${123 + curl * 0.6} ${SLOT - feed * 0.5} 123 ${SLOT + 3} Z`} fill={PAPER} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
           {feed > 6 && <path d={`M${119.4 + curl} ${top + 3} Q${119.4 + curl * 0.6} ${SLOT - feed * 0.5} 119.4 ${SLOT}`} fill="none" stroke={PAPER_D} strokeWidth="2.6" />}
           {printed.map(({ v, text, fill, rule }) => {
@@ -104,7 +106,8 @@ export const CalculatorObject: Draw = ({ t }) => {
       <path d="M54.6 80 V79 Q54.6 76.6 57 76.6 H143 Q145.4 76.6 145.4 79 V80 Z" fill="#A5C9B0" />
       <text x="58.4" y="89.4" fontFamily="Inter" fontWeight="700" fontSize="8.4" fill={GREEN_D}>€</text>
       <path d="M58.6 94.6 h6.4" stroke={INK} strokeWidth="2.2" strokeLinecap="round" opacity={0.25 + 0.75 * lamp(t, 46)} />
-      <text x="142" y="96.6" textAnchor="end" fontFamily="Barlow Condensed" fontWeight="700" fontSize="22" fill={INK} opacity={lit}>{typed}</text>
+      <text x="142" y="96.6" textAnchor="end" fontFamily="Barlow Condensed" fontWeight="700" fontSize="22" fill={INK} opacity={lit * change}>{SHOWN[pressed - 1] ?? "0"}</text>
+      {change < 1 && <text x="142" y="96.6" textAnchor="end" fontFamily="Barlow Condensed" fontWeight="700" fontSize="22" fill={INK} opacity={lit * (1 - change)}>{SHOWN[pressed - 2] ?? "0"}</text>}
       {/* keys, each in a well of its own */}
       {KEYS.map((key, i) => {
         const at = PRESSES.find(([name]) => name === key)?.[1];
@@ -112,12 +115,11 @@ export const CalculatorObject: Draw = ({ t }) => {
         const [x, y] = [54 + (i % 4) * 23.8, 109 + Math.floor(i / 4) * 17.6];
         const isSign = i % 4 === 3;
         const [fill, shade, light] = key === "=" ? [RED, RED_D, "#FF8A8F"] : isSign ? [YELLOW, YELLOW_D, YELLOW_L] : key === "%" ? [BLUE_L, BLUE, "#CFE0FB"] : [PAPER, "#B9C2D2", PAPER];
-        const there = soft(t, i * 0.8, 18 + i * 0.8);
         return (
-          <g key={key} opacity={Math.min(1, there * 3)}>
+          <g key={key}>
             <rect x={x - 1.4} y={y - 0.8} width="23.4" height="16" rx="4" fill={NAVY_D} />
             <rect x={x} y={y + 2.4} width="20.6" height="11.4" rx="2.8" fill={shade} stroke={INK} strokeWidth="1.9" />
-            <g transform={`translate(0 ${(down * 2.2 - (1 - there) * 5).toFixed(3)})`}>
+            <g transform={`translate(0 ${(down * 2.2).toFixed(3)})`}>
               <rect x={x} y={y} width="20.6" height="11.4" rx="2.8" fill={fill} stroke={INK} strokeWidth="1.9" />
               <path d={`M${x + 3} ${y + 2} h9`} stroke={light} strokeWidth="1.3" strokeLinecap="round" />
               <text x={x + 10.3} y={y + 9.8} textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="11.4" fill={key === "=" ? PAPER : INK}>{key}</text>
@@ -126,8 +128,8 @@ export const CalculatorObject: Draw = ({ t }) => {
         );
       })}
       {/* coins beside it, and one that turns above the pile */}
-      {[0, 1, 2, 3].map((i) => { const p = soft(t, 4 + i * 4, 26 + i * 4); return <g key={i} transform={`translate(0 ${((1 - p) * -34).toFixed(2)})`} opacity={soft(p, 0, 0.5)}><StackedCoin y={175 - i * 6.9} dx={[0, 1.2, -0.8, 0.6][i]} /></g>; })}
-      <g opacity={soft(t, 26, 42)}>
+      {[0, 1, 2, 3].map((i) => { const p = soft(t, 4 + i * 4, 26 + i * 4); return <g key={i} transform={`translate(23 ${(175 - i * 6.9 - (1 - p) * 34).toFixed(2)}) scale(${(0.2 + 0.8 * soft(p, 0, 0.7)).toFixed(4)}) translate(-23 ${i * 6.9 - 175})`} opacity={Math.min(1, p * 90)}><StackedCoin y={175 - i * 6.9} dx={[0, 1.2, -0.8, 0.6][i]} /></g>; })}
+      <g {...growFrom(soft(t, 26, 46), 23, 146)}>
         <ellipse cx="23.6" cy="154.3" rx={5 + 5 * Math.abs(Math.cos(t / 30))} ry="2" fill={INK} opacity="0.2" />
         <TurningCoin x={23} y={132 + Math.sin(t / 19) * 2} r={13} turn={t / 30} />
       </g>

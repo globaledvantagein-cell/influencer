@@ -13,6 +13,17 @@ import { TrailsignObject } from "./ObjectTrailsign";
 import { RotarydryerObject } from "./ObjectRotarydryer";
 import { RacletteObject } from "./ObjectRaclette";
 import { SnowshovelObject } from "./ObjectSnowshovel";
+import { SmokedetectorObject } from "./ObjectSmokedetector";
+import { SbahndoorObject } from "./ObjectSbahndoor";
+import { TicketmachineObject } from "./ObjectTicketmachine";
+import { MailboxkeyObject } from "./ObjectMailboxkey";
+import { KitchenetteObject } from "./ObjectKitchenette";
+import { ChristmasmarketObject } from "./ObjectChristmasmarket";
+import { FirstaidboxObject } from "./ObjectFirstaidbox";
+import { AllotmentObject } from "./ObjectAllotment";
+import { BakerycounterObject } from "./ObjectBakerycounter";
+import { SleepertrainObject } from "./ObjectSleepertrain";
+import { WashingmachineObject } from "./ObjectWashingmachine";
 import type { Draw } from "./objectStyle";
 
 /**
@@ -35,4 +46,15 @@ export const HOME_OBJECTS: Record<string, Draw> = {
   rotarydryer: RotarydryerObject,
   raclette: RacletteObject,
   snowshovel: SnowshovelObject,
+  smokedetector: SmokedetectorObject,
+  sbahndoor: SbahndoorObject,
+  ticketmachine: TicketmachineObject,
+  mailboxkey: MailboxkeyObject,
+  kitchenette: KitchenetteObject,
+  christmasmarket: ChristmasmarketObject,
+  firstaidbox: FirstaidboxObject,
+  allotment: AllotmentObject,
+  bakerycounter: BakerycounterObject,
+  sleepertrain: SleepertrainObject,
+  washingmachine: WashingmachineObject,
 };

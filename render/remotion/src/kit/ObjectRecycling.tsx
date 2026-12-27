@@ -4,7 +4,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, reach } from "./objectStyle";
 import { type Dot, createView, layOn, ring, roundRect } from "./paperShapes";
 import { Line } from "./SolidParts";
-import { hullOf } from "./solidShapes";
+import { growFrom, hullOf } from "./solidShapes";
 
 /**
  * Sorting rubbish the German way: four wheeled bins (yellow for packaging, blue for paper, brown for bio waste, black for
@@ -92,13 +92,15 @@ const Bin = ({ index, kind, lid, thing }: { index: number; kind: Kind; lid: numb
   const [half, crown] = [WIDE + 1.6, WIDE - 3];
   const under = [lidOn(-half, 0, 0), lidOn(half, 0, 0), lidOn(half, LID_LONG, 0), lidOn(-half, LID_LONG, 0)];
   const upper = [lidOn(-crown, 3, 5.6), lidOn(crown, 3, 5.6), lidOn(crown, LID_LONG - 4, 5.6), lidOn(-crown, LID_LONG - 4, 5.6)];
-  const isUnderSeen = lid > 0.62;
+  // the lower side comes into view exactly when the lid passes the edge-on moment, so no side ever swaps its tone
+  const isUnderSeen = under.reduce((sum, a, i) => { const b = under[(i + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0) < 0;
+  const inside = soft(lid, 0.2, 0.9);
   const Lid = (
     <>
-      <Line dots={hullOf([...under, ...upper, lidOn(-6, LID_LONG + 2.6, 0.6), lidOn(6, LID_LONG + 2.6, 0.6)])} fill={isUnderSeen ? dark : fill} stroke={INK} width={3.6} />
+      <Line dots={hullOf([...under, ...upper, lidOn(-6, LID_LONG + 2.6, 0.6), lidOn(6, LID_LONG + 2.6, 0.6)])} fill={isUnderSeen ? blend(inside, fill, dark) : fill} stroke={INK} width={3.6} />
       {isUnderSeen ? (
         <>
-          <Line dots={under} fill={blend(0.35, dark, fill)} stroke={INK} width={1.6} />
+          <Line dots={under} fill={blend(0.35 + 0.3 * (1 - inside), dark, fill)} stroke={INK} width={1.6} />
           <Line dots={[lidOn(-half + 3, 3, 0), lidOn(half - 3, 3, 0), lidOn(half - 3, LID_LONG - 3, 0), lidOn(-half + 3, LID_LONG - 3, 0)]} stroke={dark} width={1.6} />
           <Line dots={[lidOn(-half + 4, LID_LONG - 5, 0), lidOn(-half + 4, 8, 0)]} isOpen stroke={light} width={1.2} opacity={0.7} />
         </>
@@ -179,10 +181,10 @@ export const RecyclingObject: Draw = ({ t }) => {
         const y = 34 + (128 - 34) * way ** 1.7 - toss(way) * 20;
         const tick = reach(c, [at + 44, at + 60, at + 78, at + 98], [0, 1, 1, 0]);
         return (
-          <g key={kind.word} transform={`translate(0 ${((1 - come) * 16).toFixed(2)})`} opacity={soft(come, 0, 0.4)}>
+          <g key={kind.word} {...growFrom(come, x, 176)}>
             <Bin
               index={i} kind={kind} lid={lid}
-              thing={p > 0 && p < 1 && <g transform={`translate(${(start + (x + 3 - start) * soft(way, 0, 0.86)).toFixed(2)} ${y.toFixed(2)}) rotate(${((1 - way) * (i % 2 ? -120 : 120)).toFixed(2)}) scale(${(0.35 + 0.65 * soft(p, 0, 0.3)).toFixed(3)})`} opacity={soft(p, 0, 0.2)}>{THINGS[i]}</g>}
+              thing={p > 0 && p < 1 && <g transform={`translate(${(start + (x + 3 - start) * soft(way, 0, 0.86)).toFixed(2)} ${y.toFixed(2)}) rotate(${((1 - way) * (i % 2 ? -120 : 120)).toFixed(2)}) scale(${(0.35 + 0.65 * soft(p, 0, 0.3)).toFixed(3)})`} opacity={Math.min(1, p * 14)}>{THINGS[i]}</g>}
             />
             {tick > 0.02 && (
               <g transform={`translate(${x + 3} ${(78 - tick * 7).toFixed(2)}) scale(${tick.toFixed(3)})`}>

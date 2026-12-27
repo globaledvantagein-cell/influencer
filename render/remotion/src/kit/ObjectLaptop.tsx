@@ -34,7 +34,7 @@ export const LaptopObject: Draw = ({ t }) => {
   const chosen = soft(t, 64, 80);
   const way = soft(t, 34, 60);
   const idle = soft(t, 100, 130) * Math.sin(t / 25) * 1.4;
-  const [px, py] = [148 - 46 * way + idle, 132 - 60 * way - Math.sin(Math.PI * way) * 6 + idle * 0.5];
+  const [px, py] = [142 - 40 * way + idle, 87 - 15 * way - Math.sin(Math.PI * way) * 6 + idle * 0.5];
   const typed = t > 22 && t < 60 ? Math.floor((t - 22) / 6) : -1;
   const hinge = 126;
   const drop = view(0, DEEP)[1] - hinge - 0.6; // the lid stands on the hinge of the base
@@ -72,7 +72,7 @@ export const LaptopObject: Draw = ({ t }) => {
             );
           })}
           {chosen > 0 && (
-            <g transform={`translate(${x + 122} ${y + 43.3}) scale(${(0.5 + 0.5 * chosen).toFixed(4)})`} opacity={Math.min(1, chosen * 2)}>
+            <g transform={`translate(${x + 122} ${y + 43.3}) scale(${(0.15 + 0.85 * chosen).toFixed(4)})`}>
               <circle r="5.4" fill={GREEN} stroke={INK} strokeWidth="1.6" />
               <path d="M-2.4 0.2 L-0.6 2 L2.6 -2" fill="none" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - soft(t, 68, 88)} />
             </g>
@@ -101,7 +101,7 @@ export const LaptopObject: Draw = ({ t }) => {
       {/* the notch at the front, where a thumb opens it */}
       <path d={linePath([view(-13, 0, -0.4), view(13, 0, -0.4), view(10, 0, -3.4), view(-10, 0, -3.4)])} fill="#8D97A8" stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
       {/* pointer */}
-      <g transform={`translate(${px.toFixed(3)} ${(py + drop).toFixed(3)}) scale(${(1 - 0.12 * press).toFixed(4)})`} opacity={soft(t, 30, 44)}>
+      <g transform={`translate(${px.toFixed(3)} ${(py + drop).toFixed(3)}) scale(${((1 - 0.12 * press) * (0.2 + 0.8 * soft(t, 30, 46))).toFixed(4)})`} opacity={t < 30 ? 0 : 1}>
         {press > 0 && <circle r={4 + press * 6} fill="none" stroke={BLUE} strokeWidth="1.8" opacity={press} />}
         <path d="M0 0 V20 L5.4 14.8 L9.2 23.4 L13 21.8 L9.4 13.4 H16.4 Z" fill={INK} stroke={PAPER} strokeWidth="1.8" strokeLinejoin="round" />
       </g>

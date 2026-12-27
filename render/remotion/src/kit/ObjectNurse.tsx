@@ -4,7 +4,7 @@ import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPE
 import { Own } from "./ownIds";
 import { type Dot, createView, ring, roundRect } from "./paperShapes";
 import { Line, Tube, Turned } from "./SolidParts";
-import { curveDots } from "./solidShapes";
+import { curveDots, growFrom } from "./solidShapes";
 import { ecgAt } from "./vitalSigns";
 
 /**
@@ -131,7 +131,7 @@ export const NurseObject: Draw = ({ t }) => {
       <Line dots={[floor(-97, 0), [3, 188], [6, 190.6], [194, 190.6], [197, 188], floor(97, 0), floor(88, 58), floor(-88, 58)]} stroke={INK} width={4} />
       <path d="M3.6 184 H196.4" stroke={INK} strokeWidth="1.8" />
 
-      <g transform={`translate(0 ${((1 - soft(t, 0, 20)) * -10).toFixed(2)})`} opacity={soft(t, 0, 12)}>
+      <g {...growFrom(soft(t, 0, 18), POLE, 180)}>
         <ellipse cx={POLE + 4} cy="180" rx="22" ry="5" fill={INK} opacity="0.18" />
         <Stand t={t} />
         <DripTube t={t} />
@@ -158,7 +158,7 @@ export const NurseObject: Draw = ({ t }) => {
       </g>
 
       {/* stethoscope: ear tips, steel tubes with their spring, one tube of rubber, chest piece */}
-      <g opacity={soft(t, 8, 22)}>
+      <g {...growFrom(soft(t, 6, 24), 176, 92)}>
         <Tube dots={curveDots([[161, 27], [156, 34], [155, 50], [163, 68], [174, 80]])} fill={STEEL} light={STEEL_L} width={2.6} line={1.7} />
         <Tube dots={curveDots([[188, 27], [192.4, 34], [193, 50], [186, 68], [178, 80]])} fill={STEEL} light={STEEL_L} width={2.6} line={1.7} />
         <path d="M162 66 Q176 58 189 66" fill="none" stroke={INK} strokeWidth="4.4" strokeLinecap="round" /><path d="M162 66 Q176 58 189 66" fill="none" stroke={STEEL_D} strokeWidth="1.5" strokeLinecap="round" />
@@ -181,8 +181,8 @@ export const NurseObject: Draw = ({ t }) => {
       </g>
 
       {/* tablets and the thermometer in front */}
-      <g transform={`translate(${((1 - soft(t, 14, 34)) * -8).toFixed(2)} 0)`} opacity={soft(t, 14, 26)}><Tablets /></g>
-      <g transform={`translate(${((1 - soft(t, 18, 38)) * 12).toFixed(2)} 0)`} opacity={soft(t, 18, 30)}>
+      <g {...growFrom(soft(t, 14, 30), 78, 180)}><Tablets /></g>
+      <g {...growFrom(soft(t, 18, 34), 134, 178)}>
         <g transform="translate(143 175) rotate(-7)">
           <path d="M-29 4.6 H26 L30 7 H-24 Z" fill={INK} opacity="0.2" />
           <path d="M-30 -1.8 Q-32.6 0 -30 1.8 L-15 3 V-3 Z" fill={STEEL} stroke={INK} strokeWidth="1.9" strokeLinejoin="round" />

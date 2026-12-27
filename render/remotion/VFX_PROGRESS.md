@@ -1,3 +1,9 @@
+# 27 December, afternoon: second object round
+
+- **29 more new objects**, all passed by the reviewer: offices and arriving (photo booth, waiting numbers, letter boxes, ticket machine, S-Bahn door, night train ...), jobs (plumber, welder, care, hotel, milling machine ...), life (kitchen, washing cellar, Christmas market, allotment ...)
+- **Ten more old ones redrawn**: Berlin, Munich, Hamburg, Cologne, Frankfurt, house, building, language, mail, plane
+- Thumbnails show the right moment of every new object; `tools/showObjects.mjs ... --at=still` shows them all in one picture
+
 # 27 December, night: the object round
 
 - **35 new objects**, built from photographs and real measures, every one passed by a strict reviewer who looks at every corner large. Office, study and work: ObjectsOffice.tsx. Home, street and seasons: ObjectsHome.tsx. Table in KIT.md, "Objects that work like the real thing"
