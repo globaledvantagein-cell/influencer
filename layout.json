@@ -1,0 +1,106 @@
+{
+ "id": "eg032-study-uni-assist",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 42.516666666666666,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 4.733333333333333,
+   "events": [],
+   "texts": [
+    "Applying via *uni-assist*?",
+    "Study & First Job",
+    "€75",
+    "What it does, what it costs, when to send"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 3.8333333333333335,
+   "t1": 10.366666666666667,
+   "events": [],
+   "texts": [
+    "Uploaded *too late*",
+    "No time to fix a missing document"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 9.466666666666667,
+   "t1": 17.616666666666667,
+   "events": [
+    11.8,
+    12.666666666666666,
+    14.833333333333334
+   ],
+   "texts": [
+    "What uni-assist *does*",
+    "Checks your certificates",
+    "For your chosen universities",
+    "Converts your grades"
+   ]
+  },
+  {
+   "type": "bars",
+   "t0": 16.716666666666665,
+   "t1": 24.783333333333335,
+   "events": [
+    17.2,
+    20.833333333333332
+   ],
+   "texts": [
+    "What it *costs*",
+    "First course in a semester",
+    "€75",
+    "Each extra course, same semester",
+    "€30"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 23.883333333333333,
+   "t1": 26.866666666666667,
+   "events": [],
+   "texts": [
+    "Time to send a missing document",
+    "8 weeks",
+    "Before the deadline, at least"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 25.966666666666665,
+   "t1": 33.43333333333333,
+   "events": [],
+   "texts": [
+    "Check your *university's* own website",
+    "Not every university uses uni-assist"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 32.53333333333333,
+   "t1": 38.766666666666666,
+   "events": [],
+   "texts": [
+    "Entry-level jobs, no German needed",
+    "Find your first job",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 37.86666666666667,
+   "t1": 42.516666666666666,
+   "events": [],
+   "texts": [
+    "Which *university* are you applying to?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
