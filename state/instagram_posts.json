@@ -1161,6 +1161,29 @@
    "status": "published",
    "route": "graph",
    "posted_at": "2026-12-27T10:44:22+00:00"
+  },
+  {
+   "id": "eg035-product-list-your-service-teaser",
+   "type": "reel",
+   "platform": "instagram",
+   "source_video": "eg035-product-list-your-service-teaser",
+   "platform_post_id": "17965314189273341",
+   "url": "https://www.instagram.com/reel/DhdVdOyRF1F/",
+   "ai_label": true,
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-27T16:16:43+00:00"
+  },
+  {
+   "id": "eg035-product-list-your-service-teaser",
+   "type": "video",
+   "platform": "facebook",
+   "source_video": "eg035-product-list-your-service-teaser",
+   "platform_post_id": "1547739630535256",
+   "url": "https://www.facebook.com/1547739630535256",
+   "status": "published",
+   "route": "graph",
+   "posted_at": "2026-12-27T16:16:48+00:00"
   }
  ]
 }
