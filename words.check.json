@@ -1,0 +1,55 @@
+{
+ "ratio": 0.8595,
+ "misheard": [
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 7.72
+  },
+  {
+   "said": "earn",
+   "heard": "earned",
+   "at": 11.22
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 12.24
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 16.38
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 18.42
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 20.62
+  },
+  {
+   "said": "five thousand four hundred",
+   "heard": "5t400",
+   "at": 22.66
+  },
+  {
+   "said": "three thousand",
+   "heard": "",
+   "at": 27.6
+  },
+  {
+   "said": "dot",
+   "heard": "",
+   "at": 31.56
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 35.2
+  }
+ ]
+}
