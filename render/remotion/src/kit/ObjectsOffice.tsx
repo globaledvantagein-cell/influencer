@@ -37,6 +37,10 @@ import { SalarytableObject } from "./ObjectSalarytable";
 import { PaycheckphoneObject } from "./ObjectPaycheckphone";
 import { ExamhallObject } from "./ObjectExamhall";
 import { TimeclockObject } from "./ObjectTimeclock";
+import { CargobikeObject } from "./ObjectCargobike";
+import { DentistchairObject } from "./ObjectDentistchair";
+import { BuscockpitObject } from "./ObjectBuscockpit";
+import { CarworkshopObject } from "./ObjectCarworkshop";
 
 /**
  * At work, applying and studying: papers, desks and devices. Every object is built from photos and simulated physics and has a file of its own
@@ -81,4 +85,8 @@ export const OFFICE_OBJECTS: Record<string, Draw> = {
   salarytable: SalarytableObject,
   paycheckphone: PaycheckphoneObject,
   examhall: ExamhallObject,
+  cargobike: CargobikeObject,
+  dentistchair: DentistchairObject,
+  buscockpit: BuscockpitObject,
+  carworkshop: CarworkshopObject,
 };

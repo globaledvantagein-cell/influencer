@@ -24,6 +24,9 @@ import { AllotmentObject } from "./ObjectAllotment";
 import { BakerycounterObject } from "./ObjectBakerycounter";
 import { SleepertrainObject } from "./ObjectSleepertrain";
 import { WashingmachineObject } from "./ObjectWashingmachine";
+import { BeergardenObject } from "./ObjectBeergarden";
+import { EasterbranchObject } from "./ObjectEasterbranch";
+import { EvchargerObject } from "./ObjectEvcharger";
 import type { Draw } from "./objectStyle";
 
 /**
@@ -57,4 +60,7 @@ export const HOME_OBJECTS: Record<string, Draw> = {
   bakerycounter: BakerycounterObject,
   sleepertrain: SleepertrainObject,
   washingmachine: WashingmachineObject,
+  beergarden: BeergardenObject,
+  easterbranch: EasterbranchObject,
+  evcharger: EvchargerObject,
 };
