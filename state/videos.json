@@ -377,10 +377,11 @@
    "slot": "study",
    "format": "short",
    "status": "scheduled",
-   "youtube_id": "fOc3Pv5Ar4E",
+   "youtube_id": "VrF6Us0GXss",
    "publish_at": "2027-01-01T04:30:00Z",
-   "url": "https://youtube.com/watch?v=fOc3Pv5Ar4E",
-   "updated": "2026-12-24T18:55:03+00:00"
+   "url": "https://youtube.com/watch?v=VrF6Us0GXss",
+   "updated": "2026-12-27T19:18:10+00:00",
+   "replaced_youtube_id": "fOc3Pv5Ar4E"
   },
   {
    "id": "eg028-living-holiday-rights",
