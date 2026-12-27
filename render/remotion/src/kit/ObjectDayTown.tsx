@@ -1,6 +1,7 @@
 import { BEGIN, LOOP, STARS, castAt, css, hourAt, lampAt, lightAt, moonAt, paint, sunAt, towards, windowAt } from "./dayMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
+import { Own } from "./ownIds";
 
 /**
  * A small German old town on a round piece of land, through one day and night: long shadows that swing round and shorten,
@@ -94,7 +95,7 @@ export const DayTownObject: Draw = ({ t: time }) => {
   const things: Thing[] = [
     ...HOUSES.map((q, i) => ({ order: q.a + q.w / 2 + q.b + q.d / 2, node: <House key={`h${i}`} q={q} /> })), { order: CHURCH.a + CHURCH.w / 2 + CHURCH.b + CHURCH.d / 2, node: <House key="nave" q={nave} /> }, { order: TOWER.a + TOWER.b + 10, node: <Church key="tower" /> },
     ...TREES.map(([a, b], i) => ({ order: a + b, node: <Tree key={`t${i}`} a={a} b={b} /> })), ...cars.map((c) => ({ order: c.a + c.b, node: <Car key={`c${c.i}`} c={c} /> })),
-    ...LAMPS.map(([a, b], i) => ({ order: a + b, node: (() => { const [x, y] = at(a, b); const l = lampAt(i, s); return <g key={`l${i}`} {...line}><path d={`M${x} ${y} v-9`} strokeWidth="1.5" /><circle cx={x} cy={y - 10} r="1.7" fill={tint("#E8EEF6", "#FFE69A", l)} strokeWidth="1" />{l > 0.02 && <circle cx={x} cy={y - 10} r="5.4" fill="url(#day-lamp)" stroke="none" opacity={l} />}</g>; })() })),
+    ...LAMPS.map(([a, b], i) => ({ order: a + b, node: (() => { const [x, y] = at(a, b); const l = lampAt(i, s); return <g key={`l${i}`} {...line}><path d={`M${x} ${y} v-9`} strokeWidth="1.5" /><circle cx={x} cy={y - 10} r="1.7" fill={tint("#E8EEF6", "#FFE69A", l)} strokeWidth="1" />{l > 0.02 && <Own.circle cx={x} cy={y - 10} r="5.4" fill="url(#day-lamp)" stroke="none" opacity={l} />}</g>; })() })),
     { order: 2, node: (() => { const [x, y] = at(1, 1); return <g key="fountain" {...line} strokeWidth="1.4"><ellipse cx={x} cy={y} rx="8" ry="4.4" fill={wall("#C9BFAE", LEFT)} /><ellipse cx={x} cy={y - 1.2} rx="6.4" ry="3.3" fill={wall("#6FB4EA", TOP)} strokeWidth="1" /><path d={`M${x} ${y - 1} v-8`} strokeWidth="2.6" />{range(4).map((i) => { const k = (s / 18 + i / 4) % 1; const g = i % 2 ? 1 : -1; return <path key={i} d={`M${x} ${y - 9} q${g * (2 + (i >> 1))} -3 ${g * (3.4 + (i >> 1))} ${3 + k * 4}`} fill="none" stroke={tint(PAPER, "#9CC3EA", dark)} strokeWidth="1" opacity={0.9 * Math.min(1, 1.6 * Math.sin(k * Math.PI))} />; })}</g>; })() },
   ].sort((p, q) => p.order - q.order);
   const land = (r: number, dz = 0) => { const [x, y] = at(0, 0, dz); return { cx: x, cy: y, rx: r * 1.2247 * K, ry: r * 0.7071 * K }; };
@@ -104,7 +105,7 @@ export const DayTownObject: Draw = ({ t: time }) => {
   const starPath = (r: number) => `${range(8).map((q) => { const l = q % 2 ? r * 0.42 : r; return `${q ? "L" : "M"}${(Math.sin(q * 45 * RAD) * l).toFixed(2)} ${(-Math.cos(q * 45 * RAD) * l).toFixed(2)}`; }).join("")}Z`;
   return (
     <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.7 + 0.3 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><radialGradient id="day-lamp"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.95" /><stop offset="1" stopColor="#FFC968" stopOpacity="0" /></radialGradient><clipPath id="day-land"><ellipse {...land(LAND - 0.6)} /></clipPath></defs>
+      <defs><Own.radialGradient id="day-lamp"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.95" /><stop offset="1" stopColor="#FFC968" stopOpacity="0" /></Own.radialGradient><Own.clipPath id="day-land"><ellipse {...land(LAND - 0.6)} /></Own.clipPath></defs>
       <g>
         {/* stars turn round the pole star, one degree per frame */}
         {sun.el < -3 && <g fill="#FFD75E" {...line} strokeWidth="1.1"><path d={starPath(5.4)} transform={`translate(100 26) scale(${smooth((-sun.el - 4) / 4).toFixed(4)})`} />{BRIGHT.map((q, i) => { const g = (q.a - s) * RAD; const [x, y] = [100 + q.r * Math.cos(g), 26 + q.r * Math.sin(g)]; const seen = smooth((-sun.el - q.limit) / 4) * smooth((x - 7) / 9) * smooth((193 - x) / 9) * smooth((y - 7) / 9) * smooth((108 - y) / 12); return seen > 0.02 ? <path key={i} d={starPath(2.4 + q.size * 1.8)} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${seen.toFixed(4)})`} /> : null; })}</g>}
@@ -115,12 +116,12 @@ export const DayTownObject: Draw = ({ t: time }) => {
       {/* piece of land: soil, stone, grass; ring of rails, square with cobbles */}
       <path d={(() => { const e = land(LAND); return `M${e.cx - e.rx} ${e.cy} V${e.cy + 9} A${e.rx} ${e.ry} 0 0 0 ${e.cx + e.rx} ${e.cy + 9} V${e.cy} Z`; })()} fill={wall("#8A6246", LEFT)} {...line} strokeWidth="4" /><path d={(() => { const e = land(LAND - 1); return `M${e.cx - e.rx} ${e.cy + 5} A${e.rx} ${e.ry} 0 0 0 ${e.cx + e.rx} ${e.cy + 5}`; })()} fill="none" stroke={wall("#B98E68", LEFT)} strokeWidth="1.8" />
       <ellipse {...land(LAND)} fill={wall("#86BF7C", TOP)} {...line} strokeWidth="3" />
-      <g clipPath="url(#day-land)"><ellipse {...land(60.6)} fill="none" stroke={wall("#B9A78E", TOP)} strokeWidth="5" /><ellipse {...land(61.4)} fill="none" stroke={wall("#5B6472", TOP)} strokeWidth="0.8" /><ellipse {...land(59.6)} fill="none" stroke={wall("#5B6472", TOP)} strokeWidth="0.8" /><ellipse {...land(33)} fill={wall("#D9CDB8", TOP)} />{[[33, 60, 0, 0], [-60, -33, 6, 6], [0, 0, 33, 60]].map(([a0, a1, b0, b1], i) => <path key={i} d={poly([at(a0, b0 - (i === 2 ? 0 : 3.4)), at(a1, b1 - (i === 2 ? 0 : 3.4)), at(a1 + (i === 2 ? 5 : 0), b1 + (i === 2 ? 0 : 3.4)), at(a0 + (i === 2 ? 5 : 0), b0 + (i === 2 ? 0 : 3.4))])} fill={wall("#D9CDB8", TOP)} />)}
+      <Own.g clipPath="url(#day-land)"><ellipse {...land(60.6)} fill="none" stroke={wall("#B9A78E", TOP)} strokeWidth="5" /><ellipse {...land(61.4)} fill="none" stroke={wall("#5B6472", TOP)} strokeWidth="0.8" /><ellipse {...land(59.6)} fill="none" stroke={wall("#5B6472", TOP)} strokeWidth="0.8" /><ellipse {...land(33)} fill={wall("#D9CDB8", TOP)} />{[[33, 60, 0, 0], [-60, -33, 6, 6], [0, 0, 33, 60]].map(([a0, a1, b0, b1], i) => <path key={i} d={poly([at(a0, b0 - (i === 2 ? 0 : 3.4)), at(a1, b1 - (i === 2 ? 0 : 3.4)), at(a1 + (i === 2 ? 5 : 0), b1 + (i === 2 ? 0 : 3.4)), at(a0 + (i === 2 ? 5 : 0), b0 + (i === 2 ? 0 : 3.4))])} fill={wall("#D9CDB8", TOP)} />)}
         <g fill="none" stroke={INK} strokeWidth="0.6" opacity="0.2">{[11, 18, 25, 31].map((r) => <ellipse key={r} {...land(r)} strokeDasharray="4 2.4" />)}</g>
         {/* shadows of the sun, much fainter ones of the moon */}
         {sun.el > 0 && <path d={shadows(cast)} fill="#1E2C66" fillRule="nonzero" opacity={(0.34 * Math.min(1, sun.el / 4)).toFixed(3)} />}{moonlight > 0.02 && <path d={shadows(castAt(m))} fill="#0B1436" fillRule="nonzero" opacity={(0.2 * moonlight).toFixed(3)} />}
-        {LAMPS.map(([a, b], i) => { const [x, y] = at(a, b); return <ellipse key={i} cx={x} cy={y} rx="13" ry="7.4" fill="url(#day-lamp)" opacity={0.62 * lampAt(i, s)} />; })}
-      </g>
+        {LAMPS.map(([a, b], i) => { const [x, y] = at(a, b); return <Own.ellipse key={i} cx={x} cy={y} rx="13" ry="7.4" fill="url(#day-lamp)" opacity={0.62 * lampAt(i, s)} />; })}
+      </Own.g>
       {things.map((q) => q.node)}
       {/* swifts by day, bats at dusk */}
       {range(8).map((n) => { const [i, isDay] = [n % 4, n < 4]; const seen = isDay ? during(hour, 5.6, 18.4, 1.3) : during(hour, 18.8, 22.6, 1); if (seen <= 0) return null; const g = s * (isDay ? 0.045 : 0.065) + i * 1.7; const a = Math.sin(s * 0.5 + i * 2) * 1.6; return <path key={n} opacity={seen.toFixed(3)} d={`M-3.6 ${a} Q-1.6 -1.6 0 0 Q1.6 -1.6 3.6 ${a}`} fill="none" {...line} strokeWidth="1.3" transform={`translate(${(88 + 34 * Math.sin(g)).toFixed(2)} ${(66 + 13 * Math.sin(g * 1.7 + i)).toFixed(2)})`} />; })}

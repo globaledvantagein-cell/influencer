@@ -1,9 +1,10 @@
-import React, { useId } from "react";
+import React from "react";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { blend, soft, toAndFro } from "./calm";
 import { swell } from "./motion";
 import { PrintedLines, Shape, Words } from "./PaperParts";
 import { type Place, ring, roundRect } from "./paperShapes";
+import { Own } from "./ownIds";
 
 /**
  * Search: a page of job listings, a magnifying glass moves down over it and stops on the one that fits, which lights up
@@ -64,7 +65,6 @@ const Listings: React.FC<{ hit: number; ticked: number }> = ({ hit, ticked }) =>
 const LENS = 36;
 const ZOOM = 1.32;
 export const SearchObject: Draw = ({ t }) => {
-  const lens = useId();
   const p = soft(t, 4, 50);
   const drift = soft(t, 90, 120) * (toAndFro(t - 90, 90) - 0.5) * 5;
   const x = 72 + p * 46 + Math.sin(p * Math.PI * 2) * 10 + drift;
@@ -91,9 +91,9 @@ export const SearchObject: Draw = ({ t }) => {
           {[61, 67, 73].map((u) => <path key={u} d={`M${u} -8.4 Q${u + 2.4} 0 ${u} 8.4`} fill="none" stroke={INK} strokeWidth="1.6" />)}
           <path d="M56 -5 H58 M64.4 -5 H65 M77 -5 H82" stroke="#FF8A8F" strokeWidth="2" strokeLinecap="round" />
         </g>
-        <clipPath id={lens}><circle r={LENS} /></clipPath>
+        <Own.clipPath id="search-lens"><circle r={LENS} /></Own.clipPath>
         <circle r={LENS + 4} fill={PAPER} stroke={INK} strokeWidth="9.6" />
-        <g clipPath={`url(#${lens})`}>
+        <Own.g clipPath="url(#search-lens)">
           <rect x={-LENS} y={-LENS} width={LENS * 2} height={LENS * 2} fill="#F3EEE9" />
           <g transform={`scale(${ZOOM}) translate(${(-x).toFixed(3)} ${(-y).toFixed(3)})`}>
             <Shape on={plain} dots={roundRect(28, 32, 158, 186, 9, 5)} fill={PAPER_D} stroke={INK} width={3.6} />
@@ -102,7 +102,7 @@ export const SearchObject: Draw = ({ t }) => {
           </g>
           <circle r={LENS} fill={BLUE_L} opacity="0.13" />
           <path d={`M${-52 + gleam * 30} 40 L${-12 + gleam * 30} -44 H${2 + gleam * 30} L${-38 + gleam * 30} 40 Z`} fill={PAPER} opacity={0.14 + 0.22 * gleam} />
-        </g>
+        </Own.g>
         <Shape on={plain} dots={ring(0, 0, LENS + 2.6, 48)} stroke="#C3CBD8" width={3.4} />
         <path d="M27.4 27.4 A38.7 38.7 0 0 1 -14 36.1" fill="none" stroke={GREY} strokeWidth="3.4" />
         <circle r={LENS} fill="none" stroke={INK} strokeWidth="1.8" />

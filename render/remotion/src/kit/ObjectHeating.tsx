@@ -1,6 +1,7 @@
 import React from "react";
 import { CELLS, RIBS, WISPS, airAt, dialAt, heatAt, setAt, windowAt, wispAt, type Point } from "./heatingMotion";
 import { BLUE, BLUE_D, type Draw, INK, PAPER, RED, RED_D, YELLOW, back, d, ease, none, o } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * Heating (energy bill, winter, flat): an old ribbed radiator on its own feet with a thermostat valve. The heat spreads
@@ -94,8 +95,8 @@ const ValveView: React.FC<{ t: number }> = ({ t }) => {
         return <path key={i} d={`M${n1(ax)} ${n1(ay)} A30.2 30.2 0 0 1 ${n1(bx)} ${n1(by)}`} fill="none" stroke={ROOM_COLORS[Math.min(ROOM_COLORS.length - 1, Math.floor(i / 3))]} strokeWidth="4.6" />;
       })}
       <circle r="27" fill="#EAF0F8" {...o} strokeWidth="2.2" />
-      <clipPath id="heating-view"><circle r="25.9" /></clipPath>
-      <g clipPath="url(#heating-view)">
+      <Own.clipPath id="heating-view"><circle r="25.9" /></Own.clipPath>
+      <Own.g clipPath="url(#heating-view)">
         {/* channel: up from below, through the seat, out to the radiator */}
         <path d="M5 -9 H18 V9 H17 V30 H5 Z" fill={heatColor(s.pipe)} />
         <path d="M18 -9 H30 V9 H18 Z" fill={heatColor(s.top[0])} />
@@ -113,7 +114,7 @@ const ValveView: React.FC<{ t: number }> = ({ t }) => {
         {/* capsule with the liquid */}
         <path d={`M-34 -15 H-23 L${fold(1)} -11.4 L${fold(2)} -15 L${fold(3)} -11.4 L${fold(4)} -15 L${fold(5)} -11.4 L${fold(6)} -14 V14 L${fold(5)} 11.4 L${fold(4)} 15 L${fold(3)} 11.4 L${fold(2)} 15 L${fold(1)} 11.4 L-23 15 H-34 Z`} fill={liquid} stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
         <path d={`M-22 -7 H${n1(wall - 3.4)}`} stroke={PAPER} strokeWidth="2.2" strokeLinecap="round" opacity="0.7" />
-      </g>
+      </Own.g>
       <g transform={`rotate(${n1(want)})`}><path d="M27.4 0 L36 -4.4 V4.4 Z" fill={YELLOW} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" /></g>
     </g>
   );
@@ -131,10 +132,10 @@ export const HeatingObject: Draw = ({ t }) => {
     <>
       <defs>
         {s.ribs.map((cells, i) => (
-          <linearGradient key={i} id={`heating-rib-${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={TOP} y2={LOW}>
+          <Own.linearGradient key={i} id={`heating-rib-${i}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={TOP} y2={LOW}>
             <stop offset="0.1" stopColor={heatColor(s.top[i])} />
             {cells.map((c, j) => <stop key={j} offset={0.16 + ((j + 0.5) / CELLS) * 0.82} stopColor={heatColor(c)} />)}
-          </linearGradient>
+          </Own.linearGradient>
         ))}
       </defs>
       {/* warm air */}
@@ -171,7 +172,7 @@ export const HeatingObject: Draw = ({ t }) => {
           const x = X0 + i * PITCH;
           return (
             <g key={i}>
-              <path d={RIB(x)} fill={`url(#heating-rib-${i})`} {...d} strokeWidth={2.8} />
+              <Own.path d={RIB(x)} fill={`url(#heating-rib-${i})`} {...d} strokeWidth={2.8} />
               <path d={`M${x + 9.4} ${TOP + 5} V${LOW - 6}`} stroke={INK} strokeWidth="2" strokeLinecap="round" opacity="0.16" />
               <path d={`M${x + 4} ${TOP + 5.6} V${HUB_LOW - 16}`} stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" opacity="0.75" />
             </g>

@@ -1,6 +1,7 @@
 import React from "react";
 import { BOARD_Y, CELL, COMB, type Cell, DANCE, FLOWERS, FLYERS, NURSERY, PAIR, type P2, type Pose, beesAt, cellNear, clamp01, courtAt, danceAt, flyerAt, followerAt, honeyAt, landingsAt, minJerk, queenAt, ringAt, rnd, startsAt, wrap } from "./beehiveMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * An open bee hive on its patch of grass; one comb with 3000 cells hangs above it in its wooden frame, bees fly freely around.
@@ -44,15 +45,15 @@ const Baskets = ({ fill }: { fill: string }) => <g fill={fill} {...line} strokeW
 const POLLEN = ["#F2B632", "#E8743B", "#A9B07A"];
 const Defs = (
   <>
-    {range(POSES).map((k) => <g key={k} id={`beehive-walk${k}`}><Legs k={k} /><Abdomen look={WORKER} /><Chest look={WORKER} feel={0.35 - 0.35 * Math.cos((k / POSES) * TAU)} /><FoldedWings /></g>)}
-    <g id="beehive-fan"><Legs k={0} /><Abdomen look={WORKER} /><Chest look={WORKER} /><BlurredWings /></g><g id="beehive-fly"><Abdomen look={WORKER} /><Chest look={WORKER} /><BlurredWings back={6} /></g>
-    <g id="beehive-young"><Legs k={POSES / 4} /><Abdomen look={YOUNG} /><Chest look={YOUNG} /><FoldedWings open={9} /></g>
-    {range(POSES).map((k) => <g key={k} id={`beehive-queen${k}`}><Legs k={k} /><Abdomen look={{ fur: "#B5651D", band: "#F0A24A", base: "#B4561A" }} long={8} /><Chest look={{ fur: "#8F5A26", band: "", base: "#5A3414" }} /><FoldedWings short={0.8} open={10} /><circle cy="-0.8" r="2" fill={PAPER} stroke={INK} strokeWidth="0.6" /></g>)}
+    {range(POSES).map((k) => <Own.g key={k} id={`beehive-walk${k}`}><Legs k={k} /><Abdomen look={WORKER} /><Chest look={WORKER} feel={0.35 - 0.35 * Math.cos((k / POSES) * TAU)} /><FoldedWings /></Own.g>)}
+    <Own.g id="beehive-fan"><Legs k={0} /><Abdomen look={WORKER} /><Chest look={WORKER} /><BlurredWings /></Own.g><Own.g id="beehive-fly"><Abdomen look={WORKER} /><Chest look={WORKER} /><BlurredWings back={6} /></Own.g>
+    <Own.g id="beehive-young"><Legs k={POSES / 4} /><Abdomen look={YOUNG} /><Chest look={YOUNG} /><FoldedWings open={9} /></Own.g>
+    {range(POSES).map((k) => <Own.g key={k} id={`beehive-queen${k}`}><Legs k={k} /><Abdomen look={{ fur: "#B5651D", band: "#F0A24A", base: "#B4561A" }} long={8} /><Chest look={{ fur: "#8F5A26", band: "", base: "#5A3414" }} /><FoldedWings short={0.8} open={10} /><circle cy="-0.8" r="2" fill={PAPER} stroke={INK} strokeWidth="0.6" /></Own.g>)}
   </>
 );
 const STRIDE = 10;
 const gait = (steps: number) => Math.floor((wrap(steps, STRIDE) / STRIDE) * POSES); // one step of all legs in STRIDE frames
-const Bee = ({ p, id, size = 0.2 }: { p: { x: number; y: number; way: number }; id: string; size?: number }) => <use href={`#beehive-${id}`} transform={`translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.way.toFixed(3)}) scale(${size})`} />;
+const Bee = ({ p, id, size = 0.2 }: { p: { x: number; y: number; way: number }; id: string; size?: number }) => <Own.use href={`#beehive-${id}`} transform={`translate(${p.x.toFixed(3)} ${p.y.toFixed(3)}) rotate(${p.way.toFixed(3)}) scale(${size})`} />;
 
 // ------------------------------------------------------------------ comb: every kind of cell is one path
 const hex = (x: number, y: number, r: number) => { const w = (r * Math.sqrt(3)) / 2; return `M${f(x)} ${f(y - r)}l${f(w)} ${f(r / 2)}v${f(r)}l${f(-w)} ${f(r / 2)}l${f(-w)} ${f(-r / 2)}v${f(-r)}Z`; };
@@ -97,8 +98,8 @@ const Vat: React.FC<{ cell: Cell; stage: number }> = ({ cell: { x, y }, stage })
   const hole = IN * (1 - now.lid);
   return (
     <g>
-      <clipPath id={id}><path d={hex(x, y, IN)} /></clipPath><path d={hex(x, y, IN)} fill="#4A2A12" /><path d={hex(x, y, IN * 0.55)} fill="#5E3818" />
-      <g clipPath={`url(#${id})`}>{now.level > 0.02 && <g><path d={`M${f(x - w)} ${f(y + top - 0.1)}Q${f(x)} ${f(y + top + 0.14)} ${f(x + w)} ${f(y + top - 0.1)}V${f(y + IN)}H${f(x - w)}Z`} fill={mix("#F8E08E", "#D98A1B", now.dry)} /><path d={`M${f(x - w)} ${f(y + top - 0.1)}Q${f(x)} ${f(y + top + 0.14)} ${f(x + w)} ${f(y + top - 0.1)}`} fill="none" stroke="#FFF3C4" strokeWidth="0.13" /><path d={`M${f(x - 0.5)} ${f(y + 0.45)}q0.42 0.36 0.95 0.1`} fill="none" stroke="#FFF0B8" strokeWidth="0.18" strokeLinecap="round" /></g>}<path d={`M${f(x - w)} ${f(y + 0.1)}V${f(y - IN / 2)}L${f(x)} ${f(y - IN)}L${f(x + w)} ${f(y - IN / 2)}V${f(y - 0.1)}Q${f(x)} ${f(y - 1.0)} ${f(x - w)} ${f(y + 0.1)}Z`} fill="#2C1608" opacity="0.42" /></g>
+      <Own.clipPath id={id}><path d={hex(x, y, IN)} /></Own.clipPath><path d={hex(x, y, IN)} fill="#4A2A12" /><path d={hex(x, y, IN * 0.55)} fill="#5E3818" />
+      <Own.g clipPath={`url(#${id})`}>{now.level > 0.02 && <g><path d={`M${f(x - w)} ${f(y + top - 0.1)}Q${f(x)} ${f(y + top + 0.14)} ${f(x + w)} ${f(y + top - 0.1)}V${f(y + IN)}H${f(x - w)}Z`} fill={mix("#F8E08E", "#D98A1B", now.dry)} /><path d={`M${f(x - w)} ${f(y + top - 0.1)}Q${f(x)} ${f(y + top + 0.14)} ${f(x + w)} ${f(y + top - 0.1)}`} fill="none" stroke="#FFF3C4" strokeWidth="0.13" /><path d={`M${f(x - 0.5)} ${f(y + 0.45)}q0.42 0.36 0.95 0.1`} fill="none" stroke="#FFF0B8" strokeWidth="0.18" strokeLinecap="round" /></g>}<path d={`M${f(x - w)} ${f(y + 0.1)}V${f(y - IN / 2)}L${f(x)} ${f(y - IN)}L${f(x + w)} ${f(y - IN / 2)}V${f(y - 0.1)}Q${f(x)} ${f(y - 1.0)} ${f(x - w)} ${f(y + 0.1)}Z`} fill="#2C1608" opacity="0.42" /></Own.g>
       {now.lid > 0.01 && <g><path d={hex(x, y, IN) + (hole > 0.05 ? hex(x, y, hole) : "")} fillRule="evenodd" fill="#F6EACB" /><path d={hole > 0.05 ? hex(x, y, hole) : hex(x, y, IN * 0.9)} fill="none" stroke="#D3B873" strokeWidth="0.12" strokeLinejoin="round" />{now.lid > 0.9 && <path d={`M${f(x - 0.45)} ${f(y)}q0.3 -0.3 0.5 0t0.45 -0.05`} fill="none" stroke="#D3B873" strokeWidth="0.1" />}</g>}
     </g>
   );
@@ -121,7 +122,7 @@ const Birth: React.FC<{ t: number }> = ({ t }) => {
   return (
     <g>
       <path d={hex(x, y, IN)} fill={closed ? "#8F5F2E" : "#2E1709"} />
-      {!closed && t > BORN + 16 && <g><clipPath id="beehive-birth"><path d={`M${f(x - AWAY)} ${f(y - 14)}H${f(x + AWAY)}V${f(y + 0.2)}L${f(x + IN * 0.87)} ${f(y + IN / 2)}L${f(x)} ${f(y + IN)}L${f(x - IN * 0.87)} ${f(y + IN / 2)}V${f(y + 0.2)}H${f(x - AWAY)}Z`} /></clipPath><g clipPath="url(#beehive-birth)"><Bee p={{ x: bx, y: by, way: way + 3 * Math.sin(t / 8) * (1 - out) }} id="young" /></g></g>}
+      {!closed && t > BORN + 16 && <g><Own.clipPath id="beehive-birth"><path d={`M${f(x - AWAY)} ${f(y - 14)}H${f(x + AWAY)}V${f(y + 0.2)}L${f(x + IN * 0.87)} ${f(y + IN / 2)}L${f(x)} ${f(y + IN)}L${f(x - IN * 0.87)} ${f(y + IN / 2)}V${f(y + 0.2)}H${f(x - AWAY)}Z`} /></Own.clipPath><Own.g clipPath="url(#beehive-birth)"><Bee p={{ x: bx, y: by, way: way + 3 * Math.sin(t / 8) * (1 - out) }} id="young" /></Own.g></g>}
       {(closed || cut < 1) && <g transform={closed ? undefined : `rotate(${f3(cut * -10)} ${f3(x)} ${f3(y)})`}><path d={hex(x - 0.05, y - 0.07, IN * 0.86)} fill="#CC9A5C" />{!closed && <path d={`M${range(24).map((i) => edge((i / 24) * cut)).join("L")}`} fill="none" stroke="#2E1709" strokeWidth={f(0.12 + 0.5 * cut)} strokeLinejoin="round" />}</g>}
       {!closed && t > BORN + 8 && t < BORN + 24 && [-1, 1].map((s) => <path key={s} d={`M${f(x + s * 0.3)} ${f(y - 0.7)}l${f(s * 0.35)} -0.6l${f(s * 0.5)} ${f(-0.3 + 0.3 * Math.sin(t / 7 + s))}`} fill="none" {...line} strokeWidth="0.19" />)}
       {range(7).map((i) => { const q = t - BORN - 3 - i * 3.4; return q > 0 && q < 26 && <path key={i} d="M-0.2 -0.1L0.15 -0.2L0.2 0.12L-0.1 0.2Z" transform={`translate(${f(x + (rnd(i, 61) - 0.5) * 2.4)} ${f(y + 0.4 + 0.017 * q * q)}) rotate(${f3(q * 8)})`} fill="#CC9A5C" stroke={INK} strokeWidth="0.06" />; })}
@@ -183,10 +184,10 @@ const CombFrame: React.FC<{ t: number; look?: "court" | "dance" | "honey" }> = (
     <g>
       {!look && <g><path d="M-9 -7H157V-1.6H-9Z" fill="#E9BD7C" {...line} strokeWidth="2.6" /><path d="M-5 -4H153V93H-5Z" fill="#DDAA66" {...line} strokeWidth="2.6" /><path d="M-9 -7H157V-1.8H-9Z" fill="#E9BD7C" {...line} strokeWidth="1.6" /><path d="M-6 -5.4H154" stroke="#F9DFB0" strokeWidth="1.2" strokeLinecap="round" /><path d="M-3.4 0V89M-3 91H150" stroke="#F3CE92" strokeWidth="1" strokeLinecap="round" /><path d="M-1 -1H149V89H-1Z" fill="#24130A" {...line} strokeWidth="1.4" />{[[-2.6, 2], [150.6, 2], [-2.6, 86], [150.6, 86]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="0.8" fill="#59657A" />)}</g>}
       {look && <rect x="0" y="0" width="148" height="88" fill="#24130A" />}
-      {look ? <use href="#beehive-cells" /> : <g id="beehive-cells">{LOWER}</g>}
+      {look ? <Own.use href="#beehive-cells" /> : <Own.g id="beehive-cells">{LOWER}</Own.g>}
       {VATS.map((cell, i) => <Vat key={i} cell={cell} stage={stageOf(i, t)} />)}
       <Birth t={t} />
-      <ellipse cx="74" cy="50" rx="45" ry="30" fill="url(#beehive-warm)" />
+      <Own.ellipse cx="74" cy="50" rx="45" ry="30" fill="url(#beehive-warm)" />
       {bees.map((p, i) => <Bee key={i} p={p} id={walks(p)} />)}
       {/* honey bees: one hangs a drop into a cell, one fans the water out of the nectar */}
       <Bee p={{ x: VATS[1].x - 0.8, y: VATS[1].y - 3.1, way: 166 }} id={`walk${gait(t * 0.25)}`} /><Bee p={{ x: VATS[7].x + 6.4, y: VATS[7].y + 3.4, way: -62 }} id="fan" /><Bee p={nurse(0)} id={walks(nurse(0))} /><Bee p={nurse(1)} id={walks(nurse(1))} />
@@ -194,12 +195,12 @@ const CombFrame: React.FC<{ t: number; look?: "court" | "dance" | "honey" }> = (
       {/* two bees hand a drop on, tongue to tongue */}
       {(() => { const [x, y] = PAIR; const nod = 0.12 * Math.sin((TAU * t) / 35); return <g><Bee p={{ x: x - 2.75 + nod, y, way: 90 }} id="walk0" /><Bee p={{ x: x + 2.75 + nod, y: y + 0.2, way: -90 }} id={`walk${POSES / 2}`} /><circle cx={f(x + nod)} cy={f(y + 0.1)} r={f(0.3 + 0.2 * Math.sin((TAU * t) / 70))} fill="#FBE79A" stroke={INK} strokeWidth="0.1" /></g>; })()}
       {/* it is dark in the hive: only the dance floor is lit for us */}
-      {look === "dance" && <circle cx={DANCE[0]} cy={DANCE[1]} r="60" fill="url(#beehive-floor)" />}
+      {look === "dance" && <Own.circle cx={DANCE[0]} cy={DANCE[1]} r="60" fill="url(#beehive-floor)" />}
       {followers.map((p, i) => <Bee key={i} p={p} id={walks(p)} />)}
       {look === "dance" && <path d={`M${range(141).map((i) => { const p = danceAt(i); return `${f(p.x)} ${f(p.y)}`; }).join("L")}Z`} fill="none" stroke="#FFF6D8" strokeWidth="0.32" strokeDasharray="1 0.9" opacity={f(0.75 * minJerk((t - 142) / 16))} />}
       <Dancer t={t} />
       {/* the queen, a white dot on her chest as beekeepers mark the year 2026, and her court */}
-      {look === "court" && <circle cx={queen.x} cy={queen.y} r="75" fill="url(#beehive-court)" />}
+      {look === "court" && <Own.circle cx={queen.x} cy={queen.y} r="75" fill="url(#beehive-court)" />}
       {court.map((p, i) => <Bee key={i} p={p} id={walks(p)} />)}<Bee p={queen} id={`queen${gait(t * 0.7)}`} />
     </g>
   );
@@ -218,9 +219,9 @@ const Traffic: React.FC<{ t: number }> = ({ t }) => {
       {range(16).map((i) => { const out = i % 2 === 0; const age = wrap(t + i * 13.1, 42); const p = age / 42; const x = (out ? 36 : 88) + rnd(i, 95) * 34 + (out ? -1 : 1) * 8 * (out ? p : 1 - p) ** 2; const way = 1.5 * age; const y = out ? BOARD_Y + 2 + way * 0.4 : BOARD_Y + 22 - way * 0.4; return <circle key={i} cx={f(x)} cy={f(y)} r="0.7" fill="#FFF6D8" stroke={INK} strokeWidth="0.2" opacity={f(0.85 * Math.sin(p * Math.PI))} />; })}
       {range(6).map((i) => <Bee key={i} p={{ x: 40 + i * 6.2, y: BOARD_Y + 4.6 + (i % 2) * 1.4, way: 2 * Math.sin((TAU * t) / 70 + i) }} id="fan" size={0.27} />)}
       {startsAt(t).map((b) => b.seen > 0 && <g key={`s${b.key}`} opacity={f(b.seen)}>{b.fly < 1 && <Bee p={b} id={`walk${gait(t)}`} size={0.27} />}{b.fly > 0 && <g opacity={f(b.fly)}><Bee p={b} id="fly" size={0.27} /></g>}</g>)}
-      {landingsAt(t).map((b) => <g key={`l${b.key}`} opacity={f(b.seen)}><g transform={`translate(${f(b.x)} ${f(b.y)}) rotate(${f3(b.way)}) scale(0.27)`}>{b.fly > 0 && <path opacity={f(b.fly)} d={`M-3 2L-5 ${f(9 - 9 * (1 - b.up))}M3 2L5 ${f(9 - 9 * (1 - b.up))}M-3 -2L-6 ${f(-1 - 7 * (1 - b.up))}M3 -2L6 ${f(-1 - 7 * (1 - b.up))}`} {...line} strokeWidth="1.3" fill="none" />}{b.fly < 1 && <use href={`#beehive-walk${b.walks ? gait(t) : 0}`} />}{b.fly > 0 && <use href="#beehive-fly" opacity={f(b.fly)} />}{b.pollen >= 0 && <Baskets fill={POLLEN[b.pollen]} />}</g></g>)}
+      {landingsAt(t).map((b) => <g key={`l${b.key}`} opacity={f(b.seen)}><g transform={`translate(${f(b.x)} ${f(b.y)}) rotate(${f3(b.way)}) scale(0.27)`}>{b.fly > 0 && <path opacity={f(b.fly)} d={`M-3 2L-5 ${f(9 - 9 * (1 - b.up))}M3 2L5 ${f(9 - 9 * (1 - b.up))}M-3 -2L-6 ${f(-1 - 7 * (1 - b.up))}M3 -2L6 ${f(-1 - 7 * (1 - b.up))}`} {...line} strokeWidth="1.3" fill="none" />}{b.fly < 1 && <Own.use href={`#beehive-walk${b.walks ? gait(t) : 0}`} />}{b.fly > 0 && <Own.use href="#beehive-fly" opacity={f(b.fly)} />}{b.pollen >= 0 && <Baskets fill={POLLEN[b.pollen]} />}</g></g>)}
       {/* guard with lifted front legs */}
-      <g transform={`translate(121 ${f(BOARD_Y + 3)}) rotate(${f3(64 + 6 * rise)}) scale(0.29)`}>{rise > 0.05 && <path opacity={f(Math.min(1, rise * 3))} d={`M-3 -4L-6 ${f(-8 - 4 * rise)}L-4 ${f(-11 - 7 * rise)}M3 -4L6 ${f(-8 - 4 * rise)}L4 ${f(-11 - 7 * rise)}`} fill="none" {...line} strokeWidth="1.6" />}<use href="#beehive-walk0" /></g>
+      <g transform={`translate(121 ${f(BOARD_Y + 3)}) rotate(${f3(64 + 6 * rise)}) scale(0.29)`}>{rise > 0.05 && <path opacity={f(Math.min(1, rise * 3))} d={`M-3 -4L-6 ${f(-8 - 4 * rise)}L-4 ${f(-11 - 7 * rise)}M3 -4L6 ${f(-8 - 4 * rise)}L4 ${f(-11 - 7 * rise)}`} fill="none" {...line} strokeWidth="1.6" />}<Own.use href="#beehive-walk0" /></g>
       {q > 0 && q < 46 && <g opacity={f(minJerk(q / 12) * minJerk((46 - q) / 14))} transform={`translate(${f(wasp[0])} ${f(wasp[1])}) rotate(${f3(-118 + 200 * minJerk((q - 16) / 18))}) scale(0.3)`}><BlurredWings back={4} /><path d="M0 4C4.6 5 4.8 10 0 18C-4.8 10 -4.6 5 0 4Z" fill="#F6CF1E" {...line} strokeWidth="1.3" /><path d="M-3.2 7.6Q0 9.4 3.2 7.6M-3 10.8Q0 12.6 3 10.8M-1.8 14Q0 15 1.8 14" fill="none" stroke={INK} strokeWidth="1.6" /><path d="M0 2V5" {...line} strokeWidth="1.8" /><ellipse cy="-1" rx="3.2" ry="4" fill={INK} /><path d="M-1.6 -2.6V0.6M1.6 -2.6V0.6" stroke="#F6CF1E" strokeWidth="0.9" /><circle cy="-7" r="2.8" fill="#F6CF1E" {...line} strokeWidth="1.1" /><path d="M-1 -9.4L-3.6 -13M1 -9.4L3.6 -13" {...line} strokeWidth="0.9" /></g>}
     </g>
   );
@@ -257,7 +258,7 @@ const FieldMap: React.FC<{ t: number; turn: number }> = ({ t, turn }) => {
       <g transform={`translate(${hx} ${hy})`}>
         <Wedge long={long} up={1} turn={turn}><g transform={`translate(0 ${-long - 5})`}><SmallSun r={5} /></g></Wedge>{turn > 0.95 && <Degrees at={[0, 0]} far={34} />}
         <g transform={`translate(${f(tx)} ${f(ty)}) scale(0.62)`}><path d="M-2.4 17L-1.4 2H1.4L2.4 17Z" fill="#7A4E2B" {...line} strokeWidth="1.6" /><path d="M0 -20C9 -20 13 -12 11.4 -6.6C15 -1 10 6 4 5C0 8 -7 8 -9 4C-15 3 -15 -5 -11 -8C-11 -15 -6 -20 0 -20Z" fill="#5FAE46" {...line} strokeWidth="2.2" />{range(12).map((i) => <circle key={i} cx={f(-9 + rnd(i, 98) * 18)} cy={f(-15 + rnd(i, 99) * 18)} r="1.4" fill="#FFF3B0" stroke={INK} strokeWidth="0.4" />)}</g>
-        {q > 0 && q < 1 && <g transform={`translate(${f(bx)} ${f(by)}) rotate(${FLOWERS}) scale(0.32)`}><use href="#beehive-fly" /></g>}
+        {q > 0 && q < 1 && <g transform={`translate(${f(bx)} ${f(by)}) rotate(${FLOWERS}) scale(0.32)`}><Own.use href="#beehive-fly" /></g>}
         <path d="M-6 9H6V-1H-6Z" fill={WOOD.fill} {...line} strokeWidth="1.4" /><path d="M-7.4 -3H7.4V-0.4H-7.4Z" fill="#C6CBD1" {...line} strokeWidth="1.2" /><path d="M-3.4 6.6H3.4" {...line} strokeWidth="1.5" />
       </g>
     </g>
@@ -344,14 +345,14 @@ const Glass: React.FC<{ t: number; stop: Stop }> = ({ t, stop }) => {
     <g>
       <g transform={`translate(${f(x)} ${f(y)}) scale(${open.toFixed(4)})`}>
         <Rim r={RADIUS} handle={(dances ? 34 - 34 * map : 28) + 10 * (1 - open)} />
-        <g clipPath="url(#beehive-lens)"><rect x="-46" y="-46" width="92" height="92" fill="#24130A" /><g transform={lens}><CombFrame t={t} look={stop.look} /></g>
+        <Own.g clipPath="url(#beehive-lens)"><rect x="-46" y="-46" width="92" height="92" fill="#24130A" /><g transform={lens}><CombFrame t={t} look={stop.look} /></g>
           {shown > 0.01 && <g opacity={f(shown)}><g transform={`translate(${f(start[0])} ${f(start[1])})`}><Wedge long={38} up={minJerk((t - 174) / 10)} turn={turn}><g transform="translate(0 -40)"><SmallSun r={4.4} /></g></Wedge></g><g transform={lens}><Dancer t={t} /></g>{turn > 0.95 && <Degrees at={start} far={27} />}</g>}
-        </g><Glint r={RADIUS} />
+        </Own.g><Glint r={RADIUS} />
       </g>
-      {map > 0.01 && <g><g transform={`translate(147 82) scale(${map.toFixed(4)})`}><Rim r={RADIUS} /><g clipPath="url(#beehive-lens)"><FieldMap t={t} turn={turn} /></g><Glint r={RADIUS} /></g>
+      {map > 0.01 && <g><g transform={`translate(147 82) scale(${map.toFixed(4)})`}><Rim r={RADIUS} /><Own.g clipPath="url(#beehive-lens)"><FieldMap t={t} turn={turn} /></Own.g><Glint r={RADIUS} /></g>
         {/* one second of dancing is about one kilometre of way */}
         <g opacity={f(clamp01(map * 3 - 2))}><Tag x={54} y={134} w={62}><rect x="-27" y="-3.6" width="37" height="7.2" rx="2" fill={PAPER} stroke={INK} strokeWidth="1.1" /><rect x="-27" y="-3.6" width={f(37 * now.run)} height="7.2" rx="2" fill="#F2A71E" stroke={INK} strokeWidth="1.1" /><text x="20.5" y="3.7" fontSize="11" textAnchor="middle" fill={INK} {...text}>1 s</text></Tag><Tag x={147} y={134} w={34}><text y="3.9" fontSize="11" textAnchor="middle" fill={INK} {...text}>1 km</text></Tag></g></g>}
-      {cut > 0.01 && <g transform={`translate(52 100) scale(${f4(cut)})`}><Rim r={30} /><g clipPath="url(#beehive-round)"><Cut t={t} /></g><Glint r={30} /></g>}
+      {cut > 0.01 && <g transform={`translate(52 100) scale(${f4(cut)})`}><Rim r={30} /><Own.g clipPath="url(#beehive-round)"><Cut t={t} /></Own.g><Glint r={30} /></g>}
     </g>
   );
 };
@@ -368,9 +369,9 @@ export const BeehiveObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <clipPath id="beehive-lens"><circle r={RADIUS} /></clipPath><clipPath id="beehive-round"><circle r="30" /></clipPath>
-        <radialGradient id="beehive-floor"><stop offset="0.13" stopColor="#1A0C04" stopOpacity="0" /><stop offset="0.24" stopColor="#1A0C04" stopOpacity="0.62" /><stop offset="1" stopColor="#1A0C04" stopOpacity="0.72" /></radialGradient><radialGradient id="beehive-court"><stop offset="0.11" stopColor="#1A0C04" stopOpacity="0" /><stop offset="0.17" stopColor="#1A0C04" stopOpacity="0.55" /><stop offset="1" stopColor="#1A0C04" stopOpacity="0.62" /></radialGradient>
-        <radialGradient id="beehive-warm"><stop offset="0" stopColor="#FFB04A" stopOpacity="0.2" /><stop offset="1" stopColor="#FFB04A" stopOpacity="0" /></radialGradient>
+        <Own.clipPath id="beehive-lens"><circle r={RADIUS} /></Own.clipPath><Own.clipPath id="beehive-round"><circle r="30" /></Own.clipPath>
+        <Own.radialGradient id="beehive-floor"><stop offset="0.13" stopColor="#1A0C04" stopOpacity="0" /><stop offset="0.24" stopColor="#1A0C04" stopOpacity="0.62" /><stop offset="1" stopColor="#1A0C04" stopOpacity="0.72" /></Own.radialGradient><Own.radialGradient id="beehive-court"><stop offset="0.11" stopColor="#1A0C04" stopOpacity="0" /><stop offset="0.17" stopColor="#1A0C04" stopOpacity="0.55" /><stop offset="1" stopColor="#1A0C04" stopOpacity="0.62" /></Own.radialGradient>
+        <Own.radialGradient id="beehive-warm"><stop offset="0" stopColor="#FFB04A" stopOpacity="0.2" /><stop offset="1" stopColor="#FFB04A" stopOpacity="0" /></Own.radialGradient>
         {Defs}
       </defs>
       {Grass}{flyers.filter((b) => !b.near).map(Flyer)}{BoxBack}

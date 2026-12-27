@@ -2,6 +2,7 @@ import { BEGIN, FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, 
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * A steel ball goes through a window: the pane stands still, cracks, hangs in pieces, falls, and then the film runs
@@ -61,8 +62,8 @@ export const GlassObject: Draw = ({ t: time }) => {
         <rect x={X - 15} y={Y - 15} width={PW + 30} height={PH + 30} rx="2" fill={WOOD} {...o} strokeWidth={4.4} />
         <path d={`M${X - 15} ${Y - 15} L${X} ${Y} M${X + PW + 15} ${Y - 15} L${X + PW} ${Y} M${X - 15} ${Y + PH + 15} L${X} ${Y + PH} M${X + PW + 15} ${Y + PH + 15} L${X + PW} ${Y + PH}`} stroke={INK} strokeWidth="1.6" />
         <path d={`M${X + PW + 3} ${Y + 2} L${X + PW + 12} ${Y - 9} V${Y + PH + 9} L${X + PW + 3} ${Y + PH} Z M${X + 3} ${Y + PH + 4} H${X + PW - 2} L${X + PW + 9} ${Y + PH + 12} H${X - 9} Z`} fill={WOOD_D} opacity="0.7" />
-        <clipPath id="glass-pane"><rect x={X} y={Y} width={PW} height={PH} /></clipPath>
-        <g clipPath="url(#glass-pane)">
+        <Own.clipPath id="glass-pane"><rect x={X} y={Y} width={PW} height={PH} /></Own.clipPath>
+        <Own.g clipPath="url(#glass-pane)">
           <Outside t={c} />
           {ball.isBehind && s > RELEASE && steel}
           {/* what still stands in the frame */}
@@ -88,7 +89,7 @@ export const GlassObject: Draw = ({ t: time }) => {
               {s < RELEASE + 16 && <circle opacity={1 - soften(s, RELEASE, RELEASE + 16)} cx={HIT[0]} cy={HIT[1]} r={Math.min(3.4, 1 + since * 0.4)} fill={PAPER} stroke={EDGE} strokeWidth="0.8" />}
             </>
           )}
-        </g>
+        </Own.g>
         {ball.isBehind && s <= RELEASE && steel}
         {/* putty and the inner edge of the frame */}
         <rect x={X} y={Y} width={PW} height={PH} fill="none" stroke={INK} strokeWidth="3" /><rect x={X + 2} y={Y + 2} width={PW - 4} height={PH - 4} fill="none" stroke="#E4DFCF" strokeWidth="1.4" opacity="0.8" />

@@ -2,6 +2,7 @@ import { BEGIN, CRASH, HIT, LATE, LATE_DOWN, MARBLE, SLAB, type Stone, anglesAt,
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * Dominoes on a green felt table: a marble rolls down a ramp and tips the first of 43 stones; the wave runs along the
@@ -104,9 +105,9 @@ export const DominoObject: Draw = ({ t: time }) => {
     <g opacity={ease(time, 0, 5)} transform={`translate(0 ${((1 - up) * 40 + quake).toFixed(2)})`}>
       {/* table: wooden frame, green felt */}
       <path d={`M7 50 V185 Q7 189 11 189 H189 Q193 189 193 185 V50 Z`} fill="#8A552C" {...o} /><path d={board(-93, -54, 93, 129)} fill="#B9793F" {...o} /><path d={board(-86, -47, 86, 122)} fill="#5FAE83" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
-      <clipPath id="domino-felt"><path d={board(-85, -46, 85, 121)} /></clipPath><path d={board(-86, 114, 86, 122)} fill={INK} opacity="0.14" /><path d="M20 185.4 H92 M112 185.4 H176" stroke="#C98A4E" strokeWidth="1.8" strokeLinecap="round" />
+      <Own.clipPath id="domino-felt"><path d={board(-85, -46, 85, 121)} /></Own.clipPath><path d={board(-86, 114, 86, 122)} fill={INK} opacity="0.14" /><path d="M20 185.4 H92 M112 185.4 H176" stroke="#C98A4E" strokeWidth="1.8" strokeLinecap="round" />
       <g fill="none" stroke="#8ACBA6" strokeWidth="1.1" strokeLinecap="round" opacity="0.7">{range(26).map((i) => { const [x, y] = see([-80 + ((i * 61) % 160), -42 + ((i * 47) % 158), 0]); return <path key={i} d={`M${x} ${y} h${2 + (i % 3)}`} />; })}</g>
-      <path d={range(SLAB + 1).filter((i) => rise(i) < 2).map((i) => shadowOf(stones[i], angles[i], 0)).join("") + shadowOf(LATE, late, 0)} fill="#123D2A" fillRule="nonzero" opacity="0.3" clipPath="url(#domino-felt)" />
+      <Own.path d={range(SLAB + 1).filter((i) => rise(i) < 2).map((i) => shadowOf(stones[i], angles[i], 0)).join("") + shadowOf(LATE, late, 0)} fill="#123D2A" fillRule="nonzero" opacity="0.3" clipPath="url(#domino-felt)" />
       {/* ramp with the marble */}
       <g strokeLinejoin="round">{(() => { const [a, b, c, e] = [see([-92.5, 100, 14]), see([-86, 100, 13]), see([-73, 100, 0]), see([-92.5, 100, 0])]; const deep = 8 * S; return <><path d={poly([[a[0], a[1] - deep], [b[0], b[1] - deep], [c[0], c[1] - deep], c, b, a])} fill="#E8B777" stroke={INK} strokeWidth="2.6" /><path d={poly([a, b, c, e])} fill="#C98A4E" stroke={INK} strokeWidth="2.6" /></>; })()}</g>
       <g transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)})`}><ellipse cx="1.6" cy="3.8" rx="4.4" ry="2.2" fill="#123D2A" opacity={0.35 * (1 - soften(marble.z, 0, 4))} /><circle r={MARBLE} fill="#E5484D" stroke={INK} strokeWidth="1.7" /><path d="M-2 0.8 Q0 -1.8 2.2 0.6" fill="none" stroke="#FFC53D" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${(((marble.x + 90) / MARBLE) * 57.3).toFixed(3)})`} /><circle cx="-1.1" cy="-1.3" r="0.75" fill={PAPER} /></g>

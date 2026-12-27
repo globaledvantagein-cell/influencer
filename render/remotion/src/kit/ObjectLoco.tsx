@@ -1,6 +1,7 @@
 import { puff, soft } from "./calm";
 import { BEATS, GEAR, cocksAt, gearAt, notchAt, sandAt, slipAt, steamAt, turnsAt, wayAt } from "./locoMotion";
 import { type Draw, INK, PAPER } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A small steam engine leaves a halt in the morning: hiss, slipping wheels, sand, then beat after beat. Every rod of the
@@ -65,7 +66,7 @@ export const LocoObject: Draw = ({ t }) => {
   const [cylX, cylY] = at([64, 0]);
   return (
     <g opacity={soft(t, 0, 14)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><clipPath id="loco-land"><path d={ISLAND} /></clipPath></defs>
+      <defs><Own.clipPath id="loco-land"><path d={ISLAND} /></Own.clipPath></defs>
       <g transform="translate(6 11) scale(0.94)">
         {/* morning sun and a cloud float free */}
         <circle cx="34" cy="44" r="11" fill="#FFD75E" {...line} strokeWidth="2.6" />{range(10).map((i) => <path key={i} d="M0 -15 V-19" stroke="#F2A81D" strokeWidth="2.6" strokeLinecap="round" transform={`translate(34 44) rotate(${i * 36 + t * 0.25})`} />)}
@@ -83,7 +84,7 @@ export const LocoObject: Draw = ({ t }) => {
         {roar > 0.02 && range(7).map((i) => { const k = (t * 0.0585 + i / 7) % 1; return <circle key={i} cx={157 + Math.sin(i * 2.3 + t * 0.15) * 3 * (0.4 + k)} cy={60 - 48 * k} r={3.4 + 7 * k} fill={i % 3 ? "#D9E0EA" : "#B9C4D3"} stroke="#8E99AB" strokeWidth="0.8" opacity={roar * puff(k)} />; })}
         {roar > 0.1 && range(5).map((i) => { const k = (t * 0.027 + i * 0.21) % 1; return <circle key={i} cx={157 + (i - 2) * 7 * k} cy={58 - 40 * k + 58 * k * k} r="1" fill="#FF8A3C" opacity={roar * puff(k)} />; })}
         {/* track: ballast, sleepers, rail */}
-        <path d={ISLAND} fill="#B9AD9B" {...line} strokeWidth="4" /><g clipPath="url(#loco-land)"><path d="M0 184 Q20 180 42 184 T98 185 T150 184 T200 181 V200 H0 Z" fill="#8A6B4C" /><path d="M0 184 Q20 180 42 184 T98 185 T150 184 T200 181" fill="none" {...line} strokeWidth="1.6" />{range(26).map((i) => <circle key={i} cx={(bend(i * 9.4 - way, 244) - 20).toFixed(2)} cy={RAIL + 9 + rnd(i, 3) * 6} r={1 + rnd(i, 4) * 1.2} fill="#8D806D" />)}</g>
+        <path d={ISLAND} fill="#B9AD9B" {...line} strokeWidth="4" /><Own.g clipPath="url(#loco-land)"><path d="M0 184 Q20 180 42 184 T98 185 T150 184 T200 181 V200 H0 Z" fill="#8A6B4C" /><path d="M0 184 Q20 180 42 184 T98 185 T150 184 T200 181" fill="none" {...line} strokeWidth="1.6" />{range(26).map((i) => <circle key={i} cx={(bend(i * 9.4 - way, 244) - 20).toFixed(2)} cy={RAIL + 9 + rnd(i, 3) * 6} r={1 + rnd(i, 4) * 1.2} fill="#8D806D" />)}</Own.g>
         {range(17).map((i) => { const x = bend(i * 14 - way, 238) - 18; const k = grown(x + 4, 6); return k > 0.05 ? <path key={i} d={`M${(x + 4 - 4 * k).toFixed(2)} ${RAIL + 3} h${(8 * k).toFixed(2)} v4.6 h${(-8 * k).toFixed(2)} Z`} fill="#7A5638" {...line} strokeWidth="1.4" /> : null; })}<path d={`M11 ${RAIL + 1.6} H189`} {...line} strokeWidth="5" /><path d={`M11 ${RAIL + 1} H189`} stroke={STEEL} strokeWidth="1.8" strokeLinecap="round" />
         <g transform={`translate(0 ${nod.toFixed(2)})`}>
 

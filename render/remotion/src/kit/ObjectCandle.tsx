@@ -2,6 +2,7 @@ import { DRIPS, GUST, LAPSE, LOOP, SNUFF, bellowsAt, capAt, draughtAt, dripAt, e
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { swell } from "./motion";
 import { soften, tint } from "./softSteps";
+import { Own } from "./ownIds";
 
 /**
  * A candle and the small machine round it, all on one board. The flame has its real zones: a blue cup at the foot, a dark
@@ -71,13 +72,13 @@ export const CandleObject: Draw = ({ t }) => {
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs>
-        <radialGradient id="candle-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={edge - 26} r="84"><stop offset="0" stopColor="#FFC24A" stopOpacity="0.85" /><stop offset="0.3" stopColor="#FFC765" stopOpacity="0.5" /><stop offset="0.65" stopColor="#FFD68E" stopOpacity="0.2" /><stop offset="1" stopColor="#FFE3B0" stopOpacity="0" /></radialGradient>
-        <linearGradient id="candle-wax" gradientUnits="userSpaceOnUse" x1="0" y1={edge} x2="0" y2={edge + 34}><stop offset="0" stopColor="#FFB765" /><stop offset="0.45" stopColor="#FFD79C" stopOpacity="0.75" /><stop offset="1" stopColor="#FFE9C4" stopOpacity="0" /></linearGradient>
-        <linearGradient id="candle-smoke" gradientUnits="userSpaceOnUse" x1="0" y1={edge - 104} x2="0" y2={edge - 8}><stop offset="0" stopColor="#8A93A8" stopOpacity="0" /><stop offset="0.45" stopColor="#8A93A8" stopOpacity="0.5" /><stop offset="1" stopColor="#7A8499" stopOpacity="0.85" /></linearGradient>
-        <clipPath id="candle-body"><path d={`M${CX - HALF} ${edge} H${CX + HALF} V${FOOT + 2} H${CX - HALF} Z`} /></clipPath>
+        <Own.radialGradient id="candle-glow" gradientUnits="userSpaceOnUse" cx={CX} cy={edge - 26} r="84"><stop offset="0" stopColor="#FFC24A" stopOpacity="0.85" /><stop offset="0.3" stopColor="#FFC765" stopOpacity="0.5" /><stop offset="0.65" stopColor="#FFD68E" stopOpacity="0.2" /><stop offset="1" stopColor="#FFE3B0" stopOpacity="0" /></Own.radialGradient>
+        <Own.linearGradient id="candle-wax" gradientUnits="userSpaceOnUse" x1="0" y1={edge} x2="0" y2={edge + 34}><stop offset="0" stopColor="#FFB765" /><stop offset="0.45" stopColor="#FFD79C" stopOpacity="0.75" /><stop offset="1" stopColor="#FFE9C4" stopOpacity="0" /></Own.linearGradient>
+        <Own.linearGradient id="candle-smoke" gradientUnits="userSpaceOnUse" x1="0" y1={edge - 104} x2="0" y2={edge - 8}><stop offset="0" stopColor="#8A93A8" stopOpacity="0" /><stop offset="0.45" stopColor="#8A93A8" stopOpacity="0.5" /><stop offset="1" stopColor="#7A8499" stopOpacity="0.85" /></Own.linearGradient>
+        <Own.clipPath id="candle-body"><path d={`M${CX - HALF} ${edge} H${CX + HALF} V${FOOT + 2} H${CX - HALF} Z`} /></Own.clipPath>
       </defs>
       <g>
-        <circle cx={CX} cy={edge - 26} r="84" fill="url(#candle-glow)" opacity={light.toFixed(3)} />
+        <Own.circle cx={CX} cy={edge - 26} r="84" fill="url(#candle-glow)" opacity={light.toFixed(3)} />
         {/* the board everything stands on */}
         <path d="M13 176 H187 Q193 176 192 182 Q191 192 184 192 H16 Q9 192 8 182 Q7 176 13 176 Z" fill="#8A5A3A" {...line} strokeWidth="3.4" /><path d="M15 181 q40 -1.4 78 0.4 M150 181 q18 -1 35 0 M20 187 q30 1 52 0 M96 187.4 q40 -1.2 82 0" fill="none" stroke="#5F3B24" strokeWidth="1.2" strokeLinecap="round" />
         {/* left post: clock, bellows that open slowly and blow */}
@@ -97,7 +98,7 @@ export const CandleObject: Draw = ({ t }) => {
         {/* post of the cap, on the holder */}
         <g {...line}><path d={`M${POST} ${FOOT} V9`} strokeWidth="5.8" /><path d={`M${POST} ${FOOT} V9`} stroke={BRASS} strokeWidth="2.4" /><circle cx={POST} cy="9" r="3" fill={BRASS} strokeWidth="1.8" /></g>
         {/* candle */}
-        <g {...line}><path d={`M${CX - HALF} ${edge} V${FOOT} Q${CX} ${FOOT + 5} ${CX + HALF} ${FOOT} V${edge} Z`} fill={WAX} strokeWidth="3" /><g clipPath="url(#candle-body)"><path d={`M${CX + 9} ${edge} H${CX + HALF} V${FOOT + 4} H${CX + 5} Z`} fill={WAX_D} stroke="none" opacity="0.8" /><rect x={CX - HALF} y={edge} width={HALF * 2} height="36" fill="url(#candle-wax)" stroke="none" opacity={light} /></g></g>
+        <g {...line}><path d={`M${CX - HALF} ${edge} V${FOOT} Q${CX} ${FOOT + 5} ${CX + HALF} ${FOOT} V${edge} Z`} fill={WAX} strokeWidth="3" /><Own.g clipPath="url(#candle-body)"><path d={`M${CX + 9} ${edge} H${CX + HALF} V${FOOT + 4} H${CX + 5} Z`} fill={WAX_D} stroke="none" opacity="0.8" /><Own.rect x={CX - HALF} y={edge} width={HALF * 2} height="36" fill="url(#candle-wax)" stroke="none" opacity={light} /></Own.g></g>
         {/* wax that ran down: quick, then slow, then matt */}
         {DRIPS.map((d, i) => { const k = dripAt(i, s); if (k <= 0.0005) return null; const seen = Math.min(1, k * 14); const far = d.far * k; const [x, y0] = [CX + d.x, edge + 1]; const y1 = Math.min(FOOT - 1, y0 + far); const matt = mattAt(i, s); const w = d.w / 2; const head = 1 + 0.55 * k; return <g key={i} {...line} opacity={seen}><path d={`M${x - w - 1.6} ${y0 - 1.4} Q${x - w} ${y0 + 4} ${x - w * 0.8} ${(y0 + y1) / 2} Q${x - w * head} ${y1 - 4} ${x - w * head * 0.92} ${y1 - 1} A${w * head * 0.94} ${w * head * 0.94} 0 0 0 ${x + w * head * 0.92} ${y1 - 1} Q${x + w * head} ${y1 - 4} ${x + w * 0.8} ${(y0 + y1) / 2} Q${x + w} ${y0 + 4} ${x + w + 1.6} ${y0 - 1.4} Z`} fill={tint("#FFE2AE", "#FBF3DF", matt)} strokeWidth="1.8" /><path d={`M${x - w * 0.4} ${y0 + 5} V${Math.max(y0 + 6, y1 - 5)}`} stroke={PAPER} strokeWidth={1.7 - matt * 0.7} opacity={1 - matt * 0.55} /></g>; })}
         {range(4).map((i) => <path key={i} d={`M${CX - 24 + i * 14} ${FOOT + 1.6} q2 -5 6 -4.4 q5 0.4 5 5 Z`} fill="#FBF3DF" {...line} strokeWidth="1.7" />)}
@@ -107,7 +108,7 @@ export const CandleObject: Draw = ({ t }) => {
         {/* smoke: a smooth thread that begins to swing and curls */}
         {smoky > 0 && smokeAge > 0 && [1, -1].map((side) => {
           const top = smokeAge * 4.4; const points = range(48).flatMap((i) => { const h = Math.min(i * 2.1, top - 0.01 + i * 1e-4); const q = smokeAt(h, smokeAge, s); if (!q || (side < 0 && h < 26)) return []; const away = wind * 16 * (h / 60); const grow = side < 0 ? Math.min(1, (h - 26) / 16) : 1; return [{ x: tip[0] + q.x * side * (side < 0 ? 0.7 : 1) + away, y: tip[1] - h, half: q.half * grow * (1 - 0.75 * soften(h, top - 16, top)) }]; });
-          return points.length > 2 && <path key={side} d={poly([...points.map((q): P2 => [q.x - q.half, q.y]), ...points.map((q): P2 => [q.x + q.half, q.y]).reverse()])} fill="url(#candle-smoke)" opacity={(smoky * Math.min(1, (92 - smokeAge) / 26) * (side < 0 ? 0.6 : 1)).toFixed(3)} strokeLinejoin="round" />;
+          return points.length > 2 && <Own.path key={side} d={poly([...points.map((q): P2 => [q.x - q.half, q.y]), ...points.map((q): P2 => [q.x + q.half, q.y]).reverse()])} fill="url(#candle-smoke)" opacity={(smoky * Math.min(1, (92 - smokeAge) / 26) * (side < 0 ? 0.6 : 1)).toFixed(3)} strokeLinejoin="round" />;
         })}
         {burn > 0.004 && <Flame x={CX + 1} y={base} t={s} long={long} />}
         <path d={poly(wick, true)} fill="none" stroke="#241A16" strokeWidth="1.9" strokeLinecap="round" />{ember > 0.02 && <circle cx={tip[0]} cy={tip[1]} r="1.7" fill="#FF7A2E" opacity={ember} />}{ember > 0.02 && <circle cx={tip[0]} cy={tip[1]} r="0.8" fill="#FFE08A" opacity={ember} />}

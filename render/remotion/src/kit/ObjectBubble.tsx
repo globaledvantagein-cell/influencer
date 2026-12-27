@@ -1,6 +1,7 @@
 import { APART, BANDS, BIG, BLOW, BURST, HEAD, LET_GO, LOOP, MEET, RING, SEAT, SMALL, SNAP, SPRAY, WALL, bandLines, bulgeAt, centreAt, knockAt, part, radiusAt, ringAt, seedAt, smallAt, sprayAt, tearAt } from "./bubbleMotion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { cruise, during } from "./softSteps";
+import { Own } from "./ownIds";
 
 /**
  * A soap bubble on a small patch of lawn: a ring rises out of a jar, a small fan blows the film out of it, the bubble
@@ -20,17 +21,17 @@ const Film = ({ id, path, x, y, r, t, knock, swing = 0 }: { id: string; path: st
   const lines = bandLines(x, y, r, t, knock);
   return (
     <g>
-      <defs><clipPath id={`${id}-c`}><path d={path} /></clipPath><radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r * 1.03}><stop offset="0" stopColor="#fff" stopOpacity="0.5" /><stop offset="0.62" stopColor="#fff" stopOpacity="0.6" /><stop offset="0.86" stopColor="#fff" stopOpacity="0.88" /><stop offset="1" stopColor="#fff" stopOpacity="1" /></radialGradient><mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><rect width="200" height="200" fill={`url(#${id}-g)`} /></mask></defs>
-      <g clipPath={`url(#${id}-c)`}>
+      <defs><Own.clipPath id={`${id}-c`}><path d={path} /></Own.clipPath><Own.radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r * 1.03}><stop offset="0" stopColor="#fff" stopOpacity="0.5" /><stop offset="0.62" stopColor="#fff" stopOpacity="0.6" /><stop offset="0.86" stopColor="#fff" stopOpacity="0.88" /><stop offset="1" stopColor="#fff" stopOpacity="1" /></Own.radialGradient><Own.mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><Own.rect width="200" height="200" fill={`url(#${id}-g)`} /></Own.mask></defs>
+      <Own.g clipPath={`url(#${id}-c)`}>
         <path d={path} fill="#D6EEF6" opacity="0.55" />
-        <g mask={`url(#${id}-m)`}>{lines.map((l, i) => (l[13][1] > y + r * 1.06 && l[0][1] > y + r * 1.06 && l[26][1] > y + r * 1.06 ? null : <path key={i} d={poly([...l, [x + r * 1.2, y + r * 1.2], [x - r * 1.2, y + r * 1.2]])} fill={BANDS[i].colour} opacity={i === 0 ? 0.35 : 1} />))}</g>
+        <Own.g mask={`url(#${id}-m)`}>{lines.map((l, i) => (l[13][1] > y + r * 1.06 && l[0][1] > y + r * 1.06 && l[26][1] > y + r * 1.06 ? null : <path key={i} d={poly([...l, [x + r * 1.2, y + r * 1.2], [x - r * 1.2, y + r * 1.2]])} fill={BANDS[i].colour} opacity={i === 0 ? 0.35 : 1} />))}</Own.g>
         {/* the garden once more, small and upside down on the back wall */}
         <path d={`M${x - r} ${y - r * 0.2} Q${x - r * 0.4} ${y - r * 0.52} ${x} ${y - r * 0.4} T${x + r} ${y - r * 0.3} V${y - r} H${x - r} Z`} fill="#2E6B57" opacity="0.16" />
         {/* the window: upright and curved on the front, smaller and upside down on the back */}
         <g transform={`translate(${(x - r * 0.42 - swing).toFixed(2)} ${(y - r * 0.4 + swing * 0.5).toFixed(2)}) scale(${(r / 47).toFixed(4)}) rotate(-34)`} fill={PAPER}><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z" opacity="0.92" /><path d="M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.74" /></g>
         <g transform={`translate(${(x + r * 0.44 + swing).toFixed(2)} ${(y + r * 0.46 - swing * 0.5).toFixed(2)}) scale(${(r / 47 * 0.62).toFixed(4)}) rotate(146)`} fill="#FFF3CF"><path d="M-12 -5 Q-6.4 -8 -1 -8.6 V1.4 Q-6 2 -10.6 4 Z M1 -8.8 Q7 -8.8 12.6 -6.6 L11 3.4 Q6 1.4 1 1.3 Z M-10.2 6 Q-5.6 3.8 -1 3.4 V9.8 Q-4.8 10.2 -8.6 12 Z M1 3.3 Q6 3.4 10.6 5.3 L9.2 11.4 Q5 9.8 1 9.7 Z" opacity="0.6" /></g>
         <path d={path} fill="none" stroke={PAPER} strokeWidth={r > 25 ? 8 : 5} opacity="0.5" />
-      </g>
+      </Own.g>
       <path d={path} fill="none" stroke={INK} strokeWidth={r > 25 ? 2.6 : 2} strokeLinejoin="round" />
     </g>
   );
@@ -61,7 +62,7 @@ export const BubbleObject: Draw = ({ t }) => {
   const shaftX = 17;
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><clipPath id="bubble-rest"><path d={`M0 ${edge.toFixed(2)} H200 V200 H0 Z`} /></clipPath></defs>
+      <defs><Own.clipPath id="bubble-rest"><path d={`M0 ${edge.toFixed(2)} H200 V200 H0 Z`} /></Own.clipPath></defs>
       <g>
         {/* dandelion in seed, behind the jar */}
         {(() => { const sway = 1.6 * Math.sin((s / LOOP) * Math.PI * 6) + 1.8 * breath * Math.sin(s * 0.16); const [hx, hy] = [HEAD[0] + sway, HEAD[1]]; return <g><path d={`M72 ${TABLE} Q73 150 ${hx} ${hy}`} fill="none" {...line} strokeWidth="3.8" /><path d={`M72 ${TABLE} Q73 150 ${hx} ${hy}`} fill="none" stroke="#7DB56A" strokeWidth="1.6" />{range(17).map((i) => { const a = (i / 17) * Math.PI * 2 - Math.PI / 2; const long = i === 2 && s > LET_GO ? Math.max(0.02, regrown) : 1; const there = i === 2 && s > LET_GO ? Math.max(1 - part(s, LET_GO, LET_GO + 14), part(regrown, 0, 0.3)) : 1; const len = there > 0 && s < LET_GO + 14 ? 1 : long; const [ex, ey] = [hx + Math.cos(a) * 8.6 * len, hy + Math.sin(a) * 8.6 * len]; return <g key={i} opacity={there} stroke="#6B7488" strokeLinecap="round"><path d={`M${hx} ${hy} L${ex.toFixed(2)} ${ey.toFixed(2)}`} strokeWidth="0.8" />{[-0.7, 0, 0.7].map((d) => <path key={d} d={`M${ex.toFixed(2)} ${ey.toFixed(2)} l${(Math.cos(a + d) * 3).toFixed(2)} ${(Math.sin(a + d) * 3).toFixed(2)}`} strokeWidth="0.7" />)}</g>; })}<circle cx={hx} cy={hy} r="2.6" fill="#B98A4E" {...line} strokeWidth="1.3" /></g>; })()}
@@ -86,9 +87,9 @@ export const BubbleObject: Draw = ({ t }) => {
         {isBlown && h > 0.05 && <g><g opacity={part(s, BLOW, BLOW + 16)}><Film id="bubble-b" path={`${poly(bulge, true)}Z`} x={RING.x + h - R} y={RING.y} r={Math.min(R, 60)} t={s} knock={1} /></g></g>}
         {/* the free bubble */}
         {isFree && tear < Math.PI && (
-          <g clipPath={tear > 0 ? "url(#bubble-rest)" : undefined}><Film id="bubble-a" path={poly(outline)} x={cx} y={cy} r={BIG} t={held} knock={knockAt(held)} swing={wobble} />
+          <Own.g clipPath={tear > 0 ? "url(#bubble-rest)" : undefined}><Film id="bubble-a" path={poly(outline)} x={cx} y={cy} r={BIG} t={held} knock={knockAt(held)} swing={wobble} />
             <path d={`M${cx - 3.4} ${cy + radiusAt(Math.PI / 2, s) - 1} q3.4 5.6 6.8 0 Z`} fill="#CFEFFF" stroke={INK} strokeWidth="1" />
-          </g>
+          </Own.g>
         )}
         {/* the ring stands in front of what it blows, until the bubble has drifted clear */}
         {s > BLOW && s < SNAP + 46 && <g><ellipse cx={RING.x} cy={RING.y} rx="6" ry={RING.r} fill="none" stroke={INK} strokeWidth="5.4" /><ellipse cx={RING.x} cy={RING.y} rx="6" ry={RING.r} fill="none" stroke="#FFC53D" strokeWidth="2.6" /></g>}

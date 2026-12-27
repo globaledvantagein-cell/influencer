@@ -2,6 +2,7 @@ import { blend, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, o } from "./objectStyle";
 import { M, doorApart, doorLamp, doorOut, pitchOf, toGo, wireSwing } from "./tramMotion";
 import { type Vec3, camera } from "./physics";
+import { Own } from "./ownIds";
 
 /**
  * Tram: a modern low-floor tram rolls into its stop, seen from the platform in front of its nose. Real proportions
@@ -183,12 +184,12 @@ export const TramObject: Draw = ({ t }) => {
           {/* the doorway: warm light, floor level with the kerb, yellow poles, a seat */}
           <path d={wall(A, D0, DB, D1, DT)} fill={INK} {...thin} />
           <path d={wall(A, D0 + 1, DB, D1 - 1, DT - 0.01)} fill="#FFE9B0" />
-          <clipPath id="tram-doorway"><path d={wall(A, D0, DB, D1, DT)} /></clipPath>
-          <g clipPath="url(#tram-doorway)">
+          <Own.clipPath id="tram-doorway"><path d={wall(A, D0, DB, D1, DT)} /></Own.clipPath>
+          <Own.g clipPath="url(#tram-doorway)">
           <path d={cam.path([A(D0 + 1, 0, DB * H), A(D1 - 1, 0, DB * H), A(D1 - 1, 22, DB * H), A(D0 + 1, 22, DB * H)])} fill={BLACK_L} />
           <path d={cam.path([A(D1 - 13, 20, DB * H + 2), A(D1 - 13, 20, 0.42 * H), A(D1 - 2, 20, 0.42 * H), A(D1 - 2, 20, DB * H + 2)])} fill={BLUE} stroke={INK} strokeWidth="1.4" />
           {[D0 + 9, D1 - 7].map((s) => <path key={s} d={line([A(s, 8, DB * H + 1), A(s, 8, (DT - 0.02) * H)])} stroke={YELLOW} strokeWidth="2.4" />)}
-          </g>
+          </Own.g>
           <path d={wall(A, D0, DB, D1, DT)} fill="none" {...thin} />
           {leaf(1)}
           {leaf(-1)}

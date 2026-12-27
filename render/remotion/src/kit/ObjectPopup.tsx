@@ -1,6 +1,7 @@
 import { blend, puff, soft } from "./calm";
 import { type Draw, INK, PAPER, o } from "./objectStyle";
 import { LOOP, PAGE, type V3, foldOf, glueOf, lagAt, openAt, pageOf, part, pullAt, yawAt } from "./popupMotion";
+import { Own } from "./ownIds";
 
 /**
  * A pop-up book opens and a small German old town stands up out of the page: hills with the town wall, church, two rows
@@ -69,7 +70,7 @@ export const PopupObject: Draw = ({ t }) => {
     const c0 = foldOf(f.al, open);
     const c: V3 = [0, c0[1] * Math.cos(lag) - c0[2] * Math.sin(lag), c0[2] * Math.cos(lag) + c0[1] * Math.sin(lag)];
     const sides = ([1, -1] as const).map((side) => { const e = glueOf(f.al, open, side); return { side, m: matrix(at, e, c), far: see(plus(plus(at, e, f.wide / 2), c, f.high / 3)).far }; }).sort((a, b) => b.far - a.far);
-    return <g>{sides.map(({ side, m }) => { const isFront = m.det * side > 0; return <g key={side} transform={m.css}><g filter={isFront ? undefined : "url(#popup-back)"}>{f.art}</g>{side < 0 && isFront && <path d={`M0 2 V${-f.high + 2}`} stroke={INK} strokeWidth="1" opacity="0.35" />}</g>; })}</g>;
+    return <g>{sides.map(({ side, m }) => { const isFront = m.det * side > 0; return <g key={side} transform={m.css}><Own.g filter={isFront ? undefined : "url(#popup-back)"}>{f.art}</Own.g>{side < 0 && isFront && <path d={`M0 2 V${-f.high + 2}`} stroke={INK} strokeWidth="1" opacity="0.35" />}</g>; })}</g>;
   };
   const shadow = (f: (typeof FOLDS)[number]) => ([1, -1] as const).map((side) => { const e = glueOf(f.al, open, side); const c = foldOf(f.al, open); const q = (w: number, v: number): V3 => { const p = plus(plus([0, f.y, 0], e, w), c, v); return [p[0] + p[2] * 0.42, p[1] + p[2] * 0.3, 0]; }; return poly([q(0, 0), q(f.wide, 0), q(f.wide, f.high * 0.45), q(f.wide * 0.3, f.high * 0.8), q(0, f.high * 0.9)].map((v) => see(v).p)); }).join("");
   const pull = pullAt(open);
@@ -78,7 +79,7 @@ export const PopupObject: Draw = ({ t }) => {
   const sunUp = part(s, 168, 200) - part(s, 288, 304);
   return (
     <g opacity={soft(t, 0, 14)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
-      <defs><filter id="popup-back"><feColorMatrix type="matrix" values="0.1 0.2 0.06 0 0.62 0.1 0.2 0.06 0 0.61 0.1 0.2 0.06 0 0.57 0 0 0 1 0" /></filter></defs>
+      <defs><Own.filter id="popup-back"><feColorMatrix type="matrix" values="0.1 0.2 0.06 0 0.62 0.1 0.2 0.06 0 0.61 0.1 0.2 0.06 0 0.57 0 0 0 1 0" /></Own.filter></defs>
       {/* table */}
       <path d="M2 184 H198" {...o} strokeWidth={4.6} />
       {/* paper sun on a wheel behind the hills */}

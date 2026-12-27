@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, registerRoot, useCurrentFrame } from "remotion";
 import { OBJECTS } from "../src/kit";
+import { OwnIds } from "../src/kit/ownIds";
 
 /** Contact sheets of the bare objects on nothing, 10 × 10 to a frame: what tools/buildObjectShapes.mjs measures. */
 const NAMES = Object.keys(OBJECTS);
@@ -13,7 +14,7 @@ const Sheets: React.FC<{ names: string[] }> = ({ names }) => {
     <div style={{ display: "grid", gridTemplateColumns: `repeat(10, ${CELL}px)` }}>
       {names.slice(sheet * PER_SHEET, (sheet + 1) * PER_SHEET).map((name) => {
         const Draw = OBJECTS[name];
-        return <svg key={name} width={CELL} height={CELL} viewBox="0 0 200 200" style={{ overflow: "hidden" }}><Draw t={STILL} /></svg>;
+        return <svg key={name} width={CELL} height={CELL} viewBox="0 0 200 200" style={{ overflow: "hidden" }}><OwnIds><Draw t={STILL} /></OwnIds></svg>;
       })}
     </div>
   );

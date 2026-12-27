@@ -2,6 +2,7 @@ import { BEGIN, FAN, OFF, RADIUS, TALL, TOUCH, burnAt, driftAt, eyeAt, farAt, fi
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { cruise, during, tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * A hot-air balloon from the bag to the landing. The land below is drawn in true perspective from the height of the
@@ -85,16 +86,16 @@ export const BalloonObject: Draw = ({ t: time }) => {
   );
   return (
     <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><linearGradient id="bal-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B5D6A4" /><stop offset="1" stopColor="#86BF76" /></linearGradient><linearGradient id="bal-glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#FFB84A" stopOpacity="0.95" /><stop offset="0.45" stopColor="#FFD27A" stopOpacity="0.5" /><stop offset="1" stopColor="#FFE9B8" stopOpacity="0.08" /></linearGradient><clipPath id="bal-shore"><path d={shore()} /></clipPath></defs>
+      <defs><Own.linearGradient id="bal-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B5D6A4" /><stop offset="1" stopColor="#86BF76" /></Own.linearGradient><Own.linearGradient id="bal-glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#FFB84A" stopOpacity="0.95" /><stop offset="0.45" stopColor="#FFD27A" stopOpacity="0.5" /><stop offset="1" stopColor="#FFE9B8" stopOpacity="0.08" /></Own.linearGradient><Own.clipPath id="bal-shore"><path d={shore()} /></Own.clipPath></defs>
       <g transform={`translate(0 ${(10 * (1 - part(high, 1, 26))).toFixed(2)})`}>
         {/* sun and clouds float free; the clouds drift past and sink a little while we climb */}
         <circle cx="27" cy={48 + high * 0.3} r="10" fill="#FFD75E" {...line} strokeWidth="2.6" />{range(10).map((i) => <path key={i} d="M0 -14 V-17.6" stroke="#F2A81D" strokeWidth="2.6" strokeLinecap="round" transform={`translate(27 ${48 + high * 0.3}) rotate(${i * 36 + t * 0.2})`} />)}
         {[[60, 30, 0.8], [150, 44, 0.9], [112, 66, 0.55], [20, 62, 0.6]].map(([q, r, k], i) => <path key={q} d={CLOUD} fill={PAPER} {...line} strokeWidth={2.4 / k} transform={(() => { const cx = (((q - x * (0.35 + 0.2 * (i % 2)) + 40) % 270) + 270) % 270 - 30; const grow = k * smooth((cx - 12) / 20) * smooth((188 - cx) / 20); return `translate(${cx.toFixed(2)} ${(r + high * 0.35).toFixed(2)}) scale(${grow.toFixed(4)})`; })()} />)}
         {/* blue hills behind the far shore, then the island: earth below, land on top */}
         <path d={(() => { const up = range(53).map((i): P2 => { const a = 22 + i * 3; const h = smooth((a - 24) / 40) * smooth((176 - a) / 40) * (12 + 4 * Math.sin((a + x * 0.3) * 0.085) + 3 * Math.sin((a + x * 0.3) * 0.19)); return [a, farShore(a) + 2 - h]; }); return poly([...up, ...up.map(([a]): P2 => [a, farShore(a) + 3]).reverse()]); })()} fill="#9DBFD0" {...line} strokeWidth="2" />
-        <path d={shore(9)} fill="#8A6246" {...line} strokeWidth="4" /><path d={shore(4.4)} fill="none" stroke="#B98E68" strokeWidth="2" /><path d={shore()} fill="url(#bal-land)" {...line} strokeWidth="3.4" />
-        <g clipPath="url(#bal-shore)">{fields}<path d={poly([...river, ...bank.reverse()])} fill="#6FB4EA" stroke="#3F7FB8" strokeWidth="0.8" /><path d={poly([see(-150, 149), see(230, 149), see(230, 152), see(-150, 152)])} fill="#8A8072" /><path d={poly([see(-70, 62), see(140, 70), see(140, 73), see(-70, 65)])} fill="#E8DCC4" stroke="#B9A98A" strokeWidth="0.6" />
-        {isSeen && t > 104 && <ellipse cx={shadow[0]} cy={shadow[1]} rx={RADIUS * size(far + high * 0.5) * (0.3 + 0.7 * wide)} ry={RADIUS * size(far + high * 0.5) * (eye / (far + high * 0.5)) * 1.1 + 0.8} fill="#23422C" opacity={0.3 * part(t, 104, 150)} />}</g>
+        <path d={shore(9)} fill="#8A6246" {...line} strokeWidth="4" /><path d={shore(4.4)} fill="none" stroke="#B98E68" strokeWidth="2" /><Own.path d={shore()} fill="url(#bal-land)" {...line} strokeWidth="3.4" />
+        <Own.g clipPath="url(#bal-shore)">{fields}<path d={poly([...river, ...bank.reverse()])} fill="#6FB4EA" stroke="#3F7FB8" strokeWidth="0.8" /><path d={poly([see(-150, 149), see(230, 149), see(230, 152), see(-150, 152)])} fill="#8A8072" /><path d={poly([see(-70, 62), see(140, 70), see(140, 73), see(-70, 65)])} fill="#E8DCC4" stroke="#B9A98A" strokeWidth="0.6" />
+        {isSeen && t > 104 && <ellipse cx={shadow[0]} cy={shadow[1]} rx={RADIUS * size(far + high * 0.5) * (0.3 + 0.7 * wide)} ry={RADIUS * size(far + high * 0.5) * (eye / (far + high * 0.5)) * 1.1 + 0.8} fill="#23422C" opacity={0.3 * part(t, 104, 150)} />}</Own.g>
         <path d={shore()} fill="none" {...line} strokeWidth="3" />
         {things.filter((q) => q.z > far).map((q) => q.node)}
         {/* fan that blows the first, cold air in */}
@@ -102,10 +103,10 @@ export const BalloonObject: Draw = ({ t: time }) => {
         {/* ropes, flame, envelope */}
         <path d={range(4).map((i) => { const m = 0.3 * R * wide * [-1, -0.4, 0.4, 1][i]; const a = lean * RAD; const g = tipAt(t) * RAD; const [u, v] = [([-5, -2, 2, 5][i] + 5.9) * (S / 5.4), -17.4 * (S / 5.4)]; const px = bx - 5.9 * (S / 5.4) + u * Math.cos(g) - v * Math.sin(g); const py = by + u * Math.sin(g) + v * Math.cos(g); return `M${px.toFixed(2)} ${py.toFixed(2)} L${(mouth[0] + m * Math.cos(a)).toFixed(2)} ${(mouth[1] + m * Math.sin(a)).toFixed(2)}`; }).join("")} stroke={INK} strokeWidth="0.9" />
         <g transform={`translate(${mouth[0].toFixed(2)} ${mouth[1].toFixed(2)}) rotate(${lean.toFixed(3)})`} {...line}>
-          <clipPath id="bal-cloth"><path d={outline} /></clipPath><path d={outline} fill="#FFC53D" strokeWidth={Math.max(2.4, S * 0.62)} /><g clipPath="url(#bal-cloth)">
+          <Own.clipPath id="bal-cloth"><path d={outline} /></Own.clipPath><path d={outline} fill="#FFC53D" strokeWidth={Math.max(2.4, S * 0.62)} /><Own.g clipPath="url(#bal-cloth)">
           {seams.slice(0, -1).map((a, i) => { const b = seams[i + 1]; if (b - a < 0.4) return null; const gore = i - first; return range(6).map((r) => { const [k0, k1] = [r * 2, r * 2 + 2]; const colour = PAINT[(((gore + r) % 3) + 3) % 3]; const p = [point(a, k0), point(a, k0 + 1), point(a, k1), point(b, k1), point(b, k0 + 1), point(b, k0)]; return <path key={`${i}${r}`} d={poly(p)} fill={colour} strokeWidth="0.55" strokeOpacity="0.55" />; }); })}
-          </g>
-          {glowTop > 0.02 && <path d={outline} fill="url(#bal-glow)" stroke="none" opacity={(0.55 * glowTop).toFixed(3)} />}
+          </Own.g>
+          {glowTop > 0.02 && <Own.path d={outline} fill="url(#bal-glow)" stroke="none" opacity={(0.55 * glowTop).toFixed(3)} />}
           <path d={poly([...range(LEVELS).map((k) => point(48, k)), ...range(LEVELS).map((k) => point(90, k)).reverse()])} fill={INK} stroke="none" opacity="0.12" /><path d={poly(range(8).map((k) => { const p = point(-58, k + 3); return p; }), true)} fill="none" stroke={PAPER} strokeWidth={Math.max(1.4, S * 0.4)} opacity="0.55" />
           {ventAt(t) > 0.02 && <ellipse cy={-0.955 * TALL * R} rx={0.36 * R} ry={0.07 * R + 1.4 * ventAt(t)} fill="none" strokeWidth={1.2 + 1.6 * ventAt(t)} />}
           <path d={outline} fill="none" strokeWidth={Math.max(2, S * 0.5)} /><path d={`M${-0.3 * R * wide} 0 Q0 ${0.07 * R} ${0.3 * R * wide} 0 L${0.25 * R * wide} ${0.1 * R} Q0 ${0.17 * R} ${-0.25 * R * wide} ${0.1 * R} Z`} fill="#33425E" strokeWidth={Math.max(1.2, S * 0.3)} />

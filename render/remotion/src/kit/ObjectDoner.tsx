@@ -2,6 +2,7 @@ import { type Draw, INK, PAPER, PAPER_D, RED, RED_D, YELLOW_L, back, d, ease, no
 import { BEGIN, CUTS, CUT_ANGLE, FILM, LOOP, MEAT, MOUTH, POINTS, RAIL, SALAD, SAUCES, SPIT_X, STRIPS, type Bit, bedded, breadAt, coneAt, cutAt, drizzle, knife, ladle, loose, saladAt, shovel, spin, strip, tongs } from "./donerMotion";
 import { soften } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * Döner: the grill of a Berlin snack shop. Two steel wings open like a book behind the meat, each with four glowing
@@ -56,8 +57,8 @@ const Cone = ({ t }: { t: number }) => {
   return (
     <>
       <path d={outline} fill={MEAT_M} {...none} />
-      <clipPath id="doner-cone"><path d={outline} /></clipPath>
-      <g clipPath="url(#doner-cone)" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <Own.clipPath id="doner-cone"><path d={outline} /></Own.clipPath>
+      <Own.g clipPath="url(#doner-cone)" strokeLinecap="round" strokeLinejoin="round" fill="none">
         {/* the light belongs to the burners left and right behind, not to the meat */}
         <path d={edge(-34, 38)} fill={MEAT_D} opacity="0.24" />
         <path d={edge(-90, -50)} fill={MEAT_L} opacity="0.6" />
@@ -103,7 +104,7 @@ const Cone = ({ t }: { t: number }) => {
             </g>
           );
         })}
-      </g>
+      </Own.g>
       <path d={outline} fill="none" {...o} strokeWidth={4.4} />
       {/* a drop of fat runs down, hangs at the lower rim and falls into the pan */}
       {(() => {

@@ -2,6 +2,7 @@ import { CRUMBS, HALF, KNOCK, LAND, LOOP, R, STOP, TIP, type CoinPose, type V3, 
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { soften } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * A coin on a wooden table: thrown up by a knock, it lands on its edge, spins, tips over and rolls on its rim until it
@@ -108,8 +109,8 @@ export const CoinObject: Draw = ({ t }) => {
     <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 40 - jolt).toFixed(2)})`}>
       {/* table: a round board of five planks */}
       <path d={`M${100 - TABLE} 134 V143 A${TABLE} ${TABLE * SIN} 0 0 0 ${100 + TABLE} 143 V134 Z`} fill={WOOD_D} {...o} /><ellipse cx="100" cy="134" {...flat(TABLE)} fill={WOOD} {...o} />
-      <clipPath id="coin-table"><ellipse cx="100" cy="134" {...flat(TABLE - 2)} /></clipPath>
-      <g clipPath="url(#coin-table)">
+      <Own.clipPath id="coin-table"><ellipse cx="100" cy="134" {...flat(TABLE - 2)} /></Own.clipPath>
+      <Own.g clipPath="url(#coin-table)">
         <path d="M0 74 H200 V104 H0 Z M0 124 H200 V145 H0 Z" fill="#E5B47C" /><path d="M0 104 H200 M0 124 H200 M0 145 H200 M0 167 H200" stroke={WOOD_D} strokeWidth="1.6" />
         <g fill="none" stroke={WOOD_D} strokeWidth="0.9" opacity="0.65" strokeLinecap="round"><path d="M30 94 Q60 90 96 94 T170 93 M48 114 Q84 109 118 114 T186 113 M12 135 Q40 131 70 135 T128 134 M136 137 Q160 133 188 137 M26 156 Q66 151 104 156 T172 155 M52 177 Q90 172 140 177 M18 118 Q30 115 40 118" /><path d="M150 153 q8 -3.4 16 0 q-8 3.4 -16 0 Z M154 153 q4 -1.4 8 0 M44 133 q7 -3 14 0 q-7 3 -14 0 Z" /></g>
         <path d="M22 118 L74 80 H112 L30 146 Z" fill={PAPER} opacity="0.16" />
@@ -120,7 +121,7 @@ export const CoinObject: Draw = ({ t }) => {
         {track.length > 0 && <path d={poly(track, true)} fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity={(Math.min(0.55, c.speed / 60) * soften(s, TIP, TIP + 20) * (1 - soften(s, STOP - 26, STOP - 1))).toFixed(3)} />}
         {/* rings on the wood: where the table was hit from below, where the coin came down, where it stopped */}
         {[KNOCK, LAND, STOP].map((h, i) => { const k = (s - h) / 34; return k > 0 && k < 1 ? <ellipse key={h} cx="100" cy="134" {...flat([48, 10, 50][i] + 34 * k * (2 - k))} fill="none" stroke={PAPER} strokeWidth={3 * (1 - k)} opacity={(0.8 * swell(k ** 0.6)).toFixed(3)} /> : null; })}
-      </g>
+      </Own.g>
       {/* biscuit that the crumbs come from */}
       <g transform={`translate(${at([-60, 40, 0]).join(" ")})`}><ellipse cy="1.6" rx="17" ry="9.4" fill={INK} opacity="0.22" /><path d="M-16 -4 V-1 A16 8.6 0 0 0 15 1.4 V-2 Z" fill="#A8692F" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><path d="M-16 -4 A16 8.8 0 0 1 8 -11.4 Q6 -8 10 -7.6 Q9.6 -4.6 15.4 -5 A16 8.8 0 0 1 -16 -4 Z" fill="#D99A55" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><g fill="#5E3417">{[[-8, -6], [-1, -9], [1, -2], [-6, -0.6], [8, -1.4]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="2" ry="1.3" />)}</g></g>
       {/* water glass: its rings beat with the coin */}

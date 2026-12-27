@@ -2,6 +2,7 @@ import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 import { AXLE, CRANK, DUCT, FLIP, LEN, LOOP, PINION_Y, R, ROLLERS, SHEET, bedAt, crankAt, cylinderAt, flyAt, flyerAt, frontAt, mod, pinionAt, printedAt, swingAt, wayAt } from "./pressMotion";
+import { Own } from "./ownIds";
 
 /**
  * An old flat-bed printing press, seen from the side: the type bed runs to and fro under a cylinder that carries the
@@ -148,8 +149,8 @@ export const PressObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <defs>
-        <clipPath id="press-wet"><rect x="0" y={150 * wet} width="108" height={150 * (1 - wet) + (q > 54 ? 150 : 0)} /></clipPath>
-        <clipPath id="press-done"><rect x="0" y="0" width="108" height={f2(150 * (q < SHEET - 14 ? wet : 0))} /></clipPath>
+        <Own.clipPath id="press-wet"><rect x="0" y={150 * wet} width="108" height={150 * (1 - wet) + (q > 54 ? 150 : 0)} /></Own.clipPath>
+        <Own.clipPath id="press-done"><rect x="0" y="0" width="108" height={f2(150 * (q < SHEET - 14 ? wet : 0))} /></Own.clipPath>
       </defs>
       {/* wooden floor under the press */}
       <path d="M9 189 H191 Q196 189 195 193 Q193 198 187 198 H13 Q7 198 5 193 Q4 189 9 189 Z" fill="#8A5A3A" {...line} strokeWidth="3" /><path d="M12 193.4 h52 M74 193.4 h60 M144 193.4 h44" stroke="#5F3B24" strokeWidth="1.1" strokeLinecap="round" />
@@ -158,10 +159,10 @@ export const PressObject: Draw = ({ t }) => {
           <path d="M122 140 V47 M170 140 V47 M98 49.6 H194" {...line} strokeWidth="4.4" fill="none" /><path d="M122 140 V50 M170 140 V50 M98 49.6 H194" stroke={BRASS} strokeWidth="2" fill="none" strokeLinecap="round" />
           {/* the type, seen from above, and the page: same moment */}
           <g transform="translate(98 -14) scale(1.1)">
-            <path d="M0 0 H42 V56 H0 Z" fill={IRON} {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill="#59627A" stroke={INK} strokeWidth="3" /><g transform="translate(108 0) scale(-1 1)"><g opacity="0.95"><Page ink={LEAD} lead /></g><g clipPath="url(#press-wet)" opacity={f2(q < 54 ? 1 : inked)}><Page ink="#F2F6FF" lead /></g></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" opacity={f2(edgeLine)} />}</g>
+            <path d="M0 0 H42 V56 H0 Z" fill={IRON} {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill="#59627A" stroke={INK} strokeWidth="3" /><g transform="translate(108 0) scale(-1 1)"><g opacity="0.95"><Page ink={LEAD} lead /></g><Own.g clipPath="url(#press-wet)" opacity={f2(q < 54 ? 1 : inked)}><Page ink="#F2F6FF" lead /></Own.g></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" opacity={f2(edgeLine)} />}</g>
           </g>
           <g transform="translate(148 -14) scale(1.1)">
-            <path d="M0 0 H42 V56 H0 Z" fill="#7A4A2C" {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill={CREAM} stroke={INK} strokeWidth="3" /><g clipPath="url(#press-done)" opacity={f2(1 - ease(q, SHEET - 22, SHEET - 15))}><Page ink="#1B2134" /></g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" opacity={f2(edgeLine)} />}</g>
+            <path d="M0 0 H42 V56 H0 Z" fill="#7A4A2C" {...line} strokeWidth="2.4" /><g transform="translate(3.2 3.6) scale(0.328)"><rect width="108" height="150" fill={CREAM} stroke={INK} strokeWidth="3" /><Own.g clipPath="url(#press-done)" opacity={f2(1 - ease(q, SHEET - 22, SHEET - 15))}><Page ink="#1B2134" /></Own.g>{q < 54 && wet > 0 && wet < 1 && <path d={`M-6 ${f2(150 * wet)} H114`} stroke="#FFC53D" strokeWidth="5" strokeLinecap="round" opacity={f2(edgeLine)} />}</g>
           </g>
           {machine}
       </g>

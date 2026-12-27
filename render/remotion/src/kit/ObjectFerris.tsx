@@ -2,6 +2,7 @@ import { BEGIN, LOOP, SEATS, lightAt, nightAt, smoothAt, swingAt, wheelAt } from
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * Ferris wheel on a German fair, from golden evening into the night: two rims with lattice spokes, eighteen gondolas that
@@ -73,7 +74,7 @@ export const FerrisObject: Draw = ({ t: time }) => {
   const stall = (x: number, a: string, isLeft: boolean) => <g transform={`translate(${x} ${GROUND})`} {...line} strokeWidth="1.9"><path d="M2 2 V-13 H28 V2 Z" fill="#8A552F" /><path d="M5 -4 V-12 H25 V-4 Z" fill={tint("#53361F", "#FFE08A", lit)} /><path d="M3 -4 H27 V2 H3 Z" fill="#BB8049" /><path d="M-1 -12 L3 -22 H27 L31 -12 Z" fill={PAPER} />{range(3).map((i) => <path key={i} d={`M${3.6 + i * 9.4} -12.4 L${6.6 + i * 7.6} -21.4 h4 L${9 + i * 9.4} -12.4 Z`} fill={a} stroke="none" />)}<path d={range(6).map((i) => `M${-1 + i * 5.33} -12 a2.66 2.6 0 0 0 5.33 0`).join("")} fill={a} strokeWidth="1.4" />{isLeft ? <path d="M9 -5 v-3 a2 2 0 0 1 4 0 v3 M17 -5 v-4 h4 v4" fill="#E8B777" strokeWidth="1.2" /> : <path d="M9 -5 a3 2.4 0 0 1 6 0 Z M18 -5 l2 -5 l2 5 Z" fill="#FFC53D" strokeWidth="1.2" />}</g>;
   return (
     <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><clipPath id="ferris-ground"><path d={GROUNDS} /></clipPath></defs>
+      <defs><Own.clipPath id="ferris-ground"><path d={GROUNDS} /></Own.clipPath></defs>
       <g>
         {STARS.map(([x, y, r], i) => { const k = smoothAt(night, 0.5 + 0.035 * i, 0.62 + 0.035 * i); return k > 0.01 ? <path key={i} d={range(8).map((q) => { const a = (q * Math.PI) / 4; const l = q % 2 ? r * 0.42 : r; return `${q ? "L" : "M"}${(Math.sin(a) * l).toFixed(2)} ${(-Math.cos(a) * l).toFixed(2)}`; }).join("") + "Z"} fill="#FFD75E" {...line} strokeWidth="1.3" transform={`translate(${x} ${y}) rotate(${(8 * Math.sin(s / 34 + i * 2)).toFixed(3)}) scale(${k.toFixed(4)})`} /> : null; })}
         {/* the evening sun sinks behind the left stall, the full moon comes up behind the right one, stars pop out */}
@@ -84,8 +85,8 @@ export const FerrisObject: Draw = ({ t: time }) => {
         {[[31, 1.1], [150, 0.95], [168, 1.2], [186, 0.75]].map(([x, k], i) => <g key={x} transform={`translate(${x} ${GROUND}) scale(${k})`} {...line} strokeWidth="1.9"><path d="M0 0 V-18" strokeWidth="3.2" /><path d="M-10 -14 C-17 -22 -11 -34 -5 -34 C-2 -42 9 -40 9 -32 C17 -30 16 -16 8 -14 C2 -10 -5 -10 -10 -14 Z" fill={blend(i % 2 ? "#5FA96B" : "#4F9B62", i % 2 ? "#2C5A5C" : "#264E57", night)} /></g>)}
         {/* island of cobbles, wet: the lights stand in them upside down */}
         <path d={SIDE} fill={blend("#A97B52", "#5E5170", night)} {...line} strokeWidth="4" /><path d={GROUNDS} fill={blend("#A9ADBE", "#424E80", night)} {...line} strokeWidth="3" />
-        <g clipPath="url(#ferris-ground)"><g stroke={INK} strokeWidth="0.9" opacity="0.35" fill="none">{range(5).map((r) => <path key={r} d={range(25).map((i) => `M${4 + i * 8 + (r % 2) * 4} ${GROUND + r * 4.6} q3.4 -2.6 6.8 0`).join("")} />)}</g>
-        {lit > 0.02 && <g strokeLinecap="round" opacity={0.75 * lit}>{range(17).map((i) => <path key={i} d={`M${29 + i * 8.8} ${GROUND + 5 + (i % 3) * 2} v${5 + ((i * 5) % 7)}`} stroke={[TONE.y, TONE.r, TONE.b, TONE.w][i % 4]} strokeWidth="2.4" opacity={0.45 + 0.4 * Math.sin(s / 11 + i * 2)} />)}</g>}</g>
+        <Own.g clipPath="url(#ferris-ground)"><g stroke={INK} strokeWidth="0.9" opacity="0.35" fill="none">{range(5).map((r) => <path key={r} d={range(25).map((i) => `M${4 + i * 8 + (r % 2) * 4} ${GROUND + r * 4.6} q3.4 -2.6 6.8 0`).join("")} />)}</g>
+        {lit > 0.02 && <g strokeLinecap="round" opacity={0.75 * lit}>{range(17).map((i) => <path key={i} d={`M${29 + i * 8.8} ${GROUND + 5 + (i % 3) * 2} v${5 + ((i * 5) % 7)}`} stroke={[TONE.y, TONE.r, TONE.b, TONE.w][i % 4]} strokeWidth="2.4" opacity={0.45 + 0.4 * Math.sin(s / 11 + i * 2)} />)}</g>}</Own.g>
         {/* rear legs and rim */}
         <g fill="none" strokeLinecap="round"><path d={`M${CX + 5} ${CY - 2} L70 ${GROUND} M${CX + 5} ${CY - 2} L136 ${GROUND}`} stroke={INK} strokeWidth="5.4" /><path d={`M${CX + 5} ${CY - 2} L70 ${GROUND} M${CX + 5} ${CY - 2} L136 ${GROUND}`} stroke={blend("#A9B5CC", "#5A6A98", night)} strokeWidth="2.4" /></g>
         <Rim turn={turn} x={5} y={-2} isBack night={night} />

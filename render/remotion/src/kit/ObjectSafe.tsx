@@ -1,6 +1,7 @@
 import { blend, puff, soft } from "./calm";
 import { type Draw, BLUE, BLUE_D, GREEN, GREEN_D, INK, PAPER } from "./objectStyle";
 import { CAM, FALL, FENCE, FENCE_AT, LOCK, MOVES, NOSE_AT, PICKUPS, PIVOT, SPINDLE, STOPS, THROW, WHEEL, boltsAt, dialAt, dialSpeed, doorAt, gateAt, handleAt, leverAt, lightAt, part, pinsAt, readingAt, slotAt, viewAt, windowAt, yawAt } from "./safeMotion";
+import { Own } from "./ownIds";
 
 /**
  * A safe, free on its piece of stone floor, opened by a small dialling machine that holds on to the door with magnets and
@@ -220,12 +221,12 @@ export const SafeObject: Draw = ({ t }) => {
       <Face t={t} />
       {pane.radius > 0.5 && (
         <g>
-          <clipPath id="safe-pane"><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} /></clipPath><clipPath id="safe-body"><path d={BODY_PATH} /></clipPath>
-          <g clipPath="url(#safe-pane)"><g clipPath="url(#safe-body)"><g transform={`translate(78 ${f2(SPINDLE.y + pane.drop)}) scale(${f2(pane.zoom)}) translate(-78 ${-SPINDLE.y})`}>
+          <Own.clipPath id="safe-pane"><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} /></Own.clipPath><Own.clipPath id="safe-body"><path d={BODY_PATH} /></Own.clipPath>
+          <Own.g clipPath="url(#safe-pane)"><Own.g clipPath="url(#safe-body)"><g transform={`translate(78 ${f2(SPINDLE.y + pane.drop)}) scale(${f2(pane.zoom)}) translate(-78 ${-SPINDLE.y})`}>
             {/* the body cut, with the holes that wait for the bolts */}
             <path d={BODY_PATH} fill="#A9BFB4" /><path d="M0 28 H112 V160 H0 Z M112 42 h13 v12 h-13 Z M112 68 h13 v12 h-13 Z M112 102 h13 v12 h-13 Z M112 136 h13 v12 h-13 Z M29 15.6 h10 V28 h-10 Z M59 15.6 h10 V28 h-10 Z M25 160 h10 v11 h-10 Z M51 160 h10 v11 h-10 Z" fill="#F6F8FB" stroke={INK} strokeWidth="1.2" />
             <Works t={t} detail={part(t, 54, 72) - part(t, 232, 250)} sw={pane.zoom ** -0.5} />
-          </g></g><path d={BODY_PATH} fill="none" {...line} strokeWidth="2.6" /></g>
+          </g></Own.g><path d={BODY_PATH} fill="none" {...line} strokeWidth="2.6" /></Own.g>
           <g fill="none" opacity={f2(rimOpacity)}><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} stroke={INK} strokeWidth="6" /><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(pane.radius)} stroke={BRASS} strokeWidth="3" /><circle cx={f2(pane.x)} cy={f2(pane.y)} r={f2(Math.max(0, pane.radius - 3.4))} stroke={PAPER} strokeWidth="1.1" opacity="0.7" /></g>
         </g>
       )}
@@ -249,32 +250,32 @@ export const SafeObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <defs>
-        <clipPath id="safe-island"><path d={poly(ISLAND)} /></clipPath>
-        <clipPath id="safe-hole"><path d={poly(hole)} /></clipPath>
-        <radialGradient id="safe-lamp"><stop offset="0" stopColor="#FFE9B0" stopOpacity="0.75" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></radialGradient>
-        <linearGradient id="safe-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE08A" /><stop offset="1" stopColor="#FFE08A" stopOpacity="0.35" /></linearGradient>
+        <Own.clipPath id="safe-island"><path d={poly(ISLAND)} /></Own.clipPath>
+        <Own.clipPath id="safe-hole"><path d={poly(hole)} /></Own.clipPath>
+        <Own.radialGradient id="safe-lamp"><stop offset="0" stopColor="#FFE9B0" stopOpacity="0.75" /><stop offset="1" stopColor="#FFE9B0" stopOpacity="0" /></Own.radialGradient>
+        <Own.linearGradient id="safe-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE08A" /><stop offset="1" stopColor="#FFE08A" stopOpacity="0.35" /></Own.linearGradient>
       </defs>
       <g>
         <g transform={`translate(${f2(100 - view.x * view.zoom)} ${f2(100 - view.y * view.zoom)}) scale(${view.zoom.toFixed(4)})`}>
             <g>
               {/* its own piece of stone floor */}
               <path d={poly(ISLAND)} transform="translate(0 3.6)" fill="#6E7588" {...line} strokeWidth="2.6" /><path d={poly(ISLAND)} fill="#B9BFCC" {...line} strokeWidth="1.8" />
-              <g clipPath="url(#safe-island)">
+              <Own.g clipPath="url(#safe-island)">
               <path d={`${[-60, 0, 60, 120].map((z) => open([[-40, 184, z], [240, 184, z]])).join(" ")} ${range(7).map((i) => open([[-20 + i * 40, 184, -140], [-20 + i * 40, 184, 210]])).join(" ")}`} stroke="#979EAF" strokeWidth="1.2" fill="none" />
               {/* shadow under the safe, strip of light on the floor */}
               <path d={poly([[14, 184, 14], [180, 184, 14], [196, 184, -110], [14, 184, -110]])} fill={INK} opacity="0.32" />
-              {strip && <path d={poly(strip)} fill="url(#safe-floor)" opacity={f2(0.3 + 0.65 * light)} />}
-              </g>
+              {strip && <Own.path d={poly(strip)} fill="url(#safe-floor)" opacity={f2(0.3 + 0.65 * light)} />}
+              </Own.g>
 
               {/* body: right side, feet, inside, front frame */}
               <path d={[[34, -8], [166, -8], [166, -100]].map(([x, z]) => { const [a, b] = P([x, 184, z]); return `M${f2(a - 8)} ${f2(b - 13)} h16 l-2.4 13 h-11.2 Z`; }).join(" ")} fill={BRASS_D} {...line} strokeWidth="1.8" />
               {sy > 0.01 && <g><path d={poly([[175, 14, 0], [175, 14, -110], [175, 172, -110], [175, 172, 0]])} fill={PAINT_D} {...line} strokeWidth="2.2" /><path d={poly([[175, 24, -10], [175, 24, -100], [175, 162, -100], [175, 162, -10]])} fill="none" stroke={BRASS} strokeWidth="0.9" /></g>}
-              <g clipPath="url(#safe-hole)">
+              <Own.g clipPath="url(#safe-hole)">
                 <path d={poly(hole)} fill="#24463A" />
                 {theta > 0.004 && <g>
                   <path d={poly([[50, 34, -95], [150, 34, -95], [150, 154, -95], [50, 154, -95]])} fill="#A9C9B4" /><path d={poly([[50, 34, -10], [50, 34, -95], [50, 154, -95], [50, 154, -10]])} fill="#86AC95" stroke={INK} strokeWidth="1" /><path d={poly([[50, 154, -10], [50, 154, -95], [150, 154, -95], [150, 154, -10]])} fill="#6E937D" stroke={INK} strokeWidth="1" />
                   <path d={poly([[50, 34, -95], [150, 34, -95], [150, 154, -95], [50, 154, -95]])} fill="none" stroke={INK} strokeWidth="1" />
-                  {(() => { const [x, y] = P([100, 38, -60]); return <g><circle cx={f2(x)} cy={f2(y)} r="86" fill="url(#safe-lamp)" opacity={f2(light)} /><path d={`M${f2(x - 9)} ${f2(y - 3)} h18 v3 h-18 Z`} fill={STEEL_D} {...line} strokeWidth="1" /><path d={`M${f2(x - 7)} ${f2(y)} q7 5 14 0 Z`} fill="#FFF3C4" stroke={INK} strokeWidth="0.9" /></g>; })()}
+                  {(() => { const [x, y] = P([100, 38, -60]); return <g><Own.circle cx={f2(x)} cy={f2(y)} r="86" fill="url(#safe-lamp)" opacity={f2(light)} /><path d={`M${f2(x - 9)} ${f2(y - 3)} h18 v3 h-18 Z`} fill={STEEL_D} {...line} strokeWidth="1" /><path d={`M${f2(x - 7)} ${f2(y)} q7 5 14 0 Z`} fill="#FFF3C4" stroke={INK} strokeWidth="0.9" /></g>; })()}
                   {[[74, 0], [114, 1], [154, 2]].map(([y, i]) => (
                     <g key={y}>
                       {i < 2 && <path d={poly([[50, y, -95], [150, y, -95], [150, y, -20], [50, y, -20]])} fill="#8FB59F" stroke={INK} strokeWidth="1" />}
@@ -287,7 +288,7 @@ export const SafeObject: Draw = ({ t }) => {
                 </g>}
                 {/* two steps of the frame, with the holes for the bolts */}
                 {[1, 2].map((n) => <path key={n} d={`${poly(hole.map(([x, y]): V => [x + (x < 100 ? 3 : -3) * (n - 1), y + (y < 100 ? 3 : -3) * (n - 1), -5 * (n - 1)]))} ${poly(hole.map(([x, y]): V => [x + (x < 100 ? 3 : -3) * n, y + (y < 100 ? 3 : -3) * n, -5 * n]))}`} fillRule="evenodd" fill={n === 1 ? STEEL_D : "#6E7785"} stroke={INK} strokeWidth="0.9" />)}
-              </g>
+              </Own.g>
               <g transform={plane((x, y) => wall(x, 0, y), 100, 100)}>
                 <path d="M31 14 H169 Q175 14 175 20 V166 Q175 172 169 172 H31 Q25 172 25 166 V20 Q25 14 31 14 Z M44 28 V160 H156 V28 Z" fillRule="evenodd" fill={PAINT} {...line} strokeWidth="2.6" />
                 <path d="M34 18.6 H160" stroke={PAINT_L} strokeWidth="2" strokeLinecap="round" /><path d="M29 22 Q34 22 34 18 M171 22 Q166 22 166 18 M29 164 Q34 164 34 168 M171 164 Q166 164 166 168" fill="none" stroke={BRASS} strokeWidth="1.1" />
@@ -313,8 +314,8 @@ export const SafeObject: Draw = ({ t }) => {
               <path d={rim(3, 5, 10)} fill={STEEL} {...line} strokeWidth="1.1" /><path d={sheet(3, 10)} fill={STEEL_D} {...line} strokeWidth="1.2" />
               <path d={rim(6, 10, 16)} fill="#E1E7EF" {...line} strokeWidth="1.1" /><g transform={plane((k, y) => D(DOOR.w - 6, y, k), 13, 94)}>{[48, 74, 108, 142].map((y) => <g key={y}><circle cx="13" cy={y} r="2.9" fill={INK} /><circle cx="13" cy={y} r="2.2" fill="#F2F5F9" /></g>)}</g>
               <path d={sheet(6, 16)} fill="#DCE4EE" {...line} strokeWidth="1.4" />
-              <clipPath id="safe-inner"><path d={sheet(5, 16)} /></clipPath>
-              <g clipPath="url(#safe-inner)"><g transform={plane((u, y) => D(u, y, 16), 56, 94)}><Works t={t} detail={0} sw={1} /><path d="M20 34 L44 34 L16 154 H6 V96 Z M56 34 H64 L38 154 H28 Z" fill={PAPER} opacity="0.2" /></g></g>
+              <Own.clipPath id="safe-inner"><path d={sheet(5, 16)} /></Own.clipPath>
+              <Own.g clipPath="url(#safe-inner)"><g transform={plane((u, y) => D(u, y, 16), 56, 94)}><Works t={t} detail={0} sw={1} /><path d="M20 34 L44 34 L16 154 H6 V96 Z M56 34 H64 L38 154 H28 Z" fill={PAPER} opacity="0.2" /></g></Own.g>
             </g>
           )}
           {isOut && hinges}

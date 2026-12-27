@@ -1,6 +1,7 @@
 import { puff, soft } from "./calm";
 import { CAM, CAM_FROM, CAM_TEETH, DOTS, GRAIN, HALF, HUB_TEETH, LOOP, OFF, ON, OVER, PIVOT, REST, RIDE, SPINDLE, TIP, TOUCH, TRACK, TRIP, UP, WAY, armAt, camAt, dotsAt, gearPath, grooveAt, hopAt, liftAt, linkOf, turnAt, waveAt, wrap } from "./recordMotion";
 import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * An automatic record player from above: a timer pulls the lever, marks on the platter creep back and stand still when
@@ -94,7 +95,7 @@ const GrooveView = ({ t }: { t: number }) => {
       {/* dust lies at the bottom and comes along with the groove */}
       {range(9).map((i) => { const z = (((i * 41 - t * 3) % 360) + 360) % 360; const g = at(0, z); const k = size(z); const [x, y] = spot(g.x + (rnd(i, 1) - 0.5) * 5, HALF - g.y - 2, z).split(" "); return <circle key={i} cx={x} cy={y} r={f((1 + rnd(i, 2) * 1.1) * k)} fill="#D9C7A0" stroke={INK} strokeWidth="0.4" />; })}
       {/* the cut through the record */}
-      {(() => { const cut = [-2, -1, 0, 1, 2].map((j) => { const g = at(j, 0); const half = HALF - g.y; const x = j * 68 + g.x; return `L${f(x - half)} ${land} L${f(x - 3)} ${f(land + half - 3)} Q${f(x)} ${f(land + half)} ${f(x + 3)} ${f(land + half - 3)} L${f(x + half)} ${land}`; }).join(" "); const d = `M-180 ${land} ${cut} L180 ${land} V80 H-180 Z`; return <g><clipPath id="record-cut"><path d={d} /></clipPath><path d={d} fill={VINYL} {...line} strokeWidth="2.6" /><path d={hatch} clipPath="url(#record-cut)" stroke="#2B3038" strokeWidth="2" /><path d={d} fill="none" stroke="#7C8AA3" strokeWidth="1" /></g>; })()}
+      {(() => { const cut = [-2, -1, 0, 1, 2].map((j) => { const g = at(j, 0); const half = HALF - g.y; const x = j * 68 + g.x; return `L${f(x - half)} ${land} L${f(x - 3)} ${f(land + half - 3)} Q${f(x)} ${f(land + half)} ${f(x + 3)} ${f(land + half - 3)} L${f(x + half)} ${land}`; }).join(" "); const d = `M-180 ${land} ${cut} L180 ${land} V80 H-180 Z`; return <g><Own.clipPath id="record-cut"><path d={d} /></Own.clipPath><path d={d} fill={VINYL} {...line} strokeWidth="2.6" /><Own.path d={hatch} clipPath="url(#record-cut)" stroke="#2B3038" strokeWidth="2" /><path d={d} fill="none" stroke="#7C8AA3" strokeWidth="1" /></g>; })()}
       {/* what the two walls tell: one line of sound for each channel */}
       <g fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={trace("left", 34)} stroke={LEFT} strokeWidth="1.7" /><path d={trace("right", 45.5)} stroke={RIGHT} strokeWidth="1.7" /></g><circle cx="8" cy={f(34 - now.left * 0.75 - hop * 1.5)} r="2" fill={LEFT} stroke={PAPER} strokeWidth="0.9" /><circle cx="8" cy={f(45.5 - now.right * 0.75 - hop * 1.5)} r="2" fill={RIGHT} stroke={PAPER} strokeWidth="0.9" />
       <text x="15" y="36.6" fontSize="8" fill={LEFT} {...text}>left</text><text x="15" y="48.2" fontSize="8" fill={RIGHT} {...text}>right</text>
@@ -160,10 +161,10 @@ export const RecordObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <clipPath id="record-look"><circle cx="118" cy="79" r={f(55 * look)} /></clipPath>
-        <clipPath id="record-side"><circle r="32" /></clipPath><clipPath id="record-big"><circle r="60" /></clipPath>
-        <radialGradient id="record-pool" gradientUnits="userSpaceOnUse" cx="146" cy="62" r="150"><stop offset="0" stopColor="#FFD27A" stopOpacity="0.32" /><stop offset="0.5" stopColor="#FFB44A" stopOpacity="0.12" /><stop offset="1" stopColor="#FFB44A" stopOpacity="0" /></radialGradient>
-        <radialGradient id="record-night" gradientUnits="userSpaceOnUse" cx="126" cy="86" r="142"><stop offset="0" stopColor="#141B3A" stopOpacity="0" /><stop offset="0.42" stopColor="#141B3A" stopOpacity="0.14" /><stop offset="1" stopColor="#0E1430" stopOpacity="0.94" /></radialGradient>
+        <Own.clipPath id="record-look"><circle cx="118" cy="79" r={f(55 * look)} /></Own.clipPath>
+        <Own.clipPath id="record-side"><circle r="32" /></Own.clipPath><Own.clipPath id="record-big"><circle r="60" /></Own.clipPath>
+        <Own.radialGradient id="record-pool" gradientUnits="userSpaceOnUse" cx="146" cy="62" r="150"><stop offset="0" stopColor="#FFD27A" stopOpacity="0.32" /><stop offset="0.5" stopColor="#FFB44A" stopOpacity="0.12" /><stop offset="1" stopColor="#FFB44A" stopOpacity="0" /></Own.radialGradient>
+        <Own.radialGradient id="record-night" gradientUnits="userSpaceOnUse" cx="126" cy="86" r="142"><stop offset="0" stopColor="#141B3A" stopOpacity="0" /><stop offset="0.42" stopColor="#141B3A" stopOpacity="0.14" /><stop offset="1" stopColor="#0E1430" stopOpacity="0.94" /></Own.radialGradient>
       </defs>
       <g>
         <g transform={`translate(${f(ox)} ${f(oy)}) scale(${zoom.toFixed(4)})`}>
@@ -190,7 +191,7 @@ export const RecordObject: Draw = ({ t: time }) => {
           {/* cut open: the wheels that move the arm */}
           {look > 0.01 && (
             <g>
-              <g clipPath="url(#record-look)">
+              <Own.g clipPath="url(#record-look)">
                 <rect x="55" y="10" width="140" height="140" fill="#304A82" /><path d={range(15).map((i) => `M${56 + i * 9} 10 V150 M55 ${14 + i * 9} H195`).join(" ")} stroke="#3E5A96" strokeWidth="0.7" />
                 <circle cx={SPINDLE[0]} cy={SPINDLE[1]} r="68" fill="none" stroke="#86A3DE" strokeWidth="1" strokeDasharray="3 2.4" /><g transform={`translate(${SPINDLE[0]} ${SPINDLE[1]}) rotate(${f(turn)})`}><circle r="22.5" fill="#45659E" stroke="#86A3DE" strokeWidth="1" />
                   <path d={gearPath(HUB_TEETH, 14, 1.35)} fill="#D6A544" {...line} strokeWidth="1.3" /><circle r="9" fill="none" stroke="#8F6A22" strokeWidth="1.4" />{range(4).map((i) => <circle key={i} cx="6" r="2" fill="#304A82" stroke={INK} strokeWidth="0.8" transform={`rotate(${i * 90 + 20})`} />)}<circle cx="11" r="1.2" fill="#E5484D" /></g><circle cx={SPINDLE[0]} cy={SPINDLE[1]} r="2.6" fill={METAL} {...line} strokeWidth="1.2" />
@@ -201,7 +202,7 @@ export const RecordObject: Draw = ({ t: time }) => {
                 <g transform={`rotate(${f(-14 * tripped)} 96 52)`}><path d="M96 52 L99.6 65.6" {...line} strokeWidth="4" /><path d="M96 52 L99.6 65.6" stroke="#E5484D" strokeWidth="1.8" strokeLinecap="round" /></g><path d={`M96 52 L${f(link.crank[0])} ${f(link.crank[1])}`} stroke="#7C93C9" strokeWidth="1" strokeDasharray="1.6 1.8" /><circle cx="96" cy="52" r="2.2" fill={METAL} {...line} strokeWidth="1.2" />
                 {/* rod from the pin in the track to the crank of the arm */}
                 {(() => { const a = rad(WAY); const [x, y] = [CAM[0] + Math.cos(a) * link.pin, CAM[1] + Math.sin(a) * link.pin]; return <g><path d={`M${f(CAM[0] + Math.cos(a) * 3)} ${f(CAM[1] + Math.sin(a) * 3)} L${f(CAM[0] + Math.cos(a) * 25)} ${f(CAM[1] + Math.sin(a) * 25)}`} stroke="#8FA6DA" strokeWidth="0.9" strokeDasharray="2 1.6" /><path d={`M${f(x)} ${f(y)} L${f(link.crank[0])} ${f(link.crank[1])} L${PIVOT[0]} ${PIVOT[1]}`} fill="none" {...line} strokeWidth="4.8" /><path d={`M${f(x)} ${f(y)} L${f(link.crank[0])} ${f(link.crank[1])} L${PIVOT[0]} ${PIVOT[1]}`} fill="none" stroke="#7FC4BC" strokeWidth="2.3" strokeLinejoin="round" strokeLinecap="round" /><circle cx={f(x)} cy={f(y)} r="1.9" fill="#E5484D" {...line} strokeWidth="1.1" /><circle cx={f(link.crank[0])} cy={f(link.crank[1])} r="1.9" fill="#F2C230" {...line} strokeWidth="1.1" /></g>; })()}
-              </g>
+              </Own.g>
               <circle cx="118" cy="79" r={f(55 * look)} fill="none" {...line} strokeWidth="3" /><circle cx="118" cy="79" r={f(55 * look - 2 * look)} fill="none" stroke={METAL} strokeWidth="1" />
             </g>
           )}
@@ -226,7 +227,7 @@ export const RecordObject: Draw = ({ t: time }) => {
           {(() => { const [x, y] = [PIVOT[0] + 62 * Math.cos(rad(149.6 - REST)), PIVOT[1] + 62 * Math.sin(rad(149.6 - REST))]; const shut = reach(t, [16, 34, 424, 442], [1, 0, 0, 1]); return <g transform={`translate(${f(x + 6)} ${f(y)}) rotate(${f(7 - (1 - shut) * 78)})`}><path d="M0 0 H-12" {...line} strokeWidth="3.8" /><path d="M0 0 H-12" stroke="#E5484D" strokeWidth="1.7" strokeLinecap="round" /><circle r="2" fill={METAL} {...line} strokeWidth="1" /></g>; })()}
 
           {/* light on the player: a warm pool, towards night darker at the edges */}
-          <g><rect x="3" y="21" width="190" height="158" rx="6" fill="url(#record-pool)" opacity={f(lamp)} /><rect x="3" y="21" width="190" height="158" rx="6" fill="url(#record-night)" opacity={f(lamp * night * 0.5)} /><rect x="3" y="21" width="190" height="158" rx="6" fill="#18214A" opacity={f((1 - lamp) * night * 0.4)} /></g>
+          <g><Own.rect x="3" y="21" width="190" height="158" rx="6" fill="url(#record-pool)" opacity={f(lamp)} /><Own.rect x="3" y="21" width="190" height="158" rx="6" fill="url(#record-night)" opacity={f(lamp * night * 0.5)} /><rect x="3" y="21" width="190" height="158" rx="6" fill="#18214A" opacity={f((1 - lamp) * night * 0.4)} /></g>
 
           {/* 24-hour timer: its yellow pin pulls the lever by a cord */}
           <path d={`M175 189.5 L176 ${f(149 + lever * 12.4)}`} {...line} strokeWidth="2.4" /><path d={`M175 189.5 L176 ${f(149 + lever * 12.4)}`} stroke="#F6E3C3" strokeWidth="1" />
@@ -241,9 +242,9 @@ export const RecordObject: Draw = ({ t: time }) => {
         {plays > 0 && side < 0.9 && range(3).map((i) => { const p = ((t - TOUCH + i * 12) % 36) / 36; const [x, y] = onPanel([34, 200]); return <circle key={i} cx={f(x)} cy={f(y)} r={f(8 + p * 22)} fill="none" stroke="#E88B2E" strokeWidth={f(2.2 - p * 1.4)} opacity={f(plays * (1 - side) * Math.sin(Math.PI * Math.min(1, p * 1.05)) * 0.75)} />; })}
 
         {/* side view of the slow landing */}
-        {side > 0.01 && <g><path d={`M56 128 L${onPanel(needle).map(f).join(" ")}`} {...line} strokeWidth="2" opacity={f(side)} /><g transform={`translate(56 128) scale(${(side * 1.4).toFixed(4)})`}><circle r="32" fill={PAPER} /><g clipPath="url(#record-side)"><SideView t={t} h={h} /></g><circle r="33" fill="none" {...line} strokeWidth="6" /><circle r="33" fill="none" stroke="#D6A544" strokeWidth="3" /><path d="M-26.6 -9 A28 28 0 0 1 -10 -26.2" fill="none" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" /></g></g>}
+        {side > 0.01 && <g><path d={`M56 128 L${onPanel(needle).map(f).join(" ")}`} {...line} strokeWidth="2" opacity={f(side)} /><g transform={`translate(56 128) scale(${(side * 1.4).toFixed(4)})`}><circle r="32" fill={PAPER} /><Own.g clipPath="url(#record-side)"><SideView t={t} h={h} /></Own.g><circle r="33" fill="none" {...line} strokeWidth="6" /><circle r="33" fill="none" stroke="#D6A544" strokeWidth="3" /><path d="M-26.6 -9 A28 28 0 0 1 -10 -26.2" fill="none" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" /></g></g>}
         {/* magnifier over the needle */}
-        {magnify > 0.01 && <g><path d={`M${f(bigX)} ${f(bigY)} L${onPanel(needle).map(f).join(" ")}`} {...line} strokeWidth="2" /><g transform={`translate(${f(bigX)} ${f(bigY)}) scale(${magnify.toFixed(4)})`}><circle r="68" fill={INK} opacity="0.25" transform="translate(3 4)" /><g clipPath="url(#record-big)"><GrooveView t={t} /></g><circle r="62.5" fill="none" {...line} strokeWidth="9" /><circle r="62.5" fill="none" stroke="#D6A544" strokeWidth="4.6" /><path d="M-59 -21 A62.6 62.6 0 0 1 -27 -56.4" fill="none" stroke="#FFF0C4" strokeWidth="1.6" strokeLinecap="round" /><rect x="-32" y="70" width="64" height="14" rx="4" fill={PAPER} {...line} strokeWidth="2.2" /><text y="80.4" textAnchor="middle" fontSize="9.6" fill={INK} {...text}>1000 × slower</text></g></g>}
+        {magnify > 0.01 && <g><path d={`M${f(bigX)} ${f(bigY)} L${onPanel(needle).map(f).join(" ")}`} {...line} strokeWidth="2" /><g transform={`translate(${f(bigX)} ${f(bigY)}) scale(${magnify.toFixed(4)})`}><circle r="68" fill={INK} opacity="0.25" transform="translate(3 4)" /><Own.g clipPath="url(#record-big)"><GrooveView t={t} /></Own.g><circle r="62.5" fill="none" {...line} strokeWidth="9" /><circle r="62.5" fill="none" stroke="#D6A544" strokeWidth="4.6" /><path d="M-59 -21 A62.6 62.6 0 0 1 -27 -56.4" fill="none" stroke="#FFF0C4" strokeWidth="1.6" strokeLinecap="round" /><rect x="-32" y="70" width="64" height="14" rx="4" fill={PAPER} {...line} strokeWidth="2.2" /><text y="80.4" textAnchor="middle" fontSize="9.6" fill={INK} {...text}>1000 × slower</text></g></g>}
       </g>
     </g>
   );

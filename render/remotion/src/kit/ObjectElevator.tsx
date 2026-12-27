@@ -1,6 +1,7 @@
 import { BEGIN, type Case, DOWN, FLOOR, HIGH, LOOP, RIDE, UP, brakeAt, cabinAt, caseAt, dingAt, doorAt, floorAt, nextCaseAt, part } from "./elevatorMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
+import { Own } from "./ownIds";
 
 /**
  * A house cut open: a suitcase rolls into the elevator in the hall and rides up to the office on the third floor. In the
@@ -69,7 +70,7 @@ export const ElevatorObject: Draw = ({ t: time }) => {
       <g {...line}><path d={`M111.6 ${weight} V${weight - 24} H118.6 V${weight} Z`} fill="#8E99AB" strokeWidth="1.8" /><path d={range(6).map((i) => `M111.6 ${weight - 4 - i * 3.2} h7`).join("")} strokeWidth="0.9" /></g>
       {/* cabin with its light; doors belong to the floors and rise only where the cabin stands */}
       <g {...line}><path d={`M${CAB} ${y} V${y - 25} H${CAB + 21} V${y} Z`} fill="#FFF6DA" strokeWidth="2.6" /><path d={`M${CAB + 13} ${y - 21} h6 v12 h-6 Z`} fill="#CFE6FA" strokeWidth="1.1" /><path d={`M${CAB + 13.6} ${y - 11} l4 -7`} stroke={PAPER} strokeWidth="1.2" /><path d={`M${CAB + 2} ${y - 9} h9`} stroke="#A97A20" strokeWidth="1.6" /><path d={`M${CAB + 6.4} ${y - 24} h8`} stroke="#FFC53D" strokeWidth="2.4" /><path d={`M${CAB + 5} ${y - 25} L${98.4} ${y - 30} L${CAB + 16} ${y - 25}`} fill="none" strokeWidth="1.7" /><path d={`M${CAB - 0.6} ${y} H${CAB + 21.6}`} strokeWidth="3.2" />{[[CAB - 1.4, -23], [CAB + 22, -23], [CAB - 1.4, -3], [CAB + 22, -3]].map(([x, q]) => <rect key={`${x}${q}`} x={x - 1} y={y + q} width="2.2" height="3" fill="#33373F" strokeWidth="0.7" />)}</g>
-      <clipPath id="lift-house"><path d="M14 0 H190 V200 H14 Z" /></clipPath><g clipPath="url(#lift-house)">{s < 350 && <Suitcase c={case1} />}{case2 && <Suitcase c={case2} />}</g>
+      <Own.clipPath id="lift-house"><path d="M14 0 H190 V200 H14 Z" /></Own.clipPath><Own.g clipPath="url(#lift-house)">{s < 350 && <Suitcase c={case1} />}{case2 && <Suitcase c={case2} />}</Own.g>
       {range(5).map((k) => { const lift = k === here && Math.abs(cabinAt(s) - k * FLOOR) < 0.02 ? open * 22 : 0; const yy = floor(k); return <g key={k} {...line}><path d={`M${S0 - 3.6} ${yy} V${yy - 24} h2.6 V${yy} Z`} fill="#C6CFDC" strokeWidth="1.4" transform={`translate(0 ${(-lift).toFixed(2)})`} opacity={1 - soften(lift, 16, 22)} /><path d={`M${S0 - 13} ${yy - 28} h9 v5 h-9 Z`} fill="#23262D" strokeWidth="1.1" /><text x={S0 - 10.4} y={yy - 24} fontSize="4.2" fontWeight="700" textAnchor="middle" fontFamily="Arial, sans-serif" fill="#FFC53D" stroke="none">{here || "E"}</text>{rises + sinks > 0 && <path opacity={rises + sinks} d={rises > 0 ? `M${S0 - 7.4} ${yy - 24.4} l1.3 -2.4 l1.3 2.4 Z` : `M${S0 - 7.4} ${yy - 26.6} l1.3 2.4 l1.3 -2.4 Z`} fill="#3FD98A" />}</g>; })}
       {ding > 0 && [0, 1].map((i) => <path key={i} d={`M${S0 - 17 - i * 3} ${floor(here) - 27 - i} q${-2 - i} ${2 + i} 0 ${4 + i * 2}`} fill="none" {...line} strokeWidth="1.3" opacity={ding} />)}
       {/* arrived in the office */}

@@ -1,6 +1,7 @@
 import { blend, during, puff, soft } from "./calm";
 import { type Draw, INK, PAPER } from "./objectStyle";
 import { EQUAL, IN, OUTGO, SHUT, SURGE, VALVE, bargeAt, greenInAt, greenOutAt, levelAt, lowerAt, speedAt, streamAt, upperAt, valveAt } from "./waterlockMotion";
+import { Own } from "./ownIds";
 
 /**
  * A canal lock cut open along its length, free on the page like a model with both waters (heights drawn five times larger
@@ -75,7 +76,7 @@ export const WaterLockObject: Draw = ({ t }) => {
   const dash = t * 2.2;
   return (
     <g opacity={soft(t, 0, 14)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><clipPath id="wl-wet"><path d={`M${A} ${HIGH} H${B} V${FLOOR} H${A} Z`} /></clipPath></defs>
+      <defs><Own.clipPath id="wl-wet"><path d={`M${A} ${HIGH} H${B} V${FLOOR} H${A} Z`} /></Own.clipPath></defs>
       <g>
         {[[36, 26, 0.86], [112, 34, 0.6], [128, 18, 0.72]].map(([q, r, k], i) => <path key={q} d="M-17 5 C-23 5 -23 -4 -16 -4 C-16 -11 -5 -13 -3 -7 C1 -13 12 -10 11 -3 C19 -4 20 5 14 5 Z" fill={PAPER} {...line} strokeWidth={2.4 / k} transform={`translate(${(q + 5 * Math.sin(t / 70 + i)).toFixed(2)} ${r}) scale(${k})`} />)}
         {/* low meadow behind the lower water, high one behind the upper water */}
@@ -94,7 +95,7 @@ export const WaterLockObject: Draw = ({ t }) => {
           {[[A, lower], [B, upper]].map(([q, k], i) => { const a = (18 + 72 * k) * (Math.PI / 180); return <path key={i} d={`M${PLAN(q)} 69 l${(9 * Math.sin(a)).toFixed(2)} ${(9 * Math.cos(a)).toFixed(2)} M${PLAN(q)} 86 l${(9 * Math.sin(a)).toFixed(2)} ${(-9 * Math.cos(a)).toFixed(2)}`} strokeWidth="2.4" />; })}</g>
         {/* far wall of the chamber: dry on top, dark and wet where the water stood */}
         <path d={`M${A} ${TOP} H${B + 14} V${FLOOR + 1} H${A} Z`} fill={STONE} {...line} strokeWidth="2.4" /><path d={`M${A} ${TOP + 1} H${B + 14}`} stroke="#E8E0D0" strokeWidth="2.6" />
-        <g clipPath="url(#wl-wet)"><rect x={A} y={HIGH} width={B - A} height="70" fill="#5D6B52" /><path d={range(6).map((i) => `M${A + 3 + i * 11} ${HIGH} q1.6 ${5 + rnd(i, 1) * 6} 3 0`).join("")} fill={STONE} /></g>
+        <Own.g clipPath="url(#wl-wet)"><rect x={A} y={HIGH} width={B - A} height="70" fill="#5D6B52" /><path d={range(6).map((i) => `M${A + 3 + i * 11} ${HIGH} q1.6 ${5 + rnd(i, 1) * 6} 3 0`).join("")} fill={STONE} /></Own.g>
         <g stroke={INK} strokeWidth="0.8" opacity="0.32" fill="none">{range(9).map((r) => <path key={r} d={`M${A} ${TOP + 8 + r * 7.6} H${B + 14} ${range(6).map((c) => `M${A + 8 + c * 12.6 + (r % 2) * 6} ${TOP + 0.4 + r * 7.6} v7.6`).join(" ")}`} />)}</g>
         {/* drops that run down while the wall is wet */}
         {range(9).map((i) => { const k = (t * 0.03 + rnd(i, 2)) % 1; const q = HIGH + 2 + k * k * (y - HIGH - 2); return y - HIGH > 6 && t > VALVE ? <path key={i} d={`M${A + 5 + i * 7.2} ${q.toFixed(2)} v2`} stroke="#CFE6FA" strokeWidth="1.2" strokeLinecap="round" opacity={0.8 * puff(k, 0.2) * soft(y - HIGH, 6, 16)} /> : null; })}

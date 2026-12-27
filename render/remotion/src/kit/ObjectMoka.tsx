@@ -1,6 +1,7 @@
 import { puff, soft } from "./calm";
 import { BURSTS, DROPS, DRY, LIT, OFF, SPRAY, brewAt, levelOf, lidAt } from "./mokaMotion";
 import { type Draw, INK, PAPER, reach } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A stove-top coffee maker, cut open: warm air presses the water up the tube and through the coffee, drops become a
@@ -76,29 +77,29 @@ export const MokaObject: Draw = ({ t }) => {
   const inside = (
     <g>
       {/* cut metal, hatched */}
-      <path d={OUTSIDE} fill="url(#moka-cut)" {...line} strokeWidth="4" />
+      <Own.path d={OUTSIDE} fill="url(#moka-cut)" {...line} strokeWidth="4" />
       {/* vessel */}
       <path d="M-34 -3 H34 L27 -57 H-27 Z" fill="#E6EFF6" stroke={INK} strokeWidth="1.4" />
-      <clipPath id="moka-vessel"><path d="M-34 -3 H34 L27 -57 H-27 Z" /></clipPath>
-      <g clipPath="url(#moka-vessel)">
+      <Own.clipPath id="moka-vessel"><path d="M-34 -3 H34 L27 -57 H-27 Z" /></Own.clipPath>
+      <Own.g clipPath="url(#moka-vessel)">
         <path d={`M-40 0 V${waterTop.toFixed(2)} q10 ${(Math.sin(t * 0.2) * (0.3 + hot)).toFixed(2)} 20 0 t20 0 t20 0 t20 0 V0 Z`} fill={blue} stroke={INK} strokeWidth="1.2" /><path d={`M-32 ${(waterTop + 2.4).toFixed(2)} H32`} stroke="#D8ECFB" strokeWidth="1.4" opacity="0.8" />
         {/* warm water swirls up from the floor */}
         {b.temp > 28 && range(4).map((i) => { const x = -26 + i * 17.4 + (i > 1 ? 1 : 0); const h = Math.max(4, -waterTop - 8) * 0.8; return <path key={i} d={`M${x} -5 q${3 * Math.sin(t * 0.08 + i)} ${-h * 0.33} 0 ${-h * 0.5} t0 ${-h * 0.5}`} fill="none" stroke="#FFB38A" strokeWidth="1.5" strokeLinecap="round" opacity={Math.min(0.5, (b.temp - 28) / 60)} />; })}
         {/* bubbles: small ones sit on the floor from 60 degrees, from 95 they rise */}
         {range(16).map((i) => { const x = -31 + rnd(i, 1) * 62; if (Math.abs(x) < 5 || b.temp < 55 + i * 2) return null; const path = Math.max(6, -waterTop - 4); const k = (t * 0.034 + rnd(i, 3)) % 1; const y = -4 - rnd(i, 2) * 2 * (1 - hot) - hot * k * path; const seen = soft(b.temp, 55 + i * 2, 61 + i * 2) * (1 - hot + hot * soft(k, 0, 0.2) * (1 - soft(k, 0.8, 1))); return <circle key={i} cx={(x + Math.sin(t * 0.13 + i) * hot).toFixed(2)} cy={y.toFixed(2)} opacity={seen.toFixed(3)} r={(0.6 + rnd(i, 4) * 0.5 + hot * 0.5).toFixed(2)} fill="#EAF6FF" stroke={INK} strokeWidth="0.45" />; })}
-      </g>
+      </Own.g>
       {/* arrows: the air presses on the water */}
       {t > 60 && t < DRY && range(4).map((i) => { const x = [-21, -12, 12, 21][i]; const k = (t * 0.0135 + i * 0.25) % 1; const gap = waterTop + 55; return gap > 7 ? <path key={i} d={`M${x} ${(-54 + k * (gap - 7)).toFixed(2)} v4 m-1.9 -1.7 l1.9 2 l1.9 -2`} fill="none" stroke="#E5484D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" opacity={(Math.sin(Math.PI * k) * 0.9).toFixed(2)} /> : null; })}
       {/* safety valve in the wall */}
       <path d="M-38 -31 h9 v6 h-9 Z" fill="#D6A544" {...line} strokeWidth="1.4" /><path d="M-29 -29.6 h3 v3.2 h-3" fill="#A97A20" stroke={INK} strokeWidth="1" />
       {/* funnel: basket, cone, tube down to just above the floor */}
       <path d="M-25 -62 V-43 L-4.2 -37 V-7.5 H4.2 V-37 L25 -43 V-62 Z" fill="#AEB6C2" {...line} strokeWidth="1.8" /><path d="M-23.4 -60 V-44 L-2.6 -38 V-7.5 H2.6 V-38 L23.4 -44 V-60 Z" fill="#E6EFF6" />
-      <clipPath id="moka-tube"><path d="M-23.4 -43.4 L-2.6 -38 V-7.5 H2.6 V-38 L23.4 -43.4 Z" /></clipPath>
-      <g clipPath="url(#moka-tube)">
+      <Own.clipPath id="moka-tube"><path d="M-23.4 -43.4 L-2.6 -38 V-7.5 H2.6 V-38 L23.4 -43.4 Z" /></Own.clipPath>
+      <Own.g clipPath="url(#moka-tube)">
         {t < DRY + 10 && <path d={`M-24 -7 V${(-41 + (tubeTop + 41) * (1 - soft(lift, 0.9, 1)) - 4 * soft(lift, 0.9, 1)).toFixed(2)} H24 V-7 Z`} fill={blue} opacity={1 - soft(t, DRY - 6, DRY + 10)} />}
         {gurgle > 0 && range(4).map((i) => { const y = -8 - ((t * 1.2 + i * 10) % 40); return <rect key={i} x="-24" y={y} width="48" height="5" rx="2.4" fill={blue} opacity={gurgle} />; })}
         {b.flow > 0.02 && range(5).map((i) => { const k = (t * 0.036 + i / 5) % 1; const y = -8 - k * 34; return <path key={i} d={`M-1.3 ${y.toFixed(2)} l1.3 -1.5 l1.3 1.5`} fill="none" stroke={PAPER} strokeWidth="0.8" strokeLinecap="round" opacity={(puff(k) * soft(b.flow, 0.02, 0.4)).toFixed(3)} />; })}
-      </g>
+      </Own.g>
       {/* the coffee: dry grains, wet front coming up from below */}
       {(() => { const swell = wet * 1.4; const top = -58 - swell; const f = -43 - wet * (16.4 + swell); return <g><path d={`M-23.4 -43 V${top} H23.4 V-43 Z`} fill="#8A5A38" /><path d={`M-23.4 -43 V${f.toFixed(2)} Q-12 ${(f + 1.6 * Math.sin(1)).toFixed(2)} 0 ${(f - 1.6 * (1 - wet)).toFixed(2)} T23.4 ${f.toFixed(2)} V-43 Z`} fill={COFFEE} />{range(46).map((i) => <circle key={i} cx={(-22.4 + rnd(i, 5) * 44.8).toFixed(2)} cy={(-44 - rnd(i, 6) * 13.4).toFixed(2)} r="0.75" fill={rnd(i, 7) > 0.5 ? "#C08A5C" : "#2A140A"} opacity="0.75" />)}{range(12).map((i) => <circle key={i} cx={-20.6 + i * 3.75} cy="-43" r="0.75" fill={INK} />)}</g>; })()}
       {/* rubber ring and filter plate */}
@@ -106,10 +107,10 @@ export const MokaObject: Draw = ({ t }) => {
       {/* jug */}
       <path d="M-25.6 -69 H26.6 L35 -124 H-31 L-46.6 -128.6 L-32.4 -106.5 Z" fill="#F4F1EA" stroke={INK} strokeWidth="1.4" />
       <path d="M-31.6 -101 q3 1.4 6 0.4 M29 -99 q-3 1.4 -5 0.2" stroke="#C99E78" strokeWidth="1.1" fill="none" />
-      <clipPath id="moka-jug"><path d="M-25.6 -69 H26.6 L35 -124 H-31 L-46.6 -128.6 L-32.4 -106.5 Z" /></clipPath>
+      <Own.clipPath id="moka-jug"><path d="M-25.6 -69 H26.6 L35 -124 H-31 L-46.6 -128.6 L-32.4 -106.5 Z" /></Own.clipPath>
       <path d="M-6 -69 L-4.4 -112 H4.4 L6 -69 Z" fill={METAL} {...line} strokeWidth="1.6" /><path d="M-2.2 -66 L-1.7 -110 H1.7 L2.2 -66 Z" fill="#E6EFF6" /><path d={`M-2.2 -66 L-1.8 ${(-66 - riser * 44).toFixed(2)} H1.8 L2.2 -66 Z`} fill={pale} opacity={riser > 0 ? 1 : 0} />
       <path d="M-5 -112 H5 L4 -117 H-4 Z" fill={METAL_D} {...line} strokeWidth="1.5" />{[-1, 1].map((k) => <circle key={k} cx={k * 3.7} cy="-109" r="1.3" fill={INK} />)}
-      <g clipPath="url(#moka-jug)">
+      <Own.g clipPath="url(#moka-jug)">
         {/* streams grow out of the drops */}
         {b.flow > 0.45 && t < DRY && [-1, 1].map((k) => { const w = 0.8 + hiss * 2; const out = 3 + hiss * 7; return <path key={k} d={`M${k * 4} -109.4 Q${k * (4 + out)} -109 ${k * (5 + out)} ${(jugTop + 1).toFixed(2)}`} fill="none" stroke={mixHex(pale, "#D79A55", 0.35)} strokeWidth={(w + 0.25 * Math.sin(t * 0.3 + k)).toFixed(2)} strokeLinecap="round" opacity={(soft(b.flow, 0.45, 0.9) * (1 - soft(t, DRY - 16, DRY))).toFixed(3)} />; })}
         {DROPS.map(({ from, side }, i) => { const q = t - from; const y = -108 + Math.max(0, q - 9) ** 2 * 0.09; if (q < 0 || y > jugTop + 8) return null; const slide = 4.6 + ((y + 109) / 40) * 1.7; const k = soft(q, 0, 10); return <path key={i} d={`M${side * (slide + 0.2)} ${(y - 3.4 * k).toFixed(2)} q${side * 2.4} ${3 * k} ${side * 0.4} ${4.6 * k} q${-side * 1.6} ${-1.6 * k} ${-side * 0.4} ${-4.6 * k} Z`} fill={COFFEE} stroke={INK} strokeWidth="0.5" />; })}
@@ -119,7 +120,7 @@ export const MokaObject: Draw = ({ t }) => {
         {/* the gurgle at the end */}
         {SPRAY.map((p, i) => { const q = t - p.from; if (q < 0 || q > 26) return null; const x = Math.sign(p.vx) * 4 + p.vx * q; const y = -110 + p.vy * q + 0.05 * q * q; return y < jugTop && y > -125 ? <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r={(p.r * 1.35).toFixed(2)} fill="#B8753C" stroke={INK} strokeWidth="0.5" opacity={puff(q / 26).toFixed(3)} /> : null; })}
         {BURSTS.map((from) => { const q = t - from; return q >= 0 && q < 28 ? <g key={from} opacity={(0.6 * puff(q / 28)).toFixed(3)}>{[-1, 1].map((k) => <circle key={k} cx={k * (6 + q * 0.4)} cy={-111 - q * 0.24} r={2 + q * 0.18} fill={PAPER} />)}</g> : null; })}
-      </g>
+      </Own.g>
     </g>
   );
 
@@ -127,8 +128,8 @@ export const MokaObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <defs>
-        <clipPath id="moka-closed"><path d={`M-70 -160 H${(-52 * cut).toFixed(2)} V10 H-70 Z M${(66 * cut).toFixed(2)} -160 H80 V10 H${(66 * cut).toFixed(2)} Z`} /></clipPath>
-        <pattern id="moka-cut" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#DCE0E6" /><path d="M0 0 V3" stroke="#8E96A3" strokeWidth="1.1" /></pattern>
+        <Own.clipPath id="moka-closed"><path d={`M-70 -160 H${(-52 * cut).toFixed(2)} V10 H-70 Z M${(66 * cut).toFixed(2)} -160 H80 V10 H${(66 * cut).toFixed(2)} Z`} /></Own.clipPath>
+        <Own.pattern id="moka-cut" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#DCE0E6" /><path d="M0 0 V3" stroke="#8E96A3" strokeWidth="1.1" /></Own.pattern>
       </defs>
       <g>
         <g transform={`translate(${(100 - cx * zoom + near * 3).toFixed(3)} ${(100 - cy * zoom).toFixed(3)}) scale(${zoom.toFixed(4)})`}>
@@ -145,7 +146,7 @@ export const MokaObject: Draw = ({ t }) => {
           {/* the pot */}
           <g transform={`translate(${(118 - moved * 5).toFixed(2)} ${(160 - moved * 12).toFixed(2)}) scale(0.8) rotate(${(-49 * tip).toFixed(2)} 0 -62)`}>
             {cut > 0.01 && inside}
-            <g clipPath="url(#moka-closed)">{cut < 0.99 && body}</g>
+            <Own.g clipPath="url(#moka-closed)">{cut < 0.99 && body}</Own.g>
             {cut > 0.01 && <path d="M33 -122 L52 -125 Q64 -123 63 -112 L56 -80 Q53 -72 47 -76 Q46 -80 49 -84 L54 -108 Q54 -113 48 -113 L36 -110 Z" fill="#2B2F3A" {...line} strokeWidth="3" />}
             {lid}
           </g>
@@ -157,8 +158,8 @@ export const MokaObject: Draw = ({ t }) => {
           {/* glass on its saucer; the stream */}
           {pouring > 0 && <path d={`M47.6 91.4 Q42 95 40.4 ${glassTop.toFixed(2)}`} fill="none" stroke={INK} strokeWidth={4.4 * pouring + 0.6} strokeLinecap="round" />}{pouring > 0 && <path d={`M47.6 91.4 Q42 95 40.4 ${glassTop.toFixed(2)}`} fill="none" stroke="#6B3A1E" strokeWidth={(2.6 + 0.3 * Math.sin(t * 0.3)) * pouring} strokeLinecap="round" />}
           <path d="M20 171 H60 L54 176 H26 Z" fill={PAPER} {...line} strokeWidth="2.4" />
-          <clipPath id="moka-glass"><path d="M29.4 148 H50.6 L48 171 H32 Z" /></clipPath>
-          <g clipPath="url(#moka-glass)"><path d="M28 148 H52 V172 H28 Z" fill="#E4F1F8" opacity="0.65" />{poured > 0 && <><path d={`M28 ${glassTop.toFixed(2)} H52 V172 H28 Z`} fill={COFFEE} /><path d={`M28 ${(glassTop - 0.4).toFixed(2)} H52 v${1 + poured * 2.6} H28 Z`} fill="#D79A55" />{range(7).map((i) => <circle key={i} cx={30 + i * 3.3} cy={glassTop + 0.6 + (i % 2)} r="0.9" fill="#EBC08A" />)}</>}</g>
+          <Own.clipPath id="moka-glass"><path d="M29.4 148 H50.6 L48 171 H32 Z" /></Own.clipPath>
+          <Own.g clipPath="url(#moka-glass)"><path d="M28 148 H52 V172 H28 Z" fill="#E4F1F8" opacity="0.65" />{poured > 0 && <><path d={`M28 ${glassTop.toFixed(2)} H52 V172 H28 Z`} fill={COFFEE} /><path d={`M28 ${(glassTop - 0.4).toFixed(2)} H52 v${1 + poured * 2.6} H28 Z`} fill="#D79A55" />{range(7).map((i) => <circle key={i} cx={30 + i * 3.3} cy={glassTop + 0.6 + (i % 2)} r="0.9" fill="#EBC08A" />)}</>}</Own.g>
           <path d="M29 147 L32 171 H48 L51 147" fill="none" {...line} strokeWidth="2.4" /><path d="M33 151 L35 167" stroke={PAPER} strokeWidth="1.6" strokeLinecap="round" /><path d="M50 151 q8 0 7 7 q-1 6 -8 6" fill="none" {...line} strokeWidth="2.4" />
           <path d="M53 171 l1 -5 h6 l1 5 Z" fill={PAPER} {...line} strokeWidth="1.5" />
           {t > POUR + 50 && t < POUR + 72 && (() => { const q = t - POUR - 50; const y = 92 + q * q * 0.35; return y < glassTop ? <path d={`M42 ${y - 3} q2.4 4 0 5.6 q-2.4 -1.6 0 -5.6 Z`} fill="#6B3A1E" stroke={INK} strokeWidth="0.9" opacity={soft(q, 0, 5)} /> : null; })()}

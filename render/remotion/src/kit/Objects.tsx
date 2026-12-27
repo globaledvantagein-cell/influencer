@@ -33,6 +33,7 @@ import { ArrowObject } from "./ObjectArrow";
 import { HouseObject } from "./ObjectHouse";
 import { CapObject } from "./ObjectCap";
 import { LanguageObject } from "./ObjectLanguage";
+import { Own, OwnIds } from "./ownIds";
 
 /**
  * The object library: flat 2-D illustrated objects that ANIMATE THEIR MEANING (coins stack up, a document gets
@@ -231,13 +232,13 @@ const SparklesObject: Draw = ({ t }) => {
       <circle cx="100" cy="100" r="80" fill="none" stroke="#F7F1E3" strokeWidth="1.6" />
       {/* lettering round the rim, turning slowly */}
       <defs>
-        <path id="seal-rim" d="M100 100 m-67 0 a67 67 0 1 1 134 0 a67 67 0 1 1 -134 0" />
+        <Own.path id="seal-rim" d="M100 100 m-67 0 a67 67 0 1 1 134 0 a67 67 0 1 1 -134 0" />
       </defs>
       <g transform={`rotate(${t * 0.7} 100 100)`}>
         <text fontFamily="Barlow Condensed" fontWeight="700" fontSize="17" fill="#F7F1E3">
-          <textPath href="#seal-rim" textLength="412" lengthAdjust="spacing">
+          <Own.textPath href="#seal-rim" textLength="412" lengthAdjust="spacing">
             NEW ON THE SITE ★ NEW ON THE SITE ★
-          </textPath>
+          </Own.textPath>
         </text>
       </g>
       <circle cx="100" cy="100" r="54" fill={YELLOW} {...o} strokeWidth={4} />
@@ -248,10 +249,10 @@ const SparklesObject: Draw = ({ t }) => {
       <text x="100" y="115.6" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="43" letterSpacing="1.6" fill={INK}>
         NEW
       </text>
-      <clipPath id="seal-clip">
+      <Own.clipPath id="seal-clip">
         <circle cx="100" cy="100" r="52" />
-      </clipPath>
-      <path d={`M${92 + glint} 40 l14 0 l-30 120 l-14 0 Z`} fill={PAPER} opacity="0.5" clipPath="url(#seal-clip)" />
+      </Own.clipPath>
+      <Own.path d={`M${92 + glint} 40 l14 0 l-30 120 l-14 0 Z`} fill={PAPER} opacity="0.5" clipPath="url(#seal-clip)" />
     </g>
   );
 };
@@ -321,7 +322,9 @@ export const SceneObject: React.FC<{ name: string; start?: number; size?: number
         viewBox="0 0 200 200"
         style={{ position: "absolute", left: 0, top: 0, overflow: "visible", clipPath: t < ARRIVED ? GROUND : undefined, scale: String(0.72 + 0.28 * s), translate: `0px ${((1 - s) * size * 0.05).toFixed(2)}px`, rotate: `${((1 - s) * -5 + sway).toFixed(3)}deg`, transformOrigin: "50% 90%", opacity: Math.min(1, s * 1.6), filter: blurOf((1 - s) * size * 0.014) }}
       >
-        <Draw t={from + storyAt(t, speed)} />
+        <OwnIds>
+          <Draw t={from + storyAt(t, speed)} />
+        </OwnIds>
       </svg>
     </div>
   );

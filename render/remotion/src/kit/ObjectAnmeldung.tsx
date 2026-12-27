@@ -1,6 +1,7 @@
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_D, back, d, ease, none, o, reach } from "./objectStyle";
 import { P, type Point, SIN, Shadow, Turned, type Turning, flat, lying, path, sizeAt } from "./desk";
 import { DESK, LEAVE, LOOP, PAD, SEAL, TOUCH, sheetLift, stampHeight, stampPlace } from "./anmeldungMotion";
+import { Own } from "./ownIds";
 
 /**
  * Anmeldung: registering an address, on the desk of the Bürgeramt. The sheet follows the official form (boxed title,
@@ -56,16 +57,16 @@ const Seal = ({ wet }: { wet: number }) => {
   return (
     <g fill="none" stroke={tone}>
       <defs>
-        <path id="seal-top" d="M-17.6 0 A17.6 17.6 0 0 1 17.6 0" />
-        <path id="seal-low" d="M-20.6 0 A20.6 20.6 0 0 0 20.6 0" />
+        <Own.path id="seal-top" d="M-17.6 0 A17.6 17.6 0 0 1 17.6 0" />
+        <Own.path id="seal-low" d="M-20.6 0 A20.6 20.6 0 0 0 20.6 0" />
       </defs>
       <circle r="24" strokeWidth="2" />
       <circle r="15.4" strokeWidth="1" />
       <text fontFamily="Barlow Condensed" fontWeight="700" fontSize="7" fill={tone} stroke="none" letterSpacing="0.6">
-        <textPath href="#seal-top" startOffset="50%" textAnchor="middle">BÜRGERAMT</textPath>
+        <Own.textPath href="#seal-top" startOffset="50%" textAnchor="middle">BÜRGERAMT</Own.textPath>
       </text>
       <text fontFamily="Barlow Condensed" fontWeight="700" fontSize="6" fill={tone} stroke="none" letterSpacing="1.6">
-        <textPath href="#seal-low" startOffset="50%" textAnchor="middle">★ ★ ★</textPath>
+        <Own.textPath href="#seal-low" startOffset="50%" textAnchor="middle">★ ★ ★</Own.textPath>
       </text>
       {/* town wall with a gate, over waves */}
       <path d="M-7 -5.6 V-11 H-4.4 V-9.4 H-1.6 V-13 H1.6 V-9.4 H4.4 V-11 H7 V-5.6 Z" fill={tone} stroke="none" />
@@ -237,10 +238,10 @@ export const AnmeldungObject: Draw = ({ t }) => {
       {[[-92, 20, 16], [-20, 179, 70], [56, 12, 34], [56, 154, 34], [-92, 164, 18]].map(([gx, gy, len]) => <path key={`${gx}${gy}`} d={path([P(gx, gy), P(gx + len * 0.5, gy + 1.4), P(gx + len, gy)], true)} fill="none" stroke={WOOD_D} strokeWidth="1.6" strokeLinecap="round" />)}
       <path d={path([P(-92, 182), P(92, 182)], true)} stroke={WOOD_L} strokeWidth="2.4" strokeLinecap="round" />
       <path d={path([P(-96, -7), P(97, -7), [P(97, -7)[0] - 1, 194], [P(-96, -7)[0] + 1, 194]])} fill={WOOD_D} {...o} />
-      <clipPath id="desk-top"><path d={path([P(-95, -6), P(96, -6), P(96, 185), P(-95, 185)])} /></clipPath>
+      <Own.clipPath id="desk-top"><path d={path([P(-95, -6), P(96, -6), P(96, 185), P(-95, 185)])} /></Own.clipPath>
 
       {/* sheets */}
-      <g clipPath="url(#desk-top)">
+      <Own.g clipPath="url(#desk-top)">
         <path d={flat(LEFT + 5, TOP - SH - 3, LEFT + SW + 5, TOP - 2, 0)} fill={INK} opacity="0.22" />
         <g transform="rotate(1.6 100 120)"><path d={flat(LEFT + 1, TOP - SH - 0.6, LEFT + SW + 1, TOP - 0.6, 0.1)} fill={PAPER_D} {...o} strokeWidth={3} /></g>
         {fresh && sheet(false)}
@@ -250,7 +251,7 @@ export const AnmeldungObject: Draw = ({ t }) => {
             {sheet(true)}
           </g>
         )}
-      </g>
+      </Own.g>
 
       {/* ink pad: tin box, lid leaning back, soaked felt that sinks under the stamp */}
       <path d={flat(PAD[0] - 24, PAD[1] - 30, PAD[0] + 21, PAD[1] + 28, 0)} fill={INK} opacity="0.22" transform="translate(3 3)" />

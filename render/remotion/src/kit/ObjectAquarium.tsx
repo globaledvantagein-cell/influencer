@@ -1,6 +1,7 @@
 import React from "react";
 import { ANGEL, CLICK, DASH, DEEP, HIGH, LOOP, type P3, STONE, type Swimmer, TABLET, WATER, WIDE, bubblesAt, catfishAt, clamp01, fishAt, flakeDepth, floorAt, leafAt, lightAt, minJerk, project, readTrack, rnd, spineAt, tabletAt, wrap } from "./aquariumMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A planted aquarium on its cabinet, standing free: neon tetras swim in bursts and glides, a clockwork drum on the lid lets food fall, the
@@ -241,7 +242,7 @@ const FLOOR = `M${sandEdge(DEEP).map(pt).join("L")}L${WIDE} ${HIGH - 12}H0Z`;
 const PEBBLES = range(120).map((i) => ({ x: 3 + 174 * rnd(i, 31), z: 86 * rnd(i, 32) ** 1.3, r: 0.6 + 1.1 * rnd(i, 33), fill: ["#B79A66", "#EADDB8", "#9C8157", "#C9C2B0", "#8C8F8C"][i % 5] })).sort((a, b) => b.z - a.z);
 const Ground = (
   <g>
-    <path d={SAND} fill="url(#aquarium-sand)" {...line} strokeWidth="1.1" />
+    <Own.path d={SAND} fill="url(#aquarium-sand)" {...line} strokeWidth="1.1" />
     {PEBBLES.map(({ x, z, r, fill }, i) => { const [px, py, k] = floor(x, z); return <ellipse key={i} cx={f(px)} cy={f(py)} rx={f(r * k)} ry={f(r * k * 0.5)} fill={fill} stroke={INK} strokeWidth="0.25" strokeOpacity="0.6" />; })}
   </g>
 );
@@ -282,7 +283,7 @@ const Feeder: React.FC<{ t: number }> = ({ t }) => {
     <g transform={`translate(${FEEDER} -14)`}>
       <path d="M-15 0 V-3 H24 V0 Z" fill="#59657A" {...line} strokeWidth="1.4" /><path d="M-12.4 -3 V-20 Q-12.4 -24 -9 -24 H19 Q22 -24 22 -21 V-3 Z" fill="#F2C230" {...line} strokeWidth="1.8" /><path d="M-9.6 -21.6 H18" stroke="#FFE08A" strokeWidth="1.2" strokeLinecap="round" />
       {/* funnel full of flakes */}
-      <path d="M-9 -38 H9 L4.6 -24.4 V-22 H-4.6 V-24.4 Z" fill="#E8F6F8" fillOpacity="0.9" {...line} strokeWidth="1.5" /><clipPath id="aquarium-hopper"><path d="M-8.2 -34 Q0 -36.4 8.2 -34.4 L4 -24.2 V-22 H-4 V-24.2 Z" /></clipPath><g clipPath="url(#aquarium-hopper)"><path d="M-9 -38 H9 V-22 H-9 Z" fill="#D88A3A" /><g transform="translate(0 -22)">{crumbs(44, 17, 14, 51)}</g></g><path d="M-11 -40.6 H11 V-37.6 H-11 Z" fill="#E5484D" {...line} strokeWidth="1.4" /><path d="M-5.6 -36 L-3 -27" stroke={PAPER} strokeWidth="1" strokeLinecap="round" opacity="0.9" />
+      <path d="M-9 -38 H9 L4.6 -24.4 V-22 H-4.6 V-24.4 Z" fill="#E8F6F8" fillOpacity="0.9" {...line} strokeWidth="1.5" /><Own.clipPath id="aquarium-hopper"><path d="M-8.2 -34 Q0 -36.4 8.2 -34.4 L4 -24.2 V-22 H-4 V-24.2 Z" /></Own.clipPath><Own.g clipPath="url(#aquarium-hopper)"><path d="M-9 -38 H9 V-22 H-9 Z" fill="#D88A3A" /><g transform="translate(0 -22)">{crumbs(44, 17, 14, 51)}</g></Own.g><path d="M-11 -40.6 H11 V-37.6 H-11 Z" fill="#E5484D" {...line} strokeWidth="1.4" /><path d="M-5.6 -36 L-3 -27" stroke={PAPER} strokeWidth="1" strokeLinecap="round" opacity="0.9" />
       {/* drum: the pocket below is empty after the turn, the one above fills up */}
       <circle cy="-12.6" r="9.6" fill={INK} /><g transform={`translate(0 -12.6) rotate(${f3(turn)})`}>
         <circle r="8.6" fill="#DCE6EC" />
@@ -327,16 +328,16 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
   return (
     <g>
       {/* back wall, side walls, underside of the surface */}
-      <rect x="0" y="0" width={WIDE} height={HIGH} fill="#5DAAAB" /><path d={`M${back.map(pt).join("L")}Z`} fill="url(#aquarium-back)" />
+      <rect x="0" y="0" width={WIDE} height={HIGH} fill="#5DAAAB" /><Own.path d={`M${back.map(pt).join("L")}Z`} fill="url(#aquarium-back)" />
       <path d={BACK_ROCK} fill="#1E4D52" opacity="0.5" /><path d={range(7).map((i) => { const x = 26 + i * 20; const y = 40 + 14 * rnd(i, 71); return `M${x} ${f(y)}q5 -5 11 -3 M${x + 5} ${f(y + 13)}q6 -3 10 1`; }).join("")} fill="none" stroke="#2F7378" strokeWidth="1.3" strokeLinecap="round" opacity="0.6" />
-      <path d={`M0 ${WATER}L${pt(back[0])}L${pt(back[3])}L0 ${HIGH - 12}Z`} fill="url(#aquarium-left)" /><path d={`M${WIDE} ${WATER}L${pt(back[1])}L${pt(back[2])}L${WIDE} ${HIGH - 12}Z`} fill="url(#aquarium-right)" />
+      <Own.path d={`M0 ${WATER}L${pt(back[0])}L${pt(back[3])}L0 ${HIGH - 12}Z`} fill="url(#aquarium-left)" /><Own.path d={`M${WIDE} ${WATER}L${pt(back[1])}L${pt(back[2])}L${WIDE} ${HIGH - 12}Z`} fill="url(#aquarium-right)" />
       <path d={`M0 ${WATER}H${WIDE}L${pt(back[1])}L${pt(back[0])}Z`} fill="#BFE7E2" />
-      <g clipPath="url(#aquarium-under)">
+      <Own.g clipPath="url(#aquarium-under)">
         <g opacity="0.55">{LEAVES.filter((leaf) => leaf.long > 78).map((leaf) => <path key={leaf.i} d={smooth(leafAt(leaf.x, leaf.z, leaf.long, leaf.lean, t, leaf.i).slice(5).map(([x, y, z]) => project(x, 2 * WATER - y, z)), false)} fill="none" stroke="#5E9E5E" strokeWidth="2" />)}{near.map(({ fish, i }) => <Tetra key={i} fish={fish} t={t} i={i} mirror />)}</g>
         <path d={range(26).map((i) => { const z = 6 + (i % 5) * 18 + rnd(i, 81) * 10; const [x, y, k] = project(((i * 37) % 180) + 5 * Math.sin((TAU * t) / 210 + i), WATER, z); const w = (5 + rnd(i, 82) * 9) * k * (0.75 + 0.25 * Math.sin((TAU * t) / 105 + i * 2)); return `M${f(x - w)} ${f(y)}Q${f(x)} ${f(y - 0.5)} ${f(x + w)} ${f(y)}`; }).join("")} fill="none" stroke={PAPER} strokeWidth="0.6" strokeLinecap="round" opacity="0.75" />
-      </g>
+      </Own.g>
       {Ground}
-      <g clipPath="url(#aquarium-floor)"><path d={FLOOR} fill="#7A5F34" opacity="0.2" /><path d={net} fill="#FFF3C0" opacity="0.46" /><path d={bright} fill="#FFFBE2" opacity="0.62" />{[...tetras, ...angels].map((fish, i) => { const p = fish.at[n]; const [x, y, k] = floor(p[0], p[2]); const low = clamp01((p[1] - 8) / 60); return <ellipse key={i} cx={f(x)} cy={f(y)} rx={f(fish.len * 0.5 * k)} ry={f(fish.len * 0.07 * k)} fill="#5B4A2C" opacity={f(0.05 + 0.17 * low)} />; })}</g>
+      <Own.g clipPath="url(#aquarium-floor)"><path d={FLOOR} fill="#7A5F34" opacity="0.2" /><path d={net} fill="#FFF3C0" opacity="0.46" /><path d={bright} fill="#FFFBE2" opacity="0.62" />{[...tetras, ...angels].map((fish, i) => { const p = fish.at[n]; const [x, y, k] = floor(p[0], p[2]); const low = clamp01((p[1] - 8) / 60); return <ellipse key={i} cx={f(x)} cy={f(y)} rx={f(fish.len * 0.5 * k)} ry={f(fish.len * 0.07 * k)} fill="#5B4A2C" opacity={f(0.05 + 0.17 * low)} />; })}</Own.g>
       {/* air stone and its hose */}
       {(() => { const [x, y] = project(STONE[0], STONE[1], STONE[2]); return <g><path d={`M${f(x + 3)} ${f(y + 2)}C120 82 118 74 121 60 S122 24 124 9`} fill="none" stroke={INK} strokeWidth="1.5" /><path d={`M${f(x + 3)} ${f(y + 2)}C120 82 118 74 121 60 S122 24 124 9`} fill="none" stroke="#BFE3E6" strokeWidth="0.6" /><rect x={f(x - 3.6)} y={f(y)} width="7.2" height="3" rx="1.2" fill="#6F8FB5" {...line} strokeWidth="0.9" /></g>; })()}
       {/* filter: intake with its basket, the outlet blows to the left */}
@@ -346,7 +347,7 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
       <path d="M180 11 H171 L166.6 13.2" fill="none" stroke={INK} strokeWidth="4.4" strokeLinejoin="round" strokeLinecap="round" /><path d="M180 11 H171 L166.6 13.2" fill="none" stroke="#86B7A6" strokeWidth="2.4" strokeLinejoin="round" />
       <g fill="#F4FBEA">{range(16).map((i) => { const age = wrap(t + i * 26.25, 140); const q = age / 140; const far = 95 * (1 - Math.exp(-q * 2.2)); return <circle key={i} cx={f(163 - far * (0.8 + 0.3 * rnd(i, 91)))} cy={f(13 + q * (10 + 26 * rnd(i, 92)) + 1.5 * Math.sin(age / 12 + i))} r={f(0.28 + 0.2 * rnd(i, 93))} opacity={f(0.7 * Math.sin(q * Math.PI))} />; })}</g>
       {/* sand whirled up by the tail */}
-      <g clipPath="url(#aquarium-inside)">{t > DASH && t < DASH + 66 && [0, 1].map((spot) => {
+      <Own.g clipPath="url(#aquarium-inside)">{t > DASH && t < DASH + 66 && [0, 1].map((spot) => {
           const q = t - DASH - 1 - spot * 7;
           if (q <= 0) return null;
           const p = clamp01(q / 58);
@@ -355,12 +356,12 @@ const Water: React.FC<{ t: number }> = ({ t }) => {
           const puffs = (size: number, lift: number) => range(8).map((i) => { const r = (2.2 + 2.4 * rnd(i + spot * 9, 105)) * (0.35 + 0.65 * grow) * size; const [x, y] = [x0 + (i - 3.5) * 2.5 * (0.5 + 0.5 * grow) + drift * (0.6 + 0.6 * rnd(i, 104)), y0 - lift - (2 + 7.5 * rnd(i + spot * 9, 103)) * grow * (1 - p * p) + p * p * 2]; return `M${f(x - r)} ${f(y)}a${f(r)} ${f(r * 0.82)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r * 0.82)} 0 1 0 ${f(-2 * r)} 0Z`; }).join("");
           return <g key={spot} opacity={f(0.85 * (1 - p) ** 1.3)}><path d={puffs(1, 0)} fill="#C4AC78" /><path d={puffs(0.72, 1.2)} fill="#E6D6AA" />{range(12).map((i) => { const [vx, vy] = [(rnd(i, 106) - 0.5) * 1.1 + (spot ? 0.3 : -0.4), 0.5 + 0.6 * rnd(i, 107)]; const y = y0 - vy * q + 0.022 * q * q; return y < y0 + 0.5 && <circle key={i} cx={f(x0 + vx * q)} cy={f(y)} r="0.5" fill="#8A6E43" />; })}</g>;
         })}
-        {cat.eats > 0 && range(5).map((i) => { const q = wrap(t + i * 12, 60) / 60; const [x, y] = floor(TABLET.x + 1 + i * 0.6, TABLET.z); return <circle key={i} cx={f(x + q * (4 + i))} cy={f(y - 1.5 - 5 * q + 5 * q * q)} r="0.45" fill="#8FC265" opacity={f(cat.eats * tablet.left * (1 - q))} />; })}</g>
+        {cat.eats > 0 && range(5).map((i) => { const q = wrap(t + i * 12, 60) / 60; const [x, y] = floor(TABLET.x + 1 + i * 0.6, TABLET.z); return <circle key={i} cx={f(x + q * (4 + i))} cy={f(y - 1.5 - 5 * q + 5 * q * q)} r="0.45" fill="#8FC265" opacity={f(cat.eats * tablet.left * (1 - q))} />; })}</Own.g>
       <Carpet t={t} from={2} to={50} z={6} seed={111} /><Carpet t={t} from={128} to={178} z={4} seed={121} />
       {/* water line from below: a thin bright edge; rings where flakes land, bubbles burst and the drop falls */}
       {flakes.map((k, i) => i % 4 === 1 && ring(`r${i}`, k.from[0], k.from[2], t - k.land, 22, 9))}{flakes.map((k, i) => k.to[1] < 9 && ring(`e${i}`, k.to[0], k.to[2], t - k.eaten, 18, 11))}{bubblesAt(t).map((b) => ring(`o${b.key}`, b.x, b.z, b.burst, 12, 8))}{ring("drop", 58, 3, t - 356, 26, 12)}
       {/* soft shafts of lamp light */}
-      <g clipPath="url(#aquarium-inside)">{range(6).map((i) => { const x = 14 + i * 29 + 4 * Math.sin((TAU * t) / 210 + i * 2); return <path key={i} d={`M${f(x)} ${WATER} h${9 + (i % 3) * 5} L${f(x + 26 + (i % 3) * 7)} ${HIGH - 14} H${f(x - 3)} Z`} fill="url(#aquarium-shaft)" opacity={f(0.55 + 0.4 * Math.sin((TAU * t) / 140 + i * 1.9))} />; })}</g>
+      <Own.g clipPath="url(#aquarium-inside)">{range(6).map((i) => { const x = 14 + i * 29 + 4 * Math.sin((TAU * t) / 210 + i * 2); return <Own.path key={i} d={`M${f(x)} ${WATER} h${9 + (i % 3) * 5} L${f(x + 26 + (i % 3) * 7)} ${HIGH - 14} H${f(x - 3)} Z`} fill="url(#aquarium-shaft)" opacity={f(0.55 + 0.4 * Math.sin((TAU * t) / 140 + i * 1.9))} />; })}</Own.g>
       <path d={`M0 0H${WIDE}V${f(surface(WIDE, t))}${range(46).map((i) => `L${WIDE - i * 4} ${f(surface(WIDE - i * 4, t))}`).join("")}Z`} fill="#F3F8EC" opacity="0.93" /><path d={`M${range(46).map((i) => `${i * 4} ${f(surface(i * 4, t))}`).join("L")}`} fill="none" stroke="#2F7F86" strokeWidth="1.5" /><path d={`M${range(46).map((i) => `${i * 4} ${f(surface(i * 4, t) + 0.9)}`).join("L")}`} fill="none" stroke={PAPER} strokeWidth="0.8" />
       {t > 230 && t < 357 && (() => { const grow = minJerk((t - 230) / 110); const y = 1.2 + Math.max(0, t - 351) ** 2 * 0.1; return <path d={`M58 ${f(y - 1.4 * grow)}q${f(0.95 * grow)} ${f(1.2 * grow)} 0 ${f(2.4 * grow)}q${f(-0.95 * grow)} ${f(-1.2 * grow)} 0 ${f(-2.4 * grow)}Z`} fill="#8FD3DC" stroke={INK} strokeWidth="0.35" />; })()}
     </g>
@@ -445,20 +446,20 @@ export const AquariumObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <clipPath id="aquarium-inside"><rect x="0" y="0" width={WIDE} height={HIGH} /></clipPath><clipPath id="aquarium-floor"><path d={FLOOR} /></clipPath><clipPath id="aquarium-under"><path d={`M0 ${WATER}H${WIDE}L${pt(back[1])}L${pt(back[0])}Z`} /></clipPath><clipPath id="aquarium-lens"><circle r={r} /></clipPath>
-        <linearGradient id="aquarium-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6DBDBB" /><stop offset="0.4" stopColor="#3B878B" /><stop offset="1" stopColor="#24585D" /></linearGradient>
-        <linearGradient id="aquarium-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7CC5BE" /><stop offset="1" stopColor="#3E8A8B" /></linearGradient><linearGradient id="aquarium-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#7CC5BE" /><stop offset="1" stopColor="#3E8A8B" /></linearGradient>
-        <linearGradient id="aquarium-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A8926A" /><stop offset="0.6" stopColor="#D9C49A" /><stop offset="1" stopColor="#D9C49A" /></linearGradient>
-        <linearGradient id="aquarium-shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFBE0" stopOpacity="0.26" /><stop offset="1" stopColor="#FFFBE0" stopOpacity="0" /></linearGradient>
+        <Own.clipPath id="aquarium-inside"><rect x="0" y="0" width={WIDE} height={HIGH} /></Own.clipPath><Own.clipPath id="aquarium-floor"><path d={FLOOR} /></Own.clipPath><Own.clipPath id="aquarium-under"><path d={`M0 ${WATER}H${WIDE}L${pt(back[1])}L${pt(back[0])}Z`} /></Own.clipPath><Own.clipPath id="aquarium-lens"><circle r={r} /></Own.clipPath>
+        <Own.linearGradient id="aquarium-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6DBDBB" /><stop offset="0.4" stopColor="#3B878B" /><stop offset="1" stopColor="#24585D" /></Own.linearGradient>
+        <Own.linearGradient id="aquarium-left" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7CC5BE" /><stop offset="1" stopColor="#3E8A8B" /></Own.linearGradient><Own.linearGradient id="aquarium-right" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stopColor="#7CC5BE" /><stop offset="1" stopColor="#3E8A8B" /></Own.linearGradient>
+        <Own.linearGradient id="aquarium-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A8926A" /><stop offset="0.6" stopColor="#D9C49A" /><stop offset="1" stopColor="#D9C49A" /></Own.linearGradient>
+        <Own.linearGradient id="aquarium-shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFBE0" stopOpacity="0.26" /><stop offset="1" stopColor="#FFFBE0" stopOpacity="0" /></Own.linearGradient>
       </defs>
       <g transform={`translate(${f(onPage([0, 0])[0])} ${f(onPage([0, 0])[1])}) scale(${S})`}>
         {Hoses}{Cabinet}
-        <g id="aquarium-scene">
-          <g clipPath="url(#aquarium-inside)"><Water t={t} />{Section}</g>
+        <Own.g id="aquarium-scene">
+          <Own.g clipPath="url(#aquarium-inside)"><Water t={t} />{Section}</Own.g>
           <Front t={t} />
           {Cover}
           {fishAt().flakes.filter((k) => t > k.land - 11 && t < k.land - 4).map((k, i) => <path key={i} d={FLAKE} transform={`translate(${f(FEEDER + (rnd(i, 7) - 0.5) * 4)} ${f(-14 + 15 * fall(t, k.land) * 1.4)}) rotate(${f3(k.turn + t * 8)}) scale(1.2)`} fill={FLAKES[i % 4]} stroke={INK} strokeWidth="0.3" />)}
-        </g>
+        </Own.g>
         <Feeder t={t} />
       </g>
       {lens && (() => {
@@ -472,7 +473,7 @@ export const AquariumObject: Draw = ({ t: time }) => {
             <g opacity={f(lens.open)} fill="none"><path d={rays} stroke={INK} strokeWidth="2.6" strokeLinecap="round" /><circle cx={f(sx)} cy={f(sy)} r={f(small)} stroke={INK} strokeWidth="3" /><path d={rays} stroke="#FFD84D" strokeWidth="1.1" strokeLinecap="round" /><circle cx={f(sx)} cy={f(sy)} r={f(small)} stroke="#FFD84D" strokeWidth="1.4" /></g>
             <g transform={`translate(${lx} ${ly}) scale(${lens.open.toFixed(4)})`}>
               <path d="M27.6 27.6L42 42" {...line} strokeWidth="9" /><path d="M29 29L42 42" stroke="#C4472C" strokeWidth="4.6" strokeLinecap="round" /><path d="M31 29.6L41 39.6" stroke="#F0937C" strokeWidth="1.2" strokeLinecap="round" />
-              <circle r={r + 1.6} fill={INK} /><g clipPath="url(#aquarium-lens)"><use href="#aquarium-scene" transform={`scale(${POWER * S}) translate(${f(-lens.at[0])} ${f(-lens.at[1])})`} /></g>
+              <circle r={r + 1.6} fill={INK} /><Own.g clipPath="url(#aquarium-lens)"><Own.use href="#aquarium-scene" transform={`scale(${POWER * S}) translate(${f(-lens.at[0])} ${f(-lens.at[1])})`} /></Own.g>
               <circle r={r} fill="none" stroke="#D6A544" strokeWidth="2.6" /><circle r={r - 1.6} fill="none" stroke={INK} strokeWidth="1.1" /><path d={`M${f(-r * 0.78)} ${f(-r * 0.36)}A${f(r * 0.86)} ${f(r * 0.86)} 0 0 1 ${f(-r * 0.36)} ${f(-r * 0.78)}`} fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity="0.55" />
             </g>
           </g>

@@ -1,6 +1,7 @@
 import { puff, soft } from "./calm";
 import { type Draw, INK, PAPER } from "./objectStyle";
 import { ANCHOR, CHANGE, COILS, COIN_R, type CoinPose, EDGE, FUNNEL, GUSTS, HALF, LAND, LEFT, PAID, SHELF, TIP, TOKEN_IN, barsAt, bottleAt, coilAt, coinAt, creditAt, fieldAt, flapAt, floatAt, lensAt, matAt, part, placeAt, pointsAt, rowAt, sloshAt, swingAt, yawAt } from "./vendingMotion";
+import { Own } from "./ownIds";
 
 /**
  * A village vending machine at dusk. It is a small space model: every shelf, bottle and wire coil has a place (x across,
@@ -97,9 +98,9 @@ const Checker = ({ t, isCut }: { t: number; isCut: boolean }) => {
   const points = pointsAt(t);
   return (
     <g>
-      {isCut && <clipPath id="vending-cut"><path d={CUT} /></clipPath>}
+      {isCut && <Own.clipPath id="vending-cut"><path d={CUT} /></Own.clipPath>}
       {isCut && (
-        <g clipPath="url(#vending-cut)">
+        <Own.g clipPath="url(#vending-cut)">
           <rect x="-104" y="-58" width="208" height="170" fill="#55627A" />
           <path d={range(18).map((i) => `M${-104 + i * 12} -58 V112`).join(" ")} stroke="#5F6D87" strokeWidth="1" />
           {/* way for good coins and way back, a little lighter */}
@@ -128,7 +129,7 @@ const Checker = ({ t, isCut }: { t: number; isCut: boolean }) => {
           <g transform={`translate(-60 66) rotate(${f2(points)})`}><path d="M-2.4 2 L-1.1 -61 H1.1 L2.4 2 Z" fill="#E5484D" {...line} strokeWidth="1.5" /></g><circle cx="-60" cy="66" r="4.4" fill="#59627A" {...line} strokeWidth="1.6" /><circle cx="-60" cy="66" r="1.4" fill={INK} />
           {/* the little computer that compares the three values */}
           <g transform="translate(42 6)"><rect width="50" height="40" rx="3" fill="#2A7A5A" {...line} strokeWidth="1.9" /><path d="M4 9 H12 L16 14 M4 20 H14 M4 31 H12 L16 26 M36 14 L40 9 H46 M36 26 L40 31 H46 M36 20 H46" fill="none" stroke="#8FD6B5" strokeWidth="1.3" /><rect x="14" y="11" width="22" height="18" rx="1.4" fill="#1B2338" stroke={INK} strokeWidth="1.2" /><path d="M18 9 v2 M22 9 v2 M26 9 v2 M30 9 v2 M18 29 v2 M22 29 v2 M26 29 v2 M30 29 v2" stroke={STEEL} strokeWidth="1.3" /><circle cx="18.4" cy="15" r="1.3" fill="#8FA0C0" /></g>
-        </g>
+        </Own.g>
       )}
       {isCut && <path d={CUT} fill="none" stroke={INK} strokeWidth="3.6" strokeLinejoin="round" />}
       {/* return cup, open to the front */}
@@ -261,7 +262,7 @@ const Machine = ({ t, zoom, part: only }: MachineProps) => {
             {/* the door cut through: frame, glass, flap */}
             {s > 0.02 && (
               <g transform={side(6)}>
-                <path d="M-5 -183 H0 V-174 H-5 Z M-5 -59 H0 V-41.4 H-5 Z M-5 -24.4 H0 V-4 H-5 Z" fill="url(#vending-hatch)" {...line} strokeWidth={w(0.9)} /><path d="M-3.8 -174 H-1.4 V-59 H-3.8 Z" fill="#CFEAF6" fillOpacity="0.75" stroke={INK} strokeWidth={w(0.7)} /><path d="M-3 -170 V-64" stroke={PAPER} strokeWidth={w(0.5)} />
+                <Own.path d="M-5 -183 H0 V-174 H-5 Z M-5 -59 H0 V-41.4 H-5 Z M-5 -24.4 H0 V-4 H-5 Z" fill="url(#vending-hatch)" {...line} strokeWidth={w(0.9)} /><path d="M-3.8 -174 H-1.4 V-59 H-3.8 Z" fill="#CFEAF6" fillOpacity="0.75" stroke={INK} strokeWidth={w(0.7)} /><path d="M-3 -170 V-64" stroke={PAPER} strokeWidth={w(0.5)} />
                 <path d="M-7.4 -178 h2.2 v117 h-2.2 Z" fill="#FFFBEA" stroke={INK} strokeWidth={w(0.5)} opacity="0.9" />
               </g>
             )}
@@ -337,8 +338,8 @@ export const VendingObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <defs>
-        <clipPath id="vending-lens"><circle r={LENS.r} /></clipPath>
-        <pattern id="vending-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#DCE0E6" /><path d="M0 0 V2" stroke="#8E96A3" strokeWidth="0.8" /></pattern>
+        <Own.clipPath id="vending-lens"><circle r={LENS.r} /></Own.clipPath>
+        <Own.pattern id="vending-hatch" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="2" fill="#DCE0E6" /><path d="M0 0 V2" stroke="#8E96A3" strokeWidth="0.8" /></Own.pattern>
       </defs>
       {/* autumn leaves on the wind that also frees the coins; they pass behind the machine */}
       {range(6).map((i) => { const k = ((t + i * 41 + 20) % 246) / 246; return <g key={i} opacity={f2(Math.min(1, k * 9, (1 - k) * 9))}><Leaf x={14 + k * 166 + Math.sin(k * 14 + i) * 5} y={22 + ((i * 53) % 90) + k * 62 + Math.sin(k * 21 + i * 2) * 7} turn={k * 620 + i * 80} fill={["#D9472B", "#E88A1A", "#F0B429", "#B5562A"][i % 4]} k={0.34} /></g>; })}
@@ -360,7 +361,7 @@ export const VendingObject: Draw = ({ t }) => {
           <g opacity={f2(Math.min(1, lens.size * 2.5))}><circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke={INK} strokeWidth="3" /><circle cx={f2(spot.x)} cy={f2(spot.y)} r={f2(spot.r)} fill="none" stroke="#FFD23F" strokeWidth="1.3" /></g>
           <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f2(lens.size)})`}>
             <path d="M31 31 L42 42" {...line} strokeWidth="9" /><path d="M31 31 L42 42" stroke="#E5484D" strokeWidth="4.6" strokeLinecap="round" />
-            <circle r={LENS.r} fill="#DCEBF5" /><g clipPath="url(#vending-lens)"><g transform={`scale(${lens.zoom}) translate(${f2(-lens.x)} ${f2(-lens.y)})`}><Machine t={t} zoom={lens.zoom} part={lens.kind === "shelf" ? undefined : "column"} /></g></g>
+            <circle r={LENS.r} fill="#DCEBF5" /><Own.g clipPath="url(#vending-lens)"><g transform={`scale(${lens.zoom}) translate(${f2(-lens.x)} ${f2(-lens.y)})`}><Machine t={t} zoom={lens.zoom} part={lens.kind === "shelf" ? undefined : "column"} /></g></Own.g>
             <circle r={LENS.r} fill="none" {...line} strokeWidth="5.6" /><circle r={LENS.r} fill="none" stroke="#FFD23F" strokeWidth="2.6" /><path d="M-36 -12 A38 38 0 0 1 -15 -35" fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" opacity="0.8" />
             {lens.kind === "coin" && <Gauges t={t} />}
           </g>

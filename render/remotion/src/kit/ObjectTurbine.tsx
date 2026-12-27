@@ -1,6 +1,7 @@
 import { blend, puff, soft } from "./calm";
 import { type Draw, INK, PAPER, reach } from "./objectStyle";
 import { BANDS, GRID, GUST, HUB, type P2, type P3, type Section, SUN, TEETH, add, bladeAt, brakeAt, cameraAt, clipNear, cross, dot, filmAt, gearsAt, gustAt, headAt, hullOf, shadowOf, toEye, unit, vaneAt, windFromAt, yawAt } from "./turbineMotion";
+import { Own } from "./ownIds";
 
 /**
  * A wind turbine on its own patch of a rape field: the vane feels a new wind, motors turn the head, the blades turn their
@@ -55,7 +56,7 @@ const Lens = ({ id, open, to, children }: { id: string; open: number; to: P2; ch
   return (
     <g>
       <path d={`M${f(x + ux * r * open)} ${f(y + uy * r * open)} L${f(x + ux * (r + (len - r) * open))} ${f(y + uy * (r + (len - r) * open))}`} {...line} strokeWidth="1.3" strokeDasharray="0.1 3" /><circle cx={f(to[0])} cy={f(to[1])} r={2.1 * open} fill="none" {...line} strokeWidth="1.2" />
-      <g transform={`translate(${x} ${y}) scale(${open.toFixed(4)})`}><clipPath id={id}><circle r={r} /></clipPath><circle r={r} fill="#EAF4FB" /><g clipPath={`url(#${id})`}>{children}</g><circle r={r} fill="none" {...line} strokeWidth="3.4" /><path d="M-21.6 -7.4 A22.8 22.8 0 0 1 -9 -21" fill="none" stroke={PAPER} strokeWidth="1.6" strokeLinecap="round" opacity="0.8" /></g>
+      <g transform={`translate(${x} ${y}) scale(${open.toFixed(4)})`}><Own.clipPath id={id}><circle r={r} /></Own.clipPath><circle r={r} fill="#EAF4FB" /><Own.g clipPath={`url(#${id})`}>{children}</Own.g><circle r={r} fill="none" {...line} strokeWidth="3.4" /><path d="M-21.6 -7.4 A22.8 22.8 0 0 1 -9 -21" fill="none" stroke={PAPER} strokeWidth="1.6" strokeLinecap="round" opacity="0.8" /></g>
     </g>
   );
 };
@@ -254,13 +255,13 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
   const hubDrawn = (
     <g>
       {inside && (
-        <g clipPath="url(#turbine-open)">
+        <Own.g clipPath="url(#turbine-open)">
           <path d={pathOf(hullOf([[-1.9, 1.35], [-0.8, 2], [0.7, 2], [1.7, 1.45]].flatMap(([a, r]) => circle(5 + a, r))))} fill="#A3ADB8" {...line} strokeWidth="2.6" /><path d={pathOf([...arc(3.3, 1.4, 1.9, 2.9), ...arc(6.3, 1.6, 1.9, 2.9).reverse()])} fill={INK} opacity="0.2" />
           <path d={pathOf(circle(3.1, 1.35))} fill="#C3CAD3" {...line} strokeWidth="1.6" />
           {range(3).map((i) => { const a = ((m.seen + i * 120) * Math.PI) / 180; if (Math.sin(a) < -0.45) return null; const at = (r: number, back: number) => cam(onShaft(4 - back, r, a)); const [q0, q1, q2] = [at(0.9, 0.5), at(1.75, 0.35), at(2.2, 0.2)]; return <g key={i} strokeLinecap="round"><path d={wayOf([q0, q1])} stroke={INK} strokeWidth="9" /><path d={wayOf([q1, q2])} stroke={INK} strokeWidth="6" /><path d={wayOf([q0, q1])} stroke="#2F6FB0" strokeWidth="6.2" /><path d={wayOf([q0, q1])} stroke="#6FA3F7" strokeWidth="1.4" strokeDasharray="0.1 2.6" /><path d={wayOf([q1, q2])} stroke="#F2C230" strokeWidth="3.4" /></g>; })}
-        </g>
+        </Own.g>
       )}
-      <g clipPath={inside ? "url(#turbine-wall)" : undefined}><path d={pathOf(nose)} fill={tone(0.62)} {...line} strokeWidth={0.95 + near * 2.2} /><path d={pathOf([...arc(3, 2, 1.9, 2.9), ...NOSE.slice(1).map(([a, r]) => cam(onShaft(5 + a, r, 2.9))), ...NOSE.slice(1).reverse().map(([a, r]) => cam(onShaft(5 + a, r * 0.98, 1.9)))])} fill={INK} opacity="0.13" /><path d={wayOf(arc(5.4, 2.29, 0.1, 3))} fill="none" stroke="#8C97A6" strokeWidth={w(1.4)} /></g>
+      <Own.g clipPath={inside ? "url(#turbine-wall)" : undefined}><path d={pathOf(nose)} fill={tone(0.62)} {...line} strokeWidth={0.95 + near * 2.2} /><path d={pathOf([...arc(3, 2, 1.9, 2.9), ...NOSE.slice(1).map(([a, r]) => cam(onShaft(5 + a, r, 2.9))), ...NOSE.slice(1).reverse().map(([a, r]) => cam(onShaft(5 + a, r * 0.98, 1.9)))])} fill={INK} opacity="0.13" /><path d={wayOf(arc(5.4, 2.29, 0.1, 3))} fill="none" stroke="#8C97A6" strokeWidth={w(1.4)} /></Own.g>
     </g>
   );
 
@@ -269,7 +270,7 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
     <g>
       {near > 0.5 && <path d={pathOf(hullOf([...disc(87.5, 2.15), ...disc(86.8, 2.15)]))} fill="#8C97A6" {...line} strokeWidth="1.8" />}
       {inside && (
-        <g clipPath="url(#turbine-open)">
+        <Own.g clipPath="url(#turbine-open)">
           <path d={shell} fill="#4A566B" {...line} strokeWidth="3.4" />
           {faces.filter((q) => !q.seen && Math.abs(q.n[2]) < 0.4).map((q, i) => <path key={i} d={pathOf(q.p.map(cam))} fill="#5A6880" stroke="#46526A" strokeWidth="0.8" />)}
           {range(9).map((i) => <path key={i} d={wayOf([[-2.2, -2], [-2.2, 2.3], [1.2, 2.75]].map(([v, z]) => cam(inHead(1.2 - i * 1.65, v, z))))} fill="none" stroke="#7484A0" strokeWidth="1.6" />)}
@@ -293,16 +294,16 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
           {/* the motors that turn the head stand on the ring of the tower */}
           {[-1.75, 1.35].map((a) => { const [x, y] = cam(inHead(a, 1.65, -2.35)); return <g key={a} transform={`translate(${f(x)} ${f(y)})`} {...line} strokeWidth="1.3"><path d="M-2.4 0 V-6 H2.4 V0 Z" fill="#59657A" /><path d="M-3 -6 V-13 Q0 -15 3 -13 V-6 Z" fill="#2F6FB0" /><path d="M-1 -7.4 V-12.4 M1 -7.4 V-12.4" stroke="#1C4A7C" strokeWidth="0.9" /></g>; })}
           <path d={shell} fill="none" stroke={INK} strokeWidth="6.4" strokeLinejoin="round" /><path d={shell} fill="none" stroke={LIGHT} strokeWidth="3" strokeLinejoin="round" />
-        </g>
+        </Own.g>
       )}
-      <g clipPath={inside ? "url(#turbine-wall)" : undefined}>
+      <Own.g clipPath={inside ? "url(#turbine-wall)" : undefined}>
         <path d={shell} fill={tone(0.3)} {...line} strokeWidth={0.95 + near * 2.4} />
         {faces.filter((q) => q.seen).map((q, i) => { const c = tone(0.72 * dot(q.n, SUN) + 0.16); return <path key={i} d={pathOf(q.p.map(cam))} fill={c} stroke={c} strokeWidth="0.4" />; })}
         <path d={band(-1, 1)} fill={RED} />
         {near > 0.4 && <g fill="none" stroke="#8C97A6" strokeWidth="1.1">{[-1, -5, -9].map((a) => <path key={a} d={wayOf([cam(inHead(a, 2.4, 2)), cam(inHead(a, 2.4, -1.7))])} />)}{range(4).map((i) => <path key={i} d={wayOf([cam(inHead(-10 - i * 0.5, 2.42, 1.9)), cam(inHead(-10.3 - i * 0.5, 2.42, 1.3))])} stroke={INK} strokeWidth="1.3" />)}</g>}
         <path d={shell} fill="none" {...line} strokeWidth={0.95 + near * 2.4} />
         {t >= GRID && (() => { const [x, y] = cam(inHead(-10.5, 1.4, 3.1)); return <g opacity={soft(t, GRID, GRID + 16)}><circle cx={f(x)} cy={f(y)} r={f(w(5.4))} fill="#7BE39A" opacity="0.45" /><circle cx={f(x)} cy={f(y)} r={f(w(2.8))} fill="#2FB463" {...line} strokeWidth={w(1.4)} /></g>; })()}
-      </g>
+      </Own.g>
       {/* rail on the roof, wind sensors at the back */}
       {near > 0.4 && <><path d={wayOf(range(9).map((i) => cam(inHead(0.6 - i * 1.4, 1.3, i % 8 ? 3.65 : 2.8))))} fill="none" {...line} strokeWidth="1.6" />{range(7).map((i) => <path key={i} d={wayOf([cam(inHead(-0.8 - i * 1.4, 1.3, 2.8)), cam(inHead(-0.8 - i * 1.4, 1.3, 3.65))])} {...line} strokeWidth="1.4" />)}</>}
       {mast(cam, near > 0.2 ? 0.45 + near * 0.55 : 0.4)}
@@ -312,8 +313,8 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
   const picture = (
     <g>
       <defs>
-        {field && <clipPath id="turbine-field"><path d={ground(ISLAND)} /></clipPath>}
-        {inside && <><clipPath id="turbine-wall"><rect x={f(edge)} y="-60" width="400" height="320" /></clipPath><clipPath id="turbine-open"><rect x="-200" y="-60" width={f(edge + 200)} height="320" /></clipPath></>}
+        {field && <Own.clipPath id="turbine-field"><path d={ground(ISLAND)} /></Own.clipPath>}
+        {inside && <><Own.clipPath id="turbine-wall"><rect x={f(edge)} y="-60" width="400" height="320" /></Own.clipPath><Own.clipPath id="turbine-open"><rect x="-200" y="-60" width={f(edge + 200)} height="320" /></Own.clipPath></>}
       </defs>
         {field && (
           <g>
@@ -321,19 +322,19 @@ const drawTurbine = (t: number, near: 0 | 1, orbit: number) => {
             {range(19).map((i) => { const a = 0.35 + (i / 18) * 2.44 + rnd(i, 11) * 0.07; const [x, y] = [Math.cos(a) * 84, -22 + Math.sin(a) * 93]; const r = 3.6 + rnd(i, 13) * 3; const [sx, sy] = cam([x + Math.sin(t * 0.09 + i) * 0.25 + (m.wind - 9) * 0.07, y, r * 1.15]); const s = r * 0.85; const [, g0] = cam([x, y, 0]); return <g key={i} {...line} strokeWidth="1.3"><path d={`M${f(sx)} ${f(g0)} V${f(sy)}`} /><circle cx={f(sx)} cy={f(sy)} r={f(s)} fill={i % 3 ? "#4E9A57" : "#3E8449"} /><path d={`M${f(sx - s * 0.5)} ${f(sy - s * 0.2)} q${f(s * 0.2)} ${f(-s * 0.4)} ${f(s * 0.6)} ${f(-s * 0.4)}`} stroke="#9CD08C" fill="none" strokeWidth="0.8" /></g>; })}
             {/* the rape field; the gust runs through it as a dark wave */}
             <path d={ground(ISLAND)} transform="translate(0 5)" fill="#7A5230" {...line} strokeWidth="3" /><path d={ground(ISLAND)} fill={RAPE} {...line} strokeWidth="2.6" />
-            <g clipPath="url(#turbine-field)">
+            <Own.g clipPath="url(#turbine-field)">
               {strips.map(({ i, v, d }) => { const a = (v - 12) / 5.5; return <path key={i} d={d} fill={a > 0 ? mixHex(RAPE, "#5F8526", Math.min(1, a * 1.3)) : mixHex(RAPE, "#FFF0A0", Math.min(1, -a * 2))} />; })}
               {[-150, -112, -74, -36, 40, 78, 116, 154].map((x) => <path key={x} d={`${ground([[x, -150], [x + 1, -150], [x + 1, 56], [x, 56]])} ${ground([[x + 3.4, -150], [x + 4.4, -150], [x + 4.4, 56], [x + 3.4, 56]])}`} fill="#8FA32E" opacity="0.8" />)}
-            </g>
-            <g clipPath="url(#turbine-field)">
+            </Own.g>
+            <Own.g clipPath="url(#turbine-field)">
               {/* shadow of the whole machine: it turns with the head and sweeps with the blades */}
               <g fill="#26320F" opacity="0.5"><path d={pathOf([shade([-3, 0, 0]), shade([3, 0, 0]), shade(add(top, [1.95, 0, 0])), shade(add(top, [-1.95, 0, 0]))])} /><path d={pathOf(hullOf(rings.flat().map(shade)))} /></g>
               <g fill="#26320F" opacity={f(0.2 + 0.28 * spin)}>{range(3).map((i) => { const s = bladeAt(hub, head, m.seen + i * 120, m.pitch, bend, shade); return <path key={i} d={pathOf([...s.map((q) => q.lead), ...[...s].reverse().map((q) => q.trail)])} />; })}</g>
-            </g>
-            <g clipPath="url(#turbine-field)"><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={pathOf(range(28).map((i) => cam([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" /><path d={wayOf([[3, -12], [12, -50], [40, -148]].map(([x, y]) => cam([x, y, 0])))} fill="none" stroke="#C4B48F" strokeWidth="1.2" />
-            </g>{plants(false)}
+            </Own.g>
+            <Own.g clipPath="url(#turbine-field)"><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={pathOf(range(28).map((i) => cam([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} fill="#DCCFB2" stroke="#A8966E" strokeWidth="1" /><path d={ground([[-2, -8], [9, -8], [47, -150], [35, -150]])} fill="#DCCFB2" /><path d={wayOf([[3, -12], [12, -50], [40, -148]].map(([x, y]) => cam([x, y, 0])))} fill="none" stroke="#C4B48F" strokeWidth="1.2" />
+            </Own.g>{plants(false)}
             {/* the shadow goes over the gravel too */}
-            <clipPath id="turbine-pad"><path d={pathOf(range(28).map((i) => cam([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} /></clipPath><path clipPath="url(#turbine-pad)" d={pathOf([shade([-3, 0, 0]), shade([3, 0, 0]), shade(add(top, [1.95, 0, 0])), shade(add(top, [-1.95, 0, 0]))])} fill="#5B5238" opacity="0.36" />
+            <Own.clipPath id="turbine-pad"><path d={pathOf(range(28).map((i) => cam([5 + Math.cos((i / 28) * TAU) * 20, -2 + Math.sin((i / 28) * TAU) * 17, 0])))} /></Own.clipPath><Own.path clipPath="url(#turbine-pad)" d={pathOf([shade([-3, 0, 0]), shade([3, 0, 0]), shade(add(top, [1.95, 0, 0])), shade(add(top, [-1.95, 0, 0]))])} fill="#5B5238" opacity="0.36" />
           </g>
         )}
 
@@ -386,8 +387,8 @@ export const TurbineObject: Draw = ({ t }) => {
         </Lens>
       {close && (
         <g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${glass.toFixed(4)}) translate(${-GLASS_X} ${-GLASS_Y})`}>
-          <clipPath id="turbine-glass"><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} /></clipPath><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} fill="#CBE3F6" />
-          <g clipPath="url(#turbine-glass)"><path d={`M${GLASS_X - 70} ${GLASS_Y + 38} q35 -9 70 -2 t70 -3 V${GLASS_Y + 70} H${GLASS_X - 70} Z`} fill="#E3F0FA" /><g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${GLASS}) translate(-112 -104)`}>{close.picture}</g></g>
+          <Own.clipPath id="turbine-glass"><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} /></Own.clipPath><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R} fill="#CBE3F6" />
+          <Own.g clipPath="url(#turbine-glass)"><path d={`M${GLASS_X - 70} ${GLASS_Y + 38} q35 -9 70 -2 t70 -3 V${GLASS_Y + 70} H${GLASS_X - 70} Z`} fill="#E3F0FA" /><g transform={`translate(${GLASS_X} ${GLASS_Y}) scale(${GLASS}) translate(-112 -104)`}>{close.picture}</g></Own.g>
           <circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R + 2} fill="none" {...line} strokeWidth="8" /><circle cx={GLASS_X} cy={GLASS_Y} r={GLASS_R + 2} fill="none" stroke="#D6A544" strokeWidth="4" /><path d={`M${GLASS_X - 47} ${GLASS_Y - 19} A51 51 0 0 1 ${GLASS_X - 19} ${GLASS_Y - 47}`} fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" opacity="0.7" />
         </g>
       )}

@@ -1,6 +1,7 @@
 import { soft } from "./calm";
 import { type Draw, INK, PAPER } from "./objectStyle";
 import { FACES, FOLDS, LAUNCH, type P2, type Piece, REST, STEPS, TOUCH, type V3, airAt, bankAt, bookAt, foldAt, keel, latchAt, loadAt, middleAt, noseAt, part, place, pullAt, viewAt, wingsAt } from "./paperMotion";
+import { Own } from "./ownIds";
 
 /**
  * A CV folds itself into a paper plane, is shot off a desk by a rubber band and flies round a small world: the desk goes
@@ -187,8 +188,8 @@ export const PaperPlaneObject: Draw = ({ t }) => {
             </g>)}
             {/* the ground covers the feet of everything; its patches turn with it */}
             <circle cx={WX} cy={WY} r={WR} fill="#6DB36A" {...line} strokeWidth="3.4" />
-            <clipPath id="plane-world"><circle cx={WX} cy={WY} r={WR - 1.6} /></clipPath>
-            <g clipPath="url(#plane-world)"><g transform={`translate(${WX} ${WY}) rotate(${(-turn).toFixed(2)})`}><path d="M-60 6 C-30 -6 -22 16 -2 10 S20 -14 60 -8" fill="none" stroke="#7FC1EA" strokeWidth="6.4" /><path d="M-60 6 C-30 -6 -22 16 -2 10 S20 -14 60 -8" fill="none" stroke="#B5DDF5" strokeWidth="1.6" strokeDasharray="6 8" />{[[-16, -24, 12, 6, 20], [20, 22, 13, 7, -30], [-22, 27, 9, 5, 50], [24, -24, 9, 5, 60], [2, -8, 6, 4, 0]].map(([x, y, a, b, q], i) => <ellipse key={i} cx={x} cy={y} rx={a} ry={b} fill={["#8CCB7E", "#F0CB4E", "#58A05C"][i % 3]} transform={`rotate(${q} ${x} ${y})`} />)}</g><path d={`M${WX - 60} ${WY + 60} V${WY + 8} A52 52 0 0 0 ${WX + 60} ${WY - 14} V${WY + 60} Z`} fill={INK} opacity="0.1" /></g>
+            <Own.clipPath id="plane-world"><circle cx={WX} cy={WY} r={WR - 1.6} /></Own.clipPath>
+            <Own.g clipPath="url(#plane-world)"><g transform={`translate(${WX} ${WY}) rotate(${(-turn).toFixed(2)})`}><path d="M-60 6 C-30 -6 -22 16 -2 10 S20 -14 60 -8" fill="none" stroke="#7FC1EA" strokeWidth="6.4" /><path d="M-60 6 C-30 -6 -22 16 -2 10 S20 -14 60 -8" fill="none" stroke="#B5DDF5" strokeWidth="1.6" strokeDasharray="6 8" />{[[-16, -24, 12, 6, 20], [20, 22, 13, 7, -30], [-22, 27, 9, 5, 50], [24, -24, 9, 5, 60], [2, -8, 6, 4, 0]].map(([x, y, a, b, q], i) => <ellipse key={i} cx={x} cy={y} rx={a} ry={b} fill={["#8CCB7E", "#F0CB4E", "#58A05C"][i % 3]} transform={`rotate(${q} ${x} ${y})`} />)}</g><path d={`M${WX - 60} ${WY + 60} V${WY + 8} A52 52 0 0 0 ${WX + 60} ${WY - 14} V${WY + 60} Z`} fill={INK} opacity="0.1" /></Own.g>
           </g>
         )}
         {tools > 0.01 && <g opacity={tools} {...line} strokeWidth="2.4"><g transform="rotate(8 22 100)"><path d="M18 62 H27 V138 L22.5 148 L18 138 Z" fill="#FFC53D" /><path d="M18 138 L22.5 148 L27 138 Z" fill="#F6E0C0" /><path d="M18 62 V56 H27 V62 Z" fill="#F58CB4" /><path d="M22.5 63 V137" stroke="#E0A211" strokeWidth="1.6" /></g><path d="M187 41 q8 1 6 7 q-2 4 -7 3" fill="none" strokeWidth="5.4" /><circle cx="176" cy="46" r="13" fill={PAPER} /><circle cx="176" cy="46" r="9" fill="#6B3F22" /><path d="M170 42 q5 -4 10 -1" stroke="#A8754B" fill="none" /><path d="M174 118 v16 a4 4 0 0 0 8 0 v-19 a3 3 0 0 0 -6 0 v16" fill="none" stroke="#5B6B86" /></g>}
@@ -199,7 +200,7 @@ export const PaperPlaneObject: Draw = ({ t }) => {
         {/* the paper itself */}
         {pieces.map((p, i) => <path key={i} d={p.path} fill={INK} stroke={INK} strokeWidth={mix(4.6, 3.4, view)} strokeLinejoin="round" />)}
         {pieces.map((p, i) => (
-          <g key={i} strokeLinejoin="round"><clipPath id={`plane-piece-${i}`}><path d={p.paper} /></clipPath><path d={p.path} fill={p.isPrint ? PAPER : BLANK} stroke={INK} strokeWidth={edge} />{p.isPrint && <g transform={p.matrix}><g clipPath={`url(#plane-piece-${i})`}><Print />{t > 20 && <path d="M0 0 V297" stroke="#9FB4DA" strokeWidth="1.6" opacity={part(t, 20, 34)} />}</g></g>}{p.shade > 0.005 && <path d={p.path} fill="#1B2A55" opacity={p.shade.toFixed(3)} />}</g>
+          <g key={i} strokeLinejoin="round"><Own.clipPath id={`plane-piece-${i}`}><path d={p.paper} /></Own.clipPath><path d={p.path} fill={p.isPrint ? PAPER : BLANK} stroke={INK} strokeWidth={edge} />{p.isPrint && <g transform={p.matrix}><Own.g clipPath={`url(#plane-piece-${i})`}><Print />{t > 20 && <path d="M0 0 V297" stroke="#9FB4DA" strokeWidth="1.6" opacity={part(t, 20, 34)} />}</Own.g></g>}{p.shade > 0.005 && <path d={p.path} fill="#1B2A55" opacity={p.shade.toFixed(3)} />}</g>
         ))}
         {[roll(0, [0, 1], 297, 20), ...FOLDS.map((f, i) => roll(i + 1, f.dir, i < 2 ? 148 : 274, f.to - 3))]}
         {/* air that streams off the wing tips when it is fast */}

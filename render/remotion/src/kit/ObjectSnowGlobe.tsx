@@ -1,6 +1,7 @@
 import { puff, soft } from "./calm";
 import { type Draw, INK, PAPER, o } from "./objectStyle";
 import { DOWN, FLAKES, GROUND, HOUSES, type House, LAMP, LOOP, TOWER, TREE, WELL, bubbleAt, frameAt, lagAt, liftAt, snowOf, turnAt } from "./snowMotion";
+import { Own } from "./ownIds";
 
 /**
  * A snow globe with a small German town: lifted, turned over twice, put down; then the storm inside calms for ten
@@ -112,10 +113,10 @@ export const SnowGlobeObject: Draw = ({ t }) => {
       <path d={`M8 ${FEET + 1} H192 V${FEET + 9} H8 Z`} fill={WOOD_L} {...o} strokeWidth={4} /><path d={`M20 ${FEET + 5.4} H92 M110 ${FEET + 5.4} H176`} stroke={WOOD} strokeWidth="1.4" strokeLinecap="round" />
       <ellipse cx="104" cy={FEET + 2} rx={62 - lift * 0.8} ry="3.4" fill={INK} opacity={0.4 - lift * 0.012} /><ellipse cx="108" cy={FEET + 2} rx={8 + lift * 0.5} ry="1.6" fill="#FFF1C2" opacity="0.55" />
       <g transform={`translate(100 ${y0.toFixed(2)}) rotate(${angle.toFixed(3)}) scale(${K}) translate(0 ${PIVOT})`}>
-        <clipPath id="globe-ball"><circle r="64.5" /></clipPath>
-        <radialGradient id="globe-sea" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stopColor="#7FB0EA" /><stop offset="0.6" stopColor="#4A7FCB" /><stop offset="1" stopColor="#2B4F92" /></radialGradient>
-        <circle r="66" fill="url(#globe-sea)" />
-        <g clipPath="url(#globe-ball)">
+        <Own.clipPath id="globe-ball"><circle r="64.5" /></Own.clipPath>
+        <Own.radialGradient id="globe-sea" cx="0.5" cy="0.62" r="0.62"><stop offset="0" stopColor="#7FB0EA" /><stop offset="0.6" stopColor="#4A7FCB" /><stop offset="1" stopColor="#2B4F92" /></Own.radialGradient>
+        <Own.circle r="66" fill="url(#globe-sea)" />
+        <Own.g clipPath="url(#globe-ball)">
           {/* hills behind the town, then the mound */}
           <path d={shape(-34, [[-60, 0], [-46, 12], [-30, 7], [-12, 15], [10, 8], [30, 16], [48, 9], [60, 0]])} fill="#B9D3F2" opacity="0.8" />
           <path d="M-70 44 Q-40 31 0 32 T70 44 V80 H-70 Z" fill="#E3EEFB" stroke={INK} strokeWidth="1.6" />
@@ -134,7 +135,7 @@ export const SnowGlobeObject: Draw = ({ t }) => {
           <circle r="66" fill="#E8F2FF" opacity={0.3 * storm} /><Flakes depth={4} />
           <path d="M-66 56 Q0 62 66 56 V80 H-66 Z" fill="#59616F" stroke={INK} strokeWidth="1.6" />
           <g transform={`rotate(${((bubble.angle * 180) / Math.PI).toFixed(2)})`}><ellipse cy="-59.4" rx={4.4 * bubble.long} ry={3.8 / bubble.long} fill="#DDEEFF" stroke={INK} strokeWidth="1.4" /><ellipse cx="-1.4" cy="-60.4" rx="1.3" ry="0.8" fill={PAPER} /></g>
-        </g>
+        </Own.g>
         <circle r="66" fill="none" stroke={INK} strokeWidth="4.6" />
         {/* turned walnut foot with a brass ring and a plain plate */}
         <g transform="translate(0 6)"><path d="M-43 40 H43 L45 47 Q42 51 45 55 Q50 60 50 68 L52 71 V76 H-52 V71 L-50 68 Q-50 60 -45 55 Q-42 51 -45 47 Z" fill={WOOD} {...o} strokeWidth={4.4} /><path d="M20 48 L22 74 H50 V70 L48 67 Q48 60 43 55 Q40 51 43 48 Z" fill={WOOD_D} opacity="0.75" /><path d="M-38 60 Q-20 57 0 60 T34 59 M-40 66 Q-14 63 10 66 M-30 52 Q-10 50 12 52" fill="none" stroke={WOOD_D} strokeWidth="1.3" strokeLinecap="round" /><path d="M-42 53 Q-46 58 -46 67" fill="none" stroke={WOOD_L} strokeWidth="2.6" strokeLinecap="round" /><path d="M-50 70.4 H50" stroke={INK} strokeWidth="1.8" />

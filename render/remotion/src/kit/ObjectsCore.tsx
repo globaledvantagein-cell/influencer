@@ -3,6 +3,7 @@ import { swell } from "./motion";
 import { CheckObject } from "./ObjectCheck";
 export { CHECK_TOUCH } from "./ObjectCheck";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, beat, d, ease, none, o, reach } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * The six objects our videos use most: check, euro, shield, chat, cross, briefcase. Each one plays a small story
@@ -120,10 +121,10 @@ const EuroObject: Draw = ({ t }) => {
               <polygon points={star(17)} fill={YELLOW} {...d} />
             </>
           )}
-          <clipPath id="core-coin">
+          <Own.clipPath id="core-coin">
             <circle r={R - 3} />
-          </clipPath>
-          {glint > 0 && <path d={`M${-90 + glint * 190} -60 h15 l-32 120 h-15 Z`} fill={PAPER} opacity="0.6" clipPath="url(#core-coin)" />}
+          </Own.clipPath>
+          {glint > 0 && <Own.path d={`M${-90 + glint * 190} -60 h15 l-32 120 h-15 Z`} fill={PAPER} opacity="0.6" clipPath="url(#core-coin)" />}
         </g>
       </g>
       {/* twinkles, one after another */}
@@ -192,17 +193,17 @@ const ShieldObject: Draw = ({ t }) => {
         {/* the two halves */}
         {[-1, 1].map((m) => (
           <g key={m} transform={`translate(${m * gap} 0) rotate(${m * gap * 0.12} 100 170)`}>
-            <clipPath id={`core-half-${m}`}>
+            <Own.clipPath id={`core-half-${m}`}>
               <rect x={m < 0 ? 0 : 100} y="0" width="100" height="200" />
-            </clipPath>
-            <g clipPath={`url(#core-half-${m})`}>
+            </Own.clipPath>
+            <Own.g clipPath={`url(#core-half-${m})`}>
               <path d={SHIELD_RIM} fill={m < 0 ? PAPER_D : GREY} {...o} />
               <path d={SHIELD_FIELD} fill={m < 0 ? BLUE : BLUE_D} {...o} strokeWidth={4} />
               {/* forged pattern: chevrons down the field */}
               {[0, 1, 2, 3, 4].map((i) => (
                 <path key={i} d={`M${100 + m * 3} ${66 + i * 22} L${100 + m * 45} ${50 + i * 22}`} stroke={m < 0 ? BLUE_L : BLUE} strokeWidth="2.4" strokeLinecap="round" opacity={i > 3 ? 0 : 0.75} />
               ))}
-            </g>
+            </Own.g>
             <path d="M100 14 V179" {...o} strokeWidth={4} opacity={Math.min(1, gap / 3)} />
           </g>
         ))}
@@ -225,10 +226,10 @@ const ShieldObject: Draw = ({ t }) => {
             </g>
           );
         })}
-        <clipPath id="core-field">
+        <Own.clipPath id="core-field">
           <path d={SHIELD_FIELD} />
-        </clipPath>
-        <g clipPath="url(#core-field)">
+        </Own.clipPath>
+        <Own.g clipPath="url(#core-field)">
           {/* the touch running across the field in rings */}
           {u >= HIT - 6 &&
             [0, 9, 18].map((lag) => {
@@ -237,7 +238,7 @@ const ShieldObject: Draw = ({ t }) => {
               return life > 0 && life < 1 ? <circle key={lag} cx={hx} cy={hy} r={6 + p * 92} fill="none" stroke={PAPER} strokeWidth={6 * (1 - p) + 0.6} opacity={0.75 * puff(life, 0.3)} /> : null;
             })}
           {gleam > 0 && <path d={`M${-12 + gleam * 230} 0 h18 l-48 200 h-18 Z`} fill={PAPER} opacity="0.3" />}
-        </g>
+        </Own.g>
         {/* the boss, screwed on */}
         <g transform={`translate(100 93) scale(${boss})`}>
           <g transform={`rotate(${(1 - boss) * -150})`}>
@@ -463,15 +464,15 @@ const CrossObject: Draw = ({ t }) => {
         ))}
         <path d="M-14 -9 H-2 V9 H-14 Q-18 9 -18 5 V-5 Q-18 -9 -14 -9 Z" fill={GREY} {...o} strokeWidth={4} />
         <rect x="0" y="-7" width={LEN} height="14" rx="3" fill={PAPER} {...o} strokeWidth={4} />
-        <clipPath id="core-arm">
+        <Own.clipPath id="core-arm">
           <rect x="1.5" y="-5.5" width={LEN - 3} height="11" rx="2" />
-        </clipPath>
-        <g clipPath="url(#core-arm)">
+        </Own.clipPath>
+        <Own.g clipPath="url(#core-arm)">
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <path key={i} d={`M${12 + i * 27} 8 l7 -16 h13 l-7 16 Z`} fill={RED} />
           ))}
           <path d={`M0 4.5 H${LEN}`} stroke={INK} strokeWidth="3" opacity="0.16" />
-        </g>
+        </Own.g>
         <circle cx={LEN - 6} cy="-11" r="5" fill={blend(right, "#5C1216", "#FF4B52")} {...d} strokeWidth={2.6} />
       </g>
       {/* motor box with hazard stripes, in front of the hinge */}
@@ -538,10 +539,10 @@ const BriefcaseObject: Draw = ({ t }) => {
       {/* dark mouth of the bag */}
       <path d="M22 86 H178 V104 H22 Z" fill={INK} {...o} />
       {/* what comes out of the bag; the clip hides it below the floor of the bag while it is still inside */}
-      <clipPath id="core-inside">
+      <Own.clipPath id="core-inside">
         <rect x="-20" y="-60" width="240" height="241" />
-      </clipPath>
-      <g clipPath="url(#core-inside)">
+      </Own.clipPath>
+      <Own.g clipPath="url(#core-inside)">
       {/* folder */}
       <g transform={`translate(${148 + bob(2) * 0.4} ${152 - rise(36) * 60 + bob(2)}) rotate(${11 * rise(36)})`}>
         <path d="M-32 -44 H-10 L-4 -36 H32 V44 H-32 Z" fill={BLUE_D} {...o} strokeWidth={4} />
@@ -580,7 +581,7 @@ const BriefcaseObject: Draw = ({ t }) => {
         <path d="M-1.6 -30 L0 -34 L1.6 -30 Z" fill={INK} />
         <path d="M1.6 -21 V38" stroke={YELLOW_D} strokeWidth="3" />
       </g>
-      </g>
+      </Own.g>
       {/* body: front panel, pocket, stitching, shade, metal feet */}
       <path d="M12 98 Q12 90 20 90 H180 Q188 90 188 98 V170 Q188 184 174 184 H26 Q12 184 12 170 Z" fill={LEATHER} {...o} />
       <path d="M170 92.5 H180 Q185.5 92.5 185.5 98 V170 Q185.5 181.5 174 181.5 H160 Q172 176 171 160 Z" fill={LEATHER_D} {...none} />
@@ -613,10 +614,10 @@ const BriefcaseObject: Draw = ({ t }) => {
         <circle cx="170" cy="117.5" r="1.9" fill={PAPER} />
         <path d="M166 126 V138 M170 126 V138 M174 126 V138" stroke={PAPER} strokeWidth="1.8" strokeLinecap="round" />
       </g>
-      <clipPath id="core-bag">
+      <Own.clipPath id="core-bag">
         <path d="M14 98 Q14 92 20 92 H180 Q186 92 186 98 V170 Q186 182 174 182 H26 Q14 182 14 170 Z" />
-      </clipPath>
-      {gleam > 0 && <path d={`M${-30 + gleam * 240} 86 h14 l-30 102 h-14 Z`} fill={PAPER} opacity="0.22" clipPath="url(#core-bag)" />}
+      </Own.clipPath>
+      {gleam > 0 && <Own.path d={`M${-30 + gleam * 240} 86 h14 l-30 102 h-14 Z`} fill={PAPER} opacity="0.22" clipPath="url(#core-bag)" />}
     </g>
   );
 };

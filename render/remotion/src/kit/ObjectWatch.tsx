@@ -2,6 +2,7 @@ import { puff, soft } from "./calm";
 import React from "react";
 import { type Draw, INK, PAPER, o } from "./objectStyle";
 import { WOUND, balanceAt, balanceSpeed, closeUp, forkAt, playAt, tickAge, watchTime, wheelAt, windAt } from "./watchMotion";
+import { Own } from "./ownIds";
 
 /**
  * The open movement of a mechanical watch. It is wound, the play runs through the train, the balance starts, and then we
@@ -62,8 +63,8 @@ const Finger: React.FC<{ from: P2; to: P2; w: number; id: string; children?: Rea
     <g transform={`translate(${from[0]} ${from[1]}) rotate(${a})`}>
       <path d={d} fill={INK} opacity="0.22" transform={`rotate(${-a}) translate(1.4 2.4) rotate(${a})`} />
       <path d={d} fill={STEEL} stroke={INK} strokeWidth="1.7" strokeLinejoin="round" />
-      <clipPath id={id}><path d={d} /></clipPath>
-      <g clipPath={`url(#${id})`}><g transform={`rotate(${-a}) translate(${-from[0]} ${-from[1]})`}>{range(30).map((i) => <path key={i} d={`M${-40 + i * 10} -10 l-60 220`} stroke={STEEL_L} strokeWidth="4.4" opacity="0.8" />)}</g></g>
+      <Own.clipPath id={id}><path d={d} /></Own.clipPath>
+      <Own.g clipPath={`url(#${id})`}><g transform={`rotate(${-a}) translate(${-from[0]} ${-from[1]})`}>{range(30).map((i) => <path key={i} d={`M${-40 + i * 10} -10 l-60 220`} stroke={STEEL_L} strokeWidth="4.4" opacity="0.8" />)}</g></Own.g>
       <path d={d} fill="none" stroke={PAPER} strokeWidth="0.9" transform={`translate(${long * 0.012} 0) scale(0.965 0.86)`} opacity="0.95" />
       {children}
     </g>
@@ -133,13 +134,13 @@ export const WatchObject: Draw = ({ t }) => {
         <g transform="translate(184 100)">
           <rect x="-4" y="-5" width="10" height="10" fill={STEEL_D} stroke={INK} strokeWidth="2.6" />
           <rect x="4" y="-12" width="12" height="24" rx="3.6" fill={BRASS} {...o} strokeWidth={3.6} />
-          <clipPath id="watch-crown"><rect x="4" y="-12" width="12" height="24" rx="3.6" /></clipPath>
-          <g clipPath="url(#watch-crown)">{range(9).map((i) => { const k = ((i / 9 + wound) % 1) * Math.PI; return <path key={i} d={`M4 ${-Math.cos(k) * 12} H16`} stroke={BRASS_D} strokeWidth={0.6 + Math.sin(k) * 1.9} />; })}</g>
+          <Own.clipPath id="watch-crown"><rect x="4" y="-12" width="12" height="24" rx="3.6" /></Own.clipPath>
+          <Own.g clipPath="url(#watch-crown)">{range(9).map((i) => { const k = ((i / 9 + wound) % 1) * Math.PI; return <path key={i} d={`M4 ${-Math.cos(k) * 12} H16`} stroke={BRASS_D} strokeWidth={0.6 + Math.sin(k) * 1.9} />; })}</Own.g>
         </g>
         <circle cx="94" cy="100" r="90" fill={BRASS} {...o} />
         <circle cx="94" cy="100" r="85.6" fill={BRASS_L} stroke={BRASS_D} strokeWidth="1.4" />
-        <clipPath id="watch-case"><circle cx="94" cy="100" r="83.4" /></clipPath>
-        <g clipPath="url(#watch-case)">
+        <Own.clipPath id="watch-case"><circle cx="94" cy="100" r="83.4" /></Own.clipPath>
+        <Own.g clipPath="url(#watch-case)">
           <g transform={view}>
             {/* plate with Geneva stripes; light wanders over them */}
             <circle cx="100" cy="100" r="96" fill={PLATE} />
@@ -210,7 +211,7 @@ export const WatchObject: Draw = ({ t }) => {
           </g>
           {/* crystal */}
           <path d="M26 66 Q40 32 74 22" fill="none" stroke={PAPER} strokeWidth="5" strokeLinecap="round" opacity="0.6" /><path d="M20 82 Q21 78 22 75" fill="none" stroke={PAPER} strokeWidth="5" strokeLinecap="round" opacity="0.6" />
-        </g>
+        </Own.g>
         <circle cx="94" cy="100" r="83.4" fill="none" stroke={INK} strokeWidth="2.6" />
         <path d="M12.6 72 A86 86 0 0 1 62 20" fill="none" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" />
       </g>
