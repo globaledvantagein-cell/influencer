@@ -1,0 +1,205 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8976,
+   "misheard": [
+    {
+     "said": "eighty",
+     "heard": "eight thousand",
+     "at": 12.14
+    },
+    {
+     "said": "thousand one",
+     "heard": "",
+     "at": 12.14
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 14.68
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 28.12
+    },
+    {
+     "said": "fifty",
+     "heard": "",
+     "at": 28.66
+    },
+    {
+     "said": "bmas dot de",
+     "heard": "bemass d",
+     "at": 31.76
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 35.0
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.8976,
+   "misheard": [
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 13.14
+    },
+    {
+     "said": "fifty",
+     "heard": "any",
+     "at": 14.08
+    },
+    {
+     "said": "paid",
+     "heard": "hade",
+     "at": 21.04
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 30.3
+    },
+    {
+     "said": "fifty",
+     "heard": "",
+     "at": 30.86
+    },
+    {
+     "said": "bmas dot de",
+     "heard": "bmass d",
+     "at": 33.28
+    },
+    {
+     "said": "jobs",
+     "heard": "job",
+     "at": 35.46
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 35.98
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9134,
+   "misheard": [
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 12.76
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 15.32
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 28.74
+    },
+    {
+     "said": "fifty",
+     "heard": "",
+     "at": 29.34
+    },
+    {
+     "said": "bmas dot de",
+     "heard": "bmass d",
+     "at": 31.72
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 34.98
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9134,
+   "misheard": [
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 13.32
+    },
+    {
+     "said": "euros",
+     "heard": "years",
+     "at": 14.14
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 16.28
+    },
+    {
+     "said": "thousand",
+     "heard": "",
+     "at": 30.86
+    },
+    {
+     "said": "bmas dot de",
+     "heard": "bemass da",
+     "at": 34.3
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 37.34
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 12.76
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 15.32
+  },
+  {
+   "said": "thousand",
+   "heard": "",
+   "at": 28.74
+  },
+  {
+   "said": "fifty",
+   "heard": "",
+   "at": 29.34
+  },
+  {
+   "said": "bmas dot de",
+   "heard": "bmass d",
+   "at": 31.72
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermony",
+   "at": 34.98
+  }
+ ],
+ "seconds": 40.16
+}
