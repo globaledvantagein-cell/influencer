@@ -1,5 +1,6 @@
 # Learnings (newest first, one line each, read the top 20)
 
+- 2026-12-27 — Readout caveats (Mind): shorter Shorts test (30–38 s / 80–100 words) only shows from the 3–4 Jan jobs-week/teaser and daily Shorts from 13 Jan (eg024–eg034 were already made at 37–46 s). New motion (60 fps, 0.9 s cuts, new VFX) starts with eg023: don't credit eg024/eg026 changes to the format or the 18:40 time alone. Role-led India title waits for the owner (and was too long: ≤ 60 chars).
 - 2026-12-27 — 60 fps re-render: builder.py takes ~8–12 min per Short; the "fatal: expected 'acknowledgments'" push line is harmless (branch lands, check with git ls-remote).
 - 2026-12-27 — `routeDraw` on a `steps` scene draws its cable line up through the step rows (eg027); use a lower-edge scenery vfx (`skyline` etc.) on list scenes.
 - 2026-12-27 — Mind: Shorts now aim at 30–38 s / 80–100 words (test). Applies to newly written scripts: jobs-week and teaser from 3–4 Jan, daily slots from 13 Jan (eg024–eg034 were already made at 37–46 s). eg024–eg034 re-rendered at 60 fps and replaced.
