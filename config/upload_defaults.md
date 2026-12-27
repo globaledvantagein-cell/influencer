@@ -9,8 +9,11 @@ e.g. `Jobs in Germany without German: 4 new this week` · `How to get a job in G
 
 - Shorts: ≤ 60 characters, the problem or the number first. One CAPS word at most. Emoji only if it's literally true.
   e.g. `Blue Card salary in 2026: the REAL number 🇩🇪` (only if the number is in the factsheet)
-- **Jobs of the Week, employer-led (test from W51):** when one employer has ≥ 3 English-speaking jobs in the
-  DB snapshot, lead with it: `<Employer> is hiring: <n> English-speaking jobs on englishjobsgermany.com` (our count is never stated as "in Germany", CLAUDE.md §2). Employer = the
+- **Jobs of the Week, employer-led (test from W51, title changed W52):** when one employer has ≥ 3 English-speaking jobs in the
+  DB snapshot: the **YouTube title keeps the search phrase first**, then the employer: `Jobs in Germany without German: <Employer> is hiring`
+  (eg018's employer-only title got 36 YT views vs 105 for eg008). The count goes on screen and in the description as
+  `<n> English-speaking jobs on englishjobsgermany.com` (never "in Germany", CLAUDE.md §2). The Instagram caption keeps
+  the employer hook (eg018 IG: 1,815 views). Employer = the
   company that hires (never a recruitment agency or a person), as written in the job ad; `<n>` from the snapshot.
   Otherwise keep the usual jobs-week title.
 - Long: ≤ 70 characters, `What's new on English Jobs Germany: <lead story>`.
