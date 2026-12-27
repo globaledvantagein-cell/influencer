@@ -35,17 +35,19 @@ const HATCH = Array.from({ length: 17 }, (_, i) => i * 10 + 2);
 /* the rest of the post and the letter opener lie on the desk: x right, y away from us */
 const [OAK, OAK_D, OAK_L] = ["#D8A06A", "#A86F3F", "#EBC08F"];
 /** A closed letter on the desk, seen from its front; its middle at (x, y), turned by `turn` degrees, `lift` above the wood. */
-const Post: React.FC<{ x: number; y: number; turn: number; lift: number; paper: string; stamp: string }> = ({ x, y, turn, lift, paper, stamp }) => {
+const Post: React.FC<{ x: number; y: number; turn: number; lift: number; paper: string; stamp: string; isBare?: boolean }> = ({ x, y, turn, lift, paper, stamp, isBare = false }) => {
   const [sin, cos] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
-  const on = (u: number, v: number, z = 1.6): Dot => floorView(x + u * cos - v * sin, y + u * sin + v * cos, lift + z);
-  const [w, h] = [24, 15];
+  const on = (u: number, v: number, z = 0.8): Dot => floorView(x + u * cos - v * sin, y + u * sin + v * cos, lift + z);
+  const [w, h] = [26, 16];
   const box = (u0: number, v0: number, u1: number, v1: number) => [on(u0, v1), on(u1, v1), on(u1, v0), on(u0, v0)];
   return (
     <>
-      <Line dots={[on(-w, h), on(w, h), on(w, -h), on(w, -h, 0), on(-w, -h, 0), on(-w, -h)]} fill={PAPER_D} stroke={INK} width={3.4} /><Line dots={box(-w, -h, w, h)} fill={paper} stroke={INK} width={1.3} />
-      <Line dots={box(w - 12, 2, w - 2.6, h - 2)} fill={PAPER} stroke={INK} width={1.2} /><Line dots={box(w - 10.6, 3.8, w - 4, h - 3.8)} fill={stamp} />
-      {[-0.6, 1.6].map((d) => <Line key={d} dots={ring(w - 17, h - 6.6, 4.4 + d, 24).map(([u, v]) => on(u, v))} stroke={GREY} width={0.9} />)}{[4, 6.6, 9.2].map((v) => <Line key={v} dots={Array.from({ length: 9 }, (_, i) => on(w - 11 + i * 1.3, v + Math.sin(i * 1.4) * 0.7))} isOpen stroke={GREY} width={0.9} />)}
-      {[[-2, -2, 15], [-2, -5.6, 18], [-2, -9.2, 11]].map(([u, v, long]) => <Line key={v} dots={[on(u, v), on(u + long, v)]} isOpen stroke={INK} width={1.3} />)}<Line dots={[on(-w + 3, h - 3.4), on(-w + 14, h - 3.4)]} isOpen stroke={BLUE} width={1.4} />
+      <Line dots={[on(-w, h), on(w, h), on(w, -h), on(w, -h, 0), on(-w, -h, 0), on(-w, -h)]} fill={paper} stroke={INK} width={3} /><Line dots={box(-w, -h, w, h)} fill={paper} />
+      {!isBare && <>
+      <Line dots={box(w - 12, 2, w - 2.6, h - 2)} fill={stamp} stroke={INK} width={1} />
+      {[0].map((d) => <Line key={d} dots={ring(w - 18.6, h - 7, 4.6, 24).map(([u, v]) => on(u, v))} stroke={GREY} width={1} />)}{[6, 10].map((v) => <Line key={v} dots={Array.from({ length: 9 }, (_, i) => on(w - 13.6 + i * 0.9, v + Math.sin(i * 1.4) * 0.5))} isOpen stroke={GREY} width={0.9} />)}
+      {[[-3, -4, 17], [-3, -9.6, 12]].map(([u, v, long]) => <Line key={v} dots={[on(u, v), on(u + long, v)]} isOpen stroke={INK} width={1.3} />)}<Line dots={[on(-w + 3, h - 3.4), on(-w + 14, h - 3.4)]} isOpen stroke={BLUE} width={1.2} />
+      </>}
     </>
   );
 };
@@ -54,10 +56,10 @@ const Opener = () => {
   return (
     <>
       <Line dots={[on(8, -1, 0), on(88, -4, 0), on(90, -1, 0), on(10, 1, 0)]} fill={INK} opacity={0.2} />
-      <Line dots={[on(6, 0), on(20, 2.6), on(62, 3.4), on(62, -3.4), on(20, -2.6)]} fill="#D8DEE8" stroke={INK} width={3} /><Line dots={[on(8, 0), on(20, -0.2), on(61, -0.2), on(61, -2.6), on(20, -2)]} fill="#9AA5B8" /><Line dots={[on(16, 1), on(54, 1.5)]} isOpen stroke={PAPER} width={1.1} />
-      <Line dots={[on(62, 5), on(65.4, 5), on(65.4, -5), on(62, -5)]} fill={YELLOW} stroke={INK} width={2.4} />
-      <Line dots={[on(65.4, 3), on(78, 4.4), on(86, 5), on(89, 0), on(86, -5), on(78, -4.4), on(65.4, -3)]} fill={YELLOW} stroke={INK} width={3} /><Line dots={[on(66, -0.4), on(88, -0.4), on(85.6, -3.8), on(78, -3.2), on(66, -2)]} fill={YELLOW_D} /><Line dots={[on(68, 1.6), on(84, 2.6)]} isOpen stroke={YELLOW_L} width={1.3} />
-      {[70, 74, 78, 82].map((u) => <Line key={u} dots={[on(u, 3), on(u, -3)]} isOpen stroke={INK} width={0.9} />)}
+      <Line dots={[on(6, 0), on(20, 2.6), on(62, 3.4), on(62, -3.4), on(20, -2.6)]} fill="#D8DEE8" stroke={INK} width={2.4} /><Line dots={[on(8, 0), on(20, -0.2), on(61, -0.2), on(61, -2.6), on(20, -2)]} fill="#9AA5B8" /><Line dots={[on(16, 1), on(54, 1.5)]} isOpen stroke={PAPER} width={1.1} />
+      <Line dots={[on(62, 5), on(65.4, 5), on(65.4, -5), on(62, -5)]} fill={YELLOW} stroke={INK} width={1.6} />
+      <Line dots={[on(65.4, 3), on(78, 4.4), on(86, 5), on(89, 0), on(86, -5), on(78, -4.4), on(65.4, -3)]} fill={YELLOW} stroke={INK} width={2.2} /><Line dots={[on(66, -0.4), on(88, -0.4), on(85.6, -3.8), on(78, -3.2), on(66, -2)]} fill={YELLOW_D} /><Line dots={[on(68, 1.6), on(84, 2.6)]} isOpen stroke={YELLOW_L} width={1.3} />
+      {[71, 76, 81].map((u) => <Line key={u} dots={[on(u, 3), on(u, -3)]} isOpen stroke={INK} width={0.7} />)}
     </>
   );
 };
@@ -113,8 +115,8 @@ export const MailObject: Draw = ({ t }) => {
       <PrintedLines on={sheet} lines={[[12, 12, 42]]} stroke={INK} width={4.8} share={show(32)} />
       <PrintedLines on={sheet} lines={[[12, 20.4, 30]]} stroke={GREY} width={2.4} share={show(35)} />
       <PrintedLines on={sheet} lines={[[12, 29, 76], [12, 43.4, 84], [12, 50.6, 78], [12, 57.8, 50]]} stroke={GREY} width={2.8} share={show(38)} />
-      <g opacity={soft(t, 40, 50)}>
-        <RoundSeal on={sheet} u={110} v={17} r={12.4} size={0.7 + 0.3 * soft(t, 40, 56)} fill={BLUE} shade={BLUE_D} light={BLUE_L} teeth={18} line={2.6}>
+      <g opacity={soft(t, 40, 43)}>
+        <RoundSeal on={sheet} u={110} v={17} r={12.4} size={0.2 + 0.8 * soft(t, 40, 56)} fill={BLUE} shade={BLUE_D} light={BLUE_L} teeth={18} line={2.6}>
           <path d="M-4.8 0.4 L-1.4 4 L5.2 -3.8" fill="none" stroke={PAPER} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </RoundSeal>
       </g>
@@ -152,7 +154,7 @@ export const MailObject: Draw = ({ t }) => {
         </g>
       )}
       </g></g>
-      <g {...growFrom(post, ...floorView(-66, 14))}><Post x={-64} y={17} turn={-9} lift={0} paper="#F3EAD6" stamp={GREEN} /></g><g {...growFrom(soft(t, 10, 24), ...floorView(-66, 14))}><Post x={-68} y={16} turn={6} lift={1.8} paper={PAPER} stamp={BLUE} /></g>
+      <g {...growFrom(post, ...floorView(-66, 14))}><Post x={-58} y={17} turn={-16} lift={0} isBare paper="#F3EAD6" stamp={GREEN} /></g><g {...growFrom(soft(t, 10, 24), ...floorView(-66, 14))}><Post x={-64} y={16} turn={5} lift={0.8} paper={PAPER} stamp={BLUE} /></g>
       <g {...growFrom(opener, ...floorView(50, 9))}><Opener /></g>
     </>
   );

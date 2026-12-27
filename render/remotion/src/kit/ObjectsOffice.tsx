@@ -28,6 +28,10 @@ import { LanguageappObject } from "./ObjectLanguageapp";
 import { HospitalbedObject } from "./ObjectHospitalbed";
 import { DroneObject } from "./ObjectDrone";
 import { WeldingbenchObject } from "./ObjectWeldingbench";
+import { BluecollarbenchObject } from "./ObjectBluecollarbench";
+import { CareroomObject } from "./ObjectCareroom";
+import { HotelreceptionObject } from "./ObjectHotelreception";
+import { CncmachineObject } from "./ObjectCncmachine";
 import { TimeclockObject } from "./ObjectTimeclock";
 
 /**
@@ -65,4 +69,8 @@ export const OFFICE_OBJECTS: Record<string, Draw> = {
   hospitalbed: HospitalbedObject,
   drone: DroneObject,
   weldingbench: WeldingbenchObject,
+  bluecollarbench: BluecollarbenchObject,
+  careroom: CareroomObject,
+  hotelreception: HotelreceptionObject,
+  cncmachine: CncmachineObject,
 };

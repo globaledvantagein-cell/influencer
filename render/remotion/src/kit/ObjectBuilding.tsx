@@ -20,7 +20,7 @@ const f = (n: number) => n.toFixed(2);
 const stone = tonesOf(STONE, STONE_D, STONE_L);
 const steel = tonesOf(STEEL, STEEL_D, STEEL_L);
 const wood = tonesOf("#A8693A", "#7A4726", "#D9A071");
-const at = createView({ tilt: 17, far: 800, at: [92, 165], turn: 25, zoom: 1.04 });
+const at = createView({ tilt: 17, far: 800, at: [99, 161], turn: 25, zoom: 1.04 });
 
 const TOWER = { x0: -56, x1: 12, y0: -8, y1: 40, foot: 26, floor: 18.4, floors: 4 };
 const TOP = TOWER.foot + TOWER.floor * TOWER.floors + 4;
@@ -105,7 +105,7 @@ const Roof = ({ t }: { t: number }) => {
     </>
   );
 };
-/** The glass wing: panes from edge to edge, a light that wanders over them, a planted roof. */
+/** The glass wing: panes from edge to edge, a planted roof. */
 const Wing = ({ t }: { t: number }) => {
   const [x0, { x1, y0, y1, high }] = [TOWER.x1, WING];
   const [front, right] = [frontWall(at, y0), sideWall(at, x1)];
@@ -113,14 +113,11 @@ const Wing = ({ t }: { t: number }) => {
     const glow = soft(t, 24 + k * 2.6, 42 + k * 2.6) * (k % 5 === 2 ? 0.1 : 0.95);
     return <React.Fragment key={k}><Line dots={rect(on, u, z, u + wide, z + 11.4)} fill={blend(glow * (isDark ? 0.85 : 1), isDark ? GLASS_D : "#8DB5F0", LIT)} stroke={INK} width={1} /><Line dots={[on(u + 1.6, z + 2), on(u + wide * 0.62, z + 9.6)]} isOpen stroke={PAPER} width={1.3} opacity={0.65} /></React.Fragment>;
   };
-  const span = x1 - x0 - 8;
-  const go = -14 + ((t * 0.42) % 130);
   return (
     <>
       <Block on={at} at={[x0, y0, 0]} size={[x1 - x0, y1 - y0, high]} tones={tonesOf(BLUE, BLUE_D, BLUE_L)} line={4} inner={1.4} />
       {[0, 1, 2, 3].flatMap((r) => [0, 1, 2, 3].map((c) => pane(front, x0 + 2.2 + c * 11.4, 4 + r * 13.2, 9.8, r * 4 + c, false)))}
       {[0, 1, 2, 3].flatMap((r) => [0, 1, 2].map((c) => pane(right, y0 + 1.8 + c * 10.6, 4 + r * 13.2, 9.2, r * 3 + c + 7, true)))}
-      {go > 0 && go < span && <Line dots={[front(x0 + go, 3), front(x0 + go + 6, 3), front(Math.min(x1 - 1, x0 + go + 12), high - 2), front(Math.min(x1 - 1, x0 + go + 6), high - 2)]} fill={PAPER} opacity={0.28 * Math.sin((Math.PI * go) / span)} />}
       <Block on={at} at={[x0, y0 - 2, high]} size={[x1 - x0 + 2, y1 - y0 + 4, 4]} tones={tonesOf("#6B7690", "#4C5672", "#9AA5B8")} line={3} inner={1} />
       <Line dots={[at(x0 + 1, y0, high + 4), at(x1, y0, high + 4), at(x1, y1, high + 4), at(x0 + 1, y1, high + 4)]} fill="#8FD0A0" stroke={INK} width={0.9} />{[[26, 28], [40, 24], [18, 20], [30, 10], [8, 8]].map(([u, v]) => { const [a, b] = at(x0 + u, y0 + v, high + 4); return <path key={u} d={`M${f(a - 3.6)} ${f(b)} q0 -4.6 3.6 -4.8 q3.8 0.2 3.8 4.8 Z`} fill={GREEN} stroke={INK} strokeWidth="1.3" strokeLinejoin="round" />; })}
     </>

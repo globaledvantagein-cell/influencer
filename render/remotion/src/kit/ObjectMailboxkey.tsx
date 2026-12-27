@@ -4,6 +4,7 @@ import { look, roundedPoints, type Spot } from "./homeSpace";
 import { bunchSwing, doorAngle, isLetterInside, keyAway, keyTurn, letterAt, letterSize, letterTilt, lightAt } from "./mailboxkeyMotion";
 import { type Draw, BLUE, BLUE_D, INK, PAPER, RED, YELLOW, YELLOW_D, ease } from "./objectStyle";
 import { Own } from "./ownIds";
+import { soften } from "./softSteps";
 
 /**
  * Hallway of a block of flats: nine letter boxes, one is opened with its key, a letter of the Bürgeramt lies in it. The wall stands in the
@@ -25,13 +26,15 @@ const slab = cam.box([LEFT, 0, -13], [RIGHT, TOP, 0]);
 const Hall = () => (
   <>
     <path d={`${stage.right} ${stage.front} ${stage.top} ${slab.right} ${slab.front} ${slab.top}`} fill={INK} {...edge(4.8)} />
+    <path d={stage.right} fill="#8D8577" {...edge(1.4)} /><path d={stage.front} fill="#A39C90" {...edge(1.4)} /><path d={stage.top} fill="#D9D3C7" {...edge(1.4)} />
     <path d={slab.right} fill="#B9AC98" {...edge(1.4)} /><path d={slab.top} fill="#E9DFCF" {...edge(1.4)} />
     <path d={slab.front} fill="#FBF3E2" {...edge(1.4)} />
     <path d={wall.rect(LEFT + 0.7, 0, RIGHT - 0.7, 44)} fill="#8FC3B4" />
-    <path d={wall.line([[LEFT + 0.8, 44], [RIGHT - 0.8, 44]])} {...line(1.6, "#3F7F70")} />
-    <path d={stage.right} fill="#8D8577" {...edge(1.4)} /><path d={stage.front} fill="#A39C90" {...edge(1.4)} /><path d={stage.top} fill="#D9D3C7" {...edge(1.4)} />
-    {range(2).flatMap((row) => range(8).map((i) => ((i + row) % 2 ? <path key={`${row}-${i}`} d={ground.rect(LEFT + 1 + i * 19.5, 1 + row * 24.2, LEFT + 1 + (i + 1) * 19.5, 1 + (row + 1) * 24)} fill="#B4AC9D" /> : null)))}
-    <Solid outer={1.8} inner={0.8} sides={(() => { const s = cam.box([LEFT + 1, 0, 0], [RIGHT - 1, 8, 1.6]); return [{ d: s.top, fill: "#C9BBA3" }, { d: s.front, fill: "#A8977C" }]; })()} />
+    <path d={wall.line([[LEFT + 0.8, 44], [RIGHT - 0.8, 44]])} {...line(1.6, "#3F7F70")} strokeLinecap="butt" />
+    {range(2).flatMap((row) => range(8).map((i) => ((i + row) % 2 ? <path key={`${row}-${i}`} d={ground.rect(LEFT + (i * (RIGHT - LEFT)) / 8, row * 25, LEFT + ((i + 1) * (RIGHT - LEFT)) / 8, (row + 1) * 25)} fill="#B4AC9D" /> : null)))}
+    <path d={stage.top} {...line(1.4)} />
+    {/* skirting with the corner points of the wall */}
+    <path d={wall.rect(LEFT, 0, RIGHT, 7)} fill="#A8977C" {...edge(1.4)} /><path d={wall.line([[LEFT + 2, 5.4], [RIGHT - 2, 5.4]])} {...line(0.9, "#C9BBA3")} />
   </>
 );
 /** Round lamp on the wall, the switch with its small light, the notice. */
@@ -43,13 +46,13 @@ const Fittings = ({ t }: { t: number }) => {
       <Own.path d={wall.disc(48, 131, 27, 19, 48)} fill="url(#glow)" opacity={light} />
       <path d={wall.disc(48, 132, 12.4, 12.4, 48)} fill="#C9BBA3" {...edge(2.4)} />
       <path d={upright(4).disc(48, 132, 9, 9, 48)} fill={light > 0.5 ? "#FFF3C9" : "#E9E2D2"} {...edge(1.5)} />
-      <path d={upright(4).arc(48, 132, 6, 6, 2, 3.1)} {...line(1.6, PAPER)} />
+      <path d={upright(4).arc(48, 132, 6, 112, 165)} {...line(1.6, PAPER)} />
       {/* Hausordnung behind glass */}
-      <Solid outer={3} inner={1} sides={(() => { const b = cam.box([32, 66, 0], [66, 112, 2.6]); return [{ d: b.right, fill: "#6E4B2A" }, { d: b.top, fill: "#C99A62" }, { d: b.front, fill: "#A87642" }]; })()} />
-      <path d={upright(2.6).rect(34.6, 68.6, 63.4, 109.4)} fill={PAPER} {...edge(0.9)} />
-      <g transform={words(49, 101.6, 2.6)}><Words size={4.7} spacing={0.1}>Hausordnung</Words></g>
-      <path d={upright(2.6).line([[38, 99], [60, 99]])} {...line(0.8, RED)} />
-      {range(6).map((i) => <g key={i}><path d={upright(2.6).disc(39, 94.4 - i * 4.3, 0.8, 0.8, 32)} fill={BLUE_D} /><path d={upright(2.6).line([[42, 94.4 - i * 4.3], [59 - (i % 3) * 3.4, 94.4 - i * 4.3]])} {...line(1, "#8D97A7")} /></g>)}
+      <Solid outer={3} inner={1} sides={(() => { const b = cam.box([36, 66, 0], [70, 112, 2.6]); return [{ d: b.right, fill: "#6E4B2A" }, { d: b.top, fill: "#C99A62" }, { d: b.front, fill: "#A87642" }]; })()} />
+      <path d={upright(2.6).rect(38.6, 68.6, 67.4, 109.4)} fill={PAPER} {...edge(0.9)} />
+      <g transform={words(53, 101.6, 2.6)}><Words size={4.7} spacing={0.1}>Hausordnung</Words></g>
+      <path d={upright(2.6).line([[42, 99], [64, 99]])} {...line(0.8, RED)} />
+      {range(6).map((i) => <g key={i}><path d={upright(2.6).disc(43, 94.4 - i * 4.3, 0.8, 0.8, 32)} fill={BLUE_D} /><path d={upright(2.6).line([[46, 94.4 - i * 4.3], [63 - (i % 3) * 3.4, 94.4 - i * 4.3]])} {...line(1, "#8D97A7")} /></g>)}
       {/* switch */}
       <Solid outer={2.2} inner={0.8} sides={(() => { const b = cam.box([43.6, 49, 0], [54.4, 59.8, 1.8]); return [{ d: b.right, fill: "#B9C2CF" }, { d: b.top, fill: PAPER }, { d: b.front, fill: "#F4F7FB" }]; })()} />
       <path d={upright(1.8).rect(45.8, 51.2, 52.2, 57.6)} fill={PAPER} {...edge(0.8)} />
@@ -76,7 +79,7 @@ const Bin = () => {
 };
 
 /* ---------------------------------------------------------------- the block of boxes */
-const [BX, BY, W, H, DEEP] = [-66, 47, 30, 26, 17];
+const [BX, BY, W, H, DEEP] = [-61, 47, 30, 26, 17];
 const [COLUMNS, ROWS] = [3, 3];
 const block = cam.box([BX, BY, 0], [BX + COLUMNS * W, BY + ROWS * H, DEEP]);
 const front = upright(DEEP);
@@ -85,15 +88,16 @@ const [OX, OY] = [BX + 2 * W, BY + H];
 const [DU0, DU1, DV0, DV1] = [2, W - 2, 2, 17.6];
 const [LOCK_U, LOCK_V] = [DU1 - DU0 - 3.6, 9.4];
 const OPENING = front.rect(OX + DU0, OY + DV0, OX + DU1, OY + DV1);
+/** Flap in the slot, hinged at its upper edge and narrower than the slot, also where a newspaper lifts it. */
 const Slot = ({ x, y, hasPost }: { x: number; y: number; hasPost: boolean }) => (
   <>
-    <path d={front.round(x + 2, y + 20.4, x + W - 2, y + H - 1.6, 0.8)} fill="#4A5363" {...edge(1)} />
-    <path d={cam.path([[x + 2.6, y + H - 2, DEEP + 0.4], [x + W - 2.6, y + H - 2, DEEP + 0.4], [x + W - 2.6, y + 21.2, DEEP + (hasPost ? 3.4 : 1.2)], [x + 2.6, y + 21.2, DEEP + (hasPost ? 3.4 : 1.2)]])} fill="#E1E7EF" {...edge(1.1)} />
+    <path d={front.round(x + 2, y + 20.4, x + W - 2, y + H - 1.6, 0.8)} fill={INK} {...edge(1)} />
+    <path d={cam.path([[x + 3.4, y + H - 2.4, DEEP], [x + W - 3.4, y + H - 2.4, DEEP], [x + W - (hasPost ? 2.6 : 3.2), y + 21.4, DEEP + (hasPost ? 3 : 0.6)], [x + (hasPost ? 4.4 : 3.6), y + 21.4, DEEP + (hasPost ? 3 : 0.6)]])} fill="#E1E7EF" {...edge(1.1)} />
   </>
 );
 /** A newspaper that looks out below the flap of the upper box on the right. */
 const Newspaper = () => {
-  const [x, y] = [BX + 2 * W + 7, BY + 2 * H];
+  const [x, y] = [BX + 2 * W + 10, BY + 2 * H];
   const at = (u: number, p: number, w = 0): [number, number, number] => [x + u, y + 21 - p * 7 - w, DEEP + 2.6 + p * 15];
   return (
     <>
@@ -108,7 +112,7 @@ const Newspaper = () => {
 const Boxes = () => (
   <>
     <path d={wall.draw(`M${BX + COLUMNS * W} ${BY + ROWS * H - 2} L${BX + COLUMNS * W + 9} ${BY + ROWS * H - 9} V${BY - 8} H${BX + 8} L${BX + 2} ${BY} H${BX + COLUMNS * W} Z`)} fill={INK} opacity="0.16" />
-    <Solid outer={3.8} inner={1.1} sides={[{ d: block.right, fill: "#8D97A7" }, { d: block.top, fill: "#F4F7FB" }, { d: block.front, fill: "#C3CBD7" }]} />
+    <Solid outer={3.8} inner={1.1} sides={[{ d: block.right, fill: "#8D97A7" }, { d: block.front, fill: "#C3CBD7" }]} />
     {range(ROWS).flatMap((row) => range(COLUMNS).map((column) => {
       const [x, y] = [BX + column * W, BY + row * H];
       const isOpened = column === 2 && row === 1;
@@ -123,7 +127,7 @@ const Boxes = () => (
               <path d={front.line([[x + 7, y + 13.2], [x + 12 + ((row * 2 + column) % 3) * 1.4, y + 13.2]])} {...line(0.9, "#5B6575")} />
               <path d={front.disc(x + DU0 + LOCK_U, y + DV0 + LOCK_V - 2, 2, 2, 36)} fill={YELLOW} {...edge(0.9)} />
               <path d={front.line([[x + DU0 + LOCK_U, y + DV0 + LOCK_V - 3], [x + DU0 + LOCK_U, y + DV0 + LOCK_V - 1]])} {...line(0.8)} />
-              {(row * 3 + column) % 4 === 3 && <><path d={front.round(x + 5, y + 4, x + 18, y + 9.2, 0.6)} fill="#FF7A5C" {...edge(0.7)} /><g transform={words(x + 11.5, y + 6.8, DEEP)}><Words size={2.4} fill={INK} spacing={0}>Bitte keine</Words></g><g transform={words(x + 11.5, y + 4.6, DEEP)}><Words size={2.4} fill={INK} spacing={0}>Werbung!</Words></g></>}
+              {(row * 3 + column) % 4 === 3 && <><path d={front.round(x + 5, y + 4, x + 18, y + 9.2, 0.6)} fill="#FF7A5C" {...edge(0.7)} /><g transform={words(x + 11.5, y + 6.9, DEEP)}><Words size={2.1} fill={INK} spacing={0}>Bitte keine</Words></g><g transform={words(x + 11.5, y + 4.8, DEEP)}><Words size={2.1} fill={INK} spacing={0}>Werbung!</Words></g></>}
             </>
           )}
         </g>
@@ -152,7 +156,7 @@ const Inside = ({ children }: { children: React.ReactNode }) => {
 };
 
 /* ---------------------------------------------------------------- door and key */
-const DOOR = roundedPoints(0, 0, DU1 - DU0, DV1 - DV0, 0.6);
+const DOOR = roundedPoints(0, 0, DU1 - DU0, DV1 - DV0, 0.2);
 /** A place on the door: u from its hinge, v up, w out of its face. */
 const onDoor = (t: number): Put => { const a = (doorAngle(t) * PI) / 180; return (u, v, w) => [OX + DU0 + cos(a) * u - sin(a) * w, OY + DV0 + v, DEEP + sin(a) * u + cos(a) * w]; };
 const Door = ({ t }: { t: number }) => {
@@ -160,14 +164,18 @@ const Door = ({ t }: { t: number }) => {
   const isFront = doorAngle(t) < 90 - 21;
   const face = (spots: Spot[], w: number, isOpen = false) => cam.path(spots.map(([u, v]) => put(u, v, w)), isOpen);
   const width = DU1 - DU0;
+  // shut it is as flat and as thinly drawn as its neighbours; its thickness shows while it opens
+  const seen = soften(doorAngle(t), 0, 24);
+  const thick = 0.05 + 1.35 * seen;
   return (
     <>
-      <Plate put={put} outline={DOOR} thick={[0, 1.4]} fill={isFront ? "#DCE3EC" : "#A9B4C4"} side="#8D97A7" outer={2.4} inner={0.9} />
+      <Plate put={put} outline={DOOR} thick={[0, thick]} fill={isFront ? "#DCE3EC" : "#A9B4C4"} side="#8D97A7" outer={1.2 + 1.2 * seen} inner={0.9 * seen} />
+      {isFront && <path d={face(DOOR, thick)} {...line(1.2 - 0.3 * seen)} />}
       {isFront ? (
         <>
-          <path d={face([[1.5, 2], [1.5, DV1 - DV0 - 1.5], [width - 2, DV1 - DV0 - 1.5]], 1.4, true)} {...line(0.8, PAPER)} />
-          <path d={face(roundedPoints(3, 9.4, 15, 13, 0.5), 1.4)} fill={PAPER} {...edge(0.8)} />
-          <path d={face([[5, 11.2], [11, 11.2]], 1.4, true)} {...line(0.9, "#5B6575")} />
+          <path d={face([[1.5, 2], [1.5, DV1 - DV0 - 1.5], [width - 2, DV1 - DV0 - 1.5]], thick, true)} {...line(0.8, PAPER)} />
+          <path d={face(roundedPoints(3, 9.4, 15, 13, 0.5), thick)} fill={PAPER} {...edge(0.8)} />
+          <path d={face([[5, 11.2], [11, 11.2]], thick, true)} {...line(0.9, "#5B6575")} />
         </>
       ) : <path d={face(roundedPoints(2, 2, width - 2, DV1 - DV0 - 2, 0.8), 0)} fill="none" {...edge(0.8)} />}
     </>
@@ -175,10 +183,13 @@ const Door = ({ t }: { t: number }) => {
 };
 const Lock = ({ t }: { t: number }) => {
   const put = onDoor(t);
-  return <path d={cam.path(discSpots(LOCK_U, LOCK_V - 2, 2.4, 2.4, 36).map(([u, v]) => put(u, v, 1.5)))} fill={YELLOW} {...edge(1)} />;
+  // like the locks of the neighbours until the key comes; then its ring is seen round the blade
+  const r = 2 + 0.9 * soften(keyAway(t)[2], 14, 3);
+  const w = 0.1 + 1.4 * soften(doorAngle(t), 0, 24);
+  return <><path d={cam.path(discSpots(LOCK_U, LOCK_V - 2, r, r, 36).map(([u, v]) => put(u, v, w)))} fill={YELLOW} {...edge(0.9)} /><path d={cam.path([put(LOCK_U, LOCK_V - 3, w), put(LOCK_U, LOCK_V - 1, w)], true)} {...line(0.8)} /></>;
 };
 /** Outline of the key: u along its length, 0 at the lock and more to the grip; v across. */
-const KEY: Spot[] = [[-7, -0.9], [-7, 0.6], [-6, 1.4], [-5, 0.7], [-4, 1.5], [-3, 0.7], [-2, 1.4], [-1, 1.4], [6, 1.4], ...range(25).map((i): Spot => { const a = PI * 0.92 - (i / 24) * PI * 1.84; return [12 + cos(a) * 6.2, sin(a) * 6.2]; }), [6, -1.4], [-1, -1.4], [-1.6, -0.9]];
+const KEY: Spot[] = [[-7, -0.9], [-7, 0.6], [-6, 1.4], [-5, 0.7], [-4, 1.5], [-3, 0.7], [-2, 1.4], [-1, 1.4], [6, 1.4], ...range(57).map((i): Spot => { const a = PI * 0.92 - (i / 56) * PI * 1.84; return [12 + cos(a) * 6.2, sin(a) * 6.2]; }), [6, -1.4], [-1, -1.4], [-1.6, -0.9]];
 const HOLE = discSpots(14.4, 0, 2.2, 2.2, 32);
 const Key = ({ t }: { t: number }) => {
   const put = onDoor(t);
@@ -198,7 +209,7 @@ const Key = ({ t }: { t: number }) => {
           <path d="M-2.2 7 H2.2 V14 H-2.2 Z" fill={PAPER} {...edge(0.7)} /><path d="M-1 9 H1 M-1 11.4 H1" {...line(0.7, "#5B6575")} />
         </g>
       </g>
-      <Plate put={place} outline={shown} hole={HOLE} thick={[-0.8, 0.8]} fill={YELLOW} side={YELLOW_D} outer={2.3} inner={0.9} />
+      <Plate put={place} outline={shown} hole={HOLE} thick={[-0.8, 0.8]} fill={YELLOW} side={YELLOW_D} outer={2} inner={0.7} />
       <path d={cam.path([[7.4, 0], [1, 0]].map(([u, v]) => place(u, v, 0.8)), true)} {...line(0.6, "#FFF1BD")} />
     </>
   );
@@ -206,24 +217,27 @@ const Key = ({ t }: { t: number }) => {
 
 /* ---------------------------------------------------------------- the letter */
 const [LW, LH] = [11.6, 7.1];
+const BIG = letterSize(400);
 const Letter = ({ t }: { t: number }) => {
   const [x, y, z] = letterAt(t);
   const a = (letterTilt(t) * PI) / 180;
   const [mx, my] = [OX + W / 2, OY + (DV0 + DV1) / 2 - 0.4];
   const k = letterSize(t);
+  /** lines grow with the letter: thin while it lies in the box */
+  const pen = (w: number, stroke?: string) => line(w * (k / BIG), stroke);
   const sheet = cam.sheet([mx + x, my + y, DEEP + z], [cos(a) * k, sin(a) * k, 0], [-sin(a) * k, cos(a) * k, 0]);
   const text = cam.sheet([mx + x, my + y, DEEP + z], [cos(a) * k, sin(a) * k, 0], [sin(a) * k, -cos(a) * k, 0]);
   return (
     <>
-      <path d={sheet.round(-LW, -LH, LW, LH, 0.5)} fill="#ECE7DA" {...edge(1.9)} />
-      <path d={sheet.line([[-LW + 1.3, LH - 1.4], [LW - 1.3, LH - 1.4]])} {...line(0.5, PAPER)} />
-      <g transform={text.lay(-5, -3.2)}><Words size={2.7} fill={BLUE_D} spacing={0}>Bürgeramt</Words></g>
-      <path d={sheet.round(-9.8, -4.6, 1, 1.9, 0.8)} fill={PAPER} {...edge(0.7)} />
-      {[0.4, -1.4, -3.2].map((v, i) => <path key={v} d={sheet.line([[-8.4, v], [-1.6 - i * 1.2, v]])} {...line(0.7, "#5B6575")} />)}
-      <path d={sheet.rect(5.2, 2, 10, 5.6)} {...line(0.6, "#C0392B")} />
-      {[3, 3.9, 4.7].map((v) => <path key={v} d={sheet.line([[0.6, v], [1.4, v + 0.4], [2.4, v - 0.2], [3.4, v + 0.4], [4.2, v]])} {...line(0.45, "#C0392B")} />)}
-      <path d={sheet.line([[6.2, 3.8], [9, 3.8]])} {...line(0.6, "#C0392B")} />
-      <path d={sheet.rect(3.8, -5.2, 10, -2.6)} fill={YELLOW} {...edge(0.5)} />
+      <path d={sheet.round(-LW, -LH, LW, LH, 0.5)} fill="#ECE7DA" {...edge(1.2 + 1.8 * soften(k, 1, BIG))} />
+      <path d={sheet.line([[-LW + 1.3, LH - 1.4], [LW - 1.3, LH - 1.4]])} {...pen(1.2, PAPER)} />
+      <g transform={text.lay(-4.6, -3.3)}><Words size={2.5} fill={BLUE_D} spacing={0.05}>Bürgeramt</Words></g>
+      <path d={sheet.round(-9.2, -4.6, 0.6, 1.9, 0.8)} {...pen(1.2)} fill={PAPER} />
+      {[0.4, -1.4, -3.2].map((v, i) => <path key={v} d={sheet.line([[-7.7, v], [-1.6 - i * 1.2, v]])} {...pen(1.4, "#5B6575")} />)}
+      <path d={sheet.rect(5.2, 1.6, 9.4, 5.1)} {...pen(1.2, "#C0392B")} />
+      {[3, 3.9, 4.7].map((v) => <path key={v} d={sheet.line([[1.1, v], [1.8, v + 0.4], [2.5, v - 0.2], [3.2, v + 0.4], [3.9, v]])} {...pen(0.9, "#C0392B")} />)}
+      <path d={sheet.line([[6.4, 3.4], [8.2, 3.4]])} {...pen(1.2, "#C0392B")} />
+      <path d={sheet.rect(3.4, -4.8, 9.4, -2.2)} {...pen(1)} fill={YELLOW} />
     </>
   );
 };

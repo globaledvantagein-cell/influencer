@@ -17,7 +17,7 @@ const NAVY = "#23355F";
 const HOLE = "#3A3F55";
 const f = (n: number) => n.toFixed(2);
 const stone = { ...tonesOf(STONE, STONE_D, STONE_L), bottom: "#5F564D" };
-const at = createView({ tilt: 15, far: 900, at: [102, 170], turn: 22, zoom: 0.98 });
+const at = createView({ tilt: 15, far: 900, at: [102, 167], turn: 22, zoom: 0.98 });
 const GROUND = 7;
 const COLOURS = [RED, YELLOW, BLUE_L, GREEN, "#F28A2E", BLUE];
 

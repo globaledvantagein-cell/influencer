@@ -15,7 +15,7 @@ const [STONE, STONE_D, STONE_L] = ["#CDD3DE", "#929CAE", "#E8ECF3"];
 const [NAVY, NAVY_D] = ["#2B3F70", "#1B294D"];
 const [GLASS, GLASS_D, GLASS_L] = ["#8FB4EA", "#5D86C8", "#D6E6FF"];
 const f = (n: number) => n.toFixed(2);
-const at = createView({ tilt: 15, far: 900, at: [100, 171], turn: 16, zoom: 0.98 });
+const at = createView({ tilt: 15, far: 900, at: [101, 168], turn: 16, zoom: 0.98 });
 
 /* the concert hall */
 const HALL = { x0: -89, x1: -17, y0: 10, y1: 54, quay: 7, brick: 50, plaza: 56 };
@@ -177,7 +177,7 @@ export const HamburgObject: Draw = ({ t }) => {
   const top = hookZ + BOX.high;
   return (
     <>
-      <Cloud t={t} x={150} y={26} size={0.8} /><Cloud t={t + 70} x={96} y={42} size={0.5} pace={80} />
+      <Cloud t={t} x={150} y={26} size={0.8} /><Cloud t={t + 70} x={92} y={20} size={0.5} pace={80} />
       <Bird t={t} x={70} y={34} size={0.9} wide={6} /><Bird t={t + 20} x={176} y={56} size={0.8} />
       <PlateBase on={at} box={[-92, -36, 86, 60]} top={BLUE} front={BLUE_D} right="#1A3FA0" high={6}>
         <Waves on={at} box={[-92, -36, 42, -17]} t={t} rows={3} tones={[BLUE_L, "#4C86F5"]} /><Waves on={at} box={[36, -36, 86, 60]} t={t + 40} rows={9} tones={[BLUE_L, "#4C86F5"]} />

@@ -115,8 +115,8 @@ const Skin = () => (
 /** Display over the door, let into the wall. */
 const Display = () => (
   <>
-    <path d={wall.round(-17, 92, 17, 100, 1.4)} fill="#171D28" {...edge(1.5)} />
-    <g transform={cam.sheet([0, 94, 0], [1, 0, 0], [0, -1, 0]).lay(0, 0)}><Words size={6.6} fill="#FFC23C" spacing={0.5}>Zentrum</Words></g>
+    <path d={wall.round(-17, 94, 17, 101.4, 1.4)} fill="#171D28" {...edge(1.5)} />
+    <g transform={cam.sheet([0, 95.6, 0], [1, 0, 0], [0, -1, 0]).lay(0, 0)}><Words size={6.6} fill="#FFC23C" spacing={0.5}>Zentrum</Words></g>
   </>
 );
 
@@ -124,6 +124,7 @@ const Display = () => (
 const [W, H] = [HALF + 0.6, HEAD - SILL + 1.4];
 const LEAF = roundedPoints(0, 0, W, H, 1.6);
 const PANE = roundedPoints(5, 8, W - 6.4, 56, 4.4);
+const GLASS = roundedPoints(4.5, 7.5, W - 5.9, 56.5, 4.9);
 /** One leaf. `side` -1 = the left one; u runs from its outer edge to the rubber where the two meet. */
 const Leaf = ({ side, t }: { side: 1 | -1; t: number }) => {
   const [out, apart] = [leafOut(t), leafApart(t)];
@@ -138,8 +139,10 @@ const Leaf = ({ side, t }: { side: 1 | -1; t: number }) => {
   const disc = (r: number, w: number) => cam.path(discSpots(W - 6.6, 63, r, r, 40).map(([u, v]) => put(u, v, w)));
   return (
     <>
+      <path d={face(GLASS)} fill="#CFE8FB" opacity="0.26" />
       <Plate put={put} outline={side > 0 ? [...LEAF].reverse() : LEAF} hole={side > 0 ? [...PANE].reverse() : PANE} thick={[0, 1.7]} fill={YELLOW} side={YELLOW_D} outer={2.6} inner={1.1} />
-      <path d={face(PANE)} fill="#CFE8FB" opacity="0.26" />
+      {/* the seal: wide enough to cover the sides of the hole, or a hairline of yellow stays beside the glass */}
+      <path d={face(PANE)} {...line(2.2)} />
       <path d={cam.path([[7.4, 36], [13, 22]].map(([u, v]) => put(u, v, 1.7)), true)} {...line(1.5, PAPER)} />
       <path d={cam.path([[8, 46], [16.4, 25]].map(([u, v]) => put(u, v, 1.7)), true)} {...line(1.5, PAPER)} />
       <path d={rect(1.4, H - 12, W - 3.2, H - 3, 1)} fill={YELLOW_D} {...edge(0.8)} />
@@ -162,15 +165,15 @@ const Platform = () => (
   <>
     <Solid outer={4.6} inner={1.5} sides={[{ d: stage.left, fill: "#A39C90" }, { d: stage.front, fill: "#8C8579" }, { d: stage.top, fill: "#CFC9BD" }]} />
     <path d={top.rect(LEFT - 3.2, EDGE + 1, RIGHT + 3.2, EDGE + 5)} fill={PAPER} />
-    {range(17).map((i) => <path key={i} d={top.line([[LEFT - 1 + i * 8, EDGE + 5.6], [LEFT - 1 + i * 8, EDGE + 12]])} {...line(0.6, "#A79F92")} />)}
-    <path d={top.line([[LEFT - 3.4, EDGE + 12.4], [RIGHT + 3.4, EDGE + 12.4]])} {...line(0.7, "#A79F92")} />
+    {range(16).map((i) => <path key={i} d={top.line([[LEFT + 3 + i * 8, EDGE + 5.8], [LEFT + 3 + i * 8, EDGE + 11.8]])} {...line(0.6, "#A79F92")} />)}
+    <path d={top.line([[LEFT - 2, EDGE + 12.4], [RIGHT + 1.6, EDGE + 12.4]])} {...line(0.7, "#A79F92")} />
     {/* slabs with ribs that one feels with a stick */}
-    <path d={top.rect(LEFT - 3.2, EDGE + 13.4, RIGHT + 3.2, EDGE + 20.4)} fill="#F2EFE8" />
-    {range(4).map((i) => <path key={i} d={top.line([[LEFT - 2.4, EDGE + 14.6 + i * 1.6], [RIGHT + 2.4, EDGE + 14.6 + i * 1.6]])} {...line(0.6, "#B9B2A5")} />)}
-    {[EDGE + 28].map((z) => <path key={z} d={top.line([[LEFT - 3.4, z], [RIGHT + 3.4, z]])} {...line(0.7, "#A79F92")} />)}
-    {range(9).map((i) => <path key={i} d={top.line([[LEFT + 4 + i * 16, EDGE + 21], [LEFT + 4 + i * 16, EDGE + 28]])} {...line(0.7, "#A79F92")} />)}
-    {range(8).map((i) => <path key={i} d={top.line([[LEFT + 12 + i * 16, EDGE + 28], [LEFT + 12 + i * 16, NEAR - 1.4]])} {...line(0.7, "#A79F92")} />)}
-    {range(4).map((i) => <path key={i} d={upright(NEAR).line([[-41 + i * 34, STAGE - 1.6], [-41 + i * 34, STAGE - 11.4]])} {...line(0.9, "#6F695F")} />)}
+    <path d={top.rect(LEFT - 3.1, EDGE + 13.4, RIGHT + 2.4, EDGE + 20.4)} fill="#F2EFE8" />
+    {range(4).map((i) => <path key={i} d={top.line([[LEFT - 1.6, EDGE + 14.6 + i * 1.6], [RIGHT + 1.2, EDGE + 14.6 + i * 1.6]])} {...line(0.6, "#B9B2A5")} />)}
+    {[EDGE + 28].map((z) => <path key={z} d={top.line([[LEFT - 2, z], [RIGHT + 1.6, z]])} {...line(0.7, "#A79F92")} />)}
+    {range(8).map((i) => <path key={i} d={top.line([[LEFT + 4 + i * 16, EDGE + 21], [LEFT + 4 + i * 16, EDGE + 28]])} {...line(0.7, "#A79F92")} />)}
+    {range(8).map((i) => <path key={i} d={top.line([[LEFT + 12 + i * 16, EDGE + 28], [LEFT + 12 + i * 16, NEAR - 3.2]])} {...line(0.7, "#A79F92")} />)}
+    {range(4).map((i) => <path key={i} d={upright(NEAR).line([[-41 + i * 34, STAGE - 3.6], [-41 + i * 34, STAGE - 10]])} {...line(0.9, "#6F695F")} />)}
     <path d={upright(NEAR).line([[LEFT - 2.4, STAGE - 2.2], [RIGHT + 2.4, STAGE - 2.2]])} {...line(0.9, "#B7B0A3")} />
     {[[-52, 24], [20, 32], [34, 40]].map(([x, z]) => <path key={x} d={top.line([[x, z], [x + 7, z]])} {...line(1.1, "#E6E1D7")} />)}
   </>
@@ -191,7 +194,7 @@ const Step = ({ t }: { t: number }) => {
   );
 };
 /** A rolling case that waits on the platform; it says: somebody arrives or leaves. */
-const [CX, CZ] = [56, 32];
+const [CX, CZ] = [50, 34];
 const Suitcase = () => {
   const shell = roundedPoints(CX - 8.5, STAGE + 2.4, CX + 8.5, STAGE + 28, 3);
   const face = upright(CZ + 4);

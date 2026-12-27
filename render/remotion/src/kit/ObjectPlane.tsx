@@ -35,6 +35,8 @@ const around = (on: Space, s: Section, z = 0): Dot[] => range(0, 350, 35).map((a
 const Fuselage = ({ on, t }: { on: Space; t: number }) => {
   const outline = hullOf(BODY.flatMap((s) => around(on, s)));
   const patch = (x0: number, x1: number, a: number, b: number) => band(on, range(x0, x1, 4).map(sectionAt), a, b);
+  /** A pane that bends with the nose: its long sides follow the skin round the body. */
+  const glass = (x0: number, x1: number, a: number, b: number): Dot[] => [...range(a, b, 8).map((q) => skin(on, sectionAt(x1), q)), ...range(b, a, 8).map((q) => skin(on, sectionAt(x0), q))];
   return (
     <>
       <Line dots={outline} fill={PAPER} stroke={INK} width={5} />
@@ -46,9 +48,9 @@ const Fuselage = ({ on, t }: { on: Space; t: number }) => {
       {/* cabin windows, two doors */}
       {range(-38, 40, 15).map((x) => <Line key={x} dots={patch(x - 1.1, x + 1.1, 8, 27)} fill={blend(0.35 * lamp(t + x * 5, 260), NAVY, "#7FA6E4")} stroke={NAVY} width={0.7} />)}
       {[-47, 45.6].map((x) => <React.Fragment key={x}><Line dots={patch(x - 2.4, x + 2.4, 3, 42)} stroke={INK} width={1.2} /><Line dots={patch(x - 0.9, x + 0.9, 18, 30)} fill={NAVY} /></React.Fragment>)}
-      {/* windscreen: panes from our side over the nose */}
-      {[[56.4, 60.6, 26, 48], [60, 64.4, 31, 58], [62, 65.6, 63, 87]].map(([x0, x1, a, b]) => <Line key={a} dots={patch(x0, x1, a, b)} fill={NAVY} stroke={INK} width={1.1} />)}
-      <Line dots={[skin(on, sectionAt(61.4), 38), skin(on, sectionAt(63), 52)]} isOpen stroke={BLUE_L} width={1.2} />
+      {/* windscreen: one dark band round the nose with four panes in it, all on the skin */}
+      <Line dots={glass(56.6, 64.2, 19, 104)} fill={INK} stroke={INK} width={1.4} />
+      {[[21.5, 41], [44, 63], [66, 83], [86, 101]].map(([a, b], i) => <React.Fragment key={a}><Line dots={glass(57.6, 63.2, a, b)} fill={i ? "#4C78C8" : "#3A62AE"} /><Line dots={glass(61.2, 62.4, a + 2, b - 3)} fill={BLUE_L} /></React.Fragment>)}
       <Line dots={outline} stroke={INK} width={5} />
       <circle cx={f(skin(on, sectionAt(4), 98)[0])} cy={f(skin(on, sectionAt(4), 98)[1])} r="2.2" fill={blend(lamp(t, 60), RED_D, "#FF5A60")} stroke={INK} strokeWidth="1.2" />
     </>
@@ -94,7 +96,7 @@ const Wing = ({ on, s, out, t }: { on: Space; s: 1 | -1; out: number; t: number 
 /** An engine under the wing; its fan turns behind the bright lip. */
 const Engine = ({ on, s, p, t }: { on: Space; s: 1 | -1; p: number; t: number }) => {
   if (p < 0.02) return null;
-  const [z, drop] = [s * 27, 11.6 + (1 - p) * 9];
+  const [z, drop] = [s * 27, 11.6 - (1 - p) * 8];
   const sections = [[25, 5.9], [22, 6.6], [16, 6.7], [9, 5.4], [3, 3.6]].map(([x, r]): Section => [x, r * (0.2 + 0.8 * p), drop]);
   const lip = around(on, sections[0], z);
   const inner = (r: number, a: number) => skin(on, [24.6, r * (0.2 + 0.8 * p), drop], a, z);

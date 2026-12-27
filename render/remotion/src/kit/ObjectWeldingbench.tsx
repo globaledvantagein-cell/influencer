@@ -1,6 +1,7 @@
 import { type Draw, back as appearing, ease } from "./objectStyle";
+import { Own } from "./ownIds";
 import { blend } from "./calm";
-import { Box, Cast, Cuboid, type Pt, Rod, type Tones, Turned3, type V, Wire, add, createView, range, smooth } from "./officeSpace";
+import { Box, Cast, Cuboid, type Pt, Rod, type Tones, Turned3, type V, Wire, add, createView, flatPath, mul, range, smooth } from "./officeSpace";
 import { Slab, createPlane, groundShift, line, scatter } from "./officeParts";
 import { arcAt, breathAt, liftAt, seamAt, sparkAt, torchAt } from "./weldingbenchMotion";
 
@@ -19,10 +20,13 @@ const BOTTLE: Tones = { fill: "#9AA5B4", shade: "#667283", light: "#D3DAE4" };
 const NECK: Tones = { fill: "#2F9A5C", shade: "#1C6339", light: "#6CC992" };
 const FLOOR: Tones = { fill: "#C9CDD4", shade: "#8E95A1", light: "#DDE0E6" };
 const STRIP = { fill: "#C2502F", light: "#E57B4C", lit: "#FFC27A" };
-const [TOP, SEAM_X] = [45, 33]; // top of the table, half of the seam
+const [TOP, SEAM_X] = [45, 33]; // top of the table, half of the plates
+const SEAM = { from: -33, long: 50 }; // the carriage runs ahead of the torch and has to stay on the table
 const BENCH = { x: 52, y: 21 };
 const CURTAIN = { x0: -56, x1: 36, y: 42, z0: 13, z1: 103, n: 9 };
 
+/** A true curve (Bézier) from `a` to `d`, pulled by `b` and `c`. */
+const curve = (a: V, b: V, c: V, d: V, n: number): V[] => range(n + 1).map((i) => { const p = i / n; const q = 1 - p; return add(add(mul(a, q ** 3), b, 3 * q * q * p), mul(c, 3 * q * p * p), 1).map((v, k) => v + d[k] * p ** 3) as V; });
 /** Colour of steel from white hot to cold. */
 const glowOf = (hot: number) => (hot > 0.55 ? blend((hot - 0.55) / 0.45, "#FF8A2A", "#FFF0A8") : hot > 0.2 ? blend((hot - 0.2) / 0.35, "#B5452A", "#FF8A2A") : blend(hot / 0.2, "#A7B2C2", "#B5452A"));
 
@@ -32,12 +36,14 @@ export const WeldingbenchObject: Draw = ({ t }) => {
   const floor = createPlane(view, [0, 0, 0], [1, 0, 0], [0, 1, 0]);
   const plates = createPlane(view, [0, 0, TOP + 4.05], [1, 0, 0], [0, 1, 0]);
   const [arc, raised, breath] = [arcAt(t), liftAt(t), breathAt(t)];
-  const x = -SEAM_X + 2 * SEAM_X * torchAt(t);
+  const x = SEAM.from + SEAM.long * torchAt(t);
   const tip: V = [x, 0, TOP + 6.4 + 5 * raised];
   const along: V = [-0.34, 0.22, 0.914]; // the torch leans back over the seam
   const up = (k: number): V => add(tip, along, k);
   const flame = view.p([x, 0, TOP + 4.6]);
-  const hose = smooth([up(28), add(up(37), [-3, 1, 0]), [-55 + (x + SEAM_X) * 0.42, 12, 90 - (x + SEAM_X) * 0.06], [-64 + (x + SEAM_X) * 0.03, 12, 64], [-62, 6, 36], [-52, 1, 23], [-37, 0, 22]], 9);
+  const [grip, bend]: V[] = [up(28), [-66 + (x - SEAM.from) * 0.05, 12, 62]];
+  const reachUp = 26 + 0.3 * (x - SEAM.from); // the further the torch, the wider the bow
+  const hose = [...curve(grip, add(grip, along, reachUp), add(bend, [0, 0, 1], reachUp + 4), bend, 40), ...curve(bend, add(bend, [0, 0, -1], 26), [-60, 0, 22], [-37, 0, 22], 26)];
   const face = createPlane(view, [0, -10.05, 0], [1, 0, 0], [0, 0, 1]);
   const post = (px: number) => (
     <g key={px}>
@@ -75,7 +81,7 @@ export const WeldingbenchObject: Draw = ({ t }) => {
       {/* gas bottle with regulator */}
       <Cast view={view} points={range(28).map((i): V => [56 + Math.cos((i / 28) * 2 * Math.PI) * 9.4, 37 + Math.sin((i / 28) * 2 * Math.PI) * 9.4, 0])} />
       <Turned3 view={view} foot={[54, 38, 0]} shape={[[0, 8], [56, 8]]} tones={BOTTLE} outer={3.4} inner={1.2} />
-      <Turned3 view={view} foot={[54, 38, 56]} shape={[[0, 8], [4, 7.4], [7.6, 5.4], [9.4, 3], [13, 3]]} tones={NECK} crease={50} outer={3} inner={0} />
+      <Turned3 view={view} foot={[54, 38, 56]} shape={[...range(9).map((i): [number, number] => [9.4 * Math.sin((i / 8) * 1.2), 8 * Math.cos((i / 8) * 1.2)]), [13, 2.9]]} tones={NECK} crease={60} outer={3.4} inner={0} />
       <Turned3 view={view} foot={[54, 38, 69]} shape={[[0, 2.2], [5, 2.2]]} tones={COPPER} outer={2.2} inner={0.8} n={32} />
       <Rod view={view} from={[54, 38, 71]} to={[54, 31, 71]} r={1.4} tones={COPPER} outer={2} inner={0} />
       <Turned3 view={view} foot={[50.6, 33, 77]} axis={[0, -1, 0]} shape={[[0, 4.6], [2, 4.6]]} tones={STEEL} caps={{ to: "#FFFFFF" }} outer={2.4} inner={1} n={48} />
@@ -106,14 +112,14 @@ export const WeldingbenchObject: Draw = ({ t }) => {
 
       {/* rail with carriage, plates to be joined */}
       <Cast view={view} floor={TOP} points={[[-SEAM_X - 4, -14, TOP], [SEAM_X + 12, -14, TOP], [SEAM_X + 12, 12, TOP], [-SEAM_X - 4, 12, TOP]]} opacity={0.24} />
-      <Box view={view} from={[-48, 14.4, TOP]} to={[48, 18.6, TOP + 2.4]} tones={STEEL} outer={2.2} inner={0.8} />
+      <Box view={view} from={[-33, 14.4, TOP]} to={[48, 18.6, TOP + 2.4]} tones={STEEL} outer={2.2} inner={0.8} />
       <Box view={view} from={[-SEAM_X - 5, 0, TOP]} to={[SEAM_X + 9, 12, TOP + 4]} tones={PLATE} outer={2.8} inner={1.1} />
       <Box view={view} from={[-SEAM_X - 5, -13, TOP]} to={[SEAM_X + 9, 0, TOP + 4]} tones={PLATE} outer={2.8} inner={1.1} />
       {/* seam: scales, one over the other, glowing behind the torch */}
-      {range(38).map((i) => {
-        const p = i / 37;
+      {range(30).map((i) => {
+        const p = i / 29;
         const { there, hot } = seamAt(t, p);
-        const cx = -SEAM_X + 2 * SEAM_X * p;
+        const cx = SEAM.from + SEAM.long * p;
         return there > 0.02 && <path key={i} d={plates.path(range(24).map((k): Pt => [cx + Math.cos((k / 24) * 2 * Math.PI) * 1.7 * there, Math.sin((k / 24) * 2 * Math.PI) * 2.7 * there]))} fill={glowOf(hot)} {...line(0.6, blend(Math.min(1, hot * 2), "#4A5568", "#A33A14"))} />;
       })}
       {/* earth clamp on the plate */}
@@ -121,7 +127,12 @@ export const WeldingbenchObject: Draw = ({ t }) => {
       <Cuboid view={view} at={(a, b, c): V => [37 + a, -16 + b, TOP + 4 + c]} size={[4, 9, 2.8]} tones={CARRIAGE} outer={2.2} inner={0.8} />
 
       {/* light on the plates, soft towards its edge */}
-      {arc > 0.01 && range(8).map((i) => [10.4 - i * 1.1, 0.06 + i * 0.018]).map(([r, much]) => <circle key={r} cx={flame[0].toFixed(2)} cy={flame[1].toFixed(2)} r={(r * breath * (0.6 + 0.4 * arc)).toFixed(2)} fill="#FFE49A" opacity={much * arc} />)}
+      {arc > 0.01 && (
+        <>
+          <Own.radialGradient id="glow"><stop offset="0" stopColor="#FFE49A" stopOpacity="0.95" /><stop offset="0.35" stopColor="#FFDD8A" stopOpacity="0.5" /><stop offset="1" stopColor="#FFD67A" stopOpacity="0" /></Own.radialGradient>
+          <Own.circle cx={flame[0].toFixed(2)} cy={flame[1].toFixed(2)} r={(12 * breath * (0.6 + 0.4 * arc)).toFixed(2)} fill="url(#glow)" opacity={arc} />
+        </>
+      )}
 
       {/* carriage */}
       <Cast view={view} floor={TOP} points={[[x + 6, 10, TOP], [x + 24, 10, TOP], [x + 24, 20, TOP], [x + 6, 20, TOP]]} opacity={0.2} />
@@ -131,19 +142,22 @@ export const WeldingbenchObject: Draw = ({ t }) => {
       <Rod view={view} from={[x + 11, 16, TOP + 12.4]} to={[x + 11, 16, TOP + 24]} r={1.5} tones={STEEL} outer={2.2} inner={0} />
       <Rod view={view} from={[x + 11, 16, TOP + 22]} to={up(17)} r={1.5} tones={STEEL} outer={2.2} inner={0} />
 
+      {/* arc: a small white core and six short rays that turn slowly */}
+      {arc > 0.01 && <path d={range(6).map((i) => { const q = (i / 6) * 2 * Math.PI + t / 70; const [near, far] = [2.1, 3.4 + 1.5 * scatter(i + 11) + 0.5 * Math.sin(t / 16 + i * 2)]; return `M${(flame[0] + Math.cos(q) * near).toFixed(2)} ${(flame[1] + Math.sin(q) * near * 0.8).toFixed(2)} L${(flame[0] + Math.cos(q) * far).toFixed(2)} ${(flame[1] + Math.sin(q) * far * 0.8).toFixed(2)}`; }).join(" ")} fill="none" {...line(0.7, "#FFF3C4")} opacity={arc} />}
       {/* torch, arc, sparks */}
       <Rod view={view} from={up(0)} to={up(1.6)} r={0.5} tones={STEEL} outer={1.2} inner={0} />
       <Turned3 view={view} foot={up(1.4)} axis={along} shape={[[0, 1.7], [5.4, 2.3]]} tones={COPPER} outer={2.2} inner={0.8} n={32} />
       <Rod view={view} from={up(6.8)} to={up(14)} r={1.4} tones={STEEL} outer={2.2} inner={0} />
       <Turned3 view={view} foot={up(13)} axis={along} shape={[[0, 2.4], [1, 2.9], [14, 2.9], [15.6, 1.9]]} tones={DARK} outer={2.6} inner={0.8} n={32} />
-      {arc > 0.01 && <circle cx={flame[0].toFixed(2)} cy={flame[1].toFixed(2)} r={(2.3 * arc * breath).toFixed(2)} fill="#FFFFFF" {...line(0.9, "#FFC23D")} />}
-      {range(12).map((i) => {
-        const { p, bright } = sparkAt(t, i, 12);
+      {arc > 0.01 && <circle cx={flame[0].toFixed(2)} cy={flame[1].toFixed(2)} r={(1.5 * arc * breath).toFixed(2)} fill="#FFFFFF" />}
+      {range(9).map((i) => {
+        const { p, bright } = sparkAt(t, i, 9);
         if (bright < 0.03) return null;
-        const [q, fast] = [scatter(i + 3) * 2 * Math.PI, 9 + 9 * scatter(i + 40)];
-        const rise = 12 + 10 * scatter(i + 80);
-        const [sx, sy] = view.p([x + Math.cos(q) * fast * p, Math.sin(q) * fast * 0.62 * p, TOP + 5 + 4 * rise * p * (1 - p) * 0.62]);
-        return <circle key={i} cx={sx.toFixed(2)} cy={sy.toFixed(2)} r={(0.95 - 0.4 * p).toFixed(2)} fill={blend(p, "#FFD24A", "#E2502A")} opacity={bright} />;
+        // low bows to the front and to the sides, never up over the nozzle
+        const q = -Math.PI * (0.02 + 0.96 * ((i * 4) % 9) / 8);
+        const [fast, rise] = [11 + 8 * scatter(i + 40), 2.4 + 2.4 * scatter(i + 80)];
+        const place = (k: number) => view.p([x + Math.cos(q) * (2.4 + fast * k), Math.sin(q) * (2.4 + fast * k) * 0.8, TOP + 4.8 + 4 * rise * k * (1 - k)]);
+        return <path key={i} d={flatPath([place(Math.max(0, p - 0.1)), place(p)], true)} fill="none" {...line(0.95 - 0.35 * p, blend(p, "#FFD24A", "#E2502A"))} opacity={bright} />;
       })}
     </g>
   );

@@ -22,11 +22,11 @@ const ground = cam.sheet([0, 0, 0], [1, 0, 0], [0, 0, 1]);
 const Platform = () => (
   <>
     <Solid outer={4.6} inner={1.5} sides={[{ d: floor.right, fill: "#A39C90" }, { d: floor.front, fill: "#8C8579" }, { d: floor.top, fill: "#D3CDC1" }]} />
-    {[-14, 4, 22].map((z) => <path key={z} d={ground.line([[-77, z], [77, z]])} {...line(0.7, "#AAA295")} />)}
-    {range(4).flatMap((row) => range(8).map((i) => { const x = -68 + i * 20 + (row % 2) * 10; return x > 75 ? null : <path key={`${row}-${i}`} d={ground.line([[x, row === 0 ? -33 : -14 + (row - 1) * 18], [x, Math.min(36.4, -14 + row * 18)]])} {...line(0.7, "#AAA295")} />; }))}
-    <path d={ground.rect(-77.2, 37, 77.2, 44.4)} fill="#F2EFE8" />
-    {range(4).map((i) => <path key={i} d={ground.line([[-76, 38 + i * 1.8], [76, 38 + i * 1.8]])} {...line(0.7, "#B9B2A5")} />)}
-    {range(4).map((i) => <path key={i} d={upright(48).line([[-49 + i * 34, -2], [-49 + i * 34, -7.6]])} {...line(0.9, "#6F695F")} />)}
+    {[-14, 4, 22].map((z) => <path key={z} d={ground.line([[-75.2, z], [75.2, z]])} {...line(0.7, "#AAA295")} />)}
+    {range(4).flatMap((row) => range(8).map((i) => { const x = -68 + i * 20 + (row % 2) * 10; return x > 73 ? null : <path key={`${row}-${i}`} d={ground.line([[x, row === 0 ? -30.6 : -14 + (row - 1) * 18], [x, Math.min(36.4, -14 + row * 18)]])} {...line(0.7, "#AAA295")} />; }))}
+    <path d={ground.rect(-75.6, 37, 75.6, 44.4)} fill="#B9B1A3" />
+    {range(4).map((i) => <path key={i} d={ground.line([[-74, 38.1 + i * 1.75], [74, 38.1 + i * 1.75]])} {...line(0.5, "#DAD4C8")} />)}
+    {range(4).map((i) => <path key={i} d={upright(48).line([[-49 + i * 34, -2.4], [-49 + i * 34, -5]])} {...line(0.9, "#6F695F")} />)}
   </>
 );
 
@@ -112,7 +112,7 @@ const Page = ({ t }: { t: number }) => {
     </>
   );
 };
-const [TX0, TX1, TY0, TY1] = [-43, -10.8, 38, 61];
+const [TX0, TX1, TY0, TY1] = [-46, -14.4, 38, 61];
 const TRAY = face.round(TX0, TY0, TX1, TY1, 2);
 const Machine = ({ t }: { t: number }) => (
   <>
@@ -152,7 +152,7 @@ const Tray = ({ children }: { children: React.ReactNode }) => {
   const deep = upright(2);
   return (
     <>
-      <path d={face.round(TX0 - 2.2, TY0 - 2.2, TX1 + 1.2, TY1 + 2.2, 3)} fill="#A9B4C4" {...edge(1.3)} />
+      <path d={face.round(TX0 - 2.6, TY0 - 2.6, TX1 + 2.6, TY1 + 2.6, 4.6)} fill="#C3CBD7" {...edge(1.1)} />
       <Own.clipPath id="tray"><path d={TRAY} /></Own.clipPath>
       <Own.g clipPath="url(#tray)">
         <path d={TRAY} fill="#39424F" />
@@ -160,7 +160,7 @@ const Tray = ({ children }: { children: React.ReactNode }) => {
         <path d={cam.path([[TX0, TY0 + 1, 2], [TX1, TY0 + 1, 2], [TX1, TY0, FRONT], [TX0, TY0, FRONT]])} fill="#8D97A7" />
         {children}
       </Own.g>
-      <path d={TRAY} {...line(1.4)} />
+      <path d={TRAY} {...line(1)} />
     </>
   );
 };
@@ -168,11 +168,11 @@ const Tray = ({ children }: { children: React.ReactNode }) => {
 const Flap = ({ t }: { t: number }) => {
   const angle = (flapAt(t) * PI) / 180;
   const flap = (x: number, down: number): Vec3 => [x, TY1 - 1 - cos(angle) * down, FRONT + 0.2 + sin(angle) * down];
-  const lid = cam.path([flap(TX0 + 1.4, 0), flap(TX1 - 1.4, 0), flap(TX1 - 1.4, 20.6), flap(TX0 + 1.4, 20.6)]);
+  const lid = cam.path(roundedPoints(TX0 + 2.2, 0.8, TX1 - 2.2, 19.6, 0.6).map(([x, down]) => flap(x, down)));
   return (
     <>
-      <path d={lid} fill="#BFE0FF" opacity="0.32" /><path d={lid} {...line(1.1)} />
-      <path d={cam.path([flap(-31, 18.4), flap(-22, 18.4)], true)} {...line(1.7)} />
+      <path d={lid} fill="#BFE0FF" opacity="0.32" /><path d={lid} {...line(0.7)} />
+      <path d={cam.path([flap(-34, 16.4), flap(-26.4, 16.4)], true)} {...line(1.7)} />
     </>
   );
 };
@@ -188,15 +188,15 @@ const Validator = ({ t }: { t: number }) => {
   const lamp = lampAt(t);
   return (
     <>
-      <path d={ground.disc(47, 29, 13, 8, 40)} fill={INK} opacity="0.16" />
-      <path d={ground.disc(45, 28, 9, 6, 40)} fill="#A9B4C4" {...edge(1.6)} />
+      <path d={ground.disc(48, 30, 15.5, 10, 40)} fill={INK} opacity="0.16" />
+      <path d={ground.disc(45, 27, 12.5, 9, 44)} fill="#A9B4C4" {...edge(1.8)} />
       <Solid outer={3.2} inner={1} sides={[{ d: post.right, fill: "#6C7686" }, { d: post.front, fill: "#A9B4C4" }]} />
       <path d={BOX} fill={INK} {...edge(4.4)} /><path d={BOX} fill="#174BB0" />
       <path d={front.line(box, false)} fill={BLUE} {...edge(1.3)} />
-      <path d={front.line([[VX0 + 2.4, VY0 + 8], [VX0 + 2.4, VY1 - 5], [VX0 + 4.6, VY1 - 2.4], [VX1 - 8, VY1 - 2.4]])} {...line(1.1, "#8FBBFF")} />
+      <path d={front.line([[VX0 + 2.2, VY0 + 8], ...range(9).map((i): Spot => { const a = PI - (i / 8) * (PI / 2); return [VX0 + 4 + cos(a) * 1.8, VY1 - 4 + sin(a) * 1.8]; }), [VX1 - 8, VY1 - 2.2]])} {...line(1.1, "#8FBBFF")} />
       <path d={front.round(VX0 + 4.6, 84, VX1 - 4.6, 101, 1.6)} fill={PAPER} {...edge(1)} />
-      <g transform={words(MX, 94.2, VZ1)}><Words size={4.9} spacing={0.1}>Bitte hier</Words></g>
-      <g transform={words(MX, 87.6, VZ1)}><Words size={4.9} spacing={0.1}>entwerten</Words></g>
+      <g transform={words(MX, 94.2, VZ1)}><Words size={4.5} spacing={0.1}>Bitte hier</Words></g>
+      <g transform={words(MX, 87.8, VZ1)}><Words size={4.5} spacing={0.1}>entwerten</Words></g>
       <path d={front.disc(MX, 79, 2.6, 2.6, 36)} fill={tint("#FF6A55", "#5BF09A", lamp)} {...edge(1.1)} />
       {/* the mouth: a grey frame, its slot is open at the bottom */}
       <path d={front.round(MX - 12.4, MOUTH - 3.4, MX + 12.4, MOUTH + 10.6, 1.8)} fill="#C3CBD7" {...edge(1.2)} />
@@ -207,7 +207,7 @@ const Validator = ({ t }: { t: number }) => {
 /** Upper lip of the mouth: it stands before the ticket that is pushed in. */
 const Lip = ({ t }: { t: number }) => {
   const low = MOUTH + 3.4 - 0.9 * pressAt(t);
-  return <path d={upright(VZ1 + 3).round(MX - 11, low, MX + 11, MOUTH + 9.6, 1.6)} fill="#E1E7EF" {...edge(1.3)} />;
+  return <path d={upright(VZ1 + 3).round(MX - 9.9, low, MX + 11.3, MOUTH + 9.2, 1.6)} fill="#E1E7EF" {...edge(1.3)} />;
 };
 
 /* ---------------------------------------------------------------- the ticket: x to its right, y up, middle at 0/0 */
@@ -221,9 +221,9 @@ const Ticket = ({ t }: { t: number }) => {
     <>
       <path d={card.round(-HW, -HH, HW, HH, 1)} fill="#FFF1C4" {...edge(2.4)} />
       <path d={card.rect(-HW + 1.1, -HH + 1.1, HW - 1.1, -HH + 3.6)} fill={GREEN} />
-      {text(-1.3, 3.7, INK, "Einzelfahrt", 0)}
-      <path d={card.line([[-6, -5.2], [6, -5.2]])} {...line(0.9, BLUE_D)} />
-      {[-6, 6].map((x) => <path key={x} d={card.disc(x, -5.2, 1.2, 1.2, 32)} fill={PAPER} {...edge(0.7)} />)}
+      {text(-1.2, 3.2, INK, "Einzelfahrt", 0)}
+      <path d={card.line([[-4.8, -5.2], [4.8, -5.2]])} {...line(0.9, BLUE_D)} />
+      {[-4.8, 4.8].map((x) => <path key={x} d={card.disc(x, -5.2, 1.2, 1.2, 32)} fill={PAPER} {...edge(0.7)} />)}
       <path d={card.line([[-6.6, -8.6], [3.4, -8.6]])} {...line(0.7, "#A98C3C")} />
       {isStamped(t) ? (
         <>

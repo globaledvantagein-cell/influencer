@@ -17,7 +17,7 @@ const [WOOD, WOOD_D] = ["#A8693A", "#7A4726"];
 const [LAWN, LAWN_D] = ["#8FD0A0", "#5EAE77"];
 const LEAF: [string, string, string] = [GREEN, GREEN_D, "#7ED6A3"];
 const f = (n: number) => n.toFixed(2);
-const at = createView({ tilt: 17, far: 800, at: [94, 164], turn: 25, zoom: 1.06 });
+const at = createView({ tilt: 17, far: 800, at: [101, 160], turn: 25, zoom: 1.04 });
 
 const [X0, X1, Y0, Y1] = [-46, 32, -4, 52];
 const [EAVES, RIDGE, MID] = [44, 95, (X0 + X1) / 2];
@@ -30,9 +30,9 @@ const [front, right] = [frontWall(at, Y0), sideWall(at, X1)];
 const TILES = Array.from({ length: 9 }, (_, r) => {
   const k = (r + 0.9) / 9.5;
   const wide = 5.1;
-  const from = Y0 - OVER + (r % 2) * (wide / 2);
-  const count = Math.floor((Y1 + OVER - from) / wide);
-  return Array.from({ length: count }, (_, i) => Array.from({ length: 6 }, (_, q): Dot => slope(from + (i + q / 5) * wide, k + 0.028 * Math.sin((q / 5) * Math.PI)))).flat();
+  const [from, to] = [Y0 - OVER + 1.8, Y1 + OVER - 1.8]; // the rows end before the edge of the roof
+  const steps = Math.round((to - from) / 0.9);
+  return Array.from({ length: steps + 1 }, (_, i): Dot => { const y = (i / steps) * (to - from); return slope(from + y, k + 0.028 * Math.abs(Math.sin(((y + (r % 2) * (wide / 2)) / wide) * Math.PI))); });
 });
 
 /** A window with folded back shutters and a box of flowers under it. */

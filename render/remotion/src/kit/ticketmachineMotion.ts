@@ -12,7 +12,7 @@ export const pageAt = (t: number) => soften(t, PRINT, PRINT + 14) + soften(t, FA
 export const chosenAt = (t: number) => soften(t, CHOOSE - 10, CHOOSE);
 export const printedAt = (t: number) => soften(t, PRINT + 8, FALL + 4);
 /** Middle of the ticket. In the tray it lies crosswise: `turnAt` is its angle in degrees. */
-const place = along([-26.7, 86, 13], [[FALL, FALL + 18, [-26.7, 49.3, 13]], [TAKE, TAKE + 12, [-26.7, 46, 30]], [TAKE + 7, IN, [22, 44, 44]], [IN - 10, IN + 12, [45, 43, 38]], [IN + 8, STAMP - 10, [45, 58, 38]], [OUT, OUT + 14, [45, 42, 38]], [OUT + 8, REST, [16, 71, 92]]]);
+const place = along([-30.2, 86, 13], [[FALL, FALL + 18, [-30.2, 49.3, 13]], [TAKE, TAKE + 12, [-30.2, 46, 30]], [TAKE + 7, IN, [22, 44, 44]], [IN - 10, IN + 12, [45, 43, 38]], [IN + 8, STAMP - 10, [45, 58, 38]], [OUT, OUT + 14, [45, 42, 38]], [OUT + 8, REST, [16, 71, 92]]]);
 export const ticketAt = (t: number) => { const [x, y, z] = place(t); const calm = soften(t, REST - 10, REST + 24); return [x + 0.7 * calm * sin(t / 31), y + 1.2 * calm * sin(t / 23), z] as [number, number, number]; };
 export const turnAt = (t: number) => 90 - 90 * soften(t, TAKE + 8, IN - 4) + 7 * soften(t, OUT + 10, REST) + 1.6 * soften(t, REST - 10, REST + 24) * sin(t / 27);
 /** Until it is out of the tray it is seen only through the opening. */

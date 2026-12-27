@@ -152,10 +152,9 @@ export const BerlinObject: Draw = ({ t }) => {
   const front = frontWall(at, -4);
   const [quadX, quadY] = at(MIDDLE, 9, TOP);
   const ride = -90 + toAndFro(t - 24, 170) * 103;
-  const gleam = soft((t - 70) % 190, 0, 70);
   return (
     <>
-      <Cloud t={t} x={34} y={34} size={0.84} /><Cloud t={t + 50} x={118} y={22} size={0.6} pace={76} />
+      <Cloud t={t} x={37} y={34} size={0.84} /><Cloud t={t + 50} x={118} y={22} size={0.6} pace={76} />
       <Bird t={t} x={76} y={26} /><Bird t={t + 9} x={90} y={34} size={0.8} />
       <PlateBase on={at} box={[-92, -26, 86, 44]} top="#D8DCE4" front="#AEB6C4" right="#7F899A">
         {/* paving in front of the gate, lawn on both sides behind it */}
@@ -199,8 +198,6 @@ export const BerlinObject: Draw = ({ t }) => {
           <Block on={at} at={[-54, -1, ATTIC]} size={[84, 22, 9]} tones={stone} line={3} inner={1} />
           <Line dots={rect(frontWall(at, -1), -27, ATTIC + 2, 3, ATTIC + 7.4)} fill={STONE_D} stroke={INK} width={0.9} />{[0, 1, 2, 3].map((i) => <Line key={i} dots={[at(-23 + i * 6.6, -1, ATTIC + 3), at(-20.6 + i * 6.6, -1, ATTIC + 6.4), at(-18 + i * 6.6, -1, ATTIC + 3.4)]} isOpen stroke={STONE_L} width={1.1} />)}{[-46, -36, 12, 22].map((x) => <Line key={x} dots={rect(frontWall(at, -1), x - 3, ATTIC + 2.4, x + 3, ATTIC + 7)} stroke={STONE_D} width={1.1} />)}
           <Block on={at} at={[-42, 1, ATTIC + 9]} size={[60, 18, 2.8]} tones={stone} line={2.6} inner={0.9} /><Block on={at} at={[-36, 3, ATTIC + 11.8]} size={[48, 14, TOP - ATTIC - 11.8]} tones={stone} line={2.6} inner={0.9} />
-          {/* a light that passes over the beam now and then */}
-          {gleam > 0.02 && gleam < 0.98 && (() => { const x = -76 + gleam * 122; const [a, b] = [Math.max(-64.4, x), Math.min(40.4, x + 9)]; return b > a && <Line dots={[front(a, 58), front(b, 58), front(Math.min(40.4, b + 3), 72.2), front(Math.min(40.4, a + 3), 72.2)]} fill={PAPER} opacity={0.42 * Math.sin(Math.PI * gleam)} />; })()}
         </g></g>
       )}
       {horses > 0 && <g {...growFrom(horses, quadX, quadY)}><g transform={`translate(${f(quadX)} ${f(quadY)}) scale(0.94)`}><Quadriga t={t} /></g></g>}

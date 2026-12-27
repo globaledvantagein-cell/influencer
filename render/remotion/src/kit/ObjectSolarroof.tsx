@@ -74,7 +74,7 @@ export const SolarroofObject: Draw = ({ t }) => {
 
       {/* lawn, path to the door, shadow */}
       <Slab view={view} x={[-58, 60]} y={[-34, 64]} tones={LAWN} />
-      <path d={range(22).map((i) => { const [x, y] = [-52 + ((i * 37) % 106), -31 + ((i * 23) % 27)]; return x > 18 && x < 42 ? "" : lawn.path([[x - 1, y + 1.6], [x, y], [x + 1, y + 1.8]], true); }).join(" ")} fill="none" {...line(0.8, "#73A347")} />
+      <path d={range(22).map((i) => { const [x, y] = [-52 + ((i * 37) % 106), -31 + ((i * 23) % 27)]; return x > 6 && x < 42 ? "" : lawn.path([[x - 1, y + 1.6], [x, y], [x + 1, y + 1.8]], true); }).join(" ")} fill="none" {...line(0.8, "#73A347")} />
       <path d={lawn.path([[23, 0], [39, 0], [39, -33.2], [23, -33.2]])} fill="#D9D2C6" {...line(1.2)} />
       <path d={lawn.lines([[23.6, -8, 38.4, -8], [23.6, -16.4, 38.4, -16.4], [23.6, -25, 38.4, -25], [31, -0.6, 31, -8], [28, -8, 28, -16.4], [34, -16.4, 34, -25], [29, -25, 29, -32.6]])} fill="none" {...line(0.8, "#A79E8F")} />
       <Cast view={view} points={[[-X, 0, 0], [X, 0, 0], [X, D, 0], [-X, D, 0], [X, D, 26], [X, 0, 26]]} opacity={0.2} />
@@ -156,8 +156,8 @@ export const SolarroofObject: Draw = ({ t }) => {
 
       {/* roof: slab with its edges, tiles, panels, gutter, ridge */}
       <Cuboid view={view} at={(a, b, c): V => slope.at(-X - 4 + a, b, c)} size={[2 * X + 8, LONG, 3]} tones={ROOF} outer={5} inner={1.7} />
-      <path d={range(10).map((i) => skin.lines([[-X - 3, 5.4 + i * 5.1, X + 3, 5.4 + i * 5.1]])).join(" ")} fill="none" {...line(0.9, ROOF.shade)} />
-      <path d={range(10).flatMap((i) => range(18).map((k) => { const x = -X - 0.6 + k * 5.4 + (i % 2) * 2.7; return x < X + 3 ? skin.lines([[x, 0.8 + i * 5.1, x, 4.6 + i * 5.1]]) : ""; })).join(" ")} fill="none" {...line(0.8, ROOF.shade)} />
+      <path d={range(10).map((i) => skin.lines([[-X - 1.7, 5.4 + i * 5.1, X + 1.7, 5.4 + i * 5.1]])).join(" ")} fill="none" {...line(0.9, ROOF.shade)} />
+      <path d={range(10).flatMap((i) => range(18).map((k) => { const x = -X - 0.6 + k * 5.4 + (i % 2) * 2.7; return x < X + 1.7 ? skin.lines([[x, 0.8 + i * 5.1, x, 4.6 + i * 5.1]]) : ""; })).join(" ")} fill="none" {...line(0.8, ROOF.shade)} />
       {[0, 1].flatMap((row) => range(4).map((k) => {
         const [x0, y0] = [PANEL.x + k * PANEL.stepX, PANEL.y + row * PANEL.stepY];
         const [x1, y1] = [x0 + PANEL.wide, y0 + PANEL.high];
@@ -168,19 +168,19 @@ export const SolarroofObject: Draw = ({ t }) => {
             <Cuboid view={view} at={(a, b, c): V => slope.at(x0 + a, y0 + b, 3 + c)} size={[PANEL.wide, PANEL.high, 2]} tones={FRAME} outer={2} inner={0.8} />
             <path d={flatPath(pane)} fill="#1F4A93" {...line(0.6)} />
             {lights.map((q, i) => <path key={i} d={flatPath(q)} fill="#7FB4F2" opacity={(0.45 + 0.4 * sun) * (1 - 0.3 * drift)} />)}
-            <path d={glass.lines([...range(3).map((i): [number, number, number, number] => [x0 + 1.7 + (i + 1) * 4.4, y0 + 2.4, x0 + 1.7 + (i + 1) * 4.4, y1 - 2.4]), ...range(3).map((i): [number, number, number, number] => [x0 + 2.4, y0 + 1.7 + (i + 1) * 4.25, x1 - 2.4, y0 + 1.7 + (i + 1) * 4.25])])} fill="none" {...line(0.6, "#A9C8F0")} opacity={0.8} />
+            <path d={glass.lines([...range(3).map((i): [number, number, number, number] => [x0 + 1.7 + (i + 1) * 4.4, y0 + 3.1, x0 + 1.7 + (i + 1) * 4.4, y1 - 3.1]), ...range(3).map((i): [number, number, number, number] => [x0 + 3.1, y0 + 1.7 + (i + 1) * 4.25, x1 - 3.1, y0 + 1.7 + (i + 1) * 4.25])])} fill="none" {...line(0.6, "#A9C8F0")} opacity={0.8} />
           </g>
         );
       }))}
       <Rod view={view} from={[-X - 4.4, D / 2, RIDGE + 3.6]} to={[X + 4.4, D / 2, RIDGE + 3.6]} r={2.2} tones={ROOF} outer={3.4} inner={1} />
       <Rod view={view} from={[-X - 4.4, -8.4, 41.6]} to={[X + 4.4, -8.4, 41.6]} r={1.9} tones={FRAME} outer={2.8} inner={0.8} />
 
-      {/* bush beside the corner of the house */}
-      <Cast view={view} points={range(28).map((i): V => [54 + Math.cos((i / 28) * 2 * Math.PI) * 6.6, 3 + Math.sin((i / 28) * 2 * Math.PI) * 6, 0])} />
-      <g transform={`translate(${view.p([53.4, 3, 6]).map((q) => q.toFixed(2)).join(" ")})`}>
-        <path d={leafy(6.8, 9, 10)} fill="#4F9E45" {...line(2.6)} />
-        <path d={leafy(4.2, 7, 40)} transform="translate(-1.6 -1.9)" fill="#7DC36B" />
-        <path d="M-4 -1.6 q1.4 -0.4 1.8 1.2 M1.4 -4 q1.4 -0.2 1.6 1.4 M2.6 1.6 q1.6 -0.2 1.8 1.4 M-2.6 3.4 q1.4 -0.4 1.8 1.2" fill="none" {...line(1, "#2F6E2C")} />
+      {/* bush on the lawn before the house */}
+      <Cast view={view} points={range(28).map((i): V => [13.6 + Math.cos((i / 28) * 2 * Math.PI) * 4, -25 + Math.sin((i / 28) * 2 * Math.PI) * 4.4, 0])} />
+      <g transform={`translate(${view.p([13, -25.4, 3.4]).map((q) => q.toFixed(2)).join(" ")}) scale(0.8)`}>
+        <path d={leafy(5.2, 9, 10)} fill="#4F9E45" {...line(2)} />
+        <path d={leafy(3.1, 7, 40)} transform="translate(-1.2 -1.4)" fill="#7DC36B" />
+        <path d="M-3 -1.4 q1.1 -0.3 1.4 0.9 M0.8 -3 q1.1 -0.2 1.3 1.1 M2 1.2 q1.2 -0.2 1.4 1.1 M-2 2.6 q1.1 -0.3 1.4 0.9" fill="none" {...line(0.8, "#2F6E2C")} />
       </g>
     </g>
   );

@@ -16,7 +16,7 @@ const [GLASS, GLASS_D, GLASS_L] = ["#6FA0E8", "#3E6FC4", "#CFE2FF"];
 const NAVY = "#23355F";
 const LIT = "#FFD970";
 const f = (n: number) => n.toFixed(2);
-const at = createView({ tilt: 15, far: 900, at: [101, 170], turn: 19, zoom: 0.98 });
+const at = createView({ tilt: 15, far: 900, at: [101, 167], turn: 19, zoom: 0.98 });
 const GROUND = 7;
 
 /** Rows of windows on one face. They go on from below after `from`, later each one follows its own slow rhythm. */
@@ -102,7 +102,7 @@ const RoundTower = ({ t }: { t: number }) => {
       <Turned cx={cx} profile={wall} flat={0.26} fill={GLASS} dark={GLASS_D} light={GLASS_L} line={3.4} shine={0.9} />
       {[-56, -30, -4, 22, 48, 72].map((a, c) => rings.map((z, i) => { const k = (i * 5 + c * 3) % 7; const glow = soft(t, 28 + i * 1.6 + c, 42 + i * 1.6 + c) * soft(lamp(t + k * 47, 451), 0.3, 0.85); return k < 4 && <Line key={`${a}${z}`} dots={[...around(z + 1, a - 9, a + 9), ...around(z + 5, a + 9, a - 9)]} fill={blend(glow, a > 30 ? "#2F5AAE" : "#4F83D6", LIT)} />; }))}
       {rings.map((z) => <Line key={z} dots={around(z, -74, 74)} isOpen stroke={PAPER} width={1} />)}{[-68, -43, -17, 9, 35, 60].map((a) => <Line key={a} dots={ribOf(cx, [[r, high(z1) + 0.8], [r, high(GROUND) - 1]], 0.26, a, 0.99)} isOpen stroke={BLUE_D} width={0.8} />)}
-      {run > -80 && run < 70 && <Line dots={[...around(z1 - 1, run, run + 9), ...around(GROUND + 1, run + 9, run)]} fill={PAPER} opacity={0.45} />}
+      {run > -80 && run < 70 && <Line dots={[...around(z1 - 1, run, run + 9), ...around(GROUND + 1, run + 9, run)]} fill={PAPER} opacity={0.4 * soft(run, -80, -45) * (1 - soft(run, 30, 68))} />}
     </>
   );
 };
@@ -167,9 +167,11 @@ const Bridge = ({ t }: { t: number }) => {
 /** The plane: it comes out of one cloud and flies into the other, both cover it whole. */
 const Plane = ({ t }: { t: number }) => {
   const p = ((Math.max(0, t - 30) / 250) % 1) * 1;
-  const x = 26 + 146 * soft(p, 0, 0.94);
+  const [from, to] = [31 + Math.sin(t / 90) * 7, 170 + Math.sin((t + 50) / 90) * 7]; // the middles of the two clouds, which drift
+  const x = from + (to - from) * soft(p, 0, 0.88);
+  const size = 0.46 + 0.34 * soft(p, 0.06, 0.3) * (1 - soft(p, 0.6, 0.82)); // small enough to vanish behind a cloud
   return (
-    <g transform={`translate(${f(x)} ${f(20.5 + Math.sin(t / 40) * 0.6)}) rotate(-3) scale(0.8)`} strokeLinejoin="round" strokeLinecap="round" opacity={soft(t, 30, 32)}>
+    <g transform={`translate(${f(x)} ${f(20.5 + Math.sin(t / 40) * 0.6)}) rotate(-3) scale(${f(size)})`} strokeLinejoin="round" strokeLinecap="round" opacity={soft(t, 30, 32)}>
       <path d="M2 -2 L-3 -7.4 H0 L7 -2 Z" fill={BLUE_L} stroke={INK} strokeWidth="1.8" /><path d="M-13 -1 L-16.4 -8.6 H-12.4 L-7.6 -2.6 H9 Q15 -1.8 15 0.6 Q14.4 3 9 3 H-9 Q-12.6 2.4 -13 -1 Z" fill={PAPER} stroke={INK} strokeWidth="2.4" />
       <path d="M-12.6 0.6 Q-9 1.8 13.6 1.4 Q12.4 2.4 9 2.4 H-9 Q-11.6 2 -12.6 0.6 Z" fill={PAPER_D} /><path d="M-15.4 -8 H-12.8 L-9.4 -3.6 L-12.4 -2.4 Z" fill={BLUE} /><path d="M10.6 -1.4 H13 L13.8 0 H10.6 Z" fill={NAVY} /><path d="M-6.4 -0.6 H7.4" stroke={NAVY} strokeWidth="1.3" strokeDasharray="0.1 2.4" />
       <path d="M1 1.2 L-7 8.4 H-3.6 L7 1.2 Z" fill={BLUE} stroke={INK} strokeWidth="1.9" /><path d="M-10.4 0 L-14.6 2.8 H-12 L-7.6 0 Z" fill={BLUE} stroke={INK} strokeWidth="1.5" />
@@ -182,7 +184,7 @@ export const FrankfurtObject: Draw = ({ t }) => {
   return (
     <>
       <Plane t={t} />
-      <Cloud t={t} x={26} y={23} size={0.86} pace={90} /><Cloud t={t + 50} x={172} y={24} size={0.86} pace={90} />
+      <Cloud t={t} x={30} y={21} size={0.78} pace={90} /><Cloud t={t + 50} x={167} y={22} size={0.78} pace={90} />
       <Bird t={t} x={164} y={58} size={0.9} /><Bird t={t + 14} x={176} y={67} size={0.7} />
       <PlateBase on={at} box={[-90, -36, 80, 72]} top={BLUE} front={BLUE_D} right="#1A3FA0" high={6}>
         <Waves on={at} box={[-14, -36, 80, 20]} t={t} rows={6} tones={[BLUE_L, "#4C86F5"]} />

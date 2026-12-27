@@ -18,7 +18,7 @@ const [GLASS, LIT] = ["#33477A", "#FFD970"];
 const f = (n: number) => n.toFixed(2);
 const brick = { ...tonesOf(BRICK, BRICK_D, BRICK_L), bottom: "#6D3022" };
 
-const at = createView({ tilt: 15, far: 900, at: [100, 171], turn: 19, zoom: 0.98 });
+const at = createView({ tilt: 15, far: 900, at: [99, 168], turn: 19, zoom: 0.98 });
 const TOWER = { wide: 29, storey: 17.6, floors: 5, octagon: 25 };
 const EAVES = TOWER.storey * TOWER.floors;
 const TOWERS = [-60, -12];

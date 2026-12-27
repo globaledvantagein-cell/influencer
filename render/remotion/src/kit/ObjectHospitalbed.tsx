@@ -1,6 +1,6 @@
 import { type Draw, back as appearing, ease } from "./objectStyle";
 import { blend, soft } from "./calm";
-import { Box, Cast, Cuboid, Loft, type Pt, Rod, type Tones, Turned3, type V, Wire, createView, range, roundedRect, smooth } from "./officeSpace";
+import { Box, Cast, Cuboid, Loft, flatPath, hull, type Pt, Rod, type Tones, Turned3, type V, Wire, createView, range, roundedRect, smooth } from "./officeSpace";
 import { Slab, createPlane, groundShift, line } from "./officeParts";
 import { backAt, dropAt, motorAt, sweepAt, swingAt } from "./hospitalbedMotion";
 
@@ -46,9 +46,16 @@ export const HospitalbedObject: Draw = ({ t }) => {
   const onBack = (a: number, b: number, c: number): V => [HINGE - (BACK_LONG - a) * Math.cos(q) + c * Math.sin(q), b, TOP + (BACK_LONG - a) * Math.sin(q) + c * Math.cos(q)];
   const onSeat = (a: number, b: number, c: number): V => [HINGE + a, b, TOP + c];
   /** A soft slab with round corners: from (a0, b0) to (a1, b1), between the heights c0 and c1. */
-  const cushion = (at: (a: number, b: number, c: number) => V, [a0, b0, a1, b1]: number[], [c0, c1]: number[], r: number, tones: Tones, outer: number, round = 1.6) => (
-    <Loft view={view} rings={[[c0, round], [c0 + round * 0.5, 0.3], [c0 + round, 0], [c1 - round, 0], [c1 - round * 0.4, round * 0.35], [c1, round * 1.3]].map(([c, inset]) => roundedRect(a1 - a0 - 2 * inset, b1 - b0 - 2 * inset, r, 6).map(([x, y]) => at(a0 + inset + x, b0 + inset + y, c)))} tones={tones} caps={{ to: at === onBack ? blend(turned, tones.light, tones.shade) : tones.light }} outer={outer} inner={0} crease={80} />
-  );
+  const cushion = (at: (a: number, b: number, c: number) => V, [a0, b0, a1, b1]: number[], [c0, c1]: number[], r: number, tones: Tones, outer: number, round = 1.6) => {
+    const rings = [[c0, round], [c0 + round * 0.5, 0.3], [c0 + round, 0], [c1 - round, 0], [c1 - round * 0.4, round * 0.35], [c1, round * 1.3]].map(([c, inset]) => roundedRect(a1 - a0 - 2 * inset, b1 - b0 - 2 * inset, r, 12).map(([x, y]) => at(a0 + inset + x, b0 + inset + y, c)));
+    return (
+      <>
+        <Loft view={view} rings={rings} tones={tones} caps={{ to: at === onBack ? blend(turned, tones.light, tones.shade) : tones.light }} outer={outer} inner={0} crease={80} isSoft={at === onBack} />
+        {/* the outline once more on top, in one line: the round skin bites small teeth into it */}
+        <path d={flatPath(hull(rings.flat().map(view.p)))} fill="none" {...line(Math.max(1.3, outer * 0.36))} />
+      </>
+    );
+  };
   const plate = (x0: number, x1: number, z0: number, z1: number, tones: Tones) => <Loft view={view} rings={[x0, x1].map((x) => roundedRect(WIDE + 4, z1 - z0, 7, 8).map(([y, z]): V => [x, y - 2, z0 + z]))} tones={tones} outer={3.6} inner={1.3} />;
   const castor = (x: number, y: number) => (
     <g key={`${x} ${y}`}>
@@ -66,7 +73,7 @@ export const HospitalbedObject: Draw = ({ t }) => {
   const curve = (points: Pt[], up: number, colour: string) => (
     <path d={[between(points, 0, Math.max(0.1, head)), between(points, Math.min(35, head + 3.4), 35)].filter((p) => p.length > 1).map((p) => glass.path(p.map(([x, y]) => [x + 1.5, y + up]), true)).join(" ")} fill="none" {...line(1.05, colour)} />
   );
-  const tube = smooth([[-66, 37, 83], [-66.1, 37, 75], [-65 + swing * 0.4, 36.6, 69 + swing * 0.2], [-60.6 + swing * 0.4, 36.6, 67.4], [-56.8, 37, 71.4], [-56, 37.4, 79.6]], 10);
+  const tube = smooth([[-66, 29, 83], [-66.1, 29, 75], [-65 + swing * 0.4, 28.6, 69 + swing * 0.2], [-60.6 + swing * 0.4, 28.6, 67.4], [-56.8, 29, 71.4], [-56, 29.4, 79.6]], 10);
 
   return (
     <g transform={`translate(0 ${(groundShift(view, [74, -16, -6]) + (1 - appear) * 26).toFixed(2)})`} opacity={ease(t, 0, 6)}>
@@ -89,17 +96,17 @@ export const HospitalbedObject: Draw = ({ t }) => {
       {[[-46, 4], [46, 4]].map(([x, y]) => castor(x, y))}
       {plate(-65, -61, 27, 66, BOARD)}
       {/* drip: its pole is clamped to the head board */}
-      <Rod view={view} from={[-62, 40, 40]} to={[-63, 40, 121]} r={1.3} tones={STEEL} outer={2.4} inner={0} />
-      <Wire view={view} points={smooth([[-58, 39, 115.6], [-58.4, 39, 119.4], [-63, 40, 121], [-67.6, 39, 119.4], [-68, 38, 115.6]], 7)} r={0.8} tones={STEEL} outer={2} />
+      <Rod view={view} from={[-62, 32, 40]} to={[-63, 32, 121]} r={1.3} tones={STEEL} outer={2.4} inner={0} />
+      <Wire view={view} points={smooth([[-58, 31, 115.6], [-58.4, 31, 119.4], [-63, 32, 121], [-67.6, 31, 119.4], [-68, 30, 115.6]], 7)} r={0.8} tones={STEEL} outer={2} />
       {/* bag, drip chamber, tube */}
-      <Loft view={view} rings={[[-1.4, 1.2], [0, 0], [1.4, 1.2]].map(([y, inset]) => roundedRect(14 - 2 * inset, 21 - 2 * inset, 3, 7).map(([x, z]): V => [-73 + inset + x, 37 + y, 94 + inset + z]))} tones={FLUID} caps={{ from: "#E3F4FD" }} outer={2.6} inner={0} />
-      <path d={createPlane(view, [-66, 35.5, 94], [1, 0, 0], [0, 0, 1]).path([[-5, 2.4], [5, 2.4], [5, 14], [-5, 14]])} fill="#A8DCF6" />
-      <path d={createPlane(view, [-66, 35.45, 94], [1, 0, 0], [0, 0, 1]).round(-3.6, 5, 3.6, 11, 0.8)} fill="#FFFFFF" {...line(0.7)} />
-      <path d={createPlane(view, [-66, 35.4, 94], [1, 0, 0], [0, 0, 1]).lines([[-1.8, 9, 1.8, 9], [-1.8, 7, 0.8, 7]])} fill="none" {...line(0.7, "#58A9D6")} />
+      <Loft view={view} rings={[[-1.4, 1.2], [0, 0], [1.4, 1.2]].map(([y, inset]) => roundedRect(14 - 2 * inset, 21 - 2 * inset, 3, 7).map(([x, z]): V => [-73 + inset + x, 29 + y, 94 + inset + z]))} tones={FLUID} caps={{ from: "#E3F4FD" }} outer={2.6} inner={0} />
+      <path d={createPlane(view, [-66, 27.5, 94], [1, 0, 0], [0, 0, 1]).path([[-5, 2.4], [5, 2.4], [5, 14], [-5, 14]])} fill="#A8DCF6" />
+      <path d={createPlane(view, [-66, 27.45, 94], [1, 0, 0], [0, 0, 1]).round(-3.6, 5, 3.6, 11, 0.8)} fill="#FFFFFF" {...line(0.7)} />
+      <path d={createPlane(view, [-66, 27.4, 94], [1, 0, 0], [0, 0, 1]).lines([[-1.8, 9, 1.8, 9], [-1.8, 7, 0.8, 7]])} fill="none" {...line(0.7, "#58A9D6")} />
       <Wire view={view} points={tube} r={0.7} tones={FLUID} outer={1.4} />
-      <Turned3 view={view} foot={[-66, 37, 83]} shape={[[0, 1], [1, 2.2], [9, 2.2], [10, 1]]} tones={FLUID} outer={1.9} inner={0} n={28} />
+      <Turned3 view={view} foot={[-66, 29, 83]} shape={[[0, 1], [1, 2.2], [9, 2.2], [10, 1]]} tones={FLUID} outer={1.9} inner={0} n={28} />
       {(() => {
-        const chamber = createPlane(view, [-66, 34.7, 83], [1, 0, 0], [0, 0, 1]);
+        const chamber = createPlane(view, [-66, 26.7, 83], [1, 0, 0], [0, 0, 1]);
         const r = 0.35 + 0.65 * drop.grown;
         return (
           <>
@@ -108,11 +115,11 @@ export const HospitalbedObject: Draw = ({ t }) => {
           </>
         );
       })()}
-      <Box view={view} from={[-67.8, 35, 72.4]} to={[-64.4, 38.4, 77.4]} tones={PLASTIC} outer={1.7} inner={0.6} />
+      <Box view={view} from={[-67.8, 27, 72.4]} to={[-64.4, 30.4, 77.4]} tones={PLASTIC} outer={1.7} inner={0.6} />
       {/* free end of the tube with its cap, hung on a small hook */}
-      <Rod view={view} from={[-63, 40, 86.4]} to={[-55.6, 37.4, 86.4]} r={0.8} tones={STEEL} outer={1.5} inner={0} />
-      <Turned3 view={view} foot={[-56, 37.4, 79.4]} shape={[[0, 0.9], [1, 1.7], [5.4, 1.7], [6.6, 1]]} tones={BOARD} outer={1.7} inner={0} n={28} />
-      <Box view={view} from={[-66.4, 37, 60]} to={[-59.6, 43, 65]} tones={STEEL} outer={2} inner={0.7} />
+      <Rod view={view} from={[-63, 32, 86.4]} to={[-55.6, 29.4, 86.4]} r={0.8} tones={STEEL} outer={1.5} inner={0} />
+      <Turned3 view={view} foot={[-56, 29.4, 79.4]} shape={[[0, 0.9], [1, 1.7], [5.4, 1.7], [6.6, 1]]} tones={BOARD} outer={1.7} inner={0} n={28} />
+      <Box view={view} from={[-66, 29.4, 60]} to={[-60, 34.6, 64.4]} tones={STEEL} outer={2} inner={0.7} />
 
       <Box view={view} from={[-61, 0, 31]} to={[61, WIDE, TOP - 1]} tones={STEEL} outer={3.4} inner={1.2} />
 
@@ -121,7 +128,7 @@ export const HospitalbedObject: Draw = ({ t }) => {
       {/* back part: frame, mattress, pillow, side rail */}
       <Cuboid view={view} at={(a, b, c) => onBack(4 + a, 1 + b, c - 2)} size={[BACK_LONG - 9, WIDE - 2, 2]} tones={STEEL} outer={2} inner={0.8} />
       {cushion(onBack, [1.4, 0.6, BACK_LONG + 1, WIDE - 0.6], [0, FOAM], 3, SHEET, 3.4)}
-      {cushion(onBack, [3, 6, 22, WIDE - 6], [FOAM - 1, FOAM + 6.4], 6, PILLOW, 2.8, 2.6)}
+      {cushion(onBack, [3.6, 5, 22, WIDE - 14], [FOAM - 1, FOAM + 6.4], 6, PILLOW, 2.8, 2.6)}
       <Cuboid view={view} at={(a, b, c) => onBack(12 + a, -4 + b, -1 + c)} size={[32, 2.4, 17]} tones={PLASTIC} outer={2.8} inner={1} />
       <path d={`${grip(16, 26, 9, 13.4)} ${grip(30, 40, 9, 13.4)}`} fill="#8FA0B6" {...line(1.1)} />
       <path d={grip(16, 40, 2.6, 5.4)} fill={BOARD.fill} {...line(0.9)} />
@@ -132,7 +139,7 @@ export const HospitalbedObject: Draw = ({ t }) => {
       <path d={fold.path([[12, 0], [23.4, 0], [23.4, FOAM + 3], [12, FOAM + 3]])} fill={SHEET.fill} {...line(2)} />
       <path d={fold.lines([[15.8, 2, 15.8, FOAM + 2], [19.6, 2, 19.6, FOAM + 2]])} fill="none" {...line(0.8, SHEET.shade)} />
       {cushion(onSeat, [12, -3, 23.4, WIDE + 1.8], [FOAM + 1.4, FOAM + 4.2], 1.2, SHEET, 2, 1.2)}
-      <path d={[15.8, 19.6].map((a) => view.d([onSeat(a, 0, FOAM + 4.25), onSeat(a, WIDE - 1, FOAM + 4.25)], true)).join(" ")} fill="none" {...line(0.8, SHEET.shade)} />
+      <path d={[15.8, 19.6].map((a) => view.d([onSeat(a, 0, FOAM + 4.25), onSeat(a, WIDE - 3.4, FOAM + 4.25)], true)).join(" ")} fill="none" {...line(0.8, SHEET.shade)} />
       {/* hinge of the back part on the front beam */}
       <path d={rail.circle(HINGE, TOP - 3.4, 2.1)} fill={STEEL.light} {...line(1.3)} />
       <path d={rail.circle(HINGE, TOP - 3.4, 0.7, 0, 20)} fill={DARK.fill} />

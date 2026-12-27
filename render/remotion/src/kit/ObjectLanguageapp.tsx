@@ -129,9 +129,9 @@ export const LanguageappObject: Draw = ({ t }) => {
       <Box view={view} from={[-69, -31, 0]} to={[-37, -11, 2.8]} tones={PAPER} faces={{ c1: COVER.fill }} outer={2.8} inner={1} />
       <path d={createPlane(view, [-53, -21, 2.85], [1, 0, 0], [0, 1, 0]).round(-9, -4.4, 9, 5.6, 1.4)} fill="#FFFFFF" {...line(1)} />
       <path d={createPlane(view, [-53, -21, 2.85], [1, 0, 0], [0, 1, 0]).lines([[-5.4, 2.4, 5.4, 2.4], [-5.4, -1.2, 2, -1.2]])} fill="none" {...line(0.9, BLUE)} />
-      <Cast view={view} points={ringPoints(67, -25, 7.6)} />
-      <Turned3 view={view} foot={[64.6, -28, 0]} shape={[[0, 6.4], [9.4, 7]]} tones={CUP} caps={{ to: "#FFF4E2" }} outer={3} inner={1.2} n={52} />
-      <path d={createPlane(view, [64.6, -28, 9.45], [1, 0, 0], [0, 1, 0]).circle(0, 0, 5.3, 0, 48)} fill="#6B3A1C" {...line(0.9)} />
+      <Cast view={view} points={ringPoints(67, -23, 7.6)} />
+      <Turned3 view={view} foot={[64.6, -26, 0]} shape={[[0, 6.4], [9.4, 7]]} tones={CUP} caps={{ to: "#FFF4E2" }} outer={3} inner={1.2} n={52} />
+      <path d={createPlane(view, [64.6, -26, 9.45], [1, 0, 0], [0, 1, 0]).circle(0, 0, 5.3, 0, 48)} fill="#6B3A1C" {...line(0.9)} />
     </g>
   );
 };
