@@ -1,0 +1,108 @@
+{
+ "id": "eg024-career-guide-why-work-here",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 42.95,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 6.366666666666666,
+   "events": [],
+   "texts": [
+    "\"Why do you want to work *here*?\"",
+    "Career Tuesday",
+    "WHY US",
+    "Don't say this. Say that."
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 5.466666666666667,
+   "t1": 10.733333333333333,
+   "events": [],
+   "texts": [
+    "\"Germany is a great *country*\"",
+    "A general phrase: says nothing about you"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 9.833333333333334,
+   "t1": 13.966666666666667,
+   "events": [
+    10.316666666666666,
+    11.966666666666667
+   ],
+   "texts": [
+    "What they *check*",
+    "Your motivation",
+    "Do you fit the company?"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 13.066666666666666,
+   "t1": 20.066666666666666,
+   "events": [],
+   "texts": [
+    "Don't say / *say instead*",
+    "Don't say",
+    "Great country",
+    "a general phrase",
+    "Say instead",
+    "Job + you",
+    "This job, this company, your skills"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 19.166666666666668,
+   "t1": 29.083333333333332,
+   "events": [
+    19.666666666666668,
+    22.7,
+    24.866666666666667
+   ],
+   "texts": [
+    "Build *your* answer",
+    "Read the job ad + company website",
+    "Pick one point that fits you",
+    "Prove it: a problem + what you did"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 28.183333333333334,
+   "t1": 35.56666666666667,
+   "events": [],
+   "texts": [
+    "Don't learn it by *heart*",
+    "German university career services"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 34.666666666666664,
+   "t1": 39.416666666666664,
+   "events": [],
+   "texts": [
+    "Apply with a real answer",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 38.516666666666666,
+   "t1": 42.95,
+   "events": [],
+   "texts": [
+    "Why do *you* want this job?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
