@@ -1,0 +1,130 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9231,
+   "misheard": [
+    {
+     "said": "never less",
+     "heard": "nevertheless",
+     "at": 28.12
+    },
+    {
+     "said": "gesetze im",
+     "heard": "to set say in",
+     "at": 30.5
+    },
+    {
+     "said": "dot de",
+     "heard": "d",
+     "at": 31.6
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 34.34
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.9154,
+   "misheard": [
+    {
+     "said": "never less",
+     "heard": "nevertheless",
+     "at": 26.38
+    },
+    {
+     "said": "gesetze im internet dot de",
+     "heard": "gazazziiminternet d",
+     "at": 28.62
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englissjobsgermony",
+     "at": 32.24
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9154,
+   "misheard": [
+    {
+     "said": "never less",
+     "heard": "nevertheless",
+     "at": 27.76
+    },
+    {
+     "said": "gesetze im internet dot de",
+     "heard": "just at cminternet d",
+     "at": 30.16
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 34.3
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9,
+   "misheard": [
+    {
+     "said": "month",
+     "heard": "months",
+     "at": 21.0
+    },
+    {
+     "said": "month",
+     "heard": "months",
+     "at": 21.42
+    },
+    {
+     "said": "never less",
+     "heard": "nevertheless",
+     "at": 28.18
+    },
+    {
+     "said": "gesetze im internet dot de",
+     "heard": "just at ciminternet da",
+     "at": 30.74
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 34.7
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "never less",
+   "heard": "nevertheless",
+   "at": 26.38
+  },
+  {
+   "said": "gesetze im internet dot de",
+   "heard": "gazazziiminternet d",
+   "at": 28.62
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englissjobsgermony",
+   "at": 32.24
+  }
+ ],
+ "seconds": 37.28
+}

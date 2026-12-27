@@ -1,0 +1,20 @@
+{
+ "ratio": 0.9154,
+ "misheard": [
+  {
+   "said": "never less",
+   "heard": "nevertheless",
+   "at": 26.38
+  },
+  {
+   "said": "gesetze im internet dot de",
+   "heard": "gazazziiminternet d",
+   "at": 28.62
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englissjobsgermony",
+   "at": 32.24
+  }
+ ]
+}
