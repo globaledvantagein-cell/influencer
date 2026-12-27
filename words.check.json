@@ -1,0 +1,35 @@
+{
+ "ratio": 0.888,
+ "misheard": [
+  {
+   "said": "anmeldung",
+   "heard": "enmeldung",
+   "at": 0.44
+  },
+  {
+   "said": "steuer id",
+   "heard": "styroid",
+   "at": 2.86
+  },
+  {
+   "said": "anmeldung",
+   "heard": "enmeldung",
+   "at": 13.16
+  },
+  {
+   "said": "on bzst dot de",
+   "heard": "onversusday d",
+   "at": 30.96
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 36.32
+  },
+  {
+   "said": "steuer id",
+   "heard": "styroid",
+   "at": 39.14
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "id": "eg033-living-steuer-id",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 43.083333333333336,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 5.233333333333333,
+   "events": [],
+   "texts": [
+    "Where's your *Steuer-ID*?",
+    "Life & Work in Germany",
+    "STEUER-ID",
+    "Your tax ID after the Anmeldung"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 4.333333333333333,
+   "t1": 10.333333333333334,
+   "events": [],
+   "texts": [
+    "It comes *by post*",
+    "Nobody hands it to you at the office"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 9.433333333333334,
+   "t1": 17.016666666666666,
+   "events": [],
+   "texts": [
+    "You *don't apply* for it",
+    "Sent after your first Anmeldung"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 16.116666666666667,
+   "t1": 21.216666666666665,
+   "events": [],
+   "texts": [
+    "Your *surname* on the mailbox",
+    "Or the letter may not arrive"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 20.316666666666666,
+   "t1": 23.983333333333334,
+   "events": [],
+   "texts": [
+    "Same number after a move",
+    "11",
+    "digits, yours for life"
+   ]
+  },
+  {
+   "type": "steps",
+   "t0": 23.083333333333332,
+   "t1": 29.016666666666666,
+   "events": [
+    23.583333333333332,
+    25.966666666666665
+   ],
+   "texts": [
+    "Your *first payslip*",
+    "Give HR your Steuer-ID + date of birth",
+    "Never give it? Tax class 6"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 28.116666666666667,
+   "t1": 33.53333333333333,
+   "events": [],
+   "texts": [
+    "No letter after *3 months*?",
+    "Ask on bzst.de"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 32.63333333333333,
+   "t1": 35.21666666666667,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "Check bzst.de"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 34.31666666666667,
+   "t1": 38.833333333333336,
+   "events": [],
+   "texts": [
+    "18,363 jobs on the site",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 37.93333333333333,
+   "t1": 43.083333333333336,
+   "events": [],
+   "texts": [
+    "How long did *yours* take?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
