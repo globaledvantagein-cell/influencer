@@ -1,0 +1,22 @@
+{
+  "id": "eg036-jobs-week-bmw-sap-berlin",
+  "format": "short",
+  "scenes": [
+    {"type": "hook", "on": "Jobs in Germany", "kicker": "Jobs of the week", "headline": "Jobs in Germany *without German*", "flap": "BMW · SAP", "sub": "and a bar in Berlin", "icon": "briefcase", "vfx": "hiringStreet"},
+    {"type": "list", "on": "Big German brands", "title": "Big brands = *fluent German*?", "items": [
+      {"text": "Feels out of reach", "on": "feel out of", "icon": "cross"},
+      {"text": "Fluent German only?", "on": "Surely they want", "icon": "cross"},
+      {"text": "Not for these four", "on": "Not for these", "icon": "check"}
+    ]},
+    {"type": "jobs", "on": "Good news", "title": "New on englishjobsgermany.com", "transition_in": "ticketTear", "jobs": [
+      {"role": "Security Engineer Infotainment", "company": "BMW", "city": "Ulm", "tags": ["No German", "Relocation"], "on": "BMW wants a"},
+      {"role": "Physical AI Product Manager", "company": "SAP", "city": "Potsdam", "tags": ["No German"], "on": "SAP wants a"},
+      {"role": "Transfer Pricing Manager", "company": "Springer Nature", "city": "Berlin", "tags": ["Hybrid"], "on": "Springer Nature wants"},
+      {"role": "Bartender", "company": "Hard Rock Cafe", "city": "Berlin", "tags": ["No German"], "on": "And Hard Rock"}
+    ]},
+    {"type": "stat", "on": "They're four of", "value": "21,000+", "label": "jobs on englishjobsgermany.com", "sub": "snapshot 27 Dec 2026", "icon": "search", "vfx": "searchBeam", "transition_in": "lightSweep"},
+    {"type": "cta", "on": "Find them all", "line": "Find English-speaking jobs", "url": "englishjobsgermany.com", "sub": "New jobs every day", "transition_in": "zoomThrough"},
+    {"type": "quote", "on": "Car tech, AI", "text": "Car tech, AI, finance or *the bar*?", "by": "Tell us below", "icon": "question", "vfx": "compassNeedle"}
+  ],
+  "thumbnail": {"words": "BMW · SAP", "accent": "No German needed", "icon": "briefcase"}
+}
