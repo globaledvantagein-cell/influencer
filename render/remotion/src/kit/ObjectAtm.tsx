@@ -61,7 +61,9 @@ const Housing = ({ t }: { t: number }) => {
     </>
   );
 };
-/** Bin for receipts and a bollard. */
+/** Shrinks to nothing in one point: what is taken away gets small instead of fading. */
+const shrinkTo = (k: number, [x, y]: [number, number]) => `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${Math.max(0, k).toFixed(4)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`;
+/** A bollard beside the machine. */
 const Street = () => {
   const [bx, by] = at(13, -28);
   return (
@@ -187,7 +189,7 @@ export const AtmObject: Draw = ({ t: time }) => {
   const CX = 143;
   const CY = 75;
   const card = (u: number, v: number): Vec3 => [CX + (u - 0.5) * 23 + cardAway * 26 * cardAway, CY + v * 6.4 * (1 - swallowed) + cardAway * 38 * cardAway - Math.sin(cardAway * Math.PI) * 6, DEEP + 7 + (1 - swallowed) * 28 * v + cardAway * 74 + v * cardAway * 6 + 1];
-  const gone = 1 - 1.25 * soft(cardAway, 0.45, 1); // the card is taken: it gets small on its way, below 0 nothing is left
+  const gone = 1 - soft(cardAway, 0.45, 1); // the card is taken: it gets small on its way
   return (
     <>
       <PlateBase on={at} box={[0, -46, 196, DEEP_HOUSE + 8]} top="#CBD2DE" front="#8A95A9" right="#6F7A8E" high={7}>
@@ -289,8 +291,8 @@ export const AtmObject: Draw = ({ t: time }) => {
       <path d={roundBox(130, 56, 157, 93, 3, DEEP + 1)} fill={STEEL} {...thin} />
       <path d={roundBox(131.6, 62, 155.4, 89, 9, DEEP + 7)} fill={tint(GREEN, MINT, Math.min(1, cardLit) * pulse)} {...d} strokeWidth={2.8} />
       <path d={cam.path([[134.6, 75, DEEP + 7.5], [152.4, 75, DEEP + 7.5]], true)} stroke={INK} strokeWidth="4.4" strokeLinecap="round" />
-      {(swallowed < 0.99 && !(c > CARD_BACK && cardAway >= 0.995)) && gone > -0.2 && (
-        <g {...growFrom(gone, ...cam.point(card(0.5, 0.5)))} strokeLinejoin="round">
+      {(swallowed < 0.99 && !(c > CARD_BACK && cardAway >= 0.995)) && gone > 0 && (
+        <g transform={shrinkTo(gone, cam.point(card(0.5, 0.5)))} strokeLinejoin="round">
           <path d={cam.path([card(0, 0), card(1, 0), card(1, 1), card(0, 1)])} fill={RED} {...d} strokeWidth={2.6} />
           <path d={cam.path([card(0.74, 0.02), card(0.98, 0.02), card(0.98, 0.98), card(0.74, 0.98)])} fill={RED_D} />
           <path d={cam.path([card(0.16, 0.3), card(0.42, 0.3), card(0.42, 0.62), card(0.16, 0.62)])} fill={YELLOW} stroke={INK} strokeWidth="1" />
@@ -350,7 +352,7 @@ export const AtmObject: Draw = ({ t: time }) => {
       </g>
       {/* the bundle's shadow on the front, then the notes */}
       {free > 0.05 && <ellipse cx={cam.point([98, 150, 12])[0]} cy={cam.point([98, 150, 12])[1]} rx={40 * free} ry={6 * free} fill={INK} opacity={0.16 * (1 - leave)} />}
-      {c > PAY - 1 && free === 0 ? <><Own.clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></Own.clipPath><Own.g clipPath="url(#atm-out)">{notes}</Own.g></> : leave < 0.99 && <g {...growFrom(1 - 1.25 * leave, ...cam.point([98, 80, 62]))}>{notes}</g>}
+      {c > PAY - 1 && free === 0 ? <><Own.clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></Own.clipPath><Own.g clipPath="url(#atm-out)">{notes}</Own.g></> : <g transform={shrinkTo(1 - leave, cam.point([98, 80, 62]))}>{notes}</g>}
       </g>
     </>
   );

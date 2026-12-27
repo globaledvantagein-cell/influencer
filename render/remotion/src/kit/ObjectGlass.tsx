@@ -1,4 +1,4 @@
-import { BEGIN, FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, stayInside, story } from "./glassMotion";
+import { BEGIN, FLOOR, HIT, LOOP, PANE, type Pose, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, stayInside, story } from "./glassMotion";
 import React from "react";
 import { soft } from "./calm";
 import { PlateBase, frontWall, rect, tonesOf } from "./cityParts";
@@ -133,6 +133,26 @@ export const GlassObject: Draw = ({ t: time }) => {
   const steel = ball.isSeen && (
     <g transform={`translate(${ball.x.toFixed(2)} ${ball.y.toFixed(2)}) scale(${(ball.r / 10).toFixed(4)})`}><circle r="10" fill="#AEB8C8" stroke={INK} strokeWidth="3" /><path d="M-7 2 Q0 7.6 7 2 A7.4 7.4 0 0 1 -7 2 Z" fill="#6F7A8E" /><path d="M-5.4 -3.6 Q-3.6 -6.8 0 -7" fill="none" stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" /></g>
   );
+  /** 0 while a piece still sits in the pane, 1 when it has left it: until then the sash lies in front of it. */
+  const leaving = (p: Pose, from = 0) => soften(Math.max(Math.abs(p.tilt) / 0.3, Math.hypot(p.x, p.y) / 5), from, from + 1);
+  const passing = (p: Pose) => leaving(p, 1); // then it comes out softly in front of the sash
+  /** A piece on its way; edge-on it is for a moment nothing but a bright green line. */
+  const drawPiece = ({ q, p }: (typeof list)[number]) => {
+        const flat = Math.cos(p.tilt);
+        const k = 1 + p.near;
+        const shape = q.shape.map((v): P2 => [v[0] - q.middle[0], v[1] - q.middle[1]]);
+        const edge = 1 - soften(Math.abs(flat), 0.08, 0.42); // 1 = seen edge-on
+        const out = leaving(p);
+        return (
+          <g key={q.id} transform={`translate(${(q.middle[0] + p.x + (1 - out) * (rnd(q.id, 2) - 0.5) * 0.9).toFixed(2)} ${(q.middle[1] + p.y + (1 - out) * (rnd(q.id, 3) - 0.5) * 0.9).toFixed(2)}) rotate(${p.spin.toFixed(3)}) scale(${k.toFixed(4)} ${(k * (Math.sign(flat) || 1) * Math.max(0.09, Math.abs(flat))).toFixed(4)})`} strokeLinejoin="round">
+            <path d={poly(shape)} fill="none" stroke={INK} strokeWidth="2.6" vectorEffect="non-scaling-stroke" opacity={out} />
+            <path d={poly(shape)} fill={tint(tint(GLASS, "#D3ECE3", out), "#7FE0B8", edge)} opacity={0.3 + (0.48 + 0.22 * edge) * out} />
+            {edge < 1 && <path d={poly(shape)} fill={PAPER} opacity={(facet(q.id, p.tilt) * (1 + 0.7 * out) * (1 - edge)).toFixed(3)} />}
+            <path d={poly(shape)} fill="none" stroke={EDGE} strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+            {q.area > 150 && edge < 1 && <path d={`M${shape[0].map((v) => (v * 0.7).toFixed(2)).join(" ")} L${shape[Math.floor(shape.length / 2)].map((v) => (v * 0.5).toFixed(2)).join(" ")}`} stroke={PAPER} strokeWidth="2" strokeLinecap="round" opacity={0.9 * out * (1 - edge)} />}
+          </g>
+        );
+      };
   return (
     <>
       <PlateBase on={at} box={[LEFT - 25, -40, RIGHT + 25, 14]} top={BOARDS[0]} front="#8A5A30" right="#6F4522" high={6}>
@@ -170,6 +190,7 @@ export const GlassObject: Draw = ({ t: time }) => {
           )}
         </Own.g>
         {ball.isBehind && s <= RELEASE && steel}
+        {inAir.filter(({ p }) => passing(p) < 1).map(drawPiece)}
         </g>
         <Sash />
         <Radiator />
@@ -180,23 +201,8 @@ export const GlassObject: Draw = ({ t: time }) => {
       {fallen.map(({ q, p }) => debris(q, p.piece).map((d, i) => (
         <g key={`${q.id}-${i}`} transform={`translate(${d.x.toFixed(2)} ${(d.y + (5.6 - rnd(q.id, 6) * 5) * d.lie).toFixed(2)}) scale(1 ${d.flat.toFixed(4)}) rotate(${d.spin.toFixed(3)}) scale(${d.grown.toFixed(4)} ${(d.face * d.grown).toFixed(4)})`} strokeLinejoin="round">{d.lie < 1 && <path d={poly(d.shape)} fill="none" stroke={INK} strokeWidth="2.6" vectorEffect="non-scaling-stroke" opacity={1 - d.lie} />}<path d={poly(d.shape)} fill="#DDF0E9" stroke={EDGE} strokeWidth={1.5} vectorEffect="non-scaling-stroke" opacity={0.8 + 0.15 * d.lie} /></g>
       )))}
-      {/* pieces in the air; edge-on they are for a moment nothing but a bright green line */}
-      {inAir.map(({ q, p }) => {
-        const flat = Math.cos(p.tilt);
-        const k = 1 + p.near;
-        const shape = q.shape.map((v): P2 => [v[0] - q.middle[0], v[1] - q.middle[1]]);
-        const edge = 1 - soften(Math.abs(flat), 0.08, 0.42); // 1 = seen edge-on
-        const out = soften(Math.max(Math.abs(p.tilt) / 0.3, Math.hypot(p.x, p.y) / 5), 0, 1); // it leaves its place in the pane
-        return (
-          <g key={q.id} transform={`translate(${(q.middle[0] + p.x + (1 - out) * (rnd(q.id, 2) - 0.5) * 0.9).toFixed(2)} ${(q.middle[1] + p.y + (1 - out) * (rnd(q.id, 3) - 0.5) * 0.9).toFixed(2)}) rotate(${p.spin.toFixed(3)}) scale(${k.toFixed(4)} ${(k * (Math.sign(flat) || 1) * Math.max(0.09, Math.abs(flat))).toFixed(4)})`} strokeLinejoin="round">
-            <path d={poly(shape)} fill="none" stroke={INK} strokeWidth="2.6" vectorEffect="non-scaling-stroke" opacity={out} />
-            <path d={poly(shape)} fill={tint(tint(GLASS, "#D3ECE3", out), "#7FE0B8", edge)} opacity={0.3 + (0.48 + 0.22 * edge) * out} />
-            {edge < 1 && <path d={poly(shape)} fill={PAPER} opacity={(facet(q.id, p.tilt) * (1 + 0.7 * out) * (1 - edge)).toFixed(3)} />}
-            <path d={poly(shape)} fill="none" stroke={EDGE} strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
-            {q.area > 150 && edge < 1 && <path d={`M${shape[0].map((v) => (v * 0.7).toFixed(2)).join(" ")} L${shape[Math.floor(shape.length / 2)].map((v) => (v * 0.5).toFixed(2)).join(" ")}`} stroke={PAPER} strokeWidth="2" strokeLinecap="round" opacity={0.9 * out * (1 - edge)} />}
-          </g>
-        );
-      })}
+      {/* pieces in the air */}
+      {inAir.filter(({ p }) => passing(p) > 0).map((piece) => <g key={piece.q.id} opacity={passing(piece.p)}>{drawPiece(piece)}</g>)}
       {/* fine splinters thrown back towards us, and dust that hangs in the light */}
       {range(16).map((i) => { const k = (s - RELEASE + 6) / 130; if (k <= 0 || k >= 1) return null; const a = rnd(i, 7) * Math.PI * 2; const v = 26 + rnd(i, 8) * 70; const x = HIT[0] + stayInside(HIT[0], Math.cos(a) * v * (1 - (1 - k) ** 2)); const y = HIT[1] + Math.sin(a) * v * 0.7 * (1 - (1 - k) ** 2) + 70 * k * k; return y < FLOOR ? <path key={i} d="M-1.8 1 L0 -2.6 L1.7 0.9 Z" fill={PAPER} stroke={EDGE} strokeWidth="0.9" transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(s * (1.6 + i * 0.2)).toFixed(3)}) scale(${0.8 + rnd(i, 9) * 0.9})`} opacity={(soften(k, 0, 0.14) * (1 - soften(k, 0.6, 1)) * soften(FLOOR - y, 0, 12)).toFixed(3)} /> : null; })}
       {/* one sparkle at a time on the broken edges */}

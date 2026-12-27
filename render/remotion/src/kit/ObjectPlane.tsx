@@ -94,24 +94,25 @@ const Wing = ({ on, s, out, t }: { on: Space; s: 1 | -1; out: number; t: number 
   );
 };
 /** An engine under the wing; its fan turns behind the bright lip. */
-const Engine = ({ on, s, p, t }: { on: Space; s: 1 | -1; p: number; t: number }) => {
+const Engine = ({ on: place, s, p, t }: { on: Space; s: 1 | -1; p: number; t: number }) => {
   if (p < 0.02) return null;
   const [z, drop] = [s * 27, 11.6 - (1 - p) * 8];
-  const sections = [[25, 5.9], [22, 6.6], [16, 6.7], [9, 5.4], [3, 3.6]].map(([x, r]): Section => [x, r * (0.2 + 0.8 * p), drop]);
+  const on: Space = (x, y, w = 0) => place(11 + (x - 11) * p, drop + (y - drop) * p, z + (w - z) * p); // grows out of one point under the wing
+  const sections = [[25, 5.9], [22, 6.6], [16, 6.7], [9, 5.4], [3, 3.6]].map(([x, r]): Section => [x, r, drop]);
   const lip = around(on, sections[0], z);
-  const inner = (r: number, a: number) => skin(on, [24.6, r * (0.2 + 0.8 * p), drop], a, z);
+  const inner = (r: number, a: number) => skin(on, [24.6, r, drop], a, z);
   const outline = hullOf(sections.flatMap((q) => around(on, q, z)));
-  const cone = hullOf([...around(on, [3, 2.2 * p, drop], z), on(-3, drop, z)]);
+  const cone = hullOf([...around(on, [3, 2.2, drop], z), on(-3, drop, z)]);
   return (
     <>
-      <Line dots={cone} fill="#76839A" stroke={INK} width={2.6} />
-      <Line dots={[[17, drop - 5], [8, drop - 9.6], [-4, drop - 8], [3, drop - 3]].map(([x, y]) => on(6 + (x - 6) * p, drop + (y - drop) * p, z))} fill={WING_D} stroke={INK} width={2.4} />
-      <Line dots={outline} fill={BLUE} stroke={INK} width={4} />
-      <Line dots={band(on, sections, -64, -22, z)} fill={BLUE_D} /><Line dots={band(on, sections, 52, 68, z)} fill={BLUE_L} /><Line dots={range(-62, 112, 14).map((a) => skin(on, sections[2], a, z))} isOpen stroke={BLUE_D} width={1} />
-      <Line dots={outline} stroke={INK} width={4} />
-      <Line dots={lip} fill={WING_L} stroke={INK} width={1.6} /><Line dots={range(0, 345, 23).map((a) => inner(4.7, a))} fill="#1B2440" stroke={INK} width={1} />
-      {range(0, 320, 8).map((a) => <Line key={a} dots={[inner(1.3, a + t * 7), inner(4.3, a + 16 + t * 7)]} isOpen stroke="#9FB0CC" width={1.2} />)}
-      <Line dots={range(0, 330, 11).map((a) => inner(1.5, a))} fill={YELLOW} stroke={INK} width={0.8} />
+      <Line dots={cone} fill="#76839A" stroke={INK} width={2.6 * p} />
+      <Line dots={[[17, drop - 5], [8, drop - 9.6], [-4, drop - 8], [3, drop - 3]].map(([x, y]) => on(x, y, z))} fill={WING_D} stroke={INK} width={2.4 * p} />
+      <Line dots={outline} fill={BLUE} stroke={INK} width={4 * p} />
+      <Line dots={band(on, sections, -64, -22, z)} fill={BLUE_D} /><Line dots={band(on, sections, 52, 68, z)} fill={BLUE_L} /><Line dots={range(-62, 112, 14).map((a) => skin(on, sections[2], a, z))} isOpen stroke={BLUE_D} width={1 * p} />
+      <Line dots={outline} stroke={INK} width={4 * p} />
+      <Line dots={lip} fill={WING_L} stroke={INK} width={1.6 * p} /><Line dots={range(0, 345, 23).map((a) => inner(4.7, a))} fill="#1B2440" stroke={INK} width={1 * p} />
+      {range(0, 320, 8).map((a) => <Line key={a} dots={[inner(1.3, a + t * 7), inner(4.3, a + 16 + t * 7)]} isOpen stroke="#9FB0CC" width={1.2 * p} />)}
+      <Line dots={range(0, 330, 11).map((a) => inner(1.5, a))} fill={YELLOW} stroke={INK} width={0.8 * p} />
     </>
   );
 };
