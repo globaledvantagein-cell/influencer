@@ -397,10 +397,11 @@
    "slot": "career-guide",
    "format": "short",
    "status": "scheduled",
-   "youtube_id": "XBUmm3jzwqU",
+   "youtube_id": "PD4Y68fkd4w",
    "publish_at": "2027-01-05T04:30:00Z",
-   "url": "https://youtube.com/watch?v=XBUmm3jzwqU",
-   "updated": "2026-12-24T20:01:18+00:00"
+   "url": "https://youtube.com/watch?v=PD4Y68fkd4w",
+   "updated": "2026-12-27T19:09:42+00:00",
+   "replaced_youtube_id": "XBUmm3jzwqU"
   },
   {
    "id": "eg030-news-private-health-insurance-2027",
