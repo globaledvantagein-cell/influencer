@@ -1,0 +1,205 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8976,
+   "misheard": [
+    {
+     "said": "the anmeldung",
+     "heard": "dionmeldung",
+     "at": 7.74
+    },
+    {
+     "said": "eid",
+     "heard": "id",
+     "at": 21.0
+    },
+    {
+     "said": "bundid account",
+     "heard": "bund idea count",
+     "at": 25.72
+    },
+    {
+     "said": "wohnsitzanmeldung dot",
+     "heard": "onceits a meldung",
+     "at": 34.82
+    },
+    {
+     "said": "dot de",
+     "heard": "d",
+     "at": 36.08
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.8
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.8898,
+   "misheard": [
+    {
+     "said": "anmeldung",
+     "heard": "unmilledung",
+     "at": 6.66
+    },
+    {
+     "said": "eu eid",
+     "heard": "eueid",
+     "at": 19.24
+    },
+    {
+     "said": "a non",
+     "heard": "an on",
+     "at": 26.62
+    },
+    {
+     "said": "residence",
+     "heard": "residents",
+     "at": 29.82
+    },
+    {
+     "said": "wohnsitzanmeldung dot",
+     "heard": "once its unmilledung",
+     "at": 33.9
+    },
+    {
+     "said": "dot de",
+     "heard": "d",
+     "at": 35.68
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 38.12
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.9055,
+   "misheard": [
+    {
+     "said": "anmeldung",
+     "heard": "ameldung",
+     "at": 7.22
+    },
+    {
+     "said": "eid",
+     "heard": "id",
+     "at": 20.04
+    },
+    {
+     "said": "bundid",
+     "heard": "bundide",
+     "at": 24.6
+    },
+    {
+     "said": "residence",
+     "heard": "residents",
+     "at": 29.9
+    },
+    {
+     "said": "wohnsitzanmeldung dot",
+     "heard": "once its on meldung",
+     "at": 33.44
+    },
+    {
+     "said": "dot de",
+     "heard": "d",
+     "at": 34.88
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 37.6
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.8837,
+   "misheard": [
+    {
+     "said": "ahn mel dung",
+     "heard": "on meldung",
+     "at": 7.36
+    },
+    {
+     "said": "eu eid",
+     "heard": "iu id",
+     "at": 21.76
+    },
+    {
+     "said": "bundid",
+     "heard": "bund id",
+     "at": 26.36
+    },
+    {
+     "said": "residence",
+     "heard": "residents",
+     "at": 32.0
+    },
+    {
+     "said": "wohnsitzanmeldung dot",
+     "heard": "wontsitsamaldung",
+     "at": 36.24
+    },
+    {
+     "said": "dot de",
+     "heard": "da",
+     "at": 37.6
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermony",
+     "at": 40.24
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "the anmeldung",
+   "heard": "dionmeldung",
+   "at": 7.74
+  },
+  {
+   "said": "eid",
+   "heard": "id",
+   "at": 21.0
+  },
+  {
+   "said": "bundid account",
+   "heard": "bund idea count",
+   "at": 25.72
+  },
+  {
+   "said": "wohnsitzanmeldung dot",
+   "heard": "onceits a meldung",
+   "at": 34.82
+  },
+  {
+   "said": "dot de",
+   "heard": "d",
+   "at": 36.08
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 38.8
+  }
+ ],
+ "seconds": 44.62
+}

@@ -1,0 +1,105 @@
+{
+ "id": "eg025-news-online-anmeldung-2027",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 46.13333333333333,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 6.733333333333333,
+   "events": [],
+   "texts": [
+    "Online *Anmeldung* everywhere",
+    "Visa & News",
+    "1 JAN 2027",
+    "But not for everyone"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 5.833333333333333,
+   "t1": 12.483333333333333,
+   "events": [],
+   "texts": [
+    "Anmeldung = address registration",
+    "2 weeks",
+    "To register after you move in"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 11.583333333333334,
+   "t1": 18.85,
+   "events": [],
+   "texts": [
+    "Every office must offer it *online*",
+    "Federal rule from 1 Jan 2027"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 17.95,
+   "t1": 27.133333333333333,
+   "events": [
+    18.433333333333334,
+    22.333333333333332,
+    25.133333333333333
+   ],
+   "texts": [
+    "What you *need* online",
+    "German ID or EU eID card",
+    "Online function on + PIN",
+    "A BundID account"
+   ]
+  },
+  {
+   "type": "compare",
+   "t0": 26.233333333333334,
+   "t1": 34.03333333333333,
+   "events": [],
+   "texts": [
+    "Non-EU *passport*?",
+    "Online",
+    "Not yet",
+    "Still being planned",
+    "In person",
+    "Yes",
+    "At the registration office"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 33.13333333333333,
+   "t1": 37.43333333333333,
+   "events": [],
+   "texts": [
+    "Rules can change",
+    "wohnsitzanmeldung.gov.de"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 36.53333333333333,
+   "t1": 41.35,
+   "events": [],
+   "texts": [
+    "Jobs in Germany, in English",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 40.45,
+   "t1": 46.13333333333333,
+   "events": [],
+   "texts": [
+    "Online or *in person*?",
+    "Tell us in the comments"
+   ]
+  }
+ ]
+}
