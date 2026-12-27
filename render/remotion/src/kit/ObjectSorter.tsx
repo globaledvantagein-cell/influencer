@@ -2,7 +2,7 @@ import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { type Draw, INK, PAPER, minJerk, reach } from "./objectStyle";
 import { BELTS, CAGE_AWAY, CHUTES, FEED_Y, FLOOR, FOOT, GATE_X, HALF, HERO, LOOP, MOUTH, type Pose, R0, RAIL, SCAN, SLOTS, SPEED, TILT_BACK, TRAYS, TRAY_Z, cageAt, chuteZ, flapAt, handTime, lampAt, lowerOf, mod, poseOf, rideFrames, trackAt, trayTilt, trayWay } from "./sorterMotion";
-import { Own } from "./ownIds";
+import { Own, OwnIds } from "./ownIds";
 
 /**
  * A parcel sorter from above, on its own piece of floor. Parcels leave a tunnel, belts pull the parcels apart, a gate reads the label, a 45 degree belt hands each one
@@ -226,7 +226,7 @@ export const SorterObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <g transform={`translate(${f2(100 - 103 * SIZE)} ${f2(100 - 95.5 * SIZE)}) scale(${SIZE})`}>{hall}</g>
-      <Magnifier id="sorter-lens" x={lx} y={ly} r={29} shown={follow} handle={60 + 60 * minJerk(Math.min(1, Math.max(0, (hx - 128) / 40)))} fill="#E3E9F2"><g transform={`translate(${f2(lx - hx * GLASS)} ${f2(ly - hy * GLASS)}) scale(${GLASS})`}>{hall}</g></Magnifier>
+      <Magnifier id="sorter-lens" x={lx} y={ly} r={29} shown={follow} handle={60 + 60 * minJerk(Math.min(1, Math.max(0, (hx - 128) / 40)))} fill="#E3E9F2"><OwnIds><g transform={`translate(${f2(lx - hx * GLASS)} ${f2(ly - hy * GLASS)}) scale(${GLASS})`}>{hall}</g></OwnIds></Magnifier>
     </g>
   );
 };

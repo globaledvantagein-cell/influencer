@@ -125,7 +125,7 @@ const ConeFront = ({ t }: { t: number }) => {
       <Body d={front.draw("M0 26 C4.6 31.6 4.4 40 3 51.6 H-3 C-4.4 40 -4.6 31.6 0 26 Z")} fill={PAPER} w={2.2} />
       <path d={front.draw("M0 26 C2.4 28.8 3.5 31.6 3.9 34 H-3.9 C-3.5 31.6 -2.4 28.8 0 26 Z")} fill={RED} />
       <Body d={front.disc(0, 39.6, 2)} fill={BLUE_L} w={1.6} />
-      <g transform={front.lay(0, 20.4)}><Words size={9.4} fill={PAPER} spacing={0.5}>ABC</Words></g>
+      <g transform={front.lay(0, 22.8)}><Words size={9.4} fill={PAPER} spacing={0.5}>ABC</Words></g>
       <Body d={right.line(starSpots(0.6, 22, 4.8), false)} fill={YELLOW} w={2} />
       <Body d={right.line(starSpots(-0.8, 44, 3.6, 0.4), false)} fill={PAPER} w={1.8} />
       <path d={left.line(starSpots(0, 25, 4), false)} fill={YELLOW_L} />
@@ -176,6 +176,7 @@ const Tulle = ({ t, isFront }: { t: number; isFront: boolean }) => {
   const [lefts, rights] = [rows.map((row) => row[0]), rows.map((row) => row[row.length - 1])];
   const [seam, hem] = [rows[0], rows[rows.length - 1]];
   const rim = [...lefts, ...hem.slice(1, -1), ...[...rights].reverse()];
+  const upright = Math.min(1, Math.abs(sin(rad(tulleTurn(t)))) * 1.7); // level tulle has no sides, only a hem
   const column = (angle: number) => Array.from({ length: 15 }, (_, i) => cam.at(tulleSpot(angle, 0.05 + (0.85 * i) / 14, t)));
   const count = isFront ? 8 : 6;
   const folds = Array.from({ length: count }, (_, i) => (isFront ? 38 : 218) + (104 * i) / (count - 1));
@@ -186,7 +187,8 @@ const Tulle = ({ t, isFront }: { t: number; isFront: boolean }) => {
       {folds.map((angle, i) => <path key={angle} d={trace(column(angle), true)} {...line(i % 2 ? 0.8 : 1.2, i % 3 === 1 ? PAPER : TULLE_D)} opacity="0.85" />)}
       <path d={trace(inner.slice(Math.round(inner.length * 0.16), Math.round(inner.length * 0.84)), true)} {...line(0.9, PAPER)} opacity={isFront ? 0.9 : 0.4} />
       {/* its seam lies on the rim of the card and needs no thick line; the sides belong to the front */}
-      <path d={trace(isFront ? rim : hem, true)} {...line(1.6)} />
+      {isFront && upright > 0.4 && [lefts, rights].map((side, i) => <path key={i} d={trace(side, true)} {...line(1.6 * soften(upright, 0.4, 0.9))} />)}
+      <path d={trace(hem, true)} {...line(1.6)} />
     </>
   );
 };
@@ -194,14 +196,16 @@ const Tulle = ({ t, isFront }: { t: number; isFront: boolean }) => {
 const Ribbon = ({ t, isFront }: { t: number; isFront: boolean }) => {
   const half = 1.8 / lengthOf(tulleTurn(t));
   const d = trace([...halfRing(NECK - half, t, isFront), ...halfRing(NECK + half, t, isFront).reverse()]);
-  return <path d={d} fill={isFront ? RED : RED_D} {...edge(1.5)} />;
+  // the flatter we see the band, the thinner its line, so that it always keeps its red
+  const tall = Math.abs(cam.at(tulleSpot(90, NECK - half, t))[1] - cam.at(tulleSpot(90, NECK + half, t))[1]);
+  return <path d={d} fill={isFront ? RED : RED_D} stroke={INK} strokeWidth={Math.max(0.3, Math.min(1.5, tall * 0.5))} strokeLinejoin="round" />;
 };
 /** The bow: its two ends hang from the beginning, the loops grow out of the knot when the ribbon is pulled. */
 const Bow = ({ t }: { t: number }) => {
   const [x, y] = cam.at(tulleSpot(90, NECK, t));
   const k = bowSize(t);
   const wave = sway(t) * 3;
-  const end = 0.36 + 0.59 * k;
+  const end = 0.14 + 0.36 * soften(tulleTurn(t), -30, 70) + 0.45 * k; // short while it hangs, so that the letters stay free
   const loop = (side: 1 | -1) => <g key={side} transform={`rotate(${(side * (8 - wave * 0.5)).toFixed(2)}) scale(${(side * (0.12 + 0.88 * k)).toFixed(3)} ${(0.2 + 0.8 * k).toFixed(3)})`}>
     <path d="M0 0 C4 -10 18 -13 20 -4 C21 5 8 6 0 0 Z" fill={INK} {...edge(3)} />
     <path d="M0 0 C4 -10 18 -13 20 -4 C21 5 8 6 0 0 Z" fill={RED} />

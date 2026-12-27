@@ -2,7 +2,7 @@ import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { AXLE_A, AXLE_B, type GearAt, PLANETS, START, SUN_Z, angleOf, gearsAt, moonAt, yearAt } from "./orreryMotion";
 import { type Draw, INK, PAPER, reach } from "./objectStyle";
-import { Own } from "./ownIds";
+import { Own, OwnIds } from "./ownIds";
 
 /**
  * A brass planet model on its table: a falling weight turns it, gears with counted teeth under glass give every arm its
@@ -46,7 +46,7 @@ export const OrreryObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <Model t={t} tilt={tilt} zoom={zoom} look={look} mid={mid} top={top} />
-      <Magnifier id="orrery-lens" x={lx} y={ly} r={42} shown={shown} handle={48 + toEarth * 52} fill="#3A4A80"><Model t={t} tilt={tilt} zoom={zoom * (2 + toEarth * 1.05)} look={p} mid={[lx, ly]} top={top} /></Magnifier>
+      <Magnifier id="orrery-lens" x={lx} y={ly} r={42} shown={shown} handle={48 + toEarth * 52} fill="#3A4A80"><OwnIds><Model t={t} tilt={tilt} zoom={zoom * (2 + toEarth * 1.05)} look={p} mid={[lx, ly]} top={top} /></OwnIds></Magnifier>
     </g>
   );
 };

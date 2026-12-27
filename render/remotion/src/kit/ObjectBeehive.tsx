@@ -1,7 +1,7 @@
 import React from "react";
 import { BOARD_Y, CELL, COMB, type Cell, DANCE, FLOWERS, FLYERS, NURSERY, PAIR, type P2, type Pose, beesAt, cellNear, clamp01, courtAt, danceAt, flyerAt, followerAt, honeyAt, landingsAt, minJerk, queenAt, ringAt, rnd, startsAt, wrap } from "./beehiveMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
-import { Own } from "./ownIds";
+import { Own, OwnIds } from "./ownIds";
 
 /**
  * An open bee hive on its patch of grass; one comb with 3000 cells hangs above it in its wooden frame, bees fly freely around.
@@ -108,6 +108,8 @@ const Vat: React.FC<{ cell: Cell; stage: number }> = ({ cell: { x, y }, stage })
 /** The young bee cuts the lid along its edge, feels the way with its feelers and climbs out. */
 const BORN = 292;
 const AWAY = 14; // half width of the window she climbs into
+/** What of her is seen: the way out upwards, and the cell itself. */
+const BIRTH_CLIP = (({ x, y }) => `M${f(x - AWAY)} ${f(y - 14)}H${f(x + AWAY)}V${f(y + 0.2)}L${f(x + IN * 0.87)} ${f(y + IN / 2)}L${f(x)} ${f(y + IN)}L${f(x - IN * 0.87)} ${f(y + IN / 2)}V${f(y + 0.2)}H${f(x - AWAY)}Z`)(BIRTH);
 const Birth: React.FC<{ t: number }> = ({ t }) => {
   const { x, y } = BIRTH;
   const cut = clamp01((t - BORN) / 26);
@@ -122,7 +124,7 @@ const Birth: React.FC<{ t: number }> = ({ t }) => {
   return (
     <g>
       <path d={hex(x, y, IN)} fill={closed ? "#8F5F2E" : "#2E1709"} />
-      {!closed && t > BORN + 16 && <g><Own.clipPath id="beehive-birth"><path d={`M${f(x - AWAY)} ${f(y - 14)}H${f(x + AWAY)}V${f(y + 0.2)}L${f(x + IN * 0.87)} ${f(y + IN / 2)}L${f(x)} ${f(y + IN)}L${f(x - IN * 0.87)} ${f(y + IN / 2)}V${f(y + 0.2)}H${f(x - AWAY)}Z`} /></Own.clipPath><Own.g clipPath="url(#beehive-birth)"><Bee p={{ x: bx, y: by, way: way + 3 * Math.sin(t / 8) * (1 - out) }} id="young" /></Own.g></g>}
+      {!closed && t > BORN + 16 && <g><Own.g clipPath="url(#beehive-birth)"><Bee p={{ x: bx, y: by, way: way + 3 * Math.sin(t / 8) * (1 - out) }} id="young" /></Own.g></g>}
       {(closed || cut < 1) && <g transform={closed ? undefined : `rotate(${f3(cut * -10)} ${f3(x)} ${f3(y)})`}><path d={hex(x - 0.05, y - 0.07, IN * 0.86)} fill="#CC9A5C" />{!closed && <path d={`M${range(24).map((i) => edge((i / 24) * cut)).join("L")}`} fill="none" stroke="#2E1709" strokeWidth={f(0.12 + 0.5 * cut)} strokeLinejoin="round" />}</g>}
       {!closed && t > BORN + 8 && t < BORN + 24 && [-1, 1].map((s) => <path key={s} d={`M${f(x + s * 0.3)} ${f(y - 0.7)}l${f(s * 0.35)} -0.6l${f(s * 0.5)} ${f(-0.3 + 0.3 * Math.sin(t / 7 + s))}`} fill="none" {...line} strokeWidth="0.19" />)}
       {range(7).map((i) => { const q = t - BORN - 3 - i * 3.4; return q > 0 && q < 26 && <path key={i} d="M-0.2 -0.1L0.15 -0.2L0.2 0.12L-0.1 0.2Z" transform={`translate(${f(x + (rnd(i, 61) - 0.5) * 2.4)} ${f(y + 0.4 + 0.017 * q * q)}) rotate(${f3(q * 8)})`} fill="#CC9A5C" stroke={INK} strokeWidth="0.06" />; })}
@@ -185,7 +187,8 @@ const CombFrame: React.FC<{ t: number; look?: "court" | "dance" | "honey" }> = (
       {!look && <g><path d="M-9 -7H157V-1.6H-9Z" fill="#E9BD7C" {...line} strokeWidth="2.6" /><path d="M-5 -4H153V93H-5Z" fill="#DDAA66" {...line} strokeWidth="2.6" /><path d="M-9 -7H157V-1.8H-9Z" fill="#E9BD7C" {...line} strokeWidth="1.6" /><path d="M-6 -5.4H154" stroke="#F9DFB0" strokeWidth="1.2" strokeLinecap="round" /><path d="M-3.4 0V89M-3 91H150" stroke="#F3CE92" strokeWidth="1" strokeLinecap="round" /><path d="M-1 -1H149V89H-1Z" fill="#24130A" {...line} strokeWidth="1.4" />{[[-2.6, 2], [150.6, 2], [-2.6, 86], [150.6, 86]].map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r="0.8" fill="#59657A" />)}</g>}
       {look && <rect x="0" y="0" width="148" height="88" fill="#24130A" />}
       {look ? <Own.use href="#beehive-cells" /> : <Own.g id="beehive-cells">{LOWER}</Own.g>}
-      {VATS.map((cell, i) => <Vat key={i} cell={cell} stage={stageOf(i, t)} />)}
+      {/* ids of their own: the lens shows the comb a second time */}
+      <OwnIds>{VATS.map((cell, i) => <Vat key={i} cell={cell} stage={stageOf(i, t)} />)}</OwnIds>
       <Birth t={t} />
       <Own.ellipse cx="74" cy="50" rx="45" ry="30" fill="url(#beehive-warm)" />
       {bees.map((p, i) => <Bee key={i} p={p} id={walks(p)} />)}
@@ -369,7 +372,7 @@ export const BeehiveObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <Own.clipPath id="beehive-lens"><circle r={RADIUS} /></Own.clipPath><Own.clipPath id="beehive-round"><circle r="30" /></Own.clipPath>
+        <Own.clipPath id="beehive-birth"><path d={BIRTH_CLIP} /></Own.clipPath><Own.clipPath id="beehive-lens"><circle r={RADIUS} /></Own.clipPath><Own.clipPath id="beehive-round"><circle r="30" /></Own.clipPath>
         <Own.radialGradient id="beehive-floor"><stop offset="0.13" stopColor="#1A0C04" stopOpacity="0" /><stop offset="0.24" stopColor="#1A0C04" stopOpacity="0.62" /><stop offset="1" stopColor="#1A0C04" stopOpacity="0.72" /></Own.radialGradient><Own.radialGradient id="beehive-court"><stop offset="0.11" stopColor="#1A0C04" stopOpacity="0" /><stop offset="0.17" stopColor="#1A0C04" stopOpacity="0.55" /><stop offset="1" stopColor="#1A0C04" stopOpacity="0.62" /></Own.radialGradient>
         <Own.radialGradient id="beehive-warm"><stop offset="0" stopColor="#FFB04A" stopOpacity="0.2" /><stop offset="1" stopColor="#FFB04A" stopOpacity="0" /></Own.radialGradient>
         {Defs}

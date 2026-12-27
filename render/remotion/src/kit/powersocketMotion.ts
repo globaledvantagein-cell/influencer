@@ -17,7 +17,7 @@ export const LAMP: Vec3 = [54, 0, 30];
 export const CONTACT = 144;
 export const GLOW = [147, 186] as const;
 
-export const plugAt = along([-17, 11, 28], [[2, 26, [SOCKET[0], SOCKET[1], 34]], [28, 42, [SOCKET[0], SOCKET[1], 5]], [46, 60, [SOCKET[0], SOCKET[1], 38]], [54, 76, [31, 68, 44]], [104, 126, [SOCKET[0], SOCKET[1], FACE + BOX + BLADE + 6]], [128, 146, [SOCKET[0], SOCKET[1], FACE + BOX]]]);
+export const plugAt = along([-12, 11, 28], [[2, 26, [SOCKET[0], SOCKET[1], 34]], [28, 42, [SOCKET[0], SOCKET[1], 5]], [46, 60, [SOCKET[0], SOCKET[1], 38]], [54, 76, [31, 68, 44]], [104, 126, [SOCKET[0], SOCKET[1], FACE + BOX + BLADE + 6]], [128, 146, [SOCKET[0], SOCKET[1], FACE + BOX]]]);
 /** Middle of the front of the adapter. */
 export const adapterAt = along([-58, 20, 62], [[56, 82, [SOCKET[0], SOCKET[1], FACE + BOX + 41]], [84, 106, [SOCKET[0], SOCKET[1], FACE + BOX]]]);
 export const light = (t: number) => soften(t, ...GLOW);

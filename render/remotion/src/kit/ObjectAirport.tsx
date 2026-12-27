@@ -49,7 +49,6 @@ const Aircraft = ({ k, pitch, leg, noseLeg, lift, flap, spoiler, sleeve, fan, wh
         {/* tail: fin with rudder, far and near tailplane */}
         <path d="M-7.6 -5.8 C-9.6 -6 -10.4 -6.6 -11 -7.4 L-14.6 -12 H-17.3 L-15.9 -5.5 Z" fill={YELLOW} {...line} strokeWidth={w(2.6)} /><path d="M-11.2 -7.5 L-14.2 -11.5 H-15 L-12.6 -7 L-11.6 -6 H-9.6 C-10.4 -6.4 -10.8 -6.9 -11.2 -7.5 Z" fill="#FFE08A" /><path d="M-15.9 -11.8 L-14.3 -5.8" stroke={INK} strokeWidth={w(1)} /><path d="M-16.9 -10.2 C-15.6 -9.6 -14.6 -9.9 -13.3 -10.4 L-12.4 -9.2 C-14 -8.4 -15 -8 -16.5 -8.4 Z" fill={BLUE} />
         <path d={BODY} fill={PAPER} {...line} strokeWidth={w(2.8)} />
-        <Own.clipPath id="airport-body"><path d={BODY} /></Own.clipPath>
         <Own.g clipPath="url(#airport-body)">
           <path d="M-18 -4.4 C-12 -3.9 -9 -3.2 -4 -2.75 S8 -2.3 21 -2.5 V-1 H-18 Z" fill="#DDE3EE" />
           {/* one blue wave, no name */}
@@ -297,6 +296,7 @@ const filmAt = (time: number) => 54 + 0.65 * time + 7 * Math.log(1 + Math.exp((t
 export const AirportObject: Draw = ({ t: time }) => { const t = filmAt(time); return (
   <g opacity={ease(time, 0, 5)}>
     <defs>
+      <Own.clipPath id="airport-body"><path d={BODY} /></Own.clipPath>
       <Own.clipPath id="airport-land"><path d={LAND} /></Own.clipPath>
       <Own.clipPath id="airport-lens"><circle r={LENS.r} /></Own.clipPath>
       <Own.clipPath id="airport-hold"><path d="M83.6 -60 H400 V60 H83.6 Z" /></Own.clipPath>

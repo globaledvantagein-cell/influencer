@@ -1,4 +1,4 @@
-import { type Dot } from "./paperShapes";
+import { type Dot, createView } from "./paperShapes";
 
 /**
  * Solid things drawn exactly: round ones as if turned on a lathe, and flat ones with thickness. A stripe, a shade or a
@@ -64,4 +64,51 @@ export const curveDots = (dots: Dot[], parts = 10): Dot[] => {
       return [mix(0), mix(1)];
     });
   }), dots[dots.length - 1]];
+};
+
+/** The view of the small floor that most objects stand on (x right, y away, z up); its front edge lies at y = 184 on the artboard. */
+export const floorView = createView({ tilt: 24, far: 640, at: [100, 184] });
+
+/** Faces of a box that we see (x right, y away, z up), far ones first, each clockwise from its upper left. */
+export type Face = { side: "front" | "left" | "right" | "top"; dots: Dot[] };
+export const boxFaces = (on: Space, [x, y, z]: [number, number, number], [wide, deep, high]: [number, number, number]): Face[] => {
+  const at = (u: number, v: number, w: number) => on(x + u * wide, y + v * deep, z + w * high);
+  const faces: Face[] = [
+    { side: "top", dots: [at(0, 1, 1), at(1, 1, 1), at(1, 0, 1), at(0, 0, 1)] },
+    { side: "left", dots: [at(0, 1, 1), at(0, 0, 1), at(0, 0, 0), at(0, 1, 0)] },
+    { side: "right", dots: [at(1, 0, 1), at(1, 1, 1), at(1, 1, 0), at(1, 0, 0)] },
+    { side: "front", dots: [at(0, 0, 1), at(1, 0, 1), at(1, 0, 0), at(0, 0, 0)] },
+  ];
+  return faces.filter(({ dots }) => dots.reduce((sum, p, i) => { const q = dots[(i + 1) % 4]; return sum + p[0] * q[1] - q[0] * p[1]; }, 0) > 0.4);
+};
+
+export type Side = "top" | "bottom" | "front" | "back" | "left" | "right";
+/** The faces of a block that look at us, however `on` turns it (a lid, a door): for a turned block, where `boxFaces` is only for one that stands. */
+export const blockFaces = (on: Space, [x, y, z]: [number, number, number], [wide, deep, high]: [number, number, number]): { side: Side; dots: Dot[] }[] => {
+  const p = (i: number, j: number, k: number) => on(x + i * wide, y + j * deep, z + k * high);
+  const all: { side: Side; dots: Dot[] }[] = [
+    { side: "front", dots: [p(0, 0, 0), p(1, 0, 0), p(1, 0, 1), p(0, 0, 1)] },
+    { side: "back", dots: [p(1, 1, 0), p(0, 1, 0), p(0, 1, 1), p(1, 1, 1)] },
+    { side: "top", dots: [p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)] },
+    { side: "bottom", dots: [p(0, 1, 0), p(1, 1, 0), p(1, 0, 0), p(0, 0, 0)] },
+    { side: "left", dots: [p(0, 1, 0), p(0, 0, 0), p(0, 0, 1), p(0, 1, 1)] },
+    { side: "right", dots: [p(1, 0, 0), p(1, 1, 0), p(1, 1, 1), p(1, 0, 1)] },
+  ];
+  return all.filter(({ dots }) => dots.reduce((sum, a, i) => { const b = dots[(i + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0) < 0);
+};
+/** A board standing on the floor `view`, its foot at `foot` (y away from us), leaned back by `lean` degrees: x right, y down from `high` above the foot, z towards us. */
+export const createStand = (view: Space, { x = 0, foot, high, lean = 0 }: { x?: number; foot: number; high: number; lean?: number }): Space => {
+  const [sin, cos] = [Math.sin((lean * Math.PI) / 180), Math.cos((lean * Math.PI) / 180)];
+  return (u, v, w = 0) => view(x + u, foot + (high - v) * sin - w * cos, (high - v) * cos + w * sin);
+};
+/** The first part of a line, up to the share `p` of its length: for things that are written or drawn. */
+export const partOf = (dots: Dot[], p: number): Dot[] => {
+  const steps = dots.slice(1).map((dot, i) => Math.hypot(dot[0] - dots[i][0], dot[1] - dots[i][1]));
+  let rest = steps.reduce((sum, step) => sum + step, 0) * Math.min(1, Math.max(0, p));
+  const shown: Dot[] = [dots[0]];
+  for (let i = 0; i < steps.length; i++) {
+    if (rest < steps[i]) { const k = rest / (steps[i] || 1); shown.push([dots[i][0] + (dots[i + 1][0] - dots[i][0]) * k, dots[i][1] + (dots[i + 1][1] - dots[i][1]) * k]); break; }
+    shown.push(dots[i + 1]); rest -= steps[i];
+  }
+  return shown;
 };

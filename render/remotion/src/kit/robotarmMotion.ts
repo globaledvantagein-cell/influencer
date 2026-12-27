@@ -7,7 +7,7 @@ import { roll, soft } from "./calm";
 const RAD = Math.PI / 180;
 export const FOOT = { x: 0, y: 26 };
 export const STORE = { x: -55, y: -18, z: 11.5 };
-export const FREE = { x: 46, y: -25, z: 4 }; // place of the missing wheel
+export const FREE = { x: 48, y: -27, z: 4 }; // place of the missing wheel
 const TOOL = 28; // from the lower side of a held wheel up to the wrist
 const HIGH = 70;
 const [DOWN, GRIP, LIFT, TURN, LOWER, OPEN, RISE, PARK] = [[6, 24], [24, 31], [34, 54], [44, 82], [74, 100], [102, 109], [111, 130], [122, 156]];
@@ -40,7 +40,7 @@ export const wheelAt = (t: number) => {
 /* ---------------------------------------------------------------- the wheels: pitch circles touch, teeth stand in gaps */
 export const MODULE = 3;
 export const TEETH = { left: 10, middle: 8, right: 7 };
-const [LEFT, RIGHT] = [160, 25]; // directions from the middle wheel, degrees
+const [LEFT, RIGHT] = [160, 40]; // directions from the middle wheel, degrees
 const beside = (degrees: number, teeth: number) => { const far = (MODULE * (teeth + TEETH.middle)) / 2; return { x: FREE.x + Math.cos(degrees * RAD) * far, y: FREE.y + Math.sin(degrees * RAD) * far }; };
 export const AT_LEFT = beside(LEFT, TEETH.left);
 export const AT_RIGHT = beside(RIGHT, TEETH.right);

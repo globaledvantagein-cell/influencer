@@ -30,14 +30,14 @@ export const matchTip = along([0, 98, 34], [
   [2, FIRST, near(0)], [FIRST + 5, FIRST + 17, above(0)],
   [FIRST + 12, lightAt(1), near(1)], [lightAt(1) + 5, lightAt(1) + 17, above(1)],
   [lightAt(1) + 12, lightAt(2), near(2)], [lightAt(2) + 5, lightAt(2) + 17, above(2)],
-  [lightAt(2) + 11, LAST, near(3)], [LAST + 5, LAST + 22, [-6, 93, 42]],
-  [LAST + 40, LAST + 72, [-18, 1.3, 66.5]],
+  [lightAt(2) + 11, LAST, near(3)], [LAST + 5, LAST + 24, [-4, 86, 34]],
+  [LAST + 36, LAST + 62, [-16, 9, 65]], [LAST + 58, LAST + 80, [-18, 1.3, 66.5]],
 ]);
 export const LONG = 46;
 /** Direction of its stick: up to the right while it lights, flat on the board at last. */
 export const matchWay = (t: number): Vec3 => {
-  const p = soften(t, LAST + 38, LAST + 72);
-  const way = [0.74, 0.5, 0.45].map((v, i) => v + ([0.985, 0.0, -0.17][i] - v) * p);
+  const [towards, p] = [soften(t, LAST + 6, LAST + 32), soften(t, LAST + 56, LAST + 80)]; // first it points towards us, so that it passes between the candles
+  const way = [0.74, 0.5, 0.45].map((v, i) => { const middle = v + ([0.4, 0.2, 0.9][i] - v) * towards; return middle + ([0.985, 0.0, -0.17][i] - middle) * p; });
   const long = Math.hypot(way[0], way[1], way[2]);
   return way.map((v) => v / long) as Vec3;
 };

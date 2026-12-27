@@ -3,7 +3,7 @@ import { FAT, GRATE, LAID, MIDDLE, PLACES, dripAt, gapAt, glowAt, heldAt, lickAt
 import { Solid, Words, edge, line } from "./homeDrawing";
 import { Flame } from "./homeFlame";
 import { type Spot, add, hull, look, trace } from "./homeSpace";
-import { BLUE, BLUE_D, type Draw, GREEN, GREEN_D, INK, PAPER, RED, RED_D, YELLOW, YELLOW_D, ease } from "./objectStyle";
+import { BLUE, BLUE_D, type Draw, GREEN, GREEN_D, INK, PAPER, RED, RED_D, YELLOW, ease } from "./objectStyle";
 import type { Vec3 } from "./physics";
 import { soften, tint } from "./softSteps";
 
@@ -11,7 +11,7 @@ import { soften, tint } from "./softSteps";
  * Kettle grill on a balcony with a wooden floor and a railing: enamel bowl on three legs, lid hung at its side, coals under real bars,
  * sausages, a corn cob, courgette slices; beside it a folding table with a roll and a cup of mustard. The movement is in barbecueMotion.ts.
  */
-const cam = look({ yaw: -16, pitch: 30, distance: 760, zoom: 1.1, target: [0, 30, 0], place: [99, 121] });
+const cam = look({ yaw: -16, pitch: 30, distance: 760, zoom: 1.1, target: [0, 30, 0], place: [99, 119] });
 const { sin, cos, PI } = Math;
 const rad = (a: number) => (a * PI) / 180;
 const [CX, CZ] = MIDDLE;
@@ -53,8 +53,8 @@ const Balcony = () => {
       {[[-40, 0], [30, 0], [-58, 1], [12, 1], [-26, 2], [50, 2], [-50, 3], [22, 3], [-8, 4], [60, 4], [-34, 5], [36, 5]].map(([x, row]) => <path key={`${x}${row}`} d={floor.line([[x, BACK + 1.6 + row * 14], [x, Math.min(NEAR - 1.6, BACK + 13 + row * 14)]])} {...line(1.1, WOOD_D)} />)}
       {[[-66, 19, 20], [-20, 33, 26], [30, 32, 18], [-6, 19, 14], [44, 19, 20]].map(([x, z, long]) => <path key={`${x}${z}`} d={floor.draw(`M${x} ${z} C${x + long * 0.3} ${z - 1.6} ${x + long * 0.6} ${z + 1.4} ${x + long} ${z - 0.4}`)} {...line(0.9, "#C08A4C")} />)}
       <path d={floor.line([[LEFT + 2, BACK + 3], [RIGHT - 2, BACK + 3], [RIGHT - 2, BACK + 7], [LEFT + 2, BACK + 7]], false)} fill={INK} opacity="0.14" />
-      {range(15).map((i) => LEFT + 12 + i * 9.45).map((x) => <path key={x} d={cam.path([[x, 7, BACK + 3], [x, RAIL - 3, BACK + 3]], true)} {...line(1.9, "#6B7686")} />)}
-      <Rod d={cam.path([[LEFT + 3, 7, BACK + 3], [RIGHT - 3, 7, BACK + 3]], true)} w={2} fill={STEEL_D} shine={STEEL} />
+      {range(15).map((i) => LEFT + 12 + i * 9.45).map((x) => <path key={x} d={cam.path([[x, 10, BACK + 3], [x, RAIL - 3, BACK + 3]], true)} {...line(1.9, "#6B7686")} />)}
+      <Rod d={cam.path([[LEFT + 3, 10, BACK + 3], [RIGHT - 3, 10, BACK + 3]], true)} w={2} fill={STEEL_D} shine={STEEL} />
       {[LEFT + 3, 0, RIGHT - 3].map((x) => <Rod key={x} d={post(x)} w={3} fill={STEEL_D} shine={STEEL} />)}
       <Rod d={cam.path([[LEFT + 2, RAIL, BACK + 3], [RIGHT - 2, RAIL, BACK + 3]], true)} w={4} fill={STEEL} />
     </>
@@ -105,7 +105,7 @@ const COALS = [[0, 1], [9, 6], [18, 12], [27, 17]].flatMap(([r, n]) => range(n).
 const BARS = range(13).map((i) => (i - 6) * 5.1).map((u) => { const half = Math.sqrt(33 ** 2 - u * u); return grateSheet.line([[u, -half], [u, half]]); }).join(" ");
 const CROSS = [-15, 15].map((v) => { const half = Math.sqrt(33 ** 2 - v * v); return grateSheet.line([[-half, v], [half, v]]); }).join(" ");
 const RING = grateSheet.disc(0, 0, 33.2, 33.2, 96);
-const LEGS = [262, 130, 38];
+const LEGS = [247, 130, 38];
 const legLine = (angle: number) => cam.path([polar(angle, 21, LOW + 8), polar(angle, 34, angle === 130 ? 1.4 : 6)], true);
 const Wheel = ({ angle }: { angle: number }) => {
   const place = polar(angle, 35, 6);
@@ -127,8 +127,8 @@ const between = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k
 const Stand = () => (
   <>
     <path d={floor.disc(CX + 6, CZ + 4, 38, 31, 64)} fill={INK} opacity="0.16" />
-    <Wheel angle={262} />
-    <Rod d={legLine(262)} w={3.2} />
+    <Wheel angle={247} />
+    <Rod d={legLine(247)} w={3.2} />
     {[0.3, 0.55, 0.8].map((k) => <path key={k} d={cam.path([between(RACK_A, RACK_B, k), between(RACK_A, RACK_C, k)], true)} {...line(1.5, STEEL_D)} />)}
     <Rod d={cam.path([RACK_A, RACK_B, RACK_C])} w={1.8} />
     <Rod d={cam.path([[CX, 33, CZ], [CX, LOW + 2, CZ]], true)} w={3} />
@@ -155,13 +155,11 @@ const Bowl = () => (
     {/* long soft shine of the enamel */}
     <path d={bowl.hoop(TOP - 7, 104, 146)} {...line(2.4, "#FF9C98")} />
     <path d={bowl.hoop(TOP - 7, 94, 98)} {...line(2.4, "#FF9C98")} />
-    <path d={bowl.hoop(TOP - 2.6, 0, 180)} {...line(1.2)} />
     {/* vent low in the wall */}
     <path d={bowl.hoop(6.6, 66, 92)} {...line(4.6)} />
     <path d={bowl.hoop(6.6, 67, 91)} {...line(2.4, STEEL)} />
     {/* wooden handle in front */}
-    {[60, 90].map((a) => <path key={a} d={trace([bowl.spot(TOP - 5.6, a), bowl.spot(TOP - 5.6, a, 1.12)], true)} {...line(3.4)} />)}
-    <Rod d={bowl.hoop(TOP - 5.6, 60, 90, 1.12)} w={3.6} fill={WOOD} shine="#F3CE97" />
+    <Rod d={bowl.hoop(TOP - 5.6, 72, 102, 1.12)} w={3.6} fill={WOOD} shine="#F3CE97" />
   </>
 );
 const Fire = ({ t, id }: { t: number; id: string }) => {
@@ -216,12 +214,21 @@ const [LID_X, LID_Y, LID_Z, DEEP] = [CX - WIDE - 5, 49, 3, 23];
 const lidRadius = (out: number) => 34 * Math.sqrt(Math.max(0, 1 - (out / DEEP) ** 2));
 /** A point on the dome: `turn` round its axis (0 = up, 90 = towards us), out = from its rim to its top. */
 const lidSpot = (out: number, turn: number): Spot => { const r = lidRadius(out); return cam.at([LID_X - out, LID_Y + cos(rad(turn)) * r, LID_Z + sin(rad(turn)) * r]); };
-const LID = trace(hull(range(12).flatMap((i) => range(60).map((k) => lidSpot((22.6 * i) / 11, k * 6)))));
+const LID = trace(hull(range(30).flatMap((i) => range(120).map((k) => lidSpot((22.9 * i) / 29, k * 3)))));
 const lidArc = (out: number, from: number, till: number) => trace(range(33).map((i) => lidSpot(out, from + ((till - from) * i) / 32)), true);
-const lidPatch = (from: number, till: number, a: number, b: number) => trace([
-  ...range(13).map((i) => lidSpot(from + ((till - from) * i) / 12, a)), ...range(13).map((i) => lidSpot(till, a + ((b - a) * i) / 12)),
-  ...range(13).map((i) => lidSpot(till + ((from - till) * i) / 12, b)), ...range(13).map((i) => lidSpot(from, b + ((a - b) * i) / 12)),
-]);
+/** From which turn to which we see the dome at this place: beyond it the skin looks away from us. */
+const lidView = (out: number): [number, number] => {
+  const steep = (lidRadius(out + 0.05) - lidRadius(out - 0.05)) / 0.1;
+  const [x, y, z] = [sin(rad(-16)) * cos(rad(30)), sin(rad(30)), cos(rad(-16)) * cos(rad(30))]; // towards the camera
+  const open = (Math.acos(Math.max(-1, Math.min(1, (-steep * x) / Math.hypot(y, z)))) * 180) / PI;
+  const middle = (Math.atan2(z, y) * 180) / PI;
+  return [middle - open, middle + open];
+};
+/** Part of the dome from the turn `a` down to its outline. */
+const lidPatch = (from: number, till: number, a: number) => {
+  const outs = range(25).map((i) => from + ((till - from) * i) / 24);
+  return trace([...outs.map((out) => lidSpot(out, Math.min(a, lidView(out)[1]))), ...[...outs].reverse().map((out) => lidSpot(out, lidView(out)[1]))]);
+};
 /** A sheet that touches the dome, for the parts that are screwed on it. */
 const lidSheet = (out: number, turn: number) => {
   const steep = (lidRadius(out + 0.2) - lidRadius(out - 0.2)) / 0.4;
@@ -233,14 +240,14 @@ const lidSheet = (out: number, turn: number) => {
 const HANDLE = ([[21, 7], [29, 6], [29, -6], [21, -7]] as Spot[]).map(([out, y]) => cam.at([LID_X - out, LID_Y + y, LID_Z]));
 const Lid = () => {
   const vent = lidSheet(13, 62);
-  const dial = lidSheet(12.5, 122);
+  const dial = lidSheet(14, 104);
   return (
     <>
       <path d={trace(HANDLE, true)} {...line(6.2)} />
       <path d={LID} fill={INK} {...edge(5)} />
       <path d={LID} fill={RED} />
-      <path d={lidPatch(2.4, 22, 122, 184)} fill={RED_D} />
-      <path d={lidArc(2.4, -20, 190)} {...line(1.2)} />
+      <path d={lidPatch(2.4, 21, 122)} fill={RED_D} />
+      <path d={lidArc(2.4, ...lidView(2.4))} {...line(1.2)} />
       <path d={lidArc(8.6, 8, 36)} {...line(2.6, "#FF9C98")} />
       <path d={lidArc(8.6, 43, 46)} {...line(2.6, "#FF9C98")} />
       {/* handle on the top of the dome, vent with four holes, thermometer */}
@@ -261,7 +268,7 @@ const bent = (at: Vec3, u: number): Vec3 => [at[0] + u * HALF, at[1], at[2] + 2.
 /** Long round body along the x axis; `lo` and `hi` are shares of its radius on the screen, -1 = upper edge, 1 = lower edge. */
 const tube = (at: Vec3, lo: number, hi: number, from = -1, till = 1) => {
   const row = (k: number) => range(33).map((i): Spot => {
-    const u = from + ((till - from) * i) / 32;
+    const u = from + ((till - from) * (1 - cos((i * PI) / 32))) / 2; // close together at the round ends
     const p = bent(at, u);
     const [x, y] = cam.at(p);
     const taper = Math.sqrt(Math.max(0, 1 - (Math.max(0, Math.abs(u) - 0.7) / 0.3) ** 2));
@@ -293,24 +300,27 @@ const Sausage = ({ at, turn, isDone }: { at: Vec3; turn: number; isDone: boolean
   );
 };
 const Corn = () => {
-  const o: Vec3 = [CX + 17, GRATE + 5, -13];
+  const o: Vec3 = [CX + 17.6, GRATE + 5, -12];
   const way: Vec3 = [0.5, 0, 0.87];
-  const spot = (s: number, k: number): Spot => { const p = add(o, way, s); const [x, y] = cam.at(p); const r = 4.4 * cam.scaleAt(o) * Math.sqrt(1 - (Math.max(0, s - 3, -5 - s) / (s > 0 ? 10.4 : 5)) ** 2); return [x + k * r * 0.93, y - k * r * 0.42]; };
-  const rows = range(23).map((i) => -9 + i);
+  const [from, till] = [-12, 15];
+  const spot = (s: number, k: number): Spot => { const [x, y] = cam.at(add(o, way, s)); const r = 4.7 * cam.scaleAt(o) * Math.sqrt(Math.max(0, 1 - (Math.max(0, s - 6, -8 - s) / (s > 0 ? 9.6 : 5)) ** 2)); return [x + k * r * 0.93, y - k * r * 0.42]; };
+  const rows = range(28).map((i) => from + ((till - from) * i) / 27);
   const part = (lo: number, hi: number) => trace([...rows.map((s) => spot(s, lo)), ...rows.map((s) => spot(s, hi)).reverse()]);
+  const leaf = (k: number) => { const [a, b, c, d] = [spot(-13, 0), spot(-10, 1.7 * k), spot(-3, 1.5 * k), spot(-9, 0.2 * k)]; return `M${a[0]} ${a[1]} Q${b[0]} ${b[1]} ${c[0]} ${c[1]} Q${d[0]} ${d[1]} ${a[0]} ${a[1]} Z`; };
   return (
     <>
-      <path d={trace([spot(-8, 0), spot(-14, 0)], true)} {...line(4.8)} />
-      <path d={trace([spot(-8, 0), spot(-14, 0)], true)} {...line(2.2, "#CFE0A0")} />
-      <Body d={part(-1, 1)} fill={YELLOW} w={3} />
-      <path d={part(0.5, 1)} fill={YELLOW_D} />
-      {range(9).flatMap((i) => [-0.72, -0.24, 0.24, 0.72].map((k, j) => { const [x, y] = spot(-7.4 + i * 2.3, k); return <ellipse key={`${i}${k}`} cx={x} cy={y} rx="1.05" ry="0.95" fill={(i * 3 + j * 4) % 5 ? "#FFDF7A" : "#B5762A"} />; }))}
+      <path d={trace([spot(-10, 0), spot(-17, 0)], true)} {...line(4.8)} />
+      <path d={trace([spot(-10, 0), spot(-17, 0)], true)} {...line(2.3, "#B9D48A")} />
+      <Body d={part(-1, 1)} fill="#E9A81E" w={3} />
+      {/* kernels in straight rows along the cob; one group of them is roasted */}
+      {[-0.74, -0.38, 0, 0.38, 0.74].map((k, row) => range(11).map((i) => { const s = -9.4 + i * 2.15; const [x, y] = spot(s, k); const isRoasted = row > 0 && row < 4 && (i === 3 || i === 4 || (i === 7 && row === 2) || (i === 8 && row === 2)); return <ellipse key={`${k}${i}`} cx={x} cy={y} rx="0.98" ry="0.9" fill={isRoasted ? "#B8742A" : row < 3 ? "#FFE07C" : "#FFD04A"} />; }))}
+      {[-1, 1].map((k) => <Body key={k} d={leaf(k)} fill={k > 0 ? GREEN_D : GREEN} w={2.2} />)}
     </>
   );
 };
 const Slices = () => (
   <>
-    {[[23, 9.6], [14, 17], [10, 27]].map(([u, v]) => {
+    {[[27, 9.6], [19, 17], [12, 25.4]].map(([u, v]) => {
       const on = (y: number) => cam.sheet([CX + u, GRATE + y, v], [1, 0, 0], [0, 0, 1]);
       const [low, high] = [on(1).disc(0, 0, 4.2, 4.2, 40), on(3).disc(0, 0, 4.2, 4.2, 40)];
       return (
@@ -329,22 +339,22 @@ const Slices = () => (
 const TABLE = 46;
 const tableTop = cam.sheet([54, TABLE, 0], [1, 0, 0], [0, 0, 1]);
 const Table = () => {
-  const box = cam.box([33, TABLE - 3, -17], [76, TABLE, 20]);
-  const leg = (x0: number, x1: number, z: number) => cam.path([[x0, TABLE - 3, z], [x1, 1, z]], true);
+  const box = cam.box([31, TABLE - 4.6, -17], [77, TABLE, 26]);
+  const leg = (x0: number, x1: number, z: number) => cam.path([[x0, TABLE - 4.6, z], [x1, 1, z]], true);
   return (
     <>
       <path d={floor.disc(55, 4, 21, 19, 56)} fill={INK} opacity="0.16" />
-      {[-13, 16].map((z) => <g key={z}><Rod d={leg(71, 39, z)} w={3} fill={WOOD_D} shine={WOOD} /><Rod d={leg(38, 70, z)} w={3} fill="#C08A4C" shine="#EBC189" /></g>)}
+      {[-13, 22].map((z) => <g key={z}><Rod d={leg(71, 39, z)} w={3} fill={WOOD_D} shine={WOOD} /><Rod d={leg(38, 70, z)} w={3} fill="#C08A4C" shine="#EBC189" /></g>)}
       <Solid outer={4.2} inner={1.4} sides={[{ d: box.left, fill: "#D08E4E" }, { d: box.front, fill: WOOD_D }, { d: box.top, fill: "#EBC189" }]} />
-      {[-7.6, 1.6, 10.8].map((v) => <path key={v} d={tableTop.line([[-20, v], [21, v]])} {...line(1.1, "#B98650")} />)}
-      <path d={tableTop.disc(-4, -1.6, 13.6, 11, 64)} fill={INK} opacity="0.18" />
-      <Body d={tableTop.disc(-5, -3, 13.6, 11, 64)} fill={PAPER} w={3} />
-      <path d={tableTop.disc(-5, -3, 10.4, 8.2, 64)} {...line(1, "#BFC8D6")} />
+      {[-8.4, 0.2, 8.8, 17.4].map((v) => <path key={v} d={tableTop.line([[-22, v], [22, v]])} {...line(1.1, "#B98650")} />)}
+      <path d={tableTop.disc(-7, -1.6, 13.6, 11, 64)} fill={INK} opacity="0.18" />
+      <Body d={tableTop.disc(-8, -3, 13.6, 11, 64)} fill={PAPER} w={3} />
+      <path d={tableTop.disc(-8, -3, 10.4, 8.2, 64)} {...line(1, "#BFC8D6")} />
     </>
   );
 };
-const cup = cam.turned([[0, 4.2], [0.6, 4.6], [8, 5]], 70, -7, TABLE);
-const CUP_WORD = cup.spot(3, 92);
+const cup = cam.turned([[0, 4.2], [0.6, 4.6], [8, 5]], 70.6, -6, TABLE);
+const CUP_WORD = cup.spot(3, 88);
 const Mustard = () => (
   <>
     <path d={tableTop.disc(17.4, -6, 5.4, 4.6, 40)} fill={INK} opacity="0.2" />
@@ -359,7 +369,7 @@ const Mustard = () => (
 /** The cut roll: its far half stands behind the sausage, its near half before it. */
 const Roll = ({ part }: { part: "far" | "near" }) => {
   const isFar = part === "far";
-  const [x, y] = cam.at([49, TABLE + 4, isFar ? -6.4 : 0.6]);
+  const [x, y] = cam.at([46, TABLE + 4, isFar ? -6.4 : 0.6]);
   return (
     <g transform={`translate(${x} ${y}) rotate(-3)`}>
       <Body d={isFar ? "M-13 3 C-14 -4 -8 -7.4 0 -7.4 C8 -7.4 14 -4 13 3 C9 6 -9 6 -13 3 Z" : "M-13 -1.4 C-9 1.4 9 1.4 13 -1.4 C14.4 4.4 8 7.4 0 7.4 C-8 7.4 -14.4 4.4 -13 -1.4 Z"} fill={isFar ? "#E2A252" : "#D28E3E"} />
@@ -370,7 +380,7 @@ const Roll = ({ part }: { part: "far" | "near" }) => {
 };
 
 /* ---------------------------------------------------------------- tongs */
-const LONG = 46;
+const LONG = 39;
 /** One arm: it leaves the hinge, bows outwards and ends in a small scoop at the sausage. */
 const Arm = ({ t, side }: { t: number; side: 1 | -1 }) => {
   const [tip, way, gap] = [tongsAt(t), tongsWay(t), gapAt(t)];
@@ -423,7 +433,7 @@ const Sparks = ({ t }: { t: number }) => (
       const way = t / 74 + k / 6 + chance(k);
       const p = way - Math.floor(way);
       const [x, y] = cam.at([CX + (chance(k + 11) - 0.6) * 40, GRATE + 1 + p * 26, (chance(k + 23) - 0.5) * 30]);
-      return <circle key={k} cx={x + sin(p * 6 + k) * 2.4} cy={y} r={1.25 * sin(p * PI)} fill={tint("#FFC24A", "#E2481C", p)} />;
+      return <circle key={k} cx={x + sin(p * 6 + k) * 2.4} cy={y} r={0.85 * sin(p * PI)} fill={tint("#FFC24A", "#E2481C", p)} />;
     })}
   </>
 );
@@ -433,7 +443,7 @@ export const BarbecueObject: Draw = ({ t }) => {
   const held = heldAt(t);
   const isAway = sausageAt(3, t).at[0] > 30; // the fourth sausage has left the grate
   const drip = dripAt(t);
-  const [fx, fy] = cam.at([CX - 14, GRATE - 1, 1]);
+  const [fx, fy] = cam.at([CX + 9, GRATE - 1, -1]);
   const draw = (k: number) => {
     const { at, turn } = sausageAt(k, t);
     return (
@@ -460,12 +470,12 @@ export const BarbecueObject: Draw = ({ t }) => {
       <Mustard />
       <Roll part="far" />
       {!isAway && <Roll part="near" />}
-      {PLACES.map((place, k) => <path key={k} d={tube([place[0] + 1, GRATE + FAT * 0.5, place[2] + 1.6], -0.8, 1)} fill={INK} opacity={0.35 * soften(sausageAt(k, t).at[1], place[1] + 12, place[1]) * (isAway && k === 3 ? 0 : 1)} />)}
+      {PLACES.map((place, k) => <path key={k} d={tube([place[0] + 0.8, GRATE + FAT * 0.6, place[2] + 0.8], -0.8, 0.9)} fill={INK} opacity={0.35 * soften(sausageAt(k, t).at[1], place[1] + 12, place[1]) * (isAway && k === 3 ? 0 : 1)} />)}
       <Corn />
       {drip > 0 && drip < 1 && <circle cx={fx + 1} cy={fy - 6 + 9 * drip * drip} r={1.4 * Math.min(1, 4 * drip, 5 * (1 - drip))} fill="#FFD75A" {...edge(0.8)} />}
       {[0, 1].map(draw)}
-      {lickAt(t) > 0.02 && <Flame x={fx} y={fy + 2} size={0.95 * lickAt(t)} lean={sin(t / 9) * 0.6} stretch={1 + 0.08 * sin(t / 4.6)} />}
       {draw(2)}
+      {lickAt(t) > 0.02 && <Flame x={fx} y={fy + 2} size={0.86 * lickAt(t)} lean={sin(t / 9) * 0.6} stretch={1 + 0.08 * sin(t / 4.6)} />}
       <Slices />
       <Sparks t={t} />
       <Smoke t={t} id={`${id}smoke`} />

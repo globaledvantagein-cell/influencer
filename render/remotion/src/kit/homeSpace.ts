@@ -63,7 +63,7 @@ export const look = ({ yaw, pitch, distance, zoom = 1, target, place }: Look) =>
       rect: (u0: number, v0: number, u1: number, v1: number) => line([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], false),
       round: (u0: number, v0: number, u1: number, v1: number, r: number | [number, number, number, number]) => line(roundedPoints(u0, v0, u1, v1, r), false),
       disc: (cu: number, cv: number, ru: number, rv = ru, steps = 40) => line(Array.from({ length: steps }, (_, k): Spot => { const w = (k / steps) * Math.PI * 2; return [cu + Math.cos(w) * ru, cv + Math.sin(w) * rv]; }), false),
-      arc: (cu: number, cv: number, r: number, from: number, till: number, steps = 14) => line(Array.from({ length: steps + 1 }, (_, k): Spot => { const w = ((from + ((till - from) * k) / steps) * Math.PI) / 180; return [cu + Math.cos(w) * r, cv + Math.sin(w) * r]; })),
+      arc: (cu: number, cv: number, r: number, from: number, till: number, steps = 44) => line(Array.from({ length: steps + 1 }, (_, k): Spot => { const w = ((from + ((till - from) * k) / steps) * Math.PI) / 180; return [cu + Math.cos(w) * r, cv + Math.sin(w) * r]; })),
       /** An SVG path in the sheet's own units (absolute M L H V Q C Z), projected point by point. */
       draw: (d: string) => {
         let [a, b] = [0, 0];
@@ -117,7 +117,7 @@ export const look = ({ yaw, pitch, distance, zoom = 1, target, place }: Look) =>
     };
     const heights = profile.flatMap(([h], i) => (i === 0 ? [h] : Array.from({ length: 5 }, (_, k) => profile[i - 1][0] + ((h - profile[i - 1][0]) * (k + 1)) / 5)));
     const turn = (h: number) => { const e = 0.02 * (high - low || 1); const slope = (radius(Math.min(high, h + e)) - radius(Math.max(low, h - e))) / (Math.min(high, h + e) - Math.max(low, h - e)); return (Math.asin(Math.max(-1, Math.min(1, (slope * sp) / cp))) * 180) / Math.PI; };
-    const arc = (h: number, from: number, till: number, k = 1, steps = 16): Spot[] => Array.from({ length: steps + 1 }, (_, i) => spot(h, from + ((till - from) * i) / steps, k));
+    const arc = (h: number, from: number, till: number, k = 1, steps = 40): Spot[] => Array.from({ length: steps + 1 }, (_, i) => spot(h, from + ((till - from) * i) / steps, k));
     const edge = (side: 1 | -1) => heights.map((h) => spot(h, side > 0 ? turn(h) : 180 - turn(h)));
     const [bottomTurn, topTurn] = [turn(low), turn(high)];
     return {
@@ -135,7 +135,7 @@ export const look = ({ yaw, pitch, distance, zoom = 1, target, place }: Look) =>
       down: (angle: number, h0 = low, h1 = high, k = 1) => trace([h0, ...heights.filter((h) => h > h0 && h < h1), h1].map((h) => spot(h, angle, k)), true),
       ring: (h: number, k = 1) => trace(arc(h, 0, 352, k, 44)),
       /** the part of a ring round the body that we see */
-      hoop: (h: number, from = 0, till = 180, k = 1) => trace(arc(h, Math.max(from, turn(h)), Math.min(till, 180 - turn(h)), k, 20), true),
+      hoop: (h: number, from = 0, till = 180, k = 1) => trace(arc(h, Math.max(from, turn(h)), Math.min(till, 180 - turn(h)), k, 44), true),
     };
   };
   return { at, scaleAt, seen, path, sheet, silhouette, box, turned };

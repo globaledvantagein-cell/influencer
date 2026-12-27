@@ -103,9 +103,9 @@ export const Box: React.FC<{ view: View; from: V; to: V; tones: Tones } & Line &
 
 /**
  * A skin over a row of rings (each ring has the same number of points, going round the same way): prisms, turned bodies, bent tubes. The ends
- * are closed unless `isOpen`. Sides of one tone melt together; an inner line is drawn only where the surface has a real edge.
+ * are closed unless `isOpen`. `isSoft` is for bodies that turn: every side has one tone, which passes over instead of switching. Sides of one tone melt together; an inner line is drawn only where the surface has a real edge.
  */
-export const Loft: React.FC<{ view: View; rings: V[][]; tones: Tones; caps?: { from?: string; to?: string }; crease?: number; isOpen?: boolean } & Line> = ({ view, rings, tones, caps = {}, crease = 34, isOpen = false, outer = 5, inner = 2.4 }) => {
+export const Loft: React.FC<{ view: View; rings: V[][]; tones: Tones; caps?: { from?: string; to?: string }; crease?: number; isOpen?: boolean; isSoft?: boolean } & Line> = ({ view, rings, tones, caps = {}, crease = 34, isOpen = false, isSoft = false, outer = 5, inner = 2.4 }) => {
   const n = rings[0].length;
   const centres = rings.map((ring) => mul(ring.reduce((s, q) => add(s, q), [0, 0, 0] as V), 1 / n));
   const limit = Math.cos(crease * RAD);
@@ -147,7 +147,8 @@ export const Loft: React.FC<{ view: View; rings: V[][]; tones: Tones; caps?: { f
         if (k > 0) row.forEach((q, i) => { const last = rows[k - 1][i]; if ((q.isSeen || last.isSeen) && dot(q.normal, last.normal) < limit) edges.push(view.d([q.points[0], q.points[1]], true)); });
         return (
           <g key={k}>
-            {byTone.map(({ tone, path }, i) => path && <path key={i} d={path} fill={tone} {...stroke(0.7, tone)} />)}
+            {isSoft && row.filter((q) => q.isSeen).map((q, i) => <path key={i} d={view.d(q.points)} fill={softTone(q.normal, tones)} {...stroke(0.7, softTone(q.normal, tones))} />)}
+            {!isSoft && byTone.map(({ tone, path }, i) => path && <path key={i} d={path} fill={tone} {...stroke(0.7, tone)} />)}
             {edges.length > 0 && inner > 0 && <path d={edges.join(" ")} fill="none" {...stroke(inner)} />}
           </g>
         );
@@ -220,3 +221,23 @@ export const smooth = (points: V[], per = 6): V[] => points.flatMap((q, i) => {
   const [a, b, c, e] = [points[Math.max(0, i - 1)], q, points[i + 1], points[Math.min(points.length - 1, i + 2)]];
   return range(per).map((k): V => { const t = k / per; const m = (j: 0 | 1 | 2) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + e[j]) * t * t * t); return [m(0), m(1), m(2)]; });
 });
+
+/* ---------------------------------------------------------------- boards */
+/** A body cut out of a board: `shape` in x and z, counterclockwise, between two values of y. Also for shapes with hollows. */
+export const Board: React.FC<{ view: View; shape: Pt[]; y: [number, number]; tones: Tones } & Line> = ({ view, shape, y: [near, far], tones, outer = 4, inner = 1.4 }) => {
+  const at = ([x, z]: Pt, y: number): V => [x, y, z];
+  const sides = shape.map((a, i) => { const b = shape[(i + 1) % shape.length]; return { points: [at(a, near), at(b, near), at(b, far), at(a, far)], normal: unit([b[1] - a[1], 0, a[0] - b[0]]) }; });
+  const seen = sides.map((q) => ({ ...q, isSeen: view.sees(q.points[0], q.normal) }));
+  const edges = seen.filter((q, i) => { const last = seen[(i + seen.length - 1) % seen.length]; return (q.isSeen || last.isSeen) && dot(q.normal, last.normal) < 0.8; }).map((q) => view.d([q.points[0], q.points[3]], true));
+  const visible = seen.filter((q) => q.isSeen).sort((a, b) => view.depth(mixV(b.points[0], b.points[2], 0.5)) - view.depth(mixV(a.points[0], a.points[2], 0.5)));
+  const rim = visible.map((q) => view.d([q.points[3], q.points[2]], true)); // the far edge, so that all lines of the body are of one width and close
+  const face = view.d(shape.map((q) => at(q, near)));
+  return (
+    <>
+      <path d={[...visible.map((q) => view.d(q.points)), face].join(" ")} fill={INK} {...stroke(outer)} />
+      {visible.map((q, i) => <path key={i} d={view.d(q.points)} fill={softTone(q.normal, tones)} {...stroke(0.7, softTone(q.normal, tones))} />)}
+      {visible.length > 0 && <path d={[...edges, ...rim].join(" ")} fill="none" {...stroke(inner)} />}
+      <path d={face} fill={softTone([0, -1, 0], tones)} {...stroke(inner)} />
+    </>
+  );
+};

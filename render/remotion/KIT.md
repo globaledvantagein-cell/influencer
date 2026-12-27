@@ -191,8 +191,52 @@ speed, 0.25 to 3). Without them the story starts at its beginning at normal spee
 | `airport` | a free piece of land under a jet at sunrise: it sinks more and more slowly, main wheels first, one puff, spoilers, reverse, nose down; the land runs on until tower and terminal come; chocks, belt loader and baggage cart, five bags ride down the belt (one box has an ear); a round magnifier shows wheels and bags; calm end | arriving in Germany, moving, visa granted, first day, airport and ground staff jobs | 86 the landing · 189 it rolls to the stand · 306 the hold opens · 346 the bags | ObjectAirport, airportMotion |
 | `breadoven` | a free-standing tunnel oven cut open: dough drops, lye, knife, salt, heat; a magnifier goes with one pretzel (it rises for six minutes, then only browns); the basket on its scale tips after seven; runs for ever | bakery jobs and Ausbildung, night shifts, German food, "things need their time", step by step | 36 into the oven · 192 the basket · 336 the lye · 376 the knife | ObjectBreadoven, breadovenMotion |
 
-`STILL_AT` (ObjectsLife.tsx) holds the story tick a thumbnail shows of such an object (135 without an entry). Do not show
-the same object in two neighbouring scenes: during the change parts of it can be drawn wrongly.
+### Objects that work like the real thing
+
+Built on 27 December from photographs and real measures, every one with its own file `Object<Name>.tsx` and its movement in
+`<name>Motion.ts`. The office and study ones are registered in ObjectsOffice.tsx, the home and street ones in ObjectsHome.tsx. The last
+column is the tick a thumbnail shows (`STILL_AT`).
+
+| Icon | What happens | Good for | Parts worth asking for (`icon_from`) | Still |
+|---|---|---|---|---|
+| `ringbinder` | a German lever arch file lies open: application sheets fly onto the posts, lever and clamp close, the file stands up in a row | paperwork, keeping documents, applying, tax | any | 260 |
+| `noticeboard` | the cork board of a university: slips are pinned one after another, a draught runs along them, a pen on a string rings the job slip | student jobs, finding a room, offers | any | 215 |
+| `timeclock` | an old time clock with its rack of cards: a card drops in, the lever is pulled, the hammer prints, the card goes home | working hours, overtime, first day at work | any | 104 |
+| `diploma` | a certificate leaves its cardboard tube, unrolls on a desk pad, gets ribbon, gold seal and stamp | degree, recognition of qualifications, graduation | any | 215 |
+| `filingcabinet` | a steel cabinet: the key turns, the drawer runs out on its rails, a work contract rises from its folder | documents, contract, authorities | any | 185 |
+| `videocall` | a desk with monitor, camera, ring light and headset: the call is accepted, rooms without people appear, the CV is shared | interview from abroad, remote work | any | 200 |
+| `datestamp` | a self-inking stamp, cut open: the band turns to ERLEDIGT, it is pushed down and turns its text over, the form is marked | authorities, approval, "done" | any | 200 |
+| `shredder` | ABSAGE runs into a shredder and becomes strips, EINLADUNG stands beside it | after a rejection, a new try | any | 135 |
+| `officechair` | an office chair is raised, tilts, turns once and rolls | desk jobs, first day, a free position | any | 72 |
+| `bookshelf` | a library shelf: the ladder rolls along its rail, a book comes out, the globe turns, the lamp goes on | studying, learning, research | any | 230 |
+| `whiteboard` | a mind map round JOB grows by pens that write by themselves; SPÄTER is wiped away and becomes INTERVIEW | job plan, strategy, steps | any | 230 |
+| `labbench` | a titration: drop after drop falls, the stirrer turns, at last the flask stays pink | science jobs, chemistry, studying | any | 215 |
+| `robotarm` | a robot arm puts the missing cog in, the wheels turn, the lamp goes green | engineering, industry, automation | any | 205 |
+| `applicationfolder` | the German Bewerbungsmappe opens in three parts: letter, CV and certificate; a pen signs | how to apply in Germany, documents that belong together | any | 180 |
+| `microscope` | the objective turns in, the light comes on, leaf cells become sharp in a round window | research jobs, looking closely, details | any | 200 |
+| `forklift` | a fork-lift truck drives into a pallet, tilts and lifts it | warehouse and logistics jobs | any | 170 |
+| `turnstile` | a staff card is held to the reader, the glass wings of the gate open | starting a job, access, requirements met | any | 48 |
+| `serverrack` | a server slides out of its rack, gets a memory module, its light goes green | IT jobs, system administration | any | 74 |
+| `printer3d` | a 3-D printer lays a small house down in layers | engineering, building something step by step | any | 113 |
+| `cementmixer` | sand and water go into the turning drum, the mix becomes wet | construction and trade jobs, the right mix | any | 95 |
+| `doorbell` | the entrance of an apartment house: the strip NEU HIER slides under its cover, the bell is pushed, the stairs light up, the door opens | new flat, Anmeldung, neighbours | any | 215 |
+| `movingbox` | a flat removal box is unfolded, taped, filled and shut, label NEUES ZUHAUSE, a plant on top | moving to Germany, moving house | 0 unfolded · 126 it is filled · 210 shut | 340 |
+| `tiltwindow` | the German window: handle up and it leans in, handle sideways and it swings wide open, fresh air fills the curtain | living in Germany, airing, flat rules | 24 tilt · 174 wide open | 246 |
+| `keybundle` | a bunch of keys and a lock cut open: the cuts lift the pins, the core turns, the bolt goes | flat, keys, "the right key" | 54 it goes in · 129 it turns | 165 |
+| `beachchair` | a Strandkorb: the hood goes back, foot rests and awning come out, a glass on the small table, a gust | holidays, days off, Baltic and North Sea | any | 240 |
+| `powersocket` | a foreign plug does not fit the German socket; the adapter goes in between and the lamp grows bright | what to pack, first days, "what fits" | any | 250 |
+| `supermarketbelt` | a till: goods ride on the belt, slide over the scanner and go into the cloth bag, the receipt grows | cost of living, shopping, side jobs | any | 160 |
+| `bikeparking` | a city bike rolls in, leans on its hoop and is locked | commuting, city life, costs without a car | any | 200 |
+| `schoolcone` | a Schultüte is filled with gifts and tied with a bow | first day, family in Germany, a new start | any | 270 |
+| `adventwreath` | a long match lights the four candles of an Advent wreath | December, traditions, counting down | any | 270 |
+| `barbecue` | a kettle grill on a balcony: tongs turn the sausages, one goes into its roll | summer, weekend, neighbours | any | 240 |
+| `trailsign` | three boards swing round a signpost in the Alps into place, the sun comes out | choosing a way, career paths, free time | any | 210 |
+| `rotarydryer` | a rotary clothes dryer opens like an umbrella, washing is hung up and turns in the wind | daily life, house rules, sharing a garden | any | 330 |
+| `raclette` | a pan of cheese melts under the coil and runs over the potatoes | winter evenings, New Year, eating together | any | 250 |
+| `snowshovel` | a pavement is cleared of snow in two lanes, grit is spread | winter, tenant duties, house rules | any | 258 |
+
+`STILL_AT` (ObjectsLife.tsx) holds the story tick a thumbnail shows of such an object (135 without an entry). The same object may
+stand in two neighbouring scenes: every copy has its own ids (`ownIds.tsx`, use `Own.clipPath` and friends in new drawings).
 
 Icon names for `icon` fields: `briefcase building calendar check clock euro doc globe cap house pin chat plane rocket
 search sparkles star trend users cross question shield language arrow` (each is both a Lucide pictogram, ISC

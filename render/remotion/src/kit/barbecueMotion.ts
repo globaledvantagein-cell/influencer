@@ -13,13 +13,13 @@ export const FAT = 3.9; // radius of a sausage
 const LIES = GRATE + 0.9 + FAT;
 /** Places on the grate, from the back to the front. */
 export const PLACES: Vec3[] = [[-23, LIES, -19.5], [-25, LIES, -7], [-26, LIES, 5.5], [-23, LIES, 18]];
-const ROLL: Vec3 = [49, 52.6, -3]; // the sausage in its roll
+const ROLL: Vec3 = [46, 52.6, -3]; // the sausage in its roll
 const TURNS = [22, 56, 90];
 const TAKE = 124;
 const DONE = TAKE + 48;
 export const LAID = DONE + 36;
 
-const takenAt = along(PLACES[3], [[TAKE + 2, TAKE + 22, [-16, LIES + 20, 20]], [TAKE + 10, TAKE + 38, [49, LIES + 16, 3]], [TAKE + 28, DONE, ROLL]]);
+const takenAt = along(PLACES[3], [[TAKE + 2, TAKE + 22, [-16, LIES + 20, 20]], [TAKE + 10, TAKE + 38, [46, LIES + 16, 3]], [TAKE + 28, DONE, ROLL]]);
 /** Place of a sausage and its turn about its own length: 180 = the browned side is below. */
 export const sausageAt = (k: number, t: number): { at: Vec3; turn: number } => {
   if (k === 3) return { at: takenAt(t), turn: 0 };
@@ -44,7 +44,7 @@ const free = along([14, GRATE + 38, 24], [
   [TURNS[1] + 24, TURNS[2] - 1, C], [TURNS[2] + 22, TURNS[2] + 31, above(C)],
   [TURNS[2] + 24, TAKE - 1, D],
 ]);
-const away = along(ROLL, [[DONE + 3, DONE + 18, [52, 74, 10]], [DONE + 12, LAID, [34, 47.6, 13]]]);
+const away = along(ROLL, [[DONE + 3, DONE + 18, [52, 74, 10]], [DONE + 12, LAID, [36.4, 47.6, 19.4]]]);
 /** The point between the tips of the tongs. */
 export const tongsAt = (t: number): Vec3 => {
   if (t >= DONE) return away(t);

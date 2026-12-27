@@ -20,3 +20,20 @@ export const Solid: React.FC<{ sides: (Side | false | undefined)[]; outer?: numb
     </>
   );
 };
+
+/** A body with its whole outline outside, so that small things keep their colour. */
+export const Body = ({ d, fill, w = 2.4 }: { d: string; fill: string; w?: number }) => (
+  <>
+    <path d={d} fill={INK} {...edge(w)} />
+    <path d={d} fill={fill} />
+  </>
+);
+
+/** A round rod: outline, body, light on its upper left. */
+export const Rod = ({ d, w, fill, shine, o: outline = 1.3 }: { d: string; w: number; fill: string; shine?: string; o?: number }) => (
+  <>
+    <path d={d} {...line(w + outline * 2)} />
+    <path d={d} {...line(w, fill)} />
+    {shine && <path d={d} {...line(w * 0.32, shine)} transform={`translate(${-w * 0.16} ${-w * 0.2})`} />}
+  </>
+);

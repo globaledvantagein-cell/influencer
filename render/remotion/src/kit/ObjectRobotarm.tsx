@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { type Draw, INK, back as appearing, ease } from "./objectStyle";
 import { blend } from "./calm";
 import { Box, Cast, Loft, type Pt, Rod, type Tones, Turned3, type V, type View, Wire, add, createView, hull, mixV, range, ringOf, smooth, softTone } from "./officeSpace";
@@ -18,7 +19,7 @@ const YELLOW: Tones = { fill: "#F4B92E", shade: "#BC8511", light: "#FFD975" };
 const CORAL: Tones = { fill: "#EE6A41", shade: "#B24420", light: "#FF9C78" };
 const SKY: Tones = { fill: "#4C8DF0", shade: "#2A5FB4", light: "#8AB8FA" };
 const HALF = 85;
-const [FRONT, BACK] = [-50, 46];
+const [FRONT, BACK] = [-53, 46];
 
 /* ---------------------------------------------------------------- cog wheels */
 const THICK = 5;
@@ -65,12 +66,16 @@ const Foot = ({ view }: { view: View }) => (
     <path d={view.d(range(40).map((i): V => { const q = Math.PI + (i / 39) * Math.PI; return [FOOT.x + Math.cos(q) * 14, FOOT.y + Math.sin(q) * 14, 17.4]; }), true)} fill="none" {...line(1, TEAL.shade)} />
   </>
 );
-const Arm = ({ view, t }: { view: View; t: number }) => {
+/** `held` is the wheel in the gripper: nearer to us than the links, behind the jaws. */
+const Arm = ({ view, t, held }: { view: View; t: number; held: ReactNode }) => {
   const { angle, reach, height } = wristAt(t);
   const [c, s] = [Math.cos(angle), Math.sin(angle)];
   /** u forwards from the foot, z up, w to the side of the arm */
   const at = ([u, z]: Pt, w = 0): V => [FOOT.x + c * u - s * w, FOOT.y + s * u + c * w, z];
   const across: V = [-s, c, 0];
+  // sides that stand nearly edge-on to us are too narrow for lines and screws
+  const facing = Math.abs(across[0] * view.ahead[0] + across[1] * view.ahead[1]);
+  const fine = Math.min(1, Math.max(0, (facing - 0.08) / 0.2));
   const wrist: Pt = [reach, height];
   // elbow above the line from shoulder to wrist
   const [du, dz] = [wrist[0] - SHOULDER[0], wrist[1] - SHOULDER[1]];
@@ -80,12 +85,12 @@ const Arm = ({ view, t }: { view: View; t: number }) => {
   const elbow: Pt = [SHOULDER[0] + (du * along - dz * above) / far, SHOULDER[1] + (dz * along + du * above) / far];
   const link = (a: Pt, ra: number, b: Pt, rb: number, w: number, tones: Tones) => {
     const shape = hull([[a, ra], [b, rb]].flatMap(([q, r]) => range(48).map((i): Pt => { const k = (i / 48) * 2 * Math.PI; return [(q as Pt)[0] + Math.cos(k) * (r as number), (q as Pt)[1] + Math.sin(k) * (r as number)]; })));
-    return <Loft view={view} rings={[-w, w].map((side) => shape.map((q) => at(q, side)))} tones={tones} outer={4.2} inner={1.3} />;
+    return <Loft view={view} rings={[-w, w].map((side) => shape.map((q) => at(q, side)))} tones={tones} outer={3.6} inner={1.3 * fine} isSoft />;
   };
   const joint = (q: Pt, r: number, w: number, tones: Tones) => (
     <>
-      <Turned3 view={view} foot={at(q, -w)} axis={across} shape={[[0, r], [2 * w, r]]} tones={tones} n={56} outer={3.4} inner={1.1} />
-      {[-1, 1].filter((k) => view.sees(at(q, k * w), [across[0] * k, across[1] * k, 0])).map((k) => (
+      <Turned3 view={view} foot={at(q, -w)} axis={across} shape={[[0, r], [2 * w, r]]} tones={tones} n={56} outer={3.2} inner={1.1 * fine} />
+      {[-1, 1].filter((k) => fine > 0.5 && view.sees(at(q, k * w), [across[0] * k, across[1] * k, 0])).map((k) => (
         <g key={k}>
           <path d={view.d(ringOf(at(q, k * w), across, r * 0.42, 32))} fill={tones.shade} {...line(0.8)} />
           <path d={range(6).map((i) => view.d(ringOf(at([q[0] + Math.cos(i * 1.047 + 0.4) * r * 0.72, q[1] + Math.sin(i * 1.047 + 0.4) * r * 0.72], k * w), across, 0.55, 14))).join(" ")} fill={INK} />
@@ -94,7 +99,14 @@ const Arm = ({ view, t }: { view: View; t: number }) => {
     </>
   );
   const near = (a: Pt, b: Pt, k: number, up: number): Pt => { const [x, y] = [b[0] - a[0], b[1] - a[1]]; const n = Math.hypot(x, y); return [a[0] + x * k - (y / n) * up, a[1] + y * k + (x / n) * up]; };
-  const hose = <Wire view={view} points={smooth([at([-9, 24], 8), at([-12, 38], 10), at(near(SHOULDER, elbow, 0.5, 9), 9.5), at(near(SHOULDER, elbow, 0.92, 13), 9), at(near(elbow, wrist, 0.3, 11), 8), at(near(elbow, wrist, 0.72, 8), 7), at([wrist[0] + 1, wrist[1] - 6], 5.4)], 9)} r={1.35} tones={DARK} outer={2.4} />;
+  const [mu, mz] = [elbow[0] - (SHOULDER[0] + wrist[0]) / 2, elbow[1] - (SHOULDER[1] + wrist[1]) / 2];
+  const over: Pt = [elbow[0] + (mu / Math.hypot(mu, mz)) * 13.5, elbow[1] + (mz / Math.hypot(mu, mz)) * 13.5];
+  const hose = (
+    <>
+      <Turned3 view={view} foot={at([-9, 23], 8)} shape={[[0, 2.7], [3.6, 2.7]]} tones={STEEL} n={36} outer={2.2} inner={0.7} />
+      <Wire view={view} points={smooth([at([-9, 26], 8), at([-9.4, 31], 8.2), at([-12, 42], 10), at(near(SHOULDER, elbow, 0.48, 10), 9.8), at(over, 9.6), at(near(elbow, wrist, 0.42, 9.5), 8), at(near(elbow, wrist, 0.76, 7.4), 6.8), at([wrist[0] + 1, wrist[1] - 6], 5.4)], 16)} r={1.35} tones={DARK} outer={2.4} />
+    </>
+  );
   const isHoseBehind = across[1] > 0; // on the side that looks away from us
   const jaw = jawAt(t);
   const tool = at(wrist);
@@ -102,12 +114,13 @@ const Arm = ({ view, t }: { view: View; t: number }) => {
   return (
     <>
       {isHoseBehind && hose}
-      {link([0, 24], 9, SHOULDER, 9.4, 7.4, TEAL)}
-      {link(SHOULDER, 8, elbow, 6.4, 5.4, TEAL)}
-      {joint(SHOULDER, 8, 9, CREAM)}
-      {link(elbow, 6.4, wrist, 4.2, 4.4, TEAL)}
-      {joint(elbow, 7, 7.6, CREAM)}
+      {link([0, 24], 9, SHOULDER, 9.4, 7.8, TEAL)}
+      {link(SHOULDER, 8, elbow, 6.4, 6.6, TEAL)}
+      {joint(SHOULDER, 8, 9.6, CREAM)}
+      {link(elbow, 6.4, wrist, 4.2, 3.8, TEAL)}
+      {joint(elbow, 7, 8.2, CREAM)}
       {!isHoseBehind && hose}
+      {held}
       {/* wrist, flange, gripper with two jaws */}
       <Turned3 view={view} foot={down(3)} axis={[0, 0, -1]} shape={[[0, 3.4], [5.4, 3.4], [5.5, 4.8], [8, 4.8]]} tones={STEEL} n={48} outer={3} inner={1} />
       {joint(wrist, 4.8, 5.4, CREAM)}
@@ -122,7 +135,7 @@ const Arm = ({ view, t }: { view: View; t: number }) => {
 const Platform = ({ view }: { view: View }) => (
   <>
     <Box view={view} from={[-HALF, FRONT, -10]} to={[HALF, BACK, 0]} tones={FLOOR} faces={{ b0: YELLOW.fill }} outer={5} inner={1.7} />
-    <path d={range(12).map((i) => { const x = -HALF + 3.4 + i * 14.3; return view.d([[x, FRONT, -9.1], [x + 7, FRONT, -9.1], [x + 12.4, FRONT, -0.9], [x + 5.4, FRONT, -0.9]]); }).join(" ")} fill={DARK.shade} />
+    <path d={range(12).map((i) => { const x = -HALF + 3.4 + i * 13.7; return view.d([[x, FRONT, -9.1], [x + 7, FRONT, -9.1], [x + 12.4, FRONT, -0.9], [x + 5.4, FRONT, -0.9]]); }).join(" ")} fill={DARK.shade} />
     <path d={view.d(range(56).map((i): V => { const q = Math.PI * (0.8 + (1.4 * i) / 55); return [FOOT.x + Math.cos(q) * 25, FOOT.y + Math.sin(q) * 25, 0]; }), true)} fill="none" {...line(1.8, YELLOW.fill)} strokeDasharray="6 4.4" />
   </>
 );
@@ -145,10 +158,10 @@ const ControlBox = ({ view, t }: { view: View; t: number }) => {
       <path d={view.d([[x0 + 5.4, front, 24], [x1 - 5.4, front, 24]], true)} fill="none" {...line(1.6, "#35597A")} />
       <path d={view.d([[x0 + 5.4, front, 24], [x0 + 5.6 + 14 * Math.min(1, Math.max(0, (t - 8) / 126)), front, 24]], true)} fill="none" {...line(1.6, "#5CE0A0")} />
       <path d={view.d([[x0 + 5.4, front, 28], [x0 + 13, front, 28]], true)} fill="none" {...line(1.2, "#9CC4E6")} />
-      <path d={view.d(ringOf([x0 + 7.4, front, 13], [0, 1, 0], 3.8, 36))} fill={YELLOW.fill} {...line(1.1)} />
-      <Turned3 view={view} foot={[x0 + 7.4, y0, 13]} axis={[0, -1, 0]} shape={[[0, 1.4], [1.4, 2.4], [2.6, 2.2]]} tones={{ fill: "#E5484D", shade: "#A12A2E", light: "#FF8D90" }} n={36} outer={1.4} inner={0} />
-      <path d={view.d(ringOf([x0 + 16.6, front, 13], [0, 1, 0], 2, 32))} fill={blend(green, "#2C6B45", "#3FCB78")} {...line(1.1)} />
-      <path d={[4, 6.4].map((z) => view.d([[x0 + 5, front, z], [x1 - 5, front, z]], true)).join(" ")} fill="none" {...line(1, CREAM.shade)} />
+      <path d={view.d(ringOf([x0 + 7.4, front, 15], [0, 1, 0], 3.8, 36))} fill={YELLOW.fill} {...line(1.1)} />
+      <Turned3 view={view} foot={[x0 + 7.4, y0, 15]} axis={[0, -1, 0]} shape={[[0, 1.4], [1.4, 2.4], [2.6, 2.2]]} tones={{ fill: "#E5484D", shade: "#A12A2E", light: "#FF8D90" }} n={36} outer={1.4} inner={0} />
+      <path d={view.d(ringOf([x0 + 16.6, front, 15], [0, 1, 0], 2, 32))} fill={blend(green, "#2C6B45", "#3FCB78")} {...line(1.1)} />
+      <path d={[4, 7].map((z) => view.d([[x0 + 12, front, z], [x1 - 4.4, front, z]], true)).join(" ")} fill="none" {...line(1, CREAM.shade)} />
     </>
   );
 };
@@ -160,19 +173,22 @@ export const RobotarmObject: Draw = ({ t }) => {
   const turns = turnsAt(t);
   const loose = wheelAt(t);
   const shaft = (x: number, y: number) => <Rod view={view} from={[x, y, 4]} to={[x, y, 12]} r={1.6} tones={STEEL} outer={2.2} inner={0.7} />;
-  const plate: V[] = [[5, -44, 0], [80, -44, 0], [80, 5, 4], [80, -44, 4], [5, 5, 4]];
-  const isStored = loose === STORE;
+  const plate: V[] = [[1, -47, 0], [81, -47, 0], [81, 5, 4], [81, -47, 4], [1, 5, 4]];
+  const isHeld = loose !== STORE && loose !== FREE;
   const free = <Wheel view={view} at={[loose.x, loose.y, loose.z]} teeth={TEETH.middle} turn={turns.middle} tones={CORAL} />;
   return (
     <g transform={`translate(0 ${(ground + (1 - appear) * 26).toFixed(2)})`} opacity={ease(t, 0, 6)}>
       <Platform view={view} />
       <ControlBox view={view} t={t} />
-      <Wire view={view} points={smooth([[48, 28, 1], [38, 24, 1], [28, 29, 1], [14, 26, 3]], 9)} r={1.1} tones={DARK} outer={2.2} />
       <Foot view={view} />
+      {/* cable from socket to socket */}
+      <Turned3 view={view} foot={[16.2, 21, 2.6]} axis={[1, -0.3, 0]} shape={[[0, 2.3], [3, 2.3]]} tones={STEEL} n={36} outer={2} inner={0.7} />
+      <Turned3 view={view} foot={[52.4, 23, 4]} axis={[0, -1, 0]} shape={[[0, 2.6], [2.6, 2.6]]} tones={STEEL} n={36} outer={2} inner={0.7} />
+      <Wire view={view} points={smooth([[52.4, 20.6, 4], [52, 16.4, 3], [46, 13.6, 1.2], [36, 17.6, 1], [27, 18.6, 1.4], [19, 20.2, 2.6]], 12)} r={1.1} tones={DARK} outer={2.2} />
       {/* machine: plate with the two wheels that wait */}
       <Cast view={view} points={plate} />
-      <Box view={view} from={[5, -44, 0]} to={[80, 5, 4]} tones={BLUE} outer={3.6} inner={1.2} />
-      {[[9, -40], [76, -40], [76, 1]].map(([x, y]) => <path key={`${x}${y}`} d={view.d(ringOf([x, y, 4], [0, 0, 1], 1.5, 28))} fill={STEEL.light} {...line(0.8)} />)}
+      <Box view={view} from={[1, -47, 0]} to={[81, 5, 4]} tones={BLUE} outer={3.6} inner={1.2} />
+      {[[5, -43], [77, -43]].map(([x, y]) => <path key={`${x}${y}`} d={view.d(ringOf([x, y, 4], [0, 0, 1], 1.5, 28))} fill={STEEL.light} {...line(0.8)} />)}
       <Wheel view={view} at={[AT_LEFT.x, AT_LEFT.y, 4]} teeth={TEETH.left} turn={turns.left} tones={SKY} />
       <Wheel view={view} at={[AT_RIGHT.x, AT_RIGHT.y, 4]} teeth={TEETH.right} turn={turns.right} tones={YELLOW} />
       {loose !== FREE && shaft(FREE.x, FREE.y)}
@@ -181,9 +197,9 @@ export const RobotarmObject: Draw = ({ t }) => {
       <Box view={view} from={[-74, -37, 0]} to={[-36, 1, 2]} tones={BLUE} outer={3.6} inner={1.2} />
       <Wheel view={view} at={[STORE.x, STORE.y, 2]} teeth={TEETH.middle} turn={turnsAt(0).middle} tones={CORAL} />
       {/* shadow of the wheel under way */}
-      {!isStored && loose !== FREE && <path d={view.d(ringOf(add([loose.x, loose.y, 0], [loose.z * 0.32, loose.z * 0.12, 0]), [0, 0, 1], 12, 40))} fill={INK} opacity={0.12} />}
-      {free}
-      <Arm view={view} t={t} />
+      {isHeld && <path d={view.d(ringOf(add([loose.x, loose.y, 0], [loose.z * 0.32, loose.z * 0.12, 0]), [0, 0, 1], 12, 40))} fill={INK} opacity={0.12} />}
+      {!isHeld && free}
+      <Arm view={view} t={t} held={isHeld && free} />
     </g>
   );
 };

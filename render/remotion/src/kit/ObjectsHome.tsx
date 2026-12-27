@@ -9,6 +9,10 @@ import { BikeparkingObject } from "./ObjectBikeparking";
 import { SchoolconeObject } from "./ObjectSchoolcone";
 import { AdventwreathObject } from "./ObjectAdventwreath";
 import { BarbecueObject } from "./ObjectBarbecue";
+import { TrailsignObject } from "./ObjectTrailsign";
+import { RotarydryerObject } from "./ObjectRotarydryer";
+import { RacletteObject } from "./ObjectRaclette";
+import { SnowshovelObject } from "./ObjectSnowshovel";
 import type { Draw } from "./objectStyle";
 
 /**
@@ -27,4 +31,8 @@ export const HOME_OBJECTS: Record<string, Draw> = {
   schoolcone: SchoolconeObject,
   adventwreath: AdventwreathObject,
   barbecue: BarbecueObject,
+  trailsign: TrailsignObject,
+  rotarydryer: RotarydryerObject,
+  raclette: RacletteObject,
+  snowshovel: SnowshovelObject,
 };

@@ -67,9 +67,10 @@ const makeSprig = (root: Vec3, way: Vec3, side: Vec3, up: Vec3, long: number, se
   return { needles: lines.join(" "), stem: cam.path([root, add(root, way, long)], true) };
 };
 const ringSpot = (angle: number, around: number, k = 1): Vec3 => onRing(angle, RING + cos(rad(around)) * THICK * k, THICK * 0.86 + sin(rad(around)) * THICK * k);
-const sprigAt = (angle: number, around: number, seed: number): Sprig => {
+const sprigAt = (angle: number, around: number, seed: number, half = cos(rad(angle)) < 0 ? -1 : 1): Sprig => {
   const outward: Vec3 = [cos(rad(angle)) * cos(rad(around)), sin(rad(around)), sin(rad(angle)) * cos(rad(around))];
-  const along: Vec3 = [sin(rad(angle)), 0, -cos(rad(angle))]; // all twigs lie in one direction round the ring
+  // the twigs start under the bow and run round to the back on both sides
+  const along: Vec3 = [half * sin(rad(angle)), 0, -half * cos(rad(angle))];
   const loose = 0.34 + 0.3 * chance(seed);
   const raw = add(scaled(along, 1), outward, loose);
   const way = scaled(raw, 1 / Math.hypot(...raw));
@@ -80,8 +81,10 @@ const sprigAt = (angle: number, around: number, seed: number): Sprig => {
   return { needles, stem, tone: bright > 0.62 ? "light" : bright > 0.12 ? "middle" : "dark", isSeen: outward[1] * sin(rad(31)) + outward[2] * cos(rad(31)) > -0.12 };
 };
 const SPRIGS = [-24, 12, 44, 76, 108, 142].flatMap((around, row) => Array.from({ length: 25 }, (_, i) => sprigAt(i * 14.4 + row * 6.1 + chance(row * 40 + i) * 5, around + (chance(row * 70 + i) - 0.5) * 16, row * 100 + i)));
-const SEEN = SPRIGS.filter((sprig) => sprig.isSeen);
-const ALL_NEEDLES = SPRIGS.map((sprig) => sprig.needles).join(" ");
+/** Where the two halves meet under the bow, twigs of both directions cross, so that no gap stays. */
+const CROSSING = [-10, 28, 66, 104, 138].flatMap((around, row) => [-1, 1].map((half) => sprigAt(90 + half * 7, around, 700 + row * 9 + half, -half)));
+const SEEN = [...CROSSING, ...SPRIGS].filter((sprig) => sprig.isSeen);
+const ALL_NEEDLES = SEEN.map((sprig) => sprig.needles).join(" ");
 /** Dark air between the needles. */
 const NIGHT = "#0A3A25";
 const ringLine = (r: number, y: number) => trace(Array.from({ length: 72 }, (_, i) => cam.at(onRing(i * 5, r, y))));
@@ -122,7 +125,7 @@ const Tuft = ({ k }: { k: number }) => (
 
 /* ---------------------------------------------------------------- flames and candles */
 const WIDE = 9.6;
-const candleShape = (high: number): Profile => [[0, WIDE], [high - 1.6, WIDE], ...(softened([[high - 1.5, WIDE], [high - 0.4, WIDE - 0.2], [high, WIDE - 1.4]]) as Profile)];
+const candleShape = (high: number): Profile => [[0, WIDE], [high - 1.6, WIDE], ...(softened([[high - 1.5, WIDE], [high - 0.4, WIDE - 0.1], [high, WIDE - 0.5]]) as Profile)];
 const BODIES = CANDLES.map(({ angle, high }) => { const [x, , z] = onRing(angle, RING, 0); return { x, z, high, wax: cam.turned(candleShape(high), x, z, FOOT + 1.4), plate: level(FOOT + 0.8).disc(x, z, 13, 13, 64) }; });
 const Candle = ({ k, t, id }: { k: number; t: number; id: string }) => {
   const { high, wax, plate } = BODIES[k];
@@ -144,7 +147,8 @@ const Candle = ({ k, t, id }: { k: number; t: number; id: string }) => {
       <path d={wax.outline} fill={`url(#${id})`} opacity={0.8 * lit} />
       <path d={wax.down(140, 3, high - 5, 0.86)} {...line(1.6, "#F58A8D")} />
       {/* its top: rim, hollow and the melted pool that shines when it burns */}
-      <path d={wax.ring(high)} fill={tint("#E8494B", "#FFB46A", lit)} {...edge(1.2)} />
+      <path d={wax.ring(high)} fill={tint("#E8494B", "#FFB46A", lit)} />
+      <path d={wax.hoop(high)} {...line(1.2)} />
       <path d={wax.ring(high, 0.76)} fill={tint("#A9161B", "#FF8A48", lit)} />
       <path d={wax.ring(high, 0.5 + 0.12 * lit)} fill={tint("#8E1015", "#FFD08A", lit)} opacity={0.4 + 0.6 * lit} />
       {k === 0 && drop > 0.01 && (() => { const [a, b] = [wax.spot(high - 1.4, 74), wax.spot(high - 2.4 - 15 * drop, 74)]; return <><path d={`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`} {...line(3.4, "#F0575A")} /><circle cx={b[0]} cy={b[1]} r="2" fill="#F0575A" /><path d={`M${a[0] - 0.7} ${a[1]} L${b[0] - 0.7} ${b[1] - 0.6}`} {...line(0.9, "#FFB0A8")} /></>; })()}
@@ -166,7 +170,7 @@ const FirCone = () => {
   const rows = [[-8, 4, 3], [-5, 5.6, 4], [-1.6, 6.1, 5], [1.8, 5.5, 4], [5, 4.2, 3], [8, 2.4, 2]];
   return (
     <>
-      <path d="M0 -12 C6.6 -11.6 9 -4 7.8 2 C6.6 8 3 12 0 13 C-3 12 -6.6 8 -7.8 2 C-9 -4 -6.6 -11.6 0 -12 Z" fill="#6E4325" {...edge(2.6)} />
+      <path d="M0 -12 C6.6 -11.6 9 -4 7.8 2 C6.6 8 3 12 0 13 C-3 12 -6.6 8 -7.8 2 C-9 -4 -6.6 -11.6 0 -12 Z" fill="#6E4325" {...edge(1.7)} />
       {rows.map(([y, half, n], r) => Array.from({ length: n }, (_, i) => { const x = n === 1 ? 0 : -half + ((i + 0.5) * 2 * half) / n; const w = half / n; return <path key={`${r}${i}`} d={`M${x - w} ${y - 2.2} C${x - w * 1.1} ${y + 1.6} ${x + w * 1.1} ${y + 1.6} ${x + w} ${y - 2.2}`} fill={(i + r) % 2 ? "#A9713F" : "#BC8450"} stroke="#4A2B15" strokeWidth="0.9" strokeLinejoin="round" />; }))}
       <path d="M-3 -10.4 C-1.4 -11.4 1.4 -11.4 3 -10.4" {...line(1, "#D9A874")} />
     </>
@@ -174,7 +178,7 @@ const FirCone = () => {
 };
 const Orange = () => (
   <>
-    <ellipse rx="9" ry="7.6" fill="#D9771C" {...edge(2.4)} />
+    <ellipse rx="9" ry="7.6" fill="#D9771C" {...edge(1.6)} />
     <ellipse rx="7.6" ry="6.3" cy="-0.5" fill="#FBE3B0" />
     {Array.from({ length: 9 }, (_, i) => { const [a, b, m] = [rad(i * 40 + 5), rad(i * 40 + 35), rad(i * 40 + 20)]; return <path key={i} d={`M${cos(m) * 1.3} ${sin(m) * 1.1 - 0.5} L${cos(a) * 6.4} ${sin(a) * 5.3 - 0.5} Q${cos(m) * 7.6} ${sin(m) * 6.2 - 0.5} ${cos(b) * 6.4} ${sin(b) * 5.3 - 0.5} Z`} fill={i % 3 ? "#F49A2C" : "#F7B04C"} stroke="#F49A2C" strokeWidth="0.4" strokeLinejoin="round" />; })}
   </>
@@ -183,7 +187,7 @@ const Cinnamon = () => (
   <>
     {([[-3.4, -8], [3.2, 4], [0, 0]] as Spot[]).map(([y, turn]) => (
       <g key={y} transform={`translate(0 ${y}) rotate(${turn})`}>
-        <rect x="-12" y="-2.3" width="24" height="4.6" rx="1.8" fill="#A85A2A" {...edge(2.2)} />
+        <rect x="-12" y="-2.3" width="24" height="4.6" rx="1.8" fill="#A85A2A" {...edge(1.5)} />
         <path d="M-9 -1 H8" {...line(0.9, "#D08B55")} />
         <path d="M10.6 -1.4 C12.4 -1 12.4 1.2 10.8 1.2 C9.8 1 10 0 10.8 0" {...line(0.8, "#4A2B15")} />
       </g>
@@ -201,7 +205,7 @@ const Anise = () => (
 );
 const Ball = ({ fill, dark, shine }: { fill: string; dark: string; shine: string }) => (
   <>
-    <circle r="6.6" fill={fill} {...edge(2.8)} />
+    <circle r="6.8" fill={fill} {...edge(1.7)} />
     <path d="M4.2 -5 C8.4 -1 6 6 -1 6.4 C3 4 5 0 4.2 -5 Z" fill={dark} />
     <path d="M-4 -1.6 C-3.8 -3.4 -2.6 -4.4 -1 -4.6" {...line(1.5, shine)} />
     <rect x="-1.7" y="-9" width="3.4" height="2.8" rx="0.6" fill="#B9C2CF" {...edge(1.2)} />
@@ -235,7 +239,7 @@ const Match = ({ t }: { t: number }) => {
   const size = matchFlame(t);
   const [x, y] = at(0.6);
   const smoke = soften(t, OUT, OUT + 8) * soften(t, OUT + 76, OUT + 30);
-  const lying = soften(tip[1], 26, 2);
+  const lying = soften(tip[1], 26, 2) * soften(way[2], 0.3, -0.12); // while it still points towards us its shadow would leave the board
   const wisp = Array.from({ length: 22 }, (_, i): Spot => { const s = i / 21; return [x + sin(s * 4.4 - t / 9) * (0.4 + 3.4 * s) + draught(t - s * 20) * 4 * s, y - 1 - s * 30 * soften(t, OUT, OUT + 22)]; });
   return (
     <>
