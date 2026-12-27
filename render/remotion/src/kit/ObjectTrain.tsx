@@ -3,7 +3,7 @@ import { blend, roll, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, cutTo, ring } from "./paperShapes";
 import { Line } from "./SolidParts";
-import { curveDots } from "./solidShapes";
+import { curveDots, growFrom, growUp } from "./solidShapes";
 
 /**
  * Train: the head of a fast electric train, from the side. The bogies stand on the rails, the body comes down onto them,
@@ -108,11 +108,11 @@ export const TrainObject: Draw = ({ t }) => {
   return (
     <>
       {/* hills far away go by slowly */}
-      <g opacity={bogies}>
+      <g {...growUp(bogies, 168)}>
         <Line dots={Array.from({ length: 49 }, (_, i): Dot => { const x = 6 + (i * 188) / 48; const high = 34 + 9 * Math.sin((x + gone * 0.12) / 31) + 5 * Math.sin((x + gone * 0.12) / 13.7 + 1); return [x, 160 - high * soft(x, 2, 40) * (1 - soft(x, 160, 198))]; })} fill="#CFE6D8" />
       </g>
       {/* overhead line: mast, carrying cable, droppers, contact wire */}
-      <g opacity={lines}>
+      <g {...growUp(lines, 168)}>
         {near(mastX, 14) > 0 && <g opacity={near(mastX, 14)}><Mast x={mastX} /></g>}
         <Line dots={Array.from({ length: 94 }, (_, i): Dot => [6 + i * 2, sagAt(6 + i * 2)])} isOpen stroke={INK} width={1.7} />
         {Array.from({ length: 9 }, (_, i) => { const x = wrap(mastX + 15 + 12 + i * (SPAN / 9), SPAN) - 4; const seen = near(x); return seen > 0 && <g key={i} opacity={seen}><path d={`M${f(x)} ${f(sagAt(x))} V${WIRE}`} stroke={INK} strokeWidth="1.1" /><rect x={x - 1.3} y={WIRE - 2.4} width="2.6" height="2.4" fill={STEEL} stroke={INK} strokeWidth="0.7" /></g>; })}
@@ -120,7 +120,7 @@ export const TrainObject: Draw = ({ t }) => {
       </g>
 
       {/* track: bed of stones, sleepers, rail on its fastenings */}
-      <g opacity={soft(t, 0, 10)}>
+      <g opacity={soft(t, -3, 2)}>
         <path d="M13 171 H187 L197 187 Q197.6 190.4 194 190.4 H6 Q2.4 190.4 3 187 Z" fill={STONE} />
         {STONES.map(({ x, y, r, tone }, i) => { const at = wrap(x - gone, 200); const side = (y - 171) * 0.62; const seen = near(at, 12) * soft(at, 11 - side, 18 - side) * (1 - soft(at, 182 + side, 189 + side)); return seen > 0 && <path key={i} d={`M${-r} 0.6 L${f(-r * 0.4)} ${f(-r * 0.7)} L${f(r * 0.7)} ${f(-r * 0.6)} L${r} 0.7 Z`} transform={`translate(${f(at)} ${f(y)})`} fill={tone} stroke={STONE_D} strokeWidth="0.7" strokeLinejoin="round" opacity={seen} />; })}
         <path d="M5 185.6 H195 L195.6 187.6 Q195.8 189 194 189 H6 Q4.2 189 4.4 187.6 Z" fill={STONE_D} />
@@ -129,9 +129,9 @@ export const TrainObject: Draw = ({ t }) => {
         <path d={`M9 ${RAIL + 2.4} H191`} stroke={INK} strokeWidth="7" strokeLinecap="round" /><path d={`M9 ${RAIL + 1.4} H191`} stroke={STEEL_L} strokeWidth="1.7" strokeLinecap="round" /><path d={`M9 ${RAIL + 4} H191`} stroke="#A0725A" strokeWidth="1.5" strokeLinecap="round" />
       </g>
 
-      <g transform={`translate(0 ${f((1 - bogies) * -8)})`} opacity={soft(bogies, 0, 0.5)}><Bogie x={41} turn={turn} /><Bogie x={136} turn={turn} /></g>
+      <g {...growFrom(bogies, 89, 166)}><Bogie x={41} turn={turn} /><Bogie x={136} turn={turn} /></g>
 
-      <g transform={`translate(0 ${f((1 - land) * -18 + bob)})`} opacity={soft(land, 0, 0.45)}>
+      <g transform={`translate(0 ${f(bob)})`}><g {...growFrom(land, 96, 160)}>
         <Pantograph raise={raise} />
         {/* roof: cooling unit, cable, aerial */}
         <path d="M71 83 V77.4 Q71 75.4 73 75.4 H97 Q99 75.4 99.6 77 L101.4 83 Z" fill={STEEL} stroke={INK} strokeWidth="2.4" strokeLinejoin="round" /><path d="M74 79.6 H88 M74 77.6 H88" stroke={STEEL_D} strokeWidth="1" strokeLinecap="round" /><path d="M91 80.6 L97.6 80.6" stroke={STEEL_L} strokeWidth="1.4" strokeLinecap="round" />
@@ -167,7 +167,7 @@ export const TrainObject: Draw = ({ t }) => {
         <Line dots={[[171.4, 116.4], [181, 121.4], [184.6, 126], [180, 126.4], [173.6, 122.6]]} fill={DARK} stroke={INK} width={1.8} />
         <Line dots={ring(176.4, 120.8, 2, 14)} fill={blend(live, STEEL, YELLOW_L)} stroke={blend(live, STEEL_D, YELLOW_D)} width={0.8} /><Line dots={ring(181, 124, 1.4, 12)} fill={blend(live, STEEL_D, PAPER)} />
         <Line dots={BODY} stroke={INK} width={3.4} />
-      </g>
+      </g></g>
     </>
   );
 };

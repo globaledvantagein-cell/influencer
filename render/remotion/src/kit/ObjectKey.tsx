@@ -2,7 +2,7 @@ import { during, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, linePath, lightStripe } from "./paperShapes";
 import { Line } from "./SolidParts";
-import { arcDots } from "./solidShapes";
+import { arcDots, growFrom } from "./solidShapes";
 
 /**
  * Keys to a home: a brass key with its cuts and grooves, a steel one with round pits and a plastic head, and a little red
@@ -108,14 +108,14 @@ const RingPart = ({ from, to }: { from: number; to: number }) => (
 );
 
 export const KeyObject: Draw = ({ t }) => {
-  const drop = soft(t, 0, 22);
+  const drop = soft(t, 0, 18);
   // free swing that dies out, then a breath of air; a longer pendulum is slower
   const swing = (size: number, pace: number, phase: number) => size * Math.cos(t / pace + phase) * Math.exp(-t / 30) + Math.sin(t / (pace * 1.8) + phase) * 1.4;
   const shine = during(t, 44, 92, 12, 12);
   const on = (angle: number): Dot => { const a = (angle * Math.PI) / 180; return [RING.at[0] + Math.sin(a) * RING.r, RING.at[1] + Math.cos(a) * RING.r]; };
   const [brass, steel, house] = [on(-34), on(2), on(36)];
   return (
-    <g transform={`translate(-14.4 ${(2 - (1 - drop) * 14).toFixed(2)}) scale(1.15)`} opacity={soft(drop, 0, 0.35)}>
+    <g {...growFrom(drop, 100, 8)}><g transform="translate(-14.4 2) scale(1.15)">
       <RingPart from={-180} to={186} />
       <Line dots={arcOf(RING.r + 1.8, -158, -108)} isOpen stroke={PAPER} width={1.4} />
       <Line dots={arcOf(RING.r + 1.8, -100, -92)} isOpen stroke={PAPER} width={1.4} />
@@ -127,6 +127,6 @@ export const KeyObject: Draw = ({ t }) => {
       <g transform={`translate(${house.map((v) => v.toFixed(2)).join(" ")}) rotate(${(-25 + swing(10, 12, 2.2)).toFixed(3)})`}><House /></g>
       <g transform={`translate(${brass.map((v) => v.toFixed(2)).join(" ")}) rotate(${(25 + swing(-15, 14, 0)).toFixed(3)})`}><BrassKey glint={soft(t, 44, 92)} shine={shine} /></g>
       <RingPart from={-38} to={4} />
-    </g>
+    </g></g>
   );
 };

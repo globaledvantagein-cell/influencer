@@ -3,7 +3,7 @@ import { blend, lamp, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createView } from "./paperShapes";
 import { Block, Line } from "./SolidParts";
-import { type Ring, type Side, createProfile, turnedDots } from "./solidShapes";
+import { type Ring, type Side, createProfile, growUp, turnedDots } from "./solidShapes";
 
 /**
  * Bank: a house with a portico. The steps settle, four Ionic columns grow one after the other, the gable with its laurel
@@ -113,13 +113,14 @@ export const BankObject: Draw = ({ t }) => {
   const CELLA = 17; // the wall behind the columns
   const turn = (door * 74 * Math.PI) / 180;
   const leaf = (s: 1 | -1, z0: number, z1: number, u0 = 0, u1 = 9): Dot[] => { const p = (u: number, z: number) => at(s * (9 - Math.cos(turn) * u), CELLA + Math.sin(turn) * u, z); return [p(u0, z1), p(u1, z1), p(u1, z0), p(u0, z0)]; };
+  const mast = soft(t, 34, 48);
   const [mastX, mastY] = at(0, 6, RIDGE - 1);
   const gable = (k: number, y: number): Dot[] => [at(-66 * k, y, EAVES + (1 - k) * 7), at(0, y, EAVES + 31 * k + (1 - k) * 7), at(66 * k, y, EAVES + (1 - k) * 7)];
   const [signX, signY] = at(0, -8, EAVES + 11.5);
   return (
     <>
       <Line dots={[at(-76, -22, 0), at(80, -22, 0), at(86, 66, 0), at(-70, 66, 0)]} fill={INK} opacity={0.16} />
-      <g transform={`translate(0 ${f((1 - base) * 16)})`} opacity={soft(t, 0, 7)}>
+      <g {...growUp(base, 186)}>
         {/* steps all round */}
         {[0, 1, 2].map((k) => <Block key={k} on={at} at={[-76 + k * 6, -20 + k * 6, k * 5]} size={[152 - k * 12, DEEP + 36 - k * 12, 5]} tones={stone} line={4.6} inner={1.4} />)}
         {[0, 1].map((k) => <Line key={k} dots={[at(-70 + k * 6, -19.6 + k * 6, 5 * k + 5), at(20, -19.6 + k * 6, 5 * k + 5)]} isOpen stroke={PAPER} width={1.2} />)}
@@ -148,7 +149,7 @@ export const BankObject: Draw = ({ t }) => {
       </g>
 
       {/* beam, gable and roof come down as one piece */}
-      <g transform={`translate(0 ${f((1 - roof) * -26)})`} opacity={soft(t, 28, 33)}>
+      <g transform={`translate(0 ${f((1 - roof) * -26)})`} opacity={soft(t, 28, 30)}>
         <Block on={at} at={[-60, -5, TOP]} size={[120, DEEP + 10, 13]} tones={{ ...stone, bottom: "#8E8674" }} line={4.6} inner={1.5} />
         {[-60, 60].map((x) => <Line key={x} dots={x < 0 ? [at(-60, -5, 75.6), at(60, -5, 75.6)] : [at(60, -5, 75.6), at(60, DEEP + 5, 75.6)]} isOpen stroke={x < 0 ? STONE_D : "#978B73"} width={1.2} />)}
         {LETTERS.map((strokes, i) => strokes.map((dots, k) => <Line key={`${i}${k}`} dots={dots.map(([u, v]) => at(-15.4 + i * 8.8 + u, -5, 76.8 + v))} isOpen stroke={INK} width={1.5} />))}
@@ -176,9 +177,10 @@ export const BankObject: Draw = ({ t }) => {
           </g>
         )}
         <g transform={`translate(${f(mastX)} ${f(mastY)})`}>
-          <path d="M0 0 V-34" stroke={INK} strokeWidth="4.4" strokeLinecap="round" /><path d="M-0.4 0 V-34" stroke={STONE_L} strokeWidth="1.7" /><path d="M-5 2 L-3 -4 H3 L5 2 Z" fill={STONE} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+          {/* the mast goes up when the roof lies in its place: before, it would reach over the picture */}
+          {mast > 0.02 && <><path d={`M0 0 V${f(-34 * mast)}`} stroke={INK} strokeWidth="4.4" strokeLinecap="round" /><path d={`M-0.4 0 V${f(-34 * mast)}`} stroke={STONE_L} strokeWidth="1.7" /></>}<path d="M-5 2 L-3 -4 H3 L5 2 Z" fill={STONE} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
           {flag > 0.03 && <g transform="translate(1.6 -32)"><Flag t={t} out={flag} /></g>}
-          <circle cy="-36" r="2.8" fill={YELLOW} stroke={INK} strokeWidth="1.6" />
+          {mast > 0.02 && <circle cy={f(-2 - 34 * mast)} r="2.8" fill={YELLOW} stroke={INK} strokeWidth="1.6" />}
         </g>
       </g>
     </>

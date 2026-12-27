@@ -13,6 +13,10 @@ import { TrailsignObject } from "./ObjectTrailsign";
 import { RotarydryerObject } from "./ObjectRotarydryer";
 import { RacletteObject } from "./ObjectRaclette";
 import { SnowshovelObject } from "./ObjectSnowshovel";
+import { SmokedetectorObject } from "./ObjectSmokedetector";
+import { SbahndoorObject } from "./ObjectSbahndoor";
+import { TicketmachineObject } from "./ObjectTicketmachine";
+import { MailboxkeyObject } from "./ObjectMailboxkey";
 import type { Draw } from "./objectStyle";
 
 /**
@@ -35,4 +39,8 @@ export const HOME_OBJECTS: Record<string, Draw> = {
   rotarydryer: RotarydryerObject,
   raclette: RacletteObject,
   snowshovel: SnowshovelObject,
+  smokedetector: SmokedetectorObject,
+  sbahndoor: SbahndoorObject,
+  ticketmachine: TicketmachineObject,
+  mailboxkey: MailboxkeyObject,
 };

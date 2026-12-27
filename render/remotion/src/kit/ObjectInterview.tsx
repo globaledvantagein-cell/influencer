@@ -4,7 +4,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L, reach } from "./objectStyle";
 import { type Dot, createTurn, ring } from "./paperShapes";
 import { Block, Disc, Floor, Line, Mark, Patch, Slab, Tube, Turned } from "./SolidParts";
-import { type Ring, type Space, arcDots, curveDots, floorView, turnedDots } from "./solidShapes";
+import { type Ring, type Space, arcDots, curveDots, floorView, growFrom, turnedDots } from "./solidShapes";
 import { Bubble, bubbleDots } from "./SpeechBubble";
 
 /**
@@ -124,12 +124,12 @@ export const InterviewObject: Draw = ({ t }) => {
       <Floor fill="#BFD0EA" edge="#7F93B4">
         <Line dots={[floorView(-92, 4), floorView(92, 4), floorView(85, 54), floorView(-85, 54)]} stroke="#93AACC" width={1.6} /><Line dots={[floorView(-89, 7), floorView(89, 7), floorView(83, 51), floorView(-83, 51)]} stroke="#DCE6F5" width={1.1} />
       </Floor>
-      <g transform={`translate(${f((1 - left) * -16)} 0)`} opacity={soft(t, 0, 7)}><Chair x={-68} y={33} side={1} lean={lean(true)} fill={BLUE} dark={BLUE_D} light={BLUE_L} /></g>
-      <g transform={`translate(${f((1 - right) * 16)} 0)`} opacity={soft(t, 4, 11)}><Chair x={68} y={33} side={-1} lean={lean(false)} fill={RED} dark={RED_D} light="#F0797E" /></g>
-      <g opacity={soft(t, 0, 7)}><Table /><Glass t={t} x={-33} y={26} /><Glass t={t} x={33} y={26} /></g>
+      <g {...growFrom(left, 26, 176)}><Chair x={-68} y={33} side={1} lean={lean(true)} fill={BLUE} dark={BLUE_D} light={BLUE_L} /></g>
+      <g {...growFrom(right, 174, 176)}><Chair x={68} y={33} side={-1} lean={lean(false)} fill={RED} dark={RED_D} light="#F0797E" /></g>
+      <g {...growFrom(soft(t, 0, 16), 100, 176)}><Table /><Glass t={t} x={-33} y={26} /><Glass t={t} x={33} y={26} /></g>
 
       {/* clipboard on its little stand */}
-      <g opacity={soft(t, 12, 18)}>
+      <g {...growFrom(soft(t, 12, 28), ...board(0, 40))}>
         <Slab on={board} dots={[[-30, -38], [30, -38], [30, 40], [-30, 40]]} back={-4} front={0} fill={WOOD} dark={WOOD_D} light={WOOD_L} line={2.9}>
           <Mark on={board} dots={[[-24, -31], [28, -31], [28, 38], [-24, 38]]} isClosed fill={WOOD_D} />
           <Mark on={board} dots={[[-25, -32], [27, -31], [26, 37], [-26, 36]]} isClosed fill={PAPER_D} stroke={INK} width={1.4} />

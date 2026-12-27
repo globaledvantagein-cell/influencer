@@ -124,7 +124,7 @@ const PAPERS: { x: number; y: number; from: number; start: number; up: number; t
 ];
 
 export const BriefcaseObject: Draw = ({ t }) => {
-  const open = soft(t, 16, 48);
+  const open = 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (t - 14) / 36))); // a softer middle than `soft`: the flap is as wide as the picture
   const isBehind = open > 0.5;
   const [shut, tick] = [soft(t, 68, 86), soft(t, 78, 94)];
   const bob = (seed: number) => Math.sin(t / 21 + seed) * 1.4;

@@ -18,6 +18,16 @@ import { WhiteboardObject } from "./ObjectWhiteboard";
 import { RingbinderObject } from "./ObjectRingbinder";
 import { Printer3dObject } from "./ObjectPrinter3d";
 import { RobotarmObject } from "./ObjectRobotarm";
+import { PhotoboothObject } from "./ObjectPhotobooth";
+import { TicketnumberObject } from "./ObjectTicketnumber";
+import { DepartureboardObject } from "./ObjectDepartureboard";
+import { LecturehallObject } from "./ObjectLecturehall";
+import { ToolboxcartObject } from "./ObjectToolboxcart";
+import { SolarroofObject } from "./ObjectSolarroof";
+import { LanguageappObject } from "./ObjectLanguageapp";
+import { HospitalbedObject } from "./ObjectHospitalbed";
+import { DroneObject } from "./ObjectDrone";
+import { WeldingbenchObject } from "./ObjectWeldingbench";
 import { TimeclockObject } from "./ObjectTimeclock";
 
 /**
@@ -45,4 +55,14 @@ export const OFFICE_OBJECTS: Record<string, Draw> = {
   serverrack: ServerrackObject,
   printer3d: Printer3dObject,
   cementmixer: CementmixerObject,
+  photobooth: PhotoboothObject,
+  ticketnumber: TicketnumberObject,
+  departureboard: DepartureboardObject,
+  lecturehall: LecturehallObject,
+  toolboxcart: ToolboxcartObject,
+  solarroof: SolarroofObject,
+  languageapp: LanguageappObject,
+  hospitalbed: HospitalbedObject,
+  drone: DroneObject,
+  weldingbench: WeldingbenchObject,
 };

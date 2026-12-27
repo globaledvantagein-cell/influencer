@@ -4,7 +4,7 @@ import { HardHat } from "./HardHat";
 import { BLUE, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_L, reach } from "./objectStyle";
 import { type Dot, createTurn, ring, roundRect, straight } from "./paperShapes";
 import { Floor, Line, Tube } from "./SolidParts";
-import { curveDots, floorView, hullOf } from "./solidShapes";
+import { curveDots, floorView, growFrom, hullOf } from "./solidShapes";
 
 /**
  * Electrician: a distribution board with its door open. Breakers sit side by side on rails, wires leave them through
@@ -125,7 +125,7 @@ export const ElectricianObject: Draw = ({ t }) => {
         <Line dots={[floorView(-52, 8), floorView(52, 8), floorView(76, 26), floorView(-46, 26)]} fill={INK} opacity={0.2 * stand} />
       </Floor>
 
-      <g transform={`translate(0 ${f((1 - stand) * 10)})`} opacity={soft(t, 0, 8)}>
+      <g {...growFrom(stand, 100, 178)}>
         {/* cable from the board to the lamp, lamp on top */}
         <g transform={`translate(${on(8, -H, -2).map(f).join(" ")})`}><Bulb glow={glow} t={t} /></g>
         <Tube dots={curveDots([on(17, -H, 0), on(18, -H - 9, 0), on(25, -H - 10, 0), on(27, -H, 0)], 8)} fill="#4A505E" width={2.2} line={1.4} />
@@ -184,10 +184,10 @@ export const ElectricianObject: Draw = ({ t }) => {
         {[-H + 1, H - 1].map((y) => <Line key={y} dots={straight(door(2, y), door(78, y), 2)} isOpen stroke={INK} width={1} />)}
       </g>
 
-      <g transform={`translate(${f(screw[0] - (1 - work) * 7)} ${f(screw[1] + (1 - work) * 62)}) rotate(${f(-31 - (1 - work) * 22)})`} opacity={soft(t, 8, 18)}><Driver turn={turn * 1.4} /></g>
-      <g transform={`translate(28 ${f(182 - (1 - helmet) * 20)}) scale(0.92)`} opacity={soft(helmet, 0, 0.25)}><HardHat /></g>
+      <g transform={`translate(${f(screw[0] - (1 - work) * 7)} ${f(screw[1] + (1 - work) * 62)}) rotate(${f(-31 - (1 - work) * 22)}) scale(${f(0.2 + 0.8 * soft(t, 8, 22))})`} opacity={soft(t, 8, 10)}><Driver turn={turn * 1.4} /></g>
+      <g transform={`translate(28 ${f(182 - (1 - helmet) * 20)}) scale(${f(0.92 * (0.2 + 0.8 * soft(helmet, 0, 0.6)))})`} opacity={Math.min(1, helmet * 90)}><HardHat /></g>
       {/* a ring of spare wire */}
-      <g transform="translate(166 179)" opacity={soft(t, 14, 24)}>
+      <g transform={`translate(166 179) scale(${f(0.2 + 0.8 * soft(t, 14, 28))})`} opacity={soft(t, 14, 16)}>
         <ellipse cx="2" cy="2" rx="21" ry="5" fill={INK} opacity="0.22" />
         {[0, -2.6, -5.2].map((y) => <React.Fragment key={y}><ellipse cy={y} rx="17" ry="5" fill="none" stroke={INK} strokeWidth="5" /><ellipse cy={y} rx="17" ry="5" fill="none" stroke={BROWN} strokeWidth="2.4" /></React.Fragment>)}
         <path d="M-14 -7.6 Q-6 -10.4 3 -10.2" fill="none" stroke={BROWN_L} strokeWidth="1" strokeLinecap="round" /><path d="M9 -10.4 L12.6 2.4" stroke={INK} strokeWidth="4.4" strokeLinecap="round" /><path d="M9 -10.4 L12.6 2.4" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />

@@ -3,7 +3,7 @@ import { blend, roll, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D } from "./objectStyle";
 import { type Dot, createTurn, createView, cutTo, ring, roundRect } from "./paperShapes";
 import { Line } from "./SolidParts";
-import { hullOf } from "./solidShapes";
+import { growFrom, hullOf } from "./solidShapes";
 
 /**
  * Suitcase: a cabin trolley with a hard shell. Two shells meet at the zip, the combination lock sits across it, twin wheels
@@ -117,7 +117,7 @@ export const SuitcaseObject: Draw = ({ t }) => {
     <>
       <Platform gone={gone} />
       <Line dots={hullOf([on(-WIDE - 1, HIGH + 15.6, -DEEP), on(WIDE + 12, HIGH + 15.6, -DEEP), on(WIDE + 9, HIGH + 15.6, DEEP), on(-WIDE, HIGH + 15.6, DEEP + 2)])} fill={INK} opacity={0.24 * land} />
-      <g transform={`translate(0 ${f((1 - land) * -36)})`} opacity={soft(t, 0, 10)}>
+      <g {...growFrom(land, 100, 180)}>
         {[[-WIDE + 9, -DEEP + 6], [WIDE - 9, -DEEP + 6], [-WIDE + 9, DEEP - 6], [WIDE - 9, DEEP - 6]].map(([x, z]) => <Wheels key={`${x}${z}`} x={x} z={z} spin={spin} size={size} />)}
         <g transform={`translate(0 ${f(bob)})`}>
           {/* handle: thick tubes, thin tubes, grip with its button */}

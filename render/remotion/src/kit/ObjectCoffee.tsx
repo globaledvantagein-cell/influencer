@@ -5,7 +5,7 @@ import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, INK, PAPER, PAPER_D, RED, RED_D
 import { Own } from "./ownIds";
 import { type Dot, createView, linePath, straight } from "./paperShapes";
 import { Line, Tube, Turned } from "./SolidParts";
-import { type Ring, arcDots, createProfile, curveDots, cutProfile, hullOf, turnedDots } from "./solidShapes";
+import { type Ring, arcDots, createProfile, curveDots, cutProfile, growFrom, hullOf, turnedDots } from "./solidShapes";
 
 /**
  * Coffee: two thin streams run from the double spout of an espresso machine into a stoneware cup, the crema rises to the
@@ -127,7 +127,7 @@ export const CoffeeObject: Draw = ({ t }) => {
         return p > 0 && <path key={x} d={`M${x} ${y} q${wide} -8 0 -16 q${-wide} -8 0 -16`} fill="none" stroke="#8C95A6" strokeWidth={5 - p * 3} strokeLinecap="round" opacity={live * puff(p, 0.35) * 0.45} />;
       })}
 
-      <g transform={`translate(0 ${((1 - cup) * -46).toFixed(2)})`} opacity={soft(cup, 0, 0.35)}>
+      <g {...growFrom(cup, CX, 172)}>
         {/* saucer with its well, biscuit and spoon */}
         <Turned cx={CX} profile={SAUCER} flat={FLAT} fill="#9AA5B8" dark="#7F8BA1" light="#B9C2D2" line={3.4} top={PAPER} />
         <Line dots={arcDots(CX, [44, 160.6], FLAT, -180, 176)} stroke={BLUE} width={2} />
@@ -172,14 +172,14 @@ export const CoffeeObject: Draw = ({ t }) => {
 
       {/* the pour, and the spout it comes from */}
       {t > 2 && t < 101 && (
-        <g opacity={soft(t, 2, 14) * (1 - away)}>
+        <g {...growFrom(Math.min(soft(t, 0, 16), 1 - away), 100, 8)}>
           {t > 12 && t < 69 && upper < 91 && <Streams t={t} upper={upper} lower={Math.min(92, lower)} />}
           <g transform={`translate(0 ${((1 - soft(t, 2, 16)) * -5 - away * 5).toFixed(2)})`}><Spout drop={soft(t, 70, 84)} /></g>
         </g>
       )}
 
       {/* the cake on its plate */}
-      <g transform={`translate(${((1 - cake) * 40).toFixed(2)} 0)`} opacity={soft(cake, 0.02, 0.4)}>
+      <g {...growFrom(cake, 152, 176)}>
         <Turned cx={152} profile={[[42, 168], [40, 171], [24, 177]]} flat={0.27} fill="#9AA5B8" dark="#7F8BA1" light="#B9C2D2" line={3.4} top={PAPER} />
         <Line dots={arcDots(152, [38, 168], 0.27, -180, 176)} stroke={RED} width={1.6} dash="0.1 4.4" />
         <Line dots={arcDots(152, [31, 169.4], 0.27, -180, 176)} fill="#EDF0F6" stroke={PAPER_D} width={1.4} />

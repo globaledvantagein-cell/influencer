@@ -28,15 +28,18 @@ export const CrossObject: Draw = ({ t }) => {
   const up = soft(t, 0, 30);
   const sign = createStand(floorView, { x: 4, foot: 36, high: 105, lean: 62 * (1 - up) });
   const down = soft(t, 34, 78);
-  const a = ((1 - down) * 68 * Math.PI) / 180;
-  /** The arm slides out of the motor box as long as it is. */
-  const out = soft(t, 18, 34);
-  const arm: Space = (long, v, w = 0) => { const u = long * out; return floorView(ARM.x + u * Math.cos(a) - w * Math.sin(a), ARM.y + v, ARM.z + u * Math.sin(a) + w * Math.cos(a)); };
-  const front: Space = (u, v, w = 0) => arm(u, -w, ARM.high - v);
+  const a = ((1 - down) * 62 * Math.PI) / 180;
+  /** The arm slides out of the motor box: two thirds while it stands, or it would reach over the picture; the rest on its way down. */
+  const inside = ARM.long * (1 - 0.68 * soft(t, 18, 38) - 0.32 * soft(t, 38, 74));
+  const reach = ARM.long - inside;
+  const [forkUp, boxUp] = [soft(t, 10, 34), soft(t, 6, 28)];
+  /** `u` counts from the box; `along` counts on the arm itself, whose inner part is still in the box. */
+  const arm: Space = (u, v, w = 0) => floorView(ARM.x + u * Math.cos(a) - w * Math.sin(a), ARM.y + v, ARM.z * boxUp + u * Math.sin(a) + w * Math.cos(a));
+  const along = (u: number) => Math.min(reach, Math.max(0, u - inside));
+  const front: Space = (u, v, w = 0) => arm(along(u), -w, ARM.high - v);
   const box: Space = (u, v, w = 0) => housing(-91 + u, 2 - w, 62 - v);
   const glow = [0, 1].map((i) => soft(t, 20, 34) * (0.12 + 0.88 * lamp(t + i * 26, 52)));
   const gleam = beat(t, 92, 90, 44);
-  const [forkUp, boxUp] = [soft(t, 10, 34), soft(t, 6, 28)];
   /** Fork and motor box grow out of the floor. */
   const fork: Space = (x, y, z = 0) => floorView(x, y, z * forkUp);
   const housing: Space = (x, y, z = 0) => floorView(x, y, z * boxUp);
@@ -94,18 +97,18 @@ export const CrossObject: Draw = ({ t }) => {
         </>
       )}
       {/* the arm; its hanging bars stay upright while it moves */}
-      {out > 0.02 && (
+      {reach > 1 && (
         <>
-          {[22, 36, 50, 64, 78, 92, 106, 120].map((u) => { const [x, y] = arm(u, 3, 0); const path = `M${f(x)} ${f(y)} v${f(17 * Math.max(0.1, Math.cos(a) ** 2))}`; return <g key={u} strokeLinecap="round"><path d={path} stroke={INK} strokeWidth="3.4" /><path d={path} stroke={STEEL} strokeWidth="1.2" /></g>; })}
-          <Block on={arm} at={[0, 0, 0]} size={[ARM.long, 6, ARM.high]} tones={{ top: PAPER, front: PAPER, left: PAPER_D, right: PAPER_D, back: PAPER, bottom: PAPER_D }} line={5}>
+          {[22, 36, 50, 64, 78, 92, 106, 120].filter((u) => u > inside).map((u) => { const [x, y] = arm(along(u), 3, 0); const path = `M${f(x)} ${f(y)} v${f(17 * Math.max(0.1, Math.cos(a) ** 2))}`; return <g key={u} strokeLinecap="round"><path d={path} stroke={INK} strokeWidth="3.4" /><path d={path} stroke={STEEL} strokeWidth="1.2" /></g>; })}
+          <Block on={arm} at={[0, 0, 0]} size={[reach, 6, ARM.high]} tones={{ top: PAPER, front: PAPER, left: PAPER_D, right: PAPER_D, back: PAPER, bottom: PAPER_D }} line={5}>
             {(sides) => (
               <>
-                {STRIPES.map((u) => <g key={u}>{sides.includes("top") && <Line dots={[arm(u + 9, 0, ARM.high), arm(u + 20.5, 0, ARM.high), arm(u + 20.5, 6, ARM.high), arm(u + 9, 6, ARM.high)]} fill={ROSE} />}<Mark on={front} dots={[[u + 9, 0], [u + 20.5, 0], [u + 11.5, ARM.high], [u, ARM.high]]} isClosed fill={RED} /></g>)}
-                <Mark on={front} dots={[[1, 9], [140, 9]]} stroke={INK} width={1.4} opacity={0.35} /><Mark on={front} dots={[[0, 0], [ARM.long, 0], [ARM.long, ARM.high], [0, ARM.high]]} isClosed stroke={INK} width={1.6} />
+                {STRIPES.filter((u) => u + 20.5 > inside).map((u) => <g key={u}>{sides.includes("top") && <Line dots={[arm(along(u + 9), 0, ARM.high), arm(along(u + 20.5), 0, ARM.high), arm(along(u + 20.5), 6, ARM.high), arm(along(u + 9), 6, ARM.high)]} fill={ROSE} />}<Mark on={front} dots={[[u + 9, 0], [u + 20.5, 0], [u + 11.5, ARM.high], [u, ARM.high]]} isClosed fill={RED} /></g>)}
+                <Mark on={front} dots={[[inside + 1, 9], [140, 9]]} stroke={INK} width={1.4} opacity={0.35} /><Mark on={front} dots={[[inside, 0], [ARM.long, 0], [ARM.long, ARM.high], [inside, ARM.high]]} isClosed stroke={INK} width={1.6} />
               </>
             )}
           </Block>
-          {(() => { const [x, y] = arm(ARM.long - 30, 3, ARM.high); return <g transform={`translate(${f(x)} ${f(y)}) rotate(${f((-a * 180) / Math.PI)})`} strokeLinejoin="round" strokeLinecap="round"><circle cy="-5" r={f(9 * glow[0])} fill={RED} opacity="0.2" /><path d="M-4.6 0 V-4.4 Q-4.6 -9 0 -9 Q4.6 -9 4.6 -4.4 V0 Z" fill={blend(glow[0], "#8B1D22", "#F5333B")} stroke={INK} strokeWidth="2.2" /><path d="M-2 -3 Q-2 -6 0 -6.4" stroke={ROSE} strokeWidth="1.3" fill="none" /></g>; })()}
+          {reach > 34 && (() => { const [x, y] = arm(reach - 30, 3, ARM.high); return <g transform={`translate(${f(x)} ${f(y)}) rotate(${f((-a * 180) / Math.PI)})`} strokeLinejoin="round" strokeLinecap="round"><circle cy="-5" r={f(9 * glow[0])} fill={RED} opacity="0.2" /><path d="M-4.6 0 V-4.4 Q-4.6 -9 0 -9 Q4.6 -9 4.6 -4.4 V0 Z" fill={blend(glow[0], "#8B1D22", "#F5333B")} stroke={INK} strokeWidth="2.2" /><path d="M-2 -3 Q-2 -6 0 -6.4" stroke={ROSE} strokeWidth="1.3" fill="none" /></g>; })()}
         </>
       )}
       {/* front prong of the fork, in front of the arm */}

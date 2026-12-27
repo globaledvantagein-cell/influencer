@@ -3,7 +3,7 @@ import { soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createTurn, ring, roundRect } from "./paperShapes";
 import { Disc, Mark, Patch, Slab, Tube } from "./SolidParts";
-import type { Space } from "./solidShapes";
+import { type Space, growFrom } from "./solidShapes";
 
 /**
  * Users (team, colleagues, employers): three staff cards run out on their lanyards from a coat rail, swing, turn a little and
@@ -56,7 +56,7 @@ export const UsersObject: Draw = ({ t }) => (
       const p = soft(t, at, at + 30);
       const hang = end - (1 - p) * 40;
       const calming = 1 - soft(t, at + 8, at + 64);
-      const swing = calming * (kind === 1 ? -9 : 9) * soft(t, at, at + 12) + Math.sin(t / 28 + kind * 2) * 1.6;
+      const swing = calming * (kind === 1 ? -8 : kind === 0 ? 5 : 8) * soft(t, at, at + 12) + Math.sin(t / 28 + kind * 2) * 1.6;
       const on = createTurn({ at: [x, hang], yaw: -8 + Math.sin(t / 33 + kind * 2.1) * 9 + calming * 16, roll: -swing * 0.35, pitch: 4, far: 380 });
       const card: Space = (u, v, z = 0) => on(u * size, v * size, z * size);
       const tick = soft(t, 44 + kind * 9, 62 + kind * 9);
@@ -68,7 +68,7 @@ export const UsersObject: Draw = ({ t }) => (
       const ring0 = hang - 20 * size;
       return (
         <g key={kind} transform={`rotate(${f(swing)} ${x} ${RAIL})`}>
-          <g opacity={soft(t, at, at + 5)}>
+          <g {...growFrom(soft(t, at, at + 14), x, RAIL)}>
             {/* lanyard: two halves of the ribbon run together into a metal sleeve */}
             <Ribbon from={[x - 7, RAIL + 1]} to={[x - 1, ring0]} wide={6.4} {...colours} dark={colours.dark} fill={colours.dark} light={colours.fill} />
             <Ribbon from={[x + 7, RAIL + 1]} to={[x + 1, ring0]} wide={6.4} {...colours} />

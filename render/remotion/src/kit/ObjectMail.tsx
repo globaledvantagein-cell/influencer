@@ -1,12 +1,16 @@
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, PAPER_D, RED, RED_D } from "./objectStyle";
+import React from "react";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREY, INK, PAPER, PAPER_D, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { soft } from "./calm";
 import { PrintedLines, RoundSeal, Shape, Stroke } from "./PaperParts";
 import { type Dot, type Place, createTurn, cutTo, drawOn, layOn, ring, roundRect, straight } from "./paperShapes";
+import { Floor, Line } from "./SolidParts";
+import { floorView, growFrom } from "./solidShapes";
 
 /**
  * Mail: a letter in a C6 envelope, seen from its back. Built like the real one: the bottom flap is glued over the two side
  * flaps, the top flap turns on its fold towards us and over to the back, where its lining and the strip of gum show. The
- * letter, folded twice, comes up between the back and the pocket, and a red dot says that it is new.
+ * letter, folded twice, comes up between the back and the pocket, and a red dot says that it is new. It stands on a desk
+ * with the rest of the post, stamped and postmarked, and a brass letter opener.
  */
 const [W, H, R] = [160, 104, 3.4];
 const DIP = 60; // how deep the top flap reaches, and the opening under it
@@ -28,13 +32,44 @@ const bottomFlap: Dot[] = [[3, H], [W / 2 - 9, TOP + 6], [W / 2 - 4, TOP + 3.4],
 const LW = 136;
 const HATCH = Array.from({ length: 17 }, (_, i) => i * 10 + 2);
 
+/* the rest of the post and the letter opener lie on the desk: x right, y away from us */
+const [OAK, OAK_D, OAK_L] = ["#D8A06A", "#A86F3F", "#EBC08F"];
+/** A closed letter on the desk, seen from its front; its middle at (x, y), turned by `turn` degrees, `lift` above the wood. */
+const Post: React.FC<{ x: number; y: number; turn: number; lift: number; paper: string; stamp: string }> = ({ x, y, turn, lift, paper, stamp }) => {
+  const [sin, cos] = [Math.sin((turn * Math.PI) / 180), Math.cos((turn * Math.PI) / 180)];
+  const on = (u: number, v: number, z = 1.6): Dot => floorView(x + u * cos - v * sin, y + u * sin + v * cos, lift + z);
+  const [w, h] = [24, 15];
+  const box = (u0: number, v0: number, u1: number, v1: number) => [on(u0, v1), on(u1, v1), on(u1, v0), on(u0, v0)];
+  return (
+    <>
+      <Line dots={[on(-w, h), on(w, h), on(w, -h), on(w, -h, 0), on(-w, -h, 0), on(-w, -h)]} fill={PAPER_D} stroke={INK} width={3.4} /><Line dots={box(-w, -h, w, h)} fill={paper} stroke={INK} width={1.3} />
+      <Line dots={box(w - 12, 2, w - 2.6, h - 2)} fill={PAPER} stroke={INK} width={1.2} /><Line dots={box(w - 10.6, 3.8, w - 4, h - 3.8)} fill={stamp} />
+      {[-0.6, 1.6].map((d) => <Line key={d} dots={ring(w - 17, h - 6.6, 4.4 + d, 24).map(([u, v]) => on(u, v))} stroke={GREY} width={0.9} />)}{[4, 6.6, 9.2].map((v) => <Line key={v} dots={Array.from({ length: 9 }, (_, i) => on(w - 11 + i * 1.3, v + Math.sin(i * 1.4) * 0.7))} isOpen stroke={GREY} width={0.9} />)}
+      {[[-2, -2, 15], [-2, -5.6, 18], [-2, -9.2, 11]].map(([u, v, long]) => <Line key={v} dots={[on(u, v), on(u + long, v)]} isOpen stroke={INK} width={1.3} />)}<Line dots={[on(-w + 3, h - 3.4), on(-w + 14, h - 3.4)]} isOpen stroke={BLUE} width={1.4} />
+    </>
+  );
+};
+const Opener = () => {
+  const on = (u: number, v: number, z = 1): Dot => floorView(u, 9 + v + (u - 40) * 0.12, z);
+  return (
+    <>
+      <Line dots={[on(8, -1, 0), on(88, -4, 0), on(90, -1, 0), on(10, 1, 0)]} fill={INK} opacity={0.2} />
+      <Line dots={[on(6, 0), on(20, 2.6), on(62, 3.4), on(62, -3.4), on(20, -2.6)]} fill="#D8DEE8" stroke={INK} width={3} /><Line dots={[on(8, 0), on(20, -0.2), on(61, -0.2), on(61, -2.6), on(20, -2)]} fill="#9AA5B8" /><Line dots={[on(16, 1), on(54, 1.5)]} isOpen stroke={PAPER} width={1.1} />
+      <Line dots={[on(62, 5), on(65.4, 5), on(65.4, -5), on(62, -5)]} fill={YELLOW} stroke={INK} width={2.4} />
+      <Line dots={[on(65.4, 3), on(78, 4.4), on(86, 5), on(89, 0), on(86, -5), on(78, -4.4), on(65.4, -3)]} fill={YELLOW} stroke={INK} width={3} /><Line dots={[on(66, -0.4), on(88, -0.4), on(85.6, -3.8), on(78, -3.2), on(66, -2)]} fill={YELLOW_D} /><Line dots={[on(68, 1.6), on(84, 2.6)]} isOpen stroke={YELLOW_L} width={1.3} />
+      {[70, 74, 78, 82].map((u) => <Line key={u} dots={[on(u, 3), on(u, -3)]} isOpen stroke={INK} width={0.9} />)}
+    </>
+  );
+};
+
 export const MailObject: Draw = ({ t }) => {
+  const [desk, post, opener] = [soft(t, 0, 5), soft(t, 6, 20), soft(t, 12, 26)];
   const land = soft(t, 0, 22);
   const open = soft(t, 14, 38);
   const rise = soft(t, 28, 54);
   const live = soft(t, 46, 90);
   const badge = soft(t, 46, 62);
-  const turned = createTurn({ at: [100, 127 - (1 - land) * 60], yaw: Math.sin(t / 44) * 6 * live, pitch: -6, roll: (1 - land) * -7, far: 620 });
+  const turned = createTurn({ at: [100, 127 - (1 - land) * 26], yaw: Math.sin(t / 44) * 6 * live, pitch: -6, roll: (1 - land) * -7, far: 620 });
   const at = (depth: number): Place => (u, v) => turned(u - W / 2, v - H / 2, -depth);
   const [front, back] = [at(0), at(3)];
   const angle = (open * 176 * Math.PI) / 180;
@@ -46,8 +81,15 @@ export const MailObject: Draw = ({ t }) => {
   const letter = roundRect(0, 0, LW, LH, 1.4, 2);
   const show = (from: number) => soft(t, from, from + 16);
   return (
-    <g opacity={soft(t, 0, 10)}>
-      <g transform="translate(4 5)" opacity="0.13"><path d={drawOn(front, body)} fill={INK} /></g>
+    <>
+      <g opacity={desk}>
+        <Floor fill={OAK} edge={OAK_D}>
+          {[14, 29, 44].map((y) => <Line key={y} dots={[floorView(-96 + y * 0.16, y), floorView(96 - y * 0.16, y)]} isOpen stroke={OAK_D} width={1.2} />)}
+          {[[-60, 7, 30], [20, 21, 40], [-30, 36, 26], [48, 50, 24], [-78, 22, 14]].map(([x, y, long]) => <Line key={x} dots={[floorView(x, y), floorView(x + long * 0.5, y + 1.2), floorView(x + long, y)]} isOpen stroke={OAK_L} width={1.1} />)}
+          <Line dots={[floorView(-66, 24), floorView(74, 24), floorView(86, 40), floorView(-54, 40)]} fill={INK} opacity={0.2 * land} />
+        </Floor>
+      </g>
+      <g {...growFrom(soft(t, 0, 14), 100, 172)}><g transform="translate(100 173) scale(0.85) translate(-100 -181)">
       {/* the back wall with the printed lining that keeps the letter from showing through */}
       <Shape on={back} dots={body} fill={BLUE_D} stroke={INK} width={5} />
       {isOver && (
@@ -109,6 +151,9 @@ export const MailObject: Draw = ({ t }) => {
           <path d={`${ring(0, 0, 3.8, 18).map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ")} Z`} fill={PAPER} />
         </g>
       )}
-    </g>
+      </g></g>
+      <g {...growFrom(post, ...floorView(-66, 14))}><Post x={-64} y={17} turn={-9} lift={0} paper="#F3EAD6" stamp={GREEN} /></g><g {...growFrom(soft(t, 10, 24), ...floorView(-66, 14))}><Post x={-68} y={16} turn={6} lift={1.8} paper={PAPER} stamp={BLUE} /></g>
+      <g {...growFrom(opener, ...floorView(50, 9))}><Opener /></g>
+    </>
   );
 };

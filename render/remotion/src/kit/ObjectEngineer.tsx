@@ -5,7 +5,7 @@ import { swell } from "./motion";
 import { BLUE_D, BLUE_L, type Draw, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createTurn, ring, roundRect } from "./paperShapes";
 import { Block, Disc, Line, Mark, Patch, Plate, Slab, Tube } from "./SolidParts";
-import { type Space, curveDots, partOf } from "./solidShapes";
+import { type Space, curveDots, growFrom, partOf } from "./solidShapes";
 
 /**
  * Engineer: a gear train on a blueprint. A pencil draws the plan, three real gears are set on it, and a spanner turns the
@@ -116,7 +116,7 @@ export const EngineerObject: Draw = ({ t }) => {
         </>
       )}
       {spanner > 0.02 && (
-        <g opacity={Math.min(1, spanner * 6)}>
+        <g {...growFrom(Math.min(1, spanner * 1.6), ...on(BIG.at[0], BIG.at[1], FRONT))}>
           <Line dots={SPANNER.map(([x, y]) => { const [[px, py]] = spin([[x, y]], handle, BIG.at); return on(px + 3 + lift * 0.4, py + 4 + lift * 0.5, FRONT); })} fill={INK} opacity={0.24} />
           <Plate on={jaw} dots={SPANNER} back={FRONT + 2} front={FRONT + 6} fill={PAPER_D} dark={STEEL_D} line={4.4} slices={3}>
             <Mark on={jaw} z={FRONT + 6} dots={[[26, 1.4], [64, 1.2], [64, 3.4], [26, 3.6]]} isClosed fill="#A9B2C1" /><Mark on={jaw} z={FRONT + 6} dots={[[24, -3.2], [62, -3]]} stroke={PAPER} width={1.8} /><Mark on={jaw} z={FRONT + 6} dots={curveDots([[-5, -13.6], [4, -15.8], [13, -12.4], [18, -7]], 4)} stroke={PAPER} width={1.8} />

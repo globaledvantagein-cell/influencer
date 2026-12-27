@@ -1,116 +1,170 @@
 import React from "react";
-import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { blend, loop, puff, soft } from "./calm";
-import { Shape } from "./PaperParts";
-import { type Dot, type Place, cutTo, linePath } from "./paperShapes";
+import { Pane, PlateBase, RoundTree, frontWall, rect, sideWall, tonesOf, type Wall } from "./cityParts";
+import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, RED, RED_D, YELLOW, YELLOW_L } from "./objectStyle";
+import { type Dot, createView, ring } from "./paperShapes";
+import { Block, Line } from "./SolidParts";
+import { growFrom, growUp } from "./solidShapes";
 
 /**
- * House: lights come on window by window, the door swings open into a lit hall, smoke drifts from the chimney, the bushes
- * stir. A small gabled house: blue tiles in staggered rows, barge boards that meet at the ridge, brick chimney with a
- * lead collar and a cap, plastered walls on a stone foot, windows with frames, shutters and flower boxes.
+ * House: a German family house with its garden. Lights come on window by window, the door swings open into a lit hall,
+ * smoke drifts from the chimney, the bushes stir. A steep roof of red tiles with skylights, gutter and rain pipe, plastered
+ * walls on a stone foot, shutters, flower boxes, a paved path, a picket fence and a letter box.
  */
-const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
-const plain: Place = (u, v) => [u, v];
-const WALL = "#FBF6EA";
-const WALL_D = "#E4DAC4";
-const GABLE: Dot[] = [[100, 37], [173, 103], [27, 103]];
-const RIDGE = 37;
-/** Tiles: rows of round-ended slates, every second row half a tile further, cut to the gable. */
-const TILES = Array.from({ length: 5 }, (_, r) => {
-  const y = 48 + r * 10.4;
-  const half = ((y - RIDGE) / 66) * 73;
-  const from = Math.ceil((-half + 3 - (r % 2) * 6) / 12);
-  const to = Math.floor((half - 3 - (r % 2) * 6) / 12);
-  return Array.from({ length: Math.max(0, to - from) }, (_, k) => { const x = 100 + (from + k) * 12 + (r % 2) * 6; return `M${x.toFixed(1)} ${y} q0.6 5.6 6 5.6 t6 -5.6`; }).join(" ");
-}).join(" ");
-const LEAVES: [number, number][] = [[-11, 3], [-3, -5], [6, -3], [12, 4], [2, 4]];
+const [WALL, WALL_D, WALL_L] = ["#FBF3E0", "#D9C9A8", "#FFFBF0"];
+const [TILE, TILE_D, TILE_L] = ["#DB5B3E", "#A93C27", "#F28F72"];
+const [WOOD, WOOD_D] = ["#A8693A", "#7A4726"];
+const [LAWN, LAWN_D] = ["#8FD0A0", "#5EAE77"];
+const LEAF: [string, string, string] = [GREEN, GREEN_D, "#7ED6A3"];
+const f = (n: number) => n.toFixed(2);
+const at = createView({ tilt: 17, far: 800, at: [94, 164], turn: 25, zoom: 1.06 });
 
-const Window: React.FC<{ x: number; lit: number; stir: number }> = ({ x, lit, stir }) => (
-  <g {...line}>
-    {/* shutters, folded back against the wall */}
-    {[-1, 1].map((side) => (
-      <g key={side}>
-        <rect x={side < 0 ? x - 7.4 : x + 24} y="114" width="7.4" height="30" rx="0.8" fill={BLUE} strokeWidth="2.2" />
-        <path d={`M${side < 0 ? x - 5.6 : x + 25.8} 119 h3.8 m-3.8 4 h3.8 m-3.8 4 h3.8 m-3.8 4 h3.8 m-3.8 4 h3.8 m-3.8 4 h3.8`} stroke={BLUE_D} strokeWidth="1.4" />
-      </g>
-    ))}
-    <rect x={x} y="113" width="24" height="32" rx="1.4" fill={PAPER} strokeWidth="3.4" />
-    <rect x={x + 3.4} y="116.4" width="17.2" height="25" fill={blend(lit, SKY, YELLOW)} strokeWidth="1.6" />
-    <path d={`M${x + 4.4} 140 L${x + 13} 117.4 H${x + 18} L${x + 9.4} 140 Z`} fill={blend(lit, PAPER, YELLOW_L)} stroke="none" opacity="0.9" />
-    {/* curtains seen against the light */}
-    <path d={`M${x + 4.2} 117.2 H${x + 9} Q${x + 7.6} 124 ${x + 4.2} 127 Z M${x + 19.8} 117.2 H${x + 15} Q${x + 16.4} 124 ${x + 19.8} 127 Z`} fill={PAPER} stroke={GREY} strokeWidth="0.9" />
-    <path d={`M${x + 12} 116.4 V141.4 M${x + 3.4} 127.4 H${x + 20.6}`} strokeWidth="2.2" strokeLinecap="butt" />
-    {/* flower box */}
-    <g transform={`rotate(${stir.toFixed(3)} ${x + 12} 148)`}>
-      <path d={`M${x - 1} 149 q-1 -5 3 -5.4 q3 -3 6 0 q4 -3 7 0 q4 -3 6 0 q5 0.6 4 5.4 Z`} fill={GREEN} strokeWidth="2" />
-      {[2.4, 9, 15.4, 22].map((dx, i) => <circle key={dx} cx={x + dx} cy={i % 2 ? 142.6 : 144.4} r="2.7" fill={[RED, YELLOW, PAPER, RED][i]} strokeWidth="1.5" />)}
-    </g>
-    <rect x={x - 3.4} y="147.4" width="30.8" height="7.6" rx="1.4" fill="#B4743F" strokeWidth="2.6" /><path d={`M${x} 149.8 h18`} stroke="#E8B47E" strokeWidth="1.4" />
-  </g>
-);
-const Bush: React.FC<{ x: number; side: 1 | -1; stir: number }> = ({ x, side, stir }) => (
-  <g transform={`translate(${x} 181) scale(${side} 1) rotate(${stir.toFixed(3)})`} {...line}>
-    <path d="M-20 1 Q-25 -10 -14 -14 Q-13 -25 -2 -23 Q7 -28 11 -18 Q23 -15 19 1 Z" fill={GREEN} strokeWidth="4.2" />
-    <path d="M3 -1.4 Q13 -6 11.4 -15.6 Q20 -12 17 -1.4 Z" fill={GREEN_D} stroke="none" />
-    {LEAVES.map(([u, v], i) => <path key={i} d={`M${u - 2.6} ${v - 9} q2.6 -3.4 5.2 0`} fill="none" stroke={i === 3 ? GREEN : "#7ED6A3"} strokeWidth="1.7" />)}
-  </g>
-);
+const [X0, X1, Y0, Y1] = [-46, 32, -4, 52];
+const [EAVES, RIDGE, MID] = [44, 95, (X0 + X1) / 2];
+const STEEP = (RIDGE - EAVES) / (X1 - MID);
+const [OUT, OVER] = [6, 5]; // how far the roof reaches over the side walls and over the gable
+/** A spot on the right side of the roof: `k` 0 at the ridge, 1 at the gutter. */
+const slope = (y: number, k: number, lift = 0): Dot => { const x = MID + (X1 + OUT - MID) * k; return at(x, y, RIDGE - (x - MID) * STEEP + lift + 3); };
+const [front, right] = [frontWall(at, Y0), sideWall(at, X1)];
 
-export const HouseObject: Draw = ({ t }) => {
-  const door = soft(t, 20, 48);
-  const lit = (at: number) => soft(t, at, at + 16);
-  const stir = Math.sin(t / 15) * 1.6;
-  // the door leaf turns on its left edge: narrower, its free edge comes towards us
-  const angle = door * 1.12;
-  const [dx, near] = [29 * Math.cos(angle), 1 + 0.16 * Math.sin(angle)];
-  const leaf = (u: number, v: number): Dot => { const k = 1 + (near - 1) * u; return [86 + dx * u, 150 + (v - 150) * k]; };
-  const quad = (u0: number, v0: number, u1: number, v1: number) => linePath([leaf(u0, v0), leaf(u1, v0), leaf(u1, v1), leaf(u0, v1)]);
+const TILES = Array.from({ length: 9 }, (_, r) => {
+  const k = (r + 0.9) / 9.5;
+  const wide = 5.1;
+  const from = Y0 - OVER + (r % 2) * (wide / 2);
+  const count = Math.floor((Y1 + OVER - from) / wide);
+  return Array.from({ length: count }, (_, i) => Array.from({ length: 6 }, (_, q): Dot => slope(from + (i + q / 5) * wide, k + 0.028 * Math.sin((q / 5) * Math.PI)))).flat();
+});
+
+/** A window with folded back shutters and a box of flowers under it. */
+const HouseWindow: React.FC<{ on: Wall; u: number; z: number; glow: number; t: number; isDark?: boolean; hasBox?: boolean }> = ({ on, u, z, glow, t, isDark, hasBox = true }) => {
+  const [wide, high] = [11, 15];
   return (
     <>
+      {[u - 7, u + wide + 1.4].map((a) => <React.Fragment key={a}><Line dots={rect(on, a, z - 1, a + 5.6, z + high + 1)} fill={isDark ? BLUE_D : BLUE} stroke={INK} width={1.5} />{Array.from({ length: 6 }, (_, i) => z + 1.6 + i * 2.4).map((v) => <Line key={v} dots={[on(a + 1.2, v), on(a + 4.4, v)]} isOpen stroke={isDark ? "#123A8C" : BLUE_L} width={0.9} />)}</React.Fragment>)}
+      <Pane on={on} u={u} z={z} wide={wide} high={high} glow={glow} glass="#5E86C9" frame={isDark ? "#DDE3EE" : PAPER} line={1.5} />
+      {glow > 0.05 && <g opacity={Math.min(1, glow * 1.5)}><Line dots={[on(u + 0.6, z + high - 0.6), on(u + 4, z + high - 0.6), on(u + 0.6, z + high * 0.42)]} fill={PAPER} /><Line dots={[on(u + wide - 0.6, z + high - 0.6), on(u + wide - 4, z + high - 0.6), on(u + wide - 0.6, z + high * 0.42)]} fill={PAPER} /></g>}
+      {hasBox ? (
+        <>
+          {[0.6, 3.6, 6.6, 9.6].map((v, i) => { const sway = Math.sin(t / 22 + i * 1.7 + u) * 0.35; return <React.Fragment key={v}><Line dots={ring(...on(u + v + 0.4, z - 1), 2.1, 12)} fill={GREEN} stroke={INK} width={1} /><Line dots={ring(...on(u + v + sway, z + 0.8), 1.6, 14)} fill={[RED, YELLOW, PAPER, RED][i]} stroke={INK} width={0.9} /></React.Fragment>; })}
+          <Line dots={rect(on, u - 1.6, z - 5.4, u + wide + 1.6, z - 1.8)} fill={isDark ? WOOD_D : WOOD} stroke={INK} width={1.7} /><Line dots={[on(u - 0.4, z - 2.9), on(u + wide * 0.6, z - 2.9)]} isOpen stroke="#D9A071" width={0.8} />
+        </>
+      ) : <Line dots={rect(on, u - 1.8, z - 2.8, u + wide + 1.8, z - 1)} fill="#C9C4B8" stroke={INK} width={1.3} />}
+    </>
+  );
+};
+const Bush: React.FC<{ x: number; y: number; size?: number; t: number }> = ({ x, y, size = 1, t }) => {
+  const [u, v] = at(x, y);
+  return (
+    <g transform={`translate(${f(u)} ${f(v)}) scale(${size})`} strokeLinejoin="round" strokeLinecap="round">
+      <ellipse cx="1" cy="0.6" rx="13" ry="3" fill={INK} opacity="0.2" />
+      <g transform={`rotate(${f(Math.sin(t / 21 + x) * 1.4)})`}><path d="M-12 0 Q-15 -7 -8.6 -9.4 Q-8 -15.4 -1 -14 Q5 -17 7 -10.6 Q14 -8.6 11.6 0 Q0 2.4 -12 0 Z" fill={GREEN} stroke={INK} strokeWidth="2.6" /><path d="M2.6 -0.4 Q8.6 -4 7 -9.4 Q12.6 -7 10.4 -0.8 Z" fill={GREEN_D} />{[[-6, -7], [0, -10.6], [0.6, -4]].map(([a, b]) => <path key={a} d={`M${a - 1.7} ${b} q1.7 -2.2 3.4 0`} fill="none" stroke="#7ED6A3" strokeWidth="1.2" />)}</g>
+    </g>
+  );
+};
+/** A picket fence along the front, from x `from` to `to`. */
+const Fence = ({ from, to, y }: { from: number; to: number; y: number }) => {
+  const count = Math.round((to - from) / 4.6);
+  const on = frontWall(at, y);
+  return (
+    <>
+      {[4, 9].map((z) => <Block key={z} on={at} at={[from, y + 0.8, z]} size={[to - from, 0.8, 1.6]} tones={tonesOf("#E4DAC4", "#B8AA8C", PAPER)} line={1.5} inner={0.4} />)}
+      {Array.from({ length: count + 1 }, (_, i) => from + ((to - from) * i) / count).map((x) => <Line key={x} dots={[on(x - 1.2, 0), on(x - 1.2, 11), on(x, 13.4), on(x + 1.2, 11), on(x + 1.2, 0)]} fill={PAPER} stroke={INK} width={1.4} />)}
+    </>
+  );
+};
+
+/** The entrance: a lit hall behind the leaf, which turns inwards round its left edge. */
+const Entrance = ({ door }: { door: number }) => {
+  const [u0, u1, z0, z1] = [MID - 7.4, MID + 7.4, 5, 34];
+  const angle = door * 1.35;
+  const leaf = (u: number, z: number): Dot => at(u0 + u * Math.cos(angle), Y0 + u * Math.sin(angle), z); // u from the hinge
+  const wide = u1 - u0;
+  const quad = (a: number, b: number, c: number, e: number): Dot[] => [leaf(a, e), leaf(c, e), leaf(c, b), leaf(a, b)];
+  return (
+    <>
+      <Line dots={rect(front, u0 - 2.6, z0, u1 + 2.6, z1 + 2.8)} fill={PAPER} stroke={INK} width={2} />
+      <Line dots={rect(front, u0, z0, u1, z1)} fill={blend(door, "#4A2F2A", YELLOW_L)} stroke={INK} width={1.2} />
+      {/* hall: floor, back wall with a coat hook board and a shelf */}
+      <g opacity={door}><Line dots={[front(u0, z0), front(u1, z0), front(u1, z0 + 3), front(u0 + 1.4, z0 + 5.4)]} fill="#C98B52" /><Line dots={[front(MID + 1, 25), front(u1 - 1.4, 25)]} isOpen stroke={WOOD_D} width={1.4} />{[2.2, 4.4].map((u) => <Line key={u} dots={[front(MID + u, 25), front(MID + u, 23)]} isOpen stroke={INK} width={1} />)}<Line dots={rect(front, MID + 2, z0 + 3, u1 - 1, z0 + 10)} fill={WOOD} stroke={INK} width={1} /></g>
+      <Line dots={quad(0, z0, wide, z1)} fill={blend(door, RED, RED_D)} stroke={INK} width={1.7} />
+      <Line dots={quad(wide * 0.18, z0 + 17, wide * 0.82, z1 - 3)} fill={blend(door, "#7FA6E4", YELLOW_L)} stroke={INK} width={1.1} /><Line dots={[leaf(wide / 2, z0 + 17), leaf(wide / 2, z1 - 3)]} isOpen stroke={INK} width={0.9} />
+      {[0.18, 0.54].map((k) => <Line key={k} dots={quad(wide * k, z0 + 3, wide * (k + 0.28), z0 + 13.6)} fill={blend(door, RED_D, "#8A1218")} stroke={INK} width={0.8} />)}
+      <Line dots={ring(...leaf(wide * 0.9, z0 + 15), 1.2, 14)} fill={YELLOW} stroke={INK} width={0.8} />
+      {/* two steps and a small roof on brackets */}
+      <Block on={at} at={[MID - 13, Y0 - 9, 0]} size={[26, 9, 2.4]} tones={tonesOf("#C9CFDB", "#8E98AA", "#E6EAF1")} line={2} inner={0.8} /><Block on={at} at={[MID - 11, Y0 - 5, 2.4]} size={[22, 5, 2.4]} tones={tonesOf("#C9CFDB", "#8E98AA", "#E6EAF1")} line={2} inner={0.8} />
+      <Block on={at} at={[MID - 13, Y0 - 8, 39]} size={[26, 8, 2.4]} tones={tonesOf(TILE, TILE_D, TILE_L)} line={2.2} inner={0.8} />{[-11, 11].map((u) => <Line key={u} dots={[at(MID + u, Y0, 33), at(MID + u, Y0 - 6, 39)]} isOpen stroke={WOOD_D} width={2} />)}
+    </>
+  );
+};
+
+export const HouseObject: Draw = ({ t }) => {
+  const door = soft(t, 24, 50);
+  const lit = (from: number) => soft(t, from, from + 16);
+  const [walls, roof] = [soft(t, 0, 24), soft(t, 18, 34)];
+  const [chimneyX, chimneyY] = [MID + 8, 38];
+  const foot = (x: number) => RIDGE + 3 - (x - MID) * STEEP; // height of the tiles at x
+  const smoke = at(chimneyX + 4, chimneyY + 4, RIDGE + 17);
+  const eave = [slope(Y0 - OVER, 1), slope(Y1 + OVER, 1)];
+  /* the two boards of the gable meet at the ridge */
+  const board = (x: number, drop: number) => at(x, Y0 - OVER, RIDGE + 3 - Math.abs(x - MID) * STEEP - drop);
+  const [boardFrom, boardTo] = [X0 - OUT, X1 + OUT];
+  const pipe = [at(X1 + OUT, Y0 - 1, EAVES - 7), at(X1 + 1, Y0 + 1.4, EAVES - 13), at(X1 + 1, Y0 + 1.4, 1)];
+  return (
+    <>
+      <PlateBase on={at} box={[-72, -50, 66, 62]} top={LAWN} front={LAWN_D} right="#3F8A5A" high={5}>
+        {Array.from({ length: 30 }, (_, i) => { const [u, v] = at(-68 + ((i * 47) % 130), -40 + ((i * 29) % 96)); return <path key={i} d={`M${f(u - 1.4)} ${f(v)} l0.6 -2.4 M${f(u + 0.6)} ${f(v)} l0.4 -3 M${f(u + 2)} ${f(v)} l1.2 -2`} stroke={LAWN_D} strokeWidth="0.9" strokeLinecap="round" />; })}
+        {/* path of slabs to the door */}
+        {[0, 1, 2, 3].map((i) => <Line key={i} dots={[at(MID - 8, -45 + i * 8.4), at(MID + 8, -45 + i * 8.4), at(MID + 8, -38 + i * 8.4), at(MID - 8, -38 + i * 8.4)]} fill="#D8DCE4" stroke="#8E98AA" width={1} />)}
+      </PlateBase>
+      <Line dots={[at(X0, Y0 - 1), at(X1 + 1, Y0 - 1), at(X1 + 9, Y1 + 4), at(X1 - 6, Y1 + 4)]} fill={INK} opacity={0.16} />
+      {[[54, 40, 1.5], [-62, 30, 1.2]].map(([x, y, size], i) => <g key={x} {...growFrom(soft(t, 6 + i * 4, 22 + i * 4), ...at(x, y))}><RoundTree at={at(x, y)} t={t} size={size} tones={LEAF} /></g>)}
       {/* smoke: soft puffs that grow and thin out */}
       {[0, 1, 2, 3].map((i) => {
-        const p = loop(t + 66, i * 20, 80);
-        const there = puff(p, 0.3) * soft(t, 0, 20);
-        return there > 0.004 && <circle key={i} cx={145 + Math.sin(p * 3 + 0.4) * 9 * p + p * 8} cy={31 - p * 27} r={3.4 + p * 5.6} fill={PAPER} stroke={GREY} strokeWidth="1.8" opacity={there} />;
+        const p = loop(t + 90, i * 30, 120);
+        const there = puff(p, 0.3) * soft(t, 26, 44);
+        return there > 0.004 && <circle key={i} cx={f(smoke[0] + Math.sin(p * 3 + 0.4) * 6 * p + p * 7)} cy={f(smoke[1] - 2 - p * 25)} r={f(2.6 + p * 4.4)} fill={PAPER} stroke={GREY} strokeWidth="1.6" opacity={there} />;
       })}
-      {/* chimney: bricks, cap, collar */}
-      <g {...line}>
-        <rect x="135" y="42" width="20" height="46" fill="#C9553B" strokeWidth="4.4" />
-        <path d="M148.6 44.4 H152.8 V86 H148.6 Z" fill="#9C3A25" stroke="none" />
-        <path d="M137 50 H153 M137 56 H153 M137 62 H153 M137 68 H153 M142 44 V50 M148 50 V56 M142 56 V62 M148 62 V68 M142 68 V74" stroke="#F0C9B4" strokeWidth="1.1" strokeLinecap="butt" />
-        <rect x="131" y="36" width="28" height="7.4" rx="1.6" fill={GREY} strokeWidth="3.4" /><path d="M134 38.4 h14" stroke={PAPER} strokeWidth="1.4" />
+      <g {...growUp(walls, at(X0, Y0)[1])}>
+        {/* side wall and gable wall on their stone foot */}
+        <Line dots={[at(X0, Y0, 0), at(X0, Y0, EAVES), at(MID, Y0, RIDGE), at(MID, Y1, RIDGE), at(X1, Y1, EAVES), at(X1, Y1, 0), at(X1, Y0, 0)]} fill={WALL} stroke={INK} width={4.6} />
+        <Line dots={rect(right, Y0, 0, Y1, EAVES + 1)} fill={WALL_D} stroke={INK} width={1.4} /><Line dots={rect(right, Y0 + 0.6, 0.6, Y1 - 0.6, 6)} fill="#9C968A" /><Line dots={[right(Y0, 6), right(Y1, 6)]} isOpen stroke={INK} width={0.9} />
+        <Line dots={[front(X0, 0), front(X0, EAVES), front(MID, RIDGE), front(X1, EAVES), front(X1, 0)]} fill={WALL} stroke={INK} width={1.4} />
+        <Line dots={rect(front, X0 + 0.8, 0.6, X1 - 0.6, 6)} fill="#C9C4B8" /><Line dots={[front(X0, 6), front(X1, 6)]} isOpen stroke={INK} width={0.9} />{[-40, -30, -21, 6, 15, 25].map((x, i) => <Line key={x} dots={[front(x, i % 2 ? 0.8 : 3), front(x, i % 2 ? 3 : 5.6)]} isOpen stroke="#8F897C" width={0.9} />)}<Line dots={[front(X0 + 1, 3), front(MID - 11, 3)]} isOpen stroke="#8F897C" width={0.8} /><Line dots={[front(MID + 12, 3), front(X1 - 1, 3)]} isOpen stroke="#8F897C" width={0.8} />
+        {[[-40, 44], [-16, 48], [20, 45], [-26, 66], [6, 70]].map(([x, z]) => <Line key={x} dots={[front(x, z), front(x + 4, z)]} isOpen stroke="#E9DCC0" width={1.1} />)}
+        <Line dots={[front(X0 + 1.4, 40), front(X0 + 1.4, 8)]} isOpen stroke={WALL_L} width={1.6} />
+        <HouseWindow on={right} u={8} z={18} glow={lit(20)} t={t} isDark /><HouseWindow on={right} u={33} z={18} glow={lit(26)} t={t} isDark />
+        <HouseWindow on={front} u={-37} z={18} glow={lit(14)} t={t} /><HouseWindow on={front} u={12} z={18} glow={lit(18)} t={t} />
+        <HouseWindow on={front} u={MID - 5.5} z={52} glow={lit(23)} t={t} hasBox={false} />
+        <Entrance door={door} />
       </g>
-      {/* walls: front, shade under the eaves and on the right, stone foot */}
-      <rect x="38" y="96" width="124" height="85" fill={WALL} {...line} strokeWidth="5" />
-      <path d="M152 98 H159.6 V179 H152 Z" fill={WALL_D} /><path d="M40.6 100 H159.4 V108.6 H40.6 Z" fill={INK} opacity="0.13" />
-      <path d="M40.6 166 H159.4 V179 H40.6 Z" fill="#C9C4B8" /><path d="M40.6 166 H159.4 M40.6 172.6 H84 M118 172.6 H159.4 M54 166 V172.6 M70 172.6 V179 M130 166 V172.6 M144 172.6 V179" stroke="#8F897B" strokeWidth="1.3" />
-      {/* gable: tiles cut to it, shaded half, round window */}
-      <path d={linePath(GABLE)} fill={BLUE} />
-      <Shape on={plain} dots={[[100, 37], [175, 37], [175, 103], [100, 103]]} within={GABLE} fill={BLUE_D} />
-      <path d={TILES} fill="none" stroke={BLUE_L} strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
-      <Shape on={plain} dots={[[20, 98], [180, 98], [180, 103], [20, 103]]} within={GABLE} fill={INK} opacity={0.18} />
-      <circle cx="100" cy="76" r="12.6" fill={PAPER} {...line} strokeWidth="3.6" />
-      <circle cx="100" cy="76" r="9.2" fill={blend(lit(8), SKY, YELLOW)} {...line} strokeWidth="1.8" />
-      <path d="M94 81 L101.6 67.6 H105 L97.4 83 Z" fill={blend(lit(8), PAPER, YELLOW_L)} /><path d="M100 67 V85 M91 76 H109" stroke={INK} strokeWidth="2" />
-      {/* barge boards: one strip from eave to eave, mitred at the ridge */}
-      <path d="M13 104 L100 25 L187 104 L178.6 113 L100 41.6 L21.4 113 Z" fill={BLUE_D} {...line} strokeWidth="4.8" />
-      <path d="M17.6 104.2 L100 29.4 L182.4 104.2 L180.4 106.4 L100 33.6 L19.6 106.4 Z" fill={BLUE_L} /><path d="M100 26.6 V40" stroke={INK} strokeWidth="1.8" />
-      <Window x={49} lit={lit(15)} stir={stir} /><Window x={128} lit={lit(24)} stir={-stir} />
-      {/* door: frame, lit hall with a coat hook board, leaf */}
-      <g {...line}>
-        <rect x="83" y="116" width="35" height="64" rx="1.6" fill={PAPER} strokeWidth="3.6" />
-        <rect x="86" y="119" width="29" height="60" fill={blend(door, "#4A2F2A", YELLOW_L)} strokeWidth="1.8" />
-        <g opacity={door}><path d="M87 168 H114 V178 H87 Z" fill="#C98B52" stroke="none" /><path d="M87 168 H114 M104 131 h8 M106 131 v3 M110 131 v3" strokeWidth="1.5" /><path d="M105 168 v-9 h7 v9" fill={GREEN} strokeWidth="1.5" /><path d="M100.6 120 v4" strokeWidth="1.4" /><circle cx="100.6" cy="126" r="2.4" fill={YELLOW} strokeWidth="1.3" /></g>
-        <path d={quad(0, 119, 1, 179)} fill={RED} strokeWidth="2.8" />
-        <path d={quad(0.16, 125, 0.84, 141)} fill={blend(door, SKY, "#A9C4F5")} strokeWidth="1.6" /><path d={linePath([leaf(0.5, 125), leaf(0.5, 141)], true)} strokeWidth="1.5" />
-        <path d={`${quad(0.16, 147, 0.45, 172)} ${quad(0.55, 147, 0.84, 172)}`} fill={RED_D} strokeWidth="1.3" />
-        <circle cx={leaf(0.9, 152)[0]} cy={leaf(0.9, 152)[1]} r="2.3" fill={YELLOW} strokeWidth="1.5" />
-        {/* step */}
-        <rect x="79" y="178" width="43" height="5.4" rx="1.6" fill={GREY} strokeWidth="2.8" /><path d="M83 180 h22" stroke={PAPER} strokeWidth="1.3" />
+      {/* roof: tiles, ridge, skylights, chimney, gutter, the boards of the gable */}
+      <g {...growUp(walls, at(X0, Y0)[1])}>
+          <Line dots={[slope(Y0 - OVER, 0), slope(Y1 + OVER, 0), slope(Y1 + OVER, 1), slope(Y0 - OVER, 1)]} fill={TILE} stroke={INK} width={4.6} />
+          {TILES.map((dots, i) => <Line key={i} dots={dots} isOpen stroke={i % 3 === 1 ? TILE_L : TILE_D} width={1} />)}
+          <Line dots={[slope(Y0 - OVER, 0.03, 1), slope(Y1 + OVER, 0.03, 1)]} isOpen stroke={INK} width={4.4} /><Line dots={[slope(Y0 - OVER, 0.03, 1), slope(Y1 + OVER, 0.03, 1)]} isOpen stroke={TILE_L} width={2} />
+          {[3, 23].map((y, i) => <React.Fragment key={y}><Line dots={[slope(y, 0.5, 0.6), slope(y + 11, 0.5, 0.6), slope(y + 11, 0.78, 0.6), slope(y, 0.78, 0.6)]} fill="#5E6878" stroke={INK} width={2} /><Line dots={[slope(y + 1.6, 0.535, 0.6), slope(y + 9.4, 0.535, 0.6), slope(y + 9.4, 0.745, 0.6), slope(y + 1.6, 0.745, 0.6)]} fill={blend(lit(28 + i * 5), "#7FA6E4", YELLOW_L)} stroke={INK} width={1} /><Line dots={[slope(y + 2.6, 0.71, 0.6), slope(y + 6, 0.56, 0.6)]} isOpen stroke={PAPER} width={1.1} opacity={0.8} /></React.Fragment>)}
+          <Line dots={eave} isOpen stroke={INK} width={4.6} /><Line dots={eave} isOpen stroke="#9AA5B8" width={2} />
+          <g {...growUp(roof, at(chimneyX, chimneyY, foot(chimneyX + 8))[1])}>
+          {/* chimney: bricks down to the tiles, a lead collar round its foot, cap */}
+          <Line dots={[at(chimneyX, chimneyY, foot(chimneyX)), at(chimneyX, chimneyY, RIDGE + 14), at(chimneyX + 8, chimneyY + 8, RIDGE + 14), at(chimneyX + 8, chimneyY + 8, foot(chimneyX + 8)), at(chimneyX + 8, chimneyY, foot(chimneyX + 8))]} fill="#C9553B" stroke={INK} width={3} />
+          <Line dots={[at(chimneyX + 8, chimneyY, foot(chimneyX + 8)), at(chimneyX + 8, chimneyY, RIDGE + 14), at(chimneyX + 8, chimneyY + 8, RIDGE + 14), at(chimneyX + 8, chimneyY + 8, foot(chimneyX + 8))]} fill="#93382A" stroke={INK} width={1.1} />
+          {[-3, 1, 5, 9].map((z, i) => { const x = chimneyX + (i % 2 ? 2.6 : 5.4); return <React.Fragment key={z}><Line dots={[at(chimneyX + 0.6, chimneyY, RIDGE + z), at(chimneyX + 8, chimneyY, RIDGE + z), at(chimneyX + 8, chimneyY + 7.4, RIDGE + z)]} isOpen stroke="#F0C9B4" width={0.8} />{i < 3 && <Line dots={[at(x, chimneyY, RIDGE + z), at(x, chimneyY, RIDGE + z + 4)]} isOpen stroke="#F0C9B4" width={0.8} />}</React.Fragment>; })}
+          <Line dots={[at(chimneyX - 0.8, chimneyY - 0.4, foot(chimneyX - 0.8) + 3.4), at(chimneyX + 8.6, chimneyY - 0.4, foot(chimneyX + 8.6) + 3.4), at(chimneyX + 8.6, chimneyY + 8.6, foot(chimneyX + 8.6) + 3.4), at(chimneyX + 8.6, chimneyY + 8.6, foot(chimneyX + 8.6)), at(chimneyX + 8.6, chimneyY - 0.4, foot(chimneyX + 8.6)), at(chimneyX - 0.8, chimneyY - 0.4, foot(chimneyX - 0.8))]} fill="#9AA5B8" stroke={INK} width={1.5} />
+          <Block on={at} at={[chimneyX - 1.4, chimneyY - 1.4, RIDGE + 13]} size={[10.8, 10.8, 2.6]} tones={tonesOf(GREY, "#7C8594", "#E6EAF1")} line={2.2} inner={0.8} />
+          </g>
+          <Line dots={[board(boardFrom, 0), board(MID, 0), board(boardTo, 0), board(boardTo, 7), board(MID, 7), board(boardFrom, 7)]} fill={WOOD} stroke={INK} width={3.2} /><Line dots={[board(boardFrom + 0.8, 1.7), board(MID, 1.7), board(boardTo - 0.8, 1.7)]} isOpen stroke="#D9A071" width={1.2} /><Line dots={[board(MID, 0), board(MID, 7)]} isOpen stroke={INK} width={1.2} />
       </g>
-      {door > 0 && <path d={linePath(cutTo([[87, 184], [114, 184], [126, 190], [80, 190]], [[70, 184], [140, 184], [140, 189], [70, 189]]))} fill={YELLOW_D} opacity={0.25 * door} />}
-      <Bush x={33} side={-1} stir={stir} /><Bush x={168} side={1} stir={-stir} />
-      <path d="M8 184 H192" {...line} strokeWidth="5" />
+      {/* rain pipe at the corner */}
+      <g {...growUp(walls, at(X1, Y0)[1])}><Line dots={pipe} isOpen stroke={INK} width={4} /><Line dots={pipe} isOpen stroke="#B6BFCD" width={1.7} /></g>
+      {[[X0 - 6, Y0 - 5, 0.9], [X0 + 17, Y0 - 10, 0.72], [22, Y0 - 10, 0.86], [46, 10, 0.94]].map(([x, y, size], i) => <g key={x} {...growFrom(soft(t, 10 + i * 3, 24 + i * 3), ...at(x, y))}><Bush x={x} y={y} size={size} t={t} /></g>)}
+      {/* light of the hall on the path */}
+      {door > 0.02 && <Line dots={[at(MID - 7, Y0 - 9.4, 0.1), at(MID + 7, Y0 - 9.4, 0.1), at(MID + 13, Y0 - 26, 0.1), at(MID - 10, Y0 - 26, 0.1)]} fill={YELLOW_L} opacity={0.42 * door} />}
+      {/* fence with an open gate way, letter box on its post */}
+      <g {...growUp(soft(t, 16, 32), at(0, -42)[1])}>
+        <Fence from={-69} to={MID - 12} y={-42} /><Fence from={MID + 12} to={63} y={-42} />
+        <Block on={at} at={[MID - 24, -47, 0]} size={[3, 3, 14]} tones={tonesOf(WOOD, WOOD_D, "#D9A071")} line={2} inner={0.7} />
+        <Block on={at} at={[MID - 28, -48.6, 14]} size={[11, 7, 9]} tones={tonesOf(BLUE, BLUE_D, BLUE_L)} line={2.4} inner={0.9} /><Line dots={rect(frontWall(at, -48.6), MID - 26.2, 19.4, MID - 18.8, 20.8)} fill={INK} /><Line dots={ring(...at(MID - 22.5, -48.6, 16.4), 0.9, 12)} fill={YELLOW} stroke={INK} width={0.6} />
+      </g>
     </>
   );
 };

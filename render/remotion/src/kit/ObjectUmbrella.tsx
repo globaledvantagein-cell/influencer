@@ -3,7 +3,7 @@ import { blend, loop, puff, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { type Dot, createTurn, linePath, ring, roundRect } from "./paperShapes";
 import { Box, Floor, Line, Slab, Tube } from "./SolidParts";
-import { curveDots, floorView } from "./solidShapes";
+import { curveDots, floorView, growFrom } from "./solidShapes";
 
 /**
  * Umbrella (insurance): the runner slides up the shaft, its stretchers push the eight ribs out and the cloth between them
@@ -153,9 +153,9 @@ export const UmbrellaObject: Draw = ({ t }) => {
       {/* rain far behind */}
       {[[14, 0], [188, 57], [24, 84], [178, 24], [7, 42], [194, 98]].map(([x, from], i) => { const p = loop(t + 140, from, 126); return rain > 0 && <Drop key={i} x={x} y={4 + p * (i % 2 ? 158 : 164)} size={i % 3 ? 0.62 : 0.8} grown={rain * Math.min(1, puff(p, 0.5) * 6)} />; })}
 
-      {homeIn > 0 && <g transform={`translate(${f((1 - homeIn) * -26)} 0)`} opacity={soft(homeIn, 0, 0.06)}><House lit={soft(t, 34, 60)} /></g>}
+      {homeIn > 0 && <g {...growFrom(homeIn, 28, 178)}><House lit={soft(t, 34, 60)} /></g>}
 
-      <g transform={`translate(0 ${f((1 - rise) * 9)}) rotate(${f(gust)} 100 170)`} opacity={soft(t, 0, 8)}>
+      <g transform={`translate(0 ${f((1 - rise) * 9)}) rotate(${f(gust)} 100 170)`} opacity={soft(t, 0, 3)}>
         {/* the far half: inside of the cloth with its ribs */}
         {inside.map(({ k }) => { const dots = fieldOf(frame, k, 0, 1, 0, 1); return <React.Fragment key={k}><Line dots={dots} fill={k % 2 ? NIGHT : NIGHT_L} stroke={INK} width={2 + 3 * open} /><Line dots={dots} fill={k % 2 ? NIGHT : "#173B80"} /><Line dots={fieldOf(frame, k, 0, 1, 0.92, 1)} fill={k === 3 ? YELLOW_D : NIGHT_L} /></React.Fragment>; })}
         {Array.from({ length: RIBS }, (_, k) => <React.Fragment key={k}><Line dots={steps(10).map((s) => frame.rib(k, 0.08 + s * 0.92))} isOpen stroke={INK} width={2.6} /><Line dots={steps(10).map((s) => frame.rib(k, 0.08 + s * 0.92))} isOpen stroke={STEEL} width={1} /></React.Fragment>)}
@@ -197,7 +197,7 @@ export const UmbrellaObject: Draw = ({ t }) => {
         })}
       </g>
 
-      {cardIn > 0 && <g transform={`translate(${f((1 - cardIn) * 26)} 0)`} opacity={soft(cardIn, 0, 0.06)}><Card tick={soft(t, 50, 72)} /></g>}
+      {cardIn > 0 && <g {...growFrom(cardIn, 168, 178)}><Card tick={soft(t, 50, 72)} /></g>}
 
       {/* drops from the outer tips */}
       {rain > 0 && open > 0.99 && [5, 1].map((k, i) => { const [x, y] = frame.rib(k, 1); const p = loop(t, 52 + i * 41, 88); const fall = Math.max(0, (p - 0.4) / 0.6); return p > 0 && <Drop key={k} x={x} y={y + 4 + Math.min(1, p / 0.4) * 5 + fall ** 2 * (158 - y)} size={0.3 + 0.42 * Math.min(1, p / 0.36)} grown={1 - soft(p, 0.93, 1)} />; })}

@@ -4,7 +4,7 @@ import { swell } from "./motion";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, reach } from "./objectStyle";
 import { type Dot, createView, layOn, ring, roundRect } from "./paperShapes";
 import { Line } from "./SolidParts";
-import { hullOf } from "./solidShapes";
+import { growFrom, hullOf } from "./solidShapes";
 
 /**
  * Sorting rubbish the German way: four wheeled bins (yellow for packaging, blue for paper, brown for bio waste, black for
@@ -179,10 +179,10 @@ export const RecyclingObject: Draw = ({ t }) => {
         const y = 34 + (128 - 34) * way ** 1.7 - toss(way) * 20;
         const tick = reach(c, [at + 44, at + 60, at + 78, at + 98], [0, 1, 1, 0]);
         return (
-          <g key={kind.word} transform={`translate(0 ${((1 - come) * 16).toFixed(2)})`} opacity={soft(come, 0, 0.4)}>
+          <g key={kind.word} {...growFrom(come, x, 176)}>
             <Bin
               index={i} kind={kind} lid={lid}
-              thing={p > 0 && p < 1 && <g transform={`translate(${(start + (x + 3 - start) * soft(way, 0, 0.86)).toFixed(2)} ${y.toFixed(2)}) rotate(${((1 - way) * (i % 2 ? -120 : 120)).toFixed(2)}) scale(${(0.35 + 0.65 * soft(p, 0, 0.3)).toFixed(3)})`} opacity={soft(p, 0, 0.2)}>{THINGS[i]}</g>}
+              thing={p > 0 && p < 1 && <g transform={`translate(${(start + (x + 3 - start) * soft(way, 0, 0.86)).toFixed(2)} ${y.toFixed(2)}) rotate(${((1 - way) * (i % 2 ? -120 : 120)).toFixed(2)}) scale(${(0.35 + 0.65 * soft(p, 0, 0.3)).toFixed(3)})`} opacity={Math.min(1, p * 14)}>{THINGS[i]}</g>}
             />
             {tick > 0.02 && (
               <g transform={`translate(${x + 3} ${(78 - tick * 7).toFixed(2)}) scale(${tick.toFixed(3)})`}>

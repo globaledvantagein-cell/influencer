@@ -159,7 +159,7 @@ export const TeacherObject: Draw = ({ t }) => {
         const from = BOOKS.slice(0, i).reduce((sum, book) => sum + book.high, 0) + (1 - p) * 26;
         const spine: Space = (u, v, w = 0) => floorView(x + u, 5 - w, from + high - v);
         return p > 0.02 && (
-          <g key={x} opacity={soft(t, at, at + 4)}>
+          <g key={x} opacity={soft(t, at, at + 2)}>
             <Block on={floorView} at={[x, 5, from]} size={[wide, 18, high]} tones={{ top: light, front: fill, left: PAPER, right: dark, back: fill, bottom: dark }} line={3.8} />
             {i !== 1 ? <><Mark on={spine} dots={[[4, 1.4], [4, high - 1.4]]} stroke={light} width={1.6} /><Mark on={spine} dots={[[8, 1.4], [8, high - 1.4]]} stroke={dark} width={1.4} /><Mark on={spine} dots={[[wide - 5, 1.4], [wide - 5, high - 1.4]]} stroke={dark} width={2} /><Patch on={spine} box={[14, high * 0.27, 36, high * 0.73]} round={1} fill={PAPER} stroke={INK} width={1} /></>
               : <><Mark on={spine} dots={[[1.4, 2.4], [wide - 5, 2.4], [wide - 5, high - 2.4], [1.4, high - 2.4]]} isClosed fill="#F6EBD2" stroke={INK} width={1.2} />{[4, 5.6].map((v) => <Mark key={v} on={spine} dots={[[3, v], [wide - 7, v]]} stroke="#CDB98E" width={0.7} />)}</>}

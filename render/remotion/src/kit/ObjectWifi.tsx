@@ -3,7 +3,7 @@ import { blend, lamp, loop, puff, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, SKY, YELLOW, YELLOW_D, YELLOW_L, reach } from "./objectStyle";
 import { type Dot, createTurn, createView, linePath, ring, roundRect } from "./paperShapes";
 import { Line, Slab, Tube } from "./SolidParts";
-import { curveDots, hullOf } from "./solidShapes";
+import { curveDots, growFrom, hullOf } from "./solidShapes";
 
 /**
  * Wi-Fi: a router seen from its back, where the sockets are. The network plug slides into the blue socket until its latch
@@ -46,7 +46,7 @@ const AERIALS: [x: number, lean: number][] = [[-56, -13], [-46, -4], [46, 4], [5
 const Aerial = ({ x, lean, t, order }: { x: number; lean: number; t: number; order: number }) => {
   const up = soft(t, 2 + order * 3, 26 + order * 3);
   const [jx, jy] = rear(x, 17);
-  const angle = lean * up + (1 - up) * (lean < 0 ? -58 : 58) + Math.sin(t / 26 + order * 1.7) * 0.5;
+  const angle = lean * up + (1 - up) * (lean < 0 ? -34 : 34) + Math.sin(t / 26 + order * 1.7) * 0.5;
   return (
     <>
       {/* knuckle that is screwed on, then the hinge */}
@@ -174,7 +174,7 @@ export const WifiObject: Draw = ({ t }) => {
       {t > ON - 3 && t < ON + 26 && [-52, 0, 52].map((a) => { const p = (t - ON + 3) / 29; return <path key={a} d={`M0 ${-11 - soft(p, 0, 1) * 5} V${-14 - soft(p, 0, 1) * 7}`} stroke={YELLOW_D} strokeWidth="2.4" strokeLinecap="round" opacity={puff(p, 0.35)} transform={`translate(${px} ${py + 2}) rotate(${a})`} />; })}
 
       {/* phone, leaning, woken by the wave */}
-      <g opacity={soft(t, 4, 18)}>
+      <g {...growFrom(soft(t, 4, 20), 183, 179)}>
         <ellipse cx="183" cy="179" rx="12" ry="2.8" fill={INK} opacity="0.2" />
         <Slab on={phoneOn} dots={PHONE} back={-3.4} front={0} fill={BLACK} dark={INK} light={BLACK_L} face={INK} line={3}>
           <Line dots={SCREEN.map(([x, y]) => phoneOn(x, y))} fill={blend(reached, "#222B44", SKY)} />

@@ -17,7 +17,7 @@ export const createPlane = (view: View, origin: V, u: V, v: V) => {
     view, at, u, v,
     path: (points: Pt[], isOpen = false, out = 0) => view.d(points.map(([x, y]) => at(x, y, out)), isOpen),
     rect: (x0: number, y0: number, x1: number, y1: number, out = 0) => view.d([at(x0, y0, out), at(x1, y0, out), at(x1, y1, out), at(x0, y1, out)]),
-    round: (x0: number, y0: number, x1: number, y1: number, r: number, out = 0) => view.d(roundedRect(x1 - x0, y1 - y0, r, 7).map(([x, y]) => at(x0 + x, y0 + y, out))),
+    round: (x0: number, y0: number, x1: number, y1: number, r: number, out = 0) => view.d(roundedRect(x1 - x0, y1 - y0, r, 14).map(([x, y]) => at(x0 + x, y0 + y, out))),
     circle: (x: number, y: number, r: number, out = 0, n = 40) => view.d(range(n).map((i) => at(x + Math.cos((i / n) * 2 * Math.PI) * r, y + Math.sin((i / n) * 2 * Math.PI) * r, out))),
     lines: (list: [number, number, number, number][], out = 0) => list.map(([x0, y0, x1, y1]) => view.d([at(x0, y0, out), at(x1, y1, out)], true)).join(" "),
   };
