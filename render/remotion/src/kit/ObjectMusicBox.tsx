@@ -1,6 +1,7 @@
 import { soft } from "./calm";
 import { LANES, PINS, PLAY, TURN, notesAt, pinAngle, toothAt, tuneAt } from "./musicBoxMotion";
 import { type Draw, INK, PAPER, minJerk, reach } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A music box: the lid opens, the wire frees the fan and the pinned cylinder plays "Alle meine Entchen" on a steel comb.
@@ -79,11 +80,11 @@ export const MusicBoxObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <defs>
-        <clipPath id="mbox-lid"><path d={frame(0.12, 0.86, 11)} /></clipPath>
-        <clipPath id="mbox-cyl"><rect x={X0} y={CY - CR - 5} width={X1 - X0} height={TIP - CY + CR + 5} /></clipPath>
-        <linearGradient id="mbox-roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={BRASS_D} /><stop offset="0.32" stopColor={BRASS_L} /><stop offset="0.55" stopColor={BRASS} /><stop offset="1" stopColor="#7E5A18" /></linearGradient>
-        <linearGradient id="mbox-tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F1F4F8" /><stop offset="0.5" stopColor={STEEL} /><stop offset="1" stopColor="#A5AFBD" /></linearGradient>
-        <linearGradient id="mbox-sun" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFD27A" stopOpacity="0" /><stop offset="0.5" stopColor="#FFD27A" stopOpacity="0.75" /><stop offset="1" stopColor="#FFD27A" stopOpacity="0" /></linearGradient>
+        <Own.clipPath id="mbox-lid"><path d={frame(0.12, 0.86, 11)} /></Own.clipPath>
+        <Own.clipPath id="mbox-cyl"><rect x={X0} y={CY - CR - 5} width={X1 - X0} height={TIP - CY + CR + 5} /></Own.clipPath>
+        <Own.linearGradient id="mbox-roll" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={BRASS_D} /><stop offset="0.32" stopColor={BRASS_L} /><stop offset="0.55" stopColor={BRASS} /><stop offset="1" stopColor="#7E5A18" /></Own.linearGradient>
+        <Own.linearGradient id="mbox-tooth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F1F4F8" /><stop offset="0.5" stopColor={STEEL} /><stop offset="1" stopColor="#A5AFBD" /></Own.linearGradient>
+        <Own.linearGradient id="mbox-sun" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFD27A" stopOpacity="0" /><stop offset="0.5" stopColor="#FFD27A" stopOpacity="0.75" /><stop offset="1" stopColor="#FFD27A" stopOpacity="0" /></Own.linearGradient>
       </defs>
       <g>
         <g transform={`translate(${hold(fx).toFixed(3)} ${hold(fy).toFixed(3)}) scale(${zoom.toFixed(4)})`}>
@@ -92,12 +93,12 @@ export const MusicBoxObject: Draw = ({ t }) => {
           {inside && (
             <g>
               <path d={frame(0, 1, 0)} fill={WOOD} {...line} strokeWidth="3.6" /><path d={frame(0.05, 0.94, 5)} fill="none" stroke={BRASS} strokeWidth="1.3" /><path d={frame(0.12, 0.86, 11)} fill="#BFD9E6" {...line} strokeWidth="2" />
-              <g clipPath="url(#mbox-lid)">
+              <Own.g clipPath="url(#mbox-lid)">
                 <path d="M20 10 H180 V46 H20 Z" fill="#DCEBF3" /><path d="M20 60 H180 V84 H20 Z" fill="#8FB1C2" />
                 <g opacity="0.62" transform={`translate(100 ${(96 - rise * 26).toFixed(2)}) scale(0.86)`}><Figure turn={turn} back bird={0.5 - 0.5 * Math.cos(s * 0.18)} /></g>
                 {range(2).map((i) => <path key={i} d={`M${44 + i * 92} 8 h${12 - i * 5} l-22 78 h${-12 + i * 5} Z`} fill={PAPER} opacity="0.4" />)}
-                {glow > 0 && <rect x={-10 + ((c - 296) / 122) * 150} y="8" width="64" height="80" fill="url(#mbox-sun)" opacity={glow} />}
-              </g>
+                {glow > 0 && <Own.rect x={-10 + ((c - 296) / 122) * 150} y="8" width="64" height="80" fill="url(#mbox-sun)" opacity={glow} />}
+              </Own.g>
               {/* folding stay */}
               <path d="M171 90 L181 70 L172 50" fill="none" {...line} strokeWidth="4" /><path d="M171 90 L181 70 L172 50" fill="none" stroke={BRASS} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" /><circle cx="181" cy="70" r="2" fill={BRASS_L} stroke={INK} strokeWidth="1" />
             </g>
@@ -110,13 +111,13 @@ export const MusicBoxObject: Draw = ({ t }) => {
           {/* cylinder: shadow, bearings, wheel, pins */}
           <path d={`M${X0 - 4} ${CY + 6} H${X1 + 4} V${CY + 26} H${X0 - 4} Z`} fill={INK} opacity="0.35" />
           <path d={`M${X1} ${CY - 5} h7 v-4 h6 v18 h-6 v-4 h-7 Z`} fill={STEEL} {...line} strokeWidth="1.6" />
-          <rect x={X0} y={CY - CR} width={X1 - X0} height={CR * 2} fill="url(#mbox-roll)" {...line} strokeWidth="2.2" />
-          <g clipPath="url(#mbox-cyl)">
+          <Own.rect x={X0} y={CY - CR} width={X1 - X0} height={CR * 2} fill="url(#mbox-roll)" {...line} strokeWidth="2.2" />
+          <Own.g clipPath="url(#mbox-cyl)">
             {/* the seam of the brass sheet and faint lane rings */}
             {range(LANES).map((i) => <path key={i} d={`M${laneX(i)} ${CY - CR + 1} V${CY + CR}`} stroke="#8D6A22" strokeWidth="0.35" opacity="0.7" />)}
             {(() => { const a = pinAngle({ lane: 0, at: 402, tune: false }, s); return a > -48 && a < 128 ? <path d={`M${X0} ${roll(a, CR).toFixed(2)} H${X1}`} stroke="#8D6A22" strokeWidth="0.9" /> : null; })()}
             {PINS.map((pin, i) => { const a = pinAngle(pin, s); if (a < -48 || a > 129) return null; const x = laneX(pin.lane); const y0 = roll(a, CR); const y1 = roll(a, CR + 2.5); const lean = pin.tune && i === 8 ? 0.8 : 0; return <g key={i}><path d={`M${x} ${y0.toFixed(2)} l2.3 1.5`} stroke="#6B4C12" strokeWidth="0.9" opacity="0.6" /><path d={`M${x} ${y0.toFixed(2)} L${x + lean} ${y1.toFixed(2)}`} stroke={INK} strokeWidth="2.1" strokeLinecap="round" /><path d={`M${x} ${y0.toFixed(2)} L${x + lean} ${y1.toFixed(2)}`} stroke={pin.tune ? "#FFFFFF" : "#D5DCE6"} strokeWidth="0.9" strokeLinecap="round" /></g>; })}
-          </g>
+          </Own.g>
           <g><rect x={X0 - 6} y={CY - CR - 2.5} width="6" height={CR * 2 + 5} rx="1" fill={BRASS} {...line} strokeWidth="1.8" />{range(40).map((i) => { const a = ((i * 9 + s * (360 / TURN)) % 360) - 50; return a < 130 ? <path key={i} d={`M${X0 - 5.4} ${roll(a, CR + 2.2).toFixed(2)} h4.8`} stroke={BRASS_D} strokeWidth="0.9" /> : null; })}</g>
 
           {/* spring drum on an upright axle; the hole shows the coils opening */}
@@ -148,7 +149,7 @@ export const MusicBoxObject: Draw = ({ t }) => {
             return (
               <g key={lane}>
                 {shake > 0.02 && <><path d={body(-shake)} fill="#FFFFFF" stroke={INK} strokeWidth="0.6" opacity={Math.min(0.6, ring)} /><path d={body(shake)} fill="#FFFFFF" stroke={INK} strokeWidth="0.6" opacity={Math.min(0.6, ring)} /></>}
-                <path d={body(-lift)} fill="url(#mbox-tooth)" stroke={INK} strokeWidth="0.85" strokeLinejoin="round" />
+                <Own.path d={body(-lift)} fill="url(#mbox-tooth)" stroke={INK} strokeWidth="0.85" strokeLinejoin="round" />
                 <path d={`M${x - 0.7} ${(TIP + 3 - lift).toFixed(2)} V${TIP + 15}`} stroke={BRASS} strokeWidth="0.7" opacity="0.65" />
                 {lift > 0.02 && <path d={`M${x - 1.4} ${(TIP + 0.5 - lift).toFixed(2)} h2.8`} stroke="#FFFFFF" strokeWidth="0.9" opacity={Math.min(1, lift)} />}
               </g>

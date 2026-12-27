@@ -2,6 +2,7 @@ import { BEGIN, BIRDS, LOOP, PIN, STALKS, falconAt, flockOf, reedsAt } from "./f
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * Starlings over a lake at dusk: they rise from the reeds, dance, open a hole for a falcon, become a map pin that points
@@ -72,8 +73,8 @@ export const FlockObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
       <defs>
-        <linearGradient id="flock-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFC98C" /><stop offset="1" stopColor="#7F97CC" /></linearGradient>
-        <clipPath id="flock-lake-edge"><path d={ISLAND} /></clipPath>
+        <Own.linearGradient id="flock-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFC98C" /><stop offset="1" stopColor="#7F97CC" /></Own.linearGradient>
+        <Own.clipPath id="flock-lake-edge"><path d={ISLAND} /></Own.clipPath>
       </defs>
       <g>
         <circle cx="38" cy={SHORE - 4 + dusk * 7} r="12" fill="#FFC45C" stroke={INK} strokeWidth="1.8" />
@@ -85,10 +86,10 @@ export const FlockObject: Draw = ({ t: time }) => {
         {window > 0.02 && <circle cx="100" cy={SHORE - 5} r="13" fill="#FFD04A" opacity={0.34 * window} />}
         {house(93, 14, 8, "#FFF1D6", "#C4513B", true)}
         {/* lake with what it mirrors */}
-        <path d={ISLAND} fill="url(#flock-lake)" {...o} strokeWidth="3.6" /><g clipPath="url(#flock-lake-edge)"><ellipse cx="38" cy={SHORE + 9} rx="8" ry="9" fill="#FFF3CF" opacity="0.7" />
+        <Own.path d={ISLAND} fill="url(#flock-lake)" {...o} strokeWidth="3.6" /><Own.g clipPath="url(#flock-lake-edge)"><ellipse cx="38" cy={SHORE + 9} rx="8" ry="9" fill="#FFF3CF" opacity="0.7" />
         <path d={`M62 ${SHORE + 1} h13 v5 l-6.5 4 l-6.5 -4 Z M118 ${SHORE + 1} h14 v5 l-7 4 l-7 -4 Z M146 ${SHORE + 1} h8 v12 l-4 9 l-4 -9 Z`} fill="#5C6B94" opacity="0.4" />{window > 0.02 && <path d={`M97 ${SHORE + 2} h6 l1 10 h-8 Z`} fill="#FFD04A" opacity={0.7 * window} />}
         <path d={mirror} stroke={BIRD} strokeWidth="0.9" opacity="0.4" />
-        {range(9).map((i) => { const y = SHORE + 5 + i * 3.6; const x = L + ((rnd(i, 4) * W + s * (0.06 + 0.02 * i)) % W); return <path key={i} d={`M${x} ${y} h${12 + i * 2} M${x - 90} ${y + 1.4} h${9 + i * 2}`} stroke={PAPER} strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />; })}</g>
+        {range(9).map((i) => { const y = SHORE + 5 + i * 3.6; const x = L + ((rnd(i, 4) * W + s * (0.06 + 0.02 * i)) % W); return <path key={i} d={`M${x} ${y} h${12 + i * 2} M${x - 90} ${y + 1.4} h${9 + i * 2}`} stroke={PAPER} strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />; })}</Own.g>
         {Object.entries(buckets).sort().map(([key, d]) => { const [near, broad] = key.split("/").map(Number); return <path key={key} d={d} fill="none" stroke={tint("#4C4D68", BIRD, near)} strokeWidth={0.55 + near * 0.18 + broad * 0.24} strokeLinecap="round" strokeLinejoin="round" />; })}
         {/* the falcon: long pointed wings, folded in the dive */}
         {falcon && (() => { const [x, y] = at(falcon.x, falcon.y, falcon.z); const fold = 0.45 + 0.55 * Math.abs(falcon.k - 0.5) * 2; const slope = Math.atan2(150 - 260 * falcon.k, -190); return <g opacity={swell(falcon.k) ** 0.35} transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${((slope * 180) / Math.PI).toFixed(3)})`}><path d={`M7 0 Q4 -1.8 1 -1.6 L${-4 * fold - 3} ${-11 * fold} L-2.4 -1.4 L-8 -1.6 L-8 1.6 L-2.4 1.4 L${-4 * fold - 3} ${11 * fold} L1 1.6 Q4 1.8 7 0 Z`} fill="#4A3A3A" stroke={INK} strokeWidth="1.4" strokeLinejoin="round" /></g>; })()}

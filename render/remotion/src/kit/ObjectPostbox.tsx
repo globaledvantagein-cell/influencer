@@ -2,6 +2,7 @@ import { puff, soft } from "./calm";
 import { BLUE, BLUE_D, type Draw, GREY, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 import { flapAngle, flight, letterAt, poleSway, pushed } from "./postboxMotion";
 import { type Vec3, camera } from "./physics";
+import { Own } from "./ownIds";
 
 /**
  * Post box, as it stands on German pavements: a yellow box with a soft-cornered cover over a narrower skirt, on a
@@ -173,12 +174,12 @@ export const PostboxObject: Draw = ({ t }) => {
         {/* ---- narrow side: slot, flap, horn ---- */}
         <path d={quad(onNarrow, slotL - 3, slotT - 5, slotR + 3, slotT + 15, 0.6)} fill={YELLOW_D} {...thin} />
         <path d={quad(onNarrow, slotL, slotT, slotR, slotT + 12, 0.8)} fill={INK} />
-        <clipPath id="post-opening"><path d={quad(onNarrow, slotL - 1.4, slotT - 2, slotR + 1.4, slotT + 13.4, 0.8)} /></clipPath>
-        <g clipPath="url(#post-opening)">
+        <Own.clipPath id="post-opening"><path d={quad(onNarrow, slotL - 1.4, slotT - 2, slotR + 1.4, slotT + 13.4, 0.8)} /></Own.clipPath>
+        <Own.g clipPath="url(#post-opening)">
         <path d={cam.path([flapAt(slotL, 0), flapAt(slotR, 0), flapAt(slotR, 1), flapAt(slotL, 1)])} fill={f > 0.5 ? YELLOW_D : YELLOW} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
         {f < 0.9 && <path d={cam.path([flapAt(slotL + 4, 0.3), flapAt(slotL + 30, 0.3)], true)} stroke={YELLOW_L} strokeWidth="2" strokeLinecap="round" />}
         {f < 1.2 && <path d={cam.path([flapAt(slotL + 1, 0.94), flapAt(slotR - 1, 0.94)], true)} stroke={INK} strokeWidth="3.4" strokeLinecap="round" />}
-        </g>
+        </Own.g>
         {/* rain hood over the slot */}
         <path d={cam.path([onNarrow(slotL - 4, slotT - 6, 0.6), onNarrow(slotR + 4, slotT - 6, 0.6), onNarrow(slotR + 4, slotT - 0.6, 5.4), onNarrow(slotL - 4, slotT - 0.6, 5.4)])} fill={SIDE} {...thin} />
         <g transform={`${lay(onNarrow, NARROW / 2 - 2, 82, 0.6)} scale(1.34)`}><Horn /></g>

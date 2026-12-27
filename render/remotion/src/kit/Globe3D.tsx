@@ -3,6 +3,7 @@ import { interpolate } from "remotion";
 import { loop, puff, soft } from "./calm";
 import { EASE, clamp } from "./motion";
 import { COLORS } from "./theme";
+import { Own } from "./ownIds";
 
 /**
  * A real 3-D globe, drawn in SVG: about a thousand dots laid on a sphere (land only, from coarse continent
@@ -81,10 +82,10 @@ export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 
       {/* sphere body with a shaded side and an atmosphere ring */}
       <circle cx="100" cy="100" r={radius + 7} fill="none" stroke={COLORS.blue} strokeWidth="1.2" opacity="0.35" />
       <circle cx="100" cy="100" r={radius} fill="#0F2A5C" stroke={COLORS.ink} strokeWidth="5" />
-      <clipPath id="globe3d-clip">
+      <Own.clipPath id="globe3d-clip">
         <circle cx="100" cy="100" r={radius - 2.5} />
-      </clipPath>
-      <g clipPath="url(#globe3d-clip)">
+      </Own.clipPath>
+      <Own.g clipPath="url(#globe3d-clip)">
         <circle cx="76" cy="74" r={radius * 0.95} fill="#1B45A0" opacity="0.9" />
         <circle cx="62" cy="60" r={radius * 0.5} fill="#2F68D8" opacity="0.55" />
         {/* graticule: a few parallels and meridians, projected */}
@@ -99,7 +100,7 @@ export const Globe3D: React.FC<{ t: number; radius?: number }> = ({ t, radius = 
           if (z < 0.02) return null;
           return <circle key={i} cx={x} cy={y} r={0.9 + z * 0.9} fill="#DCE8FF" opacity={(0.25 + z * 0.75) * Math.min(1, (z - 0.02) * 9)} />;
         })}
-      </g>
+      </Own.g>
       {/* routes: great-circle arcs lifted off the surface, drawing towards Germany with a travelling dot */}
       {ORIGINS.map((from, n) => {
         const a = toVec(from);

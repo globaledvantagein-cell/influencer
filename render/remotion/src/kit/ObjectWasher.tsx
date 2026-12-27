@@ -2,6 +2,7 @@ import { blend, puff, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, RED, RED_D, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 import { DOOR_OPEN, DOOR_SHUT, LOOP, PIECES, doorAngle, drumAngle, drumSpeed, piece, spinRpm, tubShake } from "./washerMotion";
 import { type Vec3, camera } from "./physics";
+import { Own } from "./ownIds";
 
 /**
  * Washing machine: the 60 cm front loader of German kitchens and bathrooms, in its measured proportions (848 × 598 mm).
@@ -225,8 +226,8 @@ export const WasherObject: Draw = ({ t: time }) => {
 
         {/* ---- the hole: tub, drum, laundry, water, rubber seal ---- */}
         <path d={circle((x, y) => F(C[0] + x, C[1] + y, 0.4), HOLE + 5)} fill={CASE_D} stroke={INK} strokeWidth="2.6" />
-        <clipPath id="washer-hole"><path d={circle((x, y) => F(C[0] + x, C[1] + y, 0.4), HOLE + 1)} /></clipPath>
-        <g clipPath="url(#washer-hole)">
+        <Own.clipPath id="washer-hole"><path d={circle((x, y) => F(C[0] + x, C[1] + y, 0.4), HOLE + 1)} /></Own.clipPath>
+        <Own.g clipPath="url(#washer-hole)">
           <path d={circle((x, y) => F(C[0] + x, C[1] + y, 0.4), HOLE + 2)} fill={INK} />
           {drum}
           {water > 0 && <path d={cam.path([...Array.from({ length: 13 }, (_, i) => wet(-DRUM + (i * DRUM) / 6, DRUM + 1.4 - water * (DRUM - level) + Math.sin(i * 1.3 + t / 3) * Math.min(1, speed / 8) * 1.3)), wet(DRUM, DRUM + 12), wet(-DRUM, DRUM + 12)])} fill={BLUE_L} opacity="0.7" />}
@@ -238,7 +239,7 @@ export const WasherObject: Draw = ({ t: time }) => {
           <path d={circle((x, y) => F(C[0] + x, C[1] + y, -1), HOLE - 0.4)} fill="none" stroke={SEAL} strokeWidth="6.4" />
           <path d={circle((x, y) => F(C[0] + x + sx * 0.5, C[1] + y + sy * 0.5, -5), HOLE - 1.4)} fill="none" stroke={SEAL_D} strokeWidth="3" />
           <path d={circle((x, y) => F(C[0] + x, C[1] + y, -1), HOLE - 0.2, 190, 300)} fill="none" stroke="#A9B5BC" strokeWidth="1.8" strokeLinecap="round" />
-        </g>
+        </Own.g>
         <path d={circle((x, y) => F(C[0] + x, C[1] + y, 0.4), HOLE + 2.6)} fill="none" stroke={INK} strokeWidth="2.4" />
         {/* water running down inside the glass while it fills */}
         {c > 24 && c < 72 && [0, 1, 2].map((i) => { const k = Math.min(1, Math.max(0, (c - 24 - i * 6) / 34)); const [x0, y0] = cam.point(F(C[0] - 10 + i * 9, C[1] - GLASS + 5, -2)); return k > 0 && k < 1 ? <path key={i} d={`M${x0} ${y0} q${2 - i} ${k * 14} 0 ${k * 26} t0 ${k * 16}`} fill="none" stroke={SKY} strokeWidth="2.4" strokeLinecap="round" opacity={0.9 * puff(k)} /> : null; })}

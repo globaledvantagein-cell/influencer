@@ -2,6 +2,7 @@ import { BEGIN, BLADE, FIRST, IN, LENGTH, LINE, LOOP, NOSE, OPEN, PINS, PITCH, T
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { during, soften } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * A lock, twice: above, the cylinder cut open along the key, with pins, springs and the edge line on which they have to
@@ -26,7 +27,7 @@ const poly = (p: P2[], isOpen = false) => `M${p.map((q) => `${q[0].toFixed(2)} $
 const line = { stroke: INK, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
 const BLADE_SHAPE = (() => { const low = range(105).map((i): P2 => { const s = (i / 104) * BLADE; return [s * K, profile(s) * K]; }); return poly([[0, 0], [(BLADE - 1.6) * K, 0], [BLADE * K, 1.4 * K], ...low.reverse()]); })();
-const Hatch = ({ id }: { id: string }) => <pattern id={id} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V4.4" stroke={BRASS_DD} strokeWidth="1" opacity="0.55" /></pattern>;
+const Hatch = ({ id }: { id: string }) => <Own.pattern id={id} width="4.4" height="4.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V4.4" stroke={BRASS_DD} strokeWidth="1" opacity="0.55" /></Own.pattern>;
 
 export const LockObject: Draw = ({ t: time }) => {
   const t = Math.max(0, time) + BEGIN;
@@ -49,10 +50,10 @@ export const LockObject: Draw = ({ t: time }) => {
   const spring = (x: number, y0: number, y1: number) => poly(range(13).map((k): P2 => [x + (k === 0 || k === 12 ? 0 : k % 2 ? 2.9 : -2.9), y0 + ((y1 - y0) * k) / 12]), true);
   return (
     <g opacity={ease(time, 0, 5)}>
-      <defs><Hatch id="lock-hatch" /><clipPath id="lock-gap"><path d="M137 111 H147 V190 H137 Z" /></clipPath></defs>
+      <defs><Hatch id="lock-hatch" /><Own.clipPath id="lock-gap"><path d="M137 111 H147 V190 H137 Z" /></Own.clipPath></defs>
       {/* upper view: cylinder cut along the key */}
       <g transform={`translate(${((1 - up) * 50).toFixed(2)} 0)`}>
-        {(() => { const body = `M${FACE} 12 H193 V${EDGE + 13.6 * K} Q193 ${EDGE + 14.6 * K} 190 ${EDGE + 14.6 * K} H${FACE + 3} Q${FACE} ${EDGE + 14.6 * K} ${FACE} ${EDGE + 13.6 * K} Z`; return <><path d={body} fill={BRASS_D} {...line} strokeWidth="4" /><path d={body} fill="url(#lock-hatch)" /></>; })()}
+        {(() => { const body = `M${FACE} 12 H193 V${EDGE + 13.6 * K} Q193 ${EDGE + 14.6 * K} 190 ${EDGE + 14.6 * K} H${FACE + 3} Q${FACE} ${EDGE + 14.6 * K} ${FACE} ${EDGE + 13.6 * K} Z`; return <><path d={body} fill={BRASS_D} {...line} strokeWidth="4" /><Own.path d={body} fill="url(#lock-hatch)" /></>; })()}
         {/* chambers with springs, closing plugs and the long steel pins */}
         {pin.map(({ i, x, gap }) => { const top = EDGE + gap * K; const low = EDGE + 12 * K; return (
           <g key={i} strokeLinejoin="round"><rect x={x - 3.95} y={EDGE - 1} width="7.9" height={12 * K + 1} fill="#5B3D12" stroke={INK} strokeWidth="1.4" /><path d={spring(x, top + DRIVER * K, low)} fill="none" stroke={INK} strokeWidth="2.5" /><path d={spring(x, top + DRIVER * K, low)} fill="none" stroke="#E7ECF4" strokeWidth="1.1" /><rect x={x - 4.6} y={low} width="9.2" height="5" fill={BRASS_DD} stroke={INK} strokeWidth="1.4" /></g>

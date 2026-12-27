@@ -1,6 +1,7 @@
 import { blend, puff, soft } from "./calm";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, PAPER_D, RED, SKY, YELLOW, YELLOW_D, YELLOW_L, d, none, o } from "./objectStyle";
 import { BOTTLES, type BottleKind, LENGTH, LIE, LOOP, NEXT_CRATE, READ, STOP, accepted, beltRun, crateHeight, crateIn, crateLift, euro, fall, flight, insert, lifted, slip, total, turn, working } from "./pfandMotion";
+import { Own } from "./ownIds";
 
 /**
  * Bottle deposit machine (Pfandautomat), standing free, its side cut open. Bottles rise out of the crate and go into the
@@ -187,8 +188,8 @@ const Slip = ({ c }: { c: number }) => {
       <rect x="39" y="112.4" width="31" height="4.6" rx="2.3" fill={INK} stroke={STEEL} strokeWidth="1.4" />
       {s && (
         <g opacity={s.fade} transform={`translate(${s.x} ${s.y}) rotate(${s.tilt} 54.5 130)`}>
-          <clipPath id="pfand-slip"><rect x="36" y="114.8" width="37" height="60" /></clipPath>
-          <g clipPath={s.y > 0 ? undefined : "url(#pfand-slip)"}>
+          <Own.clipPath id="pfand-slip"><rect x="36" y="114.8" width="37" height="60" /></Own.clipPath>
+          <Own.g clipPath={s.y > 0 ? undefined : "url(#pfand-slip)"}>
             <g transform={`translate(0 ${114.6 - long * (1 - s.out)})`}>
               <path d={`M42 0 H67 V${long - 2} l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 l-2.5 2 l-2.5 -2 Z`} fill={PAPER} {...thin} strokeWidth={2.4} />
               <text x="54.5" y="8.6" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="5.5" fill={INK}>PFANDBON</text>
@@ -196,7 +197,7 @@ const Slip = ({ c }: { c: number }) => {
               <path d="M45 21.4 H64" stroke={STEEL_D} strokeWidth="1" strokeDasharray="2 1.4" />
               <text x="54.5" y="32" textAnchor="middle" fontFamily={FONT} fontWeight="700" fontSize="8.8" fill={GREEN_D}>{euro(s.cents)}</text>
             </g>
-          </g>
+          </Own.g>
         </g>
       )}
     </>
@@ -242,8 +243,8 @@ export const PfandObject: Draw = ({ t }) => {
       {/* a patch of shop floor */}
       <g transform={`translate(100 180) scale(${0.6 + 0.4 * soft(t, 0, 15)}) translate(-100 -180)`} opacity={soft(t, 0, 14)}>
         <path d={FLOOR_PATCH} fill="#CBD3E1" />
-        <clipPath id="pfand-floor"><path d={FLOOR_PATCH} /></clipPath>
-        <g clipPath="url(#pfand-floor)"><path d="M0 186.5 H200 M0 176 H200 M-14 200 L66 180 M34 200 L114 180 M82 200 L190 173 M130 200 L210 180" stroke="#AEB8CA" strokeWidth="1.4" /></g>
+        <Own.clipPath id="pfand-floor"><path d={FLOOR_PATCH} /></Own.clipPath>
+        <Own.g clipPath="url(#pfand-floor)"><path d="M0 186.5 H200 M0 176 H200 M-14 200 L66 180 M34 200 L114 180 M82 200 L190 173 M130 200 L210 180" stroke="#AEB8CA" strokeWidth="1.4" /></Own.g>
         <path d={FLOOR_PATCH} fill="none" {...o} strokeWidth={4} />
       </g>
       <g transform={`translate(0 ${rise * 46})`} opacity={soft(t, 0, 14)}>
@@ -254,13 +255,13 @@ export const PfandObject: Draw = ({ t }) => {
           <path d="M0 0 H80" {...thin} />
           <path d="M2 110 H78 V139 H2 Z" fill={STEEL_D} opacity="0.35" {...none} />
           {[0, 1, 2, 3].map((i) => <path key={i} d={`M50 ${117 + i * 5} H70`} stroke={INK} strokeWidth="2" strokeLinecap="round" />)}
-          <clipPath id="pfand-cut"><path d={CUT} /></clipPath>
-          <g clipPath="url(#pfand-cut)">
+          <Own.clipPath id="pfand-cut"><path d={CUT} /></Own.clipPath>
+          <Own.g clipPath="url(#pfand-cut)">
             <Inside c={c} />
-          </g>
+          </Own.g>
         </g>
-        <clipPath id="pfand-cut-page"><path d={CUT} transform={SIDE} /></clipPath>
-        <g clipPath="url(#pfand-cut-page)">
+        <Own.clipPath id="pfand-cut-page"><path d={CUT} transform={SIDE} /></Own.clipPath>
+        <Own.g clipPath="url(#pfand-cut-page)">
           {flying.filter((b) => !b.isWaiting && b.age > 14 && !fall(b.age).isDown).map(bottle)}
           {/* a red line looks for the code while the bottle turns; four corners close round it when it is found */}
           {read && (
@@ -278,32 +279,32 @@ export const PfandObject: Draw = ({ t }) => {
             <path d="M9 91 H72 V102 H9 Z" fill={BLUE_D} {...thin} />
             <path d="M12 94 H69" stroke={BLUE_L} strokeWidth="1.4" strokeLinecap="round" />
           </g>
-        </g>
+        </Own.g>
         <path d={CUT} transform={SIDE} fill="none" stroke={PAPER} strokeWidth="5.6" strokeLinejoin="round" />
         <path d={CUT} transform={SIDE} fill="none" {...thin} strokeWidth={2.4} />
         <Front c={c} t={t} />
         {/* what goes through the front: whole before it, behind it only as far as the opening shows it */}
-        <clipPath id="pfand-hole"><circle cx={HOLE[0]} cy={HOLE[1]} r="11" /></clipPath>
-        <g clipPath="url(#pfand-hole)">{inAir.filter((b) => b.age > 14).map(bottle)}</g>
+        <Own.clipPath id="pfand-hole"><circle cx={HOLE[0]} cy={HOLE[1]} r="11" /></Own.clipPath>
+        <Own.g clipPath="url(#pfand-hole)">{inAir.filter((b) => b.age > 14).map(bottle)}</Own.g>
         <Slip c={c} />
       </g>
       {/* the crate and its bottles */}
       {push > 0 && push < 1 && (
         <>
-          <clipPath id="pfand-gate"><path d={OPENING} /></clipPath>
-          <g clipPath="url(#pfand-gate)">{crate}</g>
+          <Own.clipPath id="pfand-gate"><path d={OPENING} /></Own.clipPath>
+          <Own.g clipPath="url(#pfand-gate)">{crate}</Own.g>
         </>
       )}
       {planeAt > 0 && (
         <g transform={`translate(0 ${-land * 40})`} opacity={soft(t, 3, 17) * (isNext ? soft(c, NEXT_CRATE, NEXT_CRATE + 14) : 1)}>
           {push === 0 ? <><CrateBack x={cx} y={cy} /><CrateInside x={cx} y={cy} /></> : null}
           {flying.filter((b) => b.isWaiting || b.age < 7).map(bottle)}
-          {push === 0 ? <CrateFront x={cx} y={cy} /> : <g clipPath="url(#pfand-before)">{crate}</g>}
+          {push === 0 ? <CrateFront x={cx} y={cy} /> : <Own.g clipPath="url(#pfand-before)">{crate}</Own.g>}
         </g>
       )}
-      <clipPath id="pfand-before"><path d={`M0 0 H${Math.max(cx + CRATE_SIZE.w + 2, 0)} V200 H0 Z`} /></clipPath>
-      <clipPath id="pfand-out"><path d={`M${HOLE[0] + 3} ${HOLE[1] + 12} L${HOLE[0] - 3} ${HOLE[1] - 12} L-20 60 V200 H60 Z`} /></clipPath>
-      {inAir.filter((b) => b.age >= 7).map((b) => (b.age > 14 ? <g key={b.start} clipPath="url(#pfand-out)">{bottle(b)}</g> : bottle(b)))}
+      <Own.clipPath id="pfand-before"><path d={`M0 0 H${Math.max(cx + CRATE_SIZE.w + 2, 0)} V200 H0 Z`} /></Own.clipPath>
+      <Own.clipPath id="pfand-out"><path d={`M${HOLE[0] + 3} ${HOLE[1] + 12} L${HOLE[0] - 3} ${HOLE[1] - 12} L-20 60 V200 H60 Z`} /></Own.clipPath>
+      {inAir.filter((b) => b.age >= 7).map((b) => (b.age > 14 ? <Own.g key={b.start} clipPath="url(#pfand-out)">{bottle(b)}</Own.g> : bottle(b)))}
       {/* what the last piece was worth */}
       {tagSize > 0.04 && tag && (
         <g transform={`translate(148 ${27 - soft(tag.age, 0, 18) * 5}) scale(${tagSize})`}>

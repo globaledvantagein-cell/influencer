@@ -1,5 +1,6 @@
 import { BEGIN, DROP, END, KNIFE, KNIFE_ARM, type Kind, LAND, LEAVE, LOOP, LYE, OVEN, SHAKER, SLIDE, SLIDE_TIME, SPEED, TIP, arriveAt, dropAt, kindOf, knifeAt, lookAt, mod, orderOf, placeOf, slideWay, smooth, tipAt } from "./breadovenMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A tunnel oven with its bakery line, one free-standing machine cut open along its side. Pretzels and rolls ride on a net
@@ -105,7 +106,7 @@ const RODS = range(8).map((i) => 45 + i * 17.2);
 const SHELL = (
   <g {...line} strokeWidth="2.4">
     <path d="M152 62 V22 H168 V62 Z" fill={STEEL} /><path d="M156 60 V24" stroke={STEEL_L} strokeWidth="2.6" /><path d="M149 40 H171 V46 H149 Z" fill={STEEL_D} strokeWidth="1.8" /><path d="M146 22 Q160 8 174 22 Z" fill={STEEL_D} />
-    <path d="M30 64 Q30 58 36 58 H174 Q180 58 180 64 V104 H172 V76 H38 V104 H30 Z" fill={STEEL} /><path d="M32.8 101 V64.8 Q32.8 61.4 36 61.4 H174 Q177.2 61.4 177.2 64.8 V101 H174.8 V73.2 H35.2 V101 Z" fill="url(#oven-wool)" stroke="none" />
+    <path d="M30 64 Q30 58 36 58 H174 Q180 58 180 64 V104 H172 V76 H38 V104 H30 Z" fill={STEEL} /><Own.path d="M32.8 101 V64.8 Q32.8 61.4 36 61.4 H174 Q177.2 61.4 177.2 64.8 V101 H174.8 V73.2 H35.2 V101 Z" fill="url(#oven-wool)" stroke="none" />
     <path d="M30 139 H38 V146 H172 V139 H180 V165 H30 Z" fill={STEEL} />
   </g>
 );
@@ -150,8 +151,8 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
   return (
     <g>
           {/* inside of the oven */}
-          <path d="M34 74 H176 V148 H34 Z" fill="url(#oven-inside)" /><path d={`${range(5).map((i) => `M34 ${80 + i * 7} H176`).join(" ")} ${range(5).flatMap((r) => range(12).map((c) => `M${36 + c * 12 + (r % 2) * 6} ${80 + r * 7} v7`)).join(" ")}`} stroke="#4E1A10" strokeWidth="0.8" opacity="0.55" />
-          {RODS.map((x) => <g key={x}><circle cx={x} cy="86" r="15" fill="url(#oven-glow)" opacity={f2(0.82 + 0.06 * glow)} /><path d={`M${x} 86 V77`} stroke={INK} strokeWidth="5.6" strokeLinecap="round" /><path d={`M${x} 86 V77`} stroke="#C2481B" strokeWidth="3.6" strokeLinecap="round" /><circle cx={x} cy="87" r="3" fill="#FFB14A" stroke={INK} strokeWidth={w(1.2)} /><circle cx={x - 0.7} cy="86.2" r="1.1" fill="#FFF0C0" /></g>)}
+          <Own.path d="M34 74 H176 V148 H34 Z" fill="url(#oven-inside)" /><path d={`${range(5).map((i) => `M34 ${80 + i * 7} H176`).join(" ")} ${range(5).flatMap((r) => range(12).map((c) => `M${36 + c * 12 + (r % 2) * 6} ${80 + r * 7} v7`)).join(" ")}`} stroke="#4E1A10" strokeWidth="0.8" opacity="0.55" />
+          {RODS.map((x) => <g key={x}><Own.circle cx={x} cy="86" r="15" fill="url(#oven-glow)" opacity={f2(0.82 + 0.06 * glow)} /><path d={`M${x} 86 V77`} stroke={INK} strokeWidth="5.6" strokeLinecap="round" /><path d={`M${x} 86 V77`} stroke="#C2481B" strokeWidth="3.6" strokeLinecap="round" /><circle cx={x} cy="87" r="3" fill="#FFB14A" stroke={INK} strokeWidth={w(1.2)} /><circle cx={x - 0.7} cy="86.2" r="1.1" fill="#FFF0C0" /></g>)}
 
           {/* legs, drip tray, drums, belt */}
           <path d="M-50 142 V212 M16 142 V212 M46 163 V212 M126 163 V212" stroke={INK} strokeWidth="6.4" strokeLinecap="round" /><path d="M-50 142 V210 M16 142 V210 M46 163 V210 M126 163 V210" stroke={STEEL_D} strokeWidth="2.6" /><path d="M-50 196 H16" stroke={INK} strokeWidth="4.4" /><path d="M-50 196 H16" stroke={STEEL_D} strokeWidth="1.6" />
@@ -166,7 +167,7 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
           <path d={`M-52 ${ROW + 10.8} ${range(8).map(() => "q15.25 1.2 30.5 0").join(" ")}`} fill="none" stroke={INK} strokeWidth={w(4.4)} /><path d={`M-52 ${ROW + 10.8} ${range(8).map(() => "q15.25 1.2 30.5 0").join(" ")}`} fill="none" stroke={STEEL} strokeWidth={w(2)} strokeDasharray="2.1 0.9" strokeDashoffset={f2(-links)} />
           {range(7).map((i) => <circle key={i} cx={-21.5 + i * 30.5} cy={ROW + 14.4} r="2.4" fill={STEEL_D} {...line} strokeWidth={w(1.4)} />)}
           <path d={`M36 ${ROW - 10.8} H174 V${ROW + 12} H36 Z`} fill="#E8601F" opacity="0.26" />
-          {RODS.map((x) => <g key={x}><circle cx={x} cy="141" r="10" fill="url(#oven-glow)" opacity={f2(0.7 + 0.06 * glow)} /><circle cx={x} cy="141" r="2.6" fill="#FFB14A" stroke={INK} strokeWidth={w(1.2)} /><circle cx={x - 0.6} cy="140.4" r="0.9" fill="#FFF0C0" /></g>)}
+          {RODS.map((x) => <g key={x}><Own.circle cx={x} cy="141" r="10" fill="url(#oven-glow)" opacity={f2(0.7 + 0.06 * glow)} /><circle cx={x} cy="141" r="2.6" fill="#FFB14A" stroke={INK} strokeWidth={w(1.2)} /><circle cx={x - 0.6} cy="140.4" r="0.9" fill="#FFF0C0" /></g>)}
 
           {/* the sheet of lye falls through the net into the tray, a pump brings it back up behind the belt */}
           {lyeOn > 0.02 && <path d={`M${LYE - 2.6} 90 Q${LYE - 1.7} 108 ${LYE - 1.8} ${ROW + 9} H${LYE + 1.8} Q${LYE + 1.7} 108 ${LYE + 2.6} 90 Z`} fill={LYE_C} stroke="#C9AE4C" strokeWidth={w(0.8)} opacity={f2(lyeOn * 0.9)} />}
@@ -184,7 +185,7 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
             return (
               <g key={j}>
                 {fall.isOnBelt && <ellipse fillOpacity={smooth((x - DROP) / SPEED, 0, 12)} cx={f2(px + 0.6)} cy={ROW + 3.6} rx={kind === "pretzel" ? 12.4 : 8.4} ry={kind === "pretzel" ? 6.6 : 3.8} fill="#2B1410" opacity="0.32" />}
-                <g clipPath={fall.isOnBelt ? undefined : "url(#oven-spout)"}><g transform={`translate(${f2(px)} ${f2(y)}) scale(${(2 - fall.squash).toFixed(4)} ${fall.squash.toFixed(4)})`}><Piece kind={kind} look={look} w={w} salted={x > SHAKER + (kind === "seed" ? 4 : 0)} glow={heat} isCooling={x > OVEN.to + 2} /></g></g>
+                <Own.g clipPath={fall.isOnBelt ? undefined : "url(#oven-spout)"}><g transform={`translate(${f2(px)} ${f2(y)}) scale(${(2 - fall.squash).toFixed(4)} ${fall.squash.toFixed(4)})`}><Piece kind={kind} look={look} w={w} salted={x > SHAKER + (kind === "seed" ? 4 : 0)} glow={heat} isCooling={x > OVEN.to + 2} /></g></Own.g>
                 {/* steam: a puff at the entrance, thin wisps while water leaves the dough, none at the end */}
                 {look.age > 20 && look.age < 160 && range(3).map((i) => <Wisp key={i} x={px - 5 + i * 5} y={ROW - 9} k={mod(s + i * 14 + j * 60, 42) / 42} seed={i + mod(j, 7)} power={0.5 * smooth(look.age, 20, 40) * (1 - smooth(look.age, 120, 160))} />)}
                 {/* crumbs fall through the net */}
@@ -227,12 +228,12 @@ const Machine = ({ s, zoom, from, to }: { s: number; zoom: number; from: number;
           <g transform={`rotate(${f3(tip)} ${PIVOT[0]} ${PIVOT[1]})`}><path d="M189 167 H237 L233 182 H193 Z" fill="#C98D55" {...line} strokeWidth={w(2.2)} /><path d={`${range(3).map((i) => `M${189.8 + i} ${170.6 + i * 3.6} H${236.2 - i}`).join(" ")}`} stroke="#8A5A2E" strokeWidth="1" /><path d={range(9).map((i) => `M${194.4 + i * 4.6} 167.6 l${f2((4 - i) * -0.1)} 13.6`).join(" ")} stroke="#E7B47C" strokeWidth="1.3" /><path d="M188 167 H238" stroke={INK} strokeWidth={w(4.4)} strokeLinecap="round" /><path d="M188 167 H238" stroke="#E7B47C" strokeWidth={w(2)} strokeLinecap="round" /></g>
           <g transform={`translate(${PIVOT[0]} ${PIVOT[1]}) rotate(${f3(tip)})`} {...line}><circle r="4.6" fill="#F5B921" strokeWidth={w(2)} /><path d="M-2.6 0 H2.6 M0 -2.6 V2.6" strokeWidth={w(1.4)} /></g>
           {/* the bread falls into the hopper on wheels under the oven, that takes it away below */}
-          {stored.filter((p) => p.age >= p.stay && p.age < p.stay + 20).map((p) => { const q = p.age - p.stay; const a = (tipAt(TIP + 12 + (6 - p.k) * 0.9) * Math.PI) / 180; const [dx, dy] = [SLOTS[p.k][0] - PIVOT[0], SLOTS[p.k][1] - PIVOT[1]]; const start: P = [PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a), PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a)]; const k = q / 20; return <g key={p.j} clipPath="url(#oven-hopper)"><g transform={`translate(${f2(mix(start[0], OPEN[0] + ((p.k % 3) - 1) * 6, Math.min(1, k * 1.5)))} ${f2(mix(start[1], OPEN[1] + 28, k * k))}) rotate(${f3((a * 180) / Math.PI - k * 60)})`}><Piece kind={p.kind} look={done(p.kind)} w={w} yaw={Math.PI} salted glow={0} isCooling /></g></g>; })}
+          {stored.filter((p) => p.age >= p.stay && p.age < p.stay + 20).map((p) => { const q = p.age - p.stay; const a = (tipAt(TIP + 12 + (6 - p.k) * 0.9) * Math.PI) / 180; const [dx, dy] = [SLOTS[p.k][0] - PIVOT[0], SLOTS[p.k][1] - PIVOT[1]]; const start: P = [PIVOT[0] + dx * Math.cos(a) - dy * Math.sin(a), PIVOT[1] + dx * Math.sin(a) + dy * Math.cos(a)]; const k = q / 20; return <Own.g key={p.j} clipPath="url(#oven-hopper)"><g transform={`translate(${f2(mix(start[0], OPEN[0] + ((p.k % 3) - 1) * 6, Math.min(1, k * 1.5)))} ${f2(mix(start[1], OPEN[1] + 28, k * k))}) rotate(${f3((a * 180) / Math.PI - k * 60)})`}><Piece kind={p.kind} look={done(p.kind)} w={w} yaw={Math.PI} salted glow={0} isCooling /></g></Own.g>; })}
           <g {...line} strokeWidth={w(2.4)}><path d="M136 192 H182 L175 212 H143 Z" fill="#4F8FA8" /><path d="M134 192 H184" strokeWidth={w(5)} /><path d="M134 192 H184" stroke="#8CC0D2" strokeWidth={w(2.2)} /><path d="M152 197 v11 M166 197 v11" strokeWidth={w(1.3)} /></g>
           {/* chute with what is sliding on it */}
           <g {...line} strokeWidth={w(2)}><path d={`M${SLIDE.x} 113 L${SLIDE.x + 16} 131 V149 L${SLIDE.x} 131 Z`} fill={STEEL} /><path d={`M${SLIDE.x + 2.4} 120.6 L${SLIDE.x + 13.6} 133.2 M${SLIDE.x + 2.4} 126 L${SLIDE.x + 13.6} 138.6`} stroke={STEEL_L} strokeWidth="1.3" /></g>
           {/* a piece that comes to the end of the belt lies over the chute, not under it */}
-          <g clipPath="url(#oven-exit)">{riders.filter((p) => p.x > SLIDE.x - 16 && isSeen(p.x)).map(({ j, kind, x }) => <g key={j} transform={`translate(${f2(x)} ${ROW + 1.5})`}><Piece kind={kind} look={lookAt(x, kind)} w={w} salted glow={0} isCooling /></g>)}</g>
+          <Own.g clipPath="url(#oven-exit)">{riders.filter((p) => p.x > SLIDE.x - 16 && isSeen(p.x)).map(({ j, kind, x }) => <g key={j} transform={`translate(${f2(x)} ${ROW + 1.5})`}><Piece kind={kind} look={lookAt(x, kind)} w={w} salted glow={0} isCooling /></g>)}</Own.g>
           {falling.map(({ j, kind, q }) => { const way = Math.min(SLIDE.length, slideWay(q)); const a = SLIDE.slope * smooth(way, -0.2, 6); const k = Math.max(0, (q - SLIDE_TIME) / LAND); const edge: P = [LEAVE + way * Math.cos(a) + 4 * smooth(way, 0, 10), ROW + 1.5 + way * Math.sin(a) + 1.5 * smooth(way, 0, 10)]; const goal = SLOTS[orderOf(j)]; const x = mix(edge[0], goal[0], k); const y = mix(edge[1], goal[1], k * k) - 3 * k * (1 - k); return <g key={j} transform={`translate(${f2(x)} ${f2(y)}) rotate(${f3(((a * 180) / Math.PI) * (1 - k))})`}><Piece kind={kind} look={done(kind)} w={w} yaw={Math.PI * smooth(q, 1, SLIDE_TIME + LAND)} salted glow={0} isCooling /></g>; })}
           <path d={`M${SLIDE.x} 131 L${SLIDE.x + 16} 149`} stroke={INK} strokeWidth={w(4.6)} strokeLinecap="round" /><path d={`M${SLIDE.x} 131 L${SLIDE.x + 16} 149`} stroke={STEEL_L} strokeWidth={w(2)} strokeLinecap="round" />
     </g>
@@ -265,23 +266,23 @@ export const BreadovenObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <pattern id="oven-wool" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#F2CC5B" /><path d="M0.6 1.4 q1 -1 2 0 M3 3.8 q0.8 -1 1.6 0" stroke="#C99A2A" strokeWidth="0.7" fill="none" /></pattern>
-        <linearGradient id="oven-inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8E3417" /><stop offset="0.45" stopColor="#6B2616" /><stop offset="1" stopColor="#A5431B" /></linearGradient>
-        <radialGradient id="oven-glow"><stop offset="0" stopColor="#FFB14A" stopOpacity="0.95" /><stop offset="0.45" stopColor="#FF7A2A" stopOpacity="0.4" /><stop offset="1" stopColor="#FF7A2A" stopOpacity="0" /></radialGradient>
-        <clipPath id="oven-spout"><path d="M-90 103 H-10 V140 H-90 Z" /></clipPath>
-        <clipPath id="oven-exit"><path d="M190 90 H240 V150 H190 Z" /></clipPath>
-        <clipPath id="oven-hopper"><path d="M60 60 H260 V193 H60 Z" /></clipPath>
-        <clipPath id="oven-lens"><circle r={LENS.r} /></clipPath>
-        <clipPath id="oven-floor"><path d={FLOOR} /></clipPath>
+        <Own.pattern id="oven-wool" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#F2CC5B" /><path d="M0.6 1.4 q1 -1 2 0 M3 3.8 q0.8 -1 1.6 0" stroke="#C99A2A" strokeWidth="0.7" fill="none" /></Own.pattern>
+        <Own.linearGradient id="oven-inside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8E3417" /><stop offset="0.45" stopColor="#6B2616" /><stop offset="1" stopColor="#A5431B" /></Own.linearGradient>
+        <Own.radialGradient id="oven-glow"><stop offset="0" stopColor="#FFB14A" stopOpacity="0.95" /><stop offset="0.45" stopColor="#FF7A2A" stopOpacity="0.4" /><stop offset="1" stopColor="#FF7A2A" stopOpacity="0" /></Own.radialGradient>
+        <Own.clipPath id="oven-spout"><path d="M-90 103 H-10 V140 H-90 Z" /></Own.clipPath>
+        <Own.clipPath id="oven-exit"><path d="M190 90 H240 V150 H190 Z" /></Own.clipPath>
+        <Own.clipPath id="oven-hopper"><path d="M60 60 H260 V193 H60 Z" /></Own.clipPath>
+        <Own.clipPath id="oven-lens"><circle r={LENS.r} /></Own.clipPath>
+        <Own.clipPath id="oven-floor"><path d={FLOOR} /></Own.clipPath>
       </defs>
       {/* a patch of tiled floor */}
-      <path d={FLOOR} fill="#E9DCC6" {...line} strokeWidth="2.6" /><g clipPath="url(#oven-floor)"><path d={`M0 186 H200 M0 191 H200 ${range(16).map((i) => `M${100 + (i - 7.5) * 13} 180 L${f2(100 + (i - 7.5) * 16.4)} 200`).join(" ")}`} stroke="#CDB792" strokeWidth="1.1" /></g><path d={FLOOR} fill="none" {...line} strokeWidth="2.6" />
+      <path d={FLOOR} fill="#E9DCC6" {...line} strokeWidth="2.6" /><Own.g clipPath="url(#oven-floor)"><path d={`M0 186 H200 M0 191 H200 ${range(16).map((i) => `M${100 + (i - 7.5) * 13} 180 L${f2(100 + (i - 7.5) * 16.4)} 200`).join(" ")}`} stroke="#CDB792" strokeWidth="1.1" /></Own.g><path d={FLOOR} fill="none" {...line} strokeWidth="2.6" />
       {/* warm air leaves the flue and floats away */}
       {range(4).map((i) => { const k = mod(s + i * 26.25, 105) / 105; return <path key={i} d={`M${f2(X0 + 160 * SIZE + 3 * Math.sin(k * 5 + i * 1.6) + k * 8)} ${f2(Y0 + 6 - k * 38)} q${f2(2 + k * 3)} -3 0 -6 t0 -6`} fill="none" stroke="#B9C4D6" strokeWidth={f2(2 + k * 2.4)} strokeLinecap="round" opacity={f2(0.75 * Math.sin(Math.PI * k))} />; })}
       <g transform={`translate(${X0} ${Y0}) scale(${SIZE})`}><Machine s={s} zoom={0.72} from={-70} to={240} /></g>
       {/* round magnifier */}
       {open > 0.02 && <g><g fill="none" strokeLinecap="round"><path d={lead} stroke={PAPER} strokeWidth="3.8" /><circle cx={f2(tx)} cy={f2(ty)} r={f2(spot * open)} stroke={PAPER} strokeWidth="3.8" /><path d={lead} stroke={INK} strokeWidth="1.6" /><circle cx={f2(tx)} cy={f2(ty)} r={f2(spot * open)} stroke={INK} strokeWidth="1.6" /></g><g transform={`translate(${LENS.x} ${LENS.y}) scale(${f4(open)})`}>
-        <g clipPath="url(#oven-lens)"><circle r={LENS.r} fill="#E9EFF1" /><g transform={`scale(${zoom.toFixed(4)}) translate(${f2(-lx)} ${f2(-ly)})`}><Machine s={s} zoom={zoom} from={lx - 30} to={lx + 30} /></g><path d="M-33 -13 A35.5 35.5 0 0 1 -13 -33" fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.7" /></g>
+        <Own.g clipPath="url(#oven-lens)"><circle r={LENS.r} fill="#E9EFF1" /><g transform={`scale(${zoom.toFixed(4)}) translate(${f2(-lx)} ${f2(-ly)})`}><Machine s={s} zoom={zoom} from={lx - 30} to={lx + 30} /></g><path d="M-33 -13 A35.5 35.5 0 0 1 -13 -33" fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.7" /></Own.g>
         <circle r={LENS.r} fill="none" stroke={INK} strokeWidth="7" /><circle r={LENS.r} fill="none" stroke="#F5B921" strokeWidth="2.6" />
       </g></g>}
     </g>

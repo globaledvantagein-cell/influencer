@@ -1,3 +1,10 @@
+# 27 December, night: the object round
+
+- **35 new objects**, built from photographs and real measures, every one passed by a strict reviewer who looks at every corner large. Office, study and work: ObjectsOffice.tsx. Home, street and seasons: ObjectsHome.tsx. Table in KIT.md, "Objects that work like the real thing"
+- **57 older objects redrawn** with real depth, clean corners and nothing hanging over an edge: first the papers (passport, card, ticket, contract, payslip, CV ...), then the plainest of the rest. Portraits on papers are empty photo fields now
+- **Every copy of an object on a page has its own ids** (`ownIds.tsx`), so the same object may stand in two neighbouring scenes
+- New tool `tools/showObjects.mjs`: objects large, at many moments, in one picture
+
 # 26 December: the 15 fixes from the 60 fps test, and seven new packs
 
 - **All 15 points are done**, see the commits on 26 December. New: words and object are measured on the page, so every effect knows where they stand

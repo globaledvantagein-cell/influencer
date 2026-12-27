@@ -1,5 +1,6 @@
 import { BAGS, type BagKind, CART_LENGTH, CART_X, DECK_Y, FOOT, LAST_BAG, NOSE_DOWN, SLOPE, STAND, STOP, TOUCH, bagAt, beltLift, beltWay, cartSink, cartSlack, chockAt, doorAt, fanAt, heightAt, legAt, liftAt, loaderAt, nodAt, sleeveAt, spoilerAt, trainAt, wayAt } from "./airportMotion";
 import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A free piece of land with a runway: a twin jet sinks more and more slowly, touches with its main wheels, lifts the
@@ -48,8 +49,7 @@ const Aircraft = ({ k, pitch, leg, noseLeg, lift, flap, spoiler, sleeve, fan, wh
         {/* tail: fin with rudder, far and near tailplane */}
         <path d="M-7.6 -5.8 C-9.6 -6 -10.4 -6.6 -11 -7.4 L-14.6 -12 H-17.3 L-15.9 -5.5 Z" fill={YELLOW} {...line} strokeWidth={w(2.6)} /><path d="M-11.2 -7.5 L-14.2 -11.5 H-15 L-12.6 -7 L-11.6 -6 H-9.6 C-10.4 -6.4 -10.8 -6.9 -11.2 -7.5 Z" fill="#FFE08A" /><path d="M-15.9 -11.8 L-14.3 -5.8" stroke={INK} strokeWidth={w(1)} /><path d="M-16.9 -10.2 C-15.6 -9.6 -14.6 -9.9 -13.3 -10.4 L-12.4 -9.2 C-14 -8.4 -15 -8 -16.5 -8.4 Z" fill={BLUE} />
         <path d={BODY} fill={PAPER} {...line} strokeWidth={w(2.8)} />
-        <clipPath id="airport-body"><path d={BODY} /></clipPath>
-        <g clipPath="url(#airport-body)">
+        <Own.g clipPath="url(#airport-body)">
           <path d="M-18 -4.4 C-12 -3.9 -9 -3.2 -4 -2.75 S8 -2.3 21 -2.5 V-1 H-18 Z" fill="#DDE3EE" />
           {/* one blue wave, no name */}
           <path d="M-18 -6.2 L-13.6 -6.2 C-11.4 -4.6 -8.6 -3.5 -5 -3.1 C-1 -2.7 2.4 -2.6 6 -2.1 L4 -1.4 L-6 -1.5 C-10 -2.2 -13 -3.4 -18 -4.4 Z" fill={BLUE} /><path d="M-12.6 -6.2 C-10.4 -4.7 -7.6 -3.8 -4.2 -3.4 C-1 -3 2.4 -2.9 6.4 -2.3" fill="none" stroke={YELLOW} strokeWidth="0.26" />
@@ -58,7 +58,7 @@ const Aircraft = ({ k, pitch, leg, noseLeg, lift, flap, spoiler, sleeve, fan, wh
           <path d="M15 -5.25 h0.95 q0.2 0 0.2 0.2 V-3.3 h-1.15 Z M-10.1 -5.2 h0.9 V-3.35 h-0.9 Z" fill="none" stroke={INK} strokeWidth={w(0.9)} /><path d="M15.4 -4.75 h0.36 v0.4 h-0.36 Z" fill="#33507E" />
           <path d="M3.1 -5.05 h0.62 v1.05 h-0.62 Z M-8.2 -3.5 h1.7 v1.25 h-1.7 Z" fill="none" stroke={INK} strokeWidth={w(0.6)} />
           <path d="M18.9 -4.95 V-2 M9.3 -5.9 V-1.9 M-5.4 -5.9 V-1.9" stroke="#B9C2D2" strokeWidth={w(0.7)} />
-        </g>
+        </Own.g>
         {/* cockpit windows, light on the belly side of the nose */}
         <path d="M16.9 -4.95 L18.05 -5.12 L18.95 -4.62 L18.35 -4.4 L16.95 -4.42 Z" fill="#1B2A4A" stroke={INK} strokeWidth={w(1)} strokeLinejoin="round" /><path d="M17.72 -5.06 L17.8 -4.42 M18.3 -5 L18.42 -4.42" stroke={PAPER} strokeWidth={w(0.7)} /><path d="M17.1 -4.85 L17.5 -4.9 L17.3 -4.55" fill="#7FA6F2" />
         {/* cargo door: opening with a lit hold, the panel swings out and up around its top edge */}
@@ -233,7 +233,7 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
 
   return (
     <g>
-      {isLens ? ground : <><path d={LAND} transform="translate(0 8)" fill="#8A5F42" {...line} strokeWidth="3" /><path d="M22 176 q3 3 7 2 M60 184 q5 2 9 0 M104 186 q4 2 9 0.4 M146 182 q5 0.6 8 -1.4 M176 174 q3 -1 5 -3" fill="none" stroke="#B98A62" strokeWidth="1.8" strokeLinecap="round" /><g clipPath="url(#airport-land)">{ground}</g><path d={LAND} fill="none" {...line} strokeWidth="3" /></>}
+      {isLens ? ground : <><path d={LAND} transform="translate(0 8)" fill="#8A5F42" {...line} strokeWidth="3" /><path d="M22 176 q3 3 7 2 M60 184 q5 2 9 0 M104 186 q4 2 9 0.4 M146 182 q5 0.6 8 -1.4 M176 174 q3 -1 5 -3" fill="none" stroke="#B98A62" strokeWidth="1.8" strokeLinecap="round" /><Own.g clipPath="url(#airport-land)">{ground}</Own.g><path d={LAND} fill="none" {...line} strokeWidth="3" /></>}
       {/* far side: trees, hangar, tower, wind sock, slope lamps, the terminal */}
       {row(182, 27, 5).filter(({ s }) => (s < 30 || s > 96) && s < STAND - 38).map(({ n, x: a }) => <Grow key={n} x={a} y={depthY(178)} r={14}><Tree n={n} /></Grow>)}
       <Grow x={x(52, 180)} y={depthY(176)} r={18}>{Hangar}</Grow><Grow x={x(84, 180)} y={depthY(176)} r={6}><Tower t={t} /></Grow><Grow x={x(STAND - 21, 180)} y={depthY(172)} r={6}><Tower t={t} /></Grow>
@@ -254,7 +254,7 @@ const World = ({ t, zoom }: { t: number; zoom: number }) => {
         {chock > 0 && (() => { const a = 123.2; const c = 60 * (1 - chock); return <g {...line} opacity={f2(Math.min(1, chock * 8))}><path d={`M${f2(a - 6 - c)} -1.2 H${f2(a - 30 - c)}`} stroke="#59627A" strokeWidth="0.8" /><path d={`M${f2(a - 4.1 - c)} 0.6 h-4.4 l0.6 -1.6 l3 -1.6 Z`} fill={YELLOW} strokeWidth="0.9" /><path d={`M${f2(a + 4.1 + c * 0.6)} 0.6 h4.4 l-0.6 -1.6 l-3 -1.6 Z`} fill={YELLOW} strokeWidth="0.9" /></g>; })()}
         {/* loader, bags on their way, baggage train in the near lane */}
         <Lift g={1 - smooth(at8(160), 176, 200)} x={160} y={0}><Loader t={t} /></Lift>
-        {doorAt(t) > 8 && <g clipPath="url(#airport-hold)">{bags.filter((b) => !b.at.inCart && (b.at.x > 98 || doorAt(t) > 88 || b.at.x - b.w / 2 > 83)).reverse().map((b) => put(b, 0))}</g>}
+        {doorAt(t) > 8 && <Own.g clipPath="url(#airport-hold)">{bags.filter((b) => !b.at.inCart && (b.at.x > 98 || doorAt(t) > 88 || b.at.x - b.w / 2 > 83)).reverse().map((b) => put(b, 0))}</Own.g>}
         <Lift g={1 - smooth(at8(-115), 160, 186)} x={cartX + 32} y={0}><Tractor x={CART_X + CART_LENGTH + 6.4 + train} t={t} /><Cart x={cartX} sink={sink} turn={-beltWay(t) * 0.7}>{[0, 1].flatMap((r) => bags.filter((b) => b.at.inCart && b.row === r).map((b) => put(b, -cartX)))}</Cart></Lift>
         {/* a sparrow comes down on the roof of the cart */}
         {sparrow > 0 && (() => { const sx = cartX + 7 + (1 - sparrow) * 46; const sy = DECK_Y - 15.4 + sink - (1 - sparrow) * 30 - hop * 1.6; const flap = sparrow < 0.985; const beat = Math.sin(t * 0.6); return <g transform={`translate(${f2(sx)} ${f2(sy)}) scale(-1.7 1.7)`} {...line} strokeWidth="0.55"><path d="M-0.4 -0.1 v-1 M0.6 -0.1 v-1" /><path d="M-3.8 -1.6 L-1.4 -2.7 Q0 -4 1.4 -3.8 Q2.6 -5 3.4 -4 L4.2 -3.6 L3.3 -3.2 Q2.8 -1 0.6 -0.9 Q-1 -0.8 -1.6 -1.5 Z" fill="#B98354" /><path d="M1.2 -1.2 Q2.6 -1.6 3 -3 Q2 -3.2 1.6 -2.6 Z" fill="#F4E3C3" stroke="none" /><path d={flap ? `M0.8 -3 L-1.4 ${f2(-3 - 3.6 * beat)} L-1.8 -2.2 Z` : "M0.9 -2.9 L-2 -1.7 L-0.4 -1.5 Z"} fill="#7A4A2B" /><circle cx="2.7" cy="-3.8" r="0.28" fill={INK} stroke="none" /></g>; })()}
@@ -283,7 +283,7 @@ const Magnifier = ({ t }: { t: number }) => {
     <g>
       <circle cx={f2(tx)} cy={f2(ty)} r={f2(spot * Math.min(1, open))} fill="none" stroke={PAPER} strokeWidth="3.6" opacity="0.9" /><path d={lead} stroke={PAPER} strokeWidth="3.6" opacity="0.9" /><circle cx={f2(tx)} cy={f2(ty)} r={f2(spot * Math.min(1, open))} fill="none" stroke={INK} strokeWidth="1.5" /><path d={lead} stroke={INK} strokeWidth="1.5" />
       <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f4(open)})`}>
-        <g clipPath="url(#airport-lens)"><circle r={LENS.r} fill="#CFE6F7" /><g transform={`scale(${zoom}) translate(${f2(-tx)} ${f2(-ty)})`}><World t={t} zoom={zoom} /></g><path d={`M-33 -14 A36 36 0 0 1 -14 -33`} fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.75" /></g>
+        <Own.g clipPath="url(#airport-lens)"><circle r={LENS.r} fill="#CFE6F7" /><g transform={`scale(${zoom}) translate(${f2(-tx)} ${f2(-ty)})`}><World t={t} zoom={zoom} /></g><path d={`M-33 -14 A36 36 0 0 1 -14 -33`} fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.75" /></Own.g>
         <circle r={LENS.r} fill="none" stroke={INK} strokeWidth="7" /><circle r={LENS.r} fill="none" stroke={YELLOW} strokeWidth="2.6" />
       </g>
     </g>
@@ -296,9 +296,10 @@ const filmAt = (time: number) => 54 + 0.65 * time + 7 * Math.log(1 + Math.exp((t
 export const AirportObject: Draw = ({ t: time }) => { const t = filmAt(time); return (
   <g opacity={ease(time, 0, 5)}>
     <defs>
-      <clipPath id="airport-land"><path d={LAND} /></clipPath>
-      <clipPath id="airport-lens"><circle r={LENS.r} /></clipPath>
-      <clipPath id="airport-hold"><path d="M83.6 -60 H400 V60 H83.6 Z" /></clipPath>
+      <Own.clipPath id="airport-body"><path d={BODY} /></Own.clipPath>
+      <Own.clipPath id="airport-land"><path d={LAND} /></Own.clipPath>
+      <Own.clipPath id="airport-lens"><circle r={LENS.r} /></Own.clipPath>
+      <Own.clipPath id="airport-hold"><path d="M83.6 -60 H400 V60 H83.6 Z" /></Own.clipPath>
     </defs>
     {/* rising sun and clouds float free */}
     <g transform={`translate(27 ${f2(44 - 6 * ease(t, 0, 500))})`}><g transform={`rotate(${f3(t * 0.12)})`}>{range(10).map((i) => <path key={i} d="M0 -14.5 V-18.5" stroke={YELLOW} strokeWidth="3" strokeLinecap="round" transform={`rotate(${i * 36})`} />)}</g><circle r="10.4" fill="#FFD23F" {...line} strokeWidth="2.6" /><path d="M-5.6 -3 A6.6 6.6 0 0 1 -1 -6.4" fill="none" stroke="#FFF3C4" strokeWidth="2" strokeLinecap="round" /></g>

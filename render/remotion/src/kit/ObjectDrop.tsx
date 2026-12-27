@@ -1,5 +1,6 @@
 import { HIT, LEAVE, LOOP, PINCH, SECOND, WET, after, ballAt, beads, bowl, cakeAt, columnAt, crests, crownAt, depthAt, dropletAt, droplets, edgeAt, fallAt, headAt, leanAt, ringAt, rimAt, second, topAt, waterAt } from "./dropMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * A yellow drop falls from a tap into a glass tank: crown, crater under the water, column with the drop's own yellow
@@ -106,29 +107,29 @@ export const DropObject: Draw = ({ t }) => {
   return (
     <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
       <defs>
-        <linearGradient id="drop-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CC3F5" /><stop offset="1" stopColor="#3C86D6" /></linearGradient>
-        <linearGradient id="drop-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F2F9FF" /><stop offset="0.5" stopColor="#A9CDEE" /><stop offset="1" stopColor="#E3F1FE" /></linearGradient>
-        <clipPath id="drop-top"><path d={poly([...rearLine, ...[...frontLine].reverse()])} /></clipPath>
-        <clipPath id="drop-front"><path d={`${poly(frontLine, true)}L${L + W} ${FLOOR}H${L}Z`} /></clipPath>
-        <clipPath id="drop-body"><path d={poly(body.length ? body : [[0, 0]])} /></clipPath>
-        <clipPath id="drop-air"><path d={`M60 -40 H140 V${Y} H113 A13 ${13 * FLAT} 0 0 1 87 ${Y} H60 Z`} /></clipPath>
-        <clipPath id="drop-tank"><path d={`M${L} ${REAR - 90} H${L + W} V${FLOOR} H${L} Z`} /></clipPath>
+        <Own.linearGradient id="drop-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CC3F5" /><stop offset="1" stopColor="#3C86D6" /></Own.linearGradient>
+        <Own.linearGradient id="drop-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F2F9FF" /><stop offset="0.5" stopColor="#A9CDEE" /><stop offset="1" stopColor="#E3F1FE" /></Own.linearGradient>
+        <Own.clipPath id="drop-top"><path d={poly([...rearLine, ...[...frontLine].reverse()])} /></Own.clipPath>
+        <Own.clipPath id="drop-front"><path d={`${poly(frontLine, true)}L${L + W} ${FLOOR}H${L}Z`} /></Own.clipPath>
+        <Own.clipPath id="drop-body"><path d={poly(body.length ? body : [[0, 0]])} /></Own.clipPath>
+        <Own.clipPath id="drop-air"><path d={`M60 -40 H140 V${Y} H113 A13 ${13 * FLAT} 0 0 1 87 ${Y} H60 Z`} /></Own.clipPath>
+        <Own.clipPath id="drop-tank"><path d={`M${L} ${REAR - 90} H${L + W} V${FLOOR} H${L} Z`} /></Own.clipPath>
       </defs>
       {/* tap: a brass pipe that rises behind the tank and bends over it */}
       <g strokeLinecap="round" fill="none"><path d="M181 96 V26 Q181 9 164 9 H113 Q100 9 100 17" stroke={INK} strokeWidth="14" /><path d="M181 96 V26 Q181 9 164 9 H113 Q100 9 100 17" stroke={BRASS} strokeWidth="8.4" /><path d="M178.6 92 V27 Q178.6 11 164 7.4 H114" stroke="#F7DD97" strokeWidth="2.2" /></g>
       <path d="M92.4 15 H107.6 L106.4 23 H93.6 Z" fill={BRASS} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M140 -1 V5 M131 -1.5 H149" stroke={INK} strokeWidth="7" strokeLinecap="round" /><path d="M131 -1.5 H149" stroke="#E5484D" strokeWidth="3" strokeLinecap="round" /><circle cx="140" cy="9" r="6" fill={BRASS} stroke={INK} strokeWidth="2.6" />
       {/* tank: glass behind, water inside */}
       <path d={`M${L} ${REAR - 13} H${L + W} V${FLOOR} H${L} Z`} fill="#E8F3FF" opacity="0.55" /><path d={`M${L} ${REAR - 13} H${L + W}`} stroke={INK} strokeWidth="2.4" opacity="0.8" />
-      <path d={`${poly(frontLine, true)}L${L + W} ${FLOOR}H${L}Z`} fill="url(#drop-sea)" />
+      <Own.path d={`${poly(frontLine, true)}L${L + W} ${FLOOR}H${L}Z`} fill="url(#drop-sea)" />
       <path d={poly([...rearLine, ...[...frontLine].reverse()])} fill={TOP} /><path d={poly(rearLine, true)} fill="none" stroke={SEA_D} strokeWidth="1.6" />
-      <g clipPath="url(#drop-front)">
+      <Own.g clipPath="url(#drop-front)">
         {/* light nets on the floor: every ring is a lens */}
         <path d={`M${L} ${FLOOR - 13} H${L + W} V${FLOOR} H${L} Z`} fill="#2F74C2" opacity="0.6" />
         {waves.map((c, i) => <ellipse key={i} cx="96" cy={FLOOR - 4} rx={c.r} ry={c.r * 0.12} fill="none" stroke="#D9F0FF" strokeWidth={1 + Math.min(3, c.h * 1.6)} opacity={Math.min(0.5, c.h * 0.4)} />)}
         <path d={`M${L + 18} ${FRONT} L${L + 2} ${FLOOR} H${L + 22} L${L + 40} ${FRONT} Z M${L + 126} ${FRONT} L${L + 104} ${FLOOR} H${L + 118} L${L + 142} ${FRONT} Z`} fill={PAPER} opacity="0.13" />
         {top > 34 && <ellipse cx="98" cy={FLOOR - 5} rx={9 + top * 0.12} ry="3" fill="#FFF3C4" opacity={0.7 * soft((top - 34) / 24)} />}
-      </g>
-      <g clipPath="url(#drop-top)">
+      </Own.g>
+      <Own.g clipPath="url(#drop-top)">
         <path d={`M${L + 14} ${REAR} H${L + 58} L${L + 34} ${FRONT + 3} H${L - 14} Z M${L + 68} ${REAR} H${L + 76} L${L + 52} ${FRONT + 3} H${L + 43} Z`} fill={PAPER} opacity="0.5" />
         {/* mirror image of the falling drop, coming up to meet it, and of the column */}
         {fall && <ellipse cx="100" cy={Y + (1 - fall.far) * 82 * TALL} rx={WET * fall.grow} ry={WET * fall.grow} fill={GOLD} opacity={0.4 * (1 - soft((s - HIT + 2) / 5))} />}
@@ -139,17 +140,17 @@ export const DropObject: Draw = ({ t }) => {
         {cake > 0.2 && <g><ellipse {...ring(58, 0)} fill={SEA} opacity={0.5 * soft(cake / 3)} /><ellipse {...ring(55, cake)} fill="#DCEEFD" stroke={SEA_D} strokeWidth="1.4" opacity={soft(cake / 3)} /></g>}
         {/* dish after the crown is gone: a round wall of water, dark inside */}
         {a > 50 && a < 130 && <g opacity={soft((a - 50) / 10) * (1 - soft((a - 96) / 34))}><ellipse {...ring(r + 2)} fill={SEA_D} opacity="0.6" /><ellipse {...ring(r - 1, crownAt(a))} fill="#9CCBF6" stroke={FOAM} strokeWidth={2 + rimAt(a) * 0.5} /><ellipse {...ring(r * 0.72, -1)} fill={SEA} opacity="0.8" /></g>}
-      </g>
+      </Own.g>
       {/* the crater below the water: from outside its skin mirrors like silver; the yellow liquid lines the bottom */}
       {isOpen && depth > 1 && (
         <g opacity={soft((depth - 1) / 11)}>
-          <path d={poly(hull)} fill="url(#drop-skin)" opacity="0.93" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
+          <Own.path d={poly(hull)} fill="url(#drop-skin)" opacity="0.93" stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
           <path d={poly(hull.slice(7, 34).map(([x, y]): P2 => [100 + (x - 100) * 0.94, y - 2.6]), true)} fill="none" stroke={GOLD} strokeWidth={5.4 - Math.min(2.6, depth * 0.05)} strokeLinecap="round" />
           <path d={poly(hull.slice(9, 17).map(([x, y]): P2 => [100 + (x - 100) * 0.78, Y + (y - Y) * 0.74]), true)} fill="none" stroke={PAPER} strokeWidth="3.4" strokeLinecap="round" opacity="0.95" />
         </g>
       )}
       {isOpen && <g opacity={1 - soft((a - 50) / 9)}><ellipse {...ring(mouth)} fill={SEA_D} stroke={INK} strokeWidth="2" /><path d={`M${100 - mouth * 0.9} ${Y + 1} A${mouth * 0.9} ${mouth * FLAT * 0.86} 0 0 1 ${100 + mouth * 0.9} ${Y + 1} A${mouth * 0.9} ${mouth * FLAT * 0.4} 0 0 0 ${100 - mouth * 0.9} ${Y + 1} Z`} fill="#7DB8F2" /></g>}
-      {d2 > 0.4 && (() => { const cup = bowl(20, r2 * 0.86, d2).map(([x, z]): P2 => [100 + x, Y + z * TALL]); return <g opacity={soft((d2 - 0.4) / 4)}><path d={poly(cup)} fill="url(#drop-skin)" /><path d={poly(cup, true)} fill="none" stroke={INK} strokeWidth="2.4" /><ellipse {...ring(r2 * 0.86)} fill={SEA} stroke={SEA_D} strokeWidth="1.4" /></g>; })()}
+      {d2 > 0.4 && (() => { const cup = bowl(20, r2 * 0.86, d2).map(([x, z]): P2 => [100 + x, Y + z * TALL]); return <g opacity={soft((d2 - 0.4) / 4)}><Own.path d={poly(cup)} fill="url(#drop-skin)" /><path d={poly(cup, true)} fill="none" stroke={INK} strokeWidth="2.4" /><ellipse {...ring(r2 * 0.86)} fill={SEA} stroke={SEA_D} strokeWidth="1.4" /></g>; })()}
       {/* the drop's own liquid sinks as a ring that rolls up from inside, and thins out */}
       {veil && (() => { const y = Y + 13 + veil.k * 27; const w = 8 + 12 * soft(veil.k * 1.4); const c = `C${100 - w * 0.4} ${y - 8} ${100 - w} ${y - 7} ${100 - w} ${y} C${100 - w} ${y + 5} ${100 - w * 0.45} ${y + 5} ${100 - w * 0.45} ${y + 1} C${100 - w * 0.45} ${y - 2} ${100 - w * 0.75} ${y - 2} ${100 - w * 0.74} ${y + 0.6}`; return <g fill="none" stroke={GOLD} strokeLinecap="round" strokeWidth={4.6 - 2.4 * veil.k} opacity={0.9 * (1 - soft((veil.k - 0.35) / 0.65)) * soft(b / 14)}><path d={`M100 ${Y + 8} L100 ${y - 5} ${c}`} /><path d={`M100 ${Y + 8} L100 ${y - 5} ${c}`} transform="translate(200 0) scale(-1 1)" /></g>; })()}
       {bubble && <g opacity={soft((a - 50) / 12)}>{a < 204 && <g opacity={1 - soft((a - 196) / 8)}><circle cx={bubble.x} cy={bubble.y} r="2.7" fill="#D9F0FF" stroke={INK} strokeWidth="1.5" /><circle cx={bubble.x - 0.8} cy={bubble.y - 0.8} r="0.8" fill={PAPER} /></g>}{a > 196 && <circle cx={bubble.x} cy={Y} r={2.4 + (a - 196) * 0.4} fill="none" stroke={PAPER} strokeWidth="1.5" opacity={soft((a - 196) / 6) * (1 - soft((a - 202) / 18))} />}</g>}
@@ -158,11 +159,11 @@ export const DropObject: Draw = ({ t }) => {
       {body.length > 0 && (
         <g opacity={soft((top - 0.5) / 5)}>
           <path d={poly(body)} fill={SEA} />
-          <g clipPath="url(#drop-body)">
+          <Own.g clipPath="url(#drop-body)">
             <path d={poly(body.map(([x, y]): P2 => [100 + (x - 100) * 0.66 + 6, y + 3]))} fill={SEA_D} opacity="0.45" /><path d={poly(body.map(([x, y]): P2 => [100 + (x - 100) * 0.62 - 3, y + 2]))} fill="#9CCDF8" />
             <path d={`M60 ${Y - top * TALL - 6} H140 V${Y - (top - head * 1.5) * TALL} ${[-1, 0, 1, 2].map((i) => `q-7 ${i % 2 ? 5 : 1} -12 ${i % 2 ? 0 : 0.6} q-3 ${8 + 4 * Math.sin(i * 2 + 1)} -6 0`).join(" ")} H60 Z`} fill={GOLD} /><path d={`M${100 + head * 0.35} ${Y - top * TALL} h20 v${head * 1.6} h-20 q6 ${-head * 0.8} 0 ${-head * 1.6} Z`} fill={GOLD_D} opacity="0.8" />
             {range(4).map((i) => <path key={i} d={`M${95 + i * 3.4} ${Y - (top - head * 1.7) * TALL} q${i % 2 ? 2 : -2} ${top * 0.14} 0 ${top * (0.24 + 0.1 * (i % 3))}`} fill="none" stroke={GOLD} strokeWidth={1.8 - i * 0.25} strokeLinecap="round" opacity="0.85" />)}
-          </g>
+          </Own.g>
           <Outline top={top} width={(z) => columnAt(z, a)} />
           <path d={poly(range(9).map((i) => { const z = top * (0.18 + 0.66 * (i / 8)); return [100 - columnAt(z, a) * 0.52, Y - z * TALL] as P2; }), true)} fill="none" stroke={PAPER} strokeWidth="2.8" strokeLinecap="round" opacity="0.95" />
         </g>
@@ -176,7 +177,7 @@ export const DropObject: Draw = ({ t }) => {
       {/* the freed ball sinks into the water that closes over it */}
       {ball && ball.sunk < 1 && <g opacity={1 - soft((ball.sunk - 0.5) * 2)}><ellipse cx="103" cy={Y - cake * TALL + 1} rx={ball.wide * 0.8} ry="2.6" fill={SEA_D} opacity="0.5" /><Bead x={100} y={Y - ball.z * TALL} rx={ball.wide} ry={ball.tall} isGold /></g>}
       {/* the drop on the tap and in the air */}
-      {fall && (fall.isFree ? <g clipPath="url(#drop-air)"><Bead x={100} y={Y - (1 - fall.far) * 82 * TALL} rx={WET * (1 + fall.wobble)} ry={WET * (1 - fall.wobble)} isGold /></g> : null)}
+      {fall && (fall.isFree ? <Own.g clipPath="url(#drop-air)"><Bead x={100} y={Y - (1 - fall.far) * 82 * TALL} rx={WET * (1 + fall.wobble)} ry={WET * (1 - fall.wobble)} isGold /></Own.g> : null)}
       {/* what hangs on the tap: the growing drop, then the thread that draws back */}
       {fall && s < LEAVE + 8 && ((() => { const g = fall.isFree ? 1 - soft((s - LEAVE) / 8) : fall.grow; const y = 23 + 10.5 * g; const w = 3 + 8 * g; return <g><path d={`M95 22 C95 ${24 + 4 * g} ${100 - w} ${y - w * 0.4} ${100 - w} ${y} A${w} ${w} 0 0 0 ${100 + w} ${y} C${100 + w} ${y - w * 0.4} 105 ${24 + 4 * g} 105 22 Z`} fill={GOLD} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><ellipse cx={100 - w * 0.36} cy={y - w * 0.2} rx={w * 0.2} ry={w * 0.26} fill={PAPER} /></g>; })())}
       {/* front glass */}

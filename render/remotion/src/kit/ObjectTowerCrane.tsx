@@ -1,6 +1,7 @@
 import { puff, soft } from "./calm";
 import { type Draw, INK, PAPER, ease, reach } from "./objectStyle";
 import { BACK_ARM, BASE, CLIMB, DOWN, GROUND, HOUSE, LAMPS, MAST_X, PACKS, PACK_X, RELEASE, STOREY, TIP, barsAt, bendAt, clamp01, coursesAt, downAt, formsAt, hookPlan, isBehind, jibAt, level, loadAt, mod, part, plasterAt, rainAt, scaffoldAt, slabAt, slideAt, strokeAt, swayAt, tilesAt, topX, when } from "./towerMotion";
+import { Own } from "./ownIds";
 
 /**
  * A house grows storey by storey under a tower crane: bricks in courses, props and formwork, a bucket that pours each
@@ -39,7 +40,7 @@ const Storey = ({ t, k }: { t: number; k: number }) => {
   const wall = `M0 0 V${f2(-Math.min(10, row + (mason > 0 ? 1 : 0)) * COURSE)} H${f2(row >= 10 ? HOUSE.w : mason)} V${f2(-row * COURSE)} H${HOUSE.w} V0 Z`;
   return (
     <g transform={`translate(${HOUSE.x} ${level(k - 1)})`}>
-      <path d={wall} fill="url(#tower-brick)" {...line} strokeWidth="1.3" />
+      <Own.path d={wall} fill="url(#tower-brick)" {...line} strokeWidth="1.3" />
       {WINDOWS.map((wx, i) => {
         const x = wx - HOUSE.x;
         const isDoor = k === 1 && i === 2;
@@ -274,7 +275,7 @@ export const TowerCraneObject: Draw = ({ t }) => {
       {[1, 2, 3, 4].map((k) => <Storey key={k} t={t} k={k} />)}
       {pallet && <g transform={`translate(91 ${level(pallet - 1) - 9})`} opacity={f2(1 - part(t, when(pallet, 0.57), when(pallet, 0.62)))}><Pallet rows={5 * (1 - coursesAt(t, pallet) / 10)} /></g>}
       <Finish t={t} dusk={dusk} /><Roof t={t} dusk={dusk} />
-      <g clipPath="url(#tower-wall)"><path d={`M${f2(shade - 40)} 190 L${f2(shade + 30)} 120 h9 L${f2(shade - 31)} 190 Z`} fill="#2A1F3A" opacity={f2(0.17 * (1 - dusk) * (1 - wet))} stroke="none" /></g>
+      <Own.g clipPath="url(#tower-wall)"><path d={`M${f2(shade - 40)} 190 L${f2(shade + 30)} 120 h9 L${f2(shade - 31)} 190 Z`} fill="#2A1F3A" opacity={f2(0.17 * (1 - dusk) * (1 - wet))} stroke="none" /></Own.g>
       {behind && <Hook t={t} />}<Scaffold t={t} wet={wet} /><Crane t={t} dusk={dusk} />{!behind && <Hook t={t} />}
     </g>
   );
@@ -287,15 +288,15 @@ export const TowerCraneObject: Draw = ({ t }) => {
   })();
   return (
     <g opacity={soft(t, 0, 14)}>
-      <defs><clipPath id="tower-lens"><circle r={LENS.r} /></clipPath><clipPath id="tower-wall"><rect x={HOUSE.x} y={wallTop} width={HOUSE.w} height={f2(BASE - wallTop)} /></clipPath><pattern id="tower-brick" patternUnits="userSpaceOnUse" width="4.8" height="2.32"><rect width="4.8" height="2.32" fill="#D0694A" /><path d="M0 0 H4.8 M0 1.16 H4.8 M0 0 V1.16 M2.4 1.16 V2.32" stroke="#9A4330" strokeWidth="0.34" /></pattern></defs>
+      <defs><Own.clipPath id="tower-lens"><circle r={LENS.r} /></Own.clipPath><Own.clipPath id="tower-wall"><rect x={HOUSE.x} y={wallTop} width={HOUSE.w} height={f2(BASE - wallTop)} /></Own.clipPath><Own.pattern id="tower-brick" patternUnits="userSpaceOnUse" width="4.8" height="2.32"><rect width="4.8" height="2.32" fill="#D0694A" /><path d="M0 0 H4.8 M0 1.16 H4.8 M0 0 V1.16 M2.4 1.16 V2.32" stroke="#9A4330" strokeWidth="0.34" /></Own.pattern></defs>
       <g transform="translate(0 -3)">
         <Weather t={t} dusk={dusk} />{World}
         {t > RELEASE && range(3).map((i) => { const q = mod((t - RELEASE) / 46 + i / 3, 1); return <path key={i} d={`M${f2(10 + q * 140)} ${40 + i * 22} q10 -4 20 0 t18 -1`} fill="none" stroke="#9FC6E4" strokeWidth="2" strokeLinecap="round" opacity={f2(0.9 * Math.sin(q * Math.PI) * ease(t, RELEASE, RELEASE + 10))} />; })}
         {/* magnifier with a ring at the place it shows */}
         {lens && lens.open > 0.01 && (() => { const ring = (LENS.r / lens.size) * 0.62; const [dx, dy] = [LENS.x - lens.at[0], LENS.y - lens.at[1]]; const far = Math.hypot(dx, dy); const [nx, ny] = [-dy / far, dx / far]; return (
           <g>
-            <path d={[-1, 1].map((k) => `M${f2(lens.at[0] + nx * ring * k)} ${f2(lens.at[1] + ny * ring * k)} L${f2(LENS.x + nx * LENS.r * 0.96 * k * lens.open)} ${f2(LENS.y + ny * LENS.r * 0.96 * k * lens.open)}`).join(" ")} stroke={INK} strokeWidth="1.3" strokeDasharray="3 2.6" /><circle cx={f2(lens.at[0])} cy={f2(lens.at[1])} r={f2(ring)} fill="none" stroke={INK} strokeWidth="2.8" /><circle cx={f2(lens.at[0])} cy={f2(lens.at[1])} r={f2(ring)} fill="none" stroke="#FFC53D" strokeWidth="1.3" />
-            <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f2(lens.open)})`}><circle r={LENS.r} fill="#CFE6F7" /><g clipPath="url(#tower-lens)"><g transform={`scale(${lens.size}) translate(${f2(-lens.at[0])} ${f2(-lens.at[1])})`}>{World}</g></g><circle r={LENS.r} fill="none" stroke={INK} strokeWidth="6" /><circle r={LENS.r} fill="none" stroke="#DDAE48" strokeWidth="2.6" /><path d="M-22 -9 Q-18 -18 -10 -22" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.7" /></g>
+            <path d={[-1, 1].map((k) => `M${f2(lens.at[0] + nx * ring * k)} ${f2(lens.at[1] + ny * ring * k)} L${f2(LENS.x + nx * LENS.r * 0.96 * k * lens.open)} ${f2(LENS.y + ny * LENS.r * 0.96 * k * lens.open)}`).join(" ")} stroke={INK} strokeWidth="1.3" strokeDasharray="3 2.6" opacity={f2(Math.max(0, lens.open * 2 - 1))} /><circle cx={f2(lens.at[0])} cy={f2(lens.at[1])} r={f2(ring)} fill="none" stroke={INK} strokeWidth="2.8" /><circle cx={f2(lens.at[0])} cy={f2(lens.at[1])} r={f2(ring)} fill="none" stroke="#FFC53D" strokeWidth="1.3" />
+            <g transform={`translate(${LENS.x} ${LENS.y}) scale(${f2(lens.open)})`}><circle r={LENS.r} fill="#CFE6F7" /><Own.g clipPath="url(#tower-lens)"><g transform={`scale(${lens.size}) translate(${f2(-lens.at[0])} ${f2(-lens.at[1])})`}>{World}</g></Own.g><circle r={LENS.r} fill="none" stroke={INK} strokeWidth="6" /><circle r={LENS.r} fill="none" stroke="#DDAE48" strokeWidth="2.6" /><path d="M-22 -9 Q-18 -18 -10 -22" stroke={PAPER} strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.7" /></g>
           </g>
         ); })()}
       </g>

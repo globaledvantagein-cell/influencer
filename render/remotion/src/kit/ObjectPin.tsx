@@ -3,6 +3,7 @@ import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPE
 import { P, type Point, SIN, Turned, type Turning, lying, path, sizeAt } from "./desk";
 import { CITIES, LAND, type MapPoint, NEIGHBOURS, RIVERS } from "./germanyMap";
 import { LANDED, NEEDLE, PANELS, PINS, THREAD, foldAngle, pinHeight, pinTilt, threadSag } from "./pinMotion";
+import { Own } from "./ownIds";
 
 /**
  * Pin (place, city, "where"): a folding road map of Germany opens on the table and push pins go into five cities, the
@@ -121,23 +122,23 @@ export const PinObject: Draw = ({ t }) => {
       <path d={area(5, 5, SW - 5, SH - 5)} fill={isOpen > 0 ? SKY : FIELD} stroke={GREY} strokeWidth="1.2" />
       <g opacity={isOpen}>
         {/* neighbours; between them it is sea */}
-        <clipPath id="pin-field"><path d={area(5, 5, SW - 5, SH - 5)} /></clipPath>
-        <g clipPath="url(#pin-field)">
+        <Own.clipPath id="pin-field"><path d={area(5, 5, SW - 5, SH - 5)} /></Own.clipPath>
+        <Own.g clipPath="url(#pin-field)">
           {NEIGHBOURS.map((l, i) => <path key={i} d={shape(l)} fill={FIELD} stroke="#C9BC9C" strokeWidth="1.5" strokeLinejoin="round" />)}
-        </g>
+        </Own.g>
         {[1, 2, 3, 4].map((i) => <path key={i} d={long(5, 5 + i * 32.4, SW - 5, 5 + i * 32.4)} fill="none" stroke={BLUE_L} strokeWidth="0.7" opacity="0.6" />)}
         {[1, 2, 3, 4].map((i) => <path key={i} d={path([at(5 + i * 32.8, 5), at(5 + i * 32.8, SH - 5)], true)} stroke={BLUE_L} strokeWidth="0.7" opacity="0.6" />)}
         {/* the country: soft inner edge, land, border as maps print it */}
         {LAND.map((l, i) => <path key={i} d={shape(l, false, 1.4, 1.8)} fill={INK} opacity="0.14" />)}
         {LAND.map((l, i) => <path key={i} d={shape(l)} fill={LANDS} stroke={INK} strokeWidth={i ? 1.4 : 2.8} strokeLinejoin="round" />)}
-        <clipPath id="pin-land"><path d={shape(LAND[0])} /></clipPath>
-        <g clipPath="url(#pin-land)" strokeLinejoin="round" strokeLinecap="round">
+        <Own.clipPath id="pin-land"><path d={shape(LAND[0])} /></Own.clipPath>
+        <Own.g clipPath="url(#pin-land)" strokeLinejoin="round" strokeLinecap="round">
           <path d={shape(LAND[0])} fill="none" stroke={LANDS_D} strokeWidth="6" />
           {/* hills towards the Alps, woods */}
           {([[-2, 42], [6, 43.4], [13, 41], [20, 38], [-11, 42]] as MapPoint[]).map((p) => { const [u, v] = onMap(p); return <path key={u} d={path([at(u - 4, v), at(u, v - 5), at(u + 4, v)], true)} fill={PAPER} stroke={GREY} strokeWidth="1.5" />; })}
           {([[-17, 30], [-15, 34], [9, -4], [22, 22], [-6, 8], [6, -24], [25, -14]] as MapPoint[]).map((p) => { const [u, v] = onMap(p); const q = at(u, v); return <circle key={u} cx={q[0]} cy={q[1]} r="2.3" fill={GREEN} stroke={GREEN_D} strokeWidth="1" />; })}
           {RIVERS.map((r, i) => <path key={i} d={shape(r, true)} fill="none" stroke={BLUE_L} strokeWidth="2.4" />)}
-        </g>
+        </Own.g>
         <path d={shape(LAND[0])} fill="none" stroke={RED} strokeWidth="1.1" strokeDasharray="3 2" strokeLinejoin="round" />
         {PIN_LOOKS.map(({ city }, i) => { const [u, v] = onMap(city); const q = at(u, v); return <circle key={i} cx={q[0]} cy={q[1]} r="2.4" fill={PAPER} stroke={INK} strokeWidth="1.5" />; })}
         {/* title, scale bar, compass */}

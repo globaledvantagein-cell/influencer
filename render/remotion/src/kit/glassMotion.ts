@@ -81,6 +81,8 @@ export const shards: Shard[] = (() => {
 export type Pose = { x: number; y: number; spin: number; tilt: number; near: number; piece: number };
 type Track = { pose: Pose[]; land: number; cuts: { shape: P2[]; dx: number; hop: number; turn: number }[] };
 const LONG = 440;
+/** Flies off sideways, but less and less, so that nothing leaves the picture: 8 to 192. */
+export const stayInside = (from: number, x: number) => { const room = Math.max(6, x > 0 ? 192 - from : from - 8); return room * Math.tanh(x / room); };
 /** One rigid body: it hangs, tips over its lower edge, lets go, falls, hits the floor with a corner. */
 const track = (s: Shard): Track => {
   const pose: Pose[] = [];
@@ -95,7 +97,7 @@ const track = (s: Shard): Track => {
   let land = Infinity;
   const steps = 8;
   for (let f = 0; f <= LONG; f++) {
-    pose.push({ x, y, spin, tilt: f < s.loose ? 0 : a - (isBit ? 0 : 0.13), near, piece: f >= land ? f - land : -1 });
+    pose.push({ x: stayInside(s.middle[0], x), y, spin, tilt: f < s.loose ? 0 : a - (isBit ? 0 : 0.13), near, piece: f >= land ? f - land : -1 });
     for (let q = 0; q < steps; q++) {
       const t = f + q / steps;
       const dt = 1 / steps;
@@ -108,7 +110,8 @@ const track = (s: Shard): Track => {
       } else {
         vy += G * dt; x += vx * dt; y += vy * dt; a += (isBlade ? 0.004 : va) * dt; spin += (isBlade ? swing * 0.12 : vs) * dt;
         near += (isBit ? -0.006 : 0.0012) * dt;
-        const low = s.middle[1] + y + Math.max(2, s.size * 0.55 * Math.abs(Math.cos(a)));
+        const [turned, flat] = [(spin * Math.PI) / 180, Math.cos(isBit ? a : a - 0.13)];
+        const low = s.middle[1] + y + Math.max(2, ...s.shape.map((p) => (p[0] - s.middle[0]) * Math.sin(turned) + (p[1] - s.middle[1]) * flat * Math.cos(turned)));
         if (low >= FLOOR) land = f + 1;
       }
     }
@@ -165,7 +168,12 @@ export const debris = (s: Shard, age: number) => {
     const side = Math.sign(face) || 1;
     const drop = s.middle[1] + p.y - FLOOR;
     const turned = c.turn * 0.5 * Math.min(age, air + stop * 0.4);
-    return { shape: c.shape, x: s.middle[0] + p.x + x, y: FLOOR - y + drop * Math.exp(-age / 5), spin: p.spin + turned, flat: mix(1, 0.22, lie), face: mix(side * Math.max(0.09, Math.abs(face)), side, lie), grown: mix(1 + p.near, 1, lie), lie };
+    const spin = p.spin + turned;
+    const [flat, seen, grown] = [mix(1, 0.22, lie), mix(side * Math.max(0.09, Math.abs(face)), side, lie), mix(1 + p.near, 1, lie)];
+    // how far its lowest corner hangs below its middle: a piece may stand on the floor, never in it
+    const r = (spin * Math.PI) / 180;
+    const deep = flat * grown * Math.max(...c.shape.map((q) => q[0] * Math.sin(r) + q[1] * seen * Math.cos(r)));
+    return { shape: c.shape, x: s.middle[0] + p.x + x, y: Math.min(FLOOR - y + drop * Math.exp(-age / 5), FLOOR + 4 - deep), spin, flat, face: seen, grown, lie };
   });
 };
 export const landedAt = (s: Shard) => trackOf(s).land;

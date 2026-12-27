@@ -4,6 +4,7 @@ import { FLAT, FLOOR, LOOP, RUN, SAND, TURN, bulb, heightOf, peakAt, radiusAt, s
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { during, soften } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * Hourglass in a turned oak frame, in the proportions of a real one (172 high, 77 wide): two round discs with a groove,
@@ -173,8 +174,8 @@ export const HourglassObject: Draw = ({ t }) => {
           )}
           {turning && swirl.length > 2 && (
             <>
-              <clipPath id="hourglass-swirl"><path d={poly(swirl)} /></clipPath>
-              <path d={poly(swirl)} fill={SANDY} stroke={SANDY_D} strokeWidth="1.4" /><g clipPath="url(#hourglass-swirl)" opacity={during(c, TURN[0], TURN[1], 12)}>{specks(grainsTurning)}</g>
+              <Own.clipPath id="hourglass-swirl"><path d={poly(swirl)} /></Own.clipPath>
+              <path d={poly(swirl)} fill={SANDY} stroke={SANDY_D} strokeWidth="1.4" /><Own.g clipPath="url(#hourglass-swirl)" opacity={during(c, TURN[0], TURN[1], 12)}>{specks(grainsTurning)}</Own.g>
               {/* grains that have come loose fly ahead of the slide */}
               {angle > 60 && angle < 172 && range(12).map((i) => { const b = bulb(angle); const q = b[Math.floor(rnd(i, "fly") * b.length)]; const k = ((c * 0.045 + rnd(i, "ph")) % 1); return <circle key={i} cx={q[0] * (0.3 + k * 0.6)} cy={q[1] * (0.3 + k * 0.6)} r="0.8" fill={SANDY_D} opacity={(swell(k) * during(angle, 60, 172, 30)).toFixed(3)} />; })}
             </>
@@ -211,8 +212,8 @@ export const HourglassObject: Draw = ({ t }) => {
           {over > 0 && <g transform="rotate(180)" opacity={over}><Post x={-27.5} /><Post x={27.5} /></g>}
         </g>
         {/* light of the window: it stays where it is while the glass turns through it */}
-        <clipPath id="hourglass-glass"><path d={`${poly(bulb(swing))}${poly(bulb(swing + 180))}`} /></clipPath>
-        <g clipPath="url(#hourglass-glass)" fill="none" stroke={PAPER} strokeLinecap="round">
+        <Own.clipPath id="hourglass-glass"><path d={`${poly(bulb(swing))}${poly(bulb(swing + 180))}`} /></Own.clipPath>
+        <Own.g clipPath="url(#hourglass-glass)" fill="none" stroke={PAPER} strokeLinecap="round">
           {[-1, 1].map((v) => (
             <g key={v} transform={`scale(1 ${v})`}>
               <path d={poly(range(14).map((i): P2 => { const y = 20 + i * 2.6; return [-radiusAt(y) + 4.2, y]; }), true)} strokeWidth="3.4" opacity="0.92" />
@@ -221,7 +222,7 @@ export const HourglassObject: Draw = ({ t }) => {
             </g>
           ))}
           <path d="M8 -51 l5.4 1.6 l-1.2 5.6 l-5.2 -1.4 Z M10.6 -50.2 l-1.2 5.6 M7.5 -48 l5.4 1.5" fill={PAPER} stroke={PAPER} strokeWidth="0.8" opacity="0.9" />
-        </g>
+        </Own.g>
       </g>
     </>
   );

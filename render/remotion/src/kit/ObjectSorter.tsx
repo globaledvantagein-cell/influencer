@@ -2,6 +2,7 @@ import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { type Draw, INK, PAPER, minJerk, reach } from "./objectStyle";
 import { BELTS, CAGE_AWAY, CHUTES, FEED_Y, FLOOR, FOOT, GATE_X, HALF, HERO, LOOP, MOUTH, type Pose, R0, RAIL, SCAN, SLOTS, SPEED, TILT_BACK, TRAYS, TRAY_Z, cageAt, chuteZ, flapAt, handTime, lampAt, lowerOf, mod, poseOf, rideFrames, trackAt, trayTilt, trayWay } from "./sorterMotion";
+import { Own, OwnIds } from "./ownIds";
 
 /**
  * A parcel sorter from above, on its own piece of floor. Parcels leave a tunnel, belts pull the parcels apart, a gate reads the label, a 45 degree belt hands each one
@@ -100,7 +101,7 @@ const down = (list: V[], by: number) => list.map((v): V => [v[0], v[1], v[2] - b
 const Static = (
   <g>
     <g strokeLinejoin="round"><path d={ISLAND} transform="translate(0 4.5)" fill="#8E9AAE" stroke={INK} strokeWidth="13" /><path d={ISLAND} transform="translate(0 4.5)" fill="#8E9AAE" stroke="#8E9AAE" strokeWidth="8" /><path d={ISLAND} stroke={INK} strokeWidth="13" /><path d={ISLAND} fill="#E3E9F2" stroke="#E3E9F2" strokeWidth="8" /></g>
-    <clipPath id="sorter-floor"><path d={ISLAND} /></clipPath><path d={TILES} stroke="#C9D3E2" strokeWidth="1" clipPath="url(#sorter-floor)" />
+    <Own.clipPath id="sorter-floor"><path d={ISLAND} /></Own.clipPath><Own.path d={TILES} stroke="#C9D3E2" strokeWidth="1" clipPath="url(#sorter-floor)" />
     <path d={GUARD} fill="none" stroke="#F5B921" strokeWidth="2" strokeDasharray="7 3" />
     {/* legs of the feed line and of the rail */}
     <path d={`${[-118, -96, -70, -42, -16].map((x) => `${open([[x, FEED_Y + 5, 8], [x, FEED_Y + 5, FLOOR]])} ${open([[x, FEED_Y - 5, 8], [x, FEED_Y - 5, FLOOR]])}`).join(" ")} ${LEGS}`} stroke={INK} strokeWidth="2.6" strokeLinecap="round" /><path d={LEGS} stroke={STEEL_D} strokeWidth="1.1" />
@@ -192,7 +193,7 @@ export const SorterObject: Draw = ({ t }) => {
   const [gx, gy] = P([GATE_X, FEED_Y, 31]);
   const hall = (
         <g>
-          <clipPath id="sorter-exit"><path d={EXIT_CLIP} /></clipPath>
+          <Own.clipPath id="sorter-exit"><path d={EXIT_CLIP} /></Own.clipPath>
           {Static}
           {/* feed line: three belts, each faster, then the belt that hands over at 45 degrees */}
           {BELTS.map((b, i) => { const [x0, x1] = [b.from + 0.6, b.to - 0.6]; const top: V[] = [[x0, FEED_Y - 7, TRAY_Z], [x1, FEED_Y - 7, TRAY_Z], [x1, FEED_Y + 7, TRAY_Z], [x0, FEED_Y + 7, TRAY_Z]]; return <g key={i}><path d={poly([top[3], top[2], ...down([top[2], top[3]], 2.6)])} fill="#59627A" {...line} strokeWidth="1.2" /><path d={poly([top[1], top[2], ...down([top[2], top[1]], 2.6)])} fill="#3A4152" {...line} strokeWidth="1.2" /><path d={poly(top)} fill={["#4A5266", "#525B70", "#5B647A"][i]} {...line} strokeWidth="1.3" /><path d={range(Math.ceil((x1 - x0) / 7)).map((k) => { const x = x0 + mod(k * 7 + s * b.speed, x1 - x0); return open([[x, FEED_Y - 6.4, TRAY_Z], [x, FEED_Y + 6.4, TRAY_Z]]); }).join(" ")} stroke="#7C879C" strokeWidth="0.8" /><path d={`${open([[x0, FEED_Y - 7, TRAY_Z + 1.6], [x1, FEED_Y - 7, TRAY_Z + 1.6]])}`} stroke={INK} strokeWidth="2.2" /><path d={`${open([[x0, FEED_Y - 7, TRAY_Z + 1.6], [x1, FEED_Y - 7, TRAY_Z + 1.6]])}`} stroke="#2FA3A3" strokeWidth="1" /></g>; })}
@@ -200,7 +201,7 @@ export const SorterObject: Draw = ({ t }) => {
           {/* gate: far post, parcels, near post with the beam and its screen */}
           <path d={open([[GATE_X, FEED_Y - 9, TRAY_Z - 2], [GATE_X, FEED_Y - 9, 28]])} stroke={INK} strokeWidth="3.2" /><path d={open([[GATE_X, FEED_Y - 9, TRAY_Z - 2], [GATE_X, FEED_Y - 9, 28]])} stroke="#F5B921" strokeWidth="1.5" />
           <path d={open([[GATE_X, FEED_Y - 7, TRAY_Z + 0.1], [GATE_X, FEED_Y + 7, TRAY_Z + 0.1]])} stroke="#FF5A5F" strokeWidth="0.9" opacity="0.85" />
-          {Tunnel}{feedParcels.filter((q) => q.pose.x > IN1 - 6).map((q) => { const isNew = q.pose.x < IN1 + 14; return <g key={`f${q.j}${q.n}`} clipPath={isNew ? "url(#sorter-exit)" : undefined}><Parcel pose={q.pose} kind={q.slot.kind} chute={q.slot.chute} lit={soft(6.4 - Math.abs(q.pose.x - GATE_X), 0, 4)} /></g>; })}<path d={STRIPS} stroke="#3A4152" strokeWidth="2.2" />
+          {Tunnel}{feedParcels.filter((q) => q.pose.x > IN1 - 6).map((q) => { const isNew = q.pose.x < IN1 + 14; return <Own.g key={`f${q.j}${q.n}`} clipPath={isNew ? "url(#sorter-exit)" : undefined}><Parcel pose={q.pose} kind={q.slot.kind} chute={q.slot.chute} lit={soft(6.4 - Math.abs(q.pose.x - GATE_X), 0, 4)} /></Own.g>; })}<path d={STRIPS} stroke="#3A4152" strokeWidth="2.2" />
           <path d={open([[GATE_X, FEED_Y + 9, TRAY_Z - 2], [GATE_X, FEED_Y + 9, 28], [GATE_X, FEED_Y - 9, 28]])} fill="none" stroke={INK} strokeWidth="3.2" strokeLinejoin="round" /><path d={open([[GATE_X, FEED_Y + 9, TRAY_Z - 2], [GATE_X, FEED_Y + 9, 28], [GATE_X, FEED_Y - 9, 28]])} fill="none" stroke="#F5B921" strokeWidth="1.5" strokeLinejoin="round" />
           {[-5, 0, 5].map((dy) => { const [x, y] = P([GATE_X, FEED_Y + dy, 27]); return <path key={dy} d={`M${f2(x - 1.4)} ${f2(y)} h2.8 l-0.8 2 h-1.2 Z`} fill="#23262C" stroke={INK} strokeWidth="0.5" />; })}
           <g transform={`translate(${f2(gx)} ${f2(gy)})`}><rect x="-8.6" y="-6.4" width="17.2" height="10.4" rx="1.6" fill="#1B2338" {...line} strokeWidth="1.3" /><path d="M-6.6 -4 v5.6 M-5.4 -4 v5.6 M-3.6 -4 v5.6 M-2.6 -4 v5.6 M-0.8 -4 v5.6" stroke="#DDE3EE" strokeWidth="0.75" /><circle cx="4.2" cy="-1.2" r={f2(2.9 * scanShown)} fill={DIGIT[scanned.slot.chute - 1]} /><path d="M2.8 -1.2 l1 1.2 l2 -2.4" fill="none" stroke={scanned.slot.chute === 4 ? INK : PAPER} strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" opacity={f2(soft(scanShown, 0.4, 1))} /></g>
@@ -225,7 +226,7 @@ export const SorterObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <g transform={`translate(${f2(100 - 103 * SIZE)} ${f2(100 - 95.5 * SIZE)}) scale(${SIZE})`}>{hall}</g>
-      <Magnifier id="sorter-lens" x={lx} y={ly} r={29} shown={follow} handle={60 + 60 * minJerk(Math.min(1, Math.max(0, (hx - 128) / 40)))} fill="#E3E9F2"><g transform={`translate(${f2(lx - hx * GLASS)} ${f2(ly - hy * GLASS)}) scale(${GLASS})`}>{hall}</g></Magnifier>
+      <Magnifier id="sorter-lens" x={lx} y={ly} r={29} shown={follow} handle={60 + 60 * minJerk(Math.min(1, Math.max(0, (hx - 128) / 40)))} fill="#E3E9F2"><OwnIds><g transform={`translate(${f2(lx - hx * GLASS)} ${f2(ly - hy * GLASS)}) scale(${GLASS})`}>{hall}</g></OwnIds></Magnifier>
     </g>
   );
 };

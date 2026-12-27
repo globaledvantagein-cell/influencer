@@ -2,6 +2,7 @@ import { BEGIN, CALLS, LOOP, NOTE, SHUT, anchorAt, armAt, bellowsAt, bowAt, door
 import { swell } from "./motion";
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { during, giveWay, soften, tint } from "./softSteps";
+import { Own } from "./ownIds";
 
 /**
  * Cuckoo clock in the shape of a railway keeper's house: carved vine leaves, dial, leaf pendulum, two pine cone weights.
@@ -74,14 +75,14 @@ export const CuckooObject: Draw = ({ t: time }) => {
       <Cone x={60} from={128} y={151} sway={0.5 * Math.cos((s / LOOP) * Math.PI * 28 - 1)} t={s} /><Cone x={140} from={128} y={146 + low} sway={0.6 * Math.cos((s / LOOP) * Math.PI * 28 - 2)} t={s + 200} />
       {/* house body */}
       <path d="M48 60 H152 V131 H48 Z" fill={OAK} {...line} strokeWidth="4.4" /><path d="M48 131 H152 L156 137 H44 Z" fill={OAK_L} {...line} strokeWidth="3.4" />
-      <clipPath id="cuckoo-body"><path d="M50 62 H150 V129 H50 Z" /></clipPath>
-      <g clipPath="url(#cuckoo-body)">
+      <Own.clipPath id="cuckoo-body"><path d="M50 62 H150 V129 H50 Z" /></Own.clipPath>
+      <Own.g clipPath="url(#cuckoo-body)">
         <path d="M50 74 H150 M50 88 H150 M50 102 H150 M50 116 H150" stroke={OAK_D} strokeWidth="1.3" /><path d="M58 80 q9 -2 17 0 M122 94 q10 -2 20 0 M56 109 q8 2 15 0 M127 122 q8 -2 16 0" fill="none" stroke={OAK_D} strokeWidth="1" />
         {/* cut-open front: what is behind it */}
         {open > 0.01 && (
           <>
-            <clipPath id="cuckoo-cut"><path d={`M${100 - 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 + 32 * open} L${100 - 47 * open} ${98 + 32 * open} Z`} /></clipPath>
-            <g clipPath="url(#cuckoo-cut)">
+            <Own.clipPath id="cuckoo-cut"><path d={`M${100 - 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 + 32 * open} L${100 - 47 * open} ${98 + 32 * open} Z`} /></Own.clipPath>
+            <Own.g clipPath="url(#cuckoo-cut)">
               <rect x="50" y="60" width="100" height="72" fill="#3A2415" /><path d="M50 78 H150 M50 104 H150" stroke="#53361F" strokeWidth="1.4" />
               {/* wire gong on the back wall, with its hammer */}
               <g transform={`translate(${shiver.toFixed(2)} 0)`}><path d="M74 118 a5 5 0 1 1 -5 -5 a8 8 0 1 1 -8 8" fill="none" stroke="#C6CFDC" strokeWidth="1.5" transform="translate(10 1)" /></g>
@@ -95,11 +96,11 @@ export const CuckooObject: Draw = ({ t: time }) => {
               <g transform="translate(123.6 69.6)"><ellipse rx={Math.abs(6 * Math.cos(fanAt(s) * RAD)) + 0.7} ry="2.6" fill="#C6CFDC" stroke={INK} strokeWidth="1.1" /><path d="M0 -4 V4" stroke={INK} strokeWidth="1.3" /></g>
               {/* snail and rack: three teeth to gather */}
               <path d="M121 108 q4.4 -1 4.4 -5 q0 -5.4 -6 -5.4" fill="none" stroke={BRASS_D} strokeWidth="3" /><g transform={`rotate(${(rack * 8).toFixed(3)} 121 124)`}><path d="M121 124 V106 M114.6 107.4 Q121 103.4 127.4 107.4" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" /><path d="M121 124 V106 M114.6 107.4 Q121 103.4 127.4 107.4" fill="none" stroke="#C6CFDC" strokeWidth="1.3" strokeLinecap="round" />{range(4).map((i) => <path key={i} d={`M${115.6 + i * 3} ${105.4 - (i === 1 || i === 2 ? 1 : 0)} l1 -2.6 l1.2 2.2`} fill="#C6CFDC" stroke={INK} strokeWidth="0.8" />)}</g>
-            </g>
+            </Own.g>
             <path d={`M${100 - 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 + 32 * open} L${100 - 47 * open} ${98 + 32 * open} Z`} fill="none" stroke={INK} strokeWidth="4" /><path d={`M${100 - 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 - 33 * open} L${100 + 47 * open} ${98 + 32 * open} L${100 - 47 * open} ${98 + 32 * open} Z`} fill="none" stroke="#F0CC94" strokeWidth="1.6" />
           </>
         )}
-      </g>
+      </Own.g>
       {/* gable with the bird's door */}
       <path d="M58 63 L100 21 L142 63 Z" fill={OAK} {...line} strokeWidth="3.6" /><path d="M72 58 H128 M82 47 H88 M112 47 H118" stroke={OAK_D} strokeWidth="1.3" />
       <path d="M88 62 V44 Q88 34 100 34 Q112 34 112 44 V62 Z" fill="#24140B" {...line} strokeWidth="3" /><path d="M91 61 V45 Q91 37 100 37 Q109 37 109 45 V61" fill="none" stroke="#53361F" strokeWidth="1.4" />
@@ -116,7 +117,7 @@ export const CuckooObject: Draw = ({ t: time }) => {
       <circle cx="100" cy="103" r="21.5" fill={OAK_D} {...line} strokeWidth="3" /><circle cx="100" cy="103" r="18.4" fill={OAK} stroke={OAK_L} strokeWidth="1.2" />
       {["XII", "I", "II", "III", "IIII", "V", "VI", "VII", "VIII", "IX", "X", "XI"].map((n, i) => { const a = i * 30 * RAD; return <text key={n} x={100 + Math.sin(a) * 15.2} y={103 - Math.cos(a) * 15.2 + 1.5} textAnchor="middle" fontSize="4.3" fontWeight="800" fontFamily="Georgia, serif" fill="#FFF3DC">{n}</text>; })}
       <g fill="#FFF8EA" {...line} strokeWidth="1"><path d="M-1 1 L-0.8 -5 Q-2.4 -7.4 0 -10.4 Q2.4 -7.4 0.8 -5 L1 1 Z" transform={`translate(100 103) rotate(${90 + minute / 12})`} /><path d="M-0.9 2 L-0.7 -9 Q-2 -11 0 -15.6 Q2 -11 0.7 -9 L0.9 2 Z" transform={`translate(100 103) rotate(${minute.toFixed(3)})`} /></g><circle cx="100" cy="103" r="1.8" fill={BRASS} stroke={INK} strokeWidth="1" />
-      <clipPath id="cuckoo-dial"><circle cx="100" cy="103" r="18.4" /></clipPath>{glint > 0 && glint < 1 && <path d={`M${60 + glint * 80} 80 h18 l-16 46 h-18 Z`} fill={PAPER} opacity="0.78" clipPath="url(#cuckoo-dial)" />}
+      <Own.clipPath id="cuckoo-dial"><circle cx="100" cy="103" r="18.4" /></Own.clipPath>{glint > 0 && glint < 1 && <Own.path d={`M${60 + glint * 80} 80 h18 l-16 46 h-18 Z`} fill={PAPER} opacity="0.78" clipPath="url(#cuckoo-dial)" />}
       {/* the call: high note on the left, low note on the right */}
       {notesAt(s).map(({ side, age }) => { const k = age / NOTE; const rise = 1 - (1 - k) ** 2; const q = side ? 1 : -1; const x = 100 + q * (59 + rise * 14); const y = (side ? 106 : 96) - rise * 22; return <g key={side} opacity={during(age, 0, NOTE, 10)} {...line}>{[0, 1, 2].map((i) => age > i * 3 && age < 20 + i * 3 ? <path key={i} opacity={swell((age - i * 3) / 20)} d={`M${100 + q * (54 + i * 4.4)} ${100 - i * 2} q${q * (3 + i)} ${5 + i * 2} 0 ${10 + i * 4}`} fill="none" strokeWidth="1.9" /> : null)}<g transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(q * 7 * Math.sin(age * 0.17)).toFixed(3)}) scale(1.3)`}><path d="M2.6 0 V-13 q5 1.4 5 6" fill="none" strokeWidth="2.2" /><ellipse rx="3.6" ry="2.7" fill={side ? "#1F6FEB" : "#E5484D"} strokeWidth="1.8" transform="rotate(-18)" /></g></g>; })}
       {s > SHUT - 6 && s < SHUT + 16 && <path d={`M${116 + (s - SHUT) * 0.3} 40 l5 -2.4 M${117 + (s - SHUT) * 0.3} 48 h5 M${116 + (s - SHUT) * 0.3} 56 l5 2.4`} {...line} strokeWidth="1.9" opacity={swell((s - SHUT + 6) / 22)} />}

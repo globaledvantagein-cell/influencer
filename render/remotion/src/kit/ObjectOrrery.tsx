@@ -2,6 +2,7 @@ import { soft } from "./calm";
 import { Magnifier } from "./Magnifier";
 import { AXLE_A, AXLE_B, type GearAt, PLANETS, START, SUN_Z, angleOf, gearsAt, moonAt, yearAt } from "./orreryMotion";
 import { type Draw, INK, PAPER, reach } from "./objectStyle";
+import { Own, OwnIds } from "./ownIds";
 
 /**
  * A brass planet model on its table: a falling weight turns it, gears with counted teeth under glass give every arm its
@@ -45,7 +46,7 @@ export const OrreryObject: Draw = ({ t }) => {
   return (
     <g opacity={soft(t, 0, 14)}>
       <Model t={t} tilt={tilt} zoom={zoom} look={look} mid={mid} top={top} />
-      <Magnifier id="orrery-lens" x={lx} y={ly} r={42} shown={shown} handle={48 + toEarth * 52} fill="#3A4A80"><Model t={t} tilt={tilt} zoom={zoom * (2 + toEarth * 1.05)} look={p} mid={[lx, ly]} top={top} /></Magnifier>
+      <Magnifier id="orrery-lens" x={lx} y={ly} r={42} shown={shown} handle={48 + toEarth * 52} fill="#3A4A80"><OwnIds><Model t={t} tilt={tilt} zoom={zoom * (2 + toEarth * 1.05)} look={p} mid={[lx, ly]} top={top} /></OwnIds></Magnifier>
     </g>
   );
 };
@@ -114,7 +115,7 @@ const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
         {trail && <path d={trail} fill="none" stroke={day} strokeWidth={p.r * 1.6 * zoom} strokeLinecap="round" opacity={f(0.38 * soft(smear, 0.1, 0.3))} />}
         {p.key === "earth" && moon.y < earth.y && moonDrawn}
         <Ball x={p.x} y={p.y} z={SUN_Z} r={p.r} day={day} dark="#141B33">
-          {p.key === "earth" && <g transform={`scale(${(p.r * zoom).toFixed(4)}) rotate(23)`}>{(() => { const go = ((t * 0.016) % 1) * 2.6; return <><clipPath id="orrery-earth"><circle r="0.98" /></clipPath><g clipPath="url(#orrery-earth)" fill="#FFF3D6" stroke="#FFF3D6" strokeWidth="0.14" strokeLinejoin="round">{[-2.6, 0].map((k) => <g key={k} transform={`translate(${f(k + go)} 0)`}><path d="M-0.6 -0.7 L0 -0.8 L0.25 -0.45 L0 -0.2 L0.05 0.1 L0.3 0.25 L0.1 0.75 L-0.1 0.8 L-0.15 0.3 L-0.4 0 Z" /><path d="M0.75 -0.75 L1.5 -0.8 L1.75 -0.3 L1.35 -0.1 L1.2 0.2 L1 -0.15 L0.85 0 L1.05 0.5 L0.85 0.6 L0.65 0 Z" /></g>)}<path d="M-1 -0.86 Q0 -0.72 1 -0.86 V-1 H-1 Z M-1 0.88 Q0 0.78 1 0.88 V1 H-1 Z" fill={PAPER} /></g></>; })()}</g>}
+          {p.key === "earth" && <g transform={`scale(${(p.r * zoom).toFixed(4)}) rotate(23)`}>{(() => { const go = ((t * 0.016) % 1) * 2.6; return <><Own.clipPath id="orrery-earth"><circle r="0.98" /></Own.clipPath><Own.g clipPath="url(#orrery-earth)" fill="#FFF3D6" stroke="#FFF3D6" strokeWidth="0.14" strokeLinejoin="round">{[-2.6, 0].map((k) => <g key={k} transform={`translate(${f(k + go)} 0)`}><path d="M-0.6 -0.7 L0 -0.8 L0.25 -0.45 L0 -0.2 L0.05 0.1 L0.3 0.25 L0.1 0.75 L-0.1 0.8 L-0.15 0.3 L-0.4 0 Z" /><path d="M0.75 -0.75 L1.5 -0.8 L1.75 -0.3 L1.35 -0.1 L1.2 0.2 L1 -0.15 L0.85 0 L1.05 0.5 L0.85 0.6 L0.65 0 Z" /></g>)}<path d="M-1 -0.86 Q0 -0.72 1 -0.86 V-1 H-1 Z M-1 0.88 Q0 0.78 1 0.88 V1 H-1 Z" fill={PAPER} /></Own.g></>; })()}</g>}
           {p.key === "venus" && <path d={`M${f(-p.r * zoom * 0.8)} ${f(-p.r * zoom * 0.2)} q${f(p.r * zoom * 0.8)} ${f(p.r * zoom * 0.34)} ${f(p.r * zoom * 1.6)} 0`} fill="none" stroke="#E7BE74" strokeWidth={w(1.2)} />}
           {p.key === "mars" && <ellipse cy={f(-p.r * zoom * 0.82)} rx={f(p.r * zoom * 0.4)} ry={f(p.r * zoom * 0.16)} fill={PAPER} />}
           {p.key === "mercury" && <circle cx={f(p.r * zoom * 0.2)} cy={f(p.r * zoom * 0.2)} r={f(p.r * zoom * 0.22)} fill="#9AA0AE" />}
@@ -141,17 +142,17 @@ const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
   return (
     <g>
       <defs>
-        <radialGradient id="orrery-lamp"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.95" /><stop offset="0.3" stopColor="#FFC95C" stopOpacity="0.42" /><stop offset="1" stopColor="#FFB13C" stopOpacity="0" /></radialGradient>
-        <radialGradient id="orrery-table"><stop offset="0" stopColor="#5A5A86" /><stop offset="0.45" stopColor="#34406F" /><stop offset="1" stopColor="#1E2A50" /></radialGradient>
-        <radialGradient id="orrery-sun" cx="0.38" cy="0.32"><stop offset="0" stopColor="#FFFDF0" /><stop offset="0.35" stopColor="#FFE07A" /><stop offset="1" stopColor="#EFA31F" /></radialGradient>
+        <Own.radialGradient id="orrery-lamp"><stop offset="0" stopColor="#FFE9A8" stopOpacity="0.95" /><stop offset="0.3" stopColor="#FFC95C" stopOpacity="0.42" /><stop offset="1" stopColor="#FFB13C" stopOpacity="0" /></Own.radialGradient>
+        <Own.radialGradient id="orrery-table"><stop offset="0" stopColor="#5A5A86" /><stop offset="0.45" stopColor="#34406F" /><stop offset="1" stopColor="#1E2A50" /></Own.radialGradient>
+        <Own.radialGradient id="orrery-sun" cx="0.38" cy="0.32"><stop offset="0" stopColor="#FFFDF0" /><stop offset="0.35" stopColor="#FFE07A" /><stop offset="1" stopColor="#EFA31F" /></Own.radialGradient>
       </defs>
       <g>
         {/* the lamp's light in the air, behind everything */}
-        <circle cx={f(sx)} cy={f(sy)} r={f((60 + Math.sin(t * 0.05) * 1.5) * zoom ** 0.6)} fill="url(#orrery-lamp)" opacity={f(lamp * (0.8 - top * 0.5))} />
+        <Own.circle cx={f(sx)} cy={f(sy)} r={f((60 + Math.sin(t * 0.05) * 1.5) * zoom ** 0.6)} fill="url(#orrery-lamp)" opacity={f(lamp * (0.8 - top * 0.5))} />
         {/* round table: wooden edge, blue cloth, brass ring */}
         <path d={(() => { const [x, a] = at(0, 0, -40); const [, b] = at(0, 0, -47); const q = TABLE * zoom; return `M${f(x - q)} ${f(a)} V${f(b)} A${f(q)} ${f(q * S)} 0 0 0 ${f(x + q)} ${f(b)} V${f(a)} Z`; })()} fill="#7A4A2C" {...line} strokeWidth={w(3.6)} /><ellipse {...disc(0, 0, -43.2, TABLE)} fill="none" stroke="#B0713F" strokeWidth={w(1.4)} />
-        <ellipse {...disc(0, 0, -40, TABLE)} fill="url(#orrery-table)" {...line} strokeWidth={w(3)} /><ellipse {...disc(0, 0, -40, TABLE - 4)} fill="none" stroke={BRASS} strokeWidth={w(1.6)} /><ellipse {...disc(0, 0, -40, TABLE - 6.4)} fill="none" stroke={BRASS_D} strokeWidth={w(0.7)} />
-        <ellipse cx={f(tx)} cy={f(ty)} rx={f(84 * zoom)} ry={f(84 * zoom * S)} fill="url(#orrery-lamp)" opacity={0.34 * lamp} /><ellipse {...disc(0, 0, -40, 38)} fill="#0C1329" opacity="0.5" />
+        <Own.ellipse {...disc(0, 0, -40, TABLE)} fill="url(#orrery-table)" {...line} strokeWidth={w(3)} /><ellipse {...disc(0, 0, -40, TABLE - 4)} fill="none" stroke={BRASS} strokeWidth={w(1.6)} /><ellipse {...disc(0, 0, -40, TABLE - 6.4)} fill="none" stroke={BRASS_D} strokeWidth={w(0.7)} />
+        <Own.ellipse cx={f(tx)} cy={f(ty)} rx={f(84 * zoom)} ry={f(84 * zoom * S)} fill="url(#orrery-lamp)" opacity={0.34 * lamp} /><ellipse {...disc(0, 0, -40, 38)} fill="#0C1329" opacity="0.5" />
         {/* tripod */}
         {[-90, 30, 150].map((d) => { const a = (d * Math.PI) / 180; const p = (r: number, z: number) => pt(Math.cos(a) * r, Math.sin(a) * r, z); const leg = `M${p(3, -15)} C${p(20, -14)} ${p(22, -33)} ${p(32, -39)}`; return <g key={d}><path d={leg} fill="none" {...line} strokeWidth={w(7)} /><path d={leg} fill="none" stroke="#8A5530" strokeWidth={w(3.8)} strokeLinecap="round" /></g>; })}
         {tube(5.4, -20, -1, "#8A5530")}{tube(7.4, -9, -6, BRASS)}
@@ -175,7 +176,7 @@ const Model = ({ t, tilt, zoom, look, mid, top }: View & { t: number }) => {
         {behind.map(drawArm)}
         {/* nested tubes: each one carries one arm */}
         {tube(5.2, 22, 33, BRASS_D)}{tube(4.3, 33, 40, BRASS)}{tube(3.4, 40, 46, BRASS_D)}{tube(2.6, 46, 52, BRASS)}{tube(1.5, 52, 56, "#C3CBD6")}
-        <g transform={`translate(${f(sx)} ${f(sy)}) scale(${zoom.toFixed(4)})`}><circle r="9" fill="url(#orrery-sun)" {...line} strokeWidth={w(2) / zoom} /><circle r="9" fill={BRASS_D} opacity={f(0.6 * (1 - lamp))} />{(() => { const a = Math.atan2(mercury.y * S, mercury.x); return <ellipse cx={f(Math.cos(a) * 5.4)} cy={f(Math.sin(a) * 5.4)} rx="1.5" ry="1" fill="#A97A20" opacity="0.6" />; })()}<path d="M-5.6 -3.4 Q-3.6 -6.6 0 -7" fill="none" stroke={PAPER} strokeWidth="1.5" strokeLinecap="round" /></g>
+        <g transform={`translate(${f(sx)} ${f(sy)}) scale(${zoom.toFixed(4)})`}><Own.circle r="9" fill="url(#orrery-sun)" {...line} strokeWidth={w(2) / zoom} /><circle r="9" fill={BRASS_D} opacity={f(0.6 * (1 - lamp))} />{(() => { const a = Math.atan2(mercury.y * S, mercury.x); return <ellipse cx={f(Math.cos(a) * 5.4)} cy={f(Math.sin(a) * 5.4)} rx="1.5" ry="1" fill="#A97A20" opacity="0.6" />; })()}<path d="M-5.6 -3.4 Q-3.6 -6.6 0 -7" fill="none" stroke={PAPER} strokeWidth="1.5" strokeLinecap="round" /></g>
         {front.map(drawArm)}
       </g>
     </g>

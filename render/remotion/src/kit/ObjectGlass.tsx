@@ -1,7 +1,8 @@
-import { BEGIN, FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, story } from "./glassMotion";
+import { BEGIN, FLOOR, HIT, LOOP, PANE, RELEASE, T_HIT, ballAt, debris, poseAt, rayLines, shards, stayInside, story } from "./glassMotion";
 import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
 import { soften, tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * A steel ball goes through a window: the pane stands still, cracks, hangs in pieces, falls, and then the film runs
@@ -61,8 +62,8 @@ export const GlassObject: Draw = ({ t: time }) => {
         <rect x={X - 15} y={Y - 15} width={PW + 30} height={PH + 30} rx="2" fill={WOOD} {...o} strokeWidth={4.4} />
         <path d={`M${X - 15} ${Y - 15} L${X} ${Y} M${X + PW + 15} ${Y - 15} L${X + PW} ${Y} M${X - 15} ${Y + PH + 15} L${X} ${Y + PH} M${X + PW + 15} ${Y + PH + 15} L${X + PW} ${Y + PH}`} stroke={INK} strokeWidth="1.6" />
         <path d={`M${X + PW + 3} ${Y + 2} L${X + PW + 12} ${Y - 9} V${Y + PH + 9} L${X + PW + 3} ${Y + PH} Z M${X + 3} ${Y + PH + 4} H${X + PW - 2} L${X + PW + 9} ${Y + PH + 12} H${X - 9} Z`} fill={WOOD_D} opacity="0.7" />
-        <clipPath id="glass-pane"><rect x={X} y={Y} width={PW} height={PH} /></clipPath>
-        <g clipPath="url(#glass-pane)">
+        <Own.clipPath id="glass-pane"><rect x={X} y={Y} width={PW} height={PH} /></Own.clipPath>
+        <Own.g clipPath="url(#glass-pane)">
           <Outside t={c} />
           {ball.isBehind && s > RELEASE && steel}
           {/* what still stands in the frame */}
@@ -88,7 +89,7 @@ export const GlassObject: Draw = ({ t: time }) => {
               {s < RELEASE + 16 && <circle opacity={1 - soften(s, RELEASE, RELEASE + 16)} cx={HIT[0]} cy={HIT[1]} r={Math.min(3.4, 1 + since * 0.4)} fill={PAPER} stroke={EDGE} strokeWidth="0.8" />}
             </>
           )}
-        </g>
+        </Own.g>
         {ball.isBehind && s <= RELEASE && steel}
         {/* putty and the inner edge of the frame */}
         <rect x={X} y={Y} width={PW} height={PH} fill="none" stroke={INK} strokeWidth="3" /><rect x={X + 2} y={Y + 2} width={PW - 4} height={PH - 4} fill="none" stroke="#E4DFCF" strokeWidth="1.4" opacity="0.8" />
@@ -116,7 +117,7 @@ export const GlassObject: Draw = ({ t: time }) => {
         );
       })}
       {/* fine splinters thrown back towards us, and dust that hangs in the light */}
-      {range(16).map((i) => { const k = (s - RELEASE + 6) / 130; if (k <= 0 || k >= 1) return null; const a = rnd(i, 7) * Math.PI * 2; const v = 26 + rnd(i, 8) * 70; const x = HIT[0] + Math.cos(a) * v * (1 - (1 - k) ** 2); const y = HIT[1] + Math.sin(a) * v * 0.7 * (1 - (1 - k) ** 2) + 70 * k * k; return y < FLOOR ? <path key={i} d="M-1.8 1 L0 -2.6 L1.7 0.9 Z" fill={PAPER} stroke={EDGE} strokeWidth="0.9" transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(s * (1.6 + i * 0.2)).toFixed(3)}) scale(${0.8 + rnd(i, 9) * 0.9})`} opacity={(soften(k, 0, 0.14) * (1 - soften(k, 0.6, 1)) * soften(FLOOR - y, 0, 12)).toFixed(3)} /> : null; })}
+      {range(16).map((i) => { const k = (s - RELEASE + 6) / 130; if (k <= 0 || k >= 1) return null; const a = rnd(i, 7) * Math.PI * 2; const v = 26 + rnd(i, 8) * 70; const x = HIT[0] + stayInside(HIT[0], Math.cos(a) * v * (1 - (1 - k) ** 2)); const y = HIT[1] + Math.sin(a) * v * 0.7 * (1 - (1 - k) ** 2) + 70 * k * k; return y < FLOOR ? <path key={i} d="M-1.8 1 L0 -2.6 L1.7 0.9 Z" fill={PAPER} stroke={EDGE} strokeWidth="0.9" transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(s * (1.6 + i * 0.2)).toFixed(3)}) scale(${0.8 + rnd(i, 9) * 0.9})`} opacity={(soften(k, 0, 0.14) * (1 - soften(k, 0.6, 1)) * soften(FLOOR - y, 0, 12)).toFixed(3)} /> : null; })}
       {/* one sparkle at a time on the broken edges */}
       {s > 52 && glint < 24 && (() => { const n = Math.floor(c / 26); const q = shards[Math.floor(rnd(n, 10) * shards.length)]; const p = poseAt(q, t); if (p.piece >= 0) return null; const [x, y] = [q.shape[0][0] + p.x, q.shape[0][1] + p.y]; const k = swell(glint / 24) * 5.6; return <path d="M0 -1 L0.17 -0.17 L1 0 L0.17 0.17 L0 1 L-0.17 0.17 L-1 0 L-0.17 -0.17 Z" fill={PAPER} stroke={INK} strokeWidth="0.16" transform={`translate(${x} ${y}) scale(${k})`} />; })()}
       {!ball.isBehind && <g opacity={soften(s, 5, 14)}>{steel}</g>}

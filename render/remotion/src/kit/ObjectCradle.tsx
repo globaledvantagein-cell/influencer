@@ -56,7 +56,7 @@ export const CradleObject: Draw = ({ t }) => {
   });
   const { angle: hold, away: arm, pull } = magnetAt(c);
   // the magnet waits up on the left; while it holds the ball it follows it
-  const magnet: [number, number] = [-2 * D + STRING * Math.sin(hold) - D * 0.5 - arm * 14, RAIL - STRING * 0.93 * Math.cos(hold) + 3 + arm * 46];
+  const magnet: [number, number] = [-2 * D + STRING * Math.sin(hold) - D * 0.5 + arm * 9, RAIL - STRING * 0.93 * Math.cos(hold) + 3 + arm * 46];
   const rod = (z: number) => `M${at(-84, 0, z)} L${at(-84, RAIL - 12, z)} Q${at(-84, RAIL, z)} ${at(-72, RAIL, z)} L${at(72, RAIL, z)} Q${at(84, RAIL, z)} ${at(84, RAIL - 12, z)} L${at(84, 0, z)}`;
   const pipe = (z: number) => (
     <g fill="none" strokeLinejoin="round">

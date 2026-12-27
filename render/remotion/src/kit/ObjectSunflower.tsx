@@ -1,6 +1,7 @@
 import { blend, puff, soft } from "./calm";
 import { type Draw, INK, o } from "./objectStyle";
 import { DISC, type LeafPose, SEED, SOIL, beeAt, budAt, dipAt, disc, frontAt, heightAt, leavesAt, nodesAt, onStem, petalAt, petals, rnd, rootAt, rootX, sideRoots, stemAt, sunAt, swingAt, zoomAt } from "./plantMotion";
+import { Own } from "./ownIds";
 
 /**
  * A sunflower grows out of a block of earth that is cut open: seed, root, hook with the shell as a hat, seed leaves, true
@@ -122,9 +123,9 @@ export const SunflowerObject: Draw = ({ t }) => {
       {/* sun: it moves twice across while the young head follows it */}
       <g transform={`translate(${sunX.toFixed(2)} ${(30 - 9 * (1 - sunAt(t) ** 2)).toFixed(2)}) scale(${sun.toFixed(3)})`}>{range(10).map((i) => <path key={i} d="M0 -16 V-21" transform={`rotate(${i * 36 + t * 0.35})`} {...line} stroke={GOLD_D} strokeWidth="3" />)}<circle r="11.4" fill={GOLD} {...line} strokeWidth="3.4" /><path d="M-6.4 -3 A7.4 7.4 0 0 1 -1 -7.2" fill="none" stroke="#FFF0BC" strokeWidth="2.6" strokeLinecap="round" /></g>
       <g transform={`translate(0 ${((1 - up) * 40).toFixed(2)})`}>
-        <defs><clipPath id="plant-earth"><rect x="11" y={SOIL} width="178" height={FLOOR - SOIL} rx="6" /></clipPath></defs>
+        <defs><Own.clipPath id="plant-earth"><rect x="11" y={SOIL} width="178" height={FLOOR - SOIL} rx="6" /></Own.clipPath></defs>
         <rect x="11" y={SOIL} width="178" height={FLOOR - SOIL} rx="6" fill={EARTH} />
-        <g clipPath="url(#plant-earth)">
+        <Own.g clipPath="url(#plant-earth)">
           <path d={`M0 ${SOIL} H200 V${SOIL + 7 + 5 * z} Q150 ${SOIL + 10 + 4 * z} 100 ${SOIL + 7 + 5 * z} T0 ${SOIL + 9 + 4 * z} Z`} fill="#5B3D2B" /><path d={`M0 ${FLOOR - 9} Q60 ${FLOOR - 14} 110 ${FLOOR - 8} T200 ${FLOOR - 11} V200 H0 Z`} fill="#8A6344" />
           <ellipse cx="100" cy={SOIL + 14} rx={16 + 26 * soft(t, 24, 60)} ry={26} fill={EARTH_D} opacity={0.75 * wet} />
           {range(64).map((i) => { const x = 100 + (rnd(i, 1) - 0.5) * 178 * mix(1, z, 0.55); const y = SOIL + 3 + rnd(i, 2) * 42 * mix(1, z, 0.55); return <circle key={i} cx={x} cy={y} r={(0.7 + rnd(i, 3) * 1.3) * mix(1, z, 0.35)} fill={i % 3 ? "#8B684E" : EARTH_D} />; })}
@@ -145,7 +146,7 @@ export const SunflowerObject: Draw = ({ t }) => {
           {dent > 0.01 && <path d={`M${100 - 12} ${SOIL - 1} Q${100 - 5} ${SOIL + 2} ${sx - 5} ${SOIL + (SEED * z + 6) * dent} H${sx + 5} Q105 ${SOIL + 2} 112 ${SOIL - 1} Z`} fill="#FBF1E4" />}
           {t < 40 && <g transform={`translate(${sx} ${seedY}) scale(${1.24 * (1 + 0.12 * soft(t, 24, 40))})`}>{split > 0.02 && <path d={`M-1.4 -2 Q0 4 ${rootX(0)} 6.4 Q1.4 4 1.6 -2 Z`} fill="#F4E8CE" />}<g transform={`rotate(${split * 9} 0 -5)`}><Shell side={-1} /></g><g transform={`rotate(${-split * 9} 0 -5)`}><Shell side={1} /></g></g>}
           {isUp && <path d={poly([...sides.map((q) => q[0]), ...sides.map((q) => q[1]).reverse()])} fill={blend(pale, STEM, "#F3EFC0")} {...line} strokeWidth="2.4" />}
-        </g>
+        </Own.g>
         <rect x="11" y={SOIL} width="178" height={FLOOR - SOIL} rx="6" fill="none" {...o} />
         {/* what falls in at the beginning: the seed and three drops of rain */}
         {t < 23 && <g transform={`translate(${sx} ${seedY}) scale(1.24)`}><Shell side={-1} /><Shell side={1} /></g>}

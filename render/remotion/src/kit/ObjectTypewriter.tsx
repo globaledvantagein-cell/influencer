@@ -1,6 +1,7 @@
 import { blend, puff, soft } from "./calm";
 import { type Draw, INK, PAPER, o } from "./objectStyle";
 import { FEED, LOOP, OUT, PITCH, RETURN, ROWS, carriageAt, keyDownAt, keyOf, leverAt, part, pingAt, ribbonAt, rollerAt, strokeAt, strokes, typedAt } from "./typeMotion";
+import { Own } from "./ownIds";
 
 /**
  * A typewriter writes an application by itself, driven by a punched paper strip in the box on its right. German keys,
@@ -66,13 +67,13 @@ export const TypewriterObject: Draw = ({ t }) => {
   const strip = (s * 0.9) % 6;
   return (
     <g opacity={soft(t, 0, 14)} transform={`translate(8.6 ${(14 + (1 - up) * 40).toFixed(2)}) scale(0.93)`}>
-      <defs><clipPath id="type-paper"><path d={`M0 -20 H220 V88 H0 Z`} /></clipPath><clipPath id="type-strip"><path d="M181 96 H196 V131 H181 Z" /></clipPath></defs>
+      <defs><Own.clipPath id="type-paper"><path d={`M0 -20 H220 V88 H0 Z`} /></Own.clipPath><Own.clipPath id="type-strip"><path d="M181 96 H196 V131 H181 Z" /></Own.clipPath></defs>
       {/* carriage: paper, roller, rail; all of it moves */}
       <g transform={`translate(${shift.toFixed(2)} 0)`}>
         <path d={`M${PX - 24} 56 H${PX + 88} V64 H${PX - 24} Z M${PX - 22} 64 V84 M${PX + 86} 64 V84`} fill={SAGE_D} {...line} strokeWidth="2.6" />
-        <g clipPath="url(#type-paper)">
+        <Own.g clipPath="url(#type-paper)">
           {out < 1 && <g opacity={1 - part(out, 0.3, 0.75)}><Sheet n={0} y={-out * 60} /></g>}{s > OUT + 34 && <Sheet n={1} y={(1 - part(s, OUT + 36, OUT + 58)) * 84} />}
-        </g>
+        </Own.g>
         {/* roller; the paper goes round it, the line that is written lies on its front */}
         <path d={`M${PX - 24} 82 H${PX - 13} V96 H${PX - 24} Z M${PX + 77} 82 H${PX + 88} V96 H${PX + 77} Z`} fill="#33373F" {...line} strokeWidth="2.2" /><path d={`M${PX - 13} 85.6 H${PX + 77} V93 Q${PX + 32} 97 ${PX - 13} 93 Z`} fill="#D9DFEA" {...line} strokeWidth="2.2" /><path d={`M${PX - 22} 84.6 h7 M${PX + 79} 84.6 h7`} stroke="#6B7280" strokeWidth="1.6" strokeLinecap="round" />
         {/* knobs with ribs that show the turning */}
@@ -101,7 +102,7 @@ export const TypewriterObject: Draw = ({ t }) => {
       {ROWS.map((row, r) => range(11).map((c) => { const [x, y] = keyPlace(r, c); const k = down(r, c); const dy = k * 4.2; return <g key={`${r}${c}`} {...line}><path d={`M${x} ${y + 3} V${y + 8.4}`} stroke={CHROME_D} strokeWidth="1.7" /><ellipse cx={x} cy={y + 2.2 + dy * 0.6} rx="5.3" ry="4.5" fill={INK} strokeWidth="0" /><ellipse cx={x} cy={y + dy} rx="5" ry="4.2" fill={blend(k, "#F8F1DF", "#FFE08A")} strokeWidth="1.6" /><ellipse cx={x} cy={y + dy} rx="4.1" ry="3.3" fill="none" stroke={CHROME_D} strokeWidth="0.7" /><text x={x} y={y + dy + 1.75} textAnchor="middle" fontSize="4.9" fontWeight="700" fontFamily="Arial, sans-serif" fill={INK} stroke="none">{row[c]}</text></g>; }))}
       <rect x="58" y={179.4 + space * 2.4} width="86" height="6.4" rx="3" fill="#F8F1DF" {...line} strokeWidth="1.9" />
       {/* box that reads the punched strip and moves the keys */}
-      <g {...line}><path d="M178 131 H199 V101 H178 Z" fill="#FFC53D" strokeWidth="2.6" transform="translate(-1 0)" /><g clipPath="url(#type-strip)"><path d="M182 96 H195 V131 H182 Z" fill={PAPER} strokeWidth="1.4" />{range(8).flatMap((i) => range(4).filter((c) => rnd((i - Math.floor((s * 0.9) / 6) + 400) % 97, c + 3) > 0.45).map((c) => <circle key={`${i}${c}`} cx={184.2 + c * 2.9} cy={94 + i * 6 + strip - 6} r="0.95" fill={INK} stroke="none" />))}</g><path d="M180 106 H197 M180 125 H197" strokeWidth="1.8" /></g>
+      <g {...line}><path d="M178 131 H199 V101 H178 Z" fill="#FFC53D" strokeWidth="2.6" transform="translate(-1 0)" /><Own.g clipPath="url(#type-strip)"><path d="M182 96 H195 V131 H182 Z" fill={PAPER} strokeWidth="1.4" />{range(8).flatMap((i) => range(4).filter((c) => rnd((i - Math.floor((s * 0.9) / 6) + 400) % 97, c + 3) > 0.45).map((c) => <circle key={`${i}${c}`} cx={184.2 + c * 2.9} cy={94 + i * 6 + strip - 6} r="0.95" fill={INK} stroke="none" />))}</Own.g><path d="M180 106 H197 M180 125 H197" strokeWidth="1.8" /></g>
       {s > RETURN + 24 && s < RETURN + 42 && <path d={`M${(PX + 98 + (s - RETURN - 24) * 0.4).toFixed(2)} 74 l5 -2 M${(PX + 98 + (s - RETURN - 24) * 0.4).toFixed(2)} 82 h5`} {...line} strokeWidth="1.8" opacity={puff((s - RETURN - 24) / 18)} />}
     </g>
   );

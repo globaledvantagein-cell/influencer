@@ -3,6 +3,7 @@ import { BEGIN, CARD_BACK, CARD_GONE, CHOOSE, KEYS, LOOP, PAY, SHUTTER, TAKE, ca
 import { swell } from "./motion";
 import { type Vec3, camera } from "./physics";
 import { during, soften, tint } from "./softSteps";
+import { Own } from "./ownIds";
 
 /**
  * Cash machine, built after the ones in German bank walls: steel front, lit sign, a screen deep in a niche under a lamp
@@ -297,7 +298,7 @@ export const AtmObject: Draw = ({ t: time }) => {
       </g>
       {/* the bundle's shadow on the front, then the notes */}
       {free > 0.05 && <ellipse cx={98} cy={150} rx={44 * free} ry={7 * free} fill={INK} opacity={0.16 * (1 - leave)} />}
-      {c > PAY - 1 && free === 0 ? <><clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></clipPath><g clipPath="url(#atm-out)">{notes}</g></> : <g opacity={1 - soften(leave, 0.1, 0.9)}>{notes}</g>}
+      {c > PAY - 1 && free === 0 ? <><Own.clipPath id="atm-out"><path d={cam.path([[36, 143, 13], [132, 143, 13], [150, 190, 13], [20, 190, 13]])} /></Own.clipPath><Own.g clipPath="url(#atm-out)">{notes}</Own.g></> : <g opacity={1 - soften(leave, 0.1, 0.9)}>{notes}</g>}
     </g>
   );
 };

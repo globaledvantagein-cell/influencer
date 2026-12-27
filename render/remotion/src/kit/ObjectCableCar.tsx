@@ -1,5 +1,6 @@
 import { BEGIN, GAUGE, GRIP_X, LINE_SPEED, LOOP, OPEN_AT, R, ROLLER_XS, ROPE_Y, STAY, TILT, TOWER_X, TYRES, TYRE_R, WHEEL_TURN, WHEEL_X, agesAt, doorAt, groundAt, leverAt, lineX, loadsAt, mod, placeAt, railAt, ropeAt, slipAt, slipLeft, soft, speedAt, swingAt, tickAt } from "./cableCarMotion";
 import { type Draw, INK, PAPER, ease } from "./objectStyle";
+import { Own } from "./ownIds";
 
 /**
  * Valley station of a gondola lift, cut open. A cabin lets go of the running rope, is braked by a row of tyres, creeps
@@ -147,12 +148,12 @@ export const CableCarObject: Draw = ({ t: time }) => {
     const crate = <g transform={`translate(${f2(mid)} 0) scale(${f4(c)} 1)`}><path d="M-3.4 38.8 H3.4 V41 H-3.4 Z" fill="#C98D55" stroke={INK} strokeWidth="0.6" />{range(5).map((i) => <circle key={i} cx={-2.6 + i * 1.3} cy={38.2 - (i % 2) * 0.4} r="0.75" fill={i % 2 ? HAZARD : "#E86A8A"} stroke={INK} strokeWidth="0.25" />)}</g>;
     return (
       <g transform={`translate(${f2(x)} ${f2(y)}) scale(${(1 - 0.06 * (z / GAUGE)).toFixed(4)}) rotate(${f3(lean)})`}>
-        <defs><clipPath id={id}><rect x={f2(-w / 2)} y="20" width={f2(w)} height="22" rx="4.4" /></clipPath></defs>
+        <defs><Own.clipPath id={id}><rect x={f2(-w / 2)} y="20" width={f2(w)} height="22" rx="4.4" /></Own.clipPath></defs>
         {/* hanger: curves round the rope, away from the wheel */}
         <path d={`M0 1 C${f2(-sin * 7)} 3 ${f2(-sin * 7)} 11 0 15 V19`} fill="none" {...line} strokeWidth={3 * bold} /><path d={`M0 1 C${f2(-sin * 7)} 3 ${f2(-sin * 7)} 11 0 15 V19`} fill="none" stroke={STEEL} strokeWidth={1.5 * bold} strokeLinecap="round" />
         <path d={`M${f2(-1.4 - 4 * c)} 19.4 L-1.6 15.4 H1.6 L${f2(1.4 + 4 * c)} 19.4 Z`} fill={IRON} {...line} strokeWidth="1" />
         <rect x={f2(-w / 2)} y="20" width={f2(w)} height="22" rx="4.4" fill={CAR} {...line} strokeWidth={2.2 * bold} />
-        <g clipPath={`url(#${id})`}>
+        <Own.g clipPath={`url(#${id})`}>
           <rect x={f2(sideX)} y="36.6" width={f2(side)} height="2" fill={SHELL_D} />
           {side > 3 && <g>
             <rect x={f2(sideX + 1.5 * c)} y="22.8" width={f2(side - 3 * c)} height="12.6" rx="1.8" fill={glass} stroke={INK} strokeWidth="0.9" />
@@ -164,7 +165,7 @@ export const CableCarObject: Draw = ({ t: time }) => {
           </g>}
           {end > 1.2 && <g><rect x={f2(endX)} y="20" width={f2(end)} height="22" fill={CAR_D} /><rect x={f2(endX)} y="36.6" width={f2(end)} height="2" fill={STEEL_D} /><rect x={f2(endX + 1.6 * sin)} y="22.8" width={f2(end - 3.2 * sin)} height="12.6" rx={f2(1.8 * sin)} fill="#9CCBE4" stroke={INK} strokeWidth="0.9" /><path d={`M${f2(endX + 1.8 * sin)} 34.4 h${f2(end - 3.6 * sin)}`} stroke="#8A5A3A" strokeWidth="1.7" /><path d={`M${f2(endX + 4 * sin)} 32 L${f2(endX + 6.4 * sin)} 24.6`} stroke={PAPER} strokeWidth="1" strokeLinecap="round" opacity="0.7" /></g>}
           {end > 1.2 && side > 1.2 && <path d={`M${f2(heading <= 90 ? endX : sideX)} 20 V42`} stroke={INK} strokeWidth="0.9" />}
-        </g>
+        </Own.g>
         <path d={`M${f2(-w / 2 + 3.4)} 21.4 H${f2(w / 2 - 3.4)}`} stroke="#F2826F" strokeWidth="1" strokeLinecap="round" />
         {/* door lever on the roof */}
         <path d="M0 0 V-2.6" transform={`translate(${f2(5 * c)} 19.6) rotate(${f3(-50 + 90 * door)})`} stroke={HAZARD} strokeWidth="1.1" strokeLinecap="round" />
@@ -209,9 +210,9 @@ export const CableCarObject: Draw = ({ t: time }) => {
   return (
     <g opacity={ease(time, 0, 5)}>
       <defs>
-        <clipPath id="cablecar-side"><circle r="35.5" /></clipPath>
-        <clipPath id="cablecar-cut"><circle r="20.5" /></clipPath>
-        <linearGradient id="cablecar-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PAPER} /><stop offset="0.55" stopColor={SHELL} /><stop offset="1" stopColor={SHELL_D} /></linearGradient>
+        <Own.clipPath id="cablecar-side"><circle r="35.5" /></Own.clipPath>
+        <Own.clipPath id="cablecar-cut"><circle r="20.5" /></Own.clipPath>
+        <Own.linearGradient id="cablecar-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={PAPER} /><stop offset="0.55" stopColor={SHELL} /><stop offset="1" stopColor={SHELL_D} /></Own.linearGradient>
       </defs>
       <g>
         {/* sun and small clouds */}
@@ -282,7 +283,7 @@ export const CableCarObject: Draw = ({ t: time }) => {
           <path d="M166 72 L186 88" {...line} strokeWidth="3" /><path d="M166 72 L186 88" stroke={STEEL} strokeWidth="1.3" />
 
           {/* roof shell */}
-          <path d="M0 74 C-2 61 12 54.6 40 52 L122 47.4 C152 46 172 56 177 74 Z" fill="url(#cablecar-shell)" {...line} strokeWidth="2.8" /><path d="M0.6 70.6 H176 L177 74 H0 Z" fill={IRON} stroke={INK} strokeWidth="1" /><path d="M22 54.6 Q17 62 17 70 M48 51.8 Q44 61 44 70 M75 50.4 Q72 60 72 70 M102 48.8 Q100 60 100 70 M128 47.6 Q129 59 130 70 M151 50.6 Q156 60 158 70" fill="none" stroke="#B4C1CB" strokeWidth="1.3" /><path d="M10 62 Q20 57.4 42 55.4 L118 51" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
+          <Own.path d="M0 74 C-2 61 12 54.6 40 52 L122 47.4 C152 46 172 56 177 74 Z" fill="url(#cablecar-shell)" {...line} strokeWidth="2.8" /><path d="M0.6 70.6 H176 L177 74 H0 Z" fill={IRON} stroke={INK} strokeWidth="1" /><path d="M22 54.6 Q17 62 17 70 M48 51.8 Q44 61 44 70 M75 50.4 Q72 60 72 70 M102 48.8 Q100 60 100 70 M128 47.6 Q129 59 130 70 M151 50.6 Q156 60 158 70" fill="none" stroke="#B4C1CB" strokeWidth="1.3" /><path d="M10 62 Q20 57.4 42 55.4 L118 51" fill="none" stroke={PAPER} strokeWidth="2" strokeLinecap="round" />
           <path d="M34 65 H146" stroke={CAR} strokeWidth="2.4" strokeLinecap="round" />
           {/* checking lamp: the grip holds */}
           <path d="M160.6 74 h7 v6.4 h-7 Z" fill={IRON} {...line} strokeWidth="1.2" /><circle cx="164.1" cy="77.2" r="1.9" fill="#39505A" stroke={INK} strokeWidth="0.6" /><g opacity={f2(lampOn)}><circle cx="164.1" cy="77.2" r="5" fill={LAMP_ON} opacity="0.35" /><circle cx="164.1" cy="77.2" r="1.9" fill={LAMP_ON} stroke={INK} strokeWidth="0.6" /></g>
@@ -306,8 +307,8 @@ export const CableCarObject: Draw = ({ t: time }) => {
           <g key={i} opacity={f2(Math.min(1, show * 1.5))}>
             <circle cx={f2(sx)} cy={f2(sy)} r={f2(8.5 * zoom)} fill="none" stroke={INK} strokeWidth="2.6" /><circle cx={f2(sx)} cy={f2(sy)} r={f2(8.5 * zoom)} fill="none" stroke={HAZARD} strokeWidth="1.3" />
             <path d={`M50 50 L${f2(sx - ((sx - 50) / dist) * 9.4 * zoom)} ${f2(sy - ((sy - 50) / dist) * 9.4 * zoom)}`} stroke={INK} strokeWidth="2.8" /><path d={`M50 50 L${f2(sx - ((sx - 50) / dist) * 9.4 * zoom)} ${f2(sy - ((sy - 50) / dist) * 9.4 * zoom)}`} stroke={HAZARD} strokeWidth="1.3" />
-            <g transform={`translate(50 50) scale(${f4(0.4 + 0.6 * show)})`}><g clipPath="url(#cablecar-side)"><GripSide a={a} leaving={leaving} /></g><circle r="35.5" fill="none" stroke={INK} strokeWidth="4.6" /><circle r="35.5" fill="none" stroke={HAZARD} strokeWidth="1.8" /></g>
-            <g transform={`translate(102 34) scale(${f4(0.3 + 0.7 * show)})`}><g clipPath="url(#cablecar-cut)"><GripCut a={a} /></g><circle r="20.5" fill="none" stroke={INK} strokeWidth="4" /><circle r="20.5" fill="none" stroke={HAZARD} strokeWidth="1.6" /></g>
+            <g transform={`translate(50 50) scale(${f4(0.4 + 0.6 * show)})`}><Own.g clipPath="url(#cablecar-side)"><GripSide a={a} leaving={leaving} /></Own.g><circle r="35.5" fill="none" stroke={INK} strokeWidth="4.6" /><circle r="35.5" fill="none" stroke={HAZARD} strokeWidth="1.8" /></g>
+            <g transform={`translate(102 34) scale(${f4(0.3 + 0.7 * show)})`}><Own.g clipPath="url(#cablecar-cut)"><GripCut a={a} /></Own.g><circle r="20.5" fill="none" stroke={INK} strokeWidth="4" /><circle r="20.5" fill="none" stroke={HAZARD} strokeWidth="1.6" /></g>
           </g>
         ); })}
       </g>

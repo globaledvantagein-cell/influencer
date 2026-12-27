@@ -2,6 +2,7 @@ import { BEGIN, FREE, LANDED, LOCKED, ROUND, WAY, flipAt, heightAt, lockAt, part
 import { type Draw, INK, PAPER, back, ease } from "./objectStyle";
 import { during, soften, tint } from "./softSteps";
 import { swell } from "./motion";
+import { Own } from "./ownIds";
 
 /**
  * Container harbour: a crane lifts a box off a ship, rides it over the quay and sets it on a truck; then a second truck
@@ -123,14 +124,14 @@ export const CraneObject: Draw = ({ t: time }) => {
   const gap = s < 200 ? 9 * (1 - part(s, 16, 26)) : s > 344 ? 9 * part(s, 346, 356) : 0;
   return (
     <g opacity={ease(time, 0, 5)} transform={`translate(100 100) scale(${(0.72 + 0.28 * up).toFixed(4)}) translate(-100 -100)`}>
-      <defs><clipPath id="crane-lens"><circle r="21" /></clipPath><clipPath id="crane-quay"><path d={poly(QUAY)} /></clipPath><clipPath id="crane-water"><path d={poly(WATER)} /></clipPath></defs>
+      <defs><Own.clipPath id="crane-lens"><circle r="21" /></Own.clipPath><Own.clipPath id="crane-quay"><path d={poly(QUAY)} /></Own.clipPath><Own.clipPath id="crane-water"><path d={poly(WATER)} /></Own.clipPath></defs>
       {[[34, 34, 0.86], [70, 19, 0.6], [172, 22, 0.66]].map(([x0, y, k], i) => <path key={x0} d={CLOUD} fill={PAPER} {...line} strokeWidth={2.4 / k} transform={`translate(${(x0 + wave(i, 1) * 5).toFixed(2)} ${y}) scale(${k})`} />)}
       <g transform="translate(17 17.5) scale(0.86)">
         {/* piece of water, then the quay: concrete with rails, lane and mark */}
         <path d={poly(slabOf(WATER, 7))} fill="#2F6CA8" {...line} strokeWidth="4.6" /><path d={poly(WATER)} fill="#5C9FD8" stroke="#BFE0FA" strokeWidth="1.4" />
-        <g clipPath="url(#crane-water)">{range(16).map((i) => { const u = rnd(i, 1) * 96 - 2; const v = -58 + rnd(i, 2) * 236; const [a, b] = at(u + 3 * wave(i, 4), v, -17); return <path key={i} d={`M${a.toFixed(2)} ${b.toFixed(2)} q3 -1.8 6 0 t6 0`} fill="none" stroke="#D6ECFD" strokeWidth="1.5" strokeLinecap="round" opacity={0.6 + 0.3 * wave(i, 6)} />; })}<path d={poly([...bow(1, -17), at(84, 170, -17), at(92, 172, -17), at(92, -40, -17)])} fill="#2F6CA8" opacity="0.5" /></g>
+        <Own.g clipPath="url(#crane-water)">{range(16).map((i) => { const u = rnd(i, 1) * 96 - 2; const v = -58 + rnd(i, 2) * 236; const [a, b] = at(u + 3 * wave(i, 4), v, -17); return <path key={i} d={`M${a.toFixed(2)} ${b.toFixed(2)} q3 -1.8 6 0 t6 0`} fill="none" stroke="#D6ECFD" strokeWidth="1.5" strokeLinecap="round" opacity={0.6 + 0.3 * wave(i, 6)} />; })}<path d={poly([...bow(1, -17), at(84, 170, -17), at(92, 172, -17), at(92, -40, -17)])} fill="#2F6CA8" opacity="0.5" /></Own.g>
         <path d={poly(slabOf(QUAY, 15))} fill="#8E98A8" {...line} strokeWidth="4.6" /><path d={poly(QUAY)} fill="#C9CED8" {...line} strokeWidth="2.4" />
-        <g fill="none" clipPath="url(#crane-quay)"><path d={poly([at(94, 190, 0.2), at(94, -80, 0.2)], true)} stroke="#FFC53D" strokeWidth="2.6" strokeDasharray="6 5" />{[97, 105, 148, 156].map((q) => <path key={q} d={poly([at(q, 190, 0.2), at(q, -80, 0.2)], true)} stroke="#7C8695" strokeWidth="1.3" />)}{[LANE - 4, LANE + BW + 4].map((q) => <path key={q} d={poly([at(q, 190, 0.2), at(q, -80, 0.2)], true)} stroke="#FFF3C4" strokeWidth="2" strokeDasharray="9 7" />)}<path d={poly([at(LANE - 3, -17, 0.2), at(LANE + BW + 3, -17, 0.2)], true)} stroke="#E5484D" strokeWidth="2.4" /></g>
+        <Own.g fill="none" clipPath="url(#crane-quay)"><path d={poly([at(94, 190, 0.2), at(94, -80, 0.2)], true)} stroke="#FFC53D" strokeWidth="2.6" strokeDasharray="6 5" />{[97, 105, 148, 156].map((q) => <path key={q} d={poly([at(q, 190, 0.2), at(q, -80, 0.2)], true)} stroke="#7C8695" strokeWidth="1.3" />)}{[LANE - 4, LANE + BW + 4].map((q) => <path key={q} d={poly([at(q, 190, 0.2), at(q, -80, 0.2)], true)} stroke="#FFF3C4" strokeWidth="2" strokeDasharray="9 7" />)}<path d={poly([at(LANE - 3, -17, 0.2), at(LANE + BW + 3, -17, 0.2)], true)} stroke="#E5484D" strokeWidth="2.4" /></Own.g>
         {/* the ship: bow towards us, red bottom, dark side, white line, deck, ropes to the bollards, wheelhouse at the stern */}
         <g {...line}><path d={poly([...bow(-1, 6), ...bow(-1, -17).reverse()])} fill="#4A5B7C" strokeWidth="2.6" /><path d={poly([...bow(-1, -10), ...bow(-1, -17).reverse()])} fill="#C4513B" stroke="none" /><path d={poly([...hullSide(6), ...hullSide(-17).reverse()])} fill="#33425E" strokeWidth="2.6" /><path d={poly([...hullSide(-10), ...hullSide(-17).reverse()])} fill="#A23E2C" stroke="none" /><path d={`${poly(hullSide(2.6), true)}${poly(bow(-1, 2.6), true)}`} fill="none" stroke={PAPER} strokeWidth="1.3" /><path d={`${poly(hullSide(-17), true)}${poly(bow(-1, -17), true)}`} fill="none" stroke="#D6ECFD" strokeWidth="1.8" /><path d={DECK_LINE} fill="#B06A56" strokeWidth="2.6" />
           <path d={poly([at(49, -49, 6), at(49, -49, 20)], true)} strokeWidth="2.2" /><path d={poly([at(42, -33, 6), at(56, -33, 6), at(56, -33, 11), at(42, -33, 11)])} fill="#8994A4" strokeWidth="1.6" /><path d={poly([at(74, -28, 6), at(93, -44, 1)], true)} fill="none" strokeWidth="1.5" />{[-44, 78, 160].map((q) => { const [a, b] = at(94, q, 0); return <path key={q} d={`M${a - 1.6} ${b} v-4 h3.2 v4 Z`} fill="#33425E" strokeWidth="1.3" />; })}
@@ -161,10 +162,10 @@ export const CraneObject: Draw = ({ t: time }) => {
       </g>
       {/* lens: twistlock in its corner block */}
       {zoom > 0.002 && (
-        <g transform={`translate(169 167) scale(${(0.6 + 0.4 * zoom).toFixed(4)})`} opacity={Math.min(1, zoom * 1.3).toFixed(3)}><circle r="23.4" fill={INK} /><circle r="21" fill="#EAF2FC" /><g clipPath="url(#crane-lens)" {...line}>
+        <g transform={`translate(169 167) scale(${(0.6 + 0.4 * zoom).toFixed(4)})`} opacity={Math.min(1, zoom * 1.3).toFixed(3)}><circle r="23.4" fill={INK} /><circle r="21" fill="#EAF2FC" /><Own.g clipPath="url(#crane-lens)" {...line}>
           <path d="M-30 2 H30 V30 H-30 Z" fill={GOLD[0]} strokeWidth="2.4" /><path d="M-14 2 H14 V22 H-14 Z" fill={GOLD[1]} strokeWidth="2.4" /><path d="M-8 2 H8 V7 H-8 Z M-11 7 H11 V17 H-11 Z" fill="#3A2A10" strokeWidth="1.8" />
           <g transform={`translate(0 ${-gap.toFixed(2)})`}><path d="M-30 -18 H30 V1 H-30 Z" fill="#F2A81D" strokeWidth="2.4" /><path d="M0 0 V9" strokeWidth="7" /><path d="M0 0 V9" stroke="#C6CFDC" strokeWidth="4" /><path d={`M${(-2.6 - 6.6 * locks).toFixed(2)} 13.4 L${(-1.6 - 4 * locks).toFixed(2)} 8 H${(1.6 + 4 * locks).toFixed(2)} L${(2.6 + 6.6 * locks).toFixed(2)} 13.4 Z`} fill="#F08A3C" strokeWidth="2.2" /><circle cx="0" cy="-9" r="4.4" fill={lamp} strokeWidth="2" /></g>
-        </g></g>
+        </Own.g></g>
       )}
     </g>
   );

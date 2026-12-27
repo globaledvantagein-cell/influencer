@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, registerRoot, useCurrentFrame } from "remotion";
 import { OBJECTS } from "../src/kit";
+import { OwnIds } from "../src/kit/ownIds";
 
 /** All objects at one moment of their story, with room round them: what tools/checkSpill.mjs looks at. */
 const NAMES = Object.keys(OBJECTS);
@@ -16,7 +17,7 @@ const Sheet: React.FC<Record<string, unknown>> = () => {
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${ACROSS}, 120px)` }}>
       {NAMES.slice(first, first + PER_SHEET).map((name) => {
         const Draw = OBJECTS[name];
-        return <svg key={name} width={120} height={160} viewBox="-20 -20 240 320" style={{ overflow: "hidden" }}><Draw t={t} /></svg>;
+        return <svg key={name} width={120} height={160} viewBox="-20 -20 240 320" style={{ overflow: "hidden" }}><OwnIds><Draw t={t} /></OwnIds></svg>;
       })}
     </div>
   );
