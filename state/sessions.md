@@ -1,4 +1,3 @@
-- 2026-12-18 18:40 video-short (for 2026-12-19) → session_01G6gkTWH7XuGLf5Qoa9p3pP · EJG · video-short · 2026-12-19 living
 - 2026-12-19 16:10 video-long (for 2026-12-20) → session_01G6gkTVPKZkfaKKZSNjL7jn · EJG · video-long · 2026-12-20 product
 - 2026-12-20 18:40 video-short (for 2026-12-21) → session_01G6gkTUL26ZL5HgkywfxzxG · EJG · video-short · 2026-12-21 jobs-week
 - 2026-12-21 18:40 video-short (for 2026-12-22) → session_01G6gkTVXM1gMVSm8A6PVKpb · EJG · video-short · 2026-12-22 career-guide
@@ -28,3 +27,4 @@
 - 2026-12-25 09:56 parallel batch done: eg032 (8 Jan), eg033 (9 Jan), eg034 (12 Jan) scheduled; back to daily rhythm
 - 2026-12-26 16:11 video-long (for 2026-12-27) → session_01G6gkTTHdSjCmnWZYSARnk9 · EJG · video-long · 2026-12-27 product
 - 2026-12-27 18:41 video-short (for 2026-12-28) → session_01G6gkTTa6tY7UBu2SGq2cC3 · EJG · video-short · 2026-12-28 jobs-week
+- 2026-12-27 19:47 60fps re-render (Mind/owner) of eg024–eg034: A session_01G6gkTU6s5CBchPyr4hZH46 (024,027,030,033), B session_01G6gkTVMfMKoWE5EeCHKMbZ (025,028,031,034), C session_01G6gkTVmKPJFG3AMhtjr9WA (026,029,032); dispatcher runs yt-replace one at a time. eg036 already 60fps.
