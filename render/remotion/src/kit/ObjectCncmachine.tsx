@@ -50,14 +50,14 @@ export const CncmachineObject: Draw = ({ t }) => {
   const tip = BLOCK.z1 - BLOCK.deep + UP * now.up;
 
   /* table with vice and block: everything on it is counted from the middle of the block */
-  const [mx, my] = [SPINDLE.x - now.place[0] - 74 * now.away, SPINDLE.y - now.place[1]];
+  const [mx, my] = [SPINDLE.x - now.place[0] + 64 * now.away, SPINDLE.y - now.place[1]];
   const on = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, tones: Tones, outer = 2.4, inner = 1) => <Box view={view} from={[mx + x0, my + y0, z0]} to={[mx + x1, my + y1, z1]} tones={tones} outer={outer} inner={inner} />;
   const table = createPlane(view, [mx, my, 34.05], [1, 0, 0], [0, 1, 0]);
   const face = createPlane(view, [mx, my, BLOCK.z1 + 0.04], [1, 0, 0], [0, 1, 0]);
   const ground = createPlane(view, [mx, my, BLOCK.z1 - BLOCK.deep], [1, 0, 0], [0, 1, 0]);
   const steps = Math.floor(now.round * STEPS);
-  const way: Pt[] = now.isDug ? [...range(steps + 1).map((i) => pocketAt(i / STEPS)), ...(now.round < 1 ? [pocketAt(now.round)] : [pocketAt(0)])] : [];
-  const shapes = [...sweep(way, CUTTER), ...HOLES.flatMap((x, i) => (now.holes[i] > 0.12 ? sweep([[x, 0]], CUTTER) : []))];
+  const way: Pt[] = now.isDug ? [...range(steps + 1).map((i) => pocketAt(i / STEPS)), pocketAt(now.round)] : [];
+  const shapes = sweep(way, CUTTER);
   const dug = (plane: typeof face) => shapes.map((q) => plane.path(q)).join(" ");
 
   /* chips and coolant */
@@ -70,10 +70,10 @@ export const CncmachineObject: Draw = ({ t }) => {
 
   /* control panel */
   const desk = createPlane(view, [CONSOLE.x0, CONSOLE.y - 0.05, CONSOLE.z0], [1, 0, 0], [0, 0, 1]);
-  const small = (points: Pt[]) => points.map(([x, y]): Pt => [12 + x * 0.62, 28.4 + y * 0.62]);
-  const pocketLine = small(range(41).map((i) => pocketAt(i / 40)));
-  const drawn = small([...range(steps + 1).map((i) => pocketAt(i / STEPS)), pocketAt(Math.min(now.round, 0.9999))]);
-  const lamp = (z: number, colour: string, dim: string, much: number) => <Turned3 view={view} foot={[20, 14, HIGH + z]} shape={[[0, 3], [4, 3]]} tones={{ fill: blend(much, dim, colour), shade: blend(much, dim, colour), light: blend(much, dim, "#FFFFFF") }} outer={2.2} inner={0.9} n={36} />;
+  const small = (points: Pt[]) => points.map(([x, y]): Pt => [12 + x * 0.66, 28.4 + y * 1.1]);
+  const pocketLine = small(range(61).map((i) => pocketAt(i / 60)));
+  const drawn = small([...range(steps + 1).map((i) => pocketAt(i / STEPS)), pocketAt(now.round)]);
+  const lamp = (z: number, colour: string, dim: string, much: number) => <Turned3 view={view} foot={[20, 24, HIGH + 6 + z]} shape={[[0, 3], [4, 3]]} tones={{ fill: blend(much, dim, colour), shade: blend(much, dim, colour), light: blend(much, dim, "#FFFFFF") }} outer={2.2} inner={0.9} n={36} />;
   const working = 1 - now.done;
 
   return (
@@ -106,7 +106,7 @@ export const CncmachineObject: Draw = ({ t }) => {
         <path d={range(3).map((i) => view.d([[-30 + i * 19, DEEP - 3.1, 40], [-30 + i * 19, DEEP - 3.1, 100]], true)).join(" ")} fill="none" {...line(0.8, "#8EA1BA")} />
         <path d={view.d([[X0 + 3, 0, 28], [X1, 0, 28], [X1, DEEP - 3, 28], [X0 + 3, DEEP - 3, 28]])} fill="#6B7C95" {...line(1.2)} />
         <Cast view={view} floor={28} points={[[mx - 27, my - 14, 28], [mx + 27, my - 14, 28], [mx + 27, my + 14, 28], [mx - 27, my + 14, 28]]} opacity={0.2} />
-        {on(-27, -15, 28, 27, 15, 34, STEEL, 2.6, 1.1)}
+        {on(-27, -15, 21, 27, 15, 34, STEEL, 2.6, 1.1)}
         <path d={[-10.4, 0, 10.4].map((y) => table.rect(-26.4, y - 0.9, 26.4, y + 0.9)).join(" ")} fill={IRON.shade} />
         {/* vice: base, jaw behind, block, jaw before it */}
         {on(-18, -14.4, 34, 18, 14.4, 39, IRON, 2.2, 0.9)}
@@ -123,6 +123,7 @@ export const CncmachineObject: Draw = ({ t }) => {
                         <Own.g clipPath="url(#pocket)">
               <path d={dug(ground)} fill="none" {...line(1)} />
               <path d={dug(ground)} fill="#C2CCD9" />
+              {HOLES.map((x, i) => now.holes[i] > 0.5 && <path key={x} d={ground.circle(x, 0, CUTTER)} fill="#5B6980" {...line(1)} />)}
             </Own.g>
           </>
         )}
@@ -140,8 +141,8 @@ export const CncmachineObject: Draw = ({ t }) => {
         <Rod view={view} from={[SPINDLE.x + 11, SPINDLE.y - 6, tip + 14]} to={mouth} r={1.4} tones={NOZZLE} outer={2} inner={0.6} />
         {now.flow > 0.02 && (
           <>
-            <path d={view.d(stream, true)} fill="none" {...line(2.2 * now.flow, "#5FB4E4")} />
-            <path d={view.d(stream, true)} fill="none" {...line(1.2 * now.flow, "#DDF3FF")} strokeDasharray="5 3" strokeDashoffset={(-t * 0.55).toFixed(2)} />
+            <path d={view.d(stream, true)} fill="none" {...line(2.2, "#5FB4E4")} opacity={now.flow} />
+            <path d={view.d(stream, true)} fill="none" {...line(1.2, "#DDF3FF")} opacity={now.flow} strokeDasharray="5 3" strokeDashoffset={(-t * 0.55).toFixed(2)} />
           </>
         )}
         {/* chips */}
@@ -171,7 +172,7 @@ export const CncmachineObject: Draw = ({ t }) => {
       <Box view={view} from={[15.4, -3, 48]} to={[17.4, 0, 72]} tones={FOOT} outer={2.2} inner={0.8} />
 
       {/* signal lamp */}
-      <Rod view={view} from={[20, 14, HIGH]} to={[20, 14, HIGH + 3]} r={1.3} tones={STEEL} outer={2.2} inner={0} />
+      <Rod view={view} from={[20, 24, HIGH]} to={[20, 24, HIGH + 9]} r={1.3} tones={STEEL} outer={2.2} inner={0} />
       {lamp(2.4, GREEN, "#2B6A48", working)}
       {lamp(6.4, "#FFC53D", "#8A6A1E", now.done)}
       {lamp(10.4, "#E5483C", "#8E2F28", 0)}
@@ -184,15 +185,15 @@ export const CncmachineObject: Draw = ({ t }) => {
       <Cuboid view={view} at={(a, b, c) => [CONSOLE.x0 + a, CONSOLE.y + b, CONSOLE.z0 + c]} size={[24, 8, 40]} tones={BODY} outer={3.4} inner={1.3} />
       <path d={desk.round(1.8, 18.6, 22.2, 38.2, 1.4)} fill={FOOT.shade} {...line(1.3)} />
       <path d={desk.round(3, 19.8, 21, 37, 0.8)} fill="#14263A" />
-      <path d={desk.path(pocketLine)} fill="none" {...line(1.1, "#3E5D7D")} />
+      <path d={desk.path(pocketLine, true)} fill="none" {...line(1.1, "#3E5D7D")} />
       {!now.done && drawn.length > 1 && <path d={desk.path(drawn, true)} fill="none" {...line(1.5, "#58E08F")} />}
-      {now.done > 0 && <path d={desk.path(pocketLine)} fill="none" {...line(1.5, "#58E08F")} opacity={now.done} />}
-      {HOLES.map((x, i) => now.holes[i] > 0.1 && now.done < 0.5 && <path key={x} d={desk.circle(12 + x * 0.62, 28.4, 1.2 * now.holes[i], 0, 20)} fill="#58E08F" />)}
-      {now.done > 0.02 && <path d={desk.path(TICK.map(([a, b]): Pt => [12 + a * 3.4 * now.done, 28.4 + b * 3.4 * now.done]), true)} fill="none" {...line(1.7, "#FFFFFF")} />}
+      {now.done > 0 && <path d={desk.path(pocketLine, true)} fill="none" {...line(1.5, "#58E08F")} opacity={now.done} />}
+      {HOLES.map((x, i) => now.holes[i] > 0.1 && now.done < 0.5 && <path key={x} d={desk.circle(12 + x * 0.66, 28.4, 1.4 * now.holes[i], 0, 20)} fill="#14263A" {...line(1, "#58E08F")} />)}
+      {now.done > 0.02 && <path d={desk.path(TICK.map(([a, b]): Pt => [12 + a * 4 * now.done, 28.4 + b * 4 * now.done]), true)} fill="none" {...line(1.7, "#FFFFFF")} />}
       {/* keys, turning knob, stop button */}
       <path d={range(2).flatMap((r) => range(3).map((c) => desk.path(roundedRect(3, 2.6, 0.6, 3).map(([x, y]): Pt => [2.8 + c * 4, 11 + r * 3.8].map((v, k) => v + (k ? y : x)) as Pt)))).join(" ")} fill={BODY.shade} {...line(0.8)} />
-      <path d={desk.path(roundedRect(5.4, 3, 0.8, 4).map(([x, y]): Pt => [2.8 + x, 5 + y]))} fill={blend(working, "#7FAE92", GREEN)} {...line(1)} />
-      <path d={desk.path(roundedRect(5.4, 3, 0.8, 4).map(([x, y]): Pt => [9.4 + x, 5 + y]))} fill="#FFC53D" {...line(1)} />
+      <path d={desk.path(roundedRect(4.8, 3, 0.8, 4).map(([x, y]): Pt => [2.4 + x, 5 + y]))} fill={blend(working, "#7FAE92", GREEN)} {...line(1)} />
+      <path d={desk.path(roundedRect(4.8, 3, 0.8, 4).map(([x, y]): Pt => [8.4 + x, 5 + y]))} fill="#FFC53D" {...line(1)} />
       <Turned3 view={view} foot={[CONSOLE.x0 + 18.4, CONSOLE.y, CONSOLE.z0 + 13.4]} axis={[0, -1, 0]} shape={[[0, 2.5], [2, 2.2]]} tones={FOOT} outer={1.8} inner={0.7} n={36} />
       <Turned3 view={view} foot={[CONSOLE.x0 + 19, CONSOLE.y, CONSOLE.z0 + 6]} axis={[0, -1, 0]} shape={[[0, 1.8], [1.6, 1.8], [1.61, 3], [3, 2.8], [3.8, 1.8]]} tones={{ fill: "#E5382F", shade: "#A01D16", light: "#FF7D73" }} outer={1.9} inner={0.6} n={40} />
     </g>

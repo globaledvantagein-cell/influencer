@@ -2,6 +2,7 @@ import { BLUE, BLUE_D, BLUE_L, type Draw, GREY, INK, PAPER, PAPER_D, RED, YELLOW
 import { loop, puff, soft } from "./calm";
 import { IsoBox, Shape, Stroke } from "./PaperParts";
 import { type Dot, type Place, createIso, linePath, roundRect } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * Trend, a model on a plate: four towers grow, each taller than the last, the tallest in brand blue with a flag on its
@@ -84,7 +85,7 @@ export const TrendObject: Draw = ({ t }) => {
       {HEIGHTS.map((_, i) => <Stroke key={i} on={plate} dots={[[X0 + i * STEP + SIDE / 2, 2.02], [X0 + i * STEP + SIDE / 2, 2.38]]} stroke={INK} width={1.6} />)}
       {grown.map((h, i) => <Tower key={i} x={X0 + i * STEP} h={h} full={HEIGHTS[i]} isTop={i === 3} glow={line} />)}
       {/* flag on the tallest roof: pole with a ball, cloth in soft folds */}
-      <g opacity={soft(t, 54, 66)} transform={`translate(0 ${((1 - flag) * -16).toFixed(2)})`}>
+      <g {...growFrom(flag, foot[0], foot[1])}>
         <path d={`M${foot[0].toFixed(2)} ${foot[1].toFixed(2)} v-39`} stroke={INK} strokeWidth="4.2" strokeLinecap="round" /><path d={`M${foot[0].toFixed(2)} ${foot[1].toFixed(2)} v-38`} stroke="#C3CBD8" strokeWidth="1.4" />
         <path d={linePath([...cloth(2.62), ...cloth(1.42).reverse()])} fill={YELLOW} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" />
         <path d={linePath([...cloth(1.8), ...cloth(1.5).reverse()])} fill={YELLOW_D} />
@@ -96,7 +97,7 @@ export const TrendObject: Draw = ({ t }) => {
       {pulse > 0 && <circle cx={tops[3][0]} cy={tops[3][1]} r={4 + pulse * 11} fill="none" stroke={RED} strokeWidth="1.8" opacity={puff(pulse, 0.3) * 0.8} />}
       {tops.map(([x, y], i) => {
         const on = soft(line, i / 3 - 0.14, i / 3 + 0.0001);
-        return on > 0 && <g key={i} opacity={on}><circle cx={x} cy={y} r="5" fill={PAPER} stroke={INK} strokeWidth="2" /><circle cx={x} cy={y} r="2.3" fill={RED} /></g>;
+        return on > 0 && <g key={i} {...growFrom(on, x, y)}><circle cx={x} cy={y} r="5" fill={PAPER} stroke={INK} strokeWidth="2" /><circle cx={x} cy={y} r="2.3" fill={RED} /></g>;
       })}
     </>
   );

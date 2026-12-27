@@ -92,13 +92,15 @@ const Bin = ({ index, kind, lid, thing }: { index: number; kind: Kind; lid: numb
   const [half, crown] = [WIDE + 1.6, WIDE - 3];
   const under = [lidOn(-half, 0, 0), lidOn(half, 0, 0), lidOn(half, LID_LONG, 0), lidOn(-half, LID_LONG, 0)];
   const upper = [lidOn(-crown, 3, 5.6), lidOn(crown, 3, 5.6), lidOn(crown, LID_LONG - 4, 5.6), lidOn(-crown, LID_LONG - 4, 5.6)];
-  const isUnderSeen = lid > 0.62;
+  // the lower side comes into view exactly when the lid passes the edge-on moment, so no side ever swaps its tone
+  const isUnderSeen = under.reduce((sum, a, i) => { const b = under[(i + 1) % 4]; return sum + a[0] * b[1] - b[0] * a[1]; }, 0) < 0;
+  const inside = soft(lid, 0.2, 0.9);
   const Lid = (
     <>
-      <Line dots={hullOf([...under, ...upper, lidOn(-6, LID_LONG + 2.6, 0.6), lidOn(6, LID_LONG + 2.6, 0.6)])} fill={isUnderSeen ? dark : fill} stroke={INK} width={3.6} />
+      <Line dots={hullOf([...under, ...upper, lidOn(-6, LID_LONG + 2.6, 0.6), lidOn(6, LID_LONG + 2.6, 0.6)])} fill={isUnderSeen ? blend(inside, fill, dark) : fill} stroke={INK} width={3.6} />
       {isUnderSeen ? (
         <>
-          <Line dots={under} fill={blend(0.35, dark, fill)} stroke={INK} width={1.6} />
+          <Line dots={under} fill={blend(0.35 + 0.3 * (1 - inside), dark, fill)} stroke={INK} width={1.6} />
           <Line dots={[lidOn(-half + 3, 3, 0), lidOn(half - 3, 3, 0), lidOn(half - 3, LID_LONG - 3, 0), lidOn(-half + 3, LID_LONG - 3, 0)]} stroke={dark} width={1.6} />
           <Line dots={[lidOn(-half + 4, LID_LONG - 5, 0), lidOn(-half + 4, 8, 0)]} isOpen stroke={light} width={1.2} opacity={0.7} />
         </>

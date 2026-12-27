@@ -116,16 +116,16 @@ const Engine = ({ on, s, p, t }: { on: Space; s: 1 | -1; p: number; t: number })
   );
 };
 /** A leg with two wheels; `up` 0 = down, 1 = folded into the body. The main legs turn inwards, the one at the nose forwards. */
-const Gear = ({ on, x, z, up, long }: { on: Space; x: number; z: number; up: number; long: number }) => {
+const Gear = ({ on, x, z, up, long, size }: { on: Space; x: number; z: number; up: number; long: number; size: number }) => {
   if (up > 0.99) return null;
   const angle = up * 92 * RAD;
   const spot = (down: number, side: number): Spot => (z === 0 ? [x + Math.sin(angle) * down, 7 + Math.cos(angle) * down, side] : [x, 7 + Math.cos(angle) * down - Math.sin(angle) * side * Math.sign(z), z - Math.sin(angle) * down * Math.sign(z) + side * Math.cos(angle)]);
-  const wheel = (side: number, r: number) => range(0, 340, 17).map((a): Dot => { const [px, py, pz] = spot(long, side); return on(px + Math.cos(a * RAD) * r, py + Math.sin(a * RAD) * r * (z === 0 ? 1 : Math.max(0.16, Math.cos(angle))), pz); });
+  const wheel = (side: number, r: number) => range(0, 340, 17).map((a): Dot => { const [px, py, pz] = spot(long, side * size); return on(px + Math.cos(a * RAD) * r * size, py + Math.sin(a * RAD) * r * size * (z === 0 ? 1 : Math.max(0.16, Math.cos(angle))), pz); });
   return (
     <>
-      <Line dots={hullOf([...wheel(-2.6, 4), ...wheel(-0.9, 4)])} fill="#2A3040" stroke={INK} width={2} />
-      <Line dots={[on(...spot(0, 0)), on(...spot(long, 0))]} isOpen stroke={INK} width={4} /><Line dots={[on(...spot(0, 0)), on(...spot(long, 0))]} isOpen stroke={WING} width={1.6} />
-      <Line dots={hullOf([...wheel(0.9, 4), ...wheel(2.6, 4)])} fill="#2A3040" stroke={INK} width={2} /><Line dots={wheel(2.6, 1.8)} fill={WING} stroke={INK} width={0.8} />
+      <Line dots={hullOf([...wheel(-2.6, 4), ...wheel(-0.9, 4)])} fill="#2A3040" stroke={INK} width={2 * size} />
+      <Line dots={[on(...spot(0, 0)), on(...spot(long, 0))]} isOpen stroke={INK} width={4 * size} /><Line dots={[on(...spot(0, 0)), on(...spot(long, 0))]} isOpen stroke={WING} width={1.6 * size} />
+      <Line dots={hullOf([...wheel(0.9, 4), ...wheel(2.6, 4)])} fill="#2A3040" stroke={INK} width={2 * size} /><Line dots={wheel(2.6, 1.8)} fill={WING} stroke={INK} width={0.8 * size} />
     </>
   );
 };
@@ -176,7 +176,7 @@ export const PlaneObject: Draw = ({ t }) => {
       <g opacity={soft(t, 0, 3)} strokeLinejoin="round" strokeLinecap="round">
         <Wing on={on} s={-1} out={wings} t={t} />
         <Engine on={on} s={-1} p={engines} t={t} />
-        {gear > 0.02 && <><Gear on={on} x={-8} z={-7} up={up} long={18 * gear} /><Gear on={on} x={50} z={0} up={up} long={15 * gear} /><Gear on={on} x={-8} z={7} up={up} long={18 * gear} /></>}
+        {gear > 0.02 && <><Gear on={on} x={-8} z={-7} up={up} long={18 * gear} size={gear} /><Gear on={on} x={50} z={0} up={up} long={15 * gear} size={gear} /><Gear on={on} x={-8} z={7} up={up} long={18 * gear} size={gear} /></>}
         <Fuselage on={on} t={t} />
         <Tail on={on} out={tail} />
         <Engine on={on} s={1} p={engines} t={t} />

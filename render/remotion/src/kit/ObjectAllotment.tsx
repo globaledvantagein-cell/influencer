@@ -181,7 +181,7 @@ const Tomato = ({ x, i, t }: { x: number; i: number; t: number }) => {
   return (
     <g transform={`translate(${a.toFixed(2)} ${b.toFixed(2)})`}>
       <ellipse cx="2" cy="0.4" rx="7" ry="2.2" fill={INK} opacity="0.2" />
-      <Rod d="M1.6 0.6 V-42" w={1.5} fill="#C98F4C" o={1.1} />
+      <Rod d="M1.6 0.6 V-45.5" w={1.5} fill="#C98F4C" o={1.1} />
       <g transform={`rotate(${lean.toFixed(2)}) scale(${(0.94 * k).toFixed(3)} ${(1.08 * k).toFixed(3)})`}>
         {/* first one outline round the whole plant, then the leaves with thin lines in their own dark tone */}
         {[true, false].map((isOutline) => (

@@ -54,7 +54,7 @@ const Listings: React.FC<{ hit: number; ticked: number }> = ({ hit, ticked }) =>
       );
     })}
     {ticked > 0 && (
-      <g transform={`translate(${ROW.u + 2} ${ROW.top + FOUND * ROW.gap + 1}) scale(${(0.5 + 0.5 * ticked).toFixed(4)})`} opacity={Math.min(1, ticked * 2)}>
+      <g transform={`translate(${ROW.u + 2} ${ROW.top + FOUND * ROW.gap + 1}) scale(${(0.15 + 0.85 * ticked).toFixed(4)})`} opacity={Math.min(1, ticked * 90)}>
         <circle r="7.4" fill={GREEN} stroke={INK} strokeWidth="2.2" />
         <path d="M-3.2 0.2 L-0.9 2.6 L3.5 -2.6" fill="none" stroke={PAPER} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       </g>

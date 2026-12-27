@@ -51,11 +51,11 @@ export const RocketObject: Draw = ({ t }) => {
         const p = loop(t, 34 + i * 18, 72);
         const side = i % 2 ? 1 : -1;
         const there = puff(p, 0.28);
-        return there > 0.004 && <path key={i} d={CLOUD} fill={PAPER} {...line} strokeWidth={2.6} opacity={there} transform={`translate(${(100 + side * (24 + p * 40)).toFixed(3)} ${(181 - p * 3).toFixed(3)}) scale(${(side * (0.7 + p * 0.55)).toFixed(4)} ${(0.7 + p * 0.55).toFixed(4)})`} />;
+        return there > 0.004 && <path key={i} d={CLOUD} fill={PAPER} {...line} strokeWidth={2.6} transform={`translate(${(100 + side * (24 + p * 40)).toFixed(3)} ${(184 - p * 3).toFixed(3)}) scale(${(side * (0.7 + p * 0.55) * there).toFixed(4)} ${((0.7 + p * 0.55) * there).toFixed(4)}) translate(0 -3)`} />;
       })}
       <g transform={`translate(0 ${y.toFixed(3)})`} opacity={soft(t, 0, 12)}>
         {ignite > 0 && (
-          <g opacity={ignite}>
+          <g opacity={Math.min(1, ignite * 6)}>
             <path d={flame(11.4, 1)} fill={RED} {...line} strokeWidth="3" /><path d={flame(7.4, 0.72)} fill={YELLOW} /><path d={flame(3.6, 0.42)} fill={PAPER} />
           </g>
         )}

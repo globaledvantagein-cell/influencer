@@ -1,9 +1,8 @@
 import { useKitConfig, useKitFrame } from "./clock";
 import React from "react";
-import { interpolate, spring } from "remotion";
-import { soft } from "./calm";
-import { blurOf, EASE, SPRING, clamp } from "./motion";
-import { type Draw, INK, PAPER, YELLOW, YELLOW_D, o } from "./objectStyle";
+import { spring } from "remotion";
+import { blurOf, SPRING } from "./motion";
+import { type Draw } from "./objectStyle";
 import { CITY_OBJECTS } from "./ObjectsCities";
 import { CORE_OBJECTS } from "./ObjectsCore";
 import { DAILY_OBJECTS } from "./ObjectsDaily";
@@ -34,7 +33,8 @@ import { ArrowObject } from "./ObjectArrow";
 import { HouseObject } from "./ObjectHouse";
 import { CapObject } from "./ObjectCap";
 import { LanguageObject } from "./ObjectLanguage";
-import { Own, OwnIds } from "./ownIds";
+import { OwnIds } from "./ownIds";
+import { SparklesObject } from "./ObjectSparkles";
 
 /**
  * The object library: flat 2-D illustrated objects that ANIMATE THEIR MEANING (coins stack up, a document gets
@@ -53,58 +53,6 @@ import { Own, OwnIds } from "./ownIds";
 
 /** Globe: the real 3-D dotted globe (Globe3D.tsx) with routes from our viewers' countries landing on Germany. */
 const GlobeObject: Draw = ({ t }) => <Globe3D t={t} radius={84} />;
-
-/**
- * Sparkles — the "NEW" seal, cut like an official stamp: a scalloped navy edge, lettering that runs round the
- * rim and keeps turning, two fine rings, and NEW pressed into a yellow centre with a small star above and
- * below. It turns softly into its place and a glint crosses the centre once.
- */
-const SparklesObject: Draw = ({ t }) => {
-  const p = soft(t, 0, 26);
-  const glint = interpolate(t, [28, 64], [-80, 90], { ...clamp, easing: EASE.camera });
-  const scallops = 24;
-  const edge = Array.from({ length: scallops }, (_, i) => {
-    const a = (i / scallops) * Math.PI * 2;
-    const a2 = ((i + 0.5) / scallops) * Math.PI * 2;
-    const a3 = ((i + 1) / scallops) * Math.PI * 2;
-    return `${i === 0 ? `M${100 + Math.cos(a) * 88} ${100 + Math.sin(a) * 88}` : ""} Q${100 + Math.cos(a2) * 98} ${100 + Math.sin(a2) * 98} ${100 + Math.cos(a3) * 88} ${100 + Math.sin(a3) * 88}`;
-  }).join(" ");
-  const star = (cx: number, cy: number, r: number) =>
-    Array.from({ length: 10 }, (_, i) => {
-      const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      const rr = i % 2 === 0 ? r : r * 0.44;
-      return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`;
-    }).join(" ");
-  return (
-    <g transform={`translate(100 100) scale(${0.6 + 0.4 * p}) rotate(${(1 - p) * -30 - 8}) translate(-100 -100)`} opacity={soft(t, 0, 14)}>
-      <path d={`${edge} Z`} fill="#16264A" {...o} />
-      <circle cx="100" cy="100" r="80" fill="none" stroke="#F7F1E3" strokeWidth="1.6" />
-      {/* lettering round the rim, turning slowly */}
-      <defs>
-        <Own.path id="seal-rim" d="M100 100 m-67 0 a67 67 0 1 1 134 0 a67 67 0 1 1 -134 0" />
-      </defs>
-      <g transform={`rotate(${t * 0.7} 100 100)`}>
-        <text fontFamily="Barlow Condensed" fontWeight="700" fontSize="17" fill="#F7F1E3">
-          <Own.textPath href="#seal-rim" textLength="412" lengthAdjust="spacing">
-            NEW ON THE SITE ★ NEW ON THE SITE ★
-          </Own.textPath>
-        </text>
-      </g>
-      <circle cx="100" cy="100" r="54" fill={YELLOW} {...o} strokeWidth={4} />
-      <path d="M100 46 A54 54 0 0 1 100 154 A40 54 0 0 0 100 46 Z" fill={YELLOW_D} opacity="0.55" />
-      <circle cx="100" cy="100" r="46" fill="none" stroke={INK} strokeWidth="1.6" strokeDasharray="1.5 5" strokeLinecap="round" />
-      <polygon points={star(100, 66, 8)} fill={INK} />
-      <polygon points={star(100, 136, 8)} fill={INK} />
-      <text x="100" y="115.6" textAnchor="middle" fontFamily="Barlow Condensed" fontWeight="700" fontSize="43" letterSpacing="1.6" fill={INK}>
-        NEW
-      </text>
-      <Own.clipPath id="seal-clip">
-        <circle cx="100" cy="100" r="52" />
-      </Own.clipPath>
-      <Own.path d={`M${92 + glint} 40 l14 0 l-30 120 l-14 0 Z`} fill={PAPER} opacity="0.5" clipPath="url(#seal-clip)" />
-    </g>
-  );
-};
 
 export const OBJECTS: Record<string, Draw> = {
   plane: PlaneObject,

@@ -158,7 +158,7 @@ export const ScientistObject: Draw = ({ t }) => {
         <Line dots={arcDots(FX, surface, FLAT, -180, 176)} fill={blend(0.45, liquid, "#FFFFFF")} stroke={deep} width={1.3} />
         {[0.72, 0.48, 0.26].map((r, i) => <Line key={r} dots={arcDots(FX, [surface[0] * r, level + (3 - r * 3) * spin], FLAT, -180, 180)} stroke={i === 1 ? PAPER : deep} width={1.3} dash={`${14 - i * 3} ${8 + i * 2}`} shift={-t * (0.5 + i * 0.22)} opacity={spin * 0.85} />)}
         {/* the stream, inside the neck too */}
-        {flow > 0 && <g opacity={flow}><Line dots={stream} isOpen stroke={INK} width={5.4} /><Line dots={stream} isOpen stroke={YELLOW} width={3} /></g>}
+        {flow > 0 && <g opacity={Math.min(1, flow * 8)}><Line dots={stream} isOpen stroke={INK} width={2.4 + 3 * flow} /><Line dots={stream} isOpen stroke={YELLOW} width={0.6 + 2.4 * flow} /></g>}
         {/* scale and the field to write on */}
         {MARKS.map((y, i) => { const row = cutProfile(FLASK, y, BASE)[0]; return <Line key={y} dots={arcDots(FX, row, FLAT, 14, i % 2 ? 24 : 32, 6)} isOpen stroke={INK} width={1.2} />; })}
         <Line dots={turnedDots(FX, cutProfile(FLASK, 128, 142), FLAT, -26, 6)} fill={PAPER} stroke={INK} width={1.1} opacity={0.92} />

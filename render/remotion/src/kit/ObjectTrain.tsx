@@ -96,7 +96,6 @@ export const TrainObject: Draw = ({ t }) => {
   const bogies = soft(t, 0, 19);
   const land = soft(t, 6, 28);
   const raise = soft(t, 26, 52);
-  const lines = soft(t, 12, 30);
   const live = soft(t, 40, 59);
   const gone = roll(t, 38, 60) * 1.05;
   const bob = Math.sin(t / 14) * 0.35 * live;
@@ -112,7 +111,7 @@ export const TrainObject: Draw = ({ t }) => {
         <Line dots={Array.from({ length: 49 }, (_, i): Dot => { const x = 6 + (i * 188) / 48; const high = 34 + 9 * Math.sin((x + gone * 0.12) / 31) + 5 * Math.sin((x + gone * 0.12) / 13.7 + 1); return [x, 160 - high * soft(x, 2, 40) * (1 - soft(x, 160, 198))]; })} fill="#CFE6D8" />
       </g>
       {/* overhead line: mast, carrying cable, droppers, contact wire */}
-      <g {...growUp(lines, 168)}>
+      <g>
         {near(mastX, 14) > 0 && <g opacity={near(mastX, 14)}><Mast x={mastX} /></g>}
         <Line dots={Array.from({ length: 94 }, (_, i): Dot => [6 + i * 2, sagAt(6 + i * 2)])} isOpen stroke={INK} width={1.7} />
         {Array.from({ length: 9 }, (_, i) => { const x = wrap(mastX + 15 + 12 + i * (SPAN / 9), SPAN) - 4; const seen = near(x); return seen > 0 && <g key={i} opacity={seen}><path d={`M${f(x)} ${f(sagAt(x))} V${WIRE}`} stroke={INK} strokeWidth="1.1" /><rect x={x - 1.3} y={WIRE - 2.4} width="2.6" height="2.4" fill={STEEL} stroke={INK} strokeWidth="0.7" /></g>; })}

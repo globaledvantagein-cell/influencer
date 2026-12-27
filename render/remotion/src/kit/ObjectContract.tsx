@@ -3,6 +3,7 @@ import { soft } from "./calm";
 import { swell } from "./motion";
 import { FountainPen, PrintedLines, RoundSeal, Shape, Stroke, Words } from "./PaperParts";
 import { type Dot, type Place, createView, linePath, refine, roundRect, signatureAt, signatureDots, straight } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * Contract: three A4 sheets, stapled at the top left as an office does it, so the sheets below show as thin even edges. A fountain pen signs on the line and is laid down beside the paper, and a red seal is pressed on
@@ -88,7 +89,7 @@ export const ContractObject: Draw = ({ t }) => {
 
       {/* seal with the two short ends of its ribbon */}
       {seal > 0 && (
-        <g opacity={soft(t, 62, 72)}>
+        <g {...growFrom(soft(t, 62, 80), ...lifted(SEAL_U, SEAL_V))}>
           <ellipse cx={on(SEAL_U, SEAL_V)[0] + 1.6 + press * 9} cy={on(SEAL_U, SEAL_V)[1] + 2.4 + press * 6} rx={15.4} ry={14.4} fill={INK} opacity={0.24 - press * 0.12} />
           {([1, -1] as const).map((side) => (
             <g key={side}>
@@ -102,7 +103,7 @@ export const ContractObject: Draw = ({ t }) => {
         </g>
       )}
       {/* pen, with the shadow that meets it at the nib */}
-      <g opacity={soft(t, 6, 16)}>
+      <g {...growFrom(soft(t, 2, 18), ...view(...tip))}>
         <path d={linePath([shadowOf(tip), shadowOf(end)], true)} stroke={INK} strokeWidth="9" strokeLinecap="round" opacity="0.16" />
         <FountainPen tip={view(...tip)} end={view(...end)} width={0.96} />
       </g>

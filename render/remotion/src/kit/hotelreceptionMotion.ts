@@ -18,4 +18,3 @@ export const readyAt = (t: number) => soft(t, CARD[1] - 6, CARD[1] + 14);
 export const glowAt = (t: number) => soft(t, 6, 40);
 /** Light that wanders over the brass, 0 to 1. */
 export const gleamAt = (t: number) => loop(t, 176, 160);
-export const pendulumAt = (t: number) => Math.sin(t / 13);

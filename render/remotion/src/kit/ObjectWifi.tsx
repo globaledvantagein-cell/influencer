@@ -86,7 +86,7 @@ export const WifiObject: Draw = ({ t }) => {
 
       {/* waves: rings that go out from the sign, then the sign itself, its arcs lighting up in turn */}
       {[0, 1, 2].map((i) => {
-        const p = loop(t, ON + 10 + i * 30, 90);
+        const p = loop(t, ON + 34 + i * 30, 90);
         const r = 38 + p * 26;
         return p > 0 && <path key={i} d={`M${100 - r * 0.77} ${66 - r * 0.64} A${r} ${r} 0 0 1 ${100 + r * 0.77} ${66 - r * 0.64}`} fill="none" stroke={BLUE_L} strokeWidth={4.4 * (1 - p) + 0.8} strokeLinecap="round" opacity={puff(p, 0.25) * 0.7} />;
       })}
@@ -94,14 +94,14 @@ export const WifiObject: Draw = ({ t }) => {
         {[13, 25, 37].map((r, i) => {
           const arc = `M${-r * 0.77} ${-r * 0.64} A${r} ${r} 0 0 1 ${r * 0.77} ${-r * 0.64}`;
           return (
-            <g key={r} opacity={soft(t, ON + 8 + i * 6, ON + 24 + i * 6)}>
+            <g key={r} {...growFrom(soft(t, ON + 8 + i * 6, ON + 24 + i * 6), 0, 0)}>
               <path d={arc} fill="none" stroke={INK} strokeWidth="11.4" strokeLinecap="round" />
               <path d={arc} fill="none" stroke={blend(lamp(t - i * 11, 66), BLUE_L, BLUE)} strokeWidth="6.4" strokeLinecap="round" />
               <path d={`M${-r * 0.7} ${-r * 0.76 - 0.6} A${r + 1} ${r + 1} 0 0 1 ${r * 0.1} ${-r - 1}`} fill="none" stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" opacity="0.75" />
             </g>
           );
         })}
-        <g opacity={soft(t, ON + 2, ON + 16)}><circle r="6" fill={BLUE} stroke={INK} strokeWidth="2.6" /><path d="M-3 -1.6 Q-2.2 -3.4 -0.4 -3.6" fill="none" stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" /></g>
+        <g {...growFrom(soft(t, ON + 2, ON + 16), 0, 0)}><circle r="6" fill={BLUE} stroke={INK} strokeWidth="2.6" /><path d="M-3 -1.6 Q-2.2 -3.4 -0.4 -3.6" fill="none" stroke={PAPER} strokeWidth="1.3" strokeLinecap="round" /></g>
       </g>
 
       {/* wall box with the line: the far end of the cable */}

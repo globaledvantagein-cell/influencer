@@ -7,7 +7,7 @@ import { growFrom, hullOf } from "./solidShapes";
 
 /**
  * Suitcase: a cabin trolley with a hard shell. Two shells meet at the zip, the combination lock sits across it, twin wheels
- * under every corner. It is set down, the guards and stickers come, the handle slides out in two stages (the thick tube
+ * under every corner. It is set down, the tag and the stickers come, the handle slides out in two stages (the thick tube
  * first gives way to the thin one), then it rolls along the platform with the tag swinging.
  */
 const [STEEL, STEEL_D, STEEL_L] = ["#C6CDD9", "#8790A0", "#F4F6FA"];
@@ -100,7 +100,7 @@ const sticker = (cx: number, cy: number, size: number, turn: number) => (dots: D
 
 export const SuitcaseObject: Draw = ({ t }) => {
   const land = soft(t, 0, 22);
-  const guards = soft(t, 10, 29);
+  const tied = soft(t, 10, 32);
   const live = soft(t, 42, 61);
   const gone = roll(t, 40, 30) * 0.72;
   const up = 41 * soft(t, 26, 55);
@@ -156,7 +156,7 @@ export const SuitcaseObject: Draw = ({ t }) => {
           <Line dots={FACE.map((p) => front(...p))} stroke="#123F8E" width={1.1} />
 
           {/* corner guards with their rivets */}
-          {guards > 0 && <g opacity={guards}>{CORNERS.map(({ key, face, edge, band, rivets }) => (
+          {CORNERS.map(({ key, face, edge, band, rivets }) => (
             <React.Fragment key={key}>
               <Line dots={hullOf([...band.flatMap(({ quad }) => quad), ...edge])} stroke={INK} width={0} />
               <Band quads={band} tones={[STEEL, STEEL_D, STEEL_L]} />
@@ -164,7 +164,7 @@ export const SuitcaseObject: Draw = ({ t }) => {
               <Line dots={edge} fill={STEEL_D} stroke={INK} width={1.5} /><Line dots={face} fill={STEEL} stroke={INK} width={1} />
               {rivets.map(([x, y], i) => <React.Fragment key={i}><circle cx={x} cy={y} r="1.5" fill={STEEL_L} stroke={INK} strokeWidth="0.9" /></React.Fragment>)}
             </React.Fragment>
-          ))}</g>}
+          ))}
 
           {/* stickers from the way */}
           {t > 17 && <>
@@ -184,7 +184,7 @@ export const SuitcaseObject: Draw = ({ t }) => {
           </>}
 
           {/* leather tag on its strap */}
-          <g transform={`translate(${f(tagX)} ${f(tagY)}) rotate(${f(swing)})`} opacity={guards}>
+          <g transform={`translate(${f(tagX)} ${f(tagY)}) rotate(${f(swing)}) scale(${f(0.2 + 0.8 * tied)})`} opacity={Math.min(1, tied * 90)}>
             <path d="M-2.4 -3 Q-4.4 6 0 12 Q3.6 5 2.4 -3" fill="none" stroke={INK} strokeWidth="3.6" strokeLinecap="round" /><path d="M-2.4 -3 Q-4.4 6 0 12 Q3.6 5 2.4 -3" fill="none" stroke={LEATHER} strokeWidth="1.5" strokeLinecap="round" />
             <path d="M-4 11 H4 L8 16 V36 Q8 38.6 5.4 38.6 H-5.4 Q-8 38.6 -8 36 V16 Z" fill={LEATHER} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><path d="M4.4 12.6 L6.6 16 V36 Q6.6 37.2 5.4 37.2 H4 V12.6 Z" fill={LEATHER_D} />
             <path d="M-6 16.6 L-3.4 13 H3.4 L6 16.6 V35 Q6 36.6 4.4 36.6 H-4.4 Q-6 36.6 -6 35 Z" fill="none" stroke="#F1C79B" strokeWidth="0.8" strokeDasharray="1.6 1.4" />

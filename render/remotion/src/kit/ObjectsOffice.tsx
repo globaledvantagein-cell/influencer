@@ -32,6 +32,10 @@ import { BluecollarbenchObject } from "./ObjectBluecollarbench";
 import { CareroomObject } from "./ObjectCareroom";
 import { HotelreceptionObject } from "./ObjectHotelreception";
 import { CncmachineObject } from "./ObjectCncmachine";
+import { ProbationcalendarObject } from "./ObjectProbationcalendar";
+import { SalarytableObject } from "./ObjectSalarytable";
+import { PaycheckphoneObject } from "./ObjectPaycheckphone";
+import { ExamhallObject } from "./ObjectExamhall";
 import { TimeclockObject } from "./ObjectTimeclock";
 
 /**
@@ -73,4 +77,8 @@ export const OFFICE_OBJECTS: Record<string, Draw> = {
   careroom: CareroomObject,
   hotelreception: HotelreceptionObject,
   cncmachine: CncmachineObject,
+  probationcalendar: ProbationcalendarObject,
+  salarytable: SalarytableObject,
+  paycheckphone: PaycheckphoneObject,
+  examhall: ExamhallObject,
 };

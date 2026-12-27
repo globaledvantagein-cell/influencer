@@ -29,7 +29,9 @@ const wire = (x: number) => {
 
 export const CalendarObject: Draw = ({ t }) => {
   const page = top(0.6);
-  const grow = soft(t, 48, 74);
+  const grow = soft(t, 50, 76);
+  const spread = soft(t, 42, 58); // a red field grows from the middle of the day, then the block rises out of it
+  const inset = (length: number) => (length / 2 - 0.05) * (1 - spread) + 0.05;
   const [dc, dr] = [(DEADLINE - 1 + FIRST) % 7, Math.floor((DEADLINE - 1 + FIRST) / 7)];
   const [bx, by] = [GRID_X + dc * CELL_W, GRID_Y + dr * CELL_D];
   const pulse = loop(t, 80, 72);
@@ -55,11 +57,10 @@ export const CalendarObject: Draw = ({ t }) => {
       {/* ruled days with their numbers; the past is tinted and ticked */}
       {Array.from({ length: LAST }, (_, k) => k + 1).map((i) => {
         const [u, v] = cell(i);
-        const there = soft(t, 1 + ((i + FIRST) % 7) * 1.4 + Math.floor((i + FIRST) / 7) * 1.4, 18 + ((i + FIRST) % 7) * 1.4 + Math.floor((i + FIRST) / 7) * 1.4);
         const done = i < DEADLINE ? soft(t, 22 + i * 1.7, 36 + i * 1.7) : 0;
         const frame = roundRect(u + 0.05, v + 0.05, u + CELL_W - 0.05, v + CELL_D - 0.05, 0.12, 3);
         return (
-          <g key={i} opacity={there}>
+          <g key={i}>
             <Shape on={page} dots={frame} fill="#F4F6FA" stroke={GREY} width={1.1} />
             {done > 0 && <g opacity={done}><Shape on={page} dots={frame} fill="#DDF3E5" stroke="#5FBF87" width={1.1} /></g>}
             <Words on={page} u={u + 0.17} v={v + 0.5} size={0.42} weight={600} fill={done > 0.5 ? "#17804A" : "#5E6878"}>{String(i)}</Words>
@@ -77,10 +78,10 @@ export const CalendarObject: Draw = ({ t }) => {
         </g>
       ))}
       {/* the day that counts: its shadow on the sheet, then the block */}
-      {grow > 0 && (
+      {spread > 0 && (
         <>
-          <path d={linePath([world(bx + 0.05, by + CELL_D, 0.6), world(bx + CELL_W + 0.45 * grow, by + CELL_D + 0.35 * grow, 0.6), world(bx + CELL_W + 0.45 * grow, by + 0.3, 0.6), world(bx + CELL_W, by + 0.05, 0.6)])} fill={INK} opacity="0.2" />
-          <IsoBox world={world} x={bx + 0.05} y={by + 0.05} w={CELL_W - 0.1} dp={CELL_D - 0.1} z={0.6} h={height} fill={RED} left={RED_D} right="#C4161D" line={2.4} />
+          <path d={linePath([world(bx + 0.05, by + CELL_D, 0.6), world(bx + CELL_W + 0.45 * grow, by + CELL_D + 0.35 * grow, 0.6), world(bx + CELL_W + 0.45 * grow, by + 0.3, 0.6), world(bx + CELL_W, by + 0.05, 0.6)])} fill={INK} opacity={0.2 * soft(grow, 0, 0.3)} />
+          <IsoBox world={world} x={bx + inset(CELL_W)} y={by + inset(CELL_D)} w={CELL_W - 2 * inset(CELL_W)} dp={CELL_D - 2 * inset(CELL_D)} z={0.6} h={height} fill={RED} left={RED_D} right="#C4161D" line={2.4} />
           <g opacity={soft(grow, 0.3, 1)}><Words on={(u, v) => world(bx + u, by + v, 0.6 + height)} u={CELL_W / 2} v={CELL_D * 0.8} size={0.92} anchor="middle" fill={PAPER}>!</Words></g>
         </>
       )}

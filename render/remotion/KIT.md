@@ -195,7 +195,7 @@ speed, 0.25 to 3). Without them the story starts at its beginning at normal spee
 
 Built on 27 December from photographs and real measures, every one with its own file `Object<Name>.tsx` and its movement in
 `<name>Motion.ts`. The office and study ones are registered in ObjectsOffice.tsx, the home and street ones in ObjectsHome.tsx. The last
-column is the tick a thumbnail shows (`STILL_AT`).
+column is the tick a thumbnail shows (`STILL_AT`), in the object's own story time: 24 x seconds on screen - 5.6.
 
 | Icon | What happens | Good for | Parts worth asking for (`icon_from`) | Still |
 |---|---|---|---|---|
@@ -215,25 +215,54 @@ column is the tick a thumbnail shows (`STILL_AT`).
 | `applicationfolder` | the German Bewerbungsmappe opens in three parts: letter, CV and certificate; a pen signs | how to apply in Germany, documents that belong together | any | 180 |
 | `microscope` | the objective turns in, the light comes on, leaf cells become sharp in a round window | research jobs, looking closely, details | any | 200 |
 | `forklift` | a fork-lift truck drives into a pallet, tilts and lifts it | warehouse and logistics jobs | any | 170 |
-| `turnstile` | a staff card is held to the reader, the glass wings of the gate open | starting a job, access, requirements met | any | 48 |
+| `turnstile` | a staff card is held to the reader, the glass wings of the gate open | starting a job, access, requirements met | any | 114 |
 | `serverrack` | a server slides out of its rack, gets a memory module, its light goes green | IT jobs, system administration | any | 74 |
 | `printer3d` | a 3-D printer lays a small house down in layers | engineering, building something step by step | any | 113 |
 | `cementmixer` | sand and water go into the turning drum, the mix becomes wet | construction and trade jobs, the right mix | any | 95 |
-| `doorbell` | the entrance of an apartment house: the strip NEU HIER slides under its cover, the bell is pushed, the stairs light up, the door opens | new flat, Anmeldung, neighbours | any | 215 |
-| `movingbox` | a flat removal box is unfolded, taped, filled and shut, label NEUES ZUHAUSE, a plant on top | moving to Germany, moving house | 0 unfolded · 126 it is filled · 210 shut | 340 |
-| `tiltwindow` | the German window: handle up and it leans in, handle sideways and it swings wide open, fresh air fills the curtain | living in Germany, airing, flat rules | 24 tilt · 174 wide open | 246 |
-| `keybundle` | a bunch of keys and a lock cut open: the cuts lift the pins, the core turns, the bolt goes | flat, keys, "the right key" | 54 it goes in · 129 it turns | 165 |
-| `beachchair` | a Strandkorb: the hood goes back, foot rests and awning come out, a glass on the small table, a gust | holidays, days off, Baltic and North Sea | any | 240 |
-| `powersocket` | a foreign plug does not fit the German socket; the adapter goes in between and the lamp grows bright | what to pack, first days, "what fits" | any | 250 |
-| `supermarketbelt` | a till: goods ride on the belt, slide over the scanner and go into the cloth bag, the receipt grows | cost of living, shopping, side jobs | any | 160 |
-| `bikeparking` | a city bike rolls in, leans on its hoop and is locked | commuting, city life, costs without a car | any | 200 |
-| `schoolcone` | a Schultüte is filled with gifts and tied with a bow | first day, family in Germany, a new start | any | 270 |
-| `adventwreath` | a long match lights the four candles of an Advent wreath | December, traditions, counting down | any | 270 |
-| `barbecue` | a kettle grill on a balcony: tongs turn the sausages, one goes into its roll | summer, weekend, neighbours | any | 240 |
-| `trailsign` | three boards swing round a signpost in the Alps into place, the sun comes out | choosing a way, career paths, free time | any | 210 |
-| `rotarydryer` | a rotary clothes dryer opens like an umbrella, washing is hung up and turns in the wind | daily life, house rules, sharing a garden | any | 330 |
-| `raclette` | a pan of cheese melts under the coil and runs over the potatoes | winter evenings, New Year, eating together | any | 250 |
-| `snowshovel` | a pavement is cleared of snow in two lanes, grit is spread | winter, tenant duties, house rules | any | 258 |
+| `doorbell` | the entrance of an apartment house: the strip NEU HIER slides under its cover, the bell is pushed, the stairs light up, the door opens | new flat, Anmeldung, neighbours | any | 166 |
+| `movingbox` | a flat removal box is unfolded, taped, filled and shut, label NEUES ZUHAUSE, a plant on top | moving to Germany, moving house | 0 unfolded · 95 it is filled · 162 shut | 266 |
+| `tiltwindow` | the German window: handle up and it leans in, handle sideways and it swings wide open, fresh air fills the curtain | living in Germany, airing, flat rules | 14 tilt · 134 wide open | 191 |
+| `keybundle` | a bunch of keys and a lock cut open: the cuts lift the pins, the core turns, the bolt goes | flat, keys, "the right key" | 38 it goes in · 98 it turns | 126 |
+| `beachchair` | a Strandkorb: the hood goes back, foot rests and awning come out, a glass on the small table, a gust | holidays, days off, Baltic and North Sea | any | 186 |
+| `powersocket` | a foreign plug does not fit the German socket; the adapter goes in between and the lamp grows bright | what to pack, first days, "what fits" | any | 194 |
+| `supermarketbelt` | a till: goods ride on the belt, slide over the scanner and go into the cloth bag, the receipt grows | cost of living, shopping, side jobs | any | 122 |
+| `bikeparking` | a city bike rolls in, leans on its hoop and is locked | commuting, city life, costs without a car | any | 154 |
+| `schoolcone` | a Schultüte is filled with gifts and tied with a bow | first day, family in Germany, a new start | any | 210 |
+| `adventwreath` | a long match lights the four candles of an Advent wreath | December, traditions, counting down | any | 210 |
+| `barbecue` | a kettle grill on a balcony: tongs turn the sausages, one goes into its roll | summer, weekend, neighbours | any | 186 |
+| `trailsign` | three boards swing round a signpost in the Alps into place, the sun comes out | choosing a way, career paths, free time | any | 162 |
+| `rotarydryer` | a rotary clothes dryer opens like an umbrella, washing is hung up and turns in the wind | daily life, house rules, sharing a garden | any | 258 |
+| `raclette` | a pan of cheese melts under the coil and runs over the potatoes | winter evenings, New Year, eating together | any | 194 |
+| `snowshovel` | a pavement is cleared of snow in two lanes, grit is spread | winter, tenant duties, house rules | any | 201 |
+| `photobooth` | a passport photo booth: the curtain closes, soft light, a strip of four empty photo fields drops into the tray | documents, visa, Anmeldung | any | 205 |
+| `ticketnumber` | the waiting-number machine of an office: ticket 44 comes out, the board counts up to it | appointments, authorities, waiting | any | 200 |
+| `departureboard` | split flaps turn to MÜNCHEN, BERLIN, HAMBURG | which city, moving, travel | any | 175 |
+| `drone` | a drone lifts a parcel off its pad and lands again | new technology, logistics, engineering | any | 130 |
+| `lecturehall` | an empty lecture hall: blinds go down, the projector shows slides | studying, first semester | any | 100 |
+| `hospitalbed` | a bed raises its back part, drip and monitor run | nursing and hospital jobs | any | 125 |
+| `languageapp` | a tablet asks der, die or das; the gap fills, tick, next word | learning German | any | 80 |
+| `solarroof` | the sun wanders over solar panels, the meter runs, the battery fills | green jobs, energy costs | any | 120 |
+| `toolboxcart` | one drawer after another opens and shows its tools in foam | trades, workshop, skills | any | 48 |
+| `weldingbench` | a torch on its carriage welds a seam that glows and cools | welders, metal trades | any | 115 |
+| `bluecollarbench` | a plumber's bench: a pipe is cut, a fitting with a gauge goes on, the needle turns to green | plumbing and heating trades, skilled worker shortage | any | 205 |
+| `careroom` | a rollator rolls to a wing chair, the lids of a Mo-So pill box open day by day | elderly care jobs | any | 118 |
+| `hotelreception` | a luggage trolley rolls in, the bell rings, a key card comes out | hotel jobs, arriving | any | 180 |
+| `cncmachine` | behind the window a pocket and two holes are milled with chips and coolant | industry, engineering, Ausbildung | any | 165 |
+| `paycheckphone` | "Gehalt" arrives in a banking app without a name or a figure, coins drop | salary, first pay, net and gross | any | 255 |
+| `probationcalendar` | the sheets Monat 1 to 6 fall, below them stands GESCHAFFT | probation period (six months is the legal maximum, a contract may set less) | any | 300 |
+| `salarytable` | a marker climbs Stufe 1 to 6 while the TARIFTABELLE lights up (six steps as in the public service; other agreements differ) | collective agreements, pay rise | any | 290 |
+| `examhall` | papers come down on six desks, a pen writes, the clock goes round | language test, exams, qualification | any | 290 |
+| `smokedetector` | a detector cut open: burnt toast, smoke in the chamber, alarm, the window is tilted | flat rules, tenant duties | any | 135 |
+| `mailboxkey` | a key opens a letter box in the hallway, a letter from the Bürgeramt comes out | official letters, tax ID, new flat | any | 210 |
+| `sbahndoor` | the button lights up, the doors of a city train slide open and shut | commuting, city life | any | 186 |
+| `ticketmachine` | a ticket is printed and stamped at the blue validator, a dot travels over the network map | public transport, first days | any | 258 |
+| `kitchenette` | an empty wall with its connections becomes a kitchen, unit by unit | flats rented without a kitchen, moving costs | any | 330 |
+| `washingmachine` | the shared Waschküche: a token starts the machine, suds, tumbling clothes, the basket fills | house rules, flat, daily life | any | 162 |
+| `christmasmarket` | a snowy stall with gingerbread hearts, a ladle fills the mugs | December, traditions, seasonal jobs | any | 210 |
+| `bakerycounter` | tongs put three rolls into a paper bag in front of a wall of bread | bakery jobs, daily life | any | 220 |
+| `allotment` | beans climb their poles, tomatoes turn red, a butterfly comes | free time, patience, growth | any | 306 |
+| `sleepertrain` | a bunk folds down, night passes the window, the sun rises over Berlin Hbf | arriving in Germany, travel | any | 306 |
+| `firstaidbox` | a Verbandkasten opens, the warning triangle unfolds, the vest hangs on the crash barrier | driving in Germany, safety at work | any | 222 |
 
 `STILL_AT` (ObjectsLife.tsx) holds the story tick a thumbnail shows of such an object (135 without an entry). The same object may
 stand in two neighbouring scenes: every copy has its own ids (`ownIds.tsx`, use `Own.clipPath` and friends in new drawings).

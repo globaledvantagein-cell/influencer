@@ -3,6 +3,7 @@ import { soft } from "./calm";
 import { swell } from "./motion";
 import { PhotoField, PrintedLines, RoundSeal, Shape, Stroke } from "./PaperParts";
 import { type Dot, type Place, createTurn, cutTo, drawOn, foldedSheet, refine, roundRect, signatureDots, straight } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * Document: a filled-in form of two sheets with a dog-eared corner. Both sheets are folded at the same place, so the lower one
@@ -68,7 +69,7 @@ export const DocObject: Draw = ({ t }) => {
       <Stroke on={flapUp} dots={[[W - FOLD + 3.4, 9], [W - FOLD + 3.4, FOLD - 3.4], [W - 9, FOLD - 3.4]]} stroke={PAPER} width={1.8} />
 
       {stamp > 0 && (
-        <g opacity={soft(t, 44, 56)}>
+        <g {...growFrom(soft(t, 44, 62), ...on(SEAL_U, SEAL_V))}>
           <ellipse cx={on(SEAL_U, SEAL_V)[0] + 1.4 + lifted * 10} cy={on(SEAL_U, SEAL_V)[1] + 2 + lifted * 12} rx="21.6" ry="21.6" fill={INK} opacity={0.2 - lifted * 0.1} />
           <RoundSeal on={on} u={SEAL_U} v={SEAL_V} r={21} size={1 + lifted * 0.32} turn={-14 + lifted * 10} fill={GREEN} shade={GREEN_D} light="#7ED6A3" line={4} teeth={26}>
             <circle r="14.6" fill="none" stroke={PAPER} strokeWidth="1.6" strokeDasharray="0.1 3.83" strokeLinecap="round" />

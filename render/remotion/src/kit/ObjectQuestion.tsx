@@ -1,6 +1,7 @@
 import React from "react";
 import { BLUE, BLUE_D, BLUE_L, type Draw, GREEN, GREEN_D, INK, PAPER, RED, RED_D, YELLOW, YELLOW_D, YELLOW_L } from "./objectStyle";
 import { soft, toAndFro } from "./calm";
+import { growFrom } from "./solidShapes";
 
 /**
  * Question: a signpost where two paths part. One board points to the right, one to the left, and the round sign with the
@@ -34,7 +35,7 @@ const Board: React.FC<BoardProps> = ({ y, side, fill, shade, light, ink, childre
 };
 
 export const QuestionObject: Draw = ({ t }) => {
-  const arrive = (side: 1 | -1, at: number) => ({ transform: `translate(${((1 - soft(t, at, at + 26)) * side * 34).toFixed(3)} 0)`, opacity: soft(t, at, at + 14) });
+  const arrive = (y: number, at: number) => { const p = soft(t, at, at + 26); return growFrom(p, 100, y); }; // each board grows out of the post
   const doubt = (toAndFro(t, 58) - 0.5) * 2 * soft(t, 20, 60); // to the one side, to the other
   const lift = soft(t, 10, 34);
   const stir = Math.sin(t / 17) * 5;
@@ -63,8 +64,8 @@ export const QuestionObject: Draw = ({ t }) => {
         <path d="M95.6 158 V176" stroke={WOOD_L} strokeWidth="1.8" /><path d="M99.6 156 q1.4 5 0 9 t0.4 12" fill="none" stroke={WOOD_D} strokeWidth="1.2" />
         <path d="M88.6 77.6 Q88.6 72.4 93 72 H107 Q111.4 72.4 111.4 77.6 Z" fill={WOOD_L} strokeWidth="3.4" />
       </g>
-      <g {...arrive(1, 6)}><Board y={82} side={1} fill={BLUE} shade={BLUE_D} light={BLUE_L} ink={PAPER}><path d="M-5 0.6 L0 -4.4 L5 0.6 M-3.4 0 V4.4 H3.4 V0" fill="none" stroke={INK} strokeWidth="1.8" /></Board></g>
-      <g {...arrive(-1, 12)}><Board y={121} side={-1} fill={YELLOW} shade={YELLOW_D} light={YELLOW_L} ink={INK}><path d="M-5 -2 H5 V4.2 H-5 Z M-2 -2.2 V-4.6 H2 V-2.2 M-5 1 H5" fill="none" stroke={YELLOW} strokeWidth="1.7" /></Board></g>
+      <g {...arrive(98, 6)}><Board y={82} side={1} fill={BLUE} shade={BLUE_D} light={BLUE_L} ink={PAPER}><path d="M-5 0.6 L0 -4.4 L5 0.6 M-3.4 0 V4.4 H3.4 V0" fill="none" stroke={INK} strokeWidth="1.8" /></Board></g>
+      <g {...arrive(137, 12)}><Board y={121} side={-1} fill={YELLOW} shade={YELLOW_D} light={YELLOW_L} ink={INK}><path d="M-5 -2 H5 V4.2 H-5 Z M-2 -2.2 V-4.6 H2 V-2.2 M-5 1 H5" fill="none" stroke={YELLOW} strokeWidth="1.7" /></Board></g>
       {/* round sign: rim, field, light, question mark */}
       <g transform={`translate(${(doubt * 1.4).toFixed(3)} ${((1 - lift) * 12).toFixed(3)}) rotate(${(doubt * 7).toFixed(3)} 100 62)`} {...line}>
         <circle cx="100" cy="36" r="29" fill={PAPER} strokeWidth="5" />

@@ -1,11 +1,18 @@
 import { HIT, LEAVE, LOOP, PINCH, SECOND, WET, after, ballAt, beads, bowl, cakeAt, columnAt, crests, crownAt, depthAt, dropletAt, droplets, edgeAt, fallAt, headAt, leanAt, ringAt, rimAt, second, topAt, waterAt } from "./dropMotion";
-import { type Draw, INK, PAPER, back, ease, o } from "./objectStyle";
+import { blend, soft as ease } from "./calm";
+import { tonesOf } from "./cityParts";
+import { type Draw, INK, PAPER } from "./objectStyle";
+import { createView } from "./paperShapes";
+import { Block, Line, Tube } from "./SolidParts";
+import { growFrom } from "./solidShapes";
 import { Own } from "./ownIds";
 
 /**
  * A yellow drop falls from a tap into a glass tank: crown, crater under the water, column with the drop's own yellow
  * liquid on its head, a freed ball, a second small splash, and rings with the finest ripples in front. Seen 20 degrees
  * from above through the front glass. All sizes come from dropMotion.ts.
+ * The tank is a real box of thick glass, turned a little, on a board of oiled wood; behind it stands a brass kitchen tap
+ * with its flange, spout, aerator and cross handle. The view has no perspective, so the splash fits into it exactly.
  */
 const SEA = "#5FA8EE";
 const SEA_D = "#2F78C4";
@@ -17,11 +24,10 @@ const BRASS = "#D9A441";
 const Y = 110; // still water in the middle of the tank
 const FLAT = 0.34;
 const TALL = 0.94;
-const DEEP = 58; // half the tank from front to back
-const FRONT = Y + DEEP * FLAT;
-const REAR = Y - DEEP * FLAT;
-const FLOOR = 188;
-const [L, W] = [12, 176];
+const [WIDE, DEEP] = [72, 54]; // half the tank from side to side and from front to back
+const [LOW, RIM] = [-47, 17]; // bottom and rim, seen from the water
+const see = createView({ tilt: 19.9, turn: 24, far: 1e8, at: [100, Y] }); // sin and cos of this tilt are FLAT and TALL
+const FLOOR = Y - LOW * TALL; // height at which the middle of the bottom is drawn
 type P2 = [number, number];
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 const poly = (p: P2[], isOpen = false) => `M${p.map((q) => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join("L")}${isOpen ? "" : "Z"}`;
@@ -77,8 +83,26 @@ const Outline = ({ top, width }: { top: number; width: (z: number) => number }) 
   return <g fill="none" strokeLinejoin="round" strokeLinecap="round"><path d={line(0)} stroke={SEA_D} strokeWidth="1.8" /><path d={line(top * 0.045)} stroke={INK} strokeWidth="2" /><path d={line(top * 0.1)} stroke={INK} strokeWidth="3.2" /></g>;
 };
 
+/** Kitchen tap of brass; its foot stands behind the tank, its mouth is right above the middle. */
+const Tap = () => {
+  const [fx, fy] = see(62, DEEP + 9, LOW - 1);
+  const pipe: P2[] = [[fx, fy - 4], [fx, 27], ...range(9).map((i): P2 => { const g = (i / 8) * (Math.PI / 2); return [fx - 16 + Math.cos(g) * 16, 25 - Math.sin(g) * 16]; }), [112, 9], ...range(7).map((i): P2 => { const g = (i / 6) * (Math.PI / 2); return [112 - Math.sin(g) * 12, 21 - Math.cos(g) * 12]; })];
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <ellipse cx={fx} cy={fy} rx="13" ry="4.6" fill={BRASS} stroke={INK} strokeWidth="2.8" /><ellipse cx={fx - 1} cy={fy - 1.4} rx="9.4" ry="2.8" fill="#F1CF7C" />
+      <Tube dots={pipe} fill={BRASS} light="#F7DD97" width={8.6} line={2.6} />
+      <Line dots={[[fx + 2.6, fy - 5], [fx + 2.6, 30]]} isOpen stroke="#A8741E" width={2} /><Line dots={[[fx - 16, 11.6], [113, 11.6]]} isOpen stroke="#A8741E" width={2} />
+      {[40].map((y) => <g key={y}><path d={`M${fx - 7} ${y} H${fx + 7}`} stroke={INK} strokeWidth="7" /><path d={`M${fx - 7} ${y} H${fx + 7}`} stroke={blend(0.3, BRASS, "#F7DD97")} strokeWidth="2.6" /></g>)}
+      <path d="M92 14.6 H108 L106.6 23 H93.4 Z" fill={BRASS} stroke={INK} strokeWidth="2.8" /><path d="M95.6 17 V21 M99 17 V21 M102.4 17 V21" stroke="#A8741E" strokeWidth="1.3" /><path d="M103.6 16 H106 L105 21.6 H102.8 Z" fill="#A8741E" />
+      {/* valve with a red cross handle */}
+      <path d="M136 4 H150 L148.4 14 H137.6 Z" fill={BRASS} stroke={INK} strokeWidth="2.6" /><path d="M145.4 5.4 H148.4 L147.2 12.6 H144.8 Z" fill="#A8741E" /><path d="M143 4 V-1" stroke={INK} strokeWidth="6" /><path d="M143 3 V-1" stroke="#F1CF7C" strokeWidth="2" />
+      <ellipse cx="143" cy="-1" rx="12" ry="4" fill="#B8262C" stroke={INK} strokeWidth="2.6" /><ellipse cx="143" cy="-2.4" rx="12" ry="4" fill="#E5484D" stroke={INK} strokeWidth="1.6" /><path d="M134 -3.4 L152 -1.4 M138 0.2 L148 -5" stroke="#8A1218" strokeWidth="1.8" /><path d="M133.6 -3.2 Q136 -5.2 140 -5.4" fill="none" stroke="#FFB3A8" strokeWidth="1.5" /><circle cx="143" cy="-2.6" r="2" fill="#F1CF7C" stroke={INK} strokeWidth="1.1" />
+    </g>
+  );
+};
+
 export const DropObject: Draw = ({ t }) => {
-  const up = back(t, 0, 13);
+  const up = ease(t, 0, 16);
   const s = Math.max(0, t) % LOOP;
   const a = after(s - HIT);
   const b = after(a - SECOND, 4);
@@ -98,39 +122,48 @@ export const DropObject: Draw = ({ t }) => {
   const top2 = b > 18 && b < 58 ? second.top(b) : 0;
   const cake = cakeAt(a);
   const head = headAt(a);
-  const edgeY = (x: number, far: number, sign: number) => { const q = Math.min(water.length - 2, Math.hypot(x - 100, far)); const i = Math.floor(q); return (sign > 0 ? FRONT : REAR) - (water[i] + (water[i + 1] - water[i]) * (q - i)) * TALL * 0.9; };
-  const frontLine = range(45).map((i): P2 => [L + (i * W) / 44, edgeY(L + (i * W) / 44, DEEP, 1)]);
-  const rearLine = range(45).map((i): P2 => [L + (i * W) / 44, edgeY(L + (i * W) / 44, DEEP, -1)]);
+  const heightAt = (x: number, y: number) => { const q = Math.min(water.length - 2, Math.hypot(x, y)); const i = Math.floor(q); return (water[i] + (water[i + 1] - water[i]) * (q - i)) * 0.9; };
+  /** The edge of the water along one wall, from one corner to the next. */
+  const shore = (x0: number, y0: number, x1: number, y1: number) => range(31).map((i): P2 => { const [x, y] = [x0 + ((x1 - x0) * i) / 30, y0 + ((y1 - y0) * i) / 30]; return see(x, y, heightAt(x, y)); });
+  const [front, right] = [shore(-WIDE, -DEEP, WIDE, -DEEP), shore(WIDE, -DEEP, WIDE, DEEP)];
+  const [rear, left] = [shore(WIDE, DEEP, -WIDE, DEEP), shore(-WIDE, DEEP, -WIDE, -DEEP)];
+  const surface = [...front, ...right, ...rear, ...left];
+  const corner = (x: number, y: number, z: number) => see(x * WIDE, y * DEEP, z);
+  const frontWater = [...front, corner(1, -1, LOW), corner(-1, -1, LOW)];
+  const rightWater = [...right, corner(1, 1, LOW), corner(1, -1, LOW)];
+  const wet = [...front, ...right, corner(1, 1, LOW), corner(1, -1, LOW), corner(-1, -1, LOW)];
   const waves = crests(water, a < 122 ? r + 2 : 3).filter((c) => c.h > 0.03);
   const bubble = a > 50 && a < 221 ? { k: (a - 50) / 150, y: Y + 44 - 41 * Math.min(1, (a - 50) / 150) ** 0.9, x: 103 + Math.sin(a * 0.16) * 2.6 } : null;
   const veil = b > 6 && b < 92 ? { k: (b - 6) / 86 } : null;
   return (
-    <g opacity={ease(t, 0, 5)} transform={`translate(0 ${((1 - up) * 44).toFixed(2)})`}>
+    <g {...growFrom(up, 100, 188)}><g transform="translate(5 9.4) scale(0.94)">
       <defs>
         <Own.linearGradient id="drop-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CC3F5" /><stop offset="1" stopColor="#3C86D6" /></Own.linearGradient>
         <Own.linearGradient id="drop-skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F2F9FF" /><stop offset="0.5" stopColor="#A9CDEE" /><stop offset="1" stopColor="#E3F1FE" /></Own.linearGradient>
-        <Own.clipPath id="drop-top"><path d={poly([...rearLine, ...[...frontLine].reverse()])} /></Own.clipPath>
-        <Own.clipPath id="drop-front"><path d={`${poly(frontLine, true)}L${L + W} ${FLOOR}H${L}Z`} /></Own.clipPath>
+        <Own.clipPath id="drop-top"><path d={poly(surface)} /></Own.clipPath>
+        <Own.clipPath id="drop-front"><path d={poly(wet)} /></Own.clipPath>
         <Own.clipPath id="drop-body"><path d={poly(body.length ? body : [[0, 0]])} /></Own.clipPath>
         <Own.clipPath id="drop-air"><path d={`M60 -40 H140 V${Y} H113 A13 ${13 * FLAT} 0 0 1 87 ${Y} H60 Z`} /></Own.clipPath>
-        <Own.clipPath id="drop-tank"><path d={`M${L} ${REAR - 90} H${L + W} V${FLOOR} H${L} Z`} /></Own.clipPath>
       </defs>
-      {/* tap: a brass pipe that rises behind the tank and bends over it */}
-      <g strokeLinecap="round" fill="none"><path d="M181 96 V26 Q181 9 164 9 H113 Q100 9 100 17" stroke={INK} strokeWidth="14" /><path d="M181 96 V26 Q181 9 164 9 H113 Q100 9 100 17" stroke={BRASS} strokeWidth="8.4" /><path d="M178.6 92 V27 Q178.6 11 164 7.4 H114" stroke="#F7DD97" strokeWidth="2.2" /></g>
-      <path d="M92.4 15 H107.6 L106.4 23 H93.6 Z" fill={BRASS} stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M140 -1 V5 M131 -1.5 H149" stroke={INK} strokeWidth="7" strokeLinecap="round" /><path d="M131 -1.5 H149" stroke="#E5484D" strokeWidth="3" strokeLinecap="round" /><circle cx="140" cy="9" r="6" fill={BRASS} stroke={INK} strokeWidth="2.6" />
-      {/* tank: glass behind, water inside */}
-      <path d={`M${L} ${REAR - 13} H${L + W} V${FLOOR} H${L} Z`} fill="#E8F3FF" opacity="0.55" /><path d={`M${L} ${REAR - 13} H${L + W}`} stroke={INK} strokeWidth="2.4" opacity="0.8" />
-      <Own.path d={`${poly(frontLine, true)}L${L + W} ${FLOOR}H${L}Z`} fill="url(#drop-sea)" />
-      <path d={poly([...rearLine, ...[...frontLine].reverse()])} fill={TOP} /><path d={poly(rearLine, true)} fill="none" stroke={SEA_D} strokeWidth="1.6" />
+      {/* board of wood, wide enough for the tank and the tap */}
+      <Block on={see} at={[-WIDE - 5, -DEEP - 5, LOW - 6]} size={[WIDE * 2 + 10, DEEP * 2 + 22, 5]} tones={tonesOf("#C98B52", "#8A5A30", "#E3B07A")} line={4.6} inner={1.6} />
+      {[-40, -14, 12, 38, 62].map((y, i) => <Line key={y} dots={range(9).map((k) => see(-WIDE - 4 + (k * (WIDE * 2 + 8)) / 8, y + Math.sin(k * 1.1 + i) * 1.2, LOW - 1))} isOpen stroke="#C98B52" width={1.2} />)}
+      {/* tap: flange, pipe, spout with aerator, valve with its cross handle */}
+      <Tap />
+      {/* tank: the far walls, then the water with its two visible sides */}
+      <Line dots={[corner(-1, 1, RIM), corner(1, 1, RIM), corner(1, 1, LOW), corner(-1, 1, LOW)]} fill="#E3F1FE" opacity={0.6} /><Line dots={[corner(-1, -1, RIM), corner(-1, 1, RIM), corner(-1, 1, LOW), corner(-1, -1, LOW)]} fill="#CFE4F8" opacity={0.6} />
+      <Line dots={[corner(-1, 1, RIM), corner(-1, 1, 0)]} isOpen stroke="#5E86B4" width={1.8} />
+      <Own.path d={poly(frontWater)} fill="url(#drop-sea)" /><path d={poly(rightWater)} fill="#3578C6" />
+      <path d={poly(surface)} fill={TOP} /><path d={poly([...rear, ...left], true)} fill="none" stroke={SEA_D} strokeWidth="1.6" />
       <Own.g clipPath="url(#drop-front)">
-        {/* light nets on the floor: every ring is a lens */}
-        <path d={`M${L} ${FLOOR - 13} H${L + W} V${FLOOR} H${L} Z`} fill="#2F74C2" opacity="0.6" />
-        {waves.map((c, i) => <ellipse key={i} cx="96" cy={FLOOR - 4} rx={c.r} ry={c.r * 0.12} fill="none" stroke="#D9F0FF" strokeWidth={1 + Math.min(3, c.h * 1.6)} opacity={Math.min(0.5, c.h * 0.4)} />)}
-        <path d={`M${L + 18} ${FRONT} L${L + 2} ${FLOOR} H${L + 22} L${L + 40} ${FRONT} Z M${L + 126} ${FRONT} L${L + 104} ${FLOOR} H${L + 118} L${L + 142} ${FRONT} Z`} fill={PAPER} opacity="0.13" />
-        {top > 34 && <ellipse cx="98" cy={FLOOR - 5} rx={9 + top * 0.12} ry="3" fill="#FFF3C4" opacity={0.7 * soft((top - 34) / 24)} />}
+        {/* the bottom of the tank; light nets on it: every ring is a lens */}
+        <Line dots={[corner(-1, -1, LOW), corner(1, -1, LOW), corner(1, 1, LOW), corner(-1, 1, LOW)]} fill="#2F74C2" opacity={0.55} />
+        {waves.map((c, i) => <ellipse key={i} cx="100" cy={FLOOR} rx={c.r} ry={c.r * FLAT} fill="none" stroke="#D9F0FF" strokeWidth={1 + Math.min(3, c.h * 1.6)} opacity={Math.min(0.5, c.h * 0.4)} />)}
+        {[[-0.78, -0.5], [0.22, 0.36]].map(([u, v]) => <Line key={u} dots={[corner(u, -1, 0), corner(v, -1, 0), corner(v - 0.2, -1, LOW), corner(u - 0.2, -1, LOW)]} fill={PAPER} opacity={0.15} />)}
+        {top > 34 && <ellipse cx="100" cy={FLOOR} rx={9 + top * 0.12} ry={(9 + top * 0.12) * FLAT} fill="#FFF3C4" opacity={0.7 * soft((top - 34) / 24)} />}
       </Own.g>
       <Own.g clipPath="url(#drop-top)">
-        <path d={`M${L + 14} ${REAR} H${L + 58} L${L + 34} ${FRONT + 3} H${L - 14} Z M${L + 68} ${REAR} H${L + 76} L${L + 52} ${FRONT + 3} H${L + 43} Z`} fill={PAPER} opacity="0.5" />
+        {[[-0.7, -0.3], [-0.16, -0.06]].map(([u, v]) => <Line key={u} dots={[corner(u, 1, 0), corner(v, 1, 0), corner(v - 0.34, -1, 0), corner(u - 0.34, -1, 0)]} fill={PAPER} opacity={0.5} />)}
         {/* mirror image of the falling drop, coming up to meet it, and of the column */}
         {fall && <ellipse cx="100" cy={Y + (1 - fall.far) * 82 * TALL} rx={WET * fall.grow} ry={WET * fall.grow} fill={GOLD} opacity={0.4 * (1 - soft((s - HIT + 2) / 5))} />}
         {body.length > 0 && <path d={poly(body.map(([x, y]): P2 => [x, 2 * Y - y]))} fill={SEA_D} opacity="0.3" />}
@@ -180,9 +213,13 @@ export const DropObject: Draw = ({ t }) => {
       {fall && (fall.isFree ? <Own.g clipPath="url(#drop-air)"><Bead x={100} y={Y - (1 - fall.far) * 82 * TALL} rx={WET * (1 + fall.wobble)} ry={WET * (1 - fall.wobble)} isGold /></Own.g> : null)}
       {/* what hangs on the tap: the growing drop, then the thread that draws back */}
       {fall && s < LEAVE + 8 && ((() => { const g = fall.isFree ? 1 - soft((s - LEAVE) / 8) : fall.grow; const y = 23 + 10.5 * g; const w = 3 + 8 * g; return <g><path d={`M95 22 C95 ${24 + 4 * g} ${100 - w} ${y - w * 0.4} ${100 - w} ${y} A${w} ${w} 0 0 0 ${100 + w} ${y} C${100 + w} ${y - w * 0.4} 105 ${24 + 4 * g} 105 22 Z`} fill={GOLD} stroke={INK} strokeWidth="2.6" strokeLinejoin="round" /><ellipse cx={100 - w * 0.36} cy={y - w * 0.2} rx={w * 0.2} ry={w * 0.26} fill={PAPER} /></g>; })())}
-      {/* front glass */}
-      <path d={poly(frontLine, true)} fill="none" stroke={PAPER} strokeWidth="1.6" /><path d={poly(frontLine.map(([x, y]): P2 => [x, y + 1.8]), true)} fill="none" stroke={SEA_D} strokeWidth="1.6" />
-      <path d={`M${L} ${REAR - 13} V${FLOOR} H${L + W} V${REAR - 13}`} fill="none" {...o} /><path d={`M${L + 7} ${FRONT + 8} V${FLOOR - 10} M${L + 12} ${FRONT + 20} V${FLOOR - 22}`} stroke={PAPER} strokeWidth="2.6" strokeLinecap="round" opacity="0.8" />
-    </g>
+      {/* front walls: the water line on the glass, thick edges, rim, reflections */}
+      <path d={poly([...front, ...right], true)} fill="none" stroke={PAPER} strokeWidth="1.6" /><path d={poly([...front, ...right].map(([x, y]): P2 => [x, y + 1.8]), true)} fill="none" stroke={SEA_D} strokeWidth="1.6" />
+      <Line dots={[corner(-1, -1, 0), corner(1, -1, 0), corner(1, -1, RIM), corner(-1, -1, RIM)]} fill="#E3F1FE" opacity={0.3} /><Line dots={[corner(1, -1, 0), corner(1, 1, 0), corner(1, 1, RIM), corner(1, -1, RIM)]} fill="#B9D6F2" opacity={0.35} />
+      <Line dots={[corner(-0.9, -1, RIM - 4), corner(-0.9, -1, LOW + 14)]} isOpen stroke={PAPER} width={3} opacity={0.85} /><Line dots={[corner(-0.82, -1, RIM - 12), corner(-0.82, -1, LOW + 24)]} isOpen stroke={PAPER} width={1.8} opacity={0.85} /><Line dots={[corner(1, 0.7, RIM - 5), corner(1, 0.7, LOW + 12)]} isOpen stroke={PAPER} width={2} opacity={0.6} />
+      <Line dots={[corner(1, -1, RIM), corner(1, -1, LOW)]} isOpen stroke={INK} width={4.4} /><Line dots={[corner(1, -1, RIM - 1), corner(1, -1, LOW + 1)]} isOpen stroke="#CDE6F7" width={1.6} />
+      <Line dots={[corner(-1, -1, RIM), corner(-1, -1, LOW), corner(1, -1, LOW), corner(1, 1, LOW), corner(1, 1, RIM)]} isOpen stroke={INK} width={4.4} />
+      <Line dots={[corner(-1, -1, RIM), corner(1, -1, RIM), corner(1, 1, RIM), corner(-1, 1, RIM)]} stroke={INK} width={5.4} /><Line dots={[corner(-1, -1, RIM), corner(1, -1, RIM), corner(1, 1, RIM), corner(-1, 1, RIM)]} stroke="#D8EEFA" width={2} />
+    </g></g>
   );
 };

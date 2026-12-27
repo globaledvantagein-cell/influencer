@@ -123,7 +123,7 @@ export const WarehouseObject: Draw = ({ t }) => {
         return (
           <g key={n}>
             <Carton x={x} y={8} z={BELT_Z} {...kind} size={size} cut={inBelt} hasLabel line={4} />
-            {told > 0.02 && <><Slab on={badge} dots={ring(0, 0, 9.4 * told, 32)} back={0} front={2.6} fill={GREEN} dark={GREEN_D} light={MINT} line={1.9 * told}><Mark on={badge} z={2.6} dots={ring(0, 0, 7 * told, 32).slice(17, 25)} stroke={MINT} width={1.3} /></Slab>{stroke > 0.03 && ([[INK, 5], [PAPER, 2.8]] as const).map(([colour, width]) => <Mark key={colour} on={badge} z={2.6} dots={partOf([[-4.2, 0.4], [-1.2, 3.6], [4.6, -3.4]], stroke)} stroke={colour} width={width * told} />)}</>}
+            {told > 0.02 && <><Slab on={badge} dots={ring(0, 0, 9.4 * told, 32)} back={0} front={2.6} fill={GREEN} dark={GREEN_D} light={MINT} line={1.9 * told}><Mark on={badge} z={2.6} dots={ring(0, 0, 7 * told, 32).slice(17, 25)} stroke={MINT} width={1.3} /></Slab>{stroke > 0.03 && ([[INK, 5], [PAPER, 2.8]] as const).map(([colour, width]) => <Mark key={colour} on={badge} z={2.6} dots={partOf([[-4.2, 0.4], [-1.2, 3.6], [4.6, -3.4]], stroke).map(([x, y]): Dot => [x * told, y * told])} stroke={colour} width={width * told} />)}</>}
           </g>
         );
       })}

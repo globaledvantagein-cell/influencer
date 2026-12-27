@@ -3,6 +3,7 @@ import { soft } from "./calm";
 import { swell } from "./motion";
 import { FoldShade, MachineLines, PhotoField, PrintedLines, Rosette, SecurityWaves, Shape, Stroke, Words } from "./PaperParts";
 import { type Dot, type Place, backOf, createLeaf, createView, drawOn, layOn, linePath, refine, ring, roundRect, straight } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * Passport: a booklet of 125 x 88 mm lies there closed. The cover turns on its spine, the stiff data page follows it, and
@@ -185,13 +186,14 @@ export const PassportObject: Draw = ({ t }) => {
   const push = soft(t, 49, 56) * (1 - soft(t, 60, 67));
   const visa = leaf(1.2 + 1.5 * breath - push * 1.2, BLOCK, -3 * breath, EDGE, W, H);
   const isRight = coverAngle < 90;
-  const isMarked = t > 56;
+  const inked = soft(t, 53, 60); // the ink soaks in while the stamp still stands on it
+  const isMarked = inked > 0;
   const wet = 1 - soft(t, 56, 110);
   const reachIn = soft(t, 34, 50);
   const leave = soft(t, 65, 90);
   const stampZ = BLOCK + 0.8 + (1 - reachIn) * 62 + leave * 66;
   const [stampX, stampY] = [MARK_X + (1 - reachIn) * 26 + leave * 30, MARK_Y + (1 - reachIn) * 34 + leave * 40];
-  const stampThere = soft(t, 36, 43) * (1 - soft(t, 78, 90));
+  const stampThere = soft(t, 32, 48) * (1 - soft(t, 74, 90)); // it comes and goes solid, growing out of a point
   const slide = soft(t, 56, 90);
   const drift = Math.sin(t / 31) * 0.8 * soft(t, 90, 130);
   const passView = createView({ tilt: 67, far: 800, at: view(47, 60), turn: 6 });
@@ -218,7 +220,7 @@ export const PassportObject: Draw = ({ t }) => {
       {!isShut && (
         <>
           <VisaPage on={visa} />
-          {isMarked && <EntryMark on={visa} wet={wet} />}
+          {isMarked && <g opacity={inked}><EntryMark on={visa} wet={wet} /></g>}
           <FoldShade on={visa} u={0} height={H} side={1} reach={9} opacity={0.08} />
           {/* shadow the turning leaves throw on the page */}
           {isRight && <Shape on={visa} dots={roundRect(0, 0, W * Math.max(0.02, Math.cos((dataAngle * Math.PI) / 180) * 0.94), H)} within={pageShape} fill={INK} opacity={0.16} />}
@@ -246,7 +248,7 @@ export const PassportObject: Draw = ({ t }) => {
       )}
       {/* the office stamp and its shadow */}
       {stampThere > 0 && (
-        <g opacity={stampThere}>
+        <g {...growFrom(stampThere, ...view(stampX, stampY, stampZ))}>
           <path d={linePath(roundRect(stampX - 32 + stampZ * 0.3, stampY - 15 - stampZ * 0.12, stampX + 32 + stampZ * 0.3, stampY + 15 - stampZ * 0.12, 3).map(([x, y]) => view(x, y, BLOCK)))} fill={INK} opacity={0.24 / (1 + stampZ * 0.03)} />
           <OfficeStamp x={stampX} y={stampY} z={stampZ} push={push} />
         </g>

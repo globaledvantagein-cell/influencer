@@ -78,12 +78,12 @@ const At = ({ place, size = 1, children }: { place: Vec3; size?: number; childre
 };
 
 /* ---------------------------------------------------------------- floor and wall shelf */
-const [X0, X1, Z0, Z1] = [-70, 70, -38, 47];
+const [X0, X1, Z0, Z1] = [-68.4, 70, -38, 47];
 const slab = cam.box([X0, -7, Z0], [X1, 0, Z1]);
 const Floor = () => (
   <>
     <Solid outer={4.8} inner={1.5} sides={[{ d: slab.right, fill: "#8D8577" }, { d: slab.front, fill: "#A39C90" }, { d: slab.top, fill: "#EDE6DA" }]} />
-    {range(4).flatMap((row) => range(7).map((i) => ((i + row) % 2 ? <path key={`${row}-${i}`} d={flat(0).rect(X0 + i * 20, Z0 + row * 21.25, X0 + (i + 1) * 20, Z0 + (row + 1) * 21.25)} fill="#D2C7B4" /> : null)))}
+    {range(4).flatMap((row) => range(7).map((i) => ((i + row) % 2 ? <path key={`${row}-${i}`} d={flat(0).rect(X0 + (i * (X1 - X0)) / 7, Z0 + row * 21.25, X0 + ((i + 1) * (X1 - X0)) / 7, Z0 + (row + 1) * 21.25)} fill="#D2C7B4" /> : null)))}
     <path d={slab.top} {...line(1.5)} />
   </>
 );
@@ -124,7 +124,7 @@ const Shelf = ({ t }: { t: number }) => {
         );
       })}
       {/* name cards on the edges of the boards, no prices */}
-      {([[-42, 90, "Dinkel"], [-46, 69, "Roggen"], [9, 69, "Vollkorn"]] as const).map(([x, y, word]) => <g key={word}><path d={upright(RF + 0.4).round(x - 9.6, y - 5.4, x + 9.6, y + 2, 0.8)} fill={PAPER} {...edge(1.3)} /><g transform={words(x, y - 3.8, RF + 0.4)}><Words size={5.4} spacing={0}>{word}</Words></g></g>)}
+      {([[-42, 90, "Dinkel"], [-46, 69, "Roggen"], [9, 69, "Vollkorn"]] as const).map(([x, y, word]) => <g key={word}><path d={upright(RF + 0.4).round(x - 9.6, y - 5.4, x + 9.6, y + 2, 0.8)} fill={PAPER} {...edge(1.3)} /><g transform={words(x, y - 3.1, RF + 0.4)}><Words size={4.8} spacing={0}>{word}</Words></g></g>)}
       <Solid outer={3.6} inner={1.1} sides={(() => { const b = cam.box([-34, 106, RF - 2], [34, 120, RF + 1.4]); return [{ d: b.right, fill: TEAL_D }, { d: b.front, fill: TEAL }]; })()} />
       <g transform={words(0, 109.2, RF + 1.4)}><Words size={10.4} fill="#FFF3D6" spacing={0.3}>Frisches Brot</Words></g>
     </>
@@ -157,9 +157,9 @@ const Counter = ({ t }: { t: number }) => (
       <path d={pane.draw("M-20 4 L-6 22 H4 L-10 4 Z M2 4 L16 22 H19 L5 4 Z")} fill={PAPER} opacity="0.7" />
       <path d={cam.path([[C0, CASE + 0.4, CB + 2], [C1, CASE + 0.4, CB + 2], [C1, CASE + 0.4, CF], [C0, CASE + 0.4, CF]])} fill={STEEL} {...edge(1)} />
       <path d={cam.path([[C0, 33, CB + 2], [C1, 33, CB + 2], [C1, 33, 17], [C0, 33, 17]])} fill="#F4F9FC" {...edge(1)} />
-      {[-50, -35, -20].map((x) => <At key={x} place={[x, 34, 12]} size={0.82}><Croissant /></At>)}
-      {[-5, 7.6, 20.2].map((x) => <At key={x} place={[x, 34, 12]} size={0.92}><Berliner /></At>)}
-      {[35, 48.6].map((x) => <At key={x} place={[x, 34, 12]} size={0.9}><Roll kind={1} /></At>)}
+      {[-50, -35, -20].map((x) => <At key={x} place={[x, 33.4, 12]} size={0.74}><Croissant /></At>)}
+      {[-5, 7.6, 20.2].map((x) => <At key={x} place={[x, 33.4, 12]} size={0.78}><Berliner /></At>)}
+      {[35, 48.6].map((x) => <At key={x} place={[x, 33.4, 12]} size={0.78}><Roll kind={1} /></At>)}
       <path d={upright(17).line([[C0, 32.4], [C1, 32.4]])} {...line(2.6)} /><path d={upright(17).line([[C0, 32.4], [C1, 32.4]])} {...line(1, "#A9D3E6")} />
       {[-50.4, -34, -17.6, -1.2].map((x) => <At key={x} place={[x, CASE + 1.4, 21]} size={0.92}><Pretzel /></At>)}
       {[14.4, 26.6, 38.8, 51].map((x, i) => <At key={x} place={[x, CASE + 1.4, 21]} size={0.86}><Roll kind={i % 2} /></At>)}
@@ -172,7 +172,8 @@ const Counter = ({ t }: { t: number }) => (
 /* ---------------------------------------------------------------- basket, bag, tongs */
 const TOP = PLATE + 2.4;
 const STAY: Vec3[] = [[-41.5, 55, 9], [-15.5, 55, 9], [-28.5, 54, 8]];
-const Basket = ({ t }: { t: number }) => {
+/** `children` are in the basket: behind its front wall. */
+const Basket = ({ t, children }: { t: number; children?: React.ReactNode }) => {
   const rolls = [...STAY.map((place, i) => ({ place, kind: i === 1 ? 1 : 0, isHere: true })), ...TAKEN.map((place, i) => ({ place, kind: i === 1 ? 1 : 0, isHere: !isHeld(t, i) && !isInBag(t, i) && fallAt(t, i) === 0 }))].sort((a, b) => a.place[2] - b.place[2]);
   const front = upright(18);
   const box = cam.box([-48, TOP, 4], [-9, TOP + 9, 18]);
@@ -183,6 +184,7 @@ const Basket = ({ t }: { t: number }) => {
       <path d={box.top} fill={INK} {...edge(3.4)} /><path d={box.top} fill="#6E441D" />
       {[...rolls].filter(({ place }) => place[1] < 57).map(({ place, kind, isHere }, i) => isHere && <At key={i} place={[place[0], place[1] - 4, place[2]]}><Roll kind={kind} /></At>)}
       {[...rolls].filter(({ place }) => place[1] >= 57).map(({ place, kind, isHere }, i) => isHere && <At key={i} place={[place[0], place[1] - 4, place[2]]}><Roll kind={kind} /></At>)}
+      {children}
       <Solid outer={3.2} inner={1} sides={[{ d: box.right, fill: WOOD_DD }, { d: box.front, fill: WOOD }]} />
       {/* wicker */}
       {[2.6, 5.6].map((y, row) => range(9).map((i) => { const x = -45.4 + i * 4.1 + (row ? 2 : 0); return x < -13 && <path key={`${y}${i}`} d={front.line([[x, TOP + y], [x + 2, TOP + y]])} {...line(1.3, WOOD_D)} />; }))}
@@ -197,7 +199,7 @@ const HIGH = 27;
 /** The bag from the front with its right side; `Inside` is drawn before a falling roll, the front after it. */
 const bagShape = (t: number) => {
   const round = 1.5 * fullAt(t) + 0.9 * landAt(t);
-  const top = -HIGH + 7.6 * foldAt(t);
+  const top = -HIGH + 6 * foldAt(t);
   return { round, top, half: 9.6 };
 };
 const BagInside = ({ t }: { t: number }) => {
@@ -208,18 +210,20 @@ const BagInside = ({ t }: { t: number }) => {
 const Bag = ({ t }: { t: number }) => {
   const { round, top, half } = bagShape(t);
   const fold = foldAt(t);
-  const teeth = range(12).map((i) => `L${(-half + ((i + 0.5) * half * 2) / 12).toFixed(2)} ${(top + 1.3 * (1 - fold)).toFixed(2)} L${(-half + ((i + 1) * half * 2) / 12).toFixed(2)} ${top.toFixed(2)}`).join(" ");
+  const teeth = range(8).map((i) => `L${(-half + ((i + 0.5) * half * 2) / 8).toFixed(2)} ${(top + 2.2 * (1 - fold)).toFixed(2)} L${(-half + ((i + 1) * half * 2) / 8).toFixed(2)} ${top.toFixed(2)}`).join(" ");
   const front = `M${-half} 0 C${-half - round} -7 ${-half - round} -15 ${-half} ${top} ${teeth} C${half + round * 0.4} -15 ${half + round * 0.4} -7 ${half} 0 Z`;
   const side = `M${half} 0 C${half + round * 0.4} -7 ${half + round * 0.4} -15 ${half} ${top} L${half + 4.4} ${top - 5 * (1 - fold)} C${half + 4 + round} -15 ${half + 4 + round} -8 ${half + 3.6} -2 Z`;
-  const flap = 6.4 * fold;
+  // the strong outline ends below the teeth: they have a thin line of their own
+  const strong = `M${-half} 0 C${-half - round} -7 ${-half - round} -15 ${-half} ${top + 2.4} H${half} C${half + round * 0.4} -15 ${half + round * 0.4} -7 ${half} 0 Z`;
+  const flap = 5 * fold;
   return (
     <g transform={`translate(${BAG_X.toFixed(2)} ${BAG_Y.toFixed(2)}) rotate(2)`}>
       <path d="M-8 1 H16 L20 -3 H8 Z" fill={INK} opacity="0.18" />
-      <path d={`${front} ${side}`} fill={INK} {...edge(3.4)} />
-      <path d={side} fill={KRAFT_D} {...edge(1)} /><path d={front} fill={KRAFT} {...edge(1)} />
+      <path d={`${strong} ${side}`} fill={INK} {...edge(3.4)} />
+      <path d={side} fill={KRAFT_D} {...edge(1)} /><path d={front} fill={KRAFT} {...edge(1.4)} />
       <path d={`M${-half + 1.8} -2 V${top + 4}`} {...line(1.2, KRAFT_L)} />
-      <g transform="translate(0 -11.4) scale(0.62)"><path d={PRETZEL} {...line(2.6, "#8A4B22")} /></g>
-      <g transform="translate(0 -2.4)"><Words size={4.8} fill="#6B3614" spacing={0}>Brötchen</Words></g>
+      <g transform="translate(0 -10.6) scale(0.54)"><path d={PRETZEL} {...line(2.6, "#8A4B22")} /></g>
+      <g transform="translate(0 -2.4)"><Words size={4.3} fill="#6B3614" spacing={0}>Brötchen</Words></g>
       {fold > 0.02 && <path d={`M${-half} ${top} H${half} L${half + 0.3} ${top + flap} H${-half - 0.3} Z`} fill={KRAFT_L} {...edge(1.4)} />}
       {fold > 0.7 && <path d={`M${-half + 2} ${top + 2.6} H${half - 2}`} {...line(0.8, KRAFT_D)} />}
     </g>
@@ -249,15 +253,18 @@ const Held = ({ t }: { t: number }) => (
   </>
 );
 
-export const BakerycounterObject: Draw = ({ t }) => (
-  <g opacity={ease(t, 0, 4)}>
-    <Floor />
-    <Shelf t={t} />
-    <Counter t={t} />
-    <Basket t={t} />
-    <BagInside t={t} />
-    <Held t={t} />
-    <Bag t={t} />
-    <Tongs t={t} />
-  </g>
-);
+export const BakerycounterObject: Draw = ({ t }) => {
+  const isOverBasket = uprightAt(t) > 0.98 && tongsAt(t)[0] < -7;
+  return (
+    <g opacity={ease(t, 0, 4)}>
+      <Floor />
+      <Shelf t={t} />
+      <Counter t={t} />
+      <Basket t={t}>{isOverBasket && <><Held t={t} /><Tongs t={t} /></>}</Basket>
+      <BagInside t={t} />
+      {!isOverBasket && <Held t={t} />}
+      <Bag t={t} />
+      {!isOverBasket && <Tongs t={t} />}
+    </g>
+  );
+};

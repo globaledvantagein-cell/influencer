@@ -33,12 +33,12 @@ export const CareroomObject: Draw = ({ t }) => {
   const view = createView({ turn: 25, pitch: 25, far: 900, look: [0, 8, 46], at: [99, 101], zoom: 1.13 });
   const floor = createPlane(view, [0, 0, 0], [1, 0, 0], [0, 1, 0]);
   const away = awayAt(t);
-  const { day, open, pill, isFirst } = dayAt(t);
+  const { day, open, pill, cup, isTaken } = dayAt(t);
   const warm = lampAt(t);
 
   /* ---- chair: parts that go along x or stand on their side */
   const slab = (x0: number, x1: number, outline: Pt[], tones: Tones, outer = 3.4) => <Loft view={view} rings={[x0, x0 + 0.8, x1 - 0.8, x1].map((x, i) => outline.map(([y, z]): V => { const less = i === 0 || i === 3 ? 0.985 : 1; const [cy, cz] = [22, 50]; return [x, cy + (y - cy) * less, cz + (z - cz) * less]; }))} tones={tones} outer={outer} inner={0} crease={62} isSoft />;
-  const wing: Pt[] = [[13, 34], [10.4, 44], ...range(45).map((i): Pt => { const q = (i / 44) * (Math.PI / 2); return [36 - 27 * Math.cos(q), 54 + 24 * Math.sin(q)]; }), [36, 34]];
+  const wing: Pt[] = [...range(20).map((i): Pt => [13 - 4 * Math.sin((i / 20) * (Math.PI / 2)), 34 + i]), ...range(45).map((i): Pt => { const q = (i / 44) * (Math.PI / 2); return [36 - 27 * Math.cos(q), 54 + 24 * Math.sin(q)]; }), [36, 34]];
   const arm = (x0: number) => <Loft view={view} rings={[-3, 34].map((y) => [...range(19).map((i): Pt => { const q = (i / 18) * Math.PI; return [4.7 - 4.7 * Math.cos(q), 37.3 + 4.7 * Math.sin(q)]; }), [9.4, 12] as Pt, [0, 12] as Pt].map(([x, z]): V => [x0 + x, y, z]))} tones={CLOTH} outer={3.4} inner={1.2} crease={50} />;
   const cushion = ([x0, y0, x1, y1]: number[], [z0, z1]: Pt, r: number, tones: Tones, outer = 3) => {
     const rings = [[z0, 1.4], [z0 + 0.8, 0.3], [z0 + 1.8, 0], [z1 - 1.8, 0], [z1 - 0.7, 0.5], [z1, 1.8]].map(([z, less]) => roundedRect(x1 - x0 - 2 * less, y1 - y0 - 2 * less, r, 10).map(([x, y]): V => [x0 + less + x, y0 + less + y, z]));
@@ -114,13 +114,13 @@ export const CareroomObject: Draw = ({ t }) => {
   const wide: Pt[] = [[-50, -50], [250, -50], [250, front[front.length - 1][1]], ...[...mouth.slice(1, -1)].reverse(), [-50, front[0][1]]];
 
   return (
-    <g transform={`translate(0 ${(groundShift(view, [64, -38, -6]) + (1 - appear) * 26).toFixed(2)})`} opacity={ease(t, 0, 6)}>
-      <Slab view={view} x={[-64, 64]} y={[-38, 44]} tones={FLOOR} />
-      <path d={floor.lines([...[-22, -6, 10, 26].map((y): [number, number, number, number] => [-61, y, 61, y]), ...[[44, -35, -22], [-48, -22, -6], [-4, -22, -6], [37, -22, -6], [36, -6, 10], [-10, 10, 26], [8, 26, 41]].map(([x, a, b]): [number, number, number, number] => [x, a, x, b])])} fill="none" {...line(0.8, "#C09A6C")} />
+    <g transform={`translate(0 ${(groundShift(view, [64, -42, -6]) + (1 - appear) * 26).toFixed(2)})`} opacity={ease(t, 0, 6)}>
+      <Slab view={view} x={[-64, 64]} y={[-42, 44]} tones={FLOOR} />
+      <path d={floor.lines([...[-22, -6, 10, 26].map((y): [number, number, number, number] => [-61, y, 61, y]), ...[[44, -39, -22], [-48, -22, -6], [-4, -22, -6], [37, -22, -6], [36, -6, 10], [-10, 10, 26], [8, 26, 41]].map(([x, a, b]): [number, number, number, number] => [x, a, x, b])])} fill="none" {...line(0.8, "#C09A6C")} />
       {/* rug */}
-      <path d={floor.round(-59, -33, 30, 3, 4)} fill="#E8EEF6" {...line(1.8)} />
-      <path d={floor.round(-55, -28.4, 26, -1.6, 2)} fill="#F7C9A8" {...line(1, "#D98E5F")} />
-      <path d={floor.lines([[-50, -24.6, 21, -24.6], [-50, -5.4, 21, -5.4]])} fill="none" {...line(1.4, "#FFFFFF")} />
+      <path d={floor.round(-57, -33, 30, 3, 4)} fill="#E8EEF6" {...line(1.8)} />
+      <path d={floor.round(-53, -28.4, 26, -1.6, 2)} fill="#F7C9A8" {...line(1, "#D98E5F")} />
+      <path d={floor.lines([[-48, -24.6, 21, -24.6], [-48, -5.4, 21, -5.4]])} fill="none" {...line(1.4, "#FFFFFF")} />
 
       {/* floor lamp */}
       <Cast view={view} points={ringOf([6, 36, 0], [0, 0, 1], 8, 28)} />
@@ -131,7 +131,7 @@ export const CareroomObject: Draw = ({ t }) => {
       {/* wing chair */}
       <Cast view={view} points={[[-60, 0, 0], [-14, 0, 0], [-14, 38, 0], [-60, 38, 0], [-14, 36, 40]]} opacity={0.2} />
       {[[-54, 33], [-19, 33], [-55.3, 1], [-18.7, 1]].map(([x, y]) => leg(x, y))}
-      <Board view={view} shape={[[-52, 14], [-22, 14], ...range(17).map((i): Pt => { const q = (i / 16) * Math.PI; return [-37 + 15 * Math.cos(q), 73 + 10 * Math.sin(q)]; })]} y={[27, 36]} tones={CLOTH} outer={3.4} inner={1.2} />
+      <Board view={view} shape={[[-52, 14], [-22, 14], ...range(49).map((i): Pt => { const q = (i / 48) * Math.PI; return [-37 + 15 * Math.cos(q), 73 + 10 * Math.sin(q)]; })]} y={[27, 36]} tones={CLOTH} outer={3.4} inner={1.2} />
       {/* buttons of the back */}
       <path d={range(3).flatMap((r) => range(r === 1 ? 2 : 3).map((k) => createPlane(view, [0, 26.95, 0], [1, 0, 0], [0, 0, 1]).circle(-46.6 + (r === 1 ? 4.8 : 0) + k * 9.6, 72 - r * 9, 0.95, 0, 18))).join(" ")} fill={CLOTH.shade} {...line(0.6)} />
       {slab(-57, -51.4, wing, CLOTH)}
@@ -167,8 +167,23 @@ export const CareroomObject: Draw = ({ t }) => {
 
       {/* small cup for the pills, tea with steam, spectacles */}
       <Cast view={view} floor={TABLE} points={ringOf([CUP.x + 1, CUP.y, TABLE], [0, 0, 1], 3.2, 24)} />
-      <Turned3 view={view} foot={[CUP.x, CUP.y, TABLE]} shape={[[0, 2.8], [7.4, 3.7]]} tones={CHINA} caps={{ to: "#AFC0D6" }} outer={2} inner={0.8} n={44} />
-      {[[-1, 0.6, 40], [1.2, -0.4, -20]].map(([x, y, turn], i) => (!isFirst || day > i || (day === i && pill >= 1)) && <g key={i}>{capsule(view.p([CUP.x + x, CUP.y + y, TABLE + 6.7]), 0.62, turn, PILLS[i])}</g>)}
+      {(() => {
+        const tip = 1.15 * cup; // it tips away from us, so that nobody sees the pill go
+        const axis: V = [-Math.sin(tip) * 0.45, Math.sin(tip) * 0.893, Math.cos(tip)];
+        const foot: V = [CUP.x, CUP.y - 1.5 * cup, TABLE + 11 * cup];
+        const on = (h: number): V => [foot[0] + axis[0] * h, foot[1] + axis[1] * h, foot[2] + axis[2] * h];
+        return (
+          <>
+            <Turned3 view={view} foot={foot} axis={axis} shape={[[0, 2.8], [7.4, 3.7]]} tones={CHINA} caps={{ to: "#AFC0D6" }} outer={2} inner={0.8} n={44} />
+            {pill >= 1 && !isTaken && view.sees(on(7.4), axis) && (
+              <>
+                <Own.clipPath id="cup"><path d={view.d(ringOf(on(7.4), axis, 3.3, 40))} /></Own.clipPath>
+                <Own.g clipPath="url(#cup)">{capsule(view.p(on(6.7)), 0.72, 344, PILLS[day])}</Own.g>
+              </>
+            )}
+          </>
+        );
+      })()}
       {pill > 0 && pill < 1 && (
         <>
           <Own.clipPath id="mouth"><path d={flatPath(wide)} /></Own.clipPath>
@@ -177,8 +192,8 @@ export const CareroomObject: Draw = ({ t }) => {
       )}
       <Cast view={view} floor={TABLE} points={ringOf([52, 16, TABLE], [0, 0, 1], 6.6, 28)} />
       <Turned3 view={view} foot={[52, 16.6, TABLE]} shape={[[0, 4], [1.3, 6.8]]} tones={CHINA} caps={{ to: "#EAF0F7" }} outer={2.2} inner={0.8} n={52} />
-      <Wire view={view} points={smooth([[56, 16.6, TABLE + 7.4], [59.4, 16.6, TABLE + 7.2], [59.2, 16.6, TABLE + 3.6], [55.4, 16.6, TABLE + 3]], 7)} r={0.6} tones={CHINA} outer={1.6} />
-      <Turned3 view={view} foot={[52, 16.6, TABLE + 1.3]} shape={range(9).map((i): [number, number] => [(i / 8) * 7.6, 2.7 + 1.9 * Math.sin((i / 8) * (Math.PI / 2))])} tones={CUSHION} caps={{ to: "#FFF6E6" }} outer={2.2} inner={0.8} n={52} crease={60} />
+      <Wire view={view} points={smooth([[56, 16.6, TABLE + 7.6], [60.2, 16.6, TABLE + 7.3], [60, 16.6, TABLE + 3.2], [55.4, 16.6, TABLE + 2.8]], 7)} r={0.72} tones={{ ...CUSHION, light: "#F8C96A" }} outer={1.6} />
+      <Turned3 view={view} foot={[52, 16.6, TABLE + 1.3]} shape={[[0, 3.3], [7.6, 4.6]]} tones={CUSHION} caps={{ to: "#FFF6E6" }} outer={2.2} inner={0.8} n={72} />
       <path d={view.d(ringOf([52, 16.6, TABLE + 8.92], [0, 0, 1], 3.6, 44))} fill="#A85A22" {...line(0.7)} />
       {range(2).map((i) => {
         const up = steamAt(t, i);

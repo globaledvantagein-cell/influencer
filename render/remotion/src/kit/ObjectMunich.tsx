@@ -67,8 +67,9 @@ const ChurchTower = ({ x, t, from }: { x: number; t: number; from: number }) => 
   const [onFront, onRight] = [(u: number, v: number) => front(u, z(v)), (u: number, v: number) => right(u, z(v))];
   return climb > 0.01 ? (
     <>
+      {/* the belfry stands on the tower while that one still climbs */}
       {crown > 0.01 && (
-        <g {...growUp(crown, at(x + w / 2, y, EAVES)[1])}>
+        <g transform={`translate(0 ${(at(x + w / 2, y, high)[1] - at(x + w / 2, y, EAVES)[1]).toFixed(2)})`}><g {...growUp(crown, at(x + w / 2, y, EAVES)[1])}>
           <Prism on={at} ground={polygon(x + w / 2, y + w / 2, w * 0.515, 8)} z0={EAVES - 1} z1={EAVES + TOWER.octagon} fill={BRICK} dark={BRICK_D} light={BRICK_L} top={BRICK_D} line={3.2}>
             {(sides) => sides.map(({ from: a, to: b }) => {
               const wall = wallOf(at, a, b);
@@ -83,7 +84,7 @@ const ChurchTower = ({ x, t, from }: { x: number; t: number; from: number }) => 
             })}
           </Prism>
           {swell > 0.01 && <g {...growFrom(swell, cx, low)}><Dome cx={cx} low={low} size={1} /></g>}
-        </g>
+        </g></g>
       )}
       <Block on={at} at={[x, y, 0]} size={[w, w, high]} tones={brick} line={3.8} inner={1.3} />
       {high > 8 && Array.from({ length: TOWER.floors }, (_, i) => {
@@ -96,7 +97,7 @@ const ChurchTower = ({ x, t, from }: { x: number; t: number; from: number }) => 
           </React.Fragment>
         );
       })}
-      {climb > 0.9 && <g opacity={soft(climb, 0.9, 1)}><WallClock on={right} u={y + w / 2} z={EAVES - 9.6} r={6.6} hour={hour} face="#E3E7EF" /><WallClock on={front} u={x + w / 2} z={EAVES - 9.6} r={6.6} hour={hour} /></g>}
+      {climb > 0.9 && <><WallClock on={right} u={y + w / 2} z={EAVES - 9.6} r={6.6 * soft(climb, 0.9, 1)} hour={hour} face="#E3E7EF" /><WallClock on={front} u={x + w / 2} z={EAVES - 9.6} r={6.6 * soft(climb, 0.9, 1)} hour={hour} /></>}
       {high > 8 && <><Line dots={[onFront(x, 1.6), onFront(x + w, 1.6)]} isOpen stroke={STONE_D} width={2.6} cap="butt" /><Line dots={[onRight(y, 1.6), onRight(y + w, 1.6)]} isOpen stroke="#94835F" width={2.6} cap="butt" /></>}
     </>
   ) : null;

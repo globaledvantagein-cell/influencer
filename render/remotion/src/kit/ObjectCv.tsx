@@ -1,8 +1,9 @@
 import { BLUE, BLUE_D, type Draw, GREEN, GREEN_D, GREY, INK, PAPER, PAPER_D, YELLOW, beat } from "./objectStyle";
-import { soft } from "./calm";
+import { soft, blend } from "./calm";
 import { swell } from "./motion";
 import { PhotoField, PrintedLines, RoundSeal, Shape, Stroke, Words } from "./PaperParts";
 import { type Dot, type Place, createTurn, drawOn, layOn, refine, ring, roundRect, straight } from "./paperShapes";
+import { growFrom } from "./solidShapes";
 
 /**
  * CV: the German "Lebenslauf" in two columns, photo field and skills in the blue side column, the stations of a career on a time line
@@ -32,7 +33,7 @@ export const CvObject: Draw = ({ t }) => {
   const behind = [sheetAt(9, 4), sheetAt(4.5, 2)];
   const push = (1 - clip) * -26;
   const wire = (d: string, isBack: boolean) => (
-    <g transform={layOn(on, CLIP_U, CLIP_V + 4 + push)} opacity={soft(t, 12, 20)}>
+    <g transform={`${layOn(on, CLIP_U, CLIP_V + 4 + push)} scale(${(0.2 + 0.8 * soft(t, 8, 24)).toFixed(3)})`} opacity={soft(t, 8, 10)}>
       <path d={d} fill="none" stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       <path d={d} fill="none" stroke={isBack ? "#8D97A8" : "#C3CBD8"} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </g>
@@ -81,7 +82,7 @@ export const CvObject: Draw = ({ t }) => {
         const on2 = soft(t, 16 + i * 7, 32 + i * 7);
         return (
           <g key={v}>
-            <Shape on={on} dots={ring(SIDE + 10.6, v, 2.9 + swell((t - 16 - i * 7) / 24), 18)} fill={on2 > 0.5 ? BLUE : PAPER} stroke={INK} width={1.8} />
+            <Shape on={on} dots={ring(SIDE + 10.6, v, 2.9 + swell((t - 16 - i * 7) / 24), 18)} fill={blend(soft(on2, 0.2, 0.8), PAPER, BLUE)} stroke={INK} width={1.8} />
             <PrintedLines on={on} lines={[[SIDE + 18, v, [32, 38, 28][i]]]} stroke={INK} width={3} share={on2} />
             <PrintedLines on={on} lines={[[SIDE + 18, v + 6, [44, 47, 42][i]], [SIDE + 18, v + 11.4, [36, 30, 22][i]]]} stroke={GREY} width={1.9} share={on2} />
           </g>
@@ -97,7 +98,7 @@ export const CvObject: Draw = ({ t }) => {
       {wire(FRONT_LOOP, false)}
 
       {tick > 0 && (
-        <g opacity={soft(t, 48, 58)}>
+        <g {...growFrom(soft(t, 48, 64), ...on(100, 139))}>
           <ellipse cx={on(100, 139)[0] + 1.2 + (1 - tick) * 8} cy={on(100, 139)[1] + 1.8 + (1 - tick) * 8} rx="13.4" ry="13.4" fill={INK} opacity={0.2 * tick} />
           <RoundSeal on={on} u={100} v={139} r={13} size={1 + (1 - tick) * 0.3} turn={-10} fill={GREEN} shade={GREEN_D} light="#7ED6A3" line={3} teeth={20}>
             <path d="M-6 0.4 L-1.8 4.8 L6.4 -4.8" fill="none" stroke={PAPER} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />

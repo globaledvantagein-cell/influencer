@@ -22,6 +22,8 @@ import { ChristmasmarketObject } from "./ObjectChristmasmarket";
 import { FirstaidboxObject } from "./ObjectFirstaidbox";
 import { AllotmentObject } from "./ObjectAllotment";
 import { BakerycounterObject } from "./ObjectBakerycounter";
+import { SleepertrainObject } from "./ObjectSleepertrain";
+import { WashingmachineObject } from "./ObjectWashingmachine";
 import type { Draw } from "./objectStyle";
 
 /**
@@ -53,4 +55,6 @@ export const HOME_OBJECTS: Record<string, Draw> = {
   firstaidbox: FirstaidboxObject,
   allotment: AllotmentObject,
   bakerycounter: BakerycounterObject,
+  sleepertrain: SleepertrainObject,
+  washingmachine: WashingmachineObject,
 };

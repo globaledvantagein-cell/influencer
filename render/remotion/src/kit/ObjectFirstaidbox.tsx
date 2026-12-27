@@ -72,12 +72,13 @@ const VestAt = ({ t }: { t: number }) => {
   };
   const part = (side: number, spots: Spot[]) => cam.path(spots.map((spot) => put(side)(spot)));
   const outlineOf = (side: number) => part(side, side === 0 ? MIDDLE : RIGHT.map(([u, v]): Spot => [u * side, v]));
-  const isFolded = (side: number) => sideAt(t, side < 0 ? 0 : 1) > 90;
+  /** we see the inside of a side as long as its outer edge lies, on the picture, on the wrong side of its fold */
+  const isFolded = (side: number) => side !== 0 && (cam.at(put(side)([side * WIDE, 30]))[0] - cam.at(put(side)([side * FOLD, 30]))[0]) * side < 0.4;
   const sides = [0, -1, 1];
   const zip = long > 18 && <path d={cam.path([16.2, (16.2 + long) / 2, long - 1].map((v) => put(0)([0, v])), true)} {...line(1.3)} />;
 const isFront = (side: number) => side === 0 || !isFolded(side);
   /** a band as one shape across all parts that show their front */
-  const across: [number, number][] = [...(isFront(-1) ? [[-1, -WIDE + 0.6], [-1, -FOLD]] : [[0, -FOLD]]), ...(isFront(1) ? [[1, FOLD], [1, WIDE - 0.6]] : [[0, FOLD]])] as [number, number][];
+  const across: [number, number][] = [...(isFront(-1) ? [[-1, -WIDE + 0.6], [-1, -FOLD]] : [[0, -FOLD]]), ...(isFront(1) ? [[1, FOLD], [1, WIDE - 0.6]] : [[0, FOLD - 0.6]])] as [number, number][];
   const row = (v: number) => across.map(([side, u]) => put(side)([u, v]));
   const bands = BANDS.filter(([top]) => long > top + 1).map(([top, low]) => ({ d: cam.path([...row(top), ...row(low).reverse()]), rims: [top, low].map((v) => cam.path(row(v), true)) }));
   const shine = bands.map(({ d }) => d).join(" ");

@@ -112,7 +112,7 @@ export const EngineerObject: Draw = ({ t }) => {
       {soft(t, 14, 28) > 0.02 && (
         <>
           <Disc on={on} z={FRONT} cx={BIG.at[0]} cy={BIG.at[1]} r={14.4 * soft(t, 14, 28)} fill={STEEL_L} stroke={INK} width={1.8} />
-          <Slab on={on} dots={spin(HEXAGON, turned + 75, BIG.at, soft(t, 14, 28))} back={FRONT} front={FRONT + 5} fill={RED} dark={RED_D} light="#FF8A8F" line={2} />
+          <Slab on={on} dots={spin(HEXAGON, turned + 75, BIG.at, soft(t, 14, 28))} back={FRONT} front={FRONT + 9} fill={RED} dark={RED_D} light="#FF8A8F" line={1.8}><Disc on={on} z={FRONT + 9} cx={BIG.at[0]} cy={BIG.at[1]} r={5 * soft(t, 14, 28)} fill={STEEL} stroke={INK} width={1.6} /><Disc on={on} z={FRONT + 9} cx={BIG.at[0]} cy={BIG.at[1]} r={2.6 * soft(t, 14, 28)} stroke={STEEL_D} width={0.9} /></Slab>
         </>
       )}
       {spanner > 0.02 && (
@@ -124,12 +124,12 @@ export const EngineerObject: Draw = ({ t }) => {
           </Plate>
         </g>
       )}
-      {/* the nut stands higher than the jaw while it is gripped */}
-      {soft(t, 14, 28) > 0.02 && lift < 6 && <Slab on={on} dots={spin(HEXAGON, turned + 75, BIG.at, 0.99)} back={FRONT + 6} front={FRONT + 9} fill={RED} dark={RED_D} light="#FF8A8F" line={1.8}><Disc on={on} z={FRONT + 9} cx={BIG.at[0]} cy={BIG.at[1]} r={5} fill={STEEL} stroke={INK} width={1.6} /><Disc on={on} z={FRONT + 9} cx={BIG.at[0]} cy={BIG.at[1]} r={2.6} stroke={STEEL_D} width={0.9} /></Slab>}
+      {/* the nut stands higher than the jaw while it is gripped: the same nut, so nothing changes when the spanner lifts off */}
+      {soft(t, 14, 28) > 0.98 && lift < 6 && <Slab on={on} dots={spin(HEXAGON, turned + 75, BIG.at, 0.99)} back={FRONT + 6} front={FRONT + 9} fill={RED} dark={RED_D} light="#FF8A8F" line={1.8}><Disc on={on} z={FRONT + 9} cx={BIG.at[0]} cy={BIG.at[1]} r={5} fill={STEEL} stroke={INK} width={1.6} /><Disc on={on} z={FRONT + 9} cx={BIG.at[0]} cy={BIG.at[1]} r={2.6} stroke={STEEL_D} width={0.9} /></Slab>}
 
       {/* the pencil that draws the plan */}
       {penThere > 0.02 && (
-        <g transform={`translate(${f(penX)} ${f(penY)}) rotate(28) scale(${f(0.25 + 0.75 * penThere)})`} opacity={Math.min(1, penThere * 5)} strokeLinejoin="round">
+        <g transform={`translate(${f(penX)} ${f(penY)}) rotate(28) scale(${f(penThere)})`} strokeLinejoin="round">
           <path d="M-4.6 -48 H4.6 V-13 L0 0 L-4.6 -13 Z" fill={YELLOW} stroke={INK} strokeWidth="2.8" /><path d="M1.6 -46 H3.4 V-13 H1.6 Z" fill={YELLOW_D} /><path d="M-1.8 -40 V-15" stroke={YELLOW_L} strokeWidth="1.3" /><path d="M-4.6 -13 L0 0 L4.6 -13 Q2.4 -10.6 0 -13 Q-2.4 -10.6 -4.6 -13 Z" fill="#F4D6AE" stroke={INK} strokeWidth="2" /><path d="M-1.6 -4.6 L0 0 L1.6 -4.6 Z" fill={INK} />
           <path d="M-4.6 -48 Q-4.6 -54 0 -54 Q4.6 -54 4.6 -48 Z" fill="#FF8A8F" stroke={INK} strokeWidth="2.4" /><path d="M-4.6 -48 H4.6 V-43 H-4.6 Z" fill={STEEL} stroke={INK} strokeWidth="1.8" />
         </g>
