@@ -1,0 +1,200 @@
+{
+ "engine": "chatterbox",
+ "attempts": [
+  {
+   "engine": "chatterbox",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9048,
+   "misheard": [
+    {
+     "said": "good",
+     "heard": "but",
+     "at": 10.3
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 12.06
+    },
+    {
+     "said": "theyre four",
+     "heard": "therefore",
+     "at": 33.5
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 34.54
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 36.98
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 2,
+   "result": "ok",
+   "ratio": 0.8571,
+   "misheard": [
+    {
+     "said": "big",
+     "heard": "bid",
+     "at": 5.12
+    },
+    {
+     "said": "out",
+     "heard": "a lot",
+     "at": 6.2
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 12.4
+    },
+    {
+     "said": "ulm",
+     "heard": "oam",
+     "at": 19.92
+    },
+    {
+     "said": "springer",
+     "heard": "spring your",
+     "at": 26.36
+    },
+    {
+     "said": "its",
+     "heard": "it is",
+     "at": 30.18
+    },
+    {
+     "said": "theyre four",
+     "heard": "therefore",
+     "at": 33.56
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 34.68
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 37.44
+    },
+    {
+     "said": "car tech",
+     "heard": "cartech",
+     "at": 41.44
+    }
+   ]
+  },
+  {
+   "engine": "chatterbox",
+   "seed": 3,
+   "result": "ok",
+   "ratio": 0.873,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 12.22
+    },
+    {
+     "said": "ads",
+     "heard": "ad",
+     "at": 14.48
+    },
+    {
+     "said": "sap",
+     "heard": "sdp",
+     "at": 22.26
+    },
+    {
+     "said": "theyre four of",
+     "heard": "therefore have",
+     "at": 33.14
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 34.22
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 37.08
+    },
+    {
+     "said": "car tech",
+     "heard": "cartec",
+     "at": 41.54
+    }
+   ]
+  },
+  {
+   "engine": "kokoro",
+   "seed": 1,
+   "result": "ok",
+   "ratio": 0.9048,
+   "misheard": [
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 11.34
+    },
+    {
+     "said": "theyre",
+     "heard": "there are",
+     "at": 33.14
+    },
+    {
+     "said": "thousand",
+     "heard": "zero",
+     "at": 34.26
+    },
+    {
+     "said": "english jobs germany dot",
+     "heard": "englishjobsgermany",
+     "at": 36.9
+    },
+    {
+     "said": "car tech",
+     "heard": "cartec",
+     "at": 40.7
+    }
+   ]
+  }
+ ],
+ "misheard": [
+  {
+   "said": "good",
+   "heard": "but",
+   "at": 10.3
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 12.06
+  },
+  {
+   "said": "theyre four",
+   "heard": "therefore",
+   "at": 33.5
+  },
+  {
+   "said": "thousand",
+   "heard": "zero",
+   "at": 34.54
+  },
+  {
+   "said": "english jobs germany dot",
+   "heard": "englishjobsgermany",
+   "at": 36.98
+  }
+ ],
+ "seconds": 44.38
+}

@@ -1,0 +1,101 @@
+{
+ "id": "eg036-jobs-week-bmw-sap-berlin",
+ "format": "short",
+ "renderer": "remotion",
+ "W": 1080,
+ "H": 1920,
+ "duration": 45.833333333333336,
+ "scenes": [
+  {
+   "type": "hook",
+   "t0": 0.0,
+   "t1": 5.383333333333334,
+   "events": [],
+   "texts": [
+    "Jobs in Germany *without German*",
+    "Jobs of the week",
+    "BMW · SAP",
+    "and a bar in Berlin"
+   ]
+  },
+  {
+   "type": "list",
+   "t0": 4.483333333333333,
+   "t1": 10.383333333333333,
+   "events": [
+    5.616666666666666,
+    6.916666666666667,
+    8.966666666666667
+   ],
+   "texts": [
+    "Big brands = *fluent German*?",
+    "Feels out of reach",
+    "Fluent German only?",
+    "Not for these four"
+   ]
+  },
+  {
+   "type": "jobs",
+   "t0": 9.483333333333333,
+   "t1": 33.43333333333333,
+   "events": [
+    16.283333333333335,
+    22.766666666666666,
+    25.9,
+    30.733333333333334
+   ],
+   "texts": [
+    "New on englishjobsgermany.com",
+    "Security Engineer Infotainment",
+    "BMW",
+    "Ulm",
+    "No German",
+    "Relocation",
+    "Physical AI Product Manager",
+    "SAP",
+    "Potsdam",
+    "No German",
+    "Transfer Pricing Manager",
+    "Springer Nature",
+    "Berlin",
+    "Hybrid",
+    "Bartender",
+    "Hard Rock Cafe",
+    "Berlin",
+    "No German"
+   ]
+  },
+  {
+   "type": "stat",
+   "t0": 32.53333333333333,
+   "t1": 36.53333333333333,
+   "events": [],
+   "texts": [
+    "snapshot 27 Dec 2026",
+    "21,000+",
+    "jobs on englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "cta",
+   "t0": 35.63333333333333,
+   "t1": 41.25,
+   "events": [],
+   "texts": [
+    "New jobs every day",
+    "Find English-speaking jobs",
+    "englishjobsgermany.com"
+   ]
+  },
+  {
+   "type": "quote",
+   "t0": 40.35,
+   "t1": 45.833333333333336,
+   "events": [],
+   "texts": [
+    "Car tech, AI, finance or *the bar*?",
+    "Tell us below"
+   ]
+  }
+ ]
+}
