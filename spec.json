@@ -1,0 +1,6 @@
+{"series": "This Week", "source": "englishjobsgermany.com database, 7 days to 26 Dec",
+ "slides": [{"type": "numbers", "title": "This week on English Jobs Germany", "tiles": [
+   {"value": "16,422", "label": "new English-speaking jobs", "icon": "briefcase"},
+   {"value": "21,423", "label": "English-speaking jobs live now", "icon": "star"},
+   {"value": "Berlin", "label": "city with the most new jobs (1,157)", "icon": "pin"},
+   {"value": "Munich", "label": "second, with 920 new jobs", "icon": "pin"}]}]}
