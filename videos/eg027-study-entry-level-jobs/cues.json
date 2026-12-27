@@ -15,7 +15,7 @@
       {"text": "Search by your city", "on": "Step one, search"},
       {"text": "Pick your field", "on": "Step two, pick"},
       {"text": "Turn on weekly job alerts", "on": "Step three, turn"}
-    ], "vfx": "routeDraw", "transition_in": "mapFold"},
+    ], "vfx": "skyline", "transition_in": "mapFold"},
     {"type": "cta", "on": "Find your first job", "line": "Find your first job", "url": "englishjobsgermany.com", "sub": "Entry-level jobs, no German needed"},
     {"type": "quote", "on": "Which city do", "text": "Which *city* for your first job?", "by": "Tell us in the comments", "icon": "pin"}
   ],
