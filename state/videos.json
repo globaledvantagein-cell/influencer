@@ -454,10 +454,11 @@
    "slot": "living",
    "format": "short",
    "status": "scheduled",
-   "youtube_id": "pO4uniBkBdU",
+   "youtube_id": "0LVlkLMJFug",
    "publish_at": "2027-01-09T04:30:00Z",
-   "url": "https://youtube.com/watch?v=pO4uniBkBdU",
-   "updated": "2026-12-25T08:54:05+00:00"
+   "url": "https://youtube.com/watch?v=0LVlkLMJFug",
+   "updated": "2026-12-27T19:39:09+00:00",
+   "replaced_youtube_id": "pO4uniBkBdU"
   },
   {
    "id": "eg035-product-list-your-service-teaser",
