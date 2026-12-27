@@ -366,10 +366,11 @@
    "slot": "role-spotlight",
    "format": "short",
    "status": "scheduled",
-   "youtube_id": "zumbKYFAdvM",
+   "youtube_id": "suBbFUj3seA",
    "publish_at": "2026-12-31T13:10:00Z",
-   "url": "https://youtube.com/watch?v=zumbKYFAdvM",
-   "updated": "2026-12-24T18:05:29+00:00"
+   "url": "https://youtube.com/watch?v=suBbFUj3seA",
+   "updated": "2026-12-27T19:03:37+00:00",
+   "replaced_youtube_id": "zumbKYFAdvM"
   },
   {
    "id": "eg027-study-entry-level-jobs",
