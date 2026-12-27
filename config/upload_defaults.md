@@ -11,6 +11,7 @@ e.g. `Jobs in Germany without German: 4 new this week` · `How to get a job in G
   e.g. `Blue Card salary in 2026: the REAL number 🇩🇪` (only if the number is in the factsheet)
 - **Jobs of the Week, employer-led (test from W51, title changed W52):** when one employer has ≥ 3 English-speaking jobs in the
   DB snapshot: the **YouTube title keeps the search phrase first**, then the employer: `Jobs in Germany without German: <Employer> is hiring`
+  (if that is over 60 characters, use the short company name).
   (eg018's employer-only title got 36 YT views vs 105 for eg008). The count goes on screen and in the description as
   `<n> English-speaking jobs on englishjobsgermany.com` (never "in Germany", CLAUDE.md §2). The Instagram caption keeps
   the employer hook (eg018 IG: 1,815 views). Employer = the

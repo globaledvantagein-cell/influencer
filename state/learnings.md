@@ -2,6 +2,7 @@
 
 - 2026-12-27 — 60 fps re-render: builder.py takes ~8–12 min per Short; the "fatal: expected 'acknowledgments'" push line is harmless (branch lands, check with git ls-remote).
 - 2026-12-27 — `routeDraw` on a `steps` scene draws its cable line up through the step rows (eg027); use a lower-edge scenery vfx (`skyline` etc.) on list scenes.
+- 2026-12-27 — Mind: Shorts now aim at 30–38 s / 80–100 words (test). Applies to newly written scripts: jobs-week and teaser from 3–4 Jan, daily slots from 13 Jan (eg024–eg034 were already made at 37–46 s). eg024–eg034 re-rendered at 60 fps and replaced.
 - 2026-12-27 — W52 review: 5 IG Reels now > 1,600 views (minimum wage 2027 + Rocket Factory 1,815 each). YouTube stays small: 12–171 views per new Short.
 - 2026-12-27 — Employer-led jobs title: IG win (1,815 views, 4.0 int./100) but YT 36 views, because the title had no search phrase. YT title is now `Jobs in Germany without German: <Employer> is hiring`; the count stays on screen/description "on englishjobsgermany.com".
 - 2026-12-27 — Owner tests W52: slide Reels for the daily post get ~6× the views of carousels (140–161 vs 13–36): keep. What It Pays at 18:40 IST: eg021 62 % viewed but 115 views at 3 d (Christmas Eve), hold for eg026. Sunday teaser: judge in W53.

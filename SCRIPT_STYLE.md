@@ -13,7 +13,11 @@ visas, German bureaucracy, or finding a job without fluent German. We're the cal
   Keep the exact number in `factsheet.md`; the script may round it ("about", "just over").
 - One reaction word per section: "Here's the thing.", "Honestly?", "Good news.", "Careful here."
 
-## Shape of a Short (30–45 s ideal, 25–58 s allowed, 75–125 words)
+## Shape of a Short (30–38 s target, 25–58 s allowed, 80–100 words)
+
+**Shorter is a test (Mind, 27 Dec 2026):** ours ran 37–47 s, the winners in our niche are mostly ≤ 36 s. Our voice speaks about
+2.7 words a second, so 80–100 words = 30–38 s. Cut a point, never a source, the official page or the CTA. Research judges it
+on avg % viewed (goal ≥ 50 %).
 
 **Frame 1 is the thumbnail in the Shorts feed:** the hook words are already on screen at frame 0 (the kit does
 this for the first scene). No intro, no logo sting, no "welcome". The first spoken words carry the search phrase
@@ -23,7 +27,7 @@ when it fits ("Jobs in Germany without German…").
 |---|---|---|
 | `[HOOK]` | 0–3 | A problem, a surprising number or an open loop ("Here's what nobody tells you about…"). Never "Hi guys" / "In this video". |
 | `[PROBLEM]` | 3–12 | Why this is hard for people like you. |
-| `[ANSWER]` | 12–40 | The steps, the numbers, the jobs. 2–4 concrete points. |
+| `[ANSWER]` | 12–30 | The steps, the numbers, the jobs. 2–4 concrete points. |
 | `[CTA]` | last 5–8 | One action: "Find English-speaking jobs at English Jobs Germany dot com." |
 | `[LOOP]` | final line | A question for the comments that also leads back to the hook. |
 
